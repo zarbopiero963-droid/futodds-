@@ -85,58 +85,61 @@ def run_league_engines(
     engine = np.full((n, k), np.nan)
     choice = np.full(n, "", dtype=object)
     fit_log: list[dict[str, Any]] = []
+    leagues, code = np.unique(md.league, return_inverse=True)
+    n_leagues = leagues.size
     months = md.months
     for m in np.unique(months):
         test = np.where(months == m)[0]
         t0 = md.cutoff_ns[test].min()
         train = (md.avail_ns < t0) & (md.y >= 0)  # strict: only results available before the month's first cut-off
-        test_leagues = np.unique(md.league[test])
+        test_codes = np.unique(code[test])
         for b in models:
             Pb = md.base[b]
             fin = np.isfinite(Pb).all(axis=1)
-            tb = train & fin
+            tb_idx = np.where(train & fin)[0]
+            te = test[fin[test]]
             for c in calibrators:
                 if c == "raw":
-                    sel = test[fin[test]]
-                    preds[(b, c)][sel] = CALIBRATORS["raw"]().predict(Pb[sel])
+                    preds[(b, c)][te] = CALIBRATORS["raw"]().predict(Pb[te])
                     continue
                 pooled = None
-                if tb.sum() >= n_min_pooled:
+                if tb_idx.size >= n_min_pooled:
                     try:
-                        pooled = CALIBRATORS[c]().fit(Pb[tb], md.y[tb])
+                        pooled = CALIBRATORS[c]().fit(Pb[tb_idx], md.y[tb_idx])
                     except CalibrationError:
                         pooled = None
-                for L in test_leagues:
-                    rows = test[(md.league[test] == L) & fin[test]]
-                    if rows.size == 0:
-                        continue
-                    tl = tb & (md.league == L)
-                    cal, scope = pooled, "pooled"
-                    if tl.sum() >= n_min_league:
-                        cal, scope = CALIBRATORS[c]().fit(Pb[tl], md.y[tl]), "league"
-                    if cal is None:
-                        continue
-                    preds[(b, c)][rows] = cal.predict(Pb[rows])
-                    if b == models[0]:
-                        fit_log.append({"month": str(m), "league": str(L), "calibrator": c, "scope": scope,
-                                        "n_train": int(tl.sum() if scope == "league" else tb.sum())})
+                counts = np.bincount(code[tb_idx], minlength=n_leagues)
+                own = np.zeros(n_leagues, bool)
+                own[test_codes] = counts[test_codes] >= n_min_league
+                for L in np.where(own)[0]:
+                    tl = tb_idx[code[tb_idx] == L]
+                    rows = te[code[te] == L]
+                    if rows.size:
+                        preds[(b, c)][rows] = CALIBRATORS[c]().fit(Pb[tl], md.y[tl]).predict(Pb[rows])
+                rest = te[~own[code[te]]]
+                if pooled is not None and rest.size:
+                    preds[(b, c)][rest] = pooled.predict(Pb[rest])
+                if b == models[0]:
+                    fit_log.append({"month": str(m), "calibrator": c, "n_league_fits": int(own.sum()),
+                                    "n_pooled_leagues": int(test_codes.size - own[test_codes].sum()),
+                                    "n_train_pooled": int(tb_idx.size)})
         # model/calibrator selection from strictly-past OOS predictions
         past = train & (months < m)
         if past.any():
             common = past.copy()
             for bc in cands:
                 common &= np.isfinite(ll[bc])
-            pooled_best = None
-            if common.sum() >= n_min_select:
-                pooled_best = min(cands, key=lambda bc: float(np.mean(ll[bc][common])))
-            for L in test_leagues:
-                cl = common & (md.league == L)
-                best = min(cands, key=lambda bc: float(np.mean(ll[bc][cl]))) if cl.sum() >= n_min_select else pooled_best
-                if best is None:
-                    continue
-                rows = test[md.league[test] == L]
-                engine[rows] = preds[best][rows]
-                choice[rows] = f"{best[0]}+{best[1]}"
+            ci = np.where(common)[0]
+            if ci.size >= n_min_select:
+                cnt = np.bincount(code[ci], minlength=n_leagues)
+                S = np.vstack([np.bincount(code[ci], weights=ll[bc][ci], minlength=n_leagues) for bc in cands])
+                pooled_best = int(np.argmin(S.sum(axis=1)))
+                best = np.where(cnt >= n_min_select, np.argmin(S, axis=0), pooled_best)
+                pick = best[code[test]]
+                for j in np.unique(pick):
+                    rows = test[pick == j]
+                    engine[rows] = preds[cands[j]][rows]
+                    choice[rows] = f"{cands[j][0]}+{cands[j][1]}"
         for bc in cands:
             ll[bc][test] = row_log_loss(preds[bc][test], md.y[test])
     return {"preds": preds, "engine": engine, "choice": choice, "fit_log": fit_log}
@@ -177,3 +180,46 @@ def day_block_delta_ci(loss_a: NDArray, loss_b: NDArray, day: NDArray, *, n_boot
         boots[i] = s[idx].sum() / c[idx].sum()
     return {"delta": float(d.mean()), "low": float(np.quantile(boots, 0.025)),
             "high": float(np.quantile(boots, 0.975)), "n_days": int(ud.size)}
+
+
+def run_stacked_engine(
+    md: MarketData,
+    *,
+    models: tuple[str, ...] | None = None,
+    n_min_league: int = 1000,
+    n_min_pooled: int = 500,
+) -> dict[str, Any]:
+    """Per-league log-linear pool of the lab models, refitted monthly on strictly past rows
+    (avail < month's first cut-off). Leagues with fewer than ``n_min_league`` past rows use
+    the pooled fit."""
+    from futodds.engines.calibration import LogLinearPool
+
+    models = tuple(models or md.base.keys())
+    n = md.y.shape[0]
+    k = next(iter(md.base.values())).shape[1]
+    out = np.full((n, k), np.nan)
+    leagues, code = np.unique(md.league, return_inverse=True)
+    fin = np.ones(n, bool)
+    for b in models:
+        fin &= np.isfinite(md.base[b]).all(axis=1)
+    months = md.months
+    log: list[dict[str, Any]] = []
+    for m in np.unique(months):
+        test = np.where(months == m)[0]
+        te = test[fin[test]]
+        t0 = md.cutoff_ns[test].min()
+        tr = np.where((md.avail_ns < t0) & (md.y >= 0) & fin)[0]
+        if tr.size < n_min_pooled or te.size == 0:
+            continue
+        pooled = LogLinearPool().fit([md.base[b][tr] for b in models], md.y[tr])
+        counts = np.bincount(code[tr], minlength=leagues.size)
+        own = counts >= n_min_league
+        for L in np.unique(code[te][own[code[te]]]):
+            tl, rows = tr[code[tr] == L], te[code[te] == L]
+            out[rows] = LogLinearPool().fit([md.base[b][tl] for b in models], md.y[tl]).predict([md.base[b][rows] for b in models])
+        rest = te[~own[code[te]]]
+        if rest.size:
+            out[rest] = pooled.predict([md.base[b][rest] for b in models])
+        log.append({"month": str(m), "n_league_fits": int(np.unique(code[te][own[code[te]]]).size),
+                    "pooled_weights": dict(zip(models, np.round(pooled.w, 4).tolist()))})
+    return {"engine": out, "fit_log": log}

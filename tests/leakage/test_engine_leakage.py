@@ -69,6 +69,20 @@ def test_future_outcomes_cannot_change_past_predictions():
         assert not np.array_equal(ref["engine"][upto & ~before], out2["engine"][upto & ~before], equal_nan=True)
 
 
+def test_stacked_engine_future_outcomes_cannot_change_past():
+    md = _synthetic(seed=3)
+    ref = lw.run_stacked_engine(md, n_min_league=300, n_min_pooled=150)["engine"]
+    months = md.months
+    for cut_month in np.unique(months)[2:6]:
+        t_cut = md.cutoff_ns[months == cut_month].min()
+        y2 = md.y.copy()
+        y2[md.avail_ns >= t_cut] = 1 - y2[md.avail_ns >= t_cut]
+        out = lw.run_stacked_engine(lw.MarketData(md.market, md.league, md.cutoff_ns, md.avail_ns, y2, md.base),
+                                    n_min_league=300, n_min_pooled=150)["engine"]
+        upto = months <= cut_month
+        assert np.array_equal(ref[upto], out[upto], equal_nan=True)
+
+
 def test_engine_ignores_comparators_and_extra_columns():
     md = _synthetic(seed=1)
     a = _run(md)
@@ -83,9 +97,10 @@ def test_availability_must_follow_cutoff():
         lw.MarketData(md.market, md.league, md.cutoff_ns, md.cutoff_ns, md.y, md.base)
 
 
-def test_engine_module_reads_only_whitelisted_inputs():
+@pytest.mark.parametrize("fname", ["run_league_engines", "run_stacked_engine"])
+def test_engine_module_reads_only_whitelisted_inputs(fname):
     tree = ast.parse((ROOT / "src/futodds/engines/league_walkforward.py").read_text())
-    fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "run_league_engines")
+    fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == fname)
     attrs = {n.attr for n in ast.walk(fn) if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name)
              and n.value.id == "md"}
     assert attrs <= set(lw.ALLOWED_ENGINE_INPUTS) | {"months"}, attrs

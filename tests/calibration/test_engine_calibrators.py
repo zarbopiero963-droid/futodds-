@@ -110,3 +110,38 @@ def test_metrics_agree_with_shared_scoring_module():
     m = metrics(P, y)
     assert m["log_loss"] == pytest.approx(mean_log_loss(P, y))
     assert m["brier"] == pytest.approx(mean_brier(P, y))
+
+
+def test_loglinear_pool_recovers_generating_weights():
+    from futodds.engines.calibration import LogLinearPool
+
+    rng = np.random.default_rng(6)
+    n = 30000
+    L1, L2 = rng.normal(size=(n, 3)), rng.normal(size=(n, 3))
+    P1, P2 = (np.exp(L) / np.exp(L).sum(1, keepdims=True) for L in (L1, L2))
+    Z = 1.2 * np.log(P1) + 0.4 * np.log(P2)
+    T = np.exp(Z) / np.exp(Z).sum(1, keepdims=True)
+    y = (rng.uniform(size=n)[:, None] > np.cumsum(T, 1)).sum(1)
+    pool = LogLinearPool(l2=0.0).fit([P1, P2], y)
+    assert np.allclose(pool.w, [1.2, 0.4], atol=0.06) and np.allclose(pool.b, 0, atol=0.05)
+    Q = pool.predict([P1, P2])
+    assert _ll(Q, y) <= min(_ll(P1, y), _ll(P2, y))
+
+
+def test_loglinear_pool_gradient_matches_finite_differences():
+    from futodds.engines.calibration import LogLinearPool
+
+    rng = np.random.default_rng(7)
+    Ps = [np.exp(L) / np.exp(L).sum(1, keepdims=True) for L in rng.normal(size=(2, 200, 3))]
+    y = rng.integers(0, 3, 200)
+    pool = LogLinearPool(l2=0.0).fit(Ps, y)
+    Ls = np.stack([np.log(P) for P in Ps])
+
+    def nll(theta):
+        Z = np.tensordot(theta[:2], Ls, axes=1) + np.r_[0, theta[2:]]
+        return np.mean(np.log(np.exp(Z).sum(1)) - Z[np.arange(200), y])
+
+    theta = np.r_[pool.w, pool.b[1:]]
+    g = [(nll(theta + e) - nll(theta - e)) / 2e-6 for e in np.eye(4) * 1e-6]
+    inner = theta[:2] > 1e-6  # at the optimum the gradient vanishes on free coordinates
+    assert np.allclose(np.array(g)[np.r_[inner, True, True]], 0, atol=1e-4)

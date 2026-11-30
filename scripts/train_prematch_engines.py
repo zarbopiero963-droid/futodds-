@@ -32,7 +32,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
 
 from futodds.engines.league_walkforward import (  # noqa: E402
-    LAB_MODELS, MarketData, day_block_delta_ci, metrics, row_log_loss, run_league_engines,
+    LAB_MODELS, MarketData, day_block_delta_ci, metrics, row_log_loss, run_league_engines, run_stacked_engine,
 )
 
 V2_RECORDS = Path("/workspace/futodds/scientific_formula_verification/pl16_fix_checkpoints/"
@@ -141,9 +141,11 @@ def main() -> None:
         cal = ("raw", "temperature") if k > 3 else ("raw", "platt", "isotonic", "temperature")
         log(f"{mk}: walk-forward engines ({len(LAB_MODELS)} models x {len(cal)} calibrators)")
         res = run_league_engines(md, calibrators=cal)
+        log(f"{mk}: log-linear pool engine")
+        stack = run_stacked_engine(md)
         cands = {f"{b}+{c}": P for (b, c), P in res["preds"].items()}
         comps = {} if oc is None else {c: Z[f"p__{mk}__{c}"] for c in COMPARATORS}
-        allp = {"ENGINE_per_league": res["engine"], **cands, **comps}
+        allp = {"ENGINE_stack": stack["engine"], "ENGINE_per_league": res["engine"], **cands, **comps}
         matched = eval_window & (y >= 0)
         for P in allp.values():
             matched &= np.isfinite(P).all(axis=1)
@@ -169,13 +171,18 @@ def main() -> None:
                 rows_csv.append({"market": mk, "league": gname, "model": name, **m})
             mk_sum["groups"][gname] = per
         for ref in (["bookmaker_shin", "futodds_original", "market_proportional"] if comps else []) + ["dixon_coles+raw"]:
-            mk_sum["deltas_ALL"][f"ENGINE_minus_{ref}"] = day_block_delta_ci(
-                ll["ENGINE_per_league"][matched], ll[ref][matched], Z["day"][matched])
+            for eng in ("ENGINE_stack", "ENGINE_per_league"):
+                mk_sum["deltas_ALL"][f"{eng}_minus_{ref}"] = day_block_delta_ci(
+                    ll[eng][matched], ll[ref][matched], Z["day"][matched])
+        mk_sum["stack_pooled_weights_last_month"] = stack["fit_log"][-1]["pooled_weights"] if stack["fit_log"] else {}
+        mk_sum["stack_league_fits_total"] = int(sum(f["n_league_fits"] for f in stack["fit_log"]))
         ch, cc = np.unique(res["choice"][matched], return_counts=True)
         mk_sum["engine_choices"] = {str(a): int(b) for a, b in sorted(zip(ch, cc), key=lambda t: -t[1])}
-        mk_sum["calibration_scope_counts"] = pd.Series([f"{f['calibrator']}:{f['scope']}" for f in res["fit_log"]]).value_counts().to_dict()
+        fl = pd.DataFrame(res["fit_log"])
+        mk_sum["calibration_fits"] = ({} if fl.empty else
+                                      fl.groupby("calibrator")[["n_league_fits", "n_pooled_leagues"]].sum().to_dict("index"))
         summary["markets"][mk] = mk_sum
-        log(f"{mk}: matched n={n_matched}; ALL engine LL={mk_sum['groups']['ALL']['ENGINE_per_league']['log_loss']:.4f}")
+        log(f"{mk}: matched n={n_matched}; ALL stack LL={mk_sum['groups']['ALL']['ENGINE_stack']['log_loss']:.4f}")
     summary["meta"] = {
         "generated": f"{datetime.now(ROME):%Y-%m-%d %H:%M:%S} CET (Europe/Rome, UTC+1)",
         "v2_records_sha256": V2_RECORDS_SHA256,

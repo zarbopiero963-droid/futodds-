@@ -186,3 +186,59 @@ class IsotonicCalibrator:
 
 CALIBRATORS = {"raw": IdentityCalibrator, "platt": PlattCalibrator, "isotonic": IsotonicCalibrator,
                "temperature": TemperatureCalibrator}
+
+
+class LogLinearPool:
+    """Log-linear (geometric) pooling of several forecasters: q ∝ exp(b_y + Σ_m w_m log p_m), w ≥ 0
+    (Genest & Zidek 1986). Class biases b (with b_0 = 0) and weights are fitted by L-BFGS-B on
+    past data. One temperature per model is implicit in w."""
+
+    name = "loglinear_pool"
+
+    def __init__(self, l2: float = 1e-4) -> None:
+        self.l2 = l2
+        self.w: NDArray | None = None
+        self.b: NDArray | None = None
+
+    @staticmethod
+    def _logs(Ps: list[ArrayLike]) -> NDArray:
+        Ls = [np.log(np.clip(_check(P)[0], 1e-12, 1)) for P in Ps]
+        if len({L.shape for L in Ls}) != 1:
+            raise CalibrationError("all forecasters must share one shape")
+        return np.stack(Ls, axis=0)  # (M, n, k)
+
+    def fit(self, Ps: list[ArrayLike], y: ArrayLike) -> "LogLinearPool":
+        L = self._logs(Ps)
+        y = np.asarray(y, int)
+        M, n, k = L.shape
+        if y.shape != (n,) or n == 0 or np.any(y < 0) or np.any(y >= k):
+            raise CalibrationError("y misaligned")
+        rows = np.arange(n)
+
+        def f(theta: NDArray) -> tuple[float, NDArray]:
+            w, b = theta[:M], np.r_[0.0, theta[M:]]
+            Z = np.tensordot(w, L, axes=1) + b
+            Z -= Z.max(axis=1, keepdims=True)
+            E = np.exp(Z)
+            S = E.sum(axis=1, keepdims=True)
+            Q = E / S
+            nll = float(np.mean(np.log(S[:, 0]) - Z[rows, y])) + self.l2 * float(theta @ theta)
+            G = Q.copy(); G[rows, y] -= 1.0  # dNLL/dZ
+            gw = np.einsum("nk,mnk->m", G, L) / n
+            gb = G.mean(axis=0)[1:]
+            return nll, np.r_[gw, gb] + 2 * self.l2 * theta
+
+        theta0 = np.r_[np.full(M, 1.0 / M), np.zeros(k - 1)]
+        bounds = [(0.0, 10.0)] * M + [(-5.0, 5.0)] * (k - 1)
+        res = optimize.minimize(f, theta0, jac=True, method="L-BFGS-B", bounds=bounds)
+        self.w, self.b = res.x[:M], np.r_[0.0, res.x[M:]]
+        return self
+
+    def predict(self, Ps: list[ArrayLike]) -> NDArray:
+        if self.w is None:
+            raise CalibrationError("not fitted")
+        L = self._logs(Ps)
+        Z = np.tensordot(self.w, L, axes=1) + self.b
+        Z -= Z.max(axis=1, keepdims=True)
+        E = np.exp(Z)
+        return _finish(E / E.sum(axis=1, keepdims=True))
