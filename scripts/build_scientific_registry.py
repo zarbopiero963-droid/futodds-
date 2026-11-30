@@ -234,7 +234,7 @@ ARCHITECTURE_136 = {
     "I38", "I40", "I43", "I52", "I53", "I54", "I57", "I63", "I64",
 }
 
-SHIN_DISCREPANT = {"220", "PB17"}  # multiplicative branch is verified; Shin is not
+SHIN_DISCREPANT = {"220", "PB17"}  # Shin slots; Σπ_j² discrepancy repaired in PL-16_MATH_FIXES
 
 SOURCES = {
     "poisson": (
@@ -425,19 +425,20 @@ def classify(slot, trace, delta, shared_warn):
         limitations = (slot.get("unresolved_reason") or trace.get(sid, {}).get("unresolved_reason")
                        or "Numeric ID without a recoverable name or formula.")
     elif sid in SHIN_DISCREPANT:
+        # Name retained for the two Shin slots; the Σπ_j² discrepancy was repaired in PL-16_MATH_FIXES.
         prov = "STANDARD_SCIENTIFIC"
-        math = "DISCREPANCY_RECORDED"
-        cert = "NOT_CERTIFIED"
+        math = "VERIFIED_INDEPENDENT"
+        cert = "MATHEMATICALLY_VERIFIED_ONLY"
         oos = "NOT_RUN"
-        hard = "PASS"  # extreme multiplicative hard test; Shin discrepancy recorded
-        refm = "Multiplicative de-vig: independent normalisation of 1/odds (VERIFIED). Shin: independent Štrumbelj/Shin inversion with denominator Σπ_j (DISCREPANCY vs SUT Σπ_j²)."
+        hard = "PASS"
+        refm = "Shin 1993 / Jullien–Salanié closed form p_i(z) with β=Σπ_j (Štrumbelj 2014 operationalisation) and an independent mpmath.findroot solver"
         eq = r"p_i^{\mathrm{mult}}=(1/o_i)/\sum_j(1/o_j);\quad p_i^{\mathrm{Shin}}=(\sqrt{z^2+4(1-z)\pi_i^2/\sum_j\pi_j}-z)/(2(1-z))"
-        err = "multiplicative: 0; Shin: max |p_SUT-p_ref| > 0.05 on a 3-way book with 5.56% overround (z_SUT→1, z_ref≈0.028)"
+        err = "≤1e-12 vs independent NumPy inversion and mpmath solver"
         batch = BATCH
         limitations = (
-            "AUDIT FINDING: futodds.science.scoring.devig_shin uses Σπ_i² in the discriminant instead of Σπ_i. "
-            "The resulting z collapses to ~1 and the probabilities diverge from the standard Shin inversion. "
-            "Multiplicative de-vig on the same slot is independently verified. Not scientifically validated OOS."
+            "The pre-fix implementation used Σπ_j² in the discriminant (P0). Corrected to β=Σπ_j "
+            "in PL-16_MATH_FIXES. Mathematical verification is not predictive OOS certification; "
+            "scientifically_validated_oos remains NO."
         )
         if batch2:
             staged = False
@@ -464,7 +465,12 @@ def classify(slot, trace, delta, shared_warn):
         batch = BATCH
         limitations = []
         if sid == "6":
-            limitations.append("AUDIT: π=±inf does not raise (operator precedence); valid-domain PMF is verified.")
+            limitations.append(
+                "π validation precedence (PL-16_MATH_FIXES): NaN is propagated (does not raise); "
+                "+inf raises; −inf raises; finite values outside [0,1] raise. The pre-fix "
+                "operator-precedence bug (π=±inf did not raise) is repaired. Valid-domain PMF "
+                "remains independently verified."
+            )
         if sid in {"281"}:
             limitations.append("Binary Brier uses (p-y)^2 (modern form); original Brier 1950 two-class score is 2(p-y)^2.")
         if sid in OOS_SUPERSEDED:
@@ -677,10 +683,11 @@ def _numeric_example(sid, row):
         )
     if sid in SHIN_DISCREPANT:
         return (
-            "Book (1.80, 3.60, 4.50), overround 5.56%. Multiplicative de-vig (verified): "
-            "≈ (0.5263, 0.2632, 0.2105). Standard Shin inversion (Σπ denominator, z≈0.0279): "
-            "≈ (0.5343, 0.2602, 0.2055). SUT Shin (Σπ², z→1): ≈ (0.7092, 0.1773, 0.1135). "
-            "The last vector is the recorded discrepancy."
+            "Book (1.80, 3.60, 4.50), overround 5.56%. Multiplicative de-vig (unchanged, independently "
+            "verified): ≈ (0.5263, 0.2632, 0.2105). Pre-fix SUT Shin (Σπ², z→1, historical): "
+            "≈ (0.7092, 0.1773, 0.1135). Post-fix SUT = independent Σπ inversion = mpmath "
+            "(z≈0.0279): ≈ (0.5343, 0.2602, 0.2055). Max abs error vs the independent NumPy "
+            "inversion and the mpmath solver is ≤1e-12 on the tested books."
         )
     if row["math_equivalence_state"] == "VERIFIED_INDEPENDENT":
         return f"See tests/scientific/test_independent_formula_verification.py. Measured max abs error: {row['math_max_abs_error']}"
@@ -1115,6 +1122,9 @@ def write_audit(rows):
     disc = [r for r in rows if r["math_equivalence_state"] == "DISCREPANCY_RECORDED"]
     ver = [r for r in rows if r["math_equivalence_state"] == "VERIFIED_INDEPENDENT"]
     lab = [r for r in rows if r["formula_provenance_class"] == "PROPRIETARY_LAB_METHOD" and r["catalog_technical_status"] == "IMPLEMENTED"]
+    # NOTE: the live AUDIT_FINDINGS_136_SLOTS.md on main has a PL-16_MATH_FIXES preamble
+    # and a frozen Batch 1 historical section. Do not regenerate this file over the live
+    # audit without reviewing that preamble. The string below is the Batch 1 wording only.
     (SCIENCE / "verification" / "AUDIT_FINDINGS_136_SLOTS.md").write_text(f"""# Audit findings — re-examination of the 136 pre-existing IMPLEMENTED slots
 
 Generated {TODAY} {TZ} by {BATCH}. Independent references:
@@ -1378,19 +1388,21 @@ floored at $0$ when there is no edge, and optionally scaled by a fraction in
 $(0,1]$ (fractional Kelly). This is a mathematical identity, not an
 authorisation to wager real money.
 """,
-        "shin.md": r"""# Derivation — Shin inversion (slots 220, PB17) and the recorded discrepancy
+        "shin.md": r"""# Derivation — Shin inversion (slots 220, PB17)
 
 Let $\pi_i=1/o_i$ be raw implied probabilities. The standard Shin inversion
-solves for $z\in[0,1)$ such that $\sum_i p_i=1$ with
+(Shin 1993, as operationalised by Štrumbelj 2014 / Jullien–Salanié) solves
+for $z\in[0,1)$ such that $\sum_i p_i=1$ with
 
 $$
-p_i=\frac{\sqrt{z^2+4(1-z)\pi_i^2/\sum_j\pi_j}-z}{2(1-z)}.
+p_i=\frac{\sqrt{z^2+4(1-z)\pi_i^2/\beta}-z}{2(1-z)},\qquad \beta=\sum_j\pi_j.
 $$
 
-The FUTODDS implementation substitutes $\sum_j\pi_j^2$ for $\sum_j\pi_j$,
-which drives $z$ to the boundary and yields probabilities that do not match
-this formula (see `AUDIT_FINDINGS_136_SLOTS.md`). Multiplicative de-vig
-$p_i=\pi_i/\sum_j\pi_j$ on the same slots is independently verified.
+The denominator is $\sum_j\pi_j$, **not** $\sum_j\pi_j^2$.
+`futodds.science.scoring.devig_shin` implements this formula (PL-16_MATH_FIXES).
+A pre-fix implementation that substituted $\sum_j\pi_j^2$ is historical and
+is not current behaviour (see `AUDIT_FINDINGS_136_SLOTS.md`). Multiplicative
+de-vig $p_i=\pi_i/\sum_j\pi_j$ on the same slots is independently verified.
 """,
     }
     ddir = SCIENCE / "derivations"
