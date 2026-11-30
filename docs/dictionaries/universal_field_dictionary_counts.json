@@ -1,0 +1,389 @@
+{
+  "generated_at": "2026-11-30T13:36:28+01:00",
+  "timezone": "Europe/Rome (CET, UTC+1)",
+  "schema": "FUTODDS_UNIVERSAL_FIELD_DICTIONARY/v1",
+  "counts": {
+    "csv_original_columns": 545,
+    "csv_lineage_columns": 3,
+    "csv_total_in_lossless_product": 548,
+    "parquet_top_level_columns": 35,
+    "parquet_nested_json_paths": 384,
+    "api_free_observed_paths": 3698,
+    "token_documented_field_rows": 100,
+    "token_endpoints_catalogued": 7,
+    "verified_links_recorded": 20,
+    "flat_dictionary_rows": 4765
+  },
+  "equivalence_counts_flat": {
+    "SOURCE_SPECIFIC": 4597,
+    "VERIFIED_PARTIAL": 8,
+    "VERIFIED_EXACT": 46,
+    "CANDIDATE_UNVERIFIED": 114
+  },
+  "parquet_coverage": {
+    "status": "PARTIAL",
+    "files_observed": 1,
+    "codex_master_daily_files": 437,
+    "sample_file": "2025-09-26.parquet",
+    "rows_in_sample": 46320,
+    "structured_for_progressive_enrichment_from_master_census": true,
+    "codex_master_untouched": true
+  },
+  "identifier_namespaces": {
+    "internal_futodds_match_id": {
+      "description": "Futodds internal match/fixture identifier. The parquet column is named event_id but its values are fixture_id, not Betfair ids.",
+      "members": [
+        "parquet.event_id",
+        "api.data.fixture_id",
+        "api.data[].fixture_id"
+      ],
+      "archive_examples": {
+        "9568409": "Atletico GO vs America MG 2025-09-26",
+        "10730319": "Maccabi Kiryat Ata Bialik vs Maccabi Nujeidat Ahmed 2025-09-26"
+      }
+    },
+    "betfair_event_id": {
+      "description": "Betfair event identifier. Distinct from the internal Futodds match id. CSV has no fixture_id column.",
+      "members": [
+        "csv.id_betfair",
+        "api.data.id_betfair",
+        "api.data[].id_betfair"
+      ],
+      "archive_examples": {
+        "34759166": "Atletico GO vs America MG 2025-09-26 (Betfair-listed)",
+        "empty/null": "non-Betfair archive match 10730319"
+      }
+    },
+    "overloaded_unassigned": {
+      "description": "API data.event_id / data[].event_id is an overloaded field name: legacy alias of fixture_id on some list endpoints, Betfair event id on Betfair odds endpoints. Not assigned a single namespace; never VERIFIED_EXACT across namespaces.",
+      "members": [
+        "api.data.event_id",
+        "api.data[].event_id",
+        "api.data[].eventId"
+      ]
+    }
+  },
+  "corrections": [
+    {
+      "id": "PL9-IDNS-001",
+      "date": "2026-11-30",
+      "timezone": "Europe/Rome (CET, UTC+1)",
+      "summary": "Removed erroneous VERIFIED_EXACT link between csv.id_betfair and parquet.event_id / api.event_id. parquet.event_id <-> api.fixture_id is VERIFIED_EXACT (internal Futodds match id). csv.id_betfair <-> api.id_betfair is VERIFIED_EXACT in the distinct betfair_event_id namespace."
+    }
+  ],
+  "verified_links": [
+    {
+      "csv_field": "home_goals",
+      "parquet_field": "scores / stats.goals[home]",
+      "parquet_paths": [
+        "scores",
+        "stats.goals"
+      ],
+      "api_paths": [
+        "data.ss",
+        "data.score",
+        "data.home_goals",
+        "data.stats.goals"
+      ],
+      "class": "VERIFIED_EXACT",
+      "evidence": "2025-09-26 Atletico GO vs America MG (1-0) and Maccabi Kiryat Ata Bialik vs Maccabi Nujeidat Ahmed (2-0): CSV, API /matches-ended-result and original Parquet FT scores identical."
+    },
+    {
+      "csv_field": "away_goals",
+      "parquet_field": "scores / stats.goals[away]",
+      "parquet_paths": [
+        "scores",
+        "stats.goals"
+      ],
+      "api_paths": [
+        "data.ss",
+        "data.score",
+        "data.away_goals",
+        "data.stats.goals"
+      ],
+      "class": "VERIFIED_EXACT",
+      "evidence": "Same two archive matches; away FT goals identical across CSV, API and Parquet."
+    },
+    {
+      "csv_field": "ht_score",
+      "parquet_field": "ht_score",
+      "parquet_paths": [
+        "ht_score",
+        "scores"
+      ],
+      "api_paths": [
+        "data.ht_score",
+        "data.score"
+      ],
+      "class": "VERIFIED_EXACT",
+      "evidence": "Both archive matches HT 0-0 identical across CSV, API and Parquet."
+    },
+    {
+      "csv_field": "corners_home",
+      "parquet_field": "stats.corners[home]",
+      "parquet_paths": [
+        "stats.corners"
+      ],
+      "api_paths": [
+        "data.corners.ft_home",
+        "data.stats.corners"
+      ],
+      "class": "VERIFIED_EXACT",
+      "evidence": "Archive matches: CSV/Parquet/API FT corners 5-6 and 12-1."
+    },
+    {
+      "csv_field": "corners_away",
+      "parquet_field": "stats.corners[away]",
+      "parquet_paths": [
+        "stats.corners"
+      ],
+      "api_paths": [
+        "data.corners.ft_away",
+        "data.stats.corners"
+      ],
+      "class": "VERIFIED_EXACT",
+      "evidence": "Archive matches: CSV/Parquet/API FT corners 5-6 and 12-1."
+    },
+    {
+      "csv_field": "yellow_cards_home",
+      "parquet_field": "stats.yellowcards[home]",
+      "parquet_paths": [
+        "stats.yellowcards"
+      ],
+      "api_paths": [
+        "data.stats.yellowcards"
+      ],
+      "class": "VERIFIED_EXACT",
+      "evidence": "Betfair archive match: CSV yellow 1-4 equals Parquet stats.yellowcards and API yellowcards. Red cards were empty in CSV on that match."
+    },
+    {
+      "csv_field": "yellow_cards_away",
+      "parquet_field": "stats.yellowcards[away]",
+      "parquet_paths": [
+        "stats.yellowcards"
+      ],
+      "api_paths": [
+        "data.stats.yellowcards"
+      ],
+      "class": "VERIFIED_EXACT",
+      "evidence": "Same as yellow_cards_home."
+    },
+    {
+      "csv_field": "odds_ft_home",
+      "parquet_field": null,
+      "parquet_paths": [],
+      "api_paths": [
+        "data.odds / bet365 ft_result.home (scalar used in comparison)"
+      ],
+      "class": "VERIFIED_EXACT",
+      "evidence": "Archive matches: CSV odds_ft_* 1.95/3.35/3.90 and 1.36/4.25/6.76 equalled the API FT odds scalars compared in equivalence_comparison.json. Opening/closing/peak subfields were not shown to be the same cell. Parquet historical bf_odds is a different product (BACK/LAY ladders) and is not claimed equivalent."
+    },
+    {
+      "csv_field": "odds_ft_draw",
+      "parquet_field": null,
+      "parquet_paths": [],
+      "api_paths": [
+        "data.odds / bet365 ft_result.draw (scalar used in comparison)"
+      ],
+      "class": "VERIFIED_EXACT",
+      "evidence": "Same as odds_ft_home."
+    },
+    {
+      "csv_field": "odds_ft_away",
+      "parquet_field": null,
+      "parquet_paths": [],
+      "api_paths": [
+        "data.odds / bet365 ft_result.away (scalar used in comparison)"
+      ],
+      "class": "VERIFIED_EXACT",
+      "evidence": "Same as odds_ft_home."
+    },
+    {
+      "csv_field": "id_betfair",
+      "parquet_field": null,
+      "parquet_paths": [],
+      "api_paths": [
+        "data.id_betfair",
+        "data[].id_betfair"
+      ],
+      "class": "VERIFIED_EXACT",
+      "identifier_namespace": "betfair_event_id",
+      "evidence": "Archive comparison 2025-09-26 (equivalence_comparison.json / reference_matches.json): Betfair-listed Atletico GO vs America MG has CSV id_betfair=34759166 equal to API events id_betfair=34759166. Non-Betfair Maccabi Kiryat Ata Bialik vs Maccabi Nujeidat Ahmed has CSV id_betfair empty and API id_betfair null. These values are in the betfair_event_id namespace and are not parquet.event_id or API fixture_id (9568409 / 10730319)."
+    },
+    {
+      "csv_field": null,
+      "parquet_field": "event_id",
+      "parquet_paths": [
+        "event_id"
+      ],
+      "api_paths": [
+        "data.fixture_id",
+        "data[].fixture_id"
+      ],
+      "class": "VERIFIED_EXACT",
+      "identifier_namespace": "internal_futodds_match_id",
+      "evidence": "Archive comparison 2025-09-26: parquet event_id equals API fixture_id on both test matches (9568409 Atletico GO vs America MG; 10730319 Maccabi Kiryat Ata Bialik vs Maccabi Nujeidat Ahmed). The parquet column name event_id is a legacy alias for the internal Futodds match id, not the Betfair event id."
+    },
+    {
+      "csv_field": "home",
+      "parquet_field": "home_name",
+      "parquet_paths": [
+        "home_name"
+      ],
+      "api_paths": [
+        "data.home_name",
+        "data.home_team_name",
+        "data.home"
+      ],
+      "class": "VERIFIED_PARTIAL",
+      "evidence": "Same fixtures were successfully joined across CSV/API/Parquet by fixture/event identity. String-level equality of every name variant (accents, abbreviations) was not exhaustively proven across 21,492 team strings."
+    },
+    {
+      "csv_field": "away",
+      "parquet_field": "away_name",
+      "parquet_paths": [
+        "away_name"
+      ],
+      "api_paths": [
+        "data.away_name",
+        "data.away_team_name",
+        "data.away"
+      ],
+      "class": "VERIFIED_PARTIAL",
+      "evidence": "Same as home."
+    },
+    {
+      "csv_field": null,
+      "parquet_field": "stats.xg",
+      "parquet_paths": [
+        "stats.xg"
+      ],
+      "api_paths": [
+        "data.stats.xg",
+        "data.xg"
+      ],
+      "class": "VERIFIED_EXACT",
+      "evidence": "Betfair archive match: API xG 0.6-0.5 equals Parquet stats.xg 0.60-0.50. No this-match xG column was identified in the CSV 545-column set (CSV extra_* xG fields are averages)."
+    },
+    {
+      "csv_field": null,
+      "parquet_field": "pressure_indices",
+      "parquet_paths": [
+        "pressure_indices"
+      ],
+      "api_paths": [
+        "data.pressure_indices"
+      ],
+      "class": "SOURCE_SPECIFIC",
+      "evidence": "Present in original Parquet and on live API endpoints. Absent from /matches-ended-result on the archive tests (pressure_in_api_ended_result=false). Not a CSV column."
+    },
+    {
+      "csv_field": null,
+      "parquet_field": "opta_data",
+      "parquet_paths": [
+        "opta_data"
+      ],
+      "api_paths": [
+        "data.opta_data"
+      ],
+      "class": "SOURCE_SPECIFIC",
+      "evidence": "Present in Parquet on the Betfair archive match; absent from ended-result. /matches-opta-insights returned 404 on the upcoming test fixture."
+    },
+    {
+      "csv_field": null,
+      "parquet_field": "bf_odds",
+      "parquet_paths": [
+        "bf_odds"
+      ],
+      "api_paths": [
+        "data.bf_odds",
+        "/matches-betfair-prelive-odds",
+        "/matches-betfair-live-odds"
+      ],
+      "class": "SOURCE_SPECIFIC",
+      "evidence": "Historical BACK/LAY ladders are in the original Parquet. Free API historical prelive-odds for event 34759166 returned 404. Not claimed equivalent to CSV decimal odds_ft_*."
+    },
+    {
+      "csv_field": "index_roma_nivel",
+      "parquet_field": null,
+      "parquet_paths": [],
+      "api_paths": [],
+      "class": "SOURCE_SPECIFIC",
+      "evidence": "CSV PRE-MATCH only among the sources exercised. /matches-indicators on upcoming 12077121 returned CV and custo_do_gol but no ROMA fields."
+    },
+    {
+      "csv_field": "index_roma_score",
+      "parquet_field": null,
+      "parquet_paths": [],
+      "api_paths": [],
+      "class": "SOURCE_SPECIFIC",
+      "evidence": "Same as index_roma_nivel."
+    }
+  ],
+  "token_endpoints_status": {
+    "/matches-betfair-upcoming": {
+      "status": null,
+      "doc_file": "e13.txt",
+      "usable_prematch": "YES",
+      "n_documented_fields": 14
+    },
+    "/matches-betfair-live": {
+      "status": null,
+      "doc_file": "e14.txt",
+      "usable_prematch": "LIMITED_IF_TIME_STATUS_NOT_STARTED",
+      "n_documented_fields": 44
+    },
+    "/matches-betfair-live-odds": {
+      "status": null,
+      "doc_file": "e18.txt",
+      "usable_prematch": "NO_LIVE_ENDPOINT",
+      "n_documented_fields": 32
+    },
+    "/matches-betfair-prelive-odds": {
+      "status": null,
+      "doc_file": "e19.txt",
+      "usable_prematch": "YES_CURRENT_PRELIVE_ONLY",
+      "n_documented_fields": 3
+    },
+    "/matches-bookmaker-odds": {
+      "status": null,
+      "doc_file": "e20.txt",
+      "usable_prematch": "YES_CURRENT_UPCOMING_PARTIAL_HISTORY",
+      "n_documented_fields": 3
+    },
+    "/dashboard-csv-api": {
+      "status": null,
+      "doc_file": null,
+      "usable_prematch": "CANDIDATE_UNVERIFIED",
+      "n_documented_fields": 3
+    },
+    "/matches-ai-pregame": {
+      "status": "PENDING_OWNER_JSON_SAMPLE",
+      "doc_file": null,
+      "usable_prematch": "UNKNOWN",
+      "n_documented_fields": 0
+    }
+  },
+  "notes": [
+    "CSV coverage statistics come from the 25/25 MASTER PASS lossless audit (272,119 rows, 545 original columns, 25 months).",
+    "Parquet nested paths and null rates come from ONE original daily file (2025-09-26.parquet, 46,320 rows) read-only. Coverage is explicitly PARTIAL (1 of 437 Codex MASTER daily files). The dictionary is structured for progressive enrichment from a future Codex MASTER census. Codex Parquet MASTER was not opened and was not written.",
+    "API fields come from the Free API verification of 2026-11-30 (34 requests, already consumed before PL-9). PL-9 made zero additional API calls.",
+    "Token fields are documentation-only. /dashboard-csv-api rejected the Bearer API key (401 Missing token parameter). /matches-ai-pregame is PENDING_OWNER_JSON_SAMPLE: no Token JSON example is stored on the box; integration waits for the owner's saved sample (0 API/Token calls).",
+    "Identifier namespaces: parquet.event_id <-> api.fixture_id is the internal Futodds match id (verified 9568409 / 10730319). csv.id_betfair <-> api.id_betfair is the distinct Betfair event id namespace (verified 34759166 vs empty/null). An earlier draft incorrectly marked csv.id_betfair == parquet.event_id as VERIFIED_EXACT; that link was removed on 2026-11-30 (correction PL9-IDNS-001). API data.event_id is an overloaded field name (legacy fixture alias on some list endpoints; Betfair event id on Betfair odds endpoints) and is not assigned a single namespace.",
+    "Futodds CSV probabilities are in percentage points (values such as 46.57), inferred from observed samples; not independently confirmed as a vendor unit declaration.",
+    "Competition names are not unique league identities: 1,591 distinct competition strings vs 1,903 (country, competition) pairs."
+  ],
+  "rules": {
+    "no_unverified_equivalence": true,
+    "allowed_equivalence_classes": [
+      "VERIFIED_EXACT",
+      "VERIFIED_PARTIAL",
+      "CANDIDATE_UNVERIFIED",
+      "SOURCE_SPECIFIC"
+    ],
+    "api_calls_this_task": 0,
+    "token_calls_this_task": 0,
+    "parquet_master_unread": true,
+    "parquet_sample": "/workspace/futodds/api_test/archive/2025-09-26.parquet"
+  }
+}

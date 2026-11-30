@@ -3,7 +3,7 @@
 PYTEST ?= pytest
 PYTEST_FAST_EXPR = not hard and not real_data and not full
 
-.PHONY: test test-fast test-hard test-real-data test-full
+.PHONY: test test-fast test-hard test-real-data test-real test-full
 
 test: test-fast
 
@@ -13,10 +13,12 @@ test-fast:
 test-hard:
 	$(PYTEST) -m "hard"
 
-test-real-data:
-	$(PYTEST) -m "real_data"
+# Certification: fail closed if mandatory real datasets are missing.
+test-real-data test-real:
+	FUTODDS_STRICT_DATA=1 $(PYTEST) -m "real_data"
 
-# FULL = every collected test that is available in this environment.
-# real_data tests are skipped unless datasets/credentials are present.
+# FULL certification = every collected test. FUTODDS_STRICT_DATA=1 makes
+# real_data tests pytest.fail (not skip) when mandatory datasets are absent,
+# so a certification run cannot exit 0 with those tests skipped.
 test-full:
-	$(PYTEST)
+	FUTODDS_STRICT_DATA=1 $(PYTEST)
