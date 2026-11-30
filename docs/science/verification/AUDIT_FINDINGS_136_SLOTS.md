@@ -12,10 +12,10 @@ Independent references:
 `tests/scientific/batch2_independent_references.py`.
 These modules do not import `futodds`.
 
-Suite counts are the **collected** scientific + package certification tests
-at the end of this PR; the line
-`TEST_COUNT_PLACEHOLDER` is replaced after the full
-`FUTODDS_STRICT_DATA=1 FUTODDS_CERT_MODE=FULL` run.
+Full certification run (`FUTODDS_STRICT_DATA=1 FUTODDS_CERT_MODE=FULL`,
+`/workspace/.venv-futodds`, 2026-11-30 19:40:23 CET (Europe/Rome, UTC+1)):
+**697 passed, 0 failed, 0 skipped.** This replaces the Batch 1 line that
+incorrectly said “65 tests”.
 
 ## Status after PL-16_MATH_FIXES (511 catalog slots)
 
