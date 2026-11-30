@@ -305,7 +305,16 @@ def test_official_catalog_is_the_511_slot_source_not_the_fixture():
     counts = {}
     for slot in slots:
         counts[slot.technical_status] = counts.get(slot.technical_status, 0) + 1
-    assert counts == {"IMPLEMENTED": 273, "CATALOGUED": 194, "UNRESOLVED": 44}
+    # Batch 3 (t460u) moves CATALOGUED slots to IMPLEMENTED progressively;
+    # the loader must agree with the official catalog counts, the 44
+    # UNRESOLVED never change and IMPLEMENTED + CATALOGUED stays 467.
+    import json as _json
+
+    official_counts = _json.loads(official.read_text(encoding="utf-8"))["counts"]["by_status"]
+    assert counts == official_counts
+    assert counts["UNRESOLVED"] == 44
+    assert counts["IMPLEMENTED"] + counts.get("CATALOGUED", 0) == 467
+    assert counts["IMPLEMENTED"] >= 273
     fixture_slots = load_slots(fixture)
     assert len(fixture_slots) == 511
     # The fixture remains usable for isolated planner tests, but the validator

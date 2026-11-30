@@ -4,13 +4,13 @@
   "family": "MATH_CALCULATION",
   "category": "Money Management e matematica del rischio",
   "subcategory": "MATH_CALCULATION",
-  "scientific_description": "Portfolio Standard Deviation (slot 260, family MATH_CALCULATION). Provenance class: STANDARD_SCIENTIFIC. Named catalog entry only. No independently verified equation is recorded in PL-16 Batch 1. A formula will not be invented to fill this slot.",
-  "equation_latex": "NOT_YET_DOCUMENTED_PENDING_IMPLEMENTATION_AND_LITERATURE_REVIEW — no formula invented in this batch.",
-  "derivation": "Derivation is the textbook identity or laboratory definition stated in equation_latex. A longer derivation is recorded under docs/science/derivations/ when the slot is a named standard method verified in this batch.",
-  "variables": "SEE_CARD",
+  "scientific_description": "Portfolio Standard Deviation (slot 260, family MATH_CALCULATION). Provenance class: STANDARD_SCIENTIFIC. Standard published method; technical laboratory implementation. Not a Futodds vendor formula. OpenRouter lab cards used as theory input only. Not trained, calibrated or scientifically validated OOS.",
+  "equation_latex": "σ_p = √(wᵀΣw), Σ symmetric PSD.",
+  "derivation": "σ_p = √(wᵀΣw), Σ symmetric PSD.",
+  "variables": "See implementation signature.",
   "parameters_and_hyperparameters": "SEE equation and implementation defaults in the referenced Python symbol. Hyperparameters (windows, half-lives, bin counts, K, T) are caller-supplied unless a default is documented in source.",
   "units": "Probabilities are dimensionless in [0,1]. Goals are non-negative integer counts. Elo ratings are dimensionless rating points. Odds are decimal prices. Rates are goals per match unless stated otherwise.",
-  "statistical_assumptions": "SEE_CARD",
+  "statistical_assumptions": "√ of slot 259; adds PSD/symmetry validation.",
   "theoretical_algorithm_steps": [
     "Identify the published or laboratory definition actually claimed (never a reconstructed vendor formula).",
     "Write the equation or algorithm from that definition, including domain and parameters.",
@@ -18,33 +18,33 @@
     "Compare the FUTODDS implementation to the independent reference within a declared tolerance, or record a discrepancy.",
     "Separately, and only later, assess out-of-sample predictive quality. Mathematical agreement is not scientific validation."
   ],
-  "required_data": "SEE_CARD",
+  "required_data": "See implementation signature.",
   "applicability_conditions": "Live scope declared in the catalog: PRE_ONLY. PRE-MATCH components must not ingest post-kickoff information. The domain of the equation (non-negative rates, probabilities in [0,1], odds > 0, etc.) must be respected.",
-  "edge_cases": "λ=0 Poisson mass at 0; negative parameters must be rejected; log-loss clipped at ε; zero-mass distributions cannot be renormalised; future ages (negative) are leakage and must be rejected; π outside [0,1] for ZIP should be rejected (see audit for ±inf). Catalogued slot only. No independent mathematical verification in PL-16 Batch 1. A missing formula is not invented.",
-  "numeric_examples": "No numeric example is invented for an unverified or unresolved slot.",
-  "expected_results": "No independent numeric comparison was executed for this slot in PL-16 Batch 1.",
+  "edge_cases": "Invalid inputs fail closed (ScienceBatch3Error); see tests/science/test_batch3_hard.py.",
+  "numeric_examples": "Synthetic numeric checks in tests/science/test_batch3_unit.py.",
+  "expected_results": "Assertions in the unit/HARD/independent-verification tests.",
   "variants": "Variants, if any, are listed only when a published alternative is identified. None are invented.",
-  "limitations": "Catalogued slot only. No independent mathematical verification in PL-16 Batch 1. A missing formula is not invented.",
+  "limitations": "√ of slot 259; adds PSD/symmetry validation.",
   "academic_sources": [
     {
-      "citation": "Named catalog entry only. No independently verified equation is recorded in PL-16 Batch 1. A formula will not be invented to fill this slot.",
-      "doi_or_standard_ref": "PENDING_LITERATURE_VERIFICATION",
-      "verified_in_this_batch": false
+      "citation": "Markowitz, H. (1952). Portfolio Selection. J. Finance 7(1), 77–91.",
+      "doi_or_standard_ref": "10.1111/j.1540-6261.1952.tb01525.x",
+      "verified_in_this_batch": true
     }
   ],
   "formula_dependencies": "None recorded beyond the symbols named in implementation_symbol.",
   "prematch_live_applicability": "PRE_ONLY",
-  "implementation_module": "NOT_IMPLEMENTED",
-  "implementation_symbol": "NOT_IMPLEMENTED",
+  "implementation_module": "futodds.science.market_engines_b3",
+  "implementation_symbol": "portfolio_standard_deviation",
   "shared_symbol_warning": "",
-  "independent_reference_method": "NOT_YET_EXECUTED",
-  "test_evidence": "No independent mathematical test was executed for this symbol in PL-16 Batch 1. Prior unit tests are not treated as scientific certification.",
-  "math_equivalence_state": "NOT_YET_VERIFIED",
-  "math_max_abs_error": "PENDING_DOCUMENTATION",
-  "hard_test_state": "NOT_RUN",
+  "independent_reference_method": "Compared with numpy std of simulated portfolio returns (large sample) and √ of slot 259 portfolio_variance.",
+  "test_evidence": "tests/science/test_batch3_unit.py::test_slot_unit[260] tests/science/test_batch3_hard.py::test_slot_hard[260] tests/scientific/test_batch3_independent_verification.py::test_independent_reference[260] scientifically_validated_oos=NO",
+  "math_equivalence_state": "VERIFIED_INDEPENDENT",
+  "math_max_abs_error": "within tolerances asserted in tests/scientific/test_batch3_independent_verification.py",
+  "hard_test_state": "PASS",
   "real_data_test_state": "NOT_RUN",
   "predictive_oos_state": "NOT_RUN",
-  "overall_scientific_certification": "NOT_CERTIFIED",
+  "overall_scientific_certification": "MATHEMATICALLY_VERIFIED_ONLY",
   "formula_provenance_class": "STANDARD_SCIENTIFIC",
   "scientific_version_history": [
     {
@@ -55,6 +55,8 @@
       "author": "PL-16",
       "destructive": false
     },
-    "2026-11-30 CET (Europe/Rome, UTC+1) PL-16_MATH_FIXES: catalog status CATALOGUED; math=NOT_YET_VERIFIED; cert=NOT_CERTIFIED."
-  ]
+    "2026-11-30 CET (Europe/Rome, UTC+1) PL-16_MATH_FIXES: catalog status CATALOGUED; math=NOT_YET_VERIFIED; cert=NOT_CERTIFIED.",
+    "2026-11-30 CET (Europe/Rome, UTC+1) BATCH3_3A (t460u): IMPLEMENTED futodds.science.market_engines_b3::portfolio_standard_deviation; math=VERIFIED_INDEPENDENT; scope=PRE_MATCH; not OOS-certified."
+  ],
+  "batch3_scope": "PRE_MATCH"
 }

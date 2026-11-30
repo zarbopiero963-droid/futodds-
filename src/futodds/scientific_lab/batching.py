@@ -250,9 +250,17 @@ def load_official_catalog(repo_root: str | Path) -> list[Slot]:
 
     cat_status = Counter(str(row.get("status") or "").strip() for row in raw_slots)
     reg_status = Counter(str(row.get("catalog_technical_status") or "").strip() for row in registry_rows)
-    expected = {"IMPLEMENTED": 273, "CATALOGUED": 194, "UNRESOLVED": 44}
-    if dict(cat_status) != expected:
-        raise ValueError(f"official catalog_511.json status counts {dict(cat_status)} != {expected}")
+    # Invariants (t460u Batch 3 moves CATALOGUED -> IMPLEMENTED progressively):
+    # exactly 44 UNRESOLVED, IMPLEMENTED + CATALOGUED = 467, never below the
+    # 273 implemented after PR #18/#19, and registry/status must agree.
+    expected = dict(cat_status)
+    if (
+        set(expected) - {"IMPLEMENTED", "CATALOGUED", "UNRESOLVED"}
+        or expected.get("UNRESOLVED", 0) != 44
+        or expected.get("IMPLEMENTED", 0) + expected.get("CATALOGUED", 0) != 467
+        or expected.get("IMPLEMENTED", 0) < 273
+    ):
+        raise ValueError(f"official catalog_511.json status counts {expected} violate the 467/44 invariants")
     if dict(reg_status) != expected:
         raise ValueError(f"official registry status counts {dict(reg_status)} != {expected}")
 
