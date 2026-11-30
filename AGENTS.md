@@ -22,7 +22,7 @@ Valide per qualsiasi agente autorizzato (Grok, Codex, Claude Code, Cursor o succ
 | Motori LIVE | Vietati nella ROADMAP MASTER V6 | I Parquet LIVE sono solo patrimonio storico per statistiche PRE-MATCH. |
 | MASTER Parquet di Codex | Sola lettura e piano di riconciliazione | Mai scrivere `MASTER_LOCK.json` o i checkpoint Parquet MASTER. |
 | 44 slot UNRESOLVED | Restano UNRESOLVED | Vietato inventare nomi o formule e attribuirli a Futodds. |
-| Certificazione scientifica | Promozione solo con evidenze | `IMPLEMENTED` ≠ `TRAINED` ≠ `CALIBRATED` ≠ `SCIENTIFICALLY_VALIDATED`. I 54 test della GitHub PR #9 non certificano i 53 componenti. Dopo la PR #12: 136 IMPLEMENTED, 9 TRAINED+VALIDATED (OOS misurato, non superiorità vs Futodds). |
+| Certificazione scientifica | Promozione solo con evidenze | `IMPLEMENTED` ≠ `TRAINED` ≠ `CALIBRATED` ≠ `SCIENTIFICALLY_VALIDATED`. I 54 test della GitHub PR #9 non certificano i 53 componenti. Dopo la PR #12: 136 IMPLEMENTED. Dopo il batch 2 di questa integrazione: 273 IMPLEMENTED / 194 CATALOGUED / 44 UNRESOLVED; 9 TRAINED restano `OOS_EVALUATED_PENDING_TEMPORAL_RECERTIFICATION` (OOS misurato, non superiorità vs Futodds; `scientifically_validated_oos` = 0). |
 | Progetti terzi | Completamente isolati | BETWATCH, TXODDS, MatchPilot, Pickfair. |
 
 Roadmap: identificativi di piano `RM-PR-01`…`RM-PR-50` in [docs/ROADMAP_PREMATCH_V6.md](docs/ROADMAP_PREMATCH_V6.md). Non coincidono con i numeri delle pull request GitHub.
