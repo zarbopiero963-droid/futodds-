@@ -464,3 +464,77 @@ def test_second_runner_is_rejected_while_lock_is_held(tmp_path: Path):
     with pytest.raises(TakeoverRefused):
         ArchiveRunner(cfg).run()
     holder.release()
+
+
+def test_isolated_selected_days_recertify_codex_preserved_until_local_pass(tmp_path: Path):
+    """Isolated --days windows recertify Codex-preserved days into the isolated root."""
+    backend = InMemoryDriveBackend()
+    store = GoogleDriveStore(backend, root_folder_id="root", isolated=True)
+    orig = store.mkdir("originals")
+    for day, events in (("2025-09-16", [1]), ("2025-09-17", [1, 2])):
+        src = write_daily_parquet(tmp_path / f"{day}.parquet", day=day, event_ids=events, rows_per_event=1)
+        store.upload(src, name=src.name, folder_id=orig.file_id)
+    # Seed a Codex-preserved 17 in the isolated checkpoint, as import_codex_state would.
+    work = tmp_path / "run-iso"
+    work.mkdir()
+    from futodds.parquet_master.config import RESERVED_CHECKPOINT_NAME
+    ckpt = CheckpointStore(work / RESERVED_CHECKPOINT_NAME, mode="isolated", allow_reserved_name=True)
+    ckpt.import_codex_state(_codex_checkpoint(), lossless_listing=_lossless_listing())
+    assert ckpt.should_skip("2025-09-17.parquet") is True
+    cfg = RunConfig(
+        store=store,
+        work_dir=work,
+        originals_folder_id=orig.file_id,
+        isolated_root_folder_id="root",
+        selected_days=["2025-09-16.parquet", "2025-09-17.parquet"],
+        import_codex=False,  # checkpoint already imported above; runner will load it from work_dir
+        workers=1,
+        mode="isolated",
+    )
+    # Pre-seed the runner work dir checkpoint with the imported Codex state.
+    ckpt.path.write_text(ckpt.path.read_text(encoding="utf-8"), encoding="utf-8")
+    out = ArchiveRunner(cfg).run()
+    assert "2025-09-16.parquet" in out["committed"]
+    assert "2025-09-17.parquet" in out["committed"]
+    assert not out["errors"]
+
+
+
+def test_resume_hydrates_remote_isolated_checkpoint_and_skips_completed_day(tmp_path: Path):
+    """Clean work dir + Drive checkpoint: already MASTER_PASS days are not redone."""
+    backend = InMemoryDriveBackend()
+    store = GoogleDriveStore(backend, root_folder_id="root", isolated=True)
+    orig = store.mkdir("originals")
+    days = []
+    for day, events in (("2025-09-16", [11, 22]), ("2025-09-17", [11, 33])):
+        src = write_daily_parquet(tmp_path / f"{day}.parquet", day=day, event_ids=events, rows_per_event=2)
+        store.upload(src, name=src.name, folder_id=orig.file_id)
+        days.append(src.name)
+    first_dir = tmp_path / "run-first"
+    out1 = ArchiveRunner(RunConfig(
+        store=store,
+        work_dir=first_dir,
+        originals_folder_id=orig.file_id,
+        isolated_root_folder_id="root",
+        selected_days=["2025-09-16.parquet"],
+        import_codex=False,
+        workers=1,
+        mode="isolated",
+    )).run()
+    assert out1["committed"] == ["2025-09-16.parquet"]
+    # Fresh empty work dir — only the remote isolated checkpoint is available.
+    second_dir = tmp_path / "run-clean"
+    out2 = ArchiveRunner(RunConfig(
+        store=store,
+        work_dir=second_dir,
+        originals_folder_id=orig.file_id,
+        isolated_root_folder_id="root",
+        selected_days=days,
+        import_codex=False,
+        workers=1,
+        mode="isolated",
+        resume=True,
+    )).run()
+    assert "2025-09-16.parquet" not in out2["committed"]
+    assert out2["committed"] == ["2025-09-17.parquet"]
+    assert not out2["errors"]

@@ -32,6 +32,7 @@ from futodds.parquet_master.config import (
 )
 from futodds.parquet_master.drive import GoogleDriveStore, RemoteObject
 from futodds.parquet_master.errors import (
+    DriveError,
     IsolatedModeError,
     ResourceSuspended,
     TakeoverRefused,
@@ -168,6 +169,36 @@ class ArchiveRunner:
         if self._heartbeat_thread is not None:
             self._heartbeat_thread.join(timeout=5)
 
+    def _hydrate_checkpoint_from_drive(self) -> None:
+        """On --resume, load MASTER_CHECKPOINT.json from the isolated Drive root.
+
+        A clean GitHub checkout has an empty work dir. Progress lives on Drive,
+        so resume must not depend on a previous machine's local files.
+        """
+        if not self.cfg.resume or self.cfg.store is None:
+            return
+        folder_id = self.cfg.isolated_root_folder_id or self.cfg.store.root_folder_id
+        if not folder_id:
+            return
+        matches = self.cfg.store.list_by_name(RESERVED_CHECKPOINT_NAME, folder_id)
+        if len(matches) > 1:
+            raise DriveError(
+                f"duplicate {RESERVED_CHECKPOINT_NAME} in isolated root {folder_id}: "
+                f"{[m.file_id for m in matches]}. Fail-closed."
+            )
+        if not matches:
+            return
+        dest = self.work_dir / RESERVED_CHECKPOINT_NAME
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        self.cfg.store.download(matches[0].file_id, dest)
+        self.checkpoint = CheckpointStore(
+            dest,
+            mode=self.cfg.mode,
+            allow_reserved_name=bool(self.cfg.isolated_root_folder_id),
+            store=self.cfg.store,
+            folder_id=folder_id,
+        )
+
     def _import_codex_if_needed(self) -> None:
         if not self.cfg.import_codex:
             return
@@ -218,13 +249,29 @@ class ArchiveRunner:
             raise IsolatedModeError("isolated root cannot be a Codex MASTER folder")
         if cfg.authorize_takeover and cfg.mode == "isolated" and not cfg.isolated_root_folder_id:
             raise IsolatedModeError("refusing unauthorized Codex takeover")
+        self._hydrate_checkpoint_from_drive()
         self._import_codex_if_needed()
         originals = discover_originals(cfg.store, cfg.originals_folder_id)
         if cfg.selected_days:
             wanted = {day_name(d) for d in cfg.selected_days}
             originals = [o for o in originals if o.name in wanted]
         # Autonomous discovery of the full 437-file archive (or the requested slice).
-        queue = [o for o in originals if not self.checkpoint.should_skip(o.name)]
+        def _isolated_master_pass(name: str) -> bool:
+            """True only if THIS isolated checkpoint already recorded a fresh MASTER_PASS."""
+            for e in self.checkpoint.data.get("committed", []):
+                if day_name(e.get("source_file")) != name:
+                    continue
+                if e.get("status") == "MASTER_PASS" and not e.get("preserved"):
+                    return True
+            return False
+
+        if cfg.selected_days and cfg.mode == "isolated":
+            # Isolated E2E / explicit day window recertifies even Codex-preserved
+            # days into the isolated root. They are not skipped unless this
+            # isolated run already committed them.
+            queue = [o for o in originals if not _isolated_master_pass(o.name)]
+        else:
+            queue = [o for o in originals if not self.checkpoint.should_skip(o.name)]
         # Explicit recertification of 2025-09-16 first when present.
         def _prio(obj: RemoteObject) -> tuple[int, str]:
             name = obj.name
