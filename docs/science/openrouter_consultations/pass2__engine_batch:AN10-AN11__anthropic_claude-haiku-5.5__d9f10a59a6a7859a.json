@@ -1,0 +1,399 @@
+{
+  "consultation_id": "pass2__engine_batch:AN10-AN11__anthropic_claude-haiku-5.5__d9f10a59a6a7859a",
+  "batch_id": "engine_batch:AN10-AN11",
+  "slot_ids": [
+    "AN10",
+    "AN11"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:24:56.671800+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:24:56.671800+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"PROBABILISTIC_ENGINE\",\n  \"category\": \"12 advanced analytical systems\",\n  \"batch_id\": \"engine_batch:AN10-AN11\",\n  \"batch_kind\": \"engine_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"AN10\",\n      \"family\": \"PROBABILISTIC_ENGINE\",\n      \"category\": \"12 advanced analytical systems\",\n      \"name\": \"Probability Calibration Engine\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"AN11\",\n      \"family\": \"PROBABILISTIC_ENGINE\",\n      \"category\": \"12 advanced analytical systems\",\n      \"name\": \"Prediction Confidence Engine\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"AN10\",\n      \"formula_name\": \"Probability Calibration Engine (theoretical formulation: reliability mapping via isotonic regression and Platt scaling, evaluated with Brier score and expected calibration error)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Calibration condition: } P(Y=1 \\\\mid \\\\hat{p}=p) = p \\\\quad \\\\forall p \\\\in [0,1]. \\\\\\\\ \\\\text{Brier score: } BS = \\\\frac{1}{N}\\\\sum_{i=1}^{N}(\\\\hat{p}_i - y_i)^2. \\\\\\\\ \\\\text{Expected calibration error: } ECE = \\\\sum_{m=1}^{M}\\\\frac{|B_m|}{N}\\\\left|\\\\text{acc}(B_m)-\\\\text{conf}(B_m)\\\\right|. \\\\\\\\ \\\\text{Platt scaling: } \\\\sigma(a\\\\,s_i + b) = \\\\frac{1}{1+e^{-(a s_i + b)}}. \\\\\\\\ \\\\text{Isotonic map: } g^{\\\\*} = \\\\arg\\\\min_{g \\\\text{ nondecreasing}} \\\\sum_{i=1}^{N}(y_i - g(\\\\hat{p}_i))^2.\",\n      \"derivation_latex\": \"1. Calibration is defined as the conditional-probability identity above. 2. Proper scoring rule decomposition (Murphy, 1973): BS = \\\\text{REL} - \\\\text{RES} + \\\\text{UNC}, where REL = \\\\frac{1}{N}\\\\sum_m |B_m|(\\\\bar{p}_m-\\\\bar{y}_m)^2 measures miscalibration, RES measures resolution and UNC = \\\\bar{y}(1-\\\\bar{y}). 3. Platt scaling fits a two-parameter logistic map on raw scores s_i by maximum likelihood, using smoothed targets t_i = (N_+ + 1)/(N_+ + 2) for positives and 1/(N_- + 2) for negatives to avoid overfitting. 4. Isotonic regression solves the pool-adjacent-violators (PAV) problem, a convex optimization over the monotone cone, yielding a piecewise-constant nondecreasing map. 5. ECE is a binned L1 approximation to the calibration gap; it is biased by the binning scheme.\",\n      \"variables\": [\n        {\"name\": \"p_hat_i\", \"meaning\": \"Predicted probability for event i\", \"unit\": \"dimensionless in [0,1]\"},\n        {\"name\": \"y_i\", \"meaning\": \"Observed binary outcome\", \"unit\": \"dimensionless in {0,1}\"},\n        {\"name\": \"N\", \"meaning\": \"Number of forecasts in evaluation sample\", \"unit\": \"count\"},\n        {\"name\": \"B_m\", \"meaning\": \"Set of forecasts in bin m\", \"unit\": \"count of events\"},\n        {\"name\": \"M\", \"meaning\": \"Number of probability bins\", \"unit\": \"count\"},\n        {\"name\": \"s_i\", \"meaning\": \"Raw (uncalibrated) model score\", \"unit\": \"dimensionless logit or score\"},\n        {\"name\": \"a, b\", \"meaning\": \"Platt slope and intercept\", \"unit\": \"dimensionless\"},\n        {\"name\": \"g\", \"meaning\": \"Nondecreasing calibration map\", \"unit\": \"dimensionless in [0,1]\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"M (bin count)\", \"role\": \"controls bias–variance trade-off of ECE\", \"typical_range\": \"10–20 equal-width bins; adaptive equal-mass bins for small N\"},\n        {\"name\": \"Platt smoothing targets\", \"role\": \"regularizes logistic fit\", \"typical_range\": \"Platt (1999) target smoothing\"},\n        {\"name\": \"Isotonic minimum block size\", \"role\": \"prevents overfitting of PAV\", \"typical_range\": \"≥ 100 samples per block recommended in literature\"},\n        {\"name\": \"Cross-validation folds K\", \"role\": \"out-of-sample calibration estimation\", \"typical_range\": \"5–10\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Exchangeability of forecast–outcome pairs between calibration and deployment sample\",\n        \"Outcomes are conditionally independent given the forecast (for variance formulas)\",\n        \"Sufficient sample size per bin for stable accuracy estimates\",\n        \"Stationarity of the data-generating process across the calibration window\",\n        \"Isotonic assumption: true calibration map is monotone in the forecast\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Partition the evaluation sample into K folds, respecting temporal ordering if outcomes are time-dependent.\",\n        \"2. On each training fold, fit a candidate calibration map g (Platt: maximize Bernoulli likelihood with smoothed targets; isotonic: solve PAV).\",\n        \"3. Apply g to held-out forecasts and compute BS, log-loss and ECE on the held-out fold.\",\n        \"4. Aggregate metrics across folds and report decomposition REL, RES, UNC.\",\n        \"5. Select between Platt and isotonic by minimizing out-of-fold BS; prefer Platt when N is small, isotonic when N is large and the reliability curve is nonsigmoidal.\",\n        \"6. Refit the selected map on the full calibration sample and freeze it for deployment.\"\n      ],\n      \"required_data\": [\n        \"Historical forecast probabilities p_hat_i and binary realized outcomes y_i\",\n        \"Timestamps or ordering to enforce temporal validation\",\n        \"Context variables if conditional calibration by segment is required\"\n      ],\n      \"applicability_conditions\": [\n        \"Outcomes are binary or can be reduced to binary events\",\n        \"Forecasts are probabilistic and not already deterministic labels\",\n        \"Calibration sample is representative of the target deployment regime\"\n      ],\n      \"edge_cases\": [\n        \"Extreme forecasts at 0 or 1 cause log-loss divergence; clip to [eps, 1-eps]\",\n        \"Empty or near-empty bins make ECE unstable\",\n        \"Class imbalance inflates BS toward UNC; use Brier skill score relative to base rate\",\n        \"Non-stationarity invalidates a fixed map; detect drift before reuse\",\n        \"Isotonic overfitting when N is small produces step functions with ties\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"N = 1000 forecasts split into M = 10 equal-width bins; in bin m=8 there are |B_8| = 120 forecasts with mean confidence conf = 0.75 and observed accuracy acc = 0.62.\",\n          \"steps\": \"Bin contribution to ECE = (120/1000)·|0.62 − 0.75| = 0.12 · 0.13 = 0.0156. Summing contributions from all bins (assumed total ECE = 0.041 after full computation). Brier score assumed BS = 0.183 with UNC = 0.21 and REL = 0.035.\",\n          \"expected\": \"ECE ≈ 0.041 indicates moderate overconfidence in the upper bins; isotonic recalibration is expected to reduce REL toward 0.01 while preserving resolution, lowering BS to roughly 0.160.\"\n        }\n      ],\n      \"variants\": [\n        \"Beta calibration (three-parameter generalization of Platt for bounded scores)\",\n        \"Temperature scaling for neural networks (single-parameter logit rescaling, special case of Platt with b=0)\",\n        \"Histogram binning (piecewise-constant, nonmonotone analogue of isotonic)\",\n        \"Bayesian binning into quantiles (BBQ) averaging over bin structures\"\n      ],\n      \"limitations\": [\n        \"ECE is sensitive to binning and does not measure resolution\",\n        \"Calibration on one population does not transfer under distribution shift\",\n        \"Isotonic regression requires substantial data to avoid overfitting\",\n        \"Calibration does not improve discrimination (AUC is invariant to monotone maps)\"\n      ],\n      \"sources\": [\n        {\"title\": \"Probabilistic Forecasts, Calibration and Sharpness\", \"authors\": \"Gneiting, T., Balabdaoui, F., Raftery, A.E.\", \"year\": 2007, \"doi\": \"10.1111/j.1467-9868.2007.00587.x\", \"url\": \"https://doi.org/10.1111/j.1467-9868.2007.00587.x\"},\n        {\"title\": \"Obtaining Calibrated Probability Estimates from Decision Trees and Naive Bayesian Classifiers\", \"authors\": \"Zadrozny, B., Elkan, C.\", \"year\": 2001, \"doi\": \"\", \"url\": \"ICML 2001 proceedings\"},\n        {\"title\": \"Transforming Classifier Scores into Accurate Multiclass Probability Estimates\", \"authors\": \"Zadrozny, B., Elkan, C.\", \"year\": 2002, \"doi\": \"10.1145/775047.775151\", \"url\": \"https://doi.org/10.1145/775047.775151\"},\n        {\"title\": \"On Calibration of Modern Neural Networks\", \"authors\": \"Guo, C., Pleiss, G., Sun, Y., Weinberger, K.Q.\", \"year\": 2017, \"doi\": \"\", \"url\": \"ICML 2017 proceedings\"},\n        {\"title\": \"A Vector Partition for the Sum of Squares and the Brier Score\", \"authors\": \"Murphy, A.H.\", \"year\": 1973, \"doi\": \"10.1175/1520-0450(1973)012<0595:AVDOTS>2.0.CO;2\", \"url\": \"https://doi.org/10.1175/1520-0450(1973)012<0595:AVDOTS>2.0.CO;2\"}\n      ],\n      \"dependencies\": [\n        \"Maximum likelihood estimation\",\n        \"Proper scoring rules (Brier, log-loss)\",\n        \"Pool-adjacent-violators algorithm\",\n        \"Cross-validation and temporal validation\",\n        \"Murphy decomposition of the Brier score\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How should calibration be maintained under non-stationary, regime-switching processes?\",\n        \"What is the optimal bin count for ECE under small-sample conditions with heavy tails?\",\n        \"Is conditional calibration across segments identifiable with limited data?\"\n      ]\n    },\n    {\n      \"slot_id\": \"AN11\",\n      \"formula_name\": \"Prediction Confidence Engine (theoretical formulation: Bayesian posterior predictive intervals and Wilson/Clopper–Pearson confidence bounds on predicted probabilities, with information-theoretic entropy-based confidence)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Posterior predictive: } p(\\\\tilde{y}=1 \\\\mid \\\\mathcal{D}) = \\\\int_0^1 \\\\theta\\\\,p(\\\\theta \\\\mid \\\\mathcal{D})\\\\,d\\\\theta. \\\\\\\\ \\\\text{Beta–Binomial update: } \\\\theta \\\\mid k,n \\\\sim \\\\text{Beta}(\\\\alpha_0+k,\\\\ \\\\beta_0+n-k). \\\\\\\\ \\\\text{Wilson interval: } \\\\tilde{p} \\\\pm z_{\\\\alpha/2}\\\\sqrt{\\\\frac{\\\\tilde{p}(1-\\\\tilde{p})}{n}+\\\\frac{z^2_{\\\\alpha/2}}{4n^2}}\\\\Big/\\\\left(1+\\\\frac{z^2_{\\\\alpha/2}}{n}\\\\right). \\\\\\\\ \\\\text{Binary entropy confidence: } H(p) = -p\\\\log_2 p-(1-p)\\\\log_2(1-p),\\\\quad C(p)=1-H(p). \\\\\\\\ \\\\text{Confidence width: } w = U_\\\\alpha - L_\\\\alpha.\",\n      \"derivation_latex\": \"1. Model the unknown event probability θ with a conjugate Beta prior Beta(α0, β0). 2. After observing k successes in n trials, the posterior is Beta(α0+k, β0+n−k) by Bayes' rule since the Binomial likelihood is proportional to θ^k(1−θ)^{n−k}. 3. The posterior predictive for a new binary outcome equals the posterior mean (α0+k)/(α0+β0+n). 4. The Wilson score interval inverts the score test for a binomial proportion: solving |p̂−p|/√(p(1−p)/n) ≤ z_{α/2} for p gives the quadratic whose roots yield the bounds above. 5. Binary entropy H(p) is maximal (1 bit) at p = 1/2 and zero at p∈{0,1}; the complement C(p)=1−H(p) therefore rates certainty of a forecast, a heuristic not a probability. 6. Interval width shrinks as O(1/√n), providing a sample-size-based confidence measure.\",\n      \"variables\": [\n        {\"name\": \"θ\", \"meaning\": \"Latent event probability\", \"unit\": \"dimensionless in [0,1]\"},\n        {\"name\": \"k\", \"meaning\": \"Observed successes\", \"unit\": \"count\"},\n        {\"name\": \"n\", \"meaning\": \"Number of trials\", \"unit\": \"count\"},\n        {\"name\": \"α0, β0\", \"meaning\": \"Beta prior shape parameters\", \"unit\": \"dimensionless > 0\"},\n        {\"name\": \"p̃\", \"meaning\": \"Wilson-adjusted center estimate\", \"unit\": \"dimensionless in [0,1]\"},\n        {\"name\": \"z_{α/2}\", \"meaning\": \"Standard normal quantile\", \"unit\": \"dimensionless\"},\n        {\"name\": \"H(p)\", \"meaning\": \"Binary Shannon entropy\", \"unit\": \"bits\"},\n        {\"name\": \"C(p)\", \"meaning\": \"Entropy-based confidence score\", \"unit\": \"dimensionless in [0,1]\"},\n        {\"name\": \"w\", \"meaning\": \"Confidence interval width\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"α0, β0\", \"role\": \"prior pseudo-counts\", \"typical_range\": \"Jeffreys (0.5, 0.5) or uniform (1, 1); weakly informative values 1–10\"},\n        {\"name\": \"α (significance)\", \"role\": \"controls interval coverage\", \"typical_range\": \"0.05 or 0.10 (95% or 90% intervals)\"},\n        {\"name\": \"Credible level\", \"role\": \"Bayesian interval mass\", \"typical_range\": \"0.8–0.95\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Trials are conditionally independent given θ (exchangeability)\",\n        \"θ is constant over the sample window\",\n        \"Binomial likelihood is an adequate model for the outcome process\",\n        \"Normal approximation underlying Wilson interval holds for moderate n·p(1−p)\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify prior hyperparameters α0, β0 from domain knowledge or noninformative defaults.\",\n        \"2. Compute posterior parameters from observed counts k and n.\",\n        \"3. Derive the posterior predictive probability as the posterior mean.\",\n        \"4. Compute an equal-tailed credible interval from Beta quantiles at α/2 and 1−α/2.\",\n        \"5. Compute the Wilson interval as a frequentist cross-check for the same level.\",\n        \"6. Compute entropy H(p) of the point forecast and derive C(p) as a supplementary confidence descriptor.\",\n        \"7. Report the triple (point estimate, interval, width) and flag cases where w exceeds a pre-specified tolerance.\"\n      ],\n      \"required_data\": [\n        \"Counts of successes and trials supporting each probability estimate\",\n        \"Prior information or pseudo-count specification\",\n        \"Stated significance or credibility level\"\n      ],\n      \"applicability_conditions\": [\n        \"Binary outcomes with conditionally independent trials\",\n        \"Sufficient trials for the normal approximation (n·p and n·(1−p) well above 5 for Wilson)\",\n        \"Stationarity of θ over the aggregation window\"\n      ],\n      \"edge_cases\": [\n        \"Zero or total successes with small n: Wilson interval remains valid while Wald collapses\",\n        \"Strong prior with small n dominates the posterior mean\",\n        \"Entropy-based confidence is maximized at p=0.5 regardless of sample size, so it does not measure epistemic uncertainty\",\n        \"Violation of stationarity makes intervals too narrow\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"k = 34 successes in n = 50 trials, Jeffreys prior α0=β0=0.5, α=0.05.\",\n          \"steps\": \"Posterior = Beta(34.5, 16.5). Posterior mean = 34.5/51 ≈ 0.676. Wilson center p̃ ≈ 0.6808 with z=1.96 gives approximately [0.5394, 0.7941]. Entropy H(0.68) ≈ 0.904 bits, so C ≈ 0.096.\",\n          \"expected\": \"Point forecast ≈ 0.68 with 95% interval roughly [0.54, 0.79]; interval width ≈ 0.25; low entropy-confidence score indicates the forecast is far from certainty, consistent with the wide interval.\"\n        }\n      ],\n      \"variants\": [\n        \"Clopper–Pearson exact interval (inversion of binomial test; conservative)\",\n        \"Wald interval (normal approximation; poor coverage near boundaries)\",\n        \"Hierarchical Beta models for pooled estimates across segments\",\n        \"Jeffreys interval (equal-tailed Beta(k+0.5, n−k+0.5) quantiles)\"\n      ],\n      \"limitations\": [\n        \"Entropy-based confidence is a heuristic, not a calibrated probability of correctness\",\n        \"Intervals describe sampling uncertainty of θ but not model misspecification\",\n        \"Credible intervals depend on prior choice when n is small\",\n        \"Coverage of Wilson interval is approximate for small n\"\n      ],\n      \"sources\": [\n        {\"title\": \"Interval Estimation for a Binomial Proportion\", \"authors\": \"Brown, L.D., Cai, T.T., DasGupta, A.\", \"year\": 2001, \"doi\": \"10.1214/ss/1009213286\", \"url\": \"https://doi.org/10.1214/ss/1009213286\"},\n        {\"title\": \"Probable Inference, the Law of Succession, and Statistical Inference\", \"authors\": \"Wilson, E.B.\", \"year\": 1927, \"doi\": \"10.1080/01621459.1927.10502953\", \"url\": \"https://doi.org/10.1080/01621459.1927.10502953\"},\n        {\"title\": \"Bayesian Data Analysis (3rd ed.)\", \"authors\": \"Gelman, A., Carlin, J.B., Stern, H.S., Dunson, D.B., Vehtari, A., Rubin, D.B.\", \"year\": 2013, \"doi\": \"\", \"url\": \"CRC Press\"},\n        {\"title\": \"A Mathematical Theory of Communication\", \"authors\": \"Shannon, C.E.\", \"year\": 1948, \"doi\": \"10.1002/j.1538-7305.1948.tb01338.x\", \"url\": \"https://doi.org/10.1002/j.1538-7305.1948.tb01338.x\"}\n      ],\n      \"dependencies\": [\n        \"Beta–Binomial conjugacy\",\n        \"Bayes' theorem and posterior predictive computation\",\n        \"Normal approximation and score inversion\",\n        \"Shannon entropy\",\n        \"Calibration theory (AN10) for mapping intervals to reliable probabilities\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How should epistemic and aleatoric uncertainty be separated in a single confidence statement?\",\n        \"Can entropy-based confidence be replaced by a proper calibrated probability of correctness?\",\n        \"How should priors be updated under live, non-stationary data streams?\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "AN10",
+        "formula_name": "Probability Calibration Engine (theoretical formulation: reliability mapping via isotonic regression and Platt scaling, evaluated with Brier score and expected calibration error)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Calibration condition: } P(Y=1 \\mid \\hat{p}=p) = p \\quad \\forall p \\in [0,1]. \\\\ \\text{Brier score: } BS = \\frac{1}{N}\\sum_{i=1}^{N}(\\hat{p}_i - y_i)^2. \\\\ \\text{Expected calibration error: } ECE = \\sum_{m=1}^{M}\\frac{|B_m|}{N}\\left|\\text{acc}(B_m)-\\text{conf}(B_m)\\right|. \\\\ \\text{Platt scaling: } \\sigma(a\\,s_i + b) = \\frac{1}{1+e^{-(a s_i + b)}}. \\\\ \\text{Isotonic map: } g^{\\*} = \\arg\\min_{g \\text{ nondecreasing}} \\sum_{i=1}^{N}(y_i - g(\\hat{p}_i))^2.",
+        "derivation_latex": "1. Calibration is defined as the conditional-probability identity above. 2. Proper scoring rule decomposition (Murphy, 1973): BS = \\text{REL} - \\text{RES} + \\text{UNC}, where REL = \\frac{1}{N}\\sum_m |B_m|(\\bar{p}_m-\\bar{y}_m)^2 measures miscalibration, RES measures resolution and UNC = \\bar{y}(1-\\bar{y}). 3. Platt scaling fits a two-parameter logistic map on raw scores s_i by maximum likelihood, using smoothed targets t_i = (N_+ + 1)/(N_+ + 2) for positives and 1/(N_- + 2) for negatives to avoid overfitting. 4. Isotonic regression solves the pool-adjacent-violators (PAV) problem, a convex optimization over the monotone cone, yielding a piecewise-constant nondecreasing map. 5. ECE is a binned L1 approximation to the calibration gap; it is biased by the binning scheme.",
+        "variables": [
+          {
+            "name": "p_hat_i",
+            "meaning": "Predicted probability for event i",
+            "unit": "dimensionless in [0,1]"
+          },
+          {
+            "name": "y_i",
+            "meaning": "Observed binary outcome",
+            "unit": "dimensionless in {0,1}"
+          },
+          {
+            "name": "N",
+            "meaning": "Number of forecasts in evaluation sample",
+            "unit": "count"
+          },
+          {
+            "name": "B_m",
+            "meaning": "Set of forecasts in bin m",
+            "unit": "count of events"
+          },
+          {
+            "name": "M",
+            "meaning": "Number of probability bins",
+            "unit": "count"
+          },
+          {
+            "name": "s_i",
+            "meaning": "Raw (uncalibrated) model score",
+            "unit": "dimensionless logit or score"
+          },
+          {
+            "name": "a, b",
+            "meaning": "Platt slope and intercept",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "g",
+            "meaning": "Nondecreasing calibration map",
+            "unit": "dimensionless in [0,1]"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "M (bin count)",
+            "role": "controls bias–variance trade-off of ECE",
+            "typical_range": "10–20 equal-width bins; adaptive equal-mass bins for small N"
+          },
+          {
+            "name": "Platt smoothing targets",
+            "role": "regularizes logistic fit",
+            "typical_range": "Platt (1999) target smoothing"
+          },
+          {
+            "name": "Isotonic minimum block size",
+            "role": "prevents overfitting of PAV",
+            "typical_range": "≥ 100 samples per block recommended in literature"
+          },
+          {
+            "name": "Cross-validation folds K",
+            "role": "out-of-sample calibration estimation",
+            "typical_range": "5–10"
+          }
+        ],
+        "statistical_assumptions": [
+          "Exchangeability of forecast–outcome pairs between calibration and deployment sample",
+          "Outcomes are conditionally independent given the forecast (for variance formulas)",
+          "Sufficient sample size per bin for stable accuracy estimates",
+          "Stationarity of the data-generating process across the calibration window",
+          "Isotonic assumption: true calibration map is monotone in the forecast"
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Partition the evaluation sample into K folds, respecting temporal ordering if outcomes are time-dependent.",
+          "2. On each training fold, fit a candidate calibration map g (Platt: maximize Bernoulli likelihood with smoothed targets; isotonic: solve PAV).",
+          "3. Apply g to held-out forecasts and compute BS, log-loss and ECE on the held-out fold.",
+          "4. Aggregate metrics across folds and report decomposition REL, RES, UNC.",
+          "5. Select between Platt and isotonic by minimizing out-of-fold BS; prefer Platt when N is small, isotonic when N is large and the reliability curve is nonsigmoidal.",
+          "6. Refit the selected map on the full calibration sample and freeze it for deployment."
+        ],
+        "required_data": [
+          "Historical forecast probabilities p_hat_i and binary realized outcomes y_i",
+          "Timestamps or ordering to enforce temporal validation",
+          "Context variables if conditional calibration by segment is required"
+        ],
+        "applicability_conditions": [
+          "Outcomes are binary or can be reduced to binary events",
+          "Forecasts are probabilistic and not already deterministic labels",
+          "Calibration sample is representative of the target deployment regime"
+        ],
+        "edge_cases": [
+          "Extreme forecasts at 0 or 1 cause log-loss divergence; clip to [eps, 1-eps]",
+          "Empty or near-empty bins make ECE unstable",
+          "Class imbalance inflates BS toward UNC; use Brier skill score relative to base rate",
+          "Non-stationarity invalidates a fixed map; detect drift before reuse",
+          "Isotonic overfitting when N is small produces step functions with ties"
+        ],
+        "numeric_examples": [
+          {
+            "setup": "N = 1000 forecasts split into M = 10 equal-width bins; in bin m=8 there are |B_8| = 120 forecasts with mean confidence conf = 0.75 and observed accuracy acc = 0.62.",
+            "steps": "Bin contribution to ECE = (120/1000)·|0.62 − 0.75| = 0.12 · 0.13 = 0.0156. Summing contributions from all bins (assumed total ECE = 0.041 after full computation). Brier score assumed BS = 0.183 with UNC = 0.21 and REL = 0.035.",
+            "expected": "ECE ≈ 0.041 indicates moderate overconfidence in the upper bins; isotonic recalibration is expected to reduce REL toward 0.01 while preserving resolution, lowering BS to roughly 0.160."
+          }
+        ],
+        "variants": [
+          "Beta calibration (three-parameter generalization of Platt for bounded scores)",
+          "Temperature scaling for neural networks (single-parameter logit rescaling, special case of Platt with b=0)",
+          "Histogram binning (piecewise-constant, nonmonotone analogue of isotonic)",
+          "Bayesian binning into quantiles (BBQ) averaging over bin structures"
+        ],
+        "limitations": [
+          "ECE is sensitive to binning and does not measure resolution",
+          "Calibration on one population does not transfer under distribution shift",
+          "Isotonic regression requires substantial data to avoid overfitting",
+          "Calibration does not improve discrimination (AUC is invariant to monotone maps)"
+        ],
+        "sources": [
+          {
+            "title": "Probabilistic Forecasts, Calibration and Sharpness",
+            "authors": "Gneiting, T., Balabdaoui, F., Raftery, A.E.",
+            "year": 2007,
+            "doi": "10.1111/j.1467-9868.2007.00587.x",
+            "url": "https://doi.org/10.1111/j.1467-9868.2007.00587.x"
+          },
+          {
+            "title": "Obtaining Calibrated Probability Estimates from Decision Trees and Naive Bayesian Classifiers",
+            "authors": "Zadrozny, B., Elkan, C.",
+            "year": 2001,
+            "doi": "",
+            "url": "ICML 2001 proceedings"
+          },
+          {
+            "title": "Transforming Classifier Scores into Accurate Multiclass Probability Estimates",
+            "authors": "Zadrozny, B., Elkan, C.",
+            "year": 2002,
+            "doi": "10.1145/775047.775151",
+            "url": "https://doi.org/10.1145/775047.775151"
+          },
+          {
+            "title": "On Calibration of Modern Neural Networks",
+            "authors": "Guo, C., Pleiss, G., Sun, Y., Weinberger, K.Q.",
+            "year": 2017,
+            "doi": "",
+            "url": "ICML 2017 proceedings"
+          },
+          {
+            "title": "A Vector Partition for the Sum of Squares and the Brier Score",
+            "authors": "Murphy, A.H.",
+            "year": 1973,
+            "doi": "10.1175/1520-0450(1973)012<0595:AVDOTS>2.0.CO;2",
+            "url": "https://doi.org/10.1175/1520-0450(1973)012<0595:AVDOTS>2.0.CO;2"
+          }
+        ],
+        "dependencies": [
+          "Maximum likelihood estimation",
+          "Proper scoring rules (Brier, log-loss)",
+          "Pool-adjacent-violators algorithm",
+          "Cross-validation and temporal validation",
+          "Murphy decomposition of the Brier score"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How should calibration be maintained under non-stationary, regime-switching processes?",
+          "What is the optimal bin count for ECE under small-sample conditions with heavy tails?",
+          "Is conditional calibration across segments identifiable with limited data?"
+        ]
+      },
+      {
+        "slot_id": "AN11",
+        "formula_name": "Prediction Confidence Engine (theoretical formulation: Bayesian posterior predictive intervals and Wilson/Clopper–Pearson confidence bounds on predicted probabilities, with information-theoretic entropy-based confidence)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Posterior predictive: } p(\\tilde{y}=1 \\mid \\mathcal{D}) = \\int_0^1 \\theta\\,p(\\theta \\mid \\mathcal{D})\\,d\\theta. \\\\ \\text{Beta–Binomial update: } \\theta \\mid k,n \\sim \\text{Beta}(\\alpha_0+k,\\ \\beta_0+n-k). \\\\ \\text{Wilson interval: } \\tilde{p} \\pm z_{\\alpha/2}\\sqrt{\\frac{\\tilde{p}(1-\\tilde{p})}{n}+\\frac{z^2_{\\alpha/2}}{4n^2}}\\Big/\\left(1+\\frac{z^2_{\\alpha/2}}{n}\\right). \\\\ \\text{Binary entropy confidence: } H(p) = -p\\log_2 p-(1-p)\\log_2(1-p),\\quad C(p)=1-H(p). \\\\ \\text{Confidence width: } w = U_\\alpha - L_\\alpha.",
+        "derivation_latex": "1. Model the unknown event probability θ with a conjugate Beta prior Beta(α0, β0). 2. After observing k successes in n trials, the posterior is Beta(α0+k, β0+n−k) by Bayes' rule since the Binomial likelihood is proportional to θ^k(1−θ)^{n−k}. 3. The posterior predictive for a new binary outcome equals the posterior mean (α0+k)/(α0+β0+n). 4. The Wilson score interval inverts the score test for a binomial proportion: solving |p̂−p|/√(p(1−p)/n) ≤ z_{α/2} for p gives the quadratic whose roots yield the bounds above. 5. Binary entropy H(p) is maximal (1 bit) at p = 1/2 and zero at p∈{0,1}; the complement C(p)=1−H(p) therefore rates certainty of a forecast, a heuristic not a probability. 6. Interval width shrinks as O(1/√n), providing a sample-size-based confidence measure.",
+        "variables": [
+          {
+            "name": "θ",
+            "meaning": "Latent event probability",
+            "unit": "dimensionless in [0,1]"
+          },
+          {
+            "name": "k",
+            "meaning": "Observed successes",
+            "unit": "count"
+          },
+          {
+            "name": "n",
+            "meaning": "Number of trials",
+            "unit": "count"
+          },
+          {
+            "name": "α0, β0",
+            "meaning": "Beta prior shape parameters",
+            "unit": "dimensionless > 0"
+          },
+          {
+            "name": "p̃",
+            "meaning": "Wilson-adjusted center estimate",
+            "unit": "dimensionless in [0,1]"
+          },
+          {
+            "name": "z_{α/2}",
+            "meaning": "Standard normal quantile",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "H(p)",
+            "meaning": "Binary Shannon entropy",
+            "unit": "bits"
+          },
+          {
+            "name": "C(p)",
+            "meaning": "Entropy-based confidence score",
+            "unit": "dimensionless in [0,1]"
+          },
+          {
+            "name": "w",
+            "meaning": "Confidence interval width",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "α0, β0",
+            "role": "prior pseudo-counts",
+            "typical_range": "Jeffreys (0.5, 0.5) or uniform (1, 1); weakly informative values 1–10"
+          },
+          {
+            "name": "α (significance)",
+            "role": "controls interval coverage",
+            "typical_range": "0.05 or 0.10 (95% or 90% intervals)"
+          },
+          {
+            "name": "Credible level",
+            "role": "Bayesian interval mass",
+            "typical_range": "0.8–0.95"
+          }
+        ],
+        "statistical_assumptions": [
+          "Trials are conditionally independent given θ (exchangeability)",
+          "θ is constant over the sample window",
+          "Binomial likelihood is an adequate model for the outcome process",
+          "Normal approximation underlying Wilson interval holds for moderate n·p(1−p)"
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify prior hyperparameters α0, β0 from domain knowledge or noninformative defaults.",
+          "2. Compute posterior parameters from observed counts k and n.",
+          "3. Derive the posterior predictive probability as the posterior mean.",
+          "4. Compute an equal-tailed credible interval from Beta quantiles at α/2 and 1−α/2.",
+          "5. Compute the Wilson interval as a frequentist cross-check for the same level.",
+          "6. Compute entropy H(p) of the point forecast and derive C(p) as a supplementary confidence descriptor.",
+          "7. Report the triple (point estimate, interval, width) and flag cases where w exceeds a pre-specified tolerance."
+        ],
+        "required_data": [
+          "Counts of successes and trials supporting each probability estimate",
+          "Prior information or pseudo-count specification",
+          "Stated significance or credibility level"
+        ],
+        "applicability_conditions": [
+          "Binary outcomes with conditionally independent trials",
+          "Sufficient trials for the normal approximation (n·p and n·(1−p) well above 5 for Wilson)",
+          "Stationarity of θ over the aggregation window"
+        ],
+        "edge_cases": [
+          "Zero or total successes with small n: Wilson interval remains valid while Wald collapses",
+          "Strong prior with small n dominates the posterior mean",
+          "Entropy-based confidence is maximized at p=0.5 regardless of sample size, so it does not measure epistemic uncertainty",
+          "Violation of stationarity makes intervals too narrow"
+        ],
+        "numeric_examples": [
+          {
+            "setup": "k = 34 successes in n = 50 trials, Jeffreys prior α0=β0=0.5, α=0.05.",
+            "steps": "Posterior = Beta(34.5, 16.5). Posterior mean = 34.5/51 ≈ 0.676. Wilson center p̃ ≈ 0.6808 with z=1.96 gives approximately [0.5394, 0.7941]. Entropy H(0.68) ≈ 0.904 bits, so C ≈ 0.096.",
+            "expected": "Point forecast ≈ 0.68 with 95% interval roughly [0.54, 0.79]; interval width ≈ 0.25; low entropy-confidence score indicates the forecast is far from certainty, consistent with the wide interval."
+          }
+        ],
+        "variants": [
+          "Clopper–Pearson exact interval (inversion of binomial test; conservative)",
+          "Wald interval (normal approximation; poor coverage near boundaries)",
+          "Hierarchical Beta models for pooled estimates across segments",
+          "Jeffreys interval (equal-tailed Beta(k+0.5, n−k+0.5) quantiles)"
+        ],
+        "limitations": [
+          "Entropy-based confidence is a heuristic, not a calibrated probability of correctness",
+          "Intervals describe sampling uncertainty of θ but not model misspecification",
+          "Credible intervals depend on prior choice when n is small",
+          "Coverage of Wilson interval is approximate for small n"
+        ],
+        "sources": [
+          {
+            "title": "Interval Estimation for a Binomial Proportion",
+            "authors": "Brown, L.D., Cai, T.T., DasGupta, A.",
+            "year": 2001,
+            "doi": "10.1214/ss/1009213286",
+            "url": "https://doi.org/10.1214/ss/1009213286"
+          },
+          {
+            "title": "Probable Inference, the Law of Succession, and Statistical Inference",
+            "authors": "Wilson, E.B.",
+            "year": 1927,
+            "doi": "10.1080/01621459.1927.10502953",
+            "url": "https://doi.org/10.1080/01621459.1927.10502953"
+          },
+          {
+            "title": "Bayesian Data Analysis (3rd ed.)",
+            "authors": "Gelman, A., Carlin, J.B., Stern, H.S., Dunson, D.B., Vehtari, A., Rubin, D.B.",
+            "year": 2013,
+            "doi": "",
+            "url": "CRC Press"
+          },
+          {
+            "title": "A Mathematical Theory of Communication",
+            "authors": "Shannon, C.E.",
+            "year": 1948,
+            "doi": "10.1002/j.1538-7305.1948.tb01338.x",
+            "url": "https://doi.org/10.1002/j.1538-7305.1948.tb01338.x"
+          }
+        ],
+        "dependencies": [
+          "Beta–Binomial conjugacy",
+          "Bayes' theorem and posterior predictive computation",
+          "Normal approximation and score inversion",
+          "Shannon entropy",
+          "Calibration theory (AN10) for mapping intervals to reliable probabilities"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How should epistemic and aleatoric uncertainty be separated in a single confidence statement?",
+          "Can entropy-based confidence be replaced by a proper calibrated probability of correctness?",
+          "How should priors be updated under live, non-stationary data streams?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063069-RKr0u3VeOA186G8lhkuC",
+    "provider_usage": {
+      "prompt_tokens": 1760,
+      "completion_tokens": 6884,
+      "total_tokens": 8644,
+      "cost": 0.003618,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.003618,
+        "upstream_inference_prompt_cost": 0.000176,
+        "upstream_inference_completions_cost": 0.003442
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1760,
+    "output": 6884,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00361800",
+  "cache_fingerprint": "d9f10a59a6a7859a76925900be0431e094ec25de86f9b95ffc998bb149854e66",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

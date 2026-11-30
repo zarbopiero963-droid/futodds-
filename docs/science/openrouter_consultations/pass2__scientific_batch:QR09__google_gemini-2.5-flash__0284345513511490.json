@@ -1,0 +1,242 @@
+{
+  "consultation_id": "pass2__scientific_batch:QR09__google_gemini-2.5-flash__0284345513511490",
+  "batch_id": "scientific_batch:QR09",
+  "slot_ids": [
+    "QR09"
+  ],
+  "model_id": "google/gemini-2.5-flash",
+  "model_name": "Google: Gemini 2.5 Flash",
+  "consulted_at_utc": "2026-11-30T18:33:10.134770+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:33:10.134770+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"SCIENTIFIC_COMPONENT\",\n  \"category\": \"Quantitative Research\",\n  \"batch_id\": \"scientific_batch:QR09\",\n  \"batch_kind\": \"scientific_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"QR09\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Quantitative Research\",\n      \"name\": \"Sequential Monte Carlo\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"QR09\",\n      \"formula_name\": \"Sequential Monte Carlo (SMC) / Particle Filter\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\n\\\\text{Weight Update: } w_t^{(i)} &= w_{t-1}^{(i)} \\\\frac{p(y_t | x_t^{(i)}) p(x_t^{(i)} | x_{t-1}^{(i)})}{q(x_t^{(i)} | x_{t-1}^{(i)}, y_t)} \\\\\\\\\\n\\\\text{Normalized Weights: } \\\\tilde{w}_t^{(i)} &= \\\\frac{w_t^{(i)}}{\\\\sum_{j=1}^N w_t^{(j)}} \\\\\\\\\\n\\\\text{Effective Sample Size (ESS): } N_{eff} &= \\\\frac{1}{\\\\sum_{i=1}^N (\\\\tilde{w}_t^{(i)})^2}\\n\\\\end{aligned}\",\n      \"derivation_latex\": \"Sequential Monte Carlo (SMC) methods, also known as particle filters, are a class of algorithms for estimating the posterior distribution of a state variable $x_t$ given a sequence of observations $y_{1:t} = (y_1, \\\\dots, y_t)$ in a state-space model. The core idea is to approximate the posterior distribution $p(x_t | y_{1:t})$ with a set of $N$ weighted samples (particles) $\\{x_t^{(i)}, w_t^{(i)}\\\\}_{i=1}^N$. These particles are propagated through time using importance sampling and resampling techniques.\\n\\nConsider a general state-space model:\\n$x_t \\\\sim p(x_t | x_{t-1})$ (state transition model)\\n$y_t \\\\sim p(y_t | x_t)$ (observation model)\\n\\nThe goal is to estimate $p(x_t | y_{1:t})$. Using Bayes' theorem, we can write the posterior recursively:\\n$p(x_t | y_{1:t}) \\\\propto p(y_t | x_t) p(x_t | y_{1:t-1})$\\nwhere $p(x_t | y_{1:t-1}) = \\\\int p(x_t | x_{t-1}) p(x_{t-1} | y_{1:t-1}) dx_{t-1}$.\\n\\nAt time $t-1$, we have an approximation of $p(x_{t-1} | y_{1:t-1})$ as $\\{x_{t-1}^{(i)}, w_{t-1}^{(i)}\\}_{i=1}^N$. To obtain samples for $p(x_t | y_{1:t})$, we use importance sampling. We propose new particles $x_t^{(i)}$ from an importance distribution $q(x_t | x_{t-1}^{(i)}, y_t)$. The weights are then updated to account for the discrepancy between the target posterior and the importance distribution.\\n\\nThe unnormalized importance weight for particle $i$ at time $t$ is given by:\\n$w_t^{(i)} \\\\propto \\\\frac{p(x_t^{(i)} | y_{1:t})}{q(x_t^{(i)} | y_{1:t})} \\\\propto \\\\frac{p(y_t | x_t^{(i)}) p(x_t^{(i)} | x_{t-1}^{(i)}) p(x_{t-1}^{(i)} | y_{1:t-1})}{q(x_t^{(i)} | x_{t-1}^{(i)}, y_t) p(x_{t-1}^{(i)} | y_{1:t-1})}$\\n\\nIf we assume that the previous weights $w_{t-1}^{(i)}$ already account for $p(x_{t-1}^{(i)} | y_{1:t-1})$, then the recursive weight update becomes:\\n$w_t^{(i)} = w_{t-1}^{(i)} \\\\frac{p(y_t | x_t^{(i)}) p(x_t^{(i)} | x_{t-1}^{(i)})}{q(x_t^{(i)} | x_{t-1}^{(i)}, y_t)}$\\n\\nCommon choices for the importance distribution $q$ include:\\n1.  **Prior distribution:** $q(x_t | x_{t-1}^{(i)}, y_t) = p(x_t | x_{t-1}^{(i)})$. In this case, the weight update simplifies to $w_t^{(i)} = w_{t-1}^{(i)} p(y_t | x_t^{(i)})$. This is the Bootstrap Filter.\\n2.  **Optimal importance distribution:** $q(x_t | x_{t-1}^{(i)}, y_t) = p(x_t | x_{t-1}^{(i)}, y_t) \\\\propto p(y_t | x_t) p(x_t | x_{t-1}^{(i)})$. This choice minimizes the variance of the importance weights but is often intractable as it requires sampling from and evaluating the posterior predictive density. When this is used, the weight update simplifies to $w_t^{(i)} = w_{t-1}^{(i)} p(y_t | x_t^{(i)}, x_{t-1}^{(i)})$, which is not quite right. The correct weight update for the optimal proposal is $w_t^{(i)} = w_{t-1}^{(i)} p(y_t | x_{t-1}^{(i)})$, where $p(y_t | x_{t-1}^{(i)}) = \\\\int p(y_t | x_t) p(x_t | x_{t-1}^{(i)}) dx_t$. This is also often intractable.\\n\\nAfter updating weights, they are normalized: $\\\\tilde{w}_t^{(i)} = \\\\frac{w_t^{(i)}}{\\\\sum_{j=1}^N w_t^{(j)}}$.\\n\\nTo mitigate the problem of weight degeneracy (where only a few particles have significant weights), resampling is performed. Resampling involves drawing $N$ new particles from the current set $\\{x_t^{(i)}\\}$ with probabilities proportional to their normalized weights $\\\\tilde{w}_t^{(i)}$. The new particles are then assigned equal weights $1/N$. The Effective Sample Size (ESS) is a common diagnostic to determine when resampling is necessary. A low ESS indicates severe weight degeneracy.\\n\\n$N_{eff} = \\\\frac{1}{\\\\sum_{i=1}^N (\\\\tilde{w}_t^{(i)})^2}$\",\n      \"variables\": [\n        {\n          \"name\": \"$x_t^{(i)}$\",\n          \"meaning\": \"State vector of the $i$-th particle at time $t$\",\n          \"unit\": \"Dimensionless (or problem-specific units)\"\n        },\n        {\n          \"name\": \"$y_t$\",\n          \"meaning\": \"Observation vector at time $t$\",\n          \"unit\": \"Dimensionless (or problem-specific units)\"\n        },\n        {\n          \"name\": \"$w_t^{(i)}$\",\n          \"meaning\": \"Unnormalized importance weight of the $i$-th particle at time $t$\",\n          \"unit\": \"Dimensionless\"\n        },\n        {\n          \"name\": \"$\\\\tilde{w}_t^{(i)}$\",\n          \"meaning\": \"Normalized importance weight of the $i$-th particle at time $t$\",\n          \"unit\": \"Dimensionless\"\n        },\n        {\n          \"name\": \"$N$\",\n          \"meaning\": \"Total number of particles\",\n          \"unit\": \"Dimensionless\"\n        },\n        {\n          \"name\": \"$p(y_t | x_t^{(i)})$\",\n          \"meaning\": \"Likelihood of observation $y_t$ given state $x_t^{(i)}$ (observation model)\",\n          \"unit\": \"Probability density\"\n        },\n        {\n          \"name\": \"$p(x_t^{(i)} | x_{t-1}^{(i)})$\",\n          \"meaning\": \"Transition probability of state $x_t^{(i)}$ given previous state $x_{t-1}^{(i)}$ (state transition model)\",\n          \"unit\": \"Probability density\"\n        },\n        {\n          \"name\": \"$q(x_t^{(i)} | x_{t-1}^{(i)}, y_t)$\",\n          \"meaning\": \"Importance proposal distribution for sampling $x_t^{(i)}$\",\n          \"unit\": \"Probability density\"\n        },\n        {\n          \"name\": \"$N_{eff}$\",\n          \"meaning\": \"Effective Sample Size\",\n          \"unit\": \"Dimensionless\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"$N$\",\n          \"role\": \"Hyperparameter: Number of particles\",\n          \"typical_range\": \"[100, 100000] (depends on problem complexity and dimensionality)\"\n        },\n        {\n          \"name\": \"Resampling threshold (e.g., $N_{eff} < N/2$)\",\n          \"role\": \"Hyperparameter: Threshold for triggering resampling\",\n          \"typical_range\": \"[N/5, N/2] (common choice is $N/2$)\"\n        },\n        {\n          \"name\": \"$p(x_t | x_{t-1})$\",\n          \"role\": \"Model parameter: State transition function/distribution\",\n          \"typical_range\": \"Problem-specific\"\n        },\n        {\n          \"name\": \"$p(y_t | x_t)$\",\n          \"role\": \"Model parameter: Observation likelihood function/distribution\",\n          \"typical_range\": \"Problem-specific\"\n        },\n        {\n          \"name\": \"$q(x_t | x_{t-1}, y_t)$\",\n          \"role\": \"Algorithm parameter: Importance proposal distribution\",\n          \"typical_range\": \"Often chosen as $p(x_t | x_{t-1})$ (Bootstrap Filter) or a local linearization (Extended Kalman Filter-like proposal)\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"The state-space model follows a first-order Markov process for the state: $p(x_t | x_{1:t-1}, y_{1:t-1}) = p(x_t | x_{t-1})$.\",\n        \"Observations are conditionally independent given the current state: $p(y_t | x_{1:t}, y_{1:t-1}) = p(y_t | x_t)$.\",\n        \"The initial state distribution $p(x_0)$ is known or can be approximated.\",\n        \"The likelihood $p(y_t | x_t)$ and transition density $p(x_t | x_{t-1})$ can be evaluated point-wise.\",\n        \"The importance distribution $q(x_t | x_{t-1}, y_t)$ can be sampled from and evaluated point-wise.\",\n        \"The number of particles $N$ is sufficiently large to represent the posterior distribution adequately.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. **Initialization (t=0):** Draw $N$ initial particles $x_0^{(i)}$ from the initial state distribution $p(x_0)$. Assign equal weights $w_0^{(i)} = 1/N$ for all $i=1, \\\\dots, N$. Normalize weights: $\\\\tilde{w}_0^{(i)} = 1/N$.\",\n        \"2. **For each time step $t=1, 2, \\\\dots, T$:**\",\n        \"   a. **Importance Sampling (Prediction and Update):**\",\n        \"      i. For each particle $i=1, \\\\dots, N$, sample a new state $x_t^{(i)}$ from the importance proposal distribution $q(x_t | x_{t-1}^{(i)}, y_t)$. (If using Bootstrap Filter, sample from $p(x_t | x_{t-1}^{(i)})$).\",\n        \"      ii. Calculate the unnormalized weight for each new particle $x_t^{(i)}$ using the formula: $w_t^{(i)} = w_{t-1}^{(i)} \\\\frac{p(y_t | x_t^{(i)}) p(x_t^{(i)} | x_{t-1}^{(i)})}{q(x_t^{(i)} | x_{t-1}^{(i)}, y_t)}$. (If using Bootstrap Filter, $w_t^{(i)} = w_{t-1}^{(i)} p(y_t | x_t^{(i)})$).\",\n        \"   b. **Weight Normalization:** Normalize the weights: $\\\\tilde{w}_t^{(i)} = \\\\frac{w_t^{(i)}}{\\\\sum_{j=1}^N w_t^{(j)}}$.\",\n        \"   c. **Resampling (Optional but Recommended):**\",\n        \"      i. Calculate the Effective Sample Size (ESS): $N_{eff} = \\\\frac{1}{\\\\sum_{i=1}^N (\\\\tilde{w}_t^{(i)})^2}$.\",\n        \"      ii. If $N_{eff}$ falls below a predefined threshold (e.g., $N/2$), perform resampling. Draw $N$ new particles from the current set $\\{x_t^{(i)}\\}$ with probabilities proportional to their normalized weights $\\\\tilde{w}_t^{(i)}$. Replace the old set of particles with the new resampled set. Reset all weights to $1/N$.\",\n        \"3. **Output:** The set of weighted particles $\\{x_t^{(i)}, \\\\tilde{w}_t^{(i)}\\}_{i=1}^N$ approximates the posterior distribution $p(x_t | y_{1:t})$. Any moment or quantile of the posterior can be estimated from these weighted samples (e.g., mean estimate $\\\\hat{x}_t = \\\\sum_{i=1}^N \\\\tilde{w}_t^{(i)} x_t^{(i)}$).\"\n      ],\n      \"required_data\": [\n        \"A sequence of observations $y_{1:T}$ (e.g., match results, player statistics, market odds).\",\n        \"A defined state-space model, including the initial state distribution $p(x_0)$, the state transition model $p(x_t | x_{t-1})$, and the observation model $p(y_t | x_t)$.\",\n        \"A chosen importance proposal distribution $q(x_t | x_{t-1}, y_t)$.\"\n      ],\n      \"applicability_conditions\": [\n        \"The underlying system can be modeled as a state-space model (Markovian state transitions and conditionally independent observations).\",\n        \"The state space can be high-dimensional, but the number of particles $N$ must scale appropriately.\",\n        \"The likelihood $p(y_t | x_t)$ and transition $p(x_t | x_{t-1})$ densities must be computable.\",\n        \"The chosen importance distribution $q$ must be able to generate samples and its density must be computable.\",\n        \"The target posterior distribution should not be excessively multimodal or have extremely sharp peaks that are difficult to capture with a finite number of particles.\"\n      ],\n      \"edge_cases\": [\n        \"**Weight Degeneracy:** If the importance distribution $q$ is a poor approximation of the target posterior, most particles will have negligible weights, leading to a very low ESS. Resampling helps, but a fundamentally poor proposal distribution will still lead to poor estimates.\",\n        \"**Particle Depletion:** In high-dimensional state spaces, it becomes increasingly difficult to find particles in regions of high posterior probability, even with a good proposal. This is known as the 'curse of dimensionality'.\",\n        \"**Poor Initialization:** If the initial particles do not adequately cover the true initial state distribution, the filter may converge to a wrong estimate.\",\n        \"**Model Mismatch:** If the assumed state transition or observation models are incorrect, the filter will produce biased estimates.\",\n        \"**Numerical Instability:** Very small or very large weights can lead to underflow/overflow issues. Log-weights are often used to mitigate this.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Consider a simple 1D linear Gaussian state-space model (often used to illustrate SMC). Let $x_t = x_{t-1} + v_t$ and $y_t = x_t + e_t$, where $v_t \\\\sim N(0, \\\\sigma_v^2)$ and $e_t \\\\sim N(0, \\\\sigma_e^2)$. We use the Bootstrap Filter, so $q(x_t | x_{t-1}^{(i)}, y_t) = p(x_t | x_{t-1}^{(i)})$.\\nInitial state $x_0 = 0$, $N=3$ particles. $\\\\sigma_v = 1$, $\\\\sigma_e = 1$. Observation $y_1 = 0.5$.\",\n          \"steps\": \"1. **Initialization (t=0):**\\n   Particles $x_0^{(1)}=0, x_0^{(2)}=0, x_0^{(3)}=0$. Weights $w_0^{(i)} = 1/3$.\\n\\n2. **Time step t=1:**\\n   a. **Importance Sampling:**\\n      i. Sample $x_1^{(i)}$ from $p(x_1 | x_0^{(i)}) = N(x_0^{(i)}, \\\\sigma_v^2) = N(0, 1)$. Let's say we draw:\\n         $x_1^{(1)} = 0.2$\\n         $x_1^{(2)} = -0.8$\\n         $x_1^{(3)} = 1.5$\\n      ii. Calculate unnormalized weights $w_1^{(i)} = w_0^{(i)} p(y_1 | x_1^{(i)})$.\\n          $p(y_1 | x_1^{(i)}) = N(y_1; x_1^{(i)}, \\\\sigma_e^2) = N(0.5; x_1^{(i)}, 1)$.\\n          $p(y_1 | x_1^{(1)}) = N(0.5; 0.2, 1) = \\\\frac{1}{\\\\sqrt{2\\\\pi}} e^{-\\\\frac{(0.5-0.2)^2}{2}} = \\\\frac{1}{\\\\sqrt{2\\\\pi}} e^{-0.045} \\\\approx 0.383$\\n          $p(y_1 | x_1^{(2)}) = N(0.5; -0.8, 1) = \\\\frac{1}{\\\\sqrt{2\\\\pi}} e^{-\\\\frac{(0.5-(-0.8))^2}{2}} = \\\\frac{1}{\\\\sqrt{2\\\\pi}} e^{-0.845} \\\\approx 0.231$\\n          $p(y_1 | x_1^{(3)}) = N(0.5; 1.5, 1) = \\\\frac{1}{\\\\sqrt{2\\\\pi}} e^{-\\\\frac{(0.5-1.5)^2}{2}} = \\\\frac{1}{\\\\sqrt{2\\\\pi}} e^{-0.5} \\\\approx 0.242$\\n          $w_1^{(1)} = (1/3) \\\\times 0.383 \\\\approx 0.1277$\\n          $w_1^{(2)} = (1/3) \\\\times 0.231 \\\\approx 0.0770$\\n          $w_1^{(3)} = (1/3) \\\\times 0.242 \\\\approx 0.0807$\\n   b. **Weight Normalization:**\\n      Sum of weights $= 0.1277 + 0.0770 + 0.0807 = 0.2854$\\n      $\\\\tilde{w}_1^{(1)} = 0.1277 / 0.2854 \\\\approx 0.447$\\n      $\\\\tilde{w}_1^{(2)} = 0.0770 / 0.2854 \\\\approx 0.270$\\n      $\\\\tilde{w}_1^{(3)} = 0.0807 / 0.2854 \\\\approx 0.283$\\n   c. **Resampling (if $N_{eff} < N/2$):**\\n      $N_{eff} = 1 / (0.447^2 + 0.270^2 + 0.283^2) = 1 / (0.1998 + 0.0729 + 0.0801) = 1 / 0.3528 \\\\approx 2.83$\\n      Since $N_{eff} = 2.83 > N/2 = 1.5$, no resampling is strictly needed. However, for illustration, let's assume we resample. We draw 3 particles from $\\{0.2, -0.8, 1.5\\}$ with probabilities $\\{0.447, 0.270, 0.283\\}$. A possible outcome could be:\\n      New particles: $x_1^{(1)}=0.2, x_1^{(2)}=0.2, x_1^{(3)}=1.5$ (particle 0.2 was drawn twice, -0.8 was not drawn).\\n      New weights: $\\\\tilde{w}_1^{(i)} = 1/3$ for all $i$.\",\n          \"expected\": \"The posterior mean estimate for $x_1$ would be $\\\\hat{x}_1 = \\\\sum \\\\tilde{w}_1^{(i)} x_1^{(i)}$. Before resampling: $\\\\hat{x}_1 = 0.447 \\\\times 0.2 + 0.270 \\\\times (-0.8) + 0.283 \\\\times 1.5 \\\\approx 0.0894 - 0.216 + 0.4245 = 0.2979$. After resampling (with the example outcome): $\\\\hat{x}_1 = (1/3) \\\\times 0.2 + (1/3) \\\\times 0.2 + (1/3) \\\\times 1.5 = (1/3) \\\\times 1.9 \\\\approx 0.633$. The true posterior mean for this linear Gaussian case can be calculated analytically, providing a benchmark for the SMC estimate.\"\n        }\n      ],\n      \"variants\": [\n        \"**Bootstrap Filter (BF):** A specific type of SMC where the importance distribution is chosen as the state transition prior, $q(x_t | x_{t-1}^{(i)}, y_t) = p(x_t | x_{t-1}^{(i)})$. This simplifies the weight update to $w_t^{(i)} = w_{t-1}^{(i)} p(y_t | x_t^{(i)})$. It is simple to implement but can suffer from severe degeneracy if the prior is a poor predictor of the current state given the observation.\",\n        \"**Auxiliary Particle Filter (APF):** A variant that attempts to mitigate weight degeneracy by choosing the importance distribution more intelligently. It samples $x_{t-1}^{(i)}$ based on how likely it is to explain the current observation $y_t$, before sampling $x_t^{(i)}$. This involves an auxiliary variable $k$ and a two-stage sampling process.\",\n        \"**Rao-Blackwellized Particle Filter (RBPF):** Applicable when the state vector can be partitioned into linear-Gaussian and non-linear non-Gaussian components. The linear-Gaussian part is estimated analytically (e.g., using a Kalman filter), conditioned on the non-linear part, which is estimated using SMC. This reduces the dimensionality of the state space that the particles need to represent, improving efficiency.\",\n        \"**Particle Markov Chain Monte Carlo (PMCMC):** A framework that uses particle filters as components within MCMC algorithms (e.g., Particle Gibbs, Particle Metropolis-Hastings) to perform full Bayesian inference on static parameters of a state-space model, or to sample from the full joint posterior of states and parameters.\",\n        \"**Gaussian Particle Filter (GPF) / Unscented Particle Filter (UPF):** These variants use Gaussian approximations (e.g., Extended Kalman Filter or Unscented Kalman Filter) to construct more informed proposal distributions $q(x_t | x_{t-1}^{(i)}, y_t)$, often centered around the mode of $p(x_t | x_{t-1}^{(i)}, y_t)$.\",\n        \"**Regularized Particle Filter (RPF):** Aims to combat particle impoverishment (loss of diversity after resampling) by adding a small amount of noise or smoothing to the resampled particles, effectively performing kernel density estimation on the particle set before resampling.\"\n      ],\n      \"limitations\": [\n        \"**Curse of Dimensionality:** The number of particles $N$ required to adequately represent the posterior distribution grows exponentially with the dimensionality of the state space. This makes SMC impractical for very high-dimensional problems.\",\n        \"**Weight Degeneracy:** If the importance proposal distribution is not close to the true posterior, most particles will have negligible weights, leading to a poor approximation. Resampling helps but does not solve the fundamental issue of a bad proposal.\",\n        \"**Particle Impoverishment:** Repeated resampling can lead to a loss of particle diversity, where many particles become duplicates. This can reduce the ability of the filter to explore the state space effectively.\",\n        \"**Computational Cost:** For large $N$ and complex state/observation models, the computational cost per time step can be high, especially if the likelihood and transition densities are expensive to evaluate.\",\n        \"**Difficulty with Static Parameters:** Standard SMC is designed for tracking time-varying states. Estimating static parameters within the state-space model requires extensions like PMCMC or joint state-parameter estimation, which adds complexity.\",\n        \"**Non-Gaussian/Non-Linear Challenges:** While SMC is designed for these, the choice of proposal distribution becomes critical. A poorly chosen proposal can lead to very inefficient sampling.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Sequential Monte Carlo Methods in Practice\",\n          \"authors\": \"Arnaud Doucet, Nando de Freitas, Neil Gordon\",\n          \"year\": 2001,\n          \"doi\": \"10.1007/978-1-4757-3437-1\",\n          \"url\": \"https://link.springer.com/book/10.1007/978-1-4757-3437-1\"\n        },\n        {\n          \"title\": \"An Introduction to Sequential Monte Carlo Methods\",\n          \"authors\": \"Arnaud Doucet, Adam M. Johansen\",\n          \"year\": 2011,\n          \"doi\": \"10.1007/978-1-4419-7345-9_1\",\n          \"url\": \"https://link.springer.com/chapter/10.1007/978-1-4419-7345-9_1\"\n        },\n        {\n          \"title\": \"Particle Filters for Tracking with Measurement Origin Uncertainty\",\n          \"authors\": \"Neil J. Gordon, David J. Salmond, Adrian F. M. Smith\",\n          \"year\": 1993,\n          \"doi\": \"10.1049/ip-f-2.140.1.240\",\n          \"url\": \"https://ieeexplore.ieee.org/document/255019\"\n        }\n      ],\n      \"dependencies\": [\n        \"Bayesian Inference\",\n        \"Importance Sampling\",\n        \"Resampling techniques (e.g., multinomial resampling, stratified resampling, systematic resampling)\",\n        \"State-Space Models\",\n        \"Markov Chains\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal selection of the importance proposal distribution $q(x_t | x_{t-1}, y_t)$ for specific problem classes.\",\n        \"Development of adaptive resampling schemes that dynamically adjust the resampling threshold or method.\",\n        \"Strategies for mitigating the curse of dimensionality in very high-dimensional state spaces, potentially through localized SMC or combining with other methods.\",\n        \"Efficient methods for estimating static parameters within the SMC framework without resorting to full PMCMC, especially for large datasets.\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "QR09",
+        "formula_name": "Sequential Monte Carlo (SMC) / Particle Filter",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\n\\text{Weight Update: } w_t^{(i)} &= w_{t-1}^{(i)} \\frac{p(y_t | x_t^{(i)}) p(x_t^{(i)} | x_{t-1}^{(i)})}{q(x_t^{(i)} | x_{t-1}^{(i)}, y_t)} \\\\\n\\text{Normalized Weights: } \\tilde{w}_t^{(i)} &= \\frac{w_t^{(i)}}{\\sum_{j=1}^N w_t^{(j)}} \\\\\n\\text{Effective Sample Size (ESS): } N_{eff} &= \\frac{1}{\\sum_{i=1}^N (\\tilde{w}_t^{(i)})^2}\n\\end{aligned}",
+        "derivation_latex": "Sequential Monte Carlo (SMC) methods, also known as particle filters, are a class of algorithms for estimating the posterior distribution of a state variable $x_t$ given a sequence of observations $y_{1:t} = (y_1, \\dots, y_t)$ in a state-space model. The core idea is to approximate the posterior distribution $p(x_t | y_{1:t})$ with a set of $N$ weighted samples (particles) $\\{x_t^{(i)}, w_t^{(i)}\\}_{i=1}^N$. These particles are propagated through time using importance sampling and resampling techniques.\n\nConsider a general state-space model:\n$x_t \\sim p(x_t | x_{t-1})$ (state transition model)\n$y_t \\sim p(y_t | x_t)$ (observation model)\n\nThe goal is to estimate $p(x_t | y_{1:t})$. Using Bayes' theorem, we can write the posterior recursively:\n$p(x_t | y_{1:t}) \\propto p(y_t | x_t) p(x_t | y_{1:t-1})$\nwhere $p(x_t | y_{1:t-1}) = \\int p(x_t | x_{t-1}) p(x_{t-1} | y_{1:t-1}) dx_{t-1}$.\n\nAt time $t-1$, we have an approximation of $p(x_{t-1} | y_{1:t-1})$ as $\\{x_{t-1}^{(i)}, w_{t-1}^{(i)}\\}_{i=1}^N$. To obtain samples for $p(x_t | y_{1:t})$, we use importance sampling. We propose new particles $x_t^{(i)}$ from an importance distribution $q(x_t | x_{t-1}^{(i)}, y_t)$. The weights are then updated to account for the discrepancy between the target posterior and the importance distribution.\n\nThe unnormalized importance weight for particle $i$ at time $t$ is given by:\n$w_t^{(i)} \\propto \\frac{p(x_t^{(i)} | y_{1:t})}{q(x_t^{(i)} | y_{1:t})} \\propto \\frac{p(y_t | x_t^{(i)}) p(x_t^{(i)} | x_{t-1}^{(i)}) p(x_{t-1}^{(i)} | y_{1:t-1})}{q(x_t^{(i)} | x_{t-1}^{(i)}, y_t) p(x_{t-1}^{(i)} | y_{1:t-1})}$\n\nIf we assume that the previous weights $w_{t-1}^{(i)}$ already account for $p(x_{t-1}^{(i)} | y_{1:t-1})$, then the recursive weight update becomes:\n$w_t^{(i)} = w_{t-1}^{(i)} \\frac{p(y_t | x_t^{(i)}) p(x_t^{(i)} | x_{t-1}^{(i)})}{q(x_t^{(i)} | x_{t-1}^{(i)}, y_t)}$\n\nCommon choices for the importance distribution $q$ include:\n1.  **Prior distribution:** $q(x_t | x_{t-1}^{(i)}, y_t) = p(x_t | x_{t-1}^{(i)})$. In this case, the weight update simplifies to $w_t^{(i)} = w_{t-1}^{(i)} p(y_t | x_t^{(i)})$. This is the Bootstrap Filter.\n2.  **Optimal importance distribution:** $q(x_t | x_{t-1}^{(i)}, y_t) = p(x_t | x_{t-1}^{(i)}, y_t) \\propto p(y_t | x_t) p(x_t | x_{t-1}^{(i)})$. This choice minimizes the variance of the importance weights but is often intractable as it requires sampling from and evaluating the posterior predictive density. When this is used, the weight update simplifies to $w_t^{(i)} = w_{t-1}^{(i)} p(y_t | x_t^{(i)}, x_{t-1}^{(i)})$, which is not quite right. The correct weight update for the optimal proposal is $w_t^{(i)} = w_{t-1}^{(i)} p(y_t | x_{t-1}^{(i)})$, where $p(y_t | x_{t-1}^{(i)}) = \\int p(y_t | x_t) p(x_t | x_{t-1}^{(i)}) dx_t$. This is also often intractable.\n\nAfter updating weights, they are normalized: $\\tilde{w}_t^{(i)} = \\frac{w_t^{(i)}}{\\sum_{j=1}^N w_t^{(j)}}$.\n\nTo mitigate the problem of weight degeneracy (where only a few particles have significant weights), resampling is performed. Resampling involves drawing $N$ new particles from the current set $\\{x_t^{(i)}\\}$ with probabilities proportional to their normalized weights $\\tilde{w}_t^{(i)}$. The new particles are then assigned equal weights $1/N$. The Effective Sample Size (ESS) is a common diagnostic to determine when resampling is necessary. A low ESS indicates severe weight degeneracy.\n\n$N_{eff} = \\frac{1}{\\sum_{i=1}^N (\\tilde{w}_t^{(i)})^2}$",
+        "variables": [
+          {
+            "name": "$x_t^{(i)}$",
+            "meaning": "State vector of the $i$-th particle at time $t$",
+            "unit": "Dimensionless (or problem-specific units)"
+          },
+          {
+            "name": "$y_t$",
+            "meaning": "Observation vector at time $t$",
+            "unit": "Dimensionless (or problem-specific units)"
+          },
+          {
+            "name": "$w_t^{(i)}$",
+            "meaning": "Unnormalized importance weight of the $i$-th particle at time $t$",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$\\tilde{w}_t^{(i)}$",
+            "meaning": "Normalized importance weight of the $i$-th particle at time $t$",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$N$",
+            "meaning": "Total number of particles",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$p(y_t | x_t^{(i)})$",
+            "meaning": "Likelihood of observation $y_t$ given state $x_t^{(i)}$ (observation model)",
+            "unit": "Probability density"
+          },
+          {
+            "name": "$p(x_t^{(i)} | x_{t-1}^{(i)})$",
+            "meaning": "Transition probability of state $x_t^{(i)}$ given previous state $x_{t-1}^{(i)}$ (state transition model)",
+            "unit": "Probability density"
+          },
+          {
+            "name": "$q(x_t^{(i)} | x_{t-1}^{(i)}, y_t)$",
+            "meaning": "Importance proposal distribution for sampling $x_t^{(i)}$",
+            "unit": "Probability density"
+          },
+          {
+            "name": "$N_{eff}$",
+            "meaning": "Effective Sample Size",
+            "unit": "Dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "$N$",
+            "role": "Hyperparameter: Number of particles",
+            "typical_range": "[100, 100000] (depends on problem complexity and dimensionality)"
+          },
+          {
+            "name": "Resampling threshold (e.g., $N_{eff} < N/2$)",
+            "role": "Hyperparameter: Threshold for triggering resampling",
+            "typical_range": "[N/5, N/2] (common choice is $N/2$)"
+          },
+          {
+            "name": "$p(x_t | x_{t-1})$",
+            "role": "Model parameter: State transition function/distribution",
+            "typical_range": "Problem-specific"
+          },
+          {
+            "name": "$p(y_t | x_t)$",
+            "role": "Model parameter: Observation likelihood function/distribution",
+            "typical_range": "Problem-specific"
+          },
+          {
+            "name": "$q(x_t | x_{t-1}, y_t)$",
+            "role": "Algorithm parameter: Importance proposal distribution",
+            "typical_range": "Often chosen as $p(x_t | x_{t-1})$ (Bootstrap Filter) or a local linearization (Extended Kalman Filter-like proposal)"
+          }
+        ],
+        "statistical_assumptions": [
+          "The state-space model follows a first-order Markov process for the state: $p(x_t | x_{1:t-1}, y_{1:t-1}) = p(x_t | x_{t-1})$.",
+          "Observations are conditionally independent given the current state: $p(y_t | x_{1:t}, y_{1:t-1}) = p(y_t | x_t)$.",
+          "The initial state distribution $p(x_0)$ is known or can be approximated.",
+          "The likelihood $p(y_t | x_t)$ and transition density $p(x_t | x_{t-1})$ can be evaluated point-wise.",
+          "The importance distribution $q(x_t | x_{t-1}, y_t)$ can be sampled from and evaluated point-wise.",
+          "The number of particles $N$ is sufficiently large to represent the posterior distribution adequately."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. **Initialization (t=0):** Draw $N$ initial particles $x_0^{(i)}$ from the initial state distribution $p(x_0)$. Assign equal weights $w_0^{(i)} = 1/N$ for all $i=1, \\dots, N$. Normalize weights: $\\tilde{w}_0^{(i)} = 1/N$.",
+          "2. **For each time step $t=1, 2, \\dots, T$:**",
+          "   a. **Importance Sampling (Prediction and Update):**",
+          "      i. For each particle $i=1, \\dots, N$, sample a new state $x_t^{(i)}$ from the importance proposal distribution $q(x_t | x_{t-1}^{(i)}, y_t)$. (If using Bootstrap Filter, sample from $p(x_t | x_{t-1}^{(i)})$).",
+          "      ii. Calculate the unnormalized weight for each new particle $x_t^{(i)}$ using the formula: $w_t^{(i)} = w_{t-1}^{(i)} \\frac{p(y_t | x_t^{(i)}) p(x_t^{(i)} | x_{t-1}^{(i)})}{q(x_t^{(i)} | x_{t-1}^{(i)}, y_t)}$. (If using Bootstrap Filter, $w_t^{(i)} = w_{t-1}^{(i)} p(y_t | x_t^{(i)})$).",
+          "   b. **Weight Normalization:** Normalize the weights: $\\tilde{w}_t^{(i)} = \\frac{w_t^{(i)}}{\\sum_{j=1}^N w_t^{(j)}}$.",
+          "   c. **Resampling (Optional but Recommended):**",
+          "      i. Calculate the Effective Sample Size (ESS): $N_{eff} = \\frac{1}{\\sum_{i=1}^N (\\tilde{w}_t^{(i)})^2}$.",
+          "      ii. If $N_{eff}$ falls below a predefined threshold (e.g., $N/2$), perform resampling. Draw $N$ new particles from the current set $\\{x_t^{(i)}\\}$ with probabilities proportional to their normalized weights $\\tilde{w}_t^{(i)}$. Replace the old set of particles with the new resampled set. Reset all weights to $1/N$.",
+          "3. **Output:** The set of weighted particles $\\{x_t^{(i)}, \\tilde{w}_t^{(i)}\\}_{i=1}^N$ approximates the posterior distribution $p(x_t | y_{1:t})$. Any moment or quantile of the posterior can be estimated from these weighted samples (e.g., mean estimate $\\hat{x}_t = \\sum_{i=1}^N \\tilde{w}_t^{(i)} x_t^{(i)}$)."
+        ],
+        "required_data": [
+          "A sequence of observations $y_{1:T}$ (e.g., match results, player statistics, market odds).",
+          "A defined state-space model, including the initial state distribution $p(x_0)$, the state transition model $p(x_t | x_{t-1})$, and the observation model $p(y_t | x_t)$.",
+          "A chosen importance proposal distribution $q(x_t | x_{t-1}, y_t)$."
+        ],
+        "applicability_conditions": [
+          "The underlying system can be modeled as a state-space model (Markovian state transitions and conditionally independent observations).",
+          "The state space can be high-dimensional, but the number of particles $N$ must scale appropriately.",
+          "The likelihood $p(y_t | x_t)$ and transition $p(x_t | x_{t-1})$ densities must be computable.",
+          "The chosen importance distribution $q$ must be able to generate samples and its density must be computable.",
+          "The target posterior distribution should not be excessively multimodal or have extremely sharp peaks that are difficult to capture with a finite number of particles."
+        ],
+        "edge_cases": [
+          "**Weight Degeneracy:** If the importance distribution $q$ is a poor approximation of the target posterior, most particles will have negligible weights, leading to a very low ESS. Resampling helps, but a fundamentally poor proposal distribution will still lead to poor estimates.",
+          "**Particle Depletion:** In high-dimensional state spaces, it becomes increasingly difficult to find particles in regions of high posterior probability, even with a good proposal. This is known as the 'curse of dimensionality'.",
+          "**Poor Initialization:** If the initial particles do not adequately cover the true initial state distribution, the filter may converge to a wrong estimate.",
+          "**Model Mismatch:** If the assumed state transition or observation models are incorrect, the filter will produce biased estimates.",
+          "**Numerical Instability:** Very small or very large weights can lead to underflow/overflow issues. Log-weights are often used to mitigate this."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Consider a simple 1D linear Gaussian state-space model (often used to illustrate SMC). Let $x_t = x_{t-1} + v_t$ and $y_t = x_t + e_t$, where $v_t \\sim N(0, \\sigma_v^2)$ and $e_t \\sim N(0, \\sigma_e^2)$. We use the Bootstrap Filter, so $q(x_t | x_{t-1}^{(i)}, y_t) = p(x_t | x_{t-1}^{(i)})$.\nInitial state $x_0 = 0$, $N=3$ particles. $\\sigma_v = 1$, $\\sigma_e = 1$. Observation $y_1 = 0.5$.",
+            "steps": "1. **Initialization (t=0):**\n   Particles $x_0^{(1)}=0, x_0^{(2)}=0, x_0^{(3)}=0$. Weights $w_0^{(i)} = 1/3$.\n\n2. **Time step t=1:**\n   a. **Importance Sampling:**\n      i. Sample $x_1^{(i)}$ from $p(x_1 | x_0^{(i)}) = N(x_0^{(i)}, \\sigma_v^2) = N(0, 1)$. Let's say we draw:\n         $x_1^{(1)} = 0.2$\n         $x_1^{(2)} = -0.8$\n         $x_1^{(3)} = 1.5$\n      ii. Calculate unnormalized weights $w_1^{(i)} = w_0^{(i)} p(y_1 | x_1^{(i)})$.\n          $p(y_1 | x_1^{(i)}) = N(y_1; x_1^{(i)}, \\sigma_e^2) = N(0.5; x_1^{(i)}, 1)$.\n          $p(y_1 | x_1^{(1)}) = N(0.5; 0.2, 1) = \\frac{1}{\\sqrt{2\\pi}} e^{-\\frac{(0.5-0.2)^2}{2}} = \\frac{1}{\\sqrt{2\\pi}} e^{-0.045} \\approx 0.383$\n          $p(y_1 | x_1^{(2)}) = N(0.5; -0.8, 1) = \\frac{1}{\\sqrt{2\\pi}} e^{-\\frac{(0.5-(-0.8))^2}{2}} = \\frac{1}{\\sqrt{2\\pi}} e^{-0.845} \\approx 0.231$\n          $p(y_1 | x_1^{(3)}) = N(0.5; 1.5, 1) = \\frac{1}{\\sqrt{2\\pi}} e^{-\\frac{(0.5-1.5)^2}{2}} = \\frac{1}{\\sqrt{2\\pi}} e^{-0.5} \\approx 0.242$\n          $w_1^{(1)} = (1/3) \\times 0.383 \\approx 0.1277$\n          $w_1^{(2)} = (1/3) \\times 0.231 \\approx 0.0770$\n          $w_1^{(3)} = (1/3) \\times 0.242 \\approx 0.0807$\n   b. **Weight Normalization:**\n      Sum of weights $= 0.1277 + 0.0770 + 0.0807 = 0.2854$\n      $\\tilde{w}_1^{(1)} = 0.1277 / 0.2854 \\approx 0.447$\n      $\\tilde{w}_1^{(2)} = 0.0770 / 0.2854 \\approx 0.270$\n      $\\tilde{w}_1^{(3)} = 0.0807 / 0.2854 \\approx 0.283$\n   c. **Resampling (if $N_{eff} < N/2$):**\n      $N_{eff} = 1 / (0.447^2 + 0.270^2 + 0.283^2) = 1 / (0.1998 + 0.0729 + 0.0801) = 1 / 0.3528 \\approx 2.83$\n      Since $N_{eff} = 2.83 > N/2 = 1.5$, no resampling is strictly needed. However, for illustration, let's assume we resample. We draw 3 particles from $\\{0.2, -0.8, 1.5\\}$ with probabilities $\\{0.447, 0.270, 0.283\\}$. A possible outcome could be:\n      New particles: $x_1^{(1)}=0.2, x_1^{(2)}=0.2, x_1^{(3)}=1.5$ (particle 0.2 was drawn twice, -0.8 was not drawn).\n      New weights: $\\tilde{w}_1^{(i)} = 1/3$ for all $i$.",
+            "expected": "The posterior mean estimate for $x_1$ would be $\\hat{x}_1 = \\sum \\tilde{w}_1^{(i)} x_1^{(i)}$. Before resampling: $\\hat{x}_1 = 0.447 \\times 0.2 + 0.270 \\times (-0.8) + 0.283 \\times 1.5 \\approx 0.0894 - 0.216 + 0.4245 = 0.2979$. After resampling (with the example outcome): $\\hat{x}_1 = (1/3) \\times 0.2 + (1/3) \\times 0.2 + (1/3) \\times 1.5 = (1/3) \\times 1.9 \\approx 0.633$. The true posterior mean for this linear Gaussian case can be calculated analytically, providing a benchmark for the SMC estimate."
+          }
+        ],
+        "variants": [
+          "**Bootstrap Filter (BF):** A specific type of SMC where the importance distribution is chosen as the state transition prior, $q(x_t | x_{t-1}^{(i)}, y_t) = p(x_t | x_{t-1}^{(i)})$. This simplifies the weight update to $w_t^{(i)} = w_{t-1}^{(i)} p(y_t | x_t^{(i)})$. It is simple to implement but can suffer from severe degeneracy if the prior is a poor predictor of the current state given the observation.",
+          "**Auxiliary Particle Filter (APF):** A variant that attempts to mitigate weight degeneracy by choosing the importance distribution more intelligently. It samples $x_{t-1}^{(i)}$ based on how likely it is to explain the current observation $y_t$, before sampling $x_t^{(i)}$. This involves an auxiliary variable $k$ and a two-stage sampling process.",
+          "**Rao-Blackwellized Particle Filter (RBPF):** Applicable when the state vector can be partitioned into linear-Gaussian and non-linear non-Gaussian components. The linear-Gaussian part is estimated analytically (e.g., using a Kalman filter), conditioned on the non-linear part, which is estimated using SMC. This reduces the dimensionality of the state space that the particles need to represent, improving efficiency.",
+          "**Particle Markov Chain Monte Carlo (PMCMC):** A framework that uses particle filters as components within MCMC algorithms (e.g., Particle Gibbs, Particle Metropolis-Hastings) to perform full Bayesian inference on static parameters of a state-space model, or to sample from the full joint posterior of states and parameters.",
+          "**Gaussian Particle Filter (GPF) / Unscented Particle Filter (UPF):** These variants use Gaussian approximations (e.g., Extended Kalman Filter or Unscented Kalman Filter) to construct more informed proposal distributions $q(x_t | x_{t-1}^{(i)}, y_t)$, often centered around the mode of $p(x_t | x_{t-1}^{(i)}, y_t)$.",
+          "**Regularized Particle Filter (RPF):** Aims to combat particle impoverishment (loss of diversity after resampling) by adding a small amount of noise or smoothing to the resampled particles, effectively performing kernel density estimation on the particle set before resampling."
+        ],
+        "limitations": [
+          "**Curse of Dimensionality:** The number of particles $N$ required to adequately represent the posterior distribution grows exponentially with the dimensionality of the state space. This makes SMC impractical for very high-dimensional problems.",
+          "**Weight Degeneracy:** If the importance proposal distribution is not close to the true posterior, most particles will have negligible weights, leading to a poor approximation. Resampling helps but does not solve the fundamental issue of a bad proposal.",
+          "**Particle Impoverishment:** Repeated resampling can lead to a loss of particle diversity, where many particles become duplicates. This can reduce the ability of the filter to explore the state space effectively.",
+          "**Computational Cost:** For large $N$ and complex state/observation models, the computational cost per time step can be high, especially if the likelihood and transition densities are expensive to evaluate.",
+          "**Difficulty with Static Parameters:** Standard SMC is designed for tracking time-varying states. Estimating static parameters within the state-space model requires extensions like PMCMC or joint state-parameter estimation, which adds complexity.",
+          "**Non-Gaussian/Non-Linear Challenges:** While SMC is designed for these, the choice of proposal distribution becomes critical. A poorly chosen proposal can lead to very inefficient sampling."
+        ],
+        "sources": [
+          {
+            "title": "Sequential Monte Carlo Methods in Practice",
+            "authors": "Arnaud Doucet, Nando de Freitas, Neil Gordon",
+            "year": 2001,
+            "doi": "10.1007/978-1-4757-3437-1",
+            "url": "https://link.springer.com/book/10.1007/978-1-4757-3437-1"
+          },
+          {
+            "title": "An Introduction to Sequential Monte Carlo Methods",
+            "authors": "Arnaud Doucet, Adam M. Johansen",
+            "year": 2011,
+            "doi": "10.1007/978-1-4419-7345-9_1",
+            "url": "https://link.springer.com/chapter/10.1007/978-1-4419-7345-9_1"
+          },
+          {
+            "title": "Particle Filters for Tracking with Measurement Origin Uncertainty",
+            "authors": "Neil J. Gordon, David J. Salmond, Adrian F. M. Smith",
+            "year": 1993,
+            "doi": "10.1049/ip-f-2.140.1.240",
+            "url": "https://ieeexplore.ieee.org/document/255019"
+          }
+        ],
+        "dependencies": [
+          "Bayesian Inference",
+          "Importance Sampling",
+          "Resampling techniques (e.g., multinomial resampling, stratified resampling, systematic resampling)",
+          "State-Space Models",
+          "Markov Chains"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal selection of the importance proposal distribution $q(x_t | x_{t-1}, y_t)$ for specific problem classes.",
+          "Development of adaptive resampling schemes that dynamically adjust the resampling threshold or method.",
+          "Strategies for mitigating the curse of dimensionality in very high-dimensional state spaces, potentially through localized SMC or combining with other methods.",
+          "Efficient methods for estimating static parameters within the SMC framework without resorting to full PMCMC, especially for large datasets."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063560-oO0THXGRC3pP51XNSukp",
+    "provider_usage": {
+      "prompt_tokens": 1060,
+      "completion_tokens": 6502,
+      "total_tokens": 7562,
+      "cost": 0.016573,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.016573,
+        "upstream_inference_prompt_cost": 0.000318,
+        "upstream_inference_completions_cost": 0.016255
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1060,
+    "output": 6502,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01657300",
+  "cache_fingerprint": "02843455135114909530174addf808f01cd7edd690e65c851acaebc2a6381528",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

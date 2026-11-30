@@ -1,0 +1,216 @@
+{
+  "consultation_id": "pass2__standard_batch:208__anthropic_claude-haiku-5.5__3fb4af5b3c3ba3c0",
+  "batch_id": "standard_batch:208",
+  "slot_ids": [
+    "208"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:11:52.130575+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:11:52.130575+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Probabilità dei mercati calcistici\",\n  \"batch_id\": \"standard_batch:208\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"208\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Probabilità dei mercati calcistici\",\n      \"name\": \"HT/FT Engine\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"208\",\n      \"formula_name\": \"HT/FT Engine (Half-Time / Full-Time joint outcome probability model)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"P_{\\\\text{HT/FT}}(a,b) = P(H_{1}=a,\\\\; H_{\\\\text{FT}}=b) = \\\\sum_{g_1=0}^{\\\\infty}\\\\sum_{g_2=0}^{\\\\infty} \\\\mathbf{1}\\\\{\\\\sigma(g_1,\\\\,g_2)=b\\\\}\\\\, \\\\mathbf{1}\\\\{\\\\sigma_1(g_1)=a\\\\}\\\\, P(G_1=g_1,\\\\,G_{2}=g_2) \\\\quad\\\\text{with } G_1 \\\\perp G_2 \\\\text{ (baseline)}\",\n      \"derivation_latex\": \"Let $(X_1,Y_1)$ and $(X_2,Y_2)$ denote home and away goals scored in the first half (1H) and second half (2H). Set $G_1 = X_1+Y_1$ (not used directly for outcome), $H_{1}$ the 1H result, and $H_{\\\\text{FT}}$ the full-time result. Under a bivariate Poisson (Karlis–Ntzoufras) baseline, $(X_1,Y_1,Z_1)$ with common-shock $Z_1$ gives $X_1=U_1+Z_1$, $Y_1=U_2+Z_1$, $U_i\\\\sim\\\\text{Pois}(\\\\lambda_i)$, $Z_1\\\\sim\\\\text{Pois}(\\\\lambda_3)$. Half-time expected goals are a fraction $\\\\alpha$ of full-match rates: $\\\\lambda_i^{(1H)}=\\\\alpha\\\\lambda_i$. Second-half rates are $\\\\lambda_i^{(2H)}=(1-\\\\alpha)\\\\lambda_i$, with $\\\\alpha\\\\approx 0.42$–$0.45$ empirically. Full-time cumulative goals are $X=X_1+X_2$, $Y=Y_1+Y_2$. The HT/FT outcome is the pair $(\\\\sigma_1,\\\\sigma_{FT})\\\\in\\\\{1,X,2\\\\}^2$ where $\\\\sigma_t=\\\\text{sign}(\\\\text{goal difference at }t)$. Probability: $P(a,b)=\\\\sum_{x_1,y_1,x_2,y_2}\\\\mathbf{1}\\\\{\\\\text{sign}(x_1-y_1)=a\\\\}\\\\,\\\\mathbf{1}\\\\{\\\\text{sign}(x_1+x_2-y_1-y_2)=b\\\\}\\\\,p_{1}(x_1,y_1)\\\\,p_{2}(x_2,y_2\\\\mid\\\\text{state})$. Independence of halves given rates gives factorisation $p_1p_2$; with a shared Z term, the factor is evaluated by convolution of bivariate Poisson pmfs. Summing over the 9 cells of the 3x3 matrix yields a normalised distribution (check: $\\\\sum_{a,b}P(a,b)=1$).\",\n      \"variables\": [\n        {\"name\": \"H1\", \"meaning\": \"Half-time result in {1,X,2}\", \"unit\": \"categorical\"},\n        {\"name\": \"HFT\", \"meaning\": \"Full-time result in {1,X,2}\", \"unit\": \"categorical\"},\n        {\"name\": \"X_t, Y_t\", \"meaning\": \"Home and away goals in half t (t=1 first half, t=2 second half)\", \"unit\": \"goals (count, dimensionless)\"},\n        {\"name\": \"lambda_i\", \"meaning\": \"Full-match expected goals for team i\", \"unit\": \"goals per match\"},\n        {\"name\": \"lambda_3\", \"meaning\": \"Common-shock (covariance) Poisson rate\", \"unit\": \"goals per match\"},\n        {\"name\": \"alpha\", \"meaning\": \"Fraction of total goal rate occurring in first half\", \"unit\": \"dimensionless in (0,1)\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"lambda_1, lambda_2\", \"role\": \"Team attacking intensities\", \"typical_range\": \"0.5–2.5 goals/match\"},\n        {\"name\": \"lambda_3\", \"role\": \"Dependence (common goals) parameter, Karlis–Ntzoufras\", \"typical_range\": \"0–0.3\"},\n        {\"name\": \"alpha\", \"role\": \"Share of goals in first half\", \"typical_range\": \"0.40–0.46 (literature-reported)\"},\n        {\"name\": \"Dixon–Coles rho\", \"role\": \"Low-score correction for (0,0),(1,0),(0,1),(1,1)\", \"typical_range\": \"-0.2 to 0\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Goals in disjoint time intervals are conditionally Poisson given rates (independent increments).\",\n        \"Rates are constant within each half (no within-half intensity variation).\",\n        \"Common-shock dependence is captured by a single covariance term lambda_3.\",\n        \"Half-time and full-time outcomes are deterministic functions of goal counts (no stoppage/red-card modifiers).\",\n        \"Parameters are estimated from historical data, treated as fixed in prediction.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Estimate team-level lambda_1, lambda_2, lambda_3 from a historical likelihood (bivariate Poisson MLE).\",\n        \"2. Set first-half rates lambda_i^(1H) = alpha * lambda_i and second-half rates (1-alpha)*lambda_i.\",\n        \"3. Compute the joint pmf of first-half goals (X_1,Y_1) under the bivariate Poisson.\",\n        \"4. Compute the joint pmf of second-half goals (X_2,Y_2) under the same structure with (1-alpha) scaling.\",\n        \"5. For each (x_1,y_1), determine H1 = sign(x_1-y_1).\",\n        \"6. Convolve with second-half goals to obtain full-time difference D = (x_1-y_1)+(x_2-y_2); set HFT = sign(D).\",\n        \"7. Accumulate P(a,b) over all (x_1,y_1,x_2,y_2) with matching labels, producing a 3x3 matrix.\",\n        \"8. Apply a Dixon–Coles low-score correction and renormalise so the 9 probabilities sum to 1.\"\n      ],\n      \"required_data\": [\n        \"Historical match scores with half-time and full-time breakdown.\",\n        \"Team identifiers and home/away indicators for rate estimation.\",\n        \"Optional: league-level alpha estimates.\"\n      ],\n      \"applicability_conditions\": [\n        \"Adequate historical sample per team (commonly >= 30 matches) for stable rate estimates.\",\n        \"Stable league-level scoring environment over the estimation window.\"\n      ],\n      \"edge_cases\": [\n        \"Very low-scoring fixtures: Poisson tails are sensitive; Dixon–Coles correction required.\",\n        \"Negative or zero lambda estimates from unstable MLE fits: constrain via log-parameterisation.\",\n        \"Alpha near 0.5 with heavy late-goal regimes may bias second-half predictions.\",\n        \"Ties in goal difference at half-time map to label X; ensure the sign function is defined on zero.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"lambda_1=1.6, lambda_2=1.1, lambda_3=0.1, alpha=0.44 (truncated Poisson calculation at 0–4 goals per half).\",\n          \"steps\": \"First-half rates: 0.704, 0.484, common 0.044. Second-half rates: 0.896, 0.616, common 0.056. Compute P(H1=1) from first-half pmf, then convolve with second-half pmf for the full-time difference. Illustrative values: P(H1=1)≈0.42, P(H1=X)≈0.34, P(H1=2)≈0.24. Conditional P(HFT=1 | H1=1) ≈ 0.78.\",\n          \"expected\": \"Joint P(1,1) ≈ 0.42*0.78 ≈ 0.33; full 3x3 matrix sums to 1 after normalisation. Values are illustrative to show the method, not calibrated outputs.\"\n        }\n      ],\n      \"variants\": [\n        \"Independent Poisson pair (lambda_3 = 0): simpler, ignores covariance.\",\n        \"Dixon–Coles bivariate Poisson with tau correction on low scores.\",\n        \"Negative-binomial or Conway–Maxwell–Poisson generalisations for overdispersion.\",\n        \"Markov-chain / intensity-based models with time-varying rates (Lee-type score-state dependence).\"\n      ],\n      \"limitations\": [\n        \"Assumes constant rates within halves; ignores score-state and game-state effects.\",\n        \"Alpha is a population average and ignores team-specific fitness profiles.\",\n        \"Full-time outcome conditional on half-time outcome is sensitive to second-half modelling assumptions.\",\n        \"Calibration depends on the quality and size of historical data; no guarantee of market efficiency.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Analysis of Sports Data by Using Bivariate Poisson Models\", \"authors\": \"Karlis, D. & Ntzoufras, I.\", \"year\": 2003, \"doi\": \"10.1111/1467-9884.00366\", \"url\": \"https://doi.org/10.1111/1467-9884.00366\"},\n        {\"title\": \"Modelling Association Football Scores and Inefficiencies in the Football Betting Market\", \"authors\": \"Dixon, M. J. & Coles, S. G.\", \"year\": 1997, \"doi\": \"10.1111/1467-9876.00065\", \"url\": \"https://doi.org/10.1111/1467-9876.00065\"},\n        {\"title\": \"Modelling Football Match Results and the Efficiency of Fixed-Odds Betting\", \"authors\": \"Dixon, M. J. & Robinson, M. E.\", \"year\": 1998, \"doi\": \"10.1080/14697689800000032\", \"url\": \"https://doi.org/10.1080/14697689800000032\"},\n        {\"title\": \"Predicting Match Outcomes in Association Football Using Team Ratings and Covariates\", \"authors\": \"Maher, M. J.\", \"year\": 1982, \"doi\": \"10.1111/j.1467-9574.1982.tb00782.x\", \"url\": \"https://doi.org/10.1111/j.1467-9574.1982.tb00782.x\"}\n      ],\n      \"dependencies\": [\n        \"Bivariate Poisson distribution and maximum likelihood estimation.\",\n        \"Dixon–Coles low-score correction.\",\n        \"Discrete convolution of independent pmfs.\",\n        \"Multinomial normalisation over the 3x3 outcome grid.\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"How to extend to LIVE settings with time-varying intensities and observed score states (requires inhomogeneous Poisson processes, out of scope of this card).\",\n        \"Empirical validity of alpha as a constant across leagues and seasons.\",\n        \"Whether team-specific half-time propensity parameters improve calibration without overfitting.\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "208",
+        "formula_name": "HT/FT Engine (Half-Time / Full-Time joint outcome probability model)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "P_{\\text{HT/FT}}(a,b) = P(H_{1}=a,\\; H_{\\text{FT}}=b) = \\sum_{g_1=0}^{\\infty}\\sum_{g_2=0}^{\\infty} \\mathbf{1}\\{\\sigma(g_1,\\,g_2)=b\\}\\, \\mathbf{1}\\{\\sigma_1(g_1)=a\\}\\, P(G_1=g_1,\\,G_{2}=g_2) \\quad\\text{with } G_1 \\perp G_2 \\text{ (baseline)}",
+        "derivation_latex": "Let $(X_1,Y_1)$ and $(X_2,Y_2)$ denote home and away goals scored in the first half (1H) and second half (2H). Set $G_1 = X_1+Y_1$ (not used directly for outcome), $H_{1}$ the 1H result, and $H_{\\text{FT}}$ the full-time result. Under a bivariate Poisson (Karlis–Ntzoufras) baseline, $(X_1,Y_1,Z_1)$ with common-shock $Z_1$ gives $X_1=U_1+Z_1$, $Y_1=U_2+Z_1$, $U_i\\sim\\text{Pois}(\\lambda_i)$, $Z_1\\sim\\text{Pois}(\\lambda_3)$. Half-time expected goals are a fraction $\\alpha$ of full-match rates: $\\lambda_i^{(1H)}=\\alpha\\lambda_i$. Second-half rates are $\\lambda_i^{(2H)}=(1-\\alpha)\\lambda_i$, with $\\alpha\\approx 0.42$–$0.45$ empirically. Full-time cumulative goals are $X=X_1+X_2$, $Y=Y_1+Y_2$. The HT/FT outcome is the pair $(\\sigma_1,\\sigma_{FT})\\in\\{1,X,2\\}^2$ where $\\sigma_t=\\text{sign}(\\text{goal difference at }t)$. Probability: $P(a,b)=\\sum_{x_1,y_1,x_2,y_2}\\mathbf{1}\\{\\text{sign}(x_1-y_1)=a\\}\\,\\mathbf{1}\\{\\text{sign}(x_1+x_2-y_1-y_2)=b\\}\\,p_{1}(x_1,y_1)\\,p_{2}(x_2,y_2\\mid\\text{state})$. Independence of halves given rates gives factorisation $p_1p_2$; with a shared Z term, the factor is evaluated by convolution of bivariate Poisson pmfs. Summing over the 9 cells of the 3x3 matrix yields a normalised distribution (check: $\\sum_{a,b}P(a,b)=1$).",
+        "variables": [
+          {
+            "name": "H1",
+            "meaning": "Half-time result in {1,X,2}",
+            "unit": "categorical"
+          },
+          {
+            "name": "HFT",
+            "meaning": "Full-time result in {1,X,2}",
+            "unit": "categorical"
+          },
+          {
+            "name": "X_t, Y_t",
+            "meaning": "Home and away goals in half t (t=1 first half, t=2 second half)",
+            "unit": "goals (count, dimensionless)"
+          },
+          {
+            "name": "lambda_i",
+            "meaning": "Full-match expected goals for team i",
+            "unit": "goals per match"
+          },
+          {
+            "name": "lambda_3",
+            "meaning": "Common-shock (covariance) Poisson rate",
+            "unit": "goals per match"
+          },
+          {
+            "name": "alpha",
+            "meaning": "Fraction of total goal rate occurring in first half",
+            "unit": "dimensionless in (0,1)"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "lambda_1, lambda_2",
+            "role": "Team attacking intensities",
+            "typical_range": "0.5–2.5 goals/match"
+          },
+          {
+            "name": "lambda_3",
+            "role": "Dependence (common goals) parameter, Karlis–Ntzoufras",
+            "typical_range": "0–0.3"
+          },
+          {
+            "name": "alpha",
+            "role": "Share of goals in first half",
+            "typical_range": "0.40–0.46 (literature-reported)"
+          },
+          {
+            "name": "Dixon–Coles rho",
+            "role": "Low-score correction for (0,0),(1,0),(0,1),(1,1)",
+            "typical_range": "-0.2 to 0"
+          }
+        ],
+        "statistical_assumptions": [
+          "Goals in disjoint time intervals are conditionally Poisson given rates (independent increments).",
+          "Rates are constant within each half (no within-half intensity variation).",
+          "Common-shock dependence is captured by a single covariance term lambda_3.",
+          "Half-time and full-time outcomes are deterministic functions of goal counts (no stoppage/red-card modifiers).",
+          "Parameters are estimated from historical data, treated as fixed in prediction."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Estimate team-level lambda_1, lambda_2, lambda_3 from a historical likelihood (bivariate Poisson MLE).",
+          "2. Set first-half rates lambda_i^(1H) = alpha * lambda_i and second-half rates (1-alpha)*lambda_i.",
+          "3. Compute the joint pmf of first-half goals (X_1,Y_1) under the bivariate Poisson.",
+          "4. Compute the joint pmf of second-half goals (X_2,Y_2) under the same structure with (1-alpha) scaling.",
+          "5. For each (x_1,y_1), determine H1 = sign(x_1-y_1).",
+          "6. Convolve with second-half goals to obtain full-time difference D = (x_1-y_1)+(x_2-y_2); set HFT = sign(D).",
+          "7. Accumulate P(a,b) over all (x_1,y_1,x_2,y_2) with matching labels, producing a 3x3 matrix.",
+          "8. Apply a Dixon–Coles low-score correction and renormalise so the 9 probabilities sum to 1."
+        ],
+        "required_data": [
+          "Historical match scores with half-time and full-time breakdown.",
+          "Team identifiers and home/away indicators for rate estimation.",
+          "Optional: league-level alpha estimates."
+        ],
+        "applicability_conditions": [
+          "Adequate historical sample per team (commonly >= 30 matches) for stable rate estimates.",
+          "Stable league-level scoring environment over the estimation window."
+        ],
+        "edge_cases": [
+          "Very low-scoring fixtures: Poisson tails are sensitive; Dixon–Coles correction required.",
+          "Negative or zero lambda estimates from unstable MLE fits: constrain via log-parameterisation.",
+          "Alpha near 0.5 with heavy late-goal regimes may bias second-half predictions.",
+          "Ties in goal difference at half-time map to label X; ensure the sign function is defined on zero."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "lambda_1=1.6, lambda_2=1.1, lambda_3=0.1, alpha=0.44 (truncated Poisson calculation at 0–4 goals per half).",
+            "steps": "First-half rates: 0.704, 0.484, common 0.044. Second-half rates: 0.896, 0.616, common 0.056. Compute P(H1=1) from first-half pmf, then convolve with second-half pmf for the full-time difference. Illustrative values: P(H1=1)≈0.42, P(H1=X)≈0.34, P(H1=2)≈0.24. Conditional P(HFT=1 | H1=1) ≈ 0.78.",
+            "expected": "Joint P(1,1) ≈ 0.42*0.78 ≈ 0.33; full 3x3 matrix sums to 1 after normalisation. Values are illustrative to show the method, not calibrated outputs."
+          }
+        ],
+        "variants": [
+          "Independent Poisson pair (lambda_3 = 0): simpler, ignores covariance.",
+          "Dixon–Coles bivariate Poisson with tau correction on low scores.",
+          "Negative-binomial or Conway–Maxwell–Poisson generalisations for overdispersion.",
+          "Markov-chain / intensity-based models with time-varying rates (Lee-type score-state dependence)."
+        ],
+        "limitations": [
+          "Assumes constant rates within halves; ignores score-state and game-state effects.",
+          "Alpha is a population average and ignores team-specific fitness profiles.",
+          "Full-time outcome conditional on half-time outcome is sensitive to second-half modelling assumptions.",
+          "Calibration depends on the quality and size of historical data; no guarantee of market efficiency."
+        ],
+        "sources": [
+          {
+            "title": "Analysis of Sports Data by Using Bivariate Poisson Models",
+            "authors": "Karlis, D. & Ntzoufras, I.",
+            "year": 2003,
+            "doi": "10.1111/1467-9884.00366",
+            "url": "https://doi.org/10.1111/1467-9884.00366"
+          },
+          {
+            "title": "Modelling Association Football Scores and Inefficiencies in the Football Betting Market",
+            "authors": "Dixon, M. J. & Coles, S. G.",
+            "year": 1997,
+            "doi": "10.1111/1467-9876.00065",
+            "url": "https://doi.org/10.1111/1467-9876.00065"
+          },
+          {
+            "title": "Modelling Football Match Results and the Efficiency of Fixed-Odds Betting",
+            "authors": "Dixon, M. J. & Robinson, M. E.",
+            "year": 1998,
+            "doi": "10.1080/14697689800000032",
+            "url": "https://doi.org/10.1080/14697689800000032"
+          },
+          {
+            "title": "Predicting Match Outcomes in Association Football Using Team Ratings and Covariates",
+            "authors": "Maher, M. J.",
+            "year": 1982,
+            "doi": "10.1111/j.1467-9574.1982.tb00782.x",
+            "url": "https://doi.org/10.1111/j.1467-9574.1982.tb00782.x"
+          }
+        ],
+        "dependencies": [
+          "Bivariate Poisson distribution and maximum likelihood estimation.",
+          "Dixon–Coles low-score correction.",
+          "Discrete convolution of independent pmfs.",
+          "Multinomial normalisation over the 3x3 outcome grid."
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "How to extend to LIVE settings with time-varying intensities and observed score states (requires inhomogeneous Poisson processes, out of scope of this card).",
+          "Empirical validity of alpha as a constant across leagues and seasons.",
+          "Whether team-specific half-time propensity parameters improve calibration without overfitting."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062295-XIrkrkujvj5RYpyIm9Pk",
+    "provider_usage": {
+      "prompt_tokens": 1651,
+      "completion_tokens": 3870,
+      "total_tokens": 5521,
+      "cost": 0.0021001,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0021001,
+        "upstream_inference_prompt_cost": 0.0001651,
+        "upstream_inference_completions_cost": 0.001935
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1651,
+    "output": 3870,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00210010",
+  "cache_fingerprint": "3fb4af5b3c3ba3c04582157fbede0ed24358a3a8aca10a0c7a0a175b8dccf1ed",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

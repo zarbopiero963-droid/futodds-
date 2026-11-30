@@ -1,0 +1,156 @@
+{
+  "slot_id": "34",
+  "formula_name": "Period Goal Ratio Model (Time-Decayed Intensity)",
+  "equation": "\\begin{aligned}\n& \\text{Let } G(t) \\text{ be cumulative goals up to time } t. \\\\\n& \\text{Intensity } \\lambda(t) = \\lambda_0 \\cdot e^{-\\eta t} \\cdot (1 + \\delta \\cdot S(t)) \\\\\n& \\text{Expected Goals in period } [t_1, t_2]: \\\\\n& E[G(t_2) - G(t_1)] = \\int_{t_1}^{t_2} \\lambda(t) dt \\\\\n& \\text{Simplified for discrete periods (e.g., 15-min blocks):} \\\\\n& \\hat{\\lambda}_k = \\bar{g} \\cdot w_k \\cdot \\left( \\frac{\\text{Recent Form Factor}}{\\text{League Average}} \\right)\n\\end{aligned}",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Modelling the dynamics of football matches using Hawkes processes",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "McHale, I.G., & Cottrell, M.W.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1007/s10479-016-2338-4",
+      "doi": "10.1007/s10479-016-2338-4",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Statistical analysis of football match data",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Reep, C., & Powell, L.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "https://books.google.com/books?id=ZqYzAAAAMAAJ",
+      "doi": "",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1fix__fix:standard_batch:33-34__qwen_qwen3.7-flash__3d42f48ed8fcacd4"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1149,
+    "output": 4021,
+    "reasoning": 0
+  },
+  "cost_usd": "0.00055720",
+  "variables": [
+    {
+      "name": "G(t)",
+      "meaning": "Cumulative goals at time t",
+      "unit": "count"
+    },
+    {
+      "name": "lambda(t)",
+      "meaning": "Instantaneous goal scoring rate at time t",
+      "unit": "goals/min"
+    },
+    {
+      "name": "lambda_0",
+      "meaning": "Base initial scoring rate",
+      "unit": "goals/min"
+    },
+    {
+      "name": "eta",
+      "meaning": "Temporal decay/growth coefficient",
+      "unit": "1/min"
+    },
+    {
+      "name": "S(t)",
+      "meaning": "Score state variable (e.g., goal difference)",
+      "unit": "goals"
+    },
+    {
+      "name": "delta",
+      "meaning": "Sensitivity of intensity to score state",
+      "unit": "1/goals"
+    }
+  ],
+  "hypotheses": [
+    "Goal arrivals follow an inhomogeneous Poisson process.",
+    "Intensity changes smoothly over time, modulated by known factors (time, score).",
+    "No abrupt structural breaks (like red cards) unless explicitly modeled."
+  ],
+  "applicability_conditions": [
+    "Requires real-time clock synchronization.",
+    "Most effective for 'Next Goal' or 'Over/Under' bets within specific time windows.",
+    "Assumes the game has not entered a chaotic state (e.g., multiple red cards)."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "1. **Temporal Decay**: Football matches often exhibit a decay in intensity or a U-shaped pattern (high start, dip, high end). We model the instantaneous rate $\\lambda(t)$ as a function of time $t$.\n2. **Exponential Decay Component**: The term $e^{-\\eta t}$ captures the general fatigue effect or tactical settling. If $\\eta < 0$, it represents increasing intensity (common in late stages).\n3. **State Dependency**: The term $(1 + \\delta S(t))$ adjusts intensity based on the score state $S(t)$ (e.g., chasing a game increases effort).\n4. **Integration**: The expected number of goals in a specific interval is the integral of the rate function over that interval. For discrete betting markets (e.g., 'Next Goal in Next 15 mins'), we approximate this integral as a weighted sum.",
+  "theoretical_algorithm_steps": [
+    "1. Define the time intervals of interest (e.g., 0-15, 15-30, ...).",
+    "2. Estimate base rate $\\lambda_0$ from league averages and team strength.",
+    "3. Determine temporal profile parameters $\\eta$ based on historical match data (do teams slow down or speed up?).",
+    "4. Calculate the expected intensity $\\lambda(t)$ for the current minute $t$.",
+    "5. Integrate $\\lambda(t)$ over the remaining duration of the period to get expected goals for that period.",
+    "6. Convert expected goals to probabilities using Poisson PMF."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Match in 75th minute. Base rate $\\lambda_0 = 0.05$ goals/min. Decay $\\eta = -0.005$ (increasing intensity). Current score 0-0. Period: 75-90 min (15 mins).",
+      "steps": "1. Rate at t=75: $\\lambda(75) = 0.05 \\cdot e^{-(-0.005)(75)} = 0.05 \\cdot e^{0.375} \\approx 0.073$. 2. Rate at t=90: $\\lambda(90) = 0.05 \\cdot e^{0.45} \\approx 0.079$. 3. Approximate integral: Average rate $\\approx 0.076$. 4. Expected goals in 15 mins: $0.076 \\times 15 = 1.14$.",
+      "expected": "Expected goals in final 15 mins is 1.14. Prob(No Goal) = $e^{-1.14} \\approx 0.32$. Prob(At least 1 Goal) = 0.68."
+    }
+  ],
+  "limitations": [
+    "Simple exponential decay may not capture complex U-shapes or M-shapes of match intensity.",
+    "Ignores specific tactical events (substitutions, formation changes) unless included as step functions.",
+    "Parameter $\\eta$ varies significantly between leagues and team styles."
+  ],
+  "variants": [
+    "Weibull Hazard Model (flexible shape parameter for intensity curve).",
+    "Hawkes Process (self-exciting: a goal increases the probability of the next goal shortly after)."
+  ],
+  "prematch_live_applicability": "BOTH",
+  "alternative_formulas": []
+}

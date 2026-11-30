@@ -1,0 +1,349 @@
+{
+  "consultation_id": "pass2__engine_batch:AN07-AN08__anthropic_claude-haiku-5.5__289b2b8eaf259706",
+  "batch_id": "engine_batch:AN07-AN08",
+  "slot_ids": [
+    "AN07",
+    "AN08"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:24:30.527973+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:24:30.527973+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"PROBABILISTIC_ENGINE\",\n  \"category\": \"12 advanced analytical systems\",\n  \"batch_id\": \"engine_batch:AN07-AN08\",\n  \"batch_kind\": \"engine_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"AN07\",\n      \"family\": \"PROBABILISTIC_ENGINE\",\n      \"category\": \"12 advanced analytical systems\",\n      \"name\": \"Feature Discovery Engine\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"AN08\",\n      \"family\": \"PROBABILISTIC_ENGINE\",\n      \"category\": \"12 advanced analytical systems\",\n      \"name\": \"Model Intelligence Engine\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"AN07\",\n      \"formula_name\": \"Feature Discovery Engine (theoretical framing as a sparse-dictionary / information-theoretic feature selection problem)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat{S} = \\\\arg\\\\min_{S \\\\subseteq \\\\{1,\\\\dots,p\\\\}} \\\\left[ -\\\\ell_S(\\\\hat{\\\\beta}_S) + \\\\lambda \\\\,|S| \\\\right], \\\\quad \\\\ell_S(\\\\beta)=\\\\sum_{i=1}^{n}\\\\log p(y_i\\\\mid x_{i,S};\\\\beta)\",\n      \"derivation_latex\": \"Start from a generic regression/classification model y_i ~ p(y|x_i;beta) with feature set S. The maximum-likelihood fit on subset S gives the log-likelihood \\\\ell_S(\\\\hat\\\\beta_S). Penalizing model size with lambda|S| yields a penalized likelihood (AIC when lambda=2, BIC when lambda=log n). Under a sparsity prior p(S) \\\\propto \\\\exp(-\\\\lambda|S|), the MAP subset selection equals the penalized objective above. For a linear-Gaussian case, \\\\ell_S = -\\\\tfrac{1}{2\\\\sigma^2}\\\\|y-X_S\\\\beta_S\\\\|^2 + const, and the greedy forward-stepwise or L1 (lasso) relaxation \\\\min_\\\\beta \\\\tfrac12\\\\|y-X\\\\beta\\\\|^2+\\\\lambda\\\\|\\\\beta\\\\|_1 provides a convex surrogate whose support approximates \\\\hat S under incoherence/restricted-eigenvalue conditions (Bickel, Ritov & Tsybakov 2009).\",\n      \"variables\": [\n        {\"name\": \"y_i\", \"meaning\": \"observed target for case i\", \"unit\": \"dimensionless or task-specific\"},\n        {\"name\": \"x_i\", \"meaning\": \"candidate feature vector (p-dimensional)\", \"unit\": \"task-specific\"},\n        {\"name\": \"S\", \"meaning\": \"selected feature subset\", \"unit\": \"set of indices\"},\n        {\"name\": \"\\\\hat\\\\beta_S\", \"meaning\": \"MLE coefficients on subset S\", \"unit\": \"model-dependent\"},\n        {\"name\": \"\\\\lambda\", \"meaning\": \"complexity penalty per feature\", \"unit\": \"nats (log-likelihood units)\"},\n        {\"name\": \"n\", \"meaning\": \"number of observations\", \"unit\": \"count\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"lambda\", \"role\": \"sparsity / complexity penalty\", \"typical_range\": \"2 (AIC) to log(n) (BIC); lasso lambda via cross-validation\"},\n        {\"name\": \"p\", \"role\": \"number of candidate features\", \"typical_range\": \"problem-dependent\"},\n        {\"name\": \"sigma^2\", \"role\": \"noise variance in Gaussian case\", \"typical_range\": \"estimated from residuals\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Observations are independent given features (conditional i.i.d. sampling).\",\n        \"The true model is (approximately) sparse: only a small subset generates y.\",\n        \"Restricted eigenvalue or irrepresentable condition holds for support recovery.\",\n        \"Model class contains the data-generating process (or misspecification is bounded).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify candidate feature space and a probabilistic model family p(y|x;beta).\",\n        \"2. Choose penalty lambda from an information criterion (AIC/BIC) or cross-validation.\",\n        \"3. Fit the convex relaxation (e.g. L1-penalized likelihood) to obtain a candidate support path over lambda.\",\n        \"4. Evaluate the penalized objective on candidate subsets along the path.\",\n        \"5. Select \\\\hat S minimizing the penalized objective; refit unpenalized on \\\\hat S.\",\n        \"6. Assess stability of \\\\hat S across resamples (selection frequency) as a robustness check.\"\n      ],\n      \"required_data\": [\n        \"Labeled observations (x_i, y_i) with known or assumed noise model\",\n        \"Candidate feature set with documented definitions and measurement units\"\n      ],\n      \"applicability_conditions\": [\n        \"Sample size n sufficiently large relative to effective sparsity s log p\",\n        \"Features not perfectly collinear; restricted eigenvalue bounded away from zero\"\n      ],\n      \"edge_cases\": [\n        \"Highly correlated features: lasso selects one arbitrarily; use elastic net or group penalties.\",\n        \"p >> n: penalized selection may be unstable; false discovery rate control needed.\",\n        \"Non-stationarity over time invalidates fixed-S inference.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"n=200, p=10, true support {1,3}, linear Gaussian model, sigma=1, BIC lambda = log(200) ≈ 5.30\",\n          \"steps\": \"Compare penalized objective for S={1,3} vs S={1,2,3}. Adding a noise feature reduces RSS by about 1 (chi-square expectation) but costs lambda ≈ 5.30; so the smaller model wins.\",\n          \"expected\": \"S-hat = {1,3} with high probability; the extra feature is rejected because its likelihood gain (~1 nat) is below the penalty (5.30 nats).\"\n        }\n      ],\n      \"variants\": [\n        \"Lasso / L1-penalized likelihood (convex relaxation)\",\n        \"Elastic net (mixed L1/L2 penalty for correlated features)\",\n        \"Knockoff-based FDR-controlled selection\",\n        \"Stability selection (Meinshausen & Buehlmann)\"\n      ],\n      \"limitations\": [\n        \"Selection consistency requires strong assumptions rarely verified in practice.\",\n        \"Post-selection inference is biased without correction.\",\n        \"No inherent causal interpretation of selected features.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Simultaneous analysis of Lasso and Dantzig selector\", \"authors\": \"Bickel, Ritov, Tsybakov\", \"year\": 2009, \"doi\": \"10.1214/08-AOS620\", \"url\": \"https://doi.org/10.1214/08-AOS620\"},\n        {\"title\": \"Controlling the false discovery rate via knockoffs\", \"authors\": \"Barber, Candes\", \"year\": 2015, \"doi\": \"10.1214/15-AOS1337\", \"url\": \"https://doi.org/10.1214/15-AOS1337\"},\n        {\"title\": \"Stability selection\", \"authors\": \"Meinshausen, Buehlmann\", \"year\": 2010, \"doi\": \"10.1111/j.1467-9868.2010.00740.x\", \"url\": \"https://doi.org/10.1111/j.1467-9868.2010.00740.x\"},\n        {\"title\": \"Estimating the dimension of a model\", \"authors\": \"Schwarz\", \"year\": 1978, \"doi\": \"10.1214/aos/1176344136\", \"url\": \"https://doi.org/10.1214/aos/1176344136\"}\n      ],\n      \"dependencies\": [\"Maximum likelihood estimation\", \"Information criteria (AIC/BIC)\", \"L1 convex optimization\", \"Cross-validation\", \"Resampling / stability analysis\"],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"No vendor-documented original formula for a 'Feature Discovery Engine' was identified; this card presents only standard sparse-selection theory, not an attributed Futodds algorithm.\",\n        \"Behaviour under non-stationary sports/event data is not established by the cited sources.\"\n      ]\n    },\n    {\n      \"slot_id\": \"AN08\",\n      \"formula_name\": \"Model Intelligence Engine (theoretical framing as Bayesian model comparison and model-selection diagnostics)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"p(M_k\\\\mid D) = \\\\frac{p(D\\\\mid M_k)\\\\,p(M_k)}{\\\\sum_{j} p(D\\\\mid M_j)\\\\,p(M_j)}, \\\\qquad p(D\\\\mid M_k)=\\\\int p(D\\\\mid\\\\theta,M_k)\\\\,p(\\\\theta\\\\mid M_k)\\\\,d\\\\theta\",\n      \"derivation_latex\": \"Apply Bayes' theorem over a finite model set {M_k}. The marginal likelihood p(D|M_k) integrates out parameters, automatically penalizing complexity (Occam factor). Laplace approximation around the mode \\\\hat\\\\theta gives \\\\log p(D|M_k) \\\\approx \\\\log p(D|\\\\hat\\\\theta,M_k) - \\\\tfrac{d_k}{2}\\\\log n + O(1), recovering BIC. Predictive model quality is evaluated via expected log predictive density; leave-one-out cross-validation approximates it as \\\\mathrm{elpd}_{loo} = \\\\sum_i \\\\log p(y_i\\\\mid y_{-i}), with Pareto-smoothed importance sampling for stability (Vehtari, Gelman & Gabry 2017).\",\n      \"variables\": [\n        {\"name\": \"M_k\", \"meaning\": \"candidate model k\", \"unit\": \"model index\"},\n        {\"name\": \"D\", \"meaning\": \"observed data\", \"unit\": \"task-specific\"},\n        {\"name\": \"\\\\theta\", \"meaning\": \"model parameters\", \"unit\": \"model-dependent\"},\n        {\"name\": \"p(M_k|D)\", \"meaning\": \"posterior model probability\", \"unit\": \"probability (dimensionless)\"},\n        {\"name\": \"elpd_loo\", \"meaning\": \"expected log pointwise predictive density (leave-one-out)\", \"unit\": \"nats\"},\n        {\"name\": \"d_k\", \"meaning\": \"effective number of parameters of model k\", \"unit\": \"count\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"p(M_k)\", \"role\": \"prior model probability\", \"typical_range\": \"uniform 1/K unless domain knowledge exists\"},\n        {\"name\": \"p(\\\\theta|M_k)\", \"role\": \"parameter prior\", \"typical_range\": \"weakly informative (e.g. Normal(0,2.5) on standardized coefficients)\"},\n        {\"name\": \"Pareto k threshold\", \"role\": \"reliability diagnostic for PSIS-LOO\", \"typical_range\": \"k < 0.7 acceptable\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Models are proper probability distributions over the data.\",\n        \"Exchangeability (or specified dependence structure) of observations for LOO.\",\n        \"Laplace approximation valid for BIC-type expansions (regular, large-n posteriors).\",\n        \"The candidate set is assumed to contain a reasonable approximation to the truth (M-open caveat).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define a finite set of candidate probabilistic models {M_k} with explicit likelihoods and priors.\",\n        \"2. Compute marginal likelihoods p(D|M_k) analytically or via bridge sampling / nested sampling.\",\n        \"3. Compute posterior model probabilities p(M_k|D) from the Bayes formula.\",\n        \"4. Compute elpd_loo for each model using PSIS-LOO; compare with standard errors.\",\n        \"5. Check Pareto-k diagnostics; flag unreliable LOO estimates for K-fold refitting.\",\n        \"6. Report model-averaged predictions weighted by p(M_k|D) or stacking weights.\"\n      ],\n      \"required_data\": [\n        \"Observed dataset D with explicit likelihood specification\",\n        \"Prior specifications for each model's parameters and model probabilities\"\n      ],\n      \"applicability_conditions\": [\n        \"Models fitted on the same data and outcome scale for comparability\",\n        \"Sufficient posterior sampling convergence (e.g. R-hat near 1)\"\n      ],\n      \"edge_cases\": [\n        \"Marginal likelihood is highly prior-sensitive; diffuse priors can bias toward simpler models (Lindley-type paradox).\",\n        \"Pareto k > 0.7 indicates LOO estimates are unreliable.\",\n        \"Non-exchangeable time-ordered data require time-series-aware cross-validation.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Two models: M1 log marginal likelihood = -120.0 nats, M2 = -118.5 nats, equal prior 0.5 each.\",\n          \"steps\": \"Bayes factor BF_21 = exp(-118.5 - (-120.0)) = exp(1.5) ≈ 4.48. Posterior P(M2|D) = 4.48/(1+4.48) ≈ 0.817.\",\n          \"expected\": \"M2 receives posterior probability ≈ 0.82; M1 ≈ 0.18. Moderate evidence favouring M2 on the Jeffreys scale.\"\n        }\n      ],\n      \"variants\": [\n        \"BIC approximation to marginal likelihood\",\n        \"WAIC (Watanabe-Akaike information criterion)\",\n        \"Stacking of predictive distributions (Yao et al. 2018)\",\n        \"Bridge sampling / nested sampling for marginal likelihood\"\n      ],\n      \"limitations\": [\n        \"Model comparison assumes the true model is in the set; otherwise weights are relative only.\",\n        \"Marginal likelihood is computationally demanding for high-dimensional models.\",\n        \"Posterior model probabilities can be overconfident under misspecification.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Practical Bayesian model evaluation using leave-one-out cross-validation and WAIC\", \"authors\": \"Vehtari, Gelman, Gabry\", \"year\": 2017, \"doi\": \"10.1007/s11222-016-9696-4\", \"url\": \"https://doi.org/10.1007/s11222-016-9696-4\"},\n        {\"title\": \"Using stacking to average Bayesian predictive distributions\", \"authors\": \"Yao, Vehtari, Simpson, Gelman\", \"year\": 2018, \"doi\": \"10.1214/17-BA1091\", \"url\": \"https://doi.org/10.1214/17-BA1091\"},\n        {\"title\": \"Bayesian Data Analysis (3rd ed.)\", \"authors\": \"Gelman, Carlin, Stern, Dunson, Vehtari, Rubin\", \"year\": 2013, \"doi\": \"10.1201/b16018\", \"url\": \"https://doi.org/10.1201/b16018\"},\n        {\"title\": \"Estimating the dimension of a model\", \"authors\": \"Schwarz\", \"year\": 1978, \"doi\": \"10.1214/aos/1176344136\", \"url\": \"https://doi.org/10.1214/aos/1176344136\"}\n      ],\n      \"dependencies\": [\"Bayes' theorem\", \"Laplace approximation\", \"Markov chain Monte Carlo\", \"Importance sampling (PSIS)\", \"Information criteria\"],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"No vendor-documented original formula for a 'Model Intelligence Engine' was identified; this card gives only standard Bayesian model-comparison theory and does not attribute any proprietary algorithm.\",\n        \"Appropriate time-series cross-validation for sequential event data requires separate justification.\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "AN07",
+        "formula_name": "Feature Discovery Engine (theoretical framing as a sparse-dictionary / information-theoretic feature selection problem)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat{S} = \\arg\\min_{S \\subseteq \\{1,\\dots,p\\}} \\left[ -\\ell_S(\\hat{\\beta}_S) + \\lambda \\,|S| \\right], \\quad \\ell_S(\\beta)=\\sum_{i=1}^{n}\\log p(y_i\\mid x_{i,S};\\beta)",
+        "derivation_latex": "Start from a generic regression/classification model y_i ~ p(y|x_i;beta) with feature set S. The maximum-likelihood fit on subset S gives the log-likelihood \\ell_S(\\hat\\beta_S). Penalizing model size with lambda|S| yields a penalized likelihood (AIC when lambda=2, BIC when lambda=log n). Under a sparsity prior p(S) \\propto \\exp(-\\lambda|S|), the MAP subset selection equals the penalized objective above. For a linear-Gaussian case, \\ell_S = -\\tfrac{1}{2\\sigma^2}\\|y-X_S\\beta_S\\|^2 + const, and the greedy forward-stepwise or L1 (lasso) relaxation \\min_\\beta \\tfrac12\\|y-X\\beta\\|^2+\\lambda\\|\\beta\\|_1 provides a convex surrogate whose support approximates \\hat S under incoherence/restricted-eigenvalue conditions (Bickel, Ritov & Tsybakov 2009).",
+        "variables": [
+          {
+            "name": "y_i",
+            "meaning": "observed target for case i",
+            "unit": "dimensionless or task-specific"
+          },
+          {
+            "name": "x_i",
+            "meaning": "candidate feature vector (p-dimensional)",
+            "unit": "task-specific"
+          },
+          {
+            "name": "S",
+            "meaning": "selected feature subset",
+            "unit": "set of indices"
+          },
+          {
+            "name": "\\hat\\beta_S",
+            "meaning": "MLE coefficients on subset S",
+            "unit": "model-dependent"
+          },
+          {
+            "name": "\\lambda",
+            "meaning": "complexity penalty per feature",
+            "unit": "nats (log-likelihood units)"
+          },
+          {
+            "name": "n",
+            "meaning": "number of observations",
+            "unit": "count"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "lambda",
+            "role": "sparsity / complexity penalty",
+            "typical_range": "2 (AIC) to log(n) (BIC); lasso lambda via cross-validation"
+          },
+          {
+            "name": "p",
+            "role": "number of candidate features",
+            "typical_range": "problem-dependent"
+          },
+          {
+            "name": "sigma^2",
+            "role": "noise variance in Gaussian case",
+            "typical_range": "estimated from residuals"
+          }
+        ],
+        "statistical_assumptions": [
+          "Observations are independent given features (conditional i.i.d. sampling).",
+          "The true model is (approximately) sparse: only a small subset generates y.",
+          "Restricted eigenvalue or irrepresentable condition holds for support recovery.",
+          "Model class contains the data-generating process (or misspecification is bounded)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify candidate feature space and a probabilistic model family p(y|x;beta).",
+          "2. Choose penalty lambda from an information criterion (AIC/BIC) or cross-validation.",
+          "3. Fit the convex relaxation (e.g. L1-penalized likelihood) to obtain a candidate support path over lambda.",
+          "4. Evaluate the penalized objective on candidate subsets along the path.",
+          "5. Select \\hat S minimizing the penalized objective; refit unpenalized on \\hat S.",
+          "6. Assess stability of \\hat S across resamples (selection frequency) as a robustness check."
+        ],
+        "required_data": [
+          "Labeled observations (x_i, y_i) with known or assumed noise model",
+          "Candidate feature set with documented definitions and measurement units"
+        ],
+        "applicability_conditions": [
+          "Sample size n sufficiently large relative to effective sparsity s log p",
+          "Features not perfectly collinear; restricted eigenvalue bounded away from zero"
+        ],
+        "edge_cases": [
+          "Highly correlated features: lasso selects one arbitrarily; use elastic net or group penalties.",
+          "p >> n: penalized selection may be unstable; false discovery rate control needed.",
+          "Non-stationarity over time invalidates fixed-S inference."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "n=200, p=10, true support {1,3}, linear Gaussian model, sigma=1, BIC lambda = log(200) ≈ 5.30",
+            "steps": "Compare penalized objective for S={1,3} vs S={1,2,3}. Adding a noise feature reduces RSS by about 1 (chi-square expectation) but costs lambda ≈ 5.30; so the smaller model wins.",
+            "expected": "S-hat = {1,3} with high probability; the extra feature is rejected because its likelihood gain (~1 nat) is below the penalty (5.30 nats)."
+          }
+        ],
+        "variants": [
+          "Lasso / L1-penalized likelihood (convex relaxation)",
+          "Elastic net (mixed L1/L2 penalty for correlated features)",
+          "Knockoff-based FDR-controlled selection",
+          "Stability selection (Meinshausen & Buehlmann)"
+        ],
+        "limitations": [
+          "Selection consistency requires strong assumptions rarely verified in practice.",
+          "Post-selection inference is biased without correction.",
+          "No inherent causal interpretation of selected features."
+        ],
+        "sources": [
+          {
+            "title": "Simultaneous analysis of Lasso and Dantzig selector",
+            "authors": "Bickel, Ritov, Tsybakov",
+            "year": 2009,
+            "doi": "10.1214/08-AOS620",
+            "url": "https://doi.org/10.1214/08-AOS620"
+          },
+          {
+            "title": "Controlling the false discovery rate via knockoffs",
+            "authors": "Barber, Candes",
+            "year": 2015,
+            "doi": "10.1214/15-AOS1337",
+            "url": "https://doi.org/10.1214/15-AOS1337"
+          },
+          {
+            "title": "Stability selection",
+            "authors": "Meinshausen, Buehlmann",
+            "year": 2010,
+            "doi": "10.1111/j.1467-9868.2010.00740.x",
+            "url": "https://doi.org/10.1111/j.1467-9868.2010.00740.x"
+          },
+          {
+            "title": "Estimating the dimension of a model",
+            "authors": "Schwarz",
+            "year": 1978,
+            "doi": "10.1214/aos/1176344136",
+            "url": "https://doi.org/10.1214/aos/1176344136"
+          }
+        ],
+        "dependencies": [
+          "Maximum likelihood estimation",
+          "Information criteria (AIC/BIC)",
+          "L1 convex optimization",
+          "Cross-validation",
+          "Resampling / stability analysis"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "No vendor-documented original formula for a 'Feature Discovery Engine' was identified; this card presents only standard sparse-selection theory, not an attributed Futodds algorithm.",
+          "Behaviour under non-stationary sports/event data is not established by the cited sources."
+        ]
+      },
+      {
+        "slot_id": "AN08",
+        "formula_name": "Model Intelligence Engine (theoretical framing as Bayesian model comparison and model-selection diagnostics)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "p(M_k\\mid D) = \\frac{p(D\\mid M_k)\\,p(M_k)}{\\sum_{j} p(D\\mid M_j)\\,p(M_j)}, \\qquad p(D\\mid M_k)=\\int p(D\\mid\\theta,M_k)\\,p(\\theta\\mid M_k)\\,d\\theta",
+        "derivation_latex": "Apply Bayes' theorem over a finite model set {M_k}. The marginal likelihood p(D|M_k) integrates out parameters, automatically penalizing complexity (Occam factor). Laplace approximation around the mode \\hat\\theta gives \\log p(D|M_k) \\approx \\log p(D|\\hat\\theta,M_k) - \\tfrac{d_k}{2}\\log n + O(1), recovering BIC. Predictive model quality is evaluated via expected log predictive density; leave-one-out cross-validation approximates it as \\mathrm{elpd}_{loo} = \\sum_i \\log p(y_i\\mid y_{-i}), with Pareto-smoothed importance sampling for stability (Vehtari, Gelman & Gabry 2017).",
+        "variables": [
+          {
+            "name": "M_k",
+            "meaning": "candidate model k",
+            "unit": "model index"
+          },
+          {
+            "name": "D",
+            "meaning": "observed data",
+            "unit": "task-specific"
+          },
+          {
+            "name": "\\theta",
+            "meaning": "model parameters",
+            "unit": "model-dependent"
+          },
+          {
+            "name": "p(M_k|D)",
+            "meaning": "posterior model probability",
+            "unit": "probability (dimensionless)"
+          },
+          {
+            "name": "elpd_loo",
+            "meaning": "expected log pointwise predictive density (leave-one-out)",
+            "unit": "nats"
+          },
+          {
+            "name": "d_k",
+            "meaning": "effective number of parameters of model k",
+            "unit": "count"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "p(M_k)",
+            "role": "prior model probability",
+            "typical_range": "uniform 1/K unless domain knowledge exists"
+          },
+          {
+            "name": "p(\\theta|M_k)",
+            "role": "parameter prior",
+            "typical_range": "weakly informative (e.g. Normal(0,2.5) on standardized coefficients)"
+          },
+          {
+            "name": "Pareto k threshold",
+            "role": "reliability diagnostic for PSIS-LOO",
+            "typical_range": "k < 0.7 acceptable"
+          }
+        ],
+        "statistical_assumptions": [
+          "Models are proper probability distributions over the data.",
+          "Exchangeability (or specified dependence structure) of observations for LOO.",
+          "Laplace approximation valid for BIC-type expansions (regular, large-n posteriors).",
+          "The candidate set is assumed to contain a reasonable approximation to the truth (M-open caveat)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define a finite set of candidate probabilistic models {M_k} with explicit likelihoods and priors.",
+          "2. Compute marginal likelihoods p(D|M_k) analytically or via bridge sampling / nested sampling.",
+          "3. Compute posterior model probabilities p(M_k|D) from the Bayes formula.",
+          "4. Compute elpd_loo for each model using PSIS-LOO; compare with standard errors.",
+          "5. Check Pareto-k diagnostics; flag unreliable LOO estimates for K-fold refitting.",
+          "6. Report model-averaged predictions weighted by p(M_k|D) or stacking weights."
+        ],
+        "required_data": [
+          "Observed dataset D with explicit likelihood specification",
+          "Prior specifications for each model's parameters and model probabilities"
+        ],
+        "applicability_conditions": [
+          "Models fitted on the same data and outcome scale for comparability",
+          "Sufficient posterior sampling convergence (e.g. R-hat near 1)"
+        ],
+        "edge_cases": [
+          "Marginal likelihood is highly prior-sensitive; diffuse priors can bias toward simpler models (Lindley-type paradox).",
+          "Pareto k > 0.7 indicates LOO estimates are unreliable.",
+          "Non-exchangeable time-ordered data require time-series-aware cross-validation."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Two models: M1 log marginal likelihood = -120.0 nats, M2 = -118.5 nats, equal prior 0.5 each.",
+            "steps": "Bayes factor BF_21 = exp(-118.5 - (-120.0)) = exp(1.5) ≈ 4.48. Posterior P(M2|D) = 4.48/(1+4.48) ≈ 0.817.",
+            "expected": "M2 receives posterior probability ≈ 0.82; M1 ≈ 0.18. Moderate evidence favouring M2 on the Jeffreys scale."
+          }
+        ],
+        "variants": [
+          "BIC approximation to marginal likelihood",
+          "WAIC (Watanabe-Akaike information criterion)",
+          "Stacking of predictive distributions (Yao et al. 2018)",
+          "Bridge sampling / nested sampling for marginal likelihood"
+        ],
+        "limitations": [
+          "Model comparison assumes the true model is in the set; otherwise weights are relative only.",
+          "Marginal likelihood is computationally demanding for high-dimensional models.",
+          "Posterior model probabilities can be overconfident under misspecification."
+        ],
+        "sources": [
+          {
+            "title": "Practical Bayesian model evaluation using leave-one-out cross-validation and WAIC",
+            "authors": "Vehtari, Gelman, Gabry",
+            "year": 2017,
+            "doi": "10.1007/s11222-016-9696-4",
+            "url": "https://doi.org/10.1007/s11222-016-9696-4"
+          },
+          {
+            "title": "Using stacking to average Bayesian predictive distributions",
+            "authors": "Yao, Vehtari, Simpson, Gelman",
+            "year": 2018,
+            "doi": "10.1214/17-BA1091",
+            "url": "https://doi.org/10.1214/17-BA1091"
+          },
+          {
+            "title": "Bayesian Data Analysis (3rd ed.)",
+            "authors": "Gelman, Carlin, Stern, Dunson, Vehtari, Rubin",
+            "year": 2013,
+            "doi": "10.1201/b16018",
+            "url": "https://doi.org/10.1201/b16018"
+          },
+          {
+            "title": "Estimating the dimension of a model",
+            "authors": "Schwarz",
+            "year": 1978,
+            "doi": "10.1214/aos/1176344136",
+            "url": "https://doi.org/10.1214/aos/1176344136"
+          }
+        ],
+        "dependencies": [
+          "Bayes' theorem",
+          "Laplace approximation",
+          "Markov chain Monte Carlo",
+          "Importance sampling (PSIS)",
+          "Information criteria"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "No vendor-documented original formula for a 'Model Intelligence Engine' was identified; this card gives only standard Bayesian model-comparison theory and does not attribute any proprietary algorithm.",
+          "Appropriate time-series cross-validation for sequential event data requires separate justification."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063049-ykJeUGkeVXyOKpc7khF2",
+    "provider_usage": {
+      "prompt_tokens": 1755,
+      "completion_tokens": 5246,
+      "total_tokens": 7001,
+      "cost": 0.0027985,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0027985,
+        "upstream_inference_prompt_cost": 0.0001755,
+        "upstream_inference_completions_cost": 0.002623
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1755,
+    "output": 5246,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00279850",
+  "cache_fingerprint": "289b2b8eaf2597064f7fd1710ab37de0e13107e9e052d82ed00d6a69cc3bdcf2",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

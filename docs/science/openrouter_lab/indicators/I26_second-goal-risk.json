@@ -1,0 +1,213 @@
+{
+  "slot_id": "I26",
+  "formula_name": "Second Goal Risk",
+  "equation": "R_{2G}(t, \\mathbf{x}) = \\Pr\\big(N_{\\text{team}}(T) - N_{\\text{team}}(t) \\ge 1 \\;\\big|\\; \\mathcal{F}_t,\\ \\text{lead}(t)=\\ell\\big) \\quad\\text{with}\\quad \\text{lead}(t)=\\ell \\ge 1,\\; \\text{i.e. } R_{2G}(t)=1-\\Pr\\big(\\text{no further goal by opponent before }T\\big)",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Modelling Football (Soccer) Data",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Dixon, M.J.; Coles, S.G.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1111/1467-9876.00065",
+      "doi": "10.1111/1467-9876.00065",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Dynamic Modelling of Goals in Football (Dixon-Robinson framework)",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Dixon, M.J.; Robinson, M.E.",
+      "doi": "",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash",
+    "anthropic/claude-haiku-5.5"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash",
+    "anthropic/claude-haiku-5.5"
+  ],
+  "original_responses": [
+    "pass1__standard_batch:indicator:original-37:074__qwen_qwen3.7-flash__cd72e49f91bece0b",
+    "pass2__standard_batch:I26-I27__anthropic_claude-haiku-5.5__902448ec3cbd008a"
+  ],
+  "divergences": [
+    {
+      "field": "equation",
+      "severity": "major",
+      "values": {
+        "qwen/qwen3.7-flash": "$r_2(t_1)=1-\\exp(-int_{t_1}^{t_{\\text{end}}}lambda(u)[1+\\delta\\cdot\\mathbb{i}(u>t_1)]du)$",
+        "anthropic/claude-haiku-5.5": "r_{2g}(t\\mathbf{x})=\\pr\\big(n_{\\text{team}}(t)-n_{\\text{team}}(t)\\ge1\\\\big|\\\\mathcal{f}_t\\\\text{lead}(t)=\\ell\\big)\\quad\\text{with}\\quad\\text{lead}(t)=\\ell\\ge1\\\\text{i.e.}r_{2g}(t)=1-\\pr\\big(\\text{nofurthergoalbyopponentbefore}t\\big)"
+      }
+    },
+    {
+      "field": "variables",
+      "severity": "major",
+      "values": {
+        "qwen/qwen3.7-flash": [
+          "\\delta",
+          "lambda(u)",
+          "r_2",
+          "t_1",
+          "t_end"
+        ],
+        "anthropic/claude-haiku-5.5": [
+          "d(t)",
+          "lambda_a(t)",
+          "n_an_b",
+          "r_2g",
+          "t",
+          "x_t"
+        ]
+      }
+    },
+    {
+      "field": "sources",
+      "severity": "minor",
+      "values": {
+        "qwen/qwen3.7-flash": [],
+        "anthropic/claude-haiku-5.5": [
+          "10.1111/1467-9876.00065",
+          "authors",
+          "dixonm.j.coless.g.",
+          "dixonm.j.robinsonm.e.",
+          "doi",
+          "dynamicmodellingofgoalsinfootball(dixon-robinsonframework)",
+          "https://doi.org/10.1111/1467-9876.00065",
+          "modellingfootball(soccer)data",
+          "title",
+          "url",
+          "year"
+        ]
+      }
+    }
+  ],
+  "scientific_resolution": "Multi-AI consensus is not a mathematical proof and does not by itself confer SCIENTIFICALLY_VALIDATED status. Major divergence detected; escalate one tier (max Tier 3).",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 2940,
+    "output": 12373,
+    "reasoning": 6739
+  },
+  "cost_usd": "0.00343391",
+  "variables": [
+    {
+      "name": "t",
+      "meaning": "current match minute",
+      "unit": "minutes"
+    },
+    {
+      "name": "T",
+      "meaning": "full-time horizon (typically 90 plus stoppage)",
+      "unit": "minutes"
+    },
+    {
+      "name": "N_A, N_B",
+      "meaning": "cumulative goal counts for teams A and B",
+      "unit": "goals (dimensionless counts)"
+    },
+    {
+      "name": "D(t)",
+      "meaning": "score differential N_A(t)-N_B(t)",
+      "unit": "goals"
+    },
+    {
+      "name": "lambda_A(t)",
+      "meaning": "instantaneous goal intensity of team A",
+      "unit": "goals per minute"
+    },
+    {
+      "name": "x_t",
+      "meaning": "covariate vector (e.g. red cards, xG rate, time)",
+      "unit": "mixed; see parameters"
+    },
+    {
+      "name": "R_2G",
+      "meaning": "probability of at least one further goal in the window",
+      "unit": "probability in [0,1]"
+    }
+  ],
+  "hypotheses": [
+    "Conditional independence of goal processes given covariates and state",
+    "Poisson/inhomogeneous Poisson goal arrivals (no overdispersion beyond covariates)",
+    "Intensity piecewise constant or smooth over the remaining window"
+  ],
+  "applicability_conditions": [
+    "Only meaningful when the intensity model is calibrated to the same competition context",
+    "Remaining window T-t must be positive"
+  ],
+  "numerical_examples": null,
+  "formula_class": "INTERPRETATION_ONLY",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "Let N_A(t), N_B(t) be counting processes for goals of teams A and B. Let D(t)=N_A(t)-N_B(t) be the score differential. Model each team's goals as an inhomogeneous Poisson process with intensity \\lambda_A(t)=\\exp(\\alpha_A+\\beta_A D(t)+\\gamma^\\top \\mathbf{x}_t), similarly for B. Conditional on the lead state D(t)=\\ell, the probability that the leading team (say A) scores at least once in [t,T] is 1-\\exp\\big(-\\int_t^T \\lambda_A(s)\\,ds\\big); the 'second goal risk' in the sense of a second goal by the leader is defined analogously with the leading team's intensity, and a 'second goal by either side' is 1-\\exp\\big(-\\int_t^T(\\lambda_A+\\lambda_B)\\,ds\\big). Step 1: specify the intensity model. Step 2: integrate the intensity over the remaining time. Step 3: condition on the current state \\mathcal{F}_t.",
+  "theoretical_algorithm_steps": [
+    "1. Define the state at time t: score differential ell and covariates x_t.",
+    "2. Specify the conditional intensity lambda_A(s) for s in [t,T].",
+    "3. Compute the integrated intensity Lambda_A = integral from t to T of lambda_A(s) ds.",
+    "4. Compute R_2G = 1 - exp(-Lambda_A) (or the either-team variant with lambda_A+lambda_B).",
+    "5. Report the probability together with its parameter uncertainty propagated through the intensity."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Leader intensity lambda_A = 0.025 goals/min constant, remaining window T-t = 30 min",
+      "steps": "Lambda_A = 0.025 x 30 = 0.75; R_2G = 1 - exp(-0.75) = 1 - 0.472 = 0.528",
+      "expected": "About 0.53 probability the leader scores again before full time under this constant-intensity assumption"
+    }
+  ],
+  "limitations": [
+    "Constant-intensity assumption ignores tactical adaptation",
+    "Dependence between team processes is not captured by independent Poisson processes"
+  ],
+  "variants": [
+    "Leader-only second goal risk (lambda_A only)",
+    "Either-team goal risk (lambda_A + lambda_B)",
+    "Time-varying intensity with piecewise-constant segments"
+  ],
+  "prematch_live_applicability": "LIVE",
+  "alternative_formulas": [
+    {
+      "model_id": "anthropic/claude-haiku-5.5",
+      "equation_latex": "R_{2G}(t, \\mathbf{x}) = \\Pr\\big(N_{\\text{team}}(T) - N_{\\text{team}}(t) \\ge 1 \\;\\big|\\; \\mathcal{F}_t,\\ \\text{lead}(t)=\\ell\\big) \\quad\\text{with}\\quad \\text{lead}(t)=\\ell \\ge 1,\\; \\text{i.e. } R_{2G}(t)=1-\\Pr\\big(\\text{no further goal by opponent before }T\\big)",
+      "formula_name": "Second Goal Risk"
+    }
+  ]
+}

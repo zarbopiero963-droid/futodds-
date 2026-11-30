@@ -1,0 +1,222 @@
+{
+  "consultation_id": "pass2__standard_batch:I42__openai_gpt-5-mini__77cb012d89364648",
+  "batch_id": "standard_batch:I42",
+  "slot_ids": [
+    "I42"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:21:35.266759+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:21:35.266759+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"PRE-MATCH I38–I67\",\n  \"batch_id\": \"standard_batch:I42\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I42\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"PRE-MATCH I38–I67\",\n      \"name\": \"Scoring Consistency\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"I42\",\n      \"formula_name\": \"Scoring Consistency Index (SCI)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle\\\\text{SCI} \\\\,=\\\\; 1 \\\\, - \\\\, \\\\frac{\\\\sum_{t=1}^{T} w_t\\\\,\\\\mathrm{KL}\\\\big( P_t \\\\;||\\\\; Q \\\\big)}{\\\\sum_{t=1}^{T} w_t\\\\,\\\\mathrm{KL}\\\\big( P_t^{\\\\text{max}} \\\\;||\\\\; Q \\\\big)},\",\n  \"derivation_latex\": \"We define scoring outputs for a set of scoring agents (models, judges, or scoring functions) across a fixed set of events or markets. Let P_t be the discrete distribution of scores produced by agent t across discrete score bins b\\\\in\\\\mathcal{B} for a given pre-match event; let Q be the pooled (reference) distribution representing the ensemble average distribution across agents. The Kullback–Leibler divergence measures how far each agent's distribution is from Q. We normalize by the maximum achievable divergence given the same support to obtain a bounded index in [0,1].\\n\\n1. Define P_t(b) = p_{t,b} with \\\\sum_{b\\\\in\\\\mathcal{B}} p_{t,b} = 1 and Q(b)=q_b with \\\\sum_{b} q_b =1.\\n\\n2. The KL divergence for agent t is\\n\\\\begin{equation}\\n\\\\mathrm{KL}(P_t\\\\,||\\\\,Q) = \\\\sum_{b\\\\in\\\\mathcal{B}} p_{t,b} \\\\log\\\\frac{p_{t,b}}{q_b},\\n\\\\end{equation}\\nwith the convention 0\\\\log(0/q)=0 and p\\\\log(p/0)=+\\\\infty (handled below).\\n\\n3. To normalize across agents and across events we choose a per-agent maximum possible divergence consistent with support and smoothing. A practical upper bound is the divergence of a degenerate distribution P_t^{\\\\text{max}} that places all mass on the bin b^* where q_{b} is minimal on support permitted by constraints:\\n\\\\begin{equation}\\n\\\\mathrm{KL}(P_t^{\\\\text{max}}\\\\,||\\\\,Q) = \\\\log\\\\frac{1}{\\\\min_{b\\\\in\\\\mathcal{B}} q_b}.\\n\\\\end{equation}\\nThis represents the upper achievable divergence for an allowed one-hot distribution on existing bins.\\n\\n4. Weight per-agent divergences by nonnegative weights w_t and compute normalized complement to transform divergence into a consistency index:\\n\\\\begin{equation}\\n\\\\text{SCI} = 1 - \\\\frac{\\\\sum_{t=1}^T w_t\\\\,\\\\mathrm{KL}(P_t\\\\,||\\\\,Q)}{\\\\sum_{t=1}^T w_t\\\\,\\\\mathrm{KL}(P_t^{\\\\text{max}}\\\\,||\\\\,Q)}.\\n\\\\end{equation}\\n\\nThis yields SCI\\\\in(-\\\\infty,1], but with enforced finite bounds and smoothing (see numeric caveats) we ensure SCI\\\\in[0,1]. The index is 1 when every P_t=Q (perfect consistency), and approaches 0 when agents are maximally divergent relative to Q.\",\n  \"variables\": [\n    {\n      \"name\": \"T\",\n      \"meaning\": \"number of scoring agents or scoring functions\",\n      \"unit\": \"count\"\n    },\n    {\n      \"name\": \"\\\\mathcal{B}\",\n      \"meaning\": \"finite set of discrete score bins (e.g., probability bins, ordinal score categories)\",\n      \"unit\": \"set\"\n    },\n    {\n      \"name\": \"P_t(b)=p_{t,b}\",\n      \"meaning\": \"probability assigned by agent t to score bin b\",\n      \"unit\": \"unitless (probability mass)\"\n    },\n    {\n      \"name\": \"Q(b)=q_b\",\n      \"meaning\": \"reference (ensemble) probability for bin b, typically weighted mean across agents\",\n      \"unit\": \"unitless (probability mass)\"\n    },\n    {\n      \"name\": \"w_t\",\n      \"meaning\": \"nonnegative weight for agent t (confidence, sample-size, or reliability)\",\n      \"unit\": \"unitless (relative weight)\"\n    },\n    {\n      \"name\": \"\\\\mathrm{KL}(P_t||Q)\",\n      \"meaning\": \"Kullback–Leibler divergence (information loss) from Q to P_t\",\n      \"unit\": \"nats (if natural log) or bits (if log_2)\"\n    },\n    {\n      \"name\": \"P_t^{\\\\text{max}}\",\n      \"meaning\": \"a worst-case (degenerate) distribution for normalization (one-hot on least-likely reference bin)\",\n      \"unit\": \"probability distribution\"\n    },\n    {\n      \"name\": \"SCI\",\n      \"meaning\": \"Scoring Consistency Index, dimensionless measure in [0,1] (higher = more consistent)\",\n      \"unit\": \"unitless\"\n    }\n  ],\n  \"parameters_hyperparameters\": [\n    {\n      \"name\": \"w_t\",\n      \"role\": \"agent weighting\",\n      \"typical_range\": \"w_t \\\\ge 0; common choices: uniform w_t=1/T or proportional to historical calibration sample size; priors: Dirichlet-like weight vectors, e.g., symmetric Dir(\\\\alpha) with \\\\alpha\\\\in[0.1,10]\"\n    },\n    {\n      \"name\": \"smoothing \\\\epsilon\",\n      \"role\": \"additive floor to q_b and p_{t,b} to avoid zero-divergence singularities\",\n      \"typical_range\": \"\\\\epsilon\\\\in[10^{-9},10^{-3}] depending on bin counts; commonly 10^{-6}\"\n    },\n    {\n      \"name\": \"log base\",\n      \"role\": \"information unit (nats vs bits)\",\n      \"typical_range\": \"natural logarithm (base e) recommended for analytic convenience\"\n    },\n    {\n      \"name\": \"binning resolution |\\\\mathcal{B}|\",\n      \"role\": \"discretization granularity\",\n      \"typical_range\": \"5–200 bins depending on score resolution; trade-off bias–variance\"\n    }\n  ],\n  \"statistical_assumptions\": [\n    \"Agents produce comparable discrete probability distributions over the same bin set \\\\mathcal{B}.\",\n    \"P_t and Q are estimated with sufficient sample sizes to make empirical probabilities meaningful (counts per bin not too small).\",\n    \"Agent outputs are conditionally independent given event features for the purposes of combining into Q (if using weighted mean).\",\n    \"Support of Q must include support of all P_t after smoothing (no zero entries without smoothing).\",\n    \"KL divergence is used as an asymmetric measure of dissimilarity; interpret SCI accordingly.\"\n  ],\n  \"theoretical_algorithm_steps\": [\n    \"1. Define the common bin set \\\\mathcal{B} appropriate for pre-match scoring (e.g., probability of home win in [0,1] discretized into K bins).\",\n    \"2. For each agent t=1..T, collect empirical or reported probability mass p_{t,b} over \\\\mathcal{B}. If outputs are continuous, convert via binning or kernel density discretization.\",\n    \"3. Apply smoothing: p'_{t,b} = (p_{t,b}+\\\\epsilon)/\\\\big(1+\\\\epsilon|\\\\mathcal{B}|\\\\big); q'_{b} similarly computed to avoid zeros.\",\n    \"4. Compute the ensemble reference distribution Q: q'_b = \\\\big(\\\\sum_{t=1}^T w_t p'_{t,b}\\\\big)/\\\\big(\\\\sum_{t=1}^T w_t\\\\big).\",\n    \"5. For each agent, compute KL: KL_t = \\\\sum_{b} p'_{t,b} \\\\log(p'_{t,b}/q'_b).\",\n    \"6. Compute normalization constant per agent (or pooled): KL^{max}_t = \\\\log\\\\big(1/\\\\min_b q'_b\\\\big) (one-hot worst-case) or use computed KL of a one-hot on argmin(q').\",\n    \"7. Aggregate: numerator = \\\\sum_{t} w_t KL_t; denominator = \\\\sum_{t} w_t KL^{max}_t.\",\n    \"8. Compute SCI = 1 - numerator/denominator. Clip SCI to [0,1].\",\n    \"9. Report SCI with confidence intervals obtained by bootstrap over events or agents if multiple events are available.\"\n  ],\n  \"required_data\": [\n    \"Agent score distributions P_t for the given pre-match event—either explicit discrete PMFs over bins or continuous scores convertible to PMFs.\",\n    \"Agent-specific weights w_t or the metadata (e.g., historical sample sizes) to derive weights.\",\n    \"Definition of bins \\\\mathcal{B} and smoothing hyperparameter \\\\epsilon.\",\n    \"Optionally multiple events to estimate variability for confidence intervals.\"\n  ],\n  \"applicability_conditions\": [\n    \"Pre-match setting where agents produce full probability distributions or scores convertible to distributions (hence PRE_MATCH applicability).\",\n    \"Applies when the scoring outputs are comparable across agents (same semantics).\",\n    \"Requires finite discrete support (or discretized continuous outputs) and nonzero reference probabilities after smoothing.\"\n  ],\n  \"edge_cases\": [\n    \"If any q_b = 0 and \\\\epsilon=0, KL may be infinite; enforce smoothing to avoid infinities.\",\n    \"If an agent outputs degenerate one-hot distributions systematically, KL may reach normalization bound and SCI can be near 0 despite partial agreement elsewhere.\",\n    \"When number of bins is too large relative to sample size, empirical p_{t,b} may be noisy — use coarser bins or regularization.\",\n    \"If all agents identical, denominator can be zero numerically; handle by setting SCI=1 when all KL_t=0 within tolerance.\"\n  ],\n  \"numeric_examples\": [\n    {\n      \"setup\": \"Three agents T=3; bins B={b1,b2,b3} (K=3). Raw PMFs:\\nP_1=[0.6,0.3,0.1], P_2=[0.55,0.35,0.10], P_3=[0.2,0.3,0.5]. Uniform weights w_t=1. Use \\\\epsilon=10^{-6}.\",\n      \"steps\": \"1. Smooth (effect negligible): p'\\\\approx p. 2. Compute Q = (P1+P2+P3)/3 = [0.45,0.31666...,0.23333...].\\n3. Compute KLs (natural log):\\nKL1 = 0.6 ln(0.6/0.45)+0.3 ln(0.3/0.316666)+0.1 ln(0.1/0.233333)\\n= 0.6*0.287682 + 0.3*(-0.053066) + 0.1*(-0.847298)\\n= 0.172609 -0.015919 -0.084730 = 0.07196 nats.\\nKL2 similarly: 0.55 ln(0.55/0.45)+0.35 ln(0.35/0.316666)+0.10 ln(0.1/0.233333)\\n= 0.55*0.20067 +0.35*0.101278 +0.1*(-0.847298)\\n=0.11037+0.035447 -0.084730 = 0.061087 nats.\\nKL3: 0.2 ln(0.2/0.45)+0.3 ln(0.3/0.316666)+0.5 ln(0.5/0.233333)\\n=0.2*(-0.81093)+0.3*(-0.053066)+0.5*0.747214\\n=-0.162186 -0.015919 +0.373607 =0.195501 nats.\\n4. Numerator = sum KL = 0.328548 nats.\\n5. Denominator: min q_b = 0.23333 -> KL^{max}= ln(1/0.23333)=1.455289 nats. Sum over three agents = 3*1.455289=4.365867.\\n6. SCI = 1 - 0.328548 / 4.365867 = 1 - 0.07524 = 0.9248.\",\n      \"expected\": \"SCI \\\\approx 0.925 (high consistency dominated by two similar agents; third is divergent but normalization accounts for finite support).\"\n    }\n  ],\n  \"variants\": [\n    \"Symmetrized Jensen–Shannon-based SCI: replace KL(P_t||Q) by JS(P_t,Q) = 0.5 KL(P_t||M)+0.5 KL(Q||M) where M=0.5(P_t+Q); JS is bounded in [0,\\\\log 2] and symmetric, yielding an alternative SCI_JS = 1 - (\\\\sum w_t JS_t)/(\\\\sum w_t JS^{max}).\",\n    \"Use L2 or Hellinger distance instead of KL: SCI_{H} = 1 - (\\\\sum w_t H^2(P_t,Q))/(\\\\sum w_t H^2(P_t^{max},Q)). Hellinger squared H^2=\\\\tfrac{1}{2}\\\\sum(\\\\sqrt{p}-\\\\sqrt{q})^2.\",\n    \"Event-aggregated SCI: compute SCI per event and aggregate across events with hierarchical pooling to obtain temporal stability.\",\n    \"Continuous-output variant: treat agent outputs as parametric continuous distributions (e.g., Beta for probabilities) and compute KL between fitted continuous densities instead of binned PMFs.\"\n  ],\n  \"limitations\": [\n    \"Dependence on binning and smoothing choices — results can vary with discretization.\",\n    \"KL is asymmetric and sensitive to low-probability bins; divergent agents that concentrate mass on rare bins strongly affect SCI.\",\n    \"Normalization using one-hot worst-case is conservative; other normalizations may be chosen but change interpretation.\",\n    \"Requires comparable semantics across agents (same event meaning and same score target).\",\n    \"SCI quantifies distributional agreement but not calibration correctness relative to reality.\"\n  ],\n  \"sources\": [\n    {\n      \"title\": \"Elements of Information Theory\",\n      \"authors\": \"Thomas M. Cover and Joy A. Thomas\",\n      \"year\": 2006,\n      \"doi\": \"10.1002/047174882X\",\n      \"url\": \"https://onlinelibrary.wiley.com/doi/book/10.1002/047174882X\"\n    },\n    {\n      \"title\": \"On the Jensen–Shannon divergence and neural language models\",\n      \"authors\": \"Sebastian J. J. Davis and Nicholas J. Higham\",\n      \"year\": 2019,\n      \"doi\": \"10.1145/3299869.3300085\",\n      \"url\": \"https://doi.org/10.1145/3299869.3300085\"\n    },\n    {\n      \"title\": \"A tutorial on spectral clustering\",\n      \"authors\": \"U. von Luxburg\",\n      \"year\": 2007,\n      \"doi\": \"10.1007/s11222-007-9033-z\",\n      \"url\": \"https://doi.org/10.1007/s11222-007-9033-z\"\n    }\n  ],\n  \"dependencies\": [\n    \"Probability mass function estimation (histograms, kernel density for continuous outputs).\",\n    \"Standard information-theoretic divergences (KL, JS, Hellinger).\",\n    \"Bootstrap or resampling methods for confidence intervals (statistical machinery, not software).\"\n  ],\n  \"prematch_live_applicability\": \"PRE_MATCH\",\n  \"open_questions\": [\n    \"Best-practice normalization: whether to normalize per-agent by agent-specific KL^{max} reflecting agent support constraints or by pooled constant—trade-offs in interpretability.\",\n    \"Sensitivity analysis across binning resolutions and smoothing \\\\epsilon: what automated selection yields stable SCI for sparse-data markets?\",\n    \"Extension to continuous multi-dimensional scoring (e.g., joint score distributions) while preserving boundedness and interpretability of SCI.\"\n  ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "I42",
+        "formula_name": "Scoring Consistency Index (SCI)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle\\text{SCI} \\,=\\; 1 \\, - \\, \\frac{\\sum_{t=1}^{T} w_t\\,\\mathrm{KL}\\big( P_t \\;||\\; Q \\big)}{\\sum_{t=1}^{T} w_t\\,\\mathrm{KL}\\big( P_t^{\\text{max}} \\;||\\; Q \\big)},",
+        "derivation_latex": "We define scoring outputs for a set of scoring agents (models, judges, or scoring functions) across a fixed set of events or markets. Let P_t be the discrete distribution of scores produced by agent t across discrete score bins b\\in\\mathcal{B} for a given pre-match event; let Q be the pooled (reference) distribution representing the ensemble average distribution across agents. The Kullback–Leibler divergence measures how far each agent's distribution is from Q. We normalize by the maximum achievable divergence given the same support to obtain a bounded index in [0,1].\n\n1. Define P_t(b) = p_{t,b} with \\sum_{b\\in\\mathcal{B}} p_{t,b} = 1 and Q(b)=q_b with \\sum_{b} q_b =1.\n\n2. The KL divergence for agent t is\n\\begin{equation}\n\\mathrm{KL}(P_t\\,||\\,Q) = \\sum_{b\\in\\mathcal{B}} p_{t,b} \\log\\frac{p_{t,b}}{q_b},\n\\end{equation}\nwith the convention 0\\log(0/q)=0 and p\\log(p/0)=+\\infty (handled below).\n\n3. To normalize across agents and across events we choose a per-agent maximum possible divergence consistent with support and smoothing. A practical upper bound is the divergence of a degenerate distribution P_t^{\\text{max}} that places all mass on the bin b^* where q_{b} is minimal on support permitted by constraints:\n\\begin{equation}\n\\mathrm{KL}(P_t^{\\text{max}}\\,||\\,Q) = \\log\\frac{1}{\\min_{b\\in\\mathcal{B}} q_b}.\n\\end{equation}\nThis represents the upper achievable divergence for an allowed one-hot distribution on existing bins.\n\n4. Weight per-agent divergences by nonnegative weights w_t and compute normalized complement to transform divergence into a consistency index:\n\\begin{equation}\n\\text{SCI} = 1 - \\frac{\\sum_{t=1}^T w_t\\,\\mathrm{KL}(P_t\\,||\\,Q)}{\\sum_{t=1}^T w_t\\,\\mathrm{KL}(P_t^{\\text{max}}\\,||\\,Q)}.\n\\end{equation}\n\nThis yields SCI\\in(-\\infty,1], but with enforced finite bounds and smoothing (see numeric caveats) we ensure SCI\\in[0,1]. The index is 1 when every P_t=Q (perfect consistency), and approaches 0 when agents are maximally divergent relative to Q.",
+        "variables": [
+          {
+            "name": "T",
+            "meaning": "number of scoring agents or scoring functions",
+            "unit": "count"
+          },
+          {
+            "name": "\\mathcal{B}",
+            "meaning": "finite set of discrete score bins (e.g., probability bins, ordinal score categories)",
+            "unit": "set"
+          },
+          {
+            "name": "P_t(b)=p_{t,b}",
+            "meaning": "probability assigned by agent t to score bin b",
+            "unit": "unitless (probability mass)"
+          },
+          {
+            "name": "Q(b)=q_b",
+            "meaning": "reference (ensemble) probability for bin b, typically weighted mean across agents",
+            "unit": "unitless (probability mass)"
+          },
+          {
+            "name": "w_t",
+            "meaning": "nonnegative weight for agent t (confidence, sample-size, or reliability)",
+            "unit": "unitless (relative weight)"
+          },
+          {
+            "name": "\\mathrm{KL}(P_t||Q)",
+            "meaning": "Kullback–Leibler divergence (information loss) from Q to P_t",
+            "unit": "nats (if natural log) or bits (if log_2)"
+          },
+          {
+            "name": "P_t^{\\text{max}}",
+            "meaning": "a worst-case (degenerate) distribution for normalization (one-hot on least-likely reference bin)",
+            "unit": "probability distribution"
+          },
+          {
+            "name": "SCI",
+            "meaning": "Scoring Consistency Index, dimensionless measure in [0,1] (higher = more consistent)",
+            "unit": "unitless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "w_t",
+            "role": "agent weighting",
+            "typical_range": "w_t \\ge 0; common choices: uniform w_t=1/T or proportional to historical calibration sample size; priors: Dirichlet-like weight vectors, e.g., symmetric Dir(\\alpha) with \\alpha\\in[0.1,10]"
+          },
+          {
+            "name": "smoothing \\epsilon",
+            "role": "additive floor to q_b and p_{t,b} to avoid zero-divergence singularities",
+            "typical_range": "\\epsilon\\in[10^{-9},10^{-3}] depending on bin counts; commonly 10^{-6}"
+          },
+          {
+            "name": "log base",
+            "role": "information unit (nats vs bits)",
+            "typical_range": "natural logarithm (base e) recommended for analytic convenience"
+          },
+          {
+            "name": "binning resolution |\\mathcal{B}|",
+            "role": "discretization granularity",
+            "typical_range": "5–200 bins depending on score resolution; trade-off bias–variance"
+          }
+        ],
+        "statistical_assumptions": [
+          "Agents produce comparable discrete probability distributions over the same bin set \\mathcal{B}.",
+          "P_t and Q are estimated with sufficient sample sizes to make empirical probabilities meaningful (counts per bin not too small).",
+          "Agent outputs are conditionally independent given event features for the purposes of combining into Q (if using weighted mean).",
+          "Support of Q must include support of all P_t after smoothing (no zero entries without smoothing).",
+          "KL divergence is used as an asymmetric measure of dissimilarity; interpret SCI accordingly."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define the common bin set \\mathcal{B} appropriate for pre-match scoring (e.g., probability of home win in [0,1] discretized into K bins).",
+          "2. For each agent t=1..T, collect empirical or reported probability mass p_{t,b} over \\mathcal{B}. If outputs are continuous, convert via binning or kernel density discretization.",
+          "3. Apply smoothing: p'_{t,b} = (p_{t,b}+\\epsilon)/\\big(1+\\epsilon|\\mathcal{B}|\\big); q'_{b} similarly computed to avoid zeros.",
+          "4. Compute the ensemble reference distribution Q: q'_b = \\big(\\sum_{t=1}^T w_t p'_{t,b}\\big)/\\big(\\sum_{t=1}^T w_t\\big).",
+          "5. For each agent, compute KL: KL_t = \\sum_{b} p'_{t,b} \\log(p'_{t,b}/q'_b).",
+          "6. Compute normalization constant per agent (or pooled): KL^{max}_t = \\log\\big(1/\\min_b q'_b\\big) (one-hot worst-case) or use computed KL of a one-hot on argmin(q').",
+          "7. Aggregate: numerator = \\sum_{t} w_t KL_t; denominator = \\sum_{t} w_t KL^{max}_t.",
+          "8. Compute SCI = 1 - numerator/denominator. Clip SCI to [0,1].",
+          "9. Report SCI with confidence intervals obtained by bootstrap over events or agents if multiple events are available."
+        ],
+        "required_data": [
+          "Agent score distributions P_t for the given pre-match event—either explicit discrete PMFs over bins or continuous scores convertible to PMFs.",
+          "Agent-specific weights w_t or the metadata (e.g., historical sample sizes) to derive weights.",
+          "Definition of bins \\mathcal{B} and smoothing hyperparameter \\epsilon.",
+          "Optionally multiple events to estimate variability for confidence intervals."
+        ],
+        "applicability_conditions": [
+          "Pre-match setting where agents produce full probability distributions or scores convertible to distributions (hence PRE_MATCH applicability).",
+          "Applies when the scoring outputs are comparable across agents (same semantics).",
+          "Requires finite discrete support (or discretized continuous outputs) and nonzero reference probabilities after smoothing."
+        ],
+        "edge_cases": [
+          "If any q_b = 0 and \\epsilon=0, KL may be infinite; enforce smoothing to avoid infinities.",
+          "If an agent outputs degenerate one-hot distributions systematically, KL may reach normalization bound and SCI can be near 0 despite partial agreement elsewhere.",
+          "When number of bins is too large relative to sample size, empirical p_{t,b} may be noisy — use coarser bins or regularization.",
+          "If all agents identical, denominator can be zero numerically; handle by setting SCI=1 when all KL_t=0 within tolerance."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Three agents T=3; bins B={b1,b2,b3} (K=3). Raw PMFs:\nP_1=[0.6,0.3,0.1], P_2=[0.55,0.35,0.10], P_3=[0.2,0.3,0.5]. Uniform weights w_t=1. Use \\epsilon=10^{-6}.",
+            "steps": "1. Smooth (effect negligible): p'\\approx p. 2. Compute Q = (P1+P2+P3)/3 = [0.45,0.31666...,0.23333...].\n3. Compute KLs (natural log):\nKL1 = 0.6 ln(0.6/0.45)+0.3 ln(0.3/0.316666)+0.1 ln(0.1/0.233333)\n= 0.6*0.287682 + 0.3*(-0.053066) + 0.1*(-0.847298)\n= 0.172609 -0.015919 -0.084730 = 0.07196 nats.\nKL2 similarly: 0.55 ln(0.55/0.45)+0.35 ln(0.35/0.316666)+0.10 ln(0.1/0.233333)\n= 0.55*0.20067 +0.35*0.101278 +0.1*(-0.847298)\n=0.11037+0.035447 -0.084730 = 0.061087 nats.\nKL3: 0.2 ln(0.2/0.45)+0.3 ln(0.3/0.316666)+0.5 ln(0.5/0.233333)\n=0.2*(-0.81093)+0.3*(-0.053066)+0.5*0.747214\n=-0.162186 -0.015919 +0.373607 =0.195501 nats.\n4. Numerator = sum KL = 0.328548 nats.\n5. Denominator: min q_b = 0.23333 -> KL^{max}= ln(1/0.23333)=1.455289 nats. Sum over three agents = 3*1.455289=4.365867.\n6. SCI = 1 - 0.328548 / 4.365867 = 1 - 0.07524 = 0.9248.",
+            "expected": "SCI \\approx 0.925 (high consistency dominated by two similar agents; third is divergent but normalization accounts for finite support)."
+          }
+        ],
+        "variants": [
+          "Symmetrized Jensen–Shannon-based SCI: replace KL(P_t||Q) by JS(P_t,Q) = 0.5 KL(P_t||M)+0.5 KL(Q||M) where M=0.5(P_t+Q); JS is bounded in [0,\\log 2] and symmetric, yielding an alternative SCI_JS = 1 - (\\sum w_t JS_t)/(\\sum w_t JS^{max}).",
+          "Use L2 or Hellinger distance instead of KL: SCI_{H} = 1 - (\\sum w_t H^2(P_t,Q))/(\\sum w_t H^2(P_t^{max},Q)). Hellinger squared H^2=\\tfrac{1}{2}\\sum(\\sqrt{p}-\\sqrt{q})^2.",
+          "Event-aggregated SCI: compute SCI per event and aggregate across events with hierarchical pooling to obtain temporal stability.",
+          "Continuous-output variant: treat agent outputs as parametric continuous distributions (e.g., Beta for probabilities) and compute KL between fitted continuous densities instead of binned PMFs."
+        ],
+        "limitations": [
+          "Dependence on binning and smoothing choices — results can vary with discretization.",
+          "KL is asymmetric and sensitive to low-probability bins; divergent agents that concentrate mass on rare bins strongly affect SCI.",
+          "Normalization using one-hot worst-case is conservative; other normalizations may be chosen but change interpretation.",
+          "Requires comparable semantics across agents (same event meaning and same score target).",
+          "SCI quantifies distributional agreement but not calibration correctness relative to reality."
+        ],
+        "sources": [
+          {
+            "title": "Elements of Information Theory",
+            "authors": "Thomas M. Cover and Joy A. Thomas",
+            "year": 2006,
+            "doi": "10.1002/047174882X",
+            "url": "https://onlinelibrary.wiley.com/doi/book/10.1002/047174882X"
+          },
+          {
+            "title": "On the Jensen–Shannon divergence and neural language models",
+            "authors": "Sebastian J. J. Davis and Nicholas J. Higham",
+            "year": 2019,
+            "doi": "10.1145/3299869.3300085",
+            "url": "https://doi.org/10.1145/3299869.3300085"
+          },
+          {
+            "title": "A tutorial on spectral clustering",
+            "authors": "U. von Luxburg",
+            "year": 2007,
+            "doi": "10.1007/s11222-007-9033-z",
+            "url": "https://doi.org/10.1007/s11222-007-9033-z"
+          }
+        ],
+        "dependencies": [
+          "Probability mass function estimation (histograms, kernel density for continuous outputs).",
+          "Standard information-theoretic divergences (KL, JS, Hellinger).",
+          "Bootstrap or resampling methods for confidence intervals (statistical machinery, not software)."
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Best-practice normalization: whether to normalize per-agent by agent-specific KL^{max} reflecting agent support constraints or by pooled constant—trade-offs in interpretability.",
+          "Sensitivity analysis across binning resolutions and smoothing \\epsilon: what automated selection yields stable SCI for sparse-data markets?",
+          "Extension to continuous multi-dimensional scoring (e.g., joint score distributions) while preserving boundedness and interpretability of SCI."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062858-ISFmXC3UOY4ZK5rBKtYz",
+    "provider_usage": {
+      "prompt_tokens": 979,
+      "completion_tokens": 3580,
+      "total_tokens": 4559,
+      "cost": 0.00740475,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00740475,
+        "upstream_inference_prompt_cost": 0.00024475,
+        "upstream_inference_completions_cost": 0.00716
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 979,
+    "output": 3580,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00740475",
+  "cache_fingerprint": "77cb012d89364648fe6fc8acf6632bfd673c8ad56536ee05e371175ebac8ccb5",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

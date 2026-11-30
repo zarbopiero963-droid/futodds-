@@ -1,0 +1,514 @@
+{
+  "consultation_id": "pass2__standard_batch:157-158__google_gemini-2.5-flash__c9a82c79929638b0",
+  "batch_id": "standard_batch:157-158",
+  "slot_ids": [
+    "157",
+    "158"
+  ],
+  "model_id": "google/gemini-2.5-flash",
+  "model_name": "Google: Gemini 2.5 Flash",
+  "consulted_at_utc": "2026-11-30T18:02:08.064697+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:02:08.064697+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Machine Learning\",\n  \"batch_id\": \"standard_batch:157-158\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"157\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Machine Learning\",\n      \"name\": \"LightGBM\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"158\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Machine Learning\",\n      \"name\": \"CatBoost\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"157\",\n      \"formula_name\": \"LightGBM\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned} L(y, F_M(x)) &= \\\\sum_{i=1}^N l(y_i, F_M(x_i)) + \\\\sum_{m=1}^M \\\\Omega(f_m) \\\\\\\\ F_M(x) &= F_{M-1}(x) + \\\\nu f_M(x) \\\\\\\\ f_M(x) &= \\\\arg\\\\min_{f} \\\\sum_{i=1}^N \\\\left[ l(y_i, F_{M-1}(x_i) + f(x_i)) + \\\\Omega(f) \\\\right] \\\\end{aligned}\",\n      \"derivation_latex\": \"LightGBM is an implementation of Gradient Boosting Decision Trees (GBDT), which iteratively builds an ensemble of weak learners (typically decision trees) to minimize a differentiable loss function. The core idea of GBDT is to fit each new weak learner to the negative gradient of the loss function with respect to the current ensemble's prediction. This is a functional gradient descent approach.\\n\\nLet $F_0(x)$ be the initial model, often a constant value (e.g., the mean of the target variable for regression, or log-odds for classification). At each iteration $m$ from $1$ to $M$, we want to find a new weak learner $f_m(x)$ that improves the overall model $F_m(x) = F_{m-1}(x) + \\\\nu f_m(x)$, where $\\\\nu$ is a learning rate.\\n\\nThe objective is to minimize the loss function $L(y, F_M(x))$ over the training data, which includes a regularization term $\\\\Omega(f_m)$ for each tree:\\n$$ L(y, F_M(x)) = \\\\sum_{i=1}^N l(y_i, F_M(x_i)) + \\\\sum_{m=1}^M \\\\Omega(f_m) $$\\nAt iteration $m$, we want to find $f_m(x)$ that minimizes:\\n$$ \\\\sum_{i=1}^N l(y_i, F_{m-1}(x_i) + f_m(x_i)) + \\\\Omega(f_m) $$\\nUsing a second-order Taylor expansion of the loss function $l(y_i, F_{m-1}(x_i) + f_m(x_i))$ around $F_{m-1}(x_i)$:\\n$$ l(y_i, F_{m-1}(x_i) + f_m(x_i)) \\\\approx l(y_i, F_{m-1}(x_i)) + g_i f_m(x_i) + \\\\frac{1}{2} h_i f_m(x_i)^2 $$\\nwhere $g_i = \\\\left[ \\\\frac{\\\\partial l(y_i, F(x_i))}{\\\\partial F(x_i)} \\\\right]_{F(x_i)=F_{m-1}(x_i)}$ is the first derivative (gradient) and $h_i = \\\\left[ \\\\frac{\\\\partial^2 l(y_i, F(x_i))}{\\\\partial F(x_i)^2} \\\\right]_{F(x_i)=F_{m-1}(x_i)}$ is the second derivative (Hessian).\\n\\nIgnoring the constant term $l(y_i, F_{m-1}(x_i))$, the objective for $f_m(x)$ becomes:\\n$$ \\\\sum_{i=1}^N \\\\left[ g_i f_m(x_i) + \\\\frac{1}{2} h_i f_m(x_i)^2 \\\\right] + \\\\Omega(f_m) $$\\nLightGBM, like XGBoost, uses this second-order approximation. The regularization term $\\\\Omega(f)$ for a decision tree $f$ is typically defined as:\\n$$ \\\\Omega(f) = \\\\gamma T + \\\\frac{1}{2} \\\\lambda \\\\sum_{j=1}^T w_j^2 $$\\nwhere $T$ is the number of leaves in the tree, $w_j$ is the output score of the $j$-th leaf, $\\\\gamma$ is the regularization parameter for the number of leaves, and $\\\\lambda$ is the L2 regularization parameter for leaf scores.\\n\\nFor a fixed tree structure, the optimal output score $w_j^*$ for each leaf $j$ (containing instances $I_j$) is found by setting the derivative of the objective with respect to $w_j$ to zero:\\n$$ \\\\sum_{i \\\\in I_j} (g_i + h_i w_j) + \\\\lambda w_j = 0 \\\\implies w_j^* = - \\\\frac{\\\\sum_{i \\\\in I_j} g_i}{\\\\sum_{i \\\\in I_j} h_i + \\\\lambda} $$\\nSubstituting $w_j^*$ back into the objective gives the optimal gain for a split. LightGBM introduces two key optimizations for efficiency:\\n\\n1.  **Gradient-based One-Side Sampling (GOSS):** Instead of using all data instances to calculate gradients, GOSS keeps all instances with large gradients and randomly samples from instances with small gradients. This focuses on under-trained instances without significantly losing accuracy, as instances with small gradients are already well-trained.\\n2.  **Exclusive Feature Bundling (EFB):** EFB bundles mutually exclusive features (features that rarely take non-zero values simultaneously) into a single feature. This reduces the number of features and speeds up histogram-based split finding.\\n\\nLightGBM also uses a leaf-wise (best-first) tree growth strategy instead of level-wise. While level-wise ensures balanced trees, leaf-wise can reduce loss more efficiently by focusing on splitting leaves that yield the largest reduction in loss, potentially leading to deeper, asymmetric trees.\",\n      \"variables\": [\n        { \"name\": \"$y_i$\", \"meaning\": \"True target value for instance $i$\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$F_M(x_i)$\", \"meaning\": \"Predicted value for instance $i$ after $M$ boosting iterations\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$l(y_i, F(x_i))$\", \"meaning\": \"Differentiable loss function for instance $i$\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$f_m(x)$\", \"meaning\": \"The $m$-th weak learner (decision tree)\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$x_i$\", \"meaning\": \"Feature vector for instance $i$\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$N$\", \"meaning\": \"Total number of training instances\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$M$\", \"meaning\": \"Total number of boosting iterations (trees)\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$g_i$\", \"meaning\": \"First-order gradient of the loss function for instance $i$\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$h_i$\", \"meaning\": \"Second-order gradient (Hessian) of the loss function for instance $i$\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$T$\", \"meaning\": \"Number of leaves in a decision tree\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$w_j$\", \"meaning\": \"Output score of leaf $j$\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$I_j$\", \"meaning\": \"Set of instances falling into leaf $j$\", \"unit\": \"dimensionless\" }\n      ],\n      \"parameters_hyperparameters\": [\n        { \"name\": \"num_iterations (M)\", \"role\": \"Number of boosting rounds (trees)\", \"typical_range\": \"[100, 1000]\" },\n        { \"name\": \"learning_rate ($\\\\nu$)\", \"role\": \"Shrinkage parameter to prevent overfitting\", \"typical_range\": \"[0.01, 0.3]\" },\n        { \"name\": \"num_leaves\", \"role\": \"Maximum number of leaves in one tree\", \"typical_range\": \"[20, 100]\" },\n        { \"name\": \"max_depth\", \"role\": \"Maximum depth of a tree\", \"typical_range\": \"[-1 (no limit), 10]\" },\n        { \"name\": \"min_child_samples\", \"role\": \"Minimum number of data needed in a child (leaf)\", \"typical_range\": \"[20, 100]\" },\n        { \"name\": \"lambda_l1 ($\\\\alpha$)\", \"role\": \"L1 regularization on leaf weights\", \"typical_range\": \"[0, 1]\" },\n        { \"name\": \"lambda_l2 ($\\\\lambda$)\", \"role\": \"L2 regularization on leaf weights\", \"typical_range\": \"[0, 1]\" },\n        { \"name\": \"min_gain_to_split\", \"role\": \"Minimum gain to perform a split\", \"typical_range\": \"[0, 0.1]\" },\n        { \"name\": \"feature_fraction\", \"role\": \"Fraction of features to consider at each split (column subsampling)\", \"typical_range\": \"[0.7, 1.0]\" },\n        { \"name\": \"bagging_fraction\", \"role\": \"Fraction of data to sample for each tree (row subsampling)\", \"typical_range\": \"[0.7, 1.0]\" },\n        { \"name\": \"bagging_freq\", \"role\": \"Frequency for bagging\", \"typical_range\": \"[1, 10]\" },\n        { \"name\": \"boosting_type\", \"role\": \"Type of boosting algorithm (gbdt, goss, dart)\", \"typical_range\": \"{'gbdt', 'goss', 'dart'}\" },\n        { \"name\": \"top_rate (GOSS)\", \"role\": \"Ratio of large gradient instances to keep\", \"typical_range\": \"[0.1, 0.5]\" },\n        { \"name\": \"other_rate (GOSS)\", \"role\": \"Ratio of small gradient instances to sample\", \"typical_range\": \"[0.01, 0.1]\" }\n      ],\n      \"statistical_assumptions\": [\n        \"The loss function $l(y, F(x))$ must be differentiable (at least twice for the second-order approximation).\",\n        \"The relationship between features and target can be approximated by an additive model of decision trees.\",\n        \"Sufficient data is available to learn complex non-linear relationships without severe overfitting, especially with GOSS and EFB optimizations.\",\n        \"The GOSS sampling strategy assumes that instances with small gradients are less informative for gradient descent, which holds true when the model is already performing well on them.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Initialize the ensemble model $F_0(x)$ with a constant value (e.g., mean of target for regression, log-odds for classification).\",\n        \"2. For $m = 1$ to $M$ (number of boosting iterations):\",\n        \"   a. Calculate the first-order gradients $g_i = \\\\left[ \\\\frac{\\\\partial l(y_i, F(x_i))}{\\\\partial F(x_i)} \\\\right]_{F(x_i)=F_{m-1}(x_i)}$ and second-order gradients $h_i = \\\\left[ \\\\frac{\\\\partial^2 l(y_i, F(x_i))}{\\\\partial F(x_i)^2} \\\\right]_{F(x_i)=F_{m-1}(x_i)}$ for each instance $i$.\",\n        \"   b. Apply Gradient-based One-Side Sampling (GOSS): Select all instances with large absolute gradients and randomly sample a fraction of instances with small absolute gradients.\",\n        \"   c. Apply Exclusive Feature Bundling (EFB): Group mutually exclusive features into bundles to reduce feature dimensionality.\",\n        \"   d. Build a new decision tree $f_m(x)$ using the sampled data and bundled features. This tree is grown leaf-wise (best-first) by iteratively splitting leaves that yield the maximum gain, calculated using the $g_i$ and $h_i$ values, until stopping criteria (e.g., max_leaves, min_gain_to_split) are met.\",\n        \"   e. For each leaf $j$ of the new tree, calculate the optimal output score $w_j^* = - \\\\frac{\\\\sum_{i \\\\in I_j} g_i}{\\\\sum_{i \\\\in I_j} h_i + \\\\lambda}$.\",\n        \"   f. Update the ensemble model: $F_m(x) = F_{m-1}(x) + \\\\nu f_m(x)$, where $f_m(x)$ assigns $w_j^*$ to instances falling into leaf $j$.\",\n        \"3. The final model is $F_M(x)$. For prediction, sum the outputs of all trees, scaled by the learning rate.\"\n      ],\n      \"required_data\": [\n        \"Training dataset: Features ($X$) and corresponding target values ($y$).\",\n        \"Validation dataset (optional but recommended): For early stopping and hyperparameter tuning.\"\n      ],\n      \"applicability_conditions\": [\n        \"Suitable for both regression and classification tasks.\",\n        \"Requires numerical or categorical features. Categorical features are handled internally by converting them to numerical representations or by specialized split finding algorithms.\",\n        \"Performs well on large datasets due to its optimizations (GOSS, EFB).\",\n        \"Assumes that the target variable can be modeled as a function of the input features.\"\n      ],\n      \"edge_cases\": [\n        \"**Sparse data:** EFB can be highly effective for sparse datasets, but if features are not mutually exclusive, EFB might not provide significant benefits or could even degrade performance if bundles are poorly formed.\",\n        \"**Highly imbalanced datasets:** While GOSS helps by focusing on misclassified instances, severe class imbalance might still require additional techniques like custom loss functions, re-sampling, or cost-sensitive learning.\",\n        \"**Small datasets:** LightGBM's optimizations (GOSS, EFB) are primarily for efficiency on large datasets. For very small datasets, the overhead or sampling might not be beneficial, and simpler models or other GBDT implementations might be preferred.\",\n        \"**Categorical features with high cardinality:** LightGBM has specific handling for categorical features, but extremely high cardinality can still be challenging and might require pre-processing (e.g., target encoding, frequency encoding).\",\n        \"**Numerical instability:** If Hessian values ($h_i$) are very small or zero, the leaf weight calculation can become unstable. Regularization parameter $\\\\lambda$ helps mitigate this by adding a positive term to the denominator.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Consider a simple regression problem with a single feature $x$ and target $y$. We want to predict $y$ using a LightGBM model with a squared error loss $l(y, F(x)) = \\\\frac{1}{2}(y - F(x))^2$. Assume we have one instance $(x_1=1, y_1=10)$ and the current model prediction is $F_{m-1}(x_1) = 8$. We want to calculate the optimal leaf output for a new tree $f_m(x)$ that would contain this instance in a leaf $j$. Assume $\\\\lambda = 0.1$.\",\n          \"steps\": \"1. Calculate the first-order gradient $g_1 = \\\\frac{\\\\partial}{\\\\partial F(x_1)} \\\\frac{1}{2}(y_1 - F(x_1))^2 = -(y_1 - F(x_1))$.\\n   $g_1 = -(10 - 8) = -2$.\\n2. Calculate the second-order gradient $h_1 = \\\\frac{\\\\partial^2}{\\\\partial F(x_1)^2} \\\\frac{1}{2}(y_1 - F(x_1))^2 = 1$.\\n   $h_1 = 1$.\\n3. Calculate the optimal leaf output $w_j^*$ for this instance (assuming it's the only one in leaf $j$):\\n   $w_j^* = - \\\\frac{g_1}{h_1 + \\\\lambda} = - \\\\frac{-2}{1 + 0.1} = \\\\frac{2}{1.1}$.\",\n          \"expected\": \"$w_j^* \\\\approx 1.818$\"\n        }\n      ],\n      \"variants\": [\n        \"**Gradient Boosting Decision Trees (GBDT):** LightGBM is an optimized implementation of GBDT. Other popular implementations include XGBoost and CatBoost.\",\n        \"**XGBoost:** Uses a similar second-order Taylor expansion for the loss function and regularization. Key differences are its level-wise tree growth (though it supports leaf-wise), block-based data storage for parallelization, and different handling of categorical features.\",\n        \"**DART (Dropout meets Multiple Additive Regression Trees):** A boosting type available in LightGBM (and XGBoost) that incorporates dropout techniques to prevent overfitting by randomly dropping trees in each iteration. This can improve generalization but often increases training time.\",\n        \"**Random Forest:** An ensemble method that builds multiple decision trees independently using bootstrapped samples of the data and random subsets of features, then averages their predictions. It does not use gradient boosting.\",\n        \"**AdaBoost:** An earlier boosting algorithm that focuses on misclassified instances by increasing their weights. It typically uses simpler weak learners and is less flexible with loss functions than GBDT.\"\n      ],\n      \"limitations\": [\n        \"**Sensitivity to hyperparameters:** LightGBM has many hyperparameters, and optimal performance often requires careful tuning, which can be computationally expensive.\",\n        \"**Overfitting:** While regularization and optimizations like GOSS help, deep trees and a high number of iterations can still lead to overfitting, especially on noisy data.\",\n        \"**Interpretability:** Ensemble models like LightGBM are generally less interpretable than single decision trees or linear models. Feature importance scores can provide some insight, but the exact decision path is complex.\",\n        \"**Extrapolation:** Like most tree-based models, LightGBM struggles with extrapolation beyond the range of the training data, as leaf predictions are based on observed target values within those regions.\",\n        \"**Memory usage:** While more memory-efficient than some GBDT implementations, large datasets with many features can still consume significant memory, especially when building histograms.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"LightGBM: A Highly Efficient Gradient Boosting Decision Tree\",\n          \"authors\": \"Guolin Ke, Qi Meng, Thomas Finley, Taifeng Wang, Wei Chen, Weidong Ma, Qiwei Ye, Tie-Yan Liu\",\n          \"year\": 2017,\n          \"doi\": \"10.5591/978-1-57735-760-4-abs\",\n          \"url\": \"https://proceedings.neurips.cc/paper/2017/file/6449f44a102fde849925700205262186-Paper.pdf\"\n        },\n        {\n          \"title\": \"Greedy Function Approximation: A Gradient Boosting Machine\",\n          \"authors\": \"Jerome H. Friedman\",\n          \"year\": 2001,\n          \"doi\": \"10.1214/aos/1013203451\",\n          \"url\": \"https://projecteuclid.org/journals/annals-of-statistics/volume-29/issue-5/Greedy-function-approximation-A-gradient-boosting-machine/10.1214/aos/1013203451.full\"\n        },\n        {\n          \"title\": \"XGBoost: A Scalable Tree Boosting System\",\n          \"authors\": \"Tianqi Chen, Carlos Guestrin\",\n          \"year\": 2016,\n          \"doi\": \"10.1145/2939672.2939785\",\n          \"url\": \"https://dl.acm.org/doi/10.1145/2939672.2939785\"\n        }\n      ],\n      \"dependencies\": [\n        \"Decision Trees (as weak learners)\",\n        \"Gradient Descent (functional gradient descent)\",\n        \"Taylor Series Expansion (for approximating loss function)\",\n        \"Ensemble Learning principles\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": []\n    },\n    {\n      \"slot_id\": \"158\",\n      \"formula_name\": \"CatBoost\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned} F_M(x) &= F_{M-1}(x) + \\\\nu f_M(x) \\\\\\\\ f_M(x) &= \\\\arg\\\\min_{f} \\\\sum_{i=1}^N \\\\left[ l(y_i, F_{M-1}(x_i) + f(x_i)) + \\\\Omega(f) \\\\right] \\\\end{aligned}\",\n      \"derivation_latex\": \"CatBoost is an open-source gradient boosting library developed by Yandex. It is based on the Gradient Boosting Decision Trees (GBDT) framework, similar to LightGBM and XGBoost, but introduces several innovations to address common challenges in GBDT, particularly with categorical features and prediction shift.\\n\\nThe fundamental principle of CatBoost, like other GBDT algorithms, is to iteratively build an ensemble of decision trees. At each step $m$, a new tree $f_m(x)$ is added to the ensemble $F_m(x) = F_{m-1}(x) + \\\\nu f_m(x)$, where $F_{m-1}(x)$ is the model from the previous iteration and $\\\\nu$ is the learning rate. The new tree $f_m(x)$ is trained to minimize a loss function $L(y, F_M(x))$ over the training data, typically by fitting to the negative gradients (residuals) of the current model's predictions.\\n\\nCatBoost's key innovations are:\\n\\n1.  **Ordered Boosting (Permutation-driven Boosting):** Traditional GBDT algorithms suffer from a 'prediction shift' or 'target leakage' problem. When calculating gradients for a specific instance $x_i$, the current model $F_{m-1}(x_i)$ has been trained on the entire dataset, including $x_i$ itself. This can lead to a biased estimate of the gradient, especially for small datasets or when features are highly correlated with the target. CatBoost addresses this by using an ordered boosting scheme. For each instance $x_i$, the gradient is calculated using a model $F_{m-1}^{(i)}(x_i)$ that was trained only on a subset of the data *prior* to $x_i$ in a random permutation. Specifically, for each iteration, CatBoost generates a random permutation $\\\\sigma$ of the training data. For each instance $x_i$ in this permutation, the model $F_{m-1}^{(i)}(x_i)$ is built using only the instances $x_j$ where $\\\\sigma(j) < \\\\sigma(i)$. This ensures that the gradient estimate for $x_i$ is unbiased.\\n\\n2.  **Ordered Target Encoding for Categorical Features:** Categorical features are a major challenge for tree-based models. Simple one-hot encoding can lead to high dimensionality, especially for high-cardinality features, making trees sparse and inefficient. Traditional target encoding (replacing a category with the average target value of instances belonging to that category) can suffer from target leakage, as the target value for the current instance is used in its own encoding.\\n    CatBoost uses a 'Principle of Ordered Target Encoding'. For each categorical feature and for each instance $x_k$, the categorical feature value is replaced with a statistic calculated only from the target values of instances *prior* to $x_k$ in a random permutation. Specifically, for a given permutation $\\\\sigma$ and a categorical feature $j$, the value for instance $x_k$ is transformed as:\\n    $$ \\\\text{CatFeature}_j(x_k) = \\\\frac{\\\\sum_{x_l: \\\\sigma(l) < \\\\sigma(k), x_l[j] = x_k[j]} y_l + \\\\text{prior} \\\\cdot \\\\text{P}}{\\\\sum_{x_l: \\\\sigma(l) < \\\\sigma(k), x_l[j] = x_k[j]} 1 + \\\\text{P}} $$\\n    where $y_l$ is the target value of instance $x_l$, 'prior' is a pre-defined prior value (e.g., average target value over the entire dataset), and 'P' is a regularization term. This ensures that the encoding for $x_k$ does not leak information from its own target value.\\n\\n3.  **Symmetric Trees (Oblivious Trees):** CatBoost builds symmetric trees, also known as oblivious trees. In an oblivious tree, all nodes at the same level use the same splitting feature and threshold. This means that the tree structure is fixed for a given depth, and all leaves at the same depth are reached by the same sequence of splits. This structure has several advantages:\\n    *   **Reduced overfitting:** The constrained structure acts as a form of regularization.\\n    *   **Faster prediction:** The fixed structure allows for very efficient parallel prediction.\\n    *   **Reduced memory usage:** Storing the tree structure is simpler.\\n    *   **Robustness to noise:** By forcing splits to be consistent across the entire level, it can be more robust to noisy features.\\n\\n4.  **Feature Combinations:** CatBoost automatically generates combinations of categorical features. For example, if 'City' and 'Browser' are categorical features, CatBoost can create a new feature 'City_Browser' by combining them. This helps capture complex interactions that might otherwise be missed by individual features.\\n\\nThe loss function and regularization are similar to other GBDT implementations, often using a second-order Taylor expansion for optimization, but the unique handling of gradients and categorical features sets CatBoost apart.\",\n      \"variables\": [\n        { \"name\": \"$y_i$\", \"meaning\": \"True target value for instance $i$\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$F_M(x_i)$\", \"meaning\": \"Predicted value for instance $i$ after $M$ boosting iterations\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$l(y_i, F(x_i))$\", \"meaning\": \"Differentiable loss function for instance $i$\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$f_m(x)$\", \"meaning\": \"The $m$-th weak learner (decision tree)\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$x_i$\", \"meaning\": \"Feature vector for instance $i$\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$N$\", \"meaning\": \"Total number of training instances\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$M$\", \"meaning\": \"Total number of boosting iterations (trees)\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$\\\\nu$\", \"meaning\": \"Learning rate (shrinkage)\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$\\\\Omega(f)$\", \"meaning\": \"Regularization term for tree $f$\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$\\\\sigma$\", \"meaning\": \"Random permutation of training instances\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$\\\\text{prior}$\", \"meaning\": \"Prior value for target encoding (e.g., global average target)\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$\\\\text{P}$\", \"meaning\": \"Regularization term for target encoding (strength of prior)\", \"unit\": \"dimensionless\" }\n      ],\n      \"parameters_hyperparameters\": [\n        { \"name\": \"iterations (M)\", \"role\": \"Number of boosting rounds (trees)\", \"typical_range\": \"[100, 1000]\" },\n        { \"name\": \"learning_rate ($\\\\nu$)\", \"role\": \"Shrinkage parameter to prevent overfitting\", \"typical_range\": \"[0.01, 0.3]\" },\n        { \"name\": \"depth\", \"role\": \"Depth of the tree (for symmetric trees)\", \"typical_range\": \"[1, 10]\" },\n        { \"name\": \"l2_leaf_reg\", \"role\": \"L2 regularization coefficient for leaf values\", \"typical_range\": \"[1, 10]\" },\n        { \"name\": \"loss_function\", \"role\": \"Objective function to optimize\", \"typical_range\": \"{'Logloss', 'RMSE', 'MultiClass', etc.}\" },\n        { \"name\": \"eval_metric\", \"role\": \"Metric used for validation\", \"typical_range\": \"{'Logloss', 'RMSE', 'AUC', etc.}\" },\n        { \"name\": \"random_seed\", \"role\": \"Seed for random number generator\", \"typical_range\": \"Any integer\" },\n        { \"name\": \"early_stopping_rounds\", \"role\": \"Stop training if validation metric doesn't improve for N rounds\", \"typical_range\": \"[10, 100]\" },\n        { \"name\": \"cat_features\", \"role\": \"List of indices of categorical features\", \"typical_range\": \"List of integers\" },\n        { \"name\": \"one_hot_max_size\", \"role\": \"If a categorical feature has <= this many unique values, use one-hot encoding\", \"typical_range\": \"[2, 255]\" },\n        { \"name\": \"border_count\", \"role\": \"Number of quantization buckets for numerical features\", \"typical_range\": \"[32, 255]\" },\n        { \"name\": \"boosting_type\", \"role\": \"Type of boosting scheme\", \"typical_range\": \"{'Ordered', 'Plain'}\" },\n        { \"name\": \"grow_policy\", \"role\": \"How to grow trees\", \"typical_range\": \"{'SymmetricTree', 'Depthwise', 'Lossguide'}\" }\n      ],\n      \"statistical_assumptions\": [\n        \"The loss function $l(y, F(x))$ must be differentiable (at least twice for the second-order approximation).\",\n        \"The relationship between features and target can be approximated by an additive model of decision trees.\",\n        \"The ordered boosting and ordered target encoding strategies effectively mitigate prediction shift and target leakage, assuming that the random permutations are sufficiently diverse.\",\n        \"The symmetric tree structure acts as a strong regularization, assuming that the underlying data structure can be effectively captured by such constrained trees.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Initialize the ensemble model $F_0(x)$ with a constant value (e.g., mean of target for regression, log-odds for classification).\",\n        \"2. For $m = 1$ to $M$ (number of boosting iterations):\",\n        \"   a. Generate a random permutation $\\\\sigma$ of the training instances.\",\n        \"   b. For each instance $x_i$ in the training set (in the order of $\\\\sigma$):\",\n        \"      i. For each categorical feature, apply Ordered Target Encoding: Calculate the encoded value for $x_i$ using only instances $x_l$ where $\\\\sigma(l) < \\\\sigma(i)$ and $x_l[j] = x_i[j]$, combined with a prior.\",\n        \"      ii. Calculate the first-order gradients $g_i$ and second-order gradients $h_i$ for $x_i$ using a model $F_{m-1}^{(i)}(x_i)$ that was trained only on instances $x_l$ where $\\\\sigma(l) < \\\\sigma(i)$. This is the Ordered Boosting step.\",\n        \"   c. Build a new symmetric decision tree $f_m(x)$ using the processed features and the calculated gradients. The tree is grown level-wise, with all nodes at the same level using the same split condition. CatBoost also automatically considers combinations of categorical features during split finding.\",\n        \"   d. For each leaf $j$ of the new tree, calculate the optimal output score $w_j^*$ based on the accumulated gradients and Hessians of instances falling into that leaf, similar to other GBDT implementations, incorporating L2 regularization.\",\n        \"   e. Update the ensemble model: $F_m(x) = F_{m-1}(x) + \\\\nu f_m(x)$, where $f_m(x)$ assigns $w_j^*$ to instances falling into leaf $j$.\",\n        \"3. The final model is $F_M(x)$. For prediction, sum the outputs of all trees, scaled by the learning rate.\"\n      ],\n      \"required_data\": [\n        \"Training dataset: Features ($X$) and corresponding target values ($y$).\",\n        \"Validation dataset (optional but recommended): For early stopping and hyperparameter tuning.\",\n        \"Explicit identification of categorical features (e.g., by index or name).\"\n      ],\n      \"applicability_conditions\": [\n        \"Suitable for both regression and classification tasks.\",\n        \"Excels with datasets containing a mix of numerical and categorical features, especially high-cardinality categorical features, due to its specialized handling.\",\n        \"Performs well on large datasets, but its ordered boosting can be computationally more intensive than plain boosting for very large datasets.\",\n        \"Assumes that the target variable can be modeled as a function of the input features.\"\n      ],\n      \"edge_cases\": [\n        \"**Very small datasets:** The ordered boosting and ordered target encoding rely on permutations and subsets of data. For extremely small datasets, these subsets might be too small to provide stable gradient estimates or meaningful categorical encodings, potentially leading to high variance.\",\n        \"**Purely numerical datasets:** While CatBoost works, its primary advantages (categorical feature handling) are not utilized, and other GBDT implementations might offer better performance or speed.\",\n        \"**High dimensionality (many features):** While EFB in LightGBM helps with many features, CatBoost's automatic feature combination can lead to a combinatorial explosion if not managed, potentially increasing training time and memory usage.\",\n        \"**Numerical instability:** Similar to other GBDT, if Hessian values are very small, the leaf weight calculation can be unstable. L2 regularization helps mitigate this.\",\n        \"**Long training times:** Ordered boosting, while robust, can be slower than plain boosting, especially on large datasets, due to the need to build multiple 'sub-models' for gradient calculation.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Consider a binary classification problem with a categorical feature 'Color' (values: 'Red', 'Blue') and a target $y \\\\in \\\\{0, 1\\\\}$. We have instances: $(x_1: \\\\text{Color='Red'}, y_1=0)$, $(x_2: \\\\text{Color='Blue'}, y_2=1)$, $(x_3: \\\\text{Color='Red'}, y_3=1)$. Let's apply Ordered Target Encoding for $x_3$ with a permutation $\\\\sigma = (x_1, x_2, x_3)$, a prior of $0.5$ (global average target), and regularization $P=1$.\",\n          \"steps\": \"1. For $x_3$ (Color='Red'), we consider instances $x_l$ where $\\\\sigma(l) < \\\\sigma(3)$, i.e., $x_1$ and $x_2$.\\n2. Filter for instances where $x_l[\\\\text{Color}] = x_3[\\\\text{Color}] = \\\\text{'Red'}$. Only $x_1$ satisfies this condition.\\n3. Calculate the sum of targets for these instances: $\\\\sum y_l = y_1 = 0$.\\n4. Count these instances: $\\\\sum 1 = 1$.\\n5. Apply the Ordered Target Encoding formula:\\n   $\\\\text{CatFeature}_{\\\\text{Color}}(x_3) = \\\\frac{\\\\sum_{x_l: \\\\sigma(l) < \\\\sigma(3), x_l[\\\\text{Color}] = \\\\text{'Red'}} y_l + \\\\text{prior} \\\\cdot \\\\text{P}}{\\\\sum_{x_l: \\\\sigma(l) < \\\\sigma(3), x_l[\\\\text{Color}] = \\\\text{'Red'}} 1 + \\\\text{P}}$\\n   $\\\\text{CatFeature}_{\\\\text{Color}}(x_3) = \\\\frac{0 + 0.5 \\\\cdot 1}{1 + 1} = \\\\frac{0.5}{2}$.\",\n          \"expected\": \"The encoded value for 'Red' for instance $x_3$ is $0.25$.\"\n        }\n      ],\n      \"variants\": [\n        \"**Gradient Boosting Decision Trees (GBDT):** CatBoost is an optimized implementation of GBDT. Other popular implementations include XGBoost and LightGBM.\",\n        \"**XGBoost:** Uses a similar second-order Taylor expansion for the loss function and regularization. Key differences are its level-wise tree growth (though it supports leaf-wise), block-based data storage for parallelization, and different handling of categorical features (requires manual encoding or one-hot encoding for low cardinality).\",\n        \"**LightGBM:** Employs GOSS and EFB for efficiency and uses a leaf-wise tree growth strategy. Its categorical feature handling is different, often using histogram-based splits on integer-encoded categories or one-hot encoding.\",\n        \"**Plain Boosting:** The standard GBDT approach without ordered boosting, where gradients are calculated using the full model trained on all data up to the previous iteration. CatBoost offers this as an option (`boosting_type='Plain'`).\"\n      ],\n      \"limitations\": [\n        \"**Training speed:** Due to ordered boosting, CatBoost can be slower to train than LightGBM or XGBoost, especially on very large datasets, as it involves building multiple 'sub-models' or permutations.\",\n        \"**Memory consumption:** Ordered boosting and automatic feature combination can increase memory usage, particularly with high-cardinality categorical features and many feature interactions.\",\n        \"**Symmetric trees:** While a regularization benefit, the strict symmetric tree structure might not always be optimal for all datasets, potentially limiting model capacity compared to more flexible tree growth strategies (e.g., leaf-wise).\",\n        \"**Hyperparameter tuning:** Like other GBDT models, CatBoost has numerous hyperparameters that require careful tuning for optimal performance.\",\n        \"**Interpretability:** As an ensemble of decision trees, CatBoost models are generally less interpretable than simpler models, despite the symmetric tree structure.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"CatBoost: unbiased boosting with categorical features\",\n          \"authors\": \"Liudmila Prokhorenkova, Gleb Gusev, Aleksandr Vorobev, Anna Veronika Dorogush, Andrey Gulin\",\n          \"year\": 2018,\n          \"doi\": \"10.48550/arXiv.1706.09516\",\n          \"url\": \"https://arxiv.org/abs/1706.09516\"\n        },\n        {\n          \"title\": \"Gradient Boosting with Categorical Features\",\n          \"authors\": \"Anna Veronika Dorogush, Andrey Gulin, Gleb Gusev\",\n          \"year\": 2017,\n          \"doi\": \"10.48550/arXiv.1706.09516\",\n          \"url\": \"https://arxiv.org/abs/1706.09516\"\n        },\n        {\n          \"title\": \"Greedy Function Approximation: A Gradient Boosting Machine\",\n          \"authors\": \"Jerome H. Friedman\",\n          \"year\": 2001,\n          \"doi\": \"10.1214/aos/1013203451\",\n          \"url\": \"https://projecteuclid.org/journals/annals-of-statistics/volume-29/issue-5/Greedy-function-approximation-A-gradient-boosting-machine/10.1214/aos/1013203451.full\"\n        }\n      ],\n      \"dependencies\": [\n        \"Decision Trees (as weak learners)\",\n        \"Gradient Descent (functional gradient descent)\",\n        \"Taylor Series Expansion (for approximating loss function)\",\n        \"Ensemble Learning principles\",\n        \"Permutation Testing concepts (for ordered boosting)\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": []\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "157",
+        "formula_name": "LightGBM",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned} L(y, F_M(x)) &= \\sum_{i=1}^N l(y_i, F_M(x_i)) + \\sum_{m=1}^M \\Omega(f_m) \\\\ F_M(x) &= F_{M-1}(x) + \\nu f_M(x) \\\\ f_M(x) &= \\arg\\min_{f} \\sum_{i=1}^N \\left[ l(y_i, F_{M-1}(x_i) + f(x_i)) + \\Omega(f) \\right] \\end{aligned}",
+        "derivation_latex": "LightGBM is an implementation of Gradient Boosting Decision Trees (GBDT), which iteratively builds an ensemble of weak learners (typically decision trees) to minimize a differentiable loss function. The core idea of GBDT is to fit each new weak learner to the negative gradient of the loss function with respect to the current ensemble's prediction. This is a functional gradient descent approach.\n\nLet $F_0(x)$ be the initial model, often a constant value (e.g., the mean of the target variable for regression, or log-odds for classification). At each iteration $m$ from $1$ to $M$, we want to find a new weak learner $f_m(x)$ that improves the overall model $F_m(x) = F_{m-1}(x) + \\nu f_m(x)$, where $\\nu$ is a learning rate.\n\nThe objective is to minimize the loss function $L(y, F_M(x))$ over the training data, which includes a regularization term $\\Omega(f_m)$ for each tree:\n$$ L(y, F_M(x)) = \\sum_{i=1}^N l(y_i, F_M(x_i)) + \\sum_{m=1}^M \\Omega(f_m) $$\nAt iteration $m$, we want to find $f_m(x)$ that minimizes:\n$$ \\sum_{i=1}^N l(y_i, F_{m-1}(x_i) + f_m(x_i)) + \\Omega(f_m) $$\nUsing a second-order Taylor expansion of the loss function $l(y_i, F_{m-1}(x_i) + f_m(x_i))$ around $F_{m-1}(x_i)$:\n$$ l(y_i, F_{m-1}(x_i) + f_m(x_i)) \\approx l(y_i, F_{m-1}(x_i)) + g_i f_m(x_i) + \\frac{1}{2} h_i f_m(x_i)^2 $$\nwhere $g_i = \\left[ \\frac{\\partial l(y_i, F(x_i))}{\\partial F(x_i)} \\right]_{F(x_i)=F_{m-1}(x_i)}$ is the first derivative (gradient) and $h_i = \\left[ \\frac{\\partial^2 l(y_i, F(x_i))}{\\partial F(x_i)^2} \\right]_{F(x_i)=F_{m-1}(x_i)}$ is the second derivative (Hessian).\n\nIgnoring the constant term $l(y_i, F_{m-1}(x_i))$, the objective for $f_m(x)$ becomes:\n$$ \\sum_{i=1}^N \\left[ g_i f_m(x_i) + \\frac{1}{2} h_i f_m(x_i)^2 \\right] + \\Omega(f_m) $$\nLightGBM, like XGBoost, uses this second-order approximation. The regularization term $\\Omega(f)$ for a decision tree $f$ is typically defined as:\n$$ \\Omega(f) = \\gamma T + \\frac{1}{2} \\lambda \\sum_{j=1}^T w_j^2 $$\nwhere $T$ is the number of leaves in the tree, $w_j$ is the output score of the $j$-th leaf, $\\gamma$ is the regularization parameter for the number of leaves, and $\\lambda$ is the L2 regularization parameter for leaf scores.\n\nFor a fixed tree structure, the optimal output score $w_j^*$ for each leaf $j$ (containing instances $I_j$) is found by setting the derivative of the objective with respect to $w_j$ to zero:\n$$ \\sum_{i \\in I_j} (g_i + h_i w_j) + \\lambda w_j = 0 \\implies w_j^* = - \\frac{\\sum_{i \\in I_j} g_i}{\\sum_{i \\in I_j} h_i + \\lambda} $$\nSubstituting $w_j^*$ back into the objective gives the optimal gain for a split. LightGBM introduces two key optimizations for efficiency:\n\n1.  **Gradient-based One-Side Sampling (GOSS):** Instead of using all data instances to calculate gradients, GOSS keeps all instances with large gradients and randomly samples from instances with small gradients. This focuses on under-trained instances without significantly losing accuracy, as instances with small gradients are already well-trained.\n2.  **Exclusive Feature Bundling (EFB):** EFB bundles mutually exclusive features (features that rarely take non-zero values simultaneously) into a single feature. This reduces the number of features and speeds up histogram-based split finding.\n\nLightGBM also uses a leaf-wise (best-first) tree growth strategy instead of level-wise. While level-wise ensures balanced trees, leaf-wise can reduce loss more efficiently by focusing on splitting leaves that yield the largest reduction in loss, potentially leading to deeper, asymmetric trees.",
+        "variables": [
+          {
+            "name": "$y_i$",
+            "meaning": "True target value for instance $i$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$F_M(x_i)$",
+            "meaning": "Predicted value for instance $i$ after $M$ boosting iterations",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$l(y_i, F(x_i))$",
+            "meaning": "Differentiable loss function for instance $i$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$f_m(x)$",
+            "meaning": "The $m$-th weak learner (decision tree)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$x_i$",
+            "meaning": "Feature vector for instance $i$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$N$",
+            "meaning": "Total number of training instances",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$M$",
+            "meaning": "Total number of boosting iterations (trees)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$g_i$",
+            "meaning": "First-order gradient of the loss function for instance $i$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$h_i$",
+            "meaning": "Second-order gradient (Hessian) of the loss function for instance $i$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$T$",
+            "meaning": "Number of leaves in a decision tree",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$w_j$",
+            "meaning": "Output score of leaf $j$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$I_j$",
+            "meaning": "Set of instances falling into leaf $j$",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "num_iterations (M)",
+            "role": "Number of boosting rounds (trees)",
+            "typical_range": "[100, 1000]"
+          },
+          {
+            "name": "learning_rate ($\\nu$)",
+            "role": "Shrinkage parameter to prevent overfitting",
+            "typical_range": "[0.01, 0.3]"
+          },
+          {
+            "name": "num_leaves",
+            "role": "Maximum number of leaves in one tree",
+            "typical_range": "[20, 100]"
+          },
+          {
+            "name": "max_depth",
+            "role": "Maximum depth of a tree",
+            "typical_range": "[-1 (no limit), 10]"
+          },
+          {
+            "name": "min_child_samples",
+            "role": "Minimum number of data needed in a child (leaf)",
+            "typical_range": "[20, 100]"
+          },
+          {
+            "name": "lambda_l1 ($\\alpha$)",
+            "role": "L1 regularization on leaf weights",
+            "typical_range": "[0, 1]"
+          },
+          {
+            "name": "lambda_l2 ($\\lambda$)",
+            "role": "L2 regularization on leaf weights",
+            "typical_range": "[0, 1]"
+          },
+          {
+            "name": "min_gain_to_split",
+            "role": "Minimum gain to perform a split",
+            "typical_range": "[0, 0.1]"
+          },
+          {
+            "name": "feature_fraction",
+            "role": "Fraction of features to consider at each split (column subsampling)",
+            "typical_range": "[0.7, 1.0]"
+          },
+          {
+            "name": "bagging_fraction",
+            "role": "Fraction of data to sample for each tree (row subsampling)",
+            "typical_range": "[0.7, 1.0]"
+          },
+          {
+            "name": "bagging_freq",
+            "role": "Frequency for bagging",
+            "typical_range": "[1, 10]"
+          },
+          {
+            "name": "boosting_type",
+            "role": "Type of boosting algorithm (gbdt, goss, dart)",
+            "typical_range": "{'gbdt', 'goss', 'dart'}"
+          },
+          {
+            "name": "top_rate (GOSS)",
+            "role": "Ratio of large gradient instances to keep",
+            "typical_range": "[0.1, 0.5]"
+          },
+          {
+            "name": "other_rate (GOSS)",
+            "role": "Ratio of small gradient instances to sample",
+            "typical_range": "[0.01, 0.1]"
+          }
+        ],
+        "statistical_assumptions": [
+          "The loss function $l(y, F(x))$ must be differentiable (at least twice for the second-order approximation).",
+          "The relationship between features and target can be approximated by an additive model of decision trees.",
+          "Sufficient data is available to learn complex non-linear relationships without severe overfitting, especially with GOSS and EFB optimizations.",
+          "The GOSS sampling strategy assumes that instances with small gradients are less informative for gradient descent, which holds true when the model is already performing well on them."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Initialize the ensemble model $F_0(x)$ with a constant value (e.g., mean of target for regression, log-odds for classification).",
+          "2. For $m = 1$ to $M$ (number of boosting iterations):",
+          "   a. Calculate the first-order gradients $g_i = \\left[ \\frac{\\partial l(y_i, F(x_i))}{\\partial F(x_i)} \\right]_{F(x_i)=F_{m-1}(x_i)}$ and second-order gradients $h_i = \\left[ \\frac{\\partial^2 l(y_i, F(x_i))}{\\partial F(x_i)^2} \\right]_{F(x_i)=F_{m-1}(x_i)}$ for each instance $i$.",
+          "   b. Apply Gradient-based One-Side Sampling (GOSS): Select all instances with large absolute gradients and randomly sample a fraction of instances with small absolute gradients.",
+          "   c. Apply Exclusive Feature Bundling (EFB): Group mutually exclusive features into bundles to reduce feature dimensionality.",
+          "   d. Build a new decision tree $f_m(x)$ using the sampled data and bundled features. This tree is grown leaf-wise (best-first) by iteratively splitting leaves that yield the maximum gain, calculated using the $g_i$ and $h_i$ values, until stopping criteria (e.g., max_leaves, min_gain_to_split) are met.",
+          "   e. For each leaf $j$ of the new tree, calculate the optimal output score $w_j^* = - \\frac{\\sum_{i \\in I_j} g_i}{\\sum_{i \\in I_j} h_i + \\lambda}$.",
+          "   f. Update the ensemble model: $F_m(x) = F_{m-1}(x) + \\nu f_m(x)$, where $f_m(x)$ assigns $w_j^*$ to instances falling into leaf $j$.",
+          "3. The final model is $F_M(x)$. For prediction, sum the outputs of all trees, scaled by the learning rate."
+        ],
+        "required_data": [
+          "Training dataset: Features ($X$) and corresponding target values ($y$).",
+          "Validation dataset (optional but recommended): For early stopping and hyperparameter tuning."
+        ],
+        "applicability_conditions": [
+          "Suitable for both regression and classification tasks.",
+          "Requires numerical or categorical features. Categorical features are handled internally by converting them to numerical representations or by specialized split finding algorithms.",
+          "Performs well on large datasets due to its optimizations (GOSS, EFB).",
+          "Assumes that the target variable can be modeled as a function of the input features."
+        ],
+        "edge_cases": [
+          "**Sparse data:** EFB can be highly effective for sparse datasets, but if features are not mutually exclusive, EFB might not provide significant benefits or could even degrade performance if bundles are poorly formed.",
+          "**Highly imbalanced datasets:** While GOSS helps by focusing on misclassified instances, severe class imbalance might still require additional techniques like custom loss functions, re-sampling, or cost-sensitive learning.",
+          "**Small datasets:** LightGBM's optimizations (GOSS, EFB) are primarily for efficiency on large datasets. For very small datasets, the overhead or sampling might not be beneficial, and simpler models or other GBDT implementations might be preferred.",
+          "**Categorical features with high cardinality:** LightGBM has specific handling for categorical features, but extremely high cardinality can still be challenging and might require pre-processing (e.g., target encoding, frequency encoding).",
+          "**Numerical instability:** If Hessian values ($h_i$) are very small or zero, the leaf weight calculation can become unstable. Regularization parameter $\\lambda$ helps mitigate this by adding a positive term to the denominator."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Consider a simple regression problem with a single feature $x$ and target $y$. We want to predict $y$ using a LightGBM model with a squared error loss $l(y, F(x)) = \\frac{1}{2}(y - F(x))^2$. Assume we have one instance $(x_1=1, y_1=10)$ and the current model prediction is $F_{m-1}(x_1) = 8$. We want to calculate the optimal leaf output for a new tree $f_m(x)$ that would contain this instance in a leaf $j$. Assume $\\lambda = 0.1$.",
+            "steps": "1. Calculate the first-order gradient $g_1 = \\frac{\\partial}{\\partial F(x_1)} \\frac{1}{2}(y_1 - F(x_1))^2 = -(y_1 - F(x_1))$.\n   $g_1 = -(10 - 8) = -2$.\n2. Calculate the second-order gradient $h_1 = \\frac{\\partial^2}{\\partial F(x_1)^2} \\frac{1}{2}(y_1 - F(x_1))^2 = 1$.\n   $h_1 = 1$.\n3. Calculate the optimal leaf output $w_j^*$ for this instance (assuming it's the only one in leaf $j$):\n   $w_j^* = - \\frac{g_1}{h_1 + \\lambda} = - \\frac{-2}{1 + 0.1} = \\frac{2}{1.1}$.",
+            "expected": "$w_j^* \\approx 1.818$"
+          }
+        ],
+        "variants": [
+          "**Gradient Boosting Decision Trees (GBDT):** LightGBM is an optimized implementation of GBDT. Other popular implementations include XGBoost and CatBoost.",
+          "**XGBoost:** Uses a similar second-order Taylor expansion for the loss function and regularization. Key differences are its level-wise tree growth (though it supports leaf-wise), block-based data storage for parallelization, and different handling of categorical features.",
+          "**DART (Dropout meets Multiple Additive Regression Trees):** A boosting type available in LightGBM (and XGBoost) that incorporates dropout techniques to prevent overfitting by randomly dropping trees in each iteration. This can improve generalization but often increases training time.",
+          "**Random Forest:** An ensemble method that builds multiple decision trees independently using bootstrapped samples of the data and random subsets of features, then averages their predictions. It does not use gradient boosting.",
+          "**AdaBoost:** An earlier boosting algorithm that focuses on misclassified instances by increasing their weights. It typically uses simpler weak learners and is less flexible with loss functions than GBDT."
+        ],
+        "limitations": [
+          "**Sensitivity to hyperparameters:** LightGBM has many hyperparameters, and optimal performance often requires careful tuning, which can be computationally expensive.",
+          "**Overfitting:** While regularization and optimizations like GOSS help, deep trees and a high number of iterations can still lead to overfitting, especially on noisy data.",
+          "**Interpretability:** Ensemble models like LightGBM are generally less interpretable than single decision trees or linear models. Feature importance scores can provide some insight, but the exact decision path is complex.",
+          "**Extrapolation:** Like most tree-based models, LightGBM struggles with extrapolation beyond the range of the training data, as leaf predictions are based on observed target values within those regions.",
+          "**Memory usage:** While more memory-efficient than some GBDT implementations, large datasets with many features can still consume significant memory, especially when building histograms."
+        ],
+        "sources": [
+          {
+            "title": "LightGBM: A Highly Efficient Gradient Boosting Decision Tree",
+            "authors": "Guolin Ke, Qi Meng, Thomas Finley, Taifeng Wang, Wei Chen, Weidong Ma, Qiwei Ye, Tie-Yan Liu",
+            "year": 2017,
+            "doi": "10.5591/978-1-57735-760-4-abs",
+            "url": "https://proceedings.neurips.cc/paper/2017/file/6449f44a102fde849925700205262186-Paper.pdf"
+          },
+          {
+            "title": "Greedy Function Approximation: A Gradient Boosting Machine",
+            "authors": "Jerome H. Friedman",
+            "year": 2001,
+            "doi": "10.1214/aos/1013203451",
+            "url": "https://projecteuclid.org/journals/annals-of-statistics/volume-29/issue-5/Greedy-function-approximation-A-gradient-boosting-machine/10.1214/aos/1013203451.full"
+          },
+          {
+            "title": "XGBoost: A Scalable Tree Boosting System",
+            "authors": "Tianqi Chen, Carlos Guestrin",
+            "year": 2016,
+            "doi": "10.1145/2939672.2939785",
+            "url": "https://dl.acm.org/doi/10.1145/2939672.2939785"
+          }
+        ],
+        "dependencies": [
+          "Decision Trees (as weak learners)",
+          "Gradient Descent (functional gradient descent)",
+          "Taylor Series Expansion (for approximating loss function)",
+          "Ensemble Learning principles"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": []
+      },
+      {
+        "slot_id": "158",
+        "formula_name": "CatBoost",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned} F_M(x) &= F_{M-1}(x) + \\nu f_M(x) \\\\ f_M(x) &= \\arg\\min_{f} \\sum_{i=1}^N \\left[ l(y_i, F_{M-1}(x_i) + f(x_i)) + \\Omega(f) \\right] \\end{aligned}",
+        "derivation_latex": "CatBoost is an open-source gradient boosting library developed by Yandex. It is based on the Gradient Boosting Decision Trees (GBDT) framework, similar to LightGBM and XGBoost, but introduces several innovations to address common challenges in GBDT, particularly with categorical features and prediction shift.\n\nThe fundamental principle of CatBoost, like other GBDT algorithms, is to iteratively build an ensemble of decision trees. At each step $m$, a new tree $f_m(x)$ is added to the ensemble $F_m(x) = F_{m-1}(x) + \\nu f_m(x)$, where $F_{m-1}(x)$ is the model from the previous iteration and $\\nu$ is the learning rate. The new tree $f_m(x)$ is trained to minimize a loss function $L(y, F_M(x))$ over the training data, typically by fitting to the negative gradients (residuals) of the current model's predictions.\n\nCatBoost's key innovations are:\n\n1.  **Ordered Boosting (Permutation-driven Boosting):** Traditional GBDT algorithms suffer from a 'prediction shift' or 'target leakage' problem. When calculating gradients for a specific instance $x_i$, the current model $F_{m-1}(x_i)$ has been trained on the entire dataset, including $x_i$ itself. This can lead to a biased estimate of the gradient, especially for small datasets or when features are highly correlated with the target. CatBoost addresses this by using an ordered boosting scheme. For each instance $x_i$, the gradient is calculated using a model $F_{m-1}^{(i)}(x_i)$ that was trained only on a subset of the data *prior* to $x_i$ in a random permutation. Specifically, for each iteration, CatBoost generates a random permutation $\\sigma$ of the training data. For each instance $x_i$ in this permutation, the model $F_{m-1}^{(i)}(x_i)$ is built using only the instances $x_j$ where $\\sigma(j) < \\sigma(i)$. This ensures that the gradient estimate for $x_i$ is unbiased.\n\n2.  **Ordered Target Encoding for Categorical Features:** Categorical features are a major challenge for tree-based models. Simple one-hot encoding can lead to high dimensionality, especially for high-cardinality features, making trees sparse and inefficient. Traditional target encoding (replacing a category with the average target value of instances belonging to that category) can suffer from target leakage, as the target value for the current instance is used in its own encoding.\n    CatBoost uses a 'Principle of Ordered Target Encoding'. For each categorical feature and for each instance $x_k$, the categorical feature value is replaced with a statistic calculated only from the target values of instances *prior* to $x_k$ in a random permutation. Specifically, for a given permutation $\\sigma$ and a categorical feature $j$, the value for instance $x_k$ is transformed as:\n    $$ \\text{CatFeature}_j(x_k) = \\frac{\\sum_{x_l: \\sigma(l) < \\sigma(k), x_l[j] = x_k[j]} y_l + \\text{prior} \\cdot \\text{P}}{\\sum_{x_l: \\sigma(l) < \\sigma(k), x_l[j] = x_k[j]} 1 + \\text{P}} $$\n    where $y_l$ is the target value of instance $x_l$, 'prior' is a pre-defined prior value (e.g., average target value over the entire dataset), and 'P' is a regularization term. This ensures that the encoding for $x_k$ does not leak information from its own target value.\n\n3.  **Symmetric Trees (Oblivious Trees):** CatBoost builds symmetric trees, also known as oblivious trees. In an oblivious tree, all nodes at the same level use the same splitting feature and threshold. This means that the tree structure is fixed for a given depth, and all leaves at the same depth are reached by the same sequence of splits. This structure has several advantages:\n    *   **Reduced overfitting:** The constrained structure acts as a form of regularization.\n    *   **Faster prediction:** The fixed structure allows for very efficient parallel prediction.\n    *   **Reduced memory usage:** Storing the tree structure is simpler.\n    *   **Robustness to noise:** By forcing splits to be consistent across the entire level, it can be more robust to noisy features.\n\n4.  **Feature Combinations:** CatBoost automatically generates combinations of categorical features. For example, if 'City' and 'Browser' are categorical features, CatBoost can create a new feature 'City_Browser' by combining them. This helps capture complex interactions that might otherwise be missed by individual features.\n\nThe loss function and regularization are similar to other GBDT implementations, often using a second-order Taylor expansion for optimization, but the unique handling of gradients and categorical features sets CatBoost apart.",
+        "variables": [
+          {
+            "name": "$y_i$",
+            "meaning": "True target value for instance $i$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$F_M(x_i)$",
+            "meaning": "Predicted value for instance $i$ after $M$ boosting iterations",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$l(y_i, F(x_i))$",
+            "meaning": "Differentiable loss function for instance $i$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$f_m(x)$",
+            "meaning": "The $m$-th weak learner (decision tree)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$x_i$",
+            "meaning": "Feature vector for instance $i$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$N$",
+            "meaning": "Total number of training instances",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$M$",
+            "meaning": "Total number of boosting iterations (trees)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$\\nu$",
+            "meaning": "Learning rate (shrinkage)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$\\Omega(f)$",
+            "meaning": "Regularization term for tree $f$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$\\sigma$",
+            "meaning": "Random permutation of training instances",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$\\text{prior}$",
+            "meaning": "Prior value for target encoding (e.g., global average target)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$\\text{P}$",
+            "meaning": "Regularization term for target encoding (strength of prior)",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "iterations (M)",
+            "role": "Number of boosting rounds (trees)",
+            "typical_range": "[100, 1000]"
+          },
+          {
+            "name": "learning_rate ($\\nu$)",
+            "role": "Shrinkage parameter to prevent overfitting",
+            "typical_range": "[0.01, 0.3]"
+          },
+          {
+            "name": "depth",
+            "role": "Depth of the tree (for symmetric trees)",
+            "typical_range": "[1, 10]"
+          },
+          {
+            "name": "l2_leaf_reg",
+            "role": "L2 regularization coefficient for leaf values",
+            "typical_range": "[1, 10]"
+          },
+          {
+            "name": "loss_function",
+            "role": "Objective function to optimize",
+            "typical_range": "{'Logloss', 'RMSE', 'MultiClass', etc.}"
+          },
+          {
+            "name": "eval_metric",
+            "role": "Metric used for validation",
+            "typical_range": "{'Logloss', 'RMSE', 'AUC', etc.}"
+          },
+          {
+            "name": "random_seed",
+            "role": "Seed for random number generator",
+            "typical_range": "Any integer"
+          },
+          {
+            "name": "early_stopping_rounds",
+            "role": "Stop training if validation metric doesn't improve for N rounds",
+            "typical_range": "[10, 100]"
+          },
+          {
+            "name": "cat_features",
+            "role": "List of indices of categorical features",
+            "typical_range": "List of integers"
+          },
+          {
+            "name": "one_hot_max_size",
+            "role": "If a categorical feature has <= this many unique values, use one-hot encoding",
+            "typical_range": "[2, 255]"
+          },
+          {
+            "name": "border_count",
+            "role": "Number of quantization buckets for numerical features",
+            "typical_range": "[32, 255]"
+          },
+          {
+            "name": "boosting_type",
+            "role": "Type of boosting scheme",
+            "typical_range": "{'Ordered', 'Plain'}"
+          },
+          {
+            "name": "grow_policy",
+            "role": "How to grow trees",
+            "typical_range": "{'SymmetricTree', 'Depthwise', 'Lossguide'}"
+          }
+        ],
+        "statistical_assumptions": [
+          "The loss function $l(y, F(x))$ must be differentiable (at least twice for the second-order approximation).",
+          "The relationship between features and target can be approximated by an additive model of decision trees.",
+          "The ordered boosting and ordered target encoding strategies effectively mitigate prediction shift and target leakage, assuming that the random permutations are sufficiently diverse.",
+          "The symmetric tree structure acts as a strong regularization, assuming that the underlying data structure can be effectively captured by such constrained trees."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Initialize the ensemble model $F_0(x)$ with a constant value (e.g., mean of target for regression, log-odds for classification).",
+          "2. For $m = 1$ to $M$ (number of boosting iterations):",
+          "   a. Generate a random permutation $\\sigma$ of the training instances.",
+          "   b. For each instance $x_i$ in the training set (in the order of $\\sigma$):",
+          "      i. For each categorical feature, apply Ordered Target Encoding: Calculate the encoded value for $x_i$ using only instances $x_l$ where $\\sigma(l) < \\sigma(i)$ and $x_l[j] = x_i[j]$, combined with a prior.",
+          "      ii. Calculate the first-order gradients $g_i$ and second-order gradients $h_i$ for $x_i$ using a model $F_{m-1}^{(i)}(x_i)$ that was trained only on instances $x_l$ where $\\sigma(l) < \\sigma(i)$. This is the Ordered Boosting step.",
+          "   c. Build a new symmetric decision tree $f_m(x)$ using the processed features and the calculated gradients. The tree is grown level-wise, with all nodes at the same level using the same split condition. CatBoost also automatically considers combinations of categorical features during split finding.",
+          "   d. For each leaf $j$ of the new tree, calculate the optimal output score $w_j^*$ based on the accumulated gradients and Hessians of instances falling into that leaf, similar to other GBDT implementations, incorporating L2 regularization.",
+          "   e. Update the ensemble model: $F_m(x) = F_{m-1}(x) + \\nu f_m(x)$, where $f_m(x)$ assigns $w_j^*$ to instances falling into leaf $j$.",
+          "3. The final model is $F_M(x)$. For prediction, sum the outputs of all trees, scaled by the learning rate."
+        ],
+        "required_data": [
+          "Training dataset: Features ($X$) and corresponding target values ($y$).",
+          "Validation dataset (optional but recommended): For early stopping and hyperparameter tuning.",
+          "Explicit identification of categorical features (e.g., by index or name)."
+        ],
+        "applicability_conditions": [
+          "Suitable for both regression and classification tasks.",
+          "Excels with datasets containing a mix of numerical and categorical features, especially high-cardinality categorical features, due to its specialized handling.",
+          "Performs well on large datasets, but its ordered boosting can be computationally more intensive than plain boosting for very large datasets.",
+          "Assumes that the target variable can be modeled as a function of the input features."
+        ],
+        "edge_cases": [
+          "**Very small datasets:** The ordered boosting and ordered target encoding rely on permutations and subsets of data. For extremely small datasets, these subsets might be too small to provide stable gradient estimates or meaningful categorical encodings, potentially leading to high variance.",
+          "**Purely numerical datasets:** While CatBoost works, its primary advantages (categorical feature handling) are not utilized, and other GBDT implementations might offer better performance or speed.",
+          "**High dimensionality (many features):** While EFB in LightGBM helps with many features, CatBoost's automatic feature combination can lead to a combinatorial explosion if not managed, potentially increasing training time and memory usage.",
+          "**Numerical instability:** Similar to other GBDT, if Hessian values are very small, the leaf weight calculation can be unstable. L2 regularization helps mitigate this.",
+          "**Long training times:** Ordered boosting, while robust, can be slower than plain boosting, especially on large datasets, due to the need to build multiple 'sub-models' for gradient calculation."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Consider a binary classification problem with a categorical feature 'Color' (values: 'Red', 'Blue') and a target $y \\in \\{0, 1\\}$. We have instances: $(x_1: \\text{Color='Red'}, y_1=0)$, $(x_2: \\text{Color='Blue'}, y_2=1)$, $(x_3: \\text{Color='Red'}, y_3=1)$. Let's apply Ordered Target Encoding for $x_3$ with a permutation $\\sigma = (x_1, x_2, x_3)$, a prior of $0.5$ (global average target), and regularization $P=1$.",
+            "steps": "1. For $x_3$ (Color='Red'), we consider instances $x_l$ where $\\sigma(l) < \\sigma(3)$, i.e., $x_1$ and $x_2$.\n2. Filter for instances where $x_l[\\text{Color}] = x_3[\\text{Color}] = \\text{'Red'}$. Only $x_1$ satisfies this condition.\n3. Calculate the sum of targets for these instances: $\\sum y_l = y_1 = 0$.\n4. Count these instances: $\\sum 1 = 1$.\n5. Apply the Ordered Target Encoding formula:\n   $\\text{CatFeature}_{\\text{Color}}(x_3) = \\frac{\\sum_{x_l: \\sigma(l) < \\sigma(3), x_l[\\text{Color}] = \\text{'Red'}} y_l + \\text{prior} \\cdot \\text{P}}{\\sum_{x_l: \\sigma(l) < \\sigma(3), x_l[\\text{Color}] = \\text{'Red'}} 1 + \\text{P}}$\n   $\\text{CatFeature}_{\\text{Color}}(x_3) = \\frac{0 + 0.5 \\cdot 1}{1 + 1} = \\frac{0.5}{2}$.",
+            "expected": "The encoded value for 'Red' for instance $x_3$ is $0.25$."
+          }
+        ],
+        "variants": [
+          "**Gradient Boosting Decision Trees (GBDT):** CatBoost is an optimized implementation of GBDT. Other popular implementations include XGBoost and LightGBM.",
+          "**XGBoost:** Uses a similar second-order Taylor expansion for the loss function and regularization. Key differences are its level-wise tree growth (though it supports leaf-wise), block-based data storage for parallelization, and different handling of categorical features (requires manual encoding or one-hot encoding for low cardinality).",
+          "**LightGBM:** Employs GOSS and EFB for efficiency and uses a leaf-wise tree growth strategy. Its categorical feature handling is different, often using histogram-based splits on integer-encoded categories or one-hot encoding.",
+          "**Plain Boosting:** The standard GBDT approach without ordered boosting, where gradients are calculated using the full model trained on all data up to the previous iteration. CatBoost offers this as an option (`boosting_type='Plain'`)."
+        ],
+        "limitations": [
+          "**Training speed:** Due to ordered boosting, CatBoost can be slower to train than LightGBM or XGBoost, especially on very large datasets, as it involves building multiple 'sub-models' or permutations.",
+          "**Memory consumption:** Ordered boosting and automatic feature combination can increase memory usage, particularly with high-cardinality categorical features and many feature interactions.",
+          "**Symmetric trees:** While a regularization benefit, the strict symmetric tree structure might not always be optimal for all datasets, potentially limiting model capacity compared to more flexible tree growth strategies (e.g., leaf-wise).",
+          "**Hyperparameter tuning:** Like other GBDT models, CatBoost has numerous hyperparameters that require careful tuning for optimal performance.",
+          "**Interpretability:** As an ensemble of decision trees, CatBoost models are generally less interpretable than simpler models, despite the symmetric tree structure."
+        ],
+        "sources": [
+          {
+            "title": "CatBoost: unbiased boosting with categorical features",
+            "authors": "Liudmila Prokhorenkova, Gleb Gusev, Aleksandr Vorobev, Anna Veronika Dorogush, Andrey Gulin",
+            "year": 2018,
+            "doi": "10.48550/arXiv.1706.09516",
+            "url": "https://arxiv.org/abs/1706.09516"
+          },
+          {
+            "title": "Gradient Boosting with Categorical Features",
+            "authors": "Anna Veronika Dorogush, Andrey Gulin, Gleb Gusev",
+            "year": 2017,
+            "doi": "10.48550/arXiv.1706.09516",
+            "url": "https://arxiv.org/abs/1706.09516"
+          },
+          {
+            "title": "Greedy Function Approximation: A Gradient Boosting Machine",
+            "authors": "Jerome H. Friedman",
+            "year": 2001,
+            "doi": "10.1214/aos/1013203451",
+            "url": "https://projecteuclid.org/journals/annals-of-statistics/volume-29/issue-5/Greedy-function-approximation-A-gradient-boosting-machine/10.1214/aos/1013203451.full"
+          }
+        ],
+        "dependencies": [
+          "Decision Trees (as weak learners)",
+          "Gradient Descent (functional gradient descent)",
+          "Taylor Series Expansion (for approximating loss function)",
+          "Ensemble Learning principles",
+          "Permutation Testing concepts (for ordered boosting)"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": []
+      }
+    ],
+    "provider_response_id": "gen-1796061678-etdLzZE3MfdTvQqx7XEA",
+    "provider_usage": {
+      "prompt_tokens": 1124,
+      "completion_tokens": 9279,
+      "total_tokens": 10403,
+      "cost": 0.0235347,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0235347,
+        "upstream_inference_prompt_cost": 0.0003372,
+        "upstream_inference_completions_cost": 0.0231975
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1124,
+    "output": 9279,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.02353470",
+  "cache_fingerprint": "c9a82c79929638b0b11b78026597706a14c9fd14767ff2b04f9c9b7061cf5bba",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

@@ -1,0 +1,310 @@
+{
+  "consultation_id": "pass1fix__fix:scientific_batch:AI07-AI08__qwen_qwen3.7-flash__b5e8d70c7ae33f01",
+  "batch_id": "fix:scientific_batch:AI07-AI08",
+  "slot_ids": [
+    "AI07",
+    "AI08"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:32:38.643254+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:32:38.643254+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"SCIENTIFIC_COMPONENT\",\n  \"category\": \"Advanced Artificial Intelligence\",\n  \"batch_id\": \"fix:scientific_batch:AI07-AI08\",\n  \"batch_kind\": \"scientific_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"AI07\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Advanced Artificial Intelligence\",\n      \"name\": \"Neural ODE\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"AI08\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Advanced Artificial Intelligence\",\n      \"name\": \"Self-Supervised Learning\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"AI07\",\n      \"formula_name\": \"Neural Ordinary Differential Equation (Neural ODE)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned} \\\\frac{d\\\\mathbf{h}(t)}{dt} &= f(\\\\mathbf{h}(t), t, \\\\theta) \\\\\\\\ \\\\mathbf{h}(T) &= \\\\mathbf{h}(0) + \\\\int_{0}^{T} f(\\\\mathbf{h}(t), t, \\\\theta) \\\\, dt \\\\\\\\ \\\\mathcal{L} &= \\\\ell(\\\\mathbf{h}(T), y) + \\\\lambda R(\\\\theta) \\\\end{aligned}\",\n      \"derivation_latex\": \"The Neural ODE framework replaces the discrete residual updates of ResNets with a continuous dynamical system. Let $\\\\mathbf{h}(t) \\\\in \\\\mathbb{R}^D$ be the hidden state at time $t$. Instead of $\\\\mathbf{h}_{k+1} = \\\\mathbf{h}_k + F(\\\\mathbf{h}_k, \\\\theta_k)$, we define the evolution via an ODE:\\\\n$$ \\\\frac{d\\\\mathbf{h}(t)}{dt} = f_\\\\theta(\\\\mathbf{h}(t), t) $$\\\\nwhere $f_\\\\theta$ is a neural network parameterized by weights $\\\\theta$. The forward pass computes the solution to this ODE from initial condition $\\\\mathbf{h}(0)$ to final time $T$, yielding $\\\\mathbf{h}(T)$. For backpropagation, we utilize the adjoint sensitivity method. Define the adjoint state $\\\\mathbf{a}(t) = \\\\frac{\\\\partial \\\\mathcal{L}}{\\\\partial \\\\mathbf{h}(t)}$. By the chain rule:\\\\n$$ \\\\frac{d\\\\mathbf{a}(t)}{dt} = -\\\\mathbf{a}(t)^T \\\\frac{\\\\partial f_\\\\theta(\\\\mathbf{h}(t), t)}{\\\\partial \\\\mathbf{h}(t)} $$\\\\nwith terminal condition $\\\\mathbf{a}(T) = \\\\frac{\\\\partial \\\\mathcal{L}}{\\\\partial \\\\mathbf{h}(T)}$. Integrating backwards from $T$ to $0$ yields gradients with respect to the state and parameters without storing intermediate activations.\",\n      \"variables\": [\n        {\"name\": \"\\\\mathbf{h}(t)\", \"meaning\": \"Continuous hidden state vector\", \"unit\": \"dimensionless (feature space)\"},\n        {\"name\": \"t\", \"meaning\": \"Continuous time variable\", \"unit\": \"arbitrary units\"},\n        {\"name\": \"\\\\theta\", \"meaning\": \"Learnable parameters of the vector field function f\", \"unit\": \"weight units\"},\n        {\"name\": \"f\", \"meaning\": \"Neural network defining the vector field\", \"unit\": \"state/time\"},\n        {\"name\": \"\\\\mathcal{L}\", \"meaning\": \"Loss function value\", \"unit\": \"scalar\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"solver\\_tolerance\", \"role\": \"Relative/absolute tolerance for ODE solver\", \"typical_range\": \"[1e-4, 1e-6]\"},\n        {\"name\": \"T\", \"meaning\": \"Final integration time horizon\", \"typical_range\": \"[1.0, 5.0] (often fixed or learned)\"},\n        {\"name\": \"\\\\lambda\", \"role\": \"Regularization strength\", \"typical_range\": \"[1e-5, 1e-2]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"The vector field $f$ is Lipschitz continuous in $\\\\mathbf{h}$ to ensure existence and uniqueness of solutions (Picard-Lindelöf theorem).\",\n        \"The loss landscape is differentiable almost everywhere.\",\n        \"Adjoint method assumes memory efficiency over computational cost; valid when $T$ is large.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Initialize parameters $\\\\theta$ for the neural network $f_\\\\theta$.\",\n        \"2. Forward Pass: Use an adaptive ODE solver (e.g., Dormand-Prince RK45) to compute $\\\\mathbf{h}(T)$ given $\\\\mathbf{h}(0)$.\",\n        \"3. Store the trajectory or solver states required for reverse-mode differentiation.\",\n        \"4. Compute gradient of loss w.r.t final state: $\\\\mathbf{a}(T) = \\\\nabla_{\\\\mathbf{h}(T)} \\\\mathcal{L}$.\",\n        \"5. Backward Pass: Integrate the adjoint ODE $\\\\frac{d\\\\mathbf{a}}{dt} = -\\\\mathbf{a}^T \\\\nabla_{\\\\mathbf{h}} f_\\\\theta$ from $T$ to $0$ using the same solver.\",\n        \"6. Compute parameter gradients: $\\\\nabla_\\\\theta \\\\mathcal{L} = \\\\int_0^T \\\\mathbf{a}(t)^T \\\\frac{\\\\partial f_\\\\theta}{\\\\partial \\\\theta} dt$.\",\n        \"7. Update $\\\\theta$ using an optimizer (e.g., Adam).\"\n      ],\n      \"required_data\": [\n        \"Input data points $x_i$ mapped to initial states $\\\\mathbf{h}(0)$.\",\n        \"Target labels $y_i$ for loss computation.\",\n        \"Time points $t$ if time-dependent dynamics are modeled.\"\n      ],\n      \"applicability_conditions\": [\n        \"Suitable for sequential data, continuous-time modeling, and irregularly sampled observations.\",\n        \"Requires differentiable vector fields.\"\n      ],\n      \"edge_cases\": [\n        \"Stiff ODEs may require implicit solvers or smaller tolerances.\",\n        \"Numerical instability if $f$ grows super-linearly without regularization.\",\n        \"Memory usage during backward pass can still be high if the trajectory is not checkpointed efficiently.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Simple scalar ODE: $dh/dt = h$, $h(0)=1$, $T=1$. Loss $\\\\mathcal{L}=(h(1)-e)^2$.\",\n          \"steps\": \"Exact solution $h(t)=e^t$. $h(1)=e$. Gradient via adjoint: $a(1)=2(h(1)-e)=0$. If perturbed, $a(t)$ decays exponentially backwards.\",\n          \"expected\": \"Gradient vanishes at optimum; numerical error depends on solver tolerance.\"\n        }\n      ],\n      \"variants\": [\n        \"ResNet as discretized Neural ODE (Euler method).\",\n        \"Causal Neural ODEs for counterfactual reasoning.\",\n        \"Normalizing Flows based on ODEs (ODE-Transformers).\"\n      ],\n      \"limitations\": [\n        \"Computational cost of solving ODEs during both forward and backward passes.\",\n        \"Not inherently sparse; dense connections increase parameter count.\",\n        \"Challenges with non-smooth dynamics or discontinuities.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Neural Ordinary Differential Equations\",\n          \"authors\": \"Chen, R. T. Q., Rubanova, Y., Bettencourt, J., & Duvenaud, D.\",\n          \"year\": 2018,\n          \"doi\": \"10.5555/3327144.3327270\",\n          \"url\": \"https://arxiv.org/abs/1806.07366\"\n        }\n      ],\n      \"dependencies\": [\n        \"Automatic Differentiation\",\n        \"Runge-Kutta Methods\",\n        \"Adjoint Sensitivity Analysis\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Optimal architecture for $f_\\\\theta$ to ensure long-term stability.\",\n        \"Handling stochasticity in the vector field (SDE extensions).\"\n      ]\n    },\n    {\n      \"slot_id\": \"AI08\",\n      \"formula_name\": \"Self-Supervised Learning Contrastive Loss (SimCLR/NCL approach)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned} \\\\mathcal{L}_{\\\\text{contrast}} &= \\\\sum_{i=1}^{N} -\\\\log \\\\frac{\\\\exp(\\\\text{sim}(z_i, z_i^+) / \\\\tau)}{\\\\sum_{j=1}^{N} \\\\exp(\\\\text{sim}(z_i, z_j) / \\\\tau)} \\\\\\\\ \\\\text{sim}(u, v) &= \\\\frac{u^T v}{\\\\|u\\\\| \\\\|v\\\\|} \\\\\\\\ z_i &= g(h_i), \\\\quad h_i = f_\\\\theta(x_i) \\\\end{aligned}\",\n      \"derivation_latex\": \"Self-supervised learning (SSL) aims to learn representations $h$ from unlabeled data by constructing pretext tasks. In contrastive SSL, we augment input $x_i$ to create views $x_i^+$ and $x_i^-$. An encoder $f_\\\\theta$ maps inputs to latent space $h$, and a projector $g$ maps to embedding space $z$. The goal is to maximize similarity between positive pairs $(z_i, z_i^+)$ and minimize similarity between negative pairs $(z_i, z_j)$ where $j \\\\neq i$. This is formulated as a classification problem over $N$ samples within a batch, treating each other sample as a negative class. The probability that $z_i^+$ is the correct match for $z_i$ is given by the softmax over cosine similarities scaled by temperature $\\\\tau$. Minimizing the cross-entropy loss encourages the model to pull positives together and push negatives apart in the embedding space.\",\n      \"variables\": [\n        {\"name\": \"x_i\", \"meaning\": \"Original input sample\", \"unit\": \"data domain (e.g., pixels)\"},\n        {\"name\": \"x_i^+\", \"meaning\": \"Augmented view of x_i (positive pair)\", \"unit\": \"data domain\"},\n        {\"name\": \"f_\\\\theta\", \"meaning\": \"Encoder neural network\", \"unit\": \"mapping function\"},\n        {\"name\": \"g\", \"meaning\": \"Projection head (MLP)\", \"unit\": \"mapping function\"},\n        {\"name\": \"z_i\", \"meaning\": \"Embedding vector\", \"unit\": \"Euclidean space $\\\\mathbb{R}^d$\"},\n        {\"name\": \"\\\\tau\", \"meaning\": \"Temperature hyperparameter\", \"unit\": \"scalar > 0\"},\n        {\"name\": \"N\", \"meaning\": \"Batch size (number of unique samples)\", \"unit\": \"count\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\tau\", \"role\": \"Controls concentration of distribution\", \"typical_range\": \"[0.05, 0.5]\"},\n        {\"name\": \"batch_size N\", \"role\": \"Number of negatives per anchor\", \"typical_range\": \"[256, 8192] (larger is better for variance reduction)\"},\n        {\"name\": \"augmentation\\_policy\", \"role\": \"Set of transformations applied\", \"typical_range\": \"varies by modality\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Invariance hypothesis: Augmentations do not change the semantic identity of the instance.\",\n        \"Negative sampling assumption: Other samples in the batch are semantically distinct.\",\n        \"High-dimensional embeddings allow for effective separation of classes.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Sample a mini-batch of $N$ unlabeled instances $\\\\{x_1, ..., x_N\\\\}$.\",\n        \"2. For each $x_i$, generate two augmented views $x_i^+$ and $x_i^-$ using stochastic transformations.\",\n        \"3. Encode all $2N$ views through shared encoder $f_\\\\theta$ to get latents $h$.\",\n        \"4. Project latents through head $g$ to get embeddings $z$.\",\n        \"5. Compute cosine similarity matrix $S_{ij} = \\\\text{sim}(z_i, z_j)$ for all pairs in the batch.\",\n        \"6. Apply temperature scaling: $S'_{ij} = S_{ij} / \\\\tau$.\",\n        \"7. Compute the InfoNCE loss for each anchor $i$ against its positive $i^+$ and all negatives $j$.\",\n        \"8. Sum losses and perform backpropagation to update $\\\\theta$.\"\n      ],\n      \"required_data\": [\n        \"Large corpus of unlabeled data.\",\n        \"Definition of augmentation strategies (e.g., cropping, color jittering).\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable to any domain with meaningful augmentations (vision, text, audio).\",\n        \"Requires sufficient batch size to provide enough negative examples.\"\n      ],\n      \"edge_cases\": [\n        \"Small batch sizes lead to high variance estimates and poor performance due to insufficient negatives.\",\n        \"Degenerate solutions where all embeddings collapse to zero (mitigated by normalization and projection heads).\",\n        \"Correlated negatives (e.g., similar images in batch) can confuse the signal.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Batch size $N=2$. Embeddings $z_1=[1,0], z_1^+=[1, \\\\epsilon], z_2=[-1,0]$. $\\\\tau=0.1$.\",\n          \"steps\": \"Similarities: $sim(z_1, z_1^+) \\\\approx 1$, $sim(z_1, z_2) \\\\approx -1$. Exponents: $e^{10}, e^{-10}$. Denominator dominated by $e^{10}$. Loss $\\\\approx -\\\\log(1) = 0$.\",\n          \"expected\": \"Loss approaches 0 as similarity increases; gradient pushes $z_1$ towards $z_1^+$.\"\n        }\n      ],\n      \"variants\": [\n        \"BYOL (Bootstrap Your Own Latent): Uses momentum encoders and no explicit negatives.\",\n        \"MAE (Masked Autoencoders): Reconstructs masked patches.\",\n        \"MoCo (Momentum Contrast): Uses a queue for larger effective batch size.\"\n      ],\n      \"limitations\": [\n        \"Computationally expensive due to large batch requirements.\",\n        \"Sensitive to hyperparameter tuning ($\\\\tau$, augmentation strength).\",\n        \"May learn trivial features if augmentations are too weak or strong.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"A Simple Framework for Contrastive Learning of Visual Representations\",\n          \"authors\": \"Chen, T., Kornblith, S., Norouzi, M., & Hinton, G.\",\n          \"year\": 2020,\n          \"doi\": \"10.48550/arXiv.2002.05709\",\n          \"url\": \"https://arxiv.org/abs/2002.05709\"\n        },\n        {\n          \"title\": \"The Information Bottleneck Method\",\n          \"authors\": \"Tishby, N., Pereira, F. C., & Bialek, W.\",\n          \"year\": 2000,\n          \"doi\": \"10.1109/ITW.2000.902683\",\n          \"url\": \"https://ieeexplore.ieee.org/document/902683\"\n        }\n      ],\n      \"dependencies\": [\n        \"Data Augmentation Techniques\",\n        \"Cosine Similarity Metrics\",\n        \"Softmax Normalization\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Theoretical limits of representation quality without labels.\",\n        \"Optimal trade-off between augmentation complexity and representation robustness.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "AI07",
+        "formula_name": "Neural Ordinary Differential Equation (Neural ODE)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned} \\frac{d\\mathbf{h}(t)}{dt} &= f(\\mathbf{h}(t), t, \\theta) \\\\ \\mathbf{h}(T) &= \\mathbf{h}(0) + \\int_{0}^{T} f(\\mathbf{h}(t), t, \\theta) \\, dt \\\\ \\mathcal{L} &= \\ell(\\mathbf{h}(T), y) + \\lambda R(\\theta) \\end{aligned}",
+        "derivation_latex": "The Neural ODE framework replaces the discrete residual updates of ResNets with a continuous dynamical system. Let $\\mathbf{h}(t) \\in \\mathbb{R}^D$ be the hidden state at time $t$. Instead of $\\mathbf{h}_{k+1} = \\mathbf{h}_k + F(\\mathbf{h}_k, \\theta_k)$, we define the evolution via an ODE:\\n$$ \\frac{d\\mathbf{h}(t)}{dt} = f_\\theta(\\mathbf{h}(t), t) $$\\nwhere $f_\\theta$ is a neural network parameterized by weights $\\theta$. The forward pass computes the solution to this ODE from initial condition $\\mathbf{h}(0)$ to final time $T$, yielding $\\mathbf{h}(T)$. For backpropagation, we utilize the adjoint sensitivity method. Define the adjoint state $\\mathbf{a}(t) = \\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{h}(t)}$. By the chain rule:\\n$$ \\frac{d\\mathbf{a}(t)}{dt} = -\\mathbf{a}(t)^T \\frac{\\partial f_\\theta(\\mathbf{h}(t), t)}{\\partial \\mathbf{h}(t)} $$\\nwith terminal condition $\\mathbf{a}(T) = \\frac{\\partial \\mathcal{L}}{\\partial \\mathbf{h}(T)}$. Integrating backwards from $T$ to $0$ yields gradients with respect to the state and parameters without storing intermediate activations.",
+        "variables": [
+          {
+            "name": "\\mathbf{h}(t)",
+            "meaning": "Continuous hidden state vector",
+            "unit": "dimensionless (feature space)"
+          },
+          {
+            "name": "t",
+            "meaning": "Continuous time variable",
+            "unit": "arbitrary units"
+          },
+          {
+            "name": "\\theta",
+            "meaning": "Learnable parameters of the vector field function f",
+            "unit": "weight units"
+          },
+          {
+            "name": "f",
+            "meaning": "Neural network defining the vector field",
+            "unit": "state/time"
+          },
+          {
+            "name": "\\mathcal{L}",
+            "meaning": "Loss function value",
+            "unit": "scalar"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "solver\\_tolerance",
+            "role": "Relative/absolute tolerance for ODE solver",
+            "typical_range": "[1e-4, 1e-6]"
+          },
+          {
+            "name": "T",
+            "meaning": "Final integration time horizon",
+            "typical_range": "[1.0, 5.0] (often fixed or learned)"
+          },
+          {
+            "name": "\\lambda",
+            "role": "Regularization strength",
+            "typical_range": "[1e-5, 1e-2]"
+          }
+        ],
+        "statistical_assumptions": [
+          "The vector field $f$ is Lipschitz continuous in $\\mathbf{h}$ to ensure existence and uniqueness of solutions (Picard-Lindelöf theorem).",
+          "The loss landscape is differentiable almost everywhere.",
+          "Adjoint method assumes memory efficiency over computational cost; valid when $T$ is large."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Initialize parameters $\\theta$ for the neural network $f_\\theta$.",
+          "2. Forward Pass: Use an adaptive ODE solver (e.g., Dormand-Prince RK45) to compute $\\mathbf{h}(T)$ given $\\mathbf{h}(0)$.",
+          "3. Store the trajectory or solver states required for reverse-mode differentiation.",
+          "4. Compute gradient of loss w.r.t final state: $\\mathbf{a}(T) = \\nabla_{\\mathbf{h}(T)} \\mathcal{L}$.",
+          "5. Backward Pass: Integrate the adjoint ODE $\\frac{d\\mathbf{a}}{dt} = -\\mathbf{a}^T \\nabla_{\\mathbf{h}} f_\\theta$ from $T$ to $0$ using the same solver.",
+          "6. Compute parameter gradients: $\\nabla_\\theta \\mathcal{L} = \\int_0^T \\mathbf{a}(t)^T \\frac{\\partial f_\\theta}{\\partial \\theta} dt$.",
+          "7. Update $\\theta$ using an optimizer (e.g., Adam)."
+        ],
+        "required_data": [
+          "Input data points $x_i$ mapped to initial states $\\mathbf{h}(0)$.",
+          "Target labels $y_i$ for loss computation.",
+          "Time points $t$ if time-dependent dynamics are modeled."
+        ],
+        "applicability_conditions": [
+          "Suitable for sequential data, continuous-time modeling, and irregularly sampled observations.",
+          "Requires differentiable vector fields."
+        ],
+        "edge_cases": [
+          "Stiff ODEs may require implicit solvers or smaller tolerances.",
+          "Numerical instability if $f$ grows super-linearly without regularization.",
+          "Memory usage during backward pass can still be high if the trajectory is not checkpointed efficiently."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Simple scalar ODE: $dh/dt = h$, $h(0)=1$, $T=1$. Loss $\\mathcal{L}=(h(1)-e)^2$.",
+            "steps": "Exact solution $h(t)=e^t$. $h(1)=e$. Gradient via adjoint: $a(1)=2(h(1)-e)=0$. If perturbed, $a(t)$ decays exponentially backwards.",
+            "expected": "Gradient vanishes at optimum; numerical error depends on solver tolerance."
+          }
+        ],
+        "variants": [
+          "ResNet as discretized Neural ODE (Euler method).",
+          "Causal Neural ODEs for counterfactual reasoning.",
+          "Normalizing Flows based on ODEs (ODE-Transformers)."
+        ],
+        "limitations": [
+          "Computational cost of solving ODEs during both forward and backward passes.",
+          "Not inherently sparse; dense connections increase parameter count.",
+          "Challenges with non-smooth dynamics or discontinuities."
+        ],
+        "sources": [
+          {
+            "title": "Neural Ordinary Differential Equations",
+            "authors": "Chen, R. T. Q., Rubanova, Y., Bettencourt, J., & Duvenaud, D.",
+            "year": 2018,
+            "doi": "10.5555/3327144.3327270",
+            "url": "https://arxiv.org/abs/1806.07366"
+          }
+        ],
+        "dependencies": [
+          "Automatic Differentiation",
+          "Runge-Kutta Methods",
+          "Adjoint Sensitivity Analysis"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Optimal architecture for $f_\\theta$ to ensure long-term stability.",
+          "Handling stochasticity in the vector field (SDE extensions)."
+        ]
+      },
+      {
+        "slot_id": "AI08",
+        "formula_name": "Self-Supervised Learning Contrastive Loss (SimCLR/NCL approach)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned} \\mathcal{L}_{\\text{contrast}} &= \\sum_{i=1}^{N} -\\log \\frac{\\exp(\\text{sim}(z_i, z_i^+) / \\tau)}{\\sum_{j=1}^{N} \\exp(\\text{sim}(z_i, z_j) / \\tau)} \\\\ \\text{sim}(u, v) &= \\frac{u^T v}{\\|u\\| \\|v\\|} \\\\ z_i &= g(h_i), \\quad h_i = f_\\theta(x_i) \\end{aligned}",
+        "derivation_latex": "Self-supervised learning (SSL) aims to learn representations $h$ from unlabeled data by constructing pretext tasks. In contrastive SSL, we augment input $x_i$ to create views $x_i^+$ and $x_i^-$. An encoder $f_\\theta$ maps inputs to latent space $h$, and a projector $g$ maps to embedding space $z$. The goal is to maximize similarity between positive pairs $(z_i, z_i^+)$ and minimize similarity between negative pairs $(z_i, z_j)$ where $j \\neq i$. This is formulated as a classification problem over $N$ samples within a batch, treating each other sample as a negative class. The probability that $z_i^+$ is the correct match for $z_i$ is given by the softmax over cosine similarities scaled by temperature $\\tau$. Minimizing the cross-entropy loss encourages the model to pull positives together and push negatives apart in the embedding space.",
+        "variables": [
+          {
+            "name": "x_i",
+            "meaning": "Original input sample",
+            "unit": "data domain (e.g., pixels)"
+          },
+          {
+            "name": "x_i^+",
+            "meaning": "Augmented view of x_i (positive pair)",
+            "unit": "data domain"
+          },
+          {
+            "name": "f_\\theta",
+            "meaning": "Encoder neural network",
+            "unit": "mapping function"
+          },
+          {
+            "name": "g",
+            "meaning": "Projection head (MLP)",
+            "unit": "mapping function"
+          },
+          {
+            "name": "z_i",
+            "meaning": "Embedding vector",
+            "unit": "Euclidean space $\\mathbb{R}^d$"
+          },
+          {
+            "name": "\\tau",
+            "meaning": "Temperature hyperparameter",
+            "unit": "scalar > 0"
+          },
+          {
+            "name": "N",
+            "meaning": "Batch size (number of unique samples)",
+            "unit": "count"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\tau",
+            "role": "Controls concentration of distribution",
+            "typical_range": "[0.05, 0.5]"
+          },
+          {
+            "name": "batch_size N",
+            "role": "Number of negatives per anchor",
+            "typical_range": "[256, 8192] (larger is better for variance reduction)"
+          },
+          {
+            "name": "augmentation\\_policy",
+            "role": "Set of transformations applied",
+            "typical_range": "varies by modality"
+          }
+        ],
+        "statistical_assumptions": [
+          "Invariance hypothesis: Augmentations do not change the semantic identity of the instance.",
+          "Negative sampling assumption: Other samples in the batch are semantically distinct.",
+          "High-dimensional embeddings allow for effective separation of classes."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Sample a mini-batch of $N$ unlabeled instances $\\{x_1, ..., x_N\\}$.",
+          "2. For each $x_i$, generate two augmented views $x_i^+$ and $x_i^-$ using stochastic transformations.",
+          "3. Encode all $2N$ views through shared encoder $f_\\theta$ to get latents $h$.",
+          "4. Project latents through head $g$ to get embeddings $z$.",
+          "5. Compute cosine similarity matrix $S_{ij} = \\text{sim}(z_i, z_j)$ for all pairs in the batch.",
+          "6. Apply temperature scaling: $S'_{ij} = S_{ij} / \\tau$.",
+          "7. Compute the InfoNCE loss for each anchor $i$ against its positive $i^+$ and all negatives $j$.",
+          "8. Sum losses and perform backpropagation to update $\\theta$."
+        ],
+        "required_data": [
+          "Large corpus of unlabeled data.",
+          "Definition of augmentation strategies (e.g., cropping, color jittering)."
+        ],
+        "applicability_conditions": [
+          "Applicable to any domain with meaningful augmentations (vision, text, audio).",
+          "Requires sufficient batch size to provide enough negative examples."
+        ],
+        "edge_cases": [
+          "Small batch sizes lead to high variance estimates and poor performance due to insufficient negatives.",
+          "Degenerate solutions where all embeddings collapse to zero (mitigated by normalization and projection heads).",
+          "Correlated negatives (e.g., similar images in batch) can confuse the signal."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Batch size $N=2$. Embeddings $z_1=[1,0], z_1^+=[1, \\epsilon], z_2=[-1,0]$. $\\tau=0.1$.",
+            "steps": "Similarities: $sim(z_1, z_1^+) \\approx 1$, $sim(z_1, z_2) \\approx -1$. Exponents: $e^{10}, e^{-10}$. Denominator dominated by $e^{10}$. Loss $\\approx -\\log(1) = 0$.",
+            "expected": "Loss approaches 0 as similarity increases; gradient pushes $z_1$ towards $z_1^+$."
+          }
+        ],
+        "variants": [
+          "BYOL (Bootstrap Your Own Latent): Uses momentum encoders and no explicit negatives.",
+          "MAE (Masked Autoencoders): Reconstructs masked patches.",
+          "MoCo (Momentum Contrast): Uses a queue for larger effective batch size."
+        ],
+        "limitations": [
+          "Computationally expensive due to large batch requirements.",
+          "Sensitive to hyperparameter tuning ($\\tau$, augmentation strength).",
+          "May learn trivial features if augmentations are too weak or strong."
+        ],
+        "sources": [
+          {
+            "title": "A Simple Framework for Contrastive Learning of Visual Representations",
+            "authors": "Chen, T., Kornblith, S., Norouzi, M., & Hinton, G.",
+            "year": 2020,
+            "doi": "10.48550/arXiv.2002.05709",
+            "url": "https://arxiv.org/abs/2002.05709"
+          },
+          {
+            "title": "The Information Bottleneck Method",
+            "authors": "Tishby, N., Pereira, F. C., & Bialek, W.",
+            "year": 2000,
+            "doi": "10.1109/ITW.2000.902683",
+            "url": "https://ieeexplore.ieee.org/document/902683"
+          }
+        ],
+        "dependencies": [
+          "Data Augmentation Techniques",
+          "Cosine Similarity Metrics",
+          "Softmax Normalization"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Theoretical limits of representation quality without labels.",
+          "Optimal trade-off between augmentation complexity and representation robustness."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059922-DQOIrRE7NPdt03TVIEcw",
+    "provider_usage": {
+      "prompt_tokens": 1138,
+      "completion_tokens": 3648,
+      "total_tokens": 4786,
+      "cost": 0.00050838,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00050838,
+        "upstream_inference_prompt_cost": 3.414e-05,
+        "upstream_inference_completions_cost": 0.00047424
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1138,
+    "output": 3648,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00050838",
+  "cache_fingerprint": "b5e8d70c7ae33f017a2a798b011c0e076d98ebeb2896d0d0ae96dea046105fd3",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

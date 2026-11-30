@@ -1,0 +1,171 @@
+{
+  "slot_id": "317",
+  "formula_name": "Champion/Challenger Backtest",
+  "equation": "d_t = L_C(y_t, \\hat{y}_{C,t}) - L_H(y_t, \\hat{y}_{H,t}), \\quad \\bar{d} = \\frac{1}{n}\\sum_{t=1}^n d_t, \\quad \\hat{\\sigma}^2_d = \\frac{1}{n}\\left[\\hat{\\gamma}_0 + 2\\sum_{k=1}^{m} w_k \\hat{\\gamma}_k\\right], \\quad Z = \\frac{\\bar{d}}{\\sqrt{\\hat{\\sigma}^2_d / n}}",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Testing Forecast Accuracy",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Diebold, F.X., Mariano, R.S.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1080/07350015.1995.10524599",
+      "doi": "10.1080/07350015.1995.10524599",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "https://www.nber.org/papers/w5148",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Comparing Predictive Accuracy",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "West, K.D.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1016/0304-4076(96)01791-9",
+      "doi": "10.1016/0304-4076(96)01791-9",
+      "status": "pending_verification"
+    },
+    {
+      "title": "https://www.sciencedirect.com/science/article/pii/0304407696017919",
+      "doi": "",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1__standard_batch:math-calculation:validazione-temporale-e-coerenza-matematica:060__qwen_qwen3.7-flash__d753b206366178d3"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1293,
+    "output": 8000,
+    "reasoning": 3933
+  },
+  "cost_usd": "0.00107879",
+  "variables": [
+    {
+      "name": "L_C, L_H",
+      "meaning": "Loss values for challenger and champion",
+      "unit": "dimensionless (depends on loss type)"
+    },
+    {
+      "name": "d_t",
+      "meaning": "Pairwise loss difference at time t",
+      "unit": "same as loss"
+    },
+    {
+      "name": "n",
+      "meaning": "Backtest sample size",
+      "unit": "count"
+    },
+    {
+      "name": "\\hat{\\gamma}_k",
+      "meaning": "Estimated autocovariance at lag k",
+      "unit": "loss^2"
+    },
+    {
+      "name": "m",
+      "meaning": "HAC lag truncation",
+      "unit": "count"
+    },
+    {
+      "name": "w_k",
+      "meaning": "Bartlett kernel weights",
+      "unit": "dimensionless"
+    }
+  ],
+  "hypotheses": [
+    "Loss sequences are stationary and ergodic over the backtest horizon.",
+    "Autocovariances decay sufficiently fast for HAC approximation to converge.",
+    "Both models produce probabilistic forecasts or calibrated point estimates.",
+    "No lookahead bias in prediction generation relative to evaluation timestamps."
+  ],
+  "applicability_conditions": [
+    "Requires overlapping prediction horizons and identical evaluation windows.",
+    "Models must be computationally feasible to score retrospectively.",
+    "Not suitable for highly sparse events without specialized loss adjustments (e.g., Poisson deviance)."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "Let $L_H$ and $L_C$ denote loss functions for the champion (H) and challenger (C) models at time $t$. Under the null hypothesis $H_0: E[d_t] = 0$, the expected performance difference is zero. The sample mean $\\bar{d}$ converges to $E[d_t]$ by the ergodic theorem. However, financial/sports losses exhibit serial correlation, violating i.i.d. assumptions for the classical t-test. We apply Newey-West heteroskedasticity-and-autocorrelation-consistent (HAC) variance estimation: $\\hat{\\gamma}_k = \\frac{1}{n}\\sum_{t=k+1}^n (d_t - \\bar{d})(d_{t-k} - \\bar{d})$. The lag truncation parameter $m$ controls bias-variance tradeoff (typically $m \\approx 4(n/100)^{2/9}$). By the central limit theorem for mixing processes, $\\sqrt{n}(\\bar{d} - E[d]) \\xrightarrow{d} \\mathcal{N}(0, \\hat{\\sigma}^2_d)$, yielding the standardized statistic $Z$. Rejection of $H_0$ at level $\\alpha$ implies statistically significant outperformance.",
+  "theoretical_algorithm_steps": [
+    "1. Align champion and challenger predictions with ground truth over identical timestamps.",
+    "2. Compute loss sequence $L_{H,t}$ and $L_{C,t}$ for each aligned record.",
+    "3. Calculate pairwise differences $d_t = L_{C,t} - L_{H,t}$.",
+    "4. Estimate autocovariances $\\hat{\\gamma}_k$ for $k=0,\\dots,m$ using Bartlett weights $w_k = 1 - k/(m+1)$.",
+    "5. Compute HAC variance $\\hat{\\sigma}^2_d$ and standard error $SE = \\sqrt{\\hat{\\sigma}^2_d/n}$.",
+    "6. Calculate test statistic $Z = \\bar{d}/SE$ and obtain p-value from $\\mathcal{N}(0,1)$.",
+    "7. Reject $H_0$ if $p < \\alpha$, indicating challenger significantly differs in expected loss."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "n=5 days. Losses: H=[0.2,0.3,0.25,0.35,0.28], C=[0.18,0.32,0.22,0.30,0.26]. Log-loss used.",
+      "steps": "d=[-0.02,0.02,-0.03,-0.05,-0.02]. \\bar{d}=-0.02. \\hat{\\gamma}_0=0.00048, \\hat{\\gamma}_1=0.00012. m=1. \\hat{\\sigma}^2_d=0.00048+2(0.5)(0.00012)=0.0006. SE=sqrt(0.0006/5)=0.01095. Z=-0.02/0.01095=-1.826. p=0.0678.",
+      "expected": "At alpha=0.05, fail to reject H0. Challenger does not show statistically significant improvement despite lower mean loss."
+    }
+  ],
+  "limitations": [
+    "Sensitive to loss function choice; different metrics may yield contradictory conclusions.",
+    "HAC variance estimation becomes unstable with high autocorrelation or small n.",
+    "Does not quantify economic value, only statistical difference.",
+    "Assumes equal model complexity; nested structures require Clark-West adjustment."
+  ],
+  "variants": [
+    "Diebold-Mariano test (original form assuming homoskedasticity)",
+    "Clark-West test (adjusts for nested models)",
+    "Bootstrap DM test (resamples differences empirically)",
+    "Rank-based Wilcoxon signed-rank variant for non-Gaussian losses"
+  ],
+  "prematch_live_applicability": "BOTH",
+  "alternative_formulas": []
+}

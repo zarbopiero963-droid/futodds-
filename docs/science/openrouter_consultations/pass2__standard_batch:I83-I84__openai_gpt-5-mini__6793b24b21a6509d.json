@@ -1,0 +1,337 @@
+{
+  "consultation_id": "pass2__standard_batch:I83-I84__openai_gpt-5-mini__6793b24b21a6509d",
+  "batch_id": "standard_batch:I83-I84",
+  "slot_ids": [
+    "I83",
+    "I84"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:16:25.111734+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:16:25.111734+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"LIVE I68–I97\",\n  \"batch_id\": \"standard_batch:I83-I84\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I83\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"LIVE I68–I97\",\n      \"name\": \"Scoring Rate Deviation\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"I84\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"LIVE I68–I97\",\n      \"name\": \"Pre-Match Expectation Deviation\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"I83\",\n      \"formula_name\": \"Scoring Rate Deviation\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\Delta r_t = r_t - \\\\hat{r}_{t|t-1}\",\n      \"derivation_latex\": \"We define r_t as the observed instantaneous scoring rate (goals per unit time) for a team or market at time t. The one-step-ahead forecast \\\\hat{r}_{t|t-1} is produced by a conditional intensity model: \\\\\\\\\\\\\\\\ \\n\\\\text{Model (Hawkes-type with exogenous baseline): }\\\\quad \\\\lambda(t) = \\\\mu(t;\\\\theta) + \\\\int_{0}^{t^-} g(t-s;\\\\phi) \\\\, dN(s) \\\\\\\\\\\\\\\\ \\nwhere N(t) is the counting process of goals; the instantaneous scoring rate (observed) r_t is estimated by kernel smoothing of increments of N(t) over a short window \\\\delta: \\\\\\\\\\\\\\\\ \\n r_t \\\\approx \\\\frac{N(t)-N(t-\\\\delta)}{\\\\delta}. \\n\\\\\\\\\\\\\\\\ \\nThe forecast \\\\hat{r}_{t|t-1} is the conditional expectation of \\\\lambda(t) given history H_{t-1}: \\n\\\\\\\\\\\\\\\\ \\n\\\\hat{r}_{t|t-1} = E[\\\\lambda(t)\\\\mid H_{t-1}] = \\\\mu(t;\\\\theta) + \\\\sum_{t_i < t} g(t-t_i;\\\\phi) ,\\n\\\\\\\\\\\\\\\\ \\nso the scoring rate deviation (residual) is: \\n\\\\\\\\\\\\\\\\ \\n\\\\Delta r_t = \\\\frac{N(t)-N(t-\\\\delta)}{\\\\delta} - \\\\left(\\\\mu(t;\\\\theta) + \\\\sum_{t_i < t} g(t-t_i;\\\\phi)\\\\right).\",\n      \"variables\": [\n        {\n          \"name\": \"\\\\Delta r_t\",\n          \"meaning\": \"Scoring rate deviation (residual) at time t\",\n          \"unit\": \"goals per unit time (e.g., goals per minute)\"\n        },\n        {\n          \"name\": \"r_t\",\n          \"meaning\": \"Observed scoring rate at time t estimated empirically\",\n          \"unit\": \"goals per unit time\"\n        },\n        {\n          \"name\": \"\\\\hat{r}_{t|t-1}\",\n          \"meaning\": \"One-step-ahead forecasted scoring rate given history up to t-1\",\n          \"unit\": \"goals per unit time\"\n        },\n        {\n          \"name\": \"\\\\lambda(t)\",\n          \"meaning\": \"Conditional intensity (instantaneous scoring rate) of the point process\",\n          \"unit\": \"goals per unit time\"\n        },\n        {\n          \"name\": \"\\\\mu(t;\\\\theta)\",\n          \"meaning\": \"Deterministic baseline intensity (exogenous/time-varying) parameterized by \\\\theta\",\n          \"unit\": \"goals per unit time\"\n        },\n        {\n          \"name\": \"g(\\\\tau;\\\\phi)\",\n          \"meaning\": \"Excitation kernel (influence of past events after lag \\\\tau) parameterized by \\\\phi\",\n          \"unit\": \"goals per unit time\"\n        },\n        {\n          \"name\": \"N(t)\",\n          \"meaning\": \"Counting process giving cumulative goals up to time t\",\n          \"unit\": \"count (goals)\"\n        },\n        {\n          \"name\": \"\\\\delta\",\n          \"meaning\": \"Smoothing window length for empirical rate estimate\",\n          \"unit\": \"time (minutes or seconds)\"\n        },\n        {\n          \"name\": \"t_i\",\n          \"meaning\": \"Times of past scoring events (goals) with t_i < t\",\n          \"unit\": \"time\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"\\\\theta\",\n          \"role\": \"Parameters controlling baseline intensity \\\\mu(t;\\\\theta) (e.g., time-of-game trends)\",\n          \"typical_range\": \"Depends on sport; baseline goals per minute typically in [0, 0.05] for football soccer; priors: weakly informative Normal/logNormal\"\n        },\n        {\n          \"name\": \"\\\\phi\",\n          \"role\": \"Kernel parameters controlling self-excitation strength and decay\",\n          \"typical_range\": \"Common forms: exponential g(\\\\tau)=\\\\alpha e^{-\\\\beta\\\\tau} with \\\\alpha\\\\in[0,1], \\\\beta>0; priors: \\\\alpha\\\\sim Gamma(1,1), \\\\beta\\\\sim Gamma(2,0.1)\"\n        },\n        {\n          \"name\": \"\\\\delta\",\n          \"role\": \"Window width for empirical rate smoothing\",\n          \"typical_range\": \"1–10 minutes in live football; smaller for fast sports\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Goals are realizations of a point process with conditional intensity \\\\lambda(t).\",\n        \"The conditional intensity is decomposable into an exogenous baseline plus endogenous excitation (additive Hawkes structure).\",\n        \"Observations of N(t) are exact (no censoring); for live markets small observation delays tolerated.\",\n        \"Kernel smoothing window \\\\delta is short relative to trend changes (bias-variance tradeoff).\",\n        \"Parameters \\\\theta,\\\\phi are identifiable from history and approximately stationary over the estimation horizon.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Collect event times {t_i} and current time t; choose smoothing window \\\\delta.\",\n        \"2. Compute empirical observed rate r_t = (N(t)-N(t-\\\\delta))/\\\\delta.\",\n        \"3. Specify baseline \\\\mu(t;\\\\theta) (e.g., parametric time-of-game spline or constant) and excitation kernel g(\\\\tau;\\\\phi) (e.g., exponential).\",\n        \"4. Estimate parameters (\\\\theta,\\\\phi) from historical match data via maximum likelihood for point processes: maximize L = \\\\prod_i \\\\lambda(t_i) e^{-\\\\int \\\\lambda(s) ds}, or Bayesian posterior.\",\n        \"5. Compute forecasted rate \\\\hat{r}_{t|t-1} = \\\\mu(t;\\\\hat{\\\\theta}) + \\\\sum_{t_i < t} g(t-t_i;\\\\hat{\\\\phi}).\",\n        \"6. Compute deviation \\\\Delta r_t = r_t - \\\\hat{r}_{t|t-1}.\",\n        \"7. Optionally, standardize residuals by estimated conditional variance: z_t = \\\\Delta r_t / \\\\sqrt{\\\\widehat{Var}(r_t\\\\mid H_{t-1})} for statistical testing.\",\n        \"8. Interpret positive \\\\Delta r_t as unexpectedly high scoring intensity (use for live signal generation).\"\n      ],\n      \"required_data\": [\n        \"High-resolution event timestamps of goals for the team/market (t_i) with at least second-level precision.\",\n        \"Historical matches for parameter estimation (many matches for stable kernel fits).\",\n        \"Time-varying covariates if \\\\mu(t;\\\\theta) includes them (possession, shots, sending-offs) at matching temporal resolution.\",\n        \"Live feed of N(t) to compute r_t in real time.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable live (LIVE) because it uses online event streams and one-step-ahead forecasting.\",\n        \"Requires that scoring is relatively rare and represented well by point processes; not appropriate if scoring is continuous or extremely high-rate.\"\n      ],\n      \"edge_cases\": [\n        \"No recent events in window: r_t may be zero while forecast nonzero -> large negative residuals; treat with small-sample bias correction.\",\n        \"Bursting sequences: if many goals in short time, kernel sum may saturate; numerical overflow if \\\\alpha large.\",\n        \"Censoring: delayed event reporting produces biased r_t; introduce latency correction.\",\n        \"Parameter non-identifiability when using very short historical windows or highly collinear covariates in \\\\mu(t;\\\\theta).\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Football match, time t=63 min. Historical events: goals at t_1=12, t_2=45. Live window \\\\delta=5 min. Kernel g(\\\\tau)=\\\\alpha e^{-\\\\beta\\\\tau} with \\\\alpha=0.02 goals/min, \\\\beta=0.5 /min. Baseline \\\\mu(t)=0.01 goals/min (estimated).\",\n          \"steps\": \"1) Observed N(63)=2, N(58)=2 => r_{63}=(2-2)/5=0 goals/min. 2) Compute kernel sum: g(63-45)=0.02 e^{-0.5*18}=0.02 e^{-9}=0.02*1.23e-4=2.46e-6; g(63-12)=0.02 e^{-0.5*51}=~0. 3) \\\\hat{r}_{63|62}=\\\\mu+sum\\\\approx 0.01 + 2.46e-6 \\\\approx 0.01000246. 4) Deviation \\\\Delta r_{63}=0 - 0.01000246 = -0.01000246 goals/min.\",\n          \"expected\": \"A small negative deviation ~ -0.01 goals/min indicates scoring intensity below expectation.\"\n        }\n      ],\n      \"variants\": [\n        \"Pure Poisson baseline: \\\\lambda(t)=\\\\mu(t) (no self-excitation); then \\\\hat{r}=\\\\mu and \\\\Delta r=r-\\\\mu.\",\n        \"Nonparametric kernel: estimate g(\\\\tau) via basis expansion or piecewise constant functions (Ogata, 1988).\",\n        \"Marked Hawkes: include marks m_i (e.g., shot quality) so g becomes g(\\\\tau,m_i).\",\n        \"State-space intensity: model log \\\\mu(t) as latent Gaussian process to capture slow trends (Cox process).\"\n      ],\n      \"limitations\": [\n        \"Assumes additive self-excitation; real match dynamics may include inhibition (negative feedback) not captured easily.\",\n        \"Parameter estimates require many historical events; rare-event sports produce high variance.\",\n        \"Smoothing window \\\\delta bias/variance tradeoff; choice affects sensitivity.\",\n        \"Assumes exact event timestamps and no match externalities or unobserved covariates that can bias \\\\mu(t).\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Statistical analysis of point processes\",\n          \"authors\": \"Aalen, O., Borgan, Ø., Gjessing, H.K.\",\n          \"year\": 2008,\n          \"doi\": \"10.1007/978-0-387-75974-9\",\n          \"url\": \"https://doi.org/10.1007/978-0-387-75974-9\"\n        },\n        {\n          \"title\": \"Modelling and forecasting persistence in high-frequency financial markets with Hawkes processes\",\n          \"authors\": \"Bacry, E., Mastromatteo, I., Muzy, J.-F.\",\n          \"year\": 2015,\n          \"doi\": \"10.1016/j.physrep.2015.03.002\",\n          \"url\": \"https://doi.org/10.1016/j.physrep.2015.03.002\"\n        },\n        {\n          \"title\": \"Parameter estimation for nonstationary Hawkes processes with application to earthquakes and high-frequency finance\",\n          \"authors\": \"Ogata, Y.\",\n          \"year\": 1988,\n          \"doi\": \"10.1007/BF00668774\",\n          \"url\": \"https://doi.org/10.1007/BF00668774\"\n        }\n      ],\n      \"dependencies\": [\n        \"Point process theory (Poisson/Hawkes processes)\",\n        \"Maximum likelihood estimation for event times\",\n        \"Kernel smoothing for empirical rate estimation\"\n      ],\n      \"prematch_live_applicability\": \"LIVE\",\n      \"open_questions\": [\n        \"How to optimally select smoothing window \\\\delta adaptively in live settings to trade off latency vs variance?\",\n        \"How to include negative feedback (defensive phases) as inhibitory kernels in a stable estimation framework?\",\n        \"Robustness to missing or delayed event reports in commercial live feeds.\"\n      ]\n    },\n    {\n      \"slot_id\": \"I84\",\n      \"formula_name\": \"Pre-Match Expectation Deviation\",\n      \"formula_class\": \"INTERPRETATION_ONLY\",\n      \"equation_latex\": \"UNRESOLVED: original documentary source for an official 'Pre-Match Expectation Deviation' formula in the vendor catalogue not cited. Below is a standard scientific interpretation formula. \\\\\\\\\\\\\\\\ D = E_{pre}[G_T] - E_{market}[G_T] \",\n      \"derivation_latex\": \"Because the slot is catalogued but no unique proprietary formula is documented in accessible literature by name, we present a rigorous scientifically-standard definition. Let G_T denote total goals by a team (or match) over match horizon [0,T]. Pre-match expectation from model A (bookmaker or internal model) is E_{pre}[G_T] computed using pre-match covariates X_{pre}. Market implied expectation E_{market}[G_T] can be derived from market odds converting to probabilities p_k for discrete scorelines and then summing goals. The deviation is D = E_{pre}[G_T] - E_{market}[G_T]. \\\\\\\\\\\\\\\\ Explicitly, if market provides set of mutually exclusive scorelines S = \\\\{s_k\\\\} with implied probabilities p_k (after removing margin via normalization), and each scoreline s_k yields goals g_k for the team, then \\n\\\\\\\\\\\\\\\\ \\nE_{market}[G_T] = \\\\sum_{k} p_k g_k. \\n\\\\\\\\\\\\\\\\ \\nPre-match model may produce a predictive distribution q(g) over goals; then E_{pre}[G_T]=\\\\sum_g q(g) g. The deviation D is the difference; standardized deviation Z = D/\\\\sqrt{Var_{pre}+Var_{market}} for signal significance.\",\n      \"variables\": [\n        {\n          \"name\": \"D\",\n          \"meaning\": \"Pre-Match Expectation Deviation\",\n          \"unit\": \"goals (expected count)\"\n        },\n        {\n          \"name\": \"G_T\",\n          \"meaning\": \"Total goals by team or in match over horizon T\",\n          \"unit\": \"goals (count)\"\n        },\n        {\n          \"name\": \"E_{pre}[G_T]\",\n          \"meaning\": \"Pre-match model expectation of G_T from internal model\",\n          \"unit\": \"goals\"\n        },\n        {\n          \"name\": \"E_{market}[G_T]\",\n          \"meaning\": \"Market-implied expectation of G_T derived from odds\",\n          \"unit\": \"goals\"\n        },\n        {\n          \"name\": \"p_k\",\n          \"meaning\": \"Market-implied probability of discrete scoreline s_k (normalized)\",\n          \"unit\": \"probability (unitless)\"\n        },\n        {\n          \"name\": \"q(g)\",\n          \"meaning\": \"Pre-match predictive mass function for goals\",\n          \"unit\": \"probability\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"Margin removal method\",\n          \"role\": \"How to convert bookmaker odds into fair probabilities (e.g., proportional scaling, Shin's method)\",\n          \"typical_range\": \"Different methods; Shin's parameter \\\\zeta\\\\in[0,1] quantifies insider trading assumption\"\n        },\n        {\n          \"name\": \"Support for G_T\",\n          \"role\": \"Maximum goals considered when summing expectations (truncation)\",\n          \"typical_range\": \"0–10 goals typical for football; truncation at 6 often sufficient\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Market odds reflect a probability distribution over discrete outcomes after margin removal and are consistent across the listed outcomes.\",\n        \"Pre-match model q(g) is well-calibrated and conditionally independent of market information except through shared covariates.\",\n        \"Scoreline mapping to goals is unambiguous (each scoreline has a well-defined goal count).\",\n        \"If using continuous approximations (Poisson), counts independent across teams unless modeling bivariate dependence.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Obtain market odds for all enumerated scorelines S = {s_k} or outcome buckets (e.g., total goals over/under bins).\",\n        \"2. Remove bookmaker margin to produce a fair probabilistic vector p_k using chosen method (simple normalization or Shin's method).\",\n        \"3. Compute E_{market}[G_T] = sum_k p_k * g_k, where g_k is goals in scoreline s_k for the target team or match total.\",\n        \"4. Compute E_{pre}[G_T] from the pre-match predictive model: either (a) parametric model (Poisson with mean \\\\lambda_{pre}), then E_{pre}=\\\\lambda_{pre}; or (b) discrete predictive distribution q(g) from simulation or model, sum g*q(g).\",\n        \"5. Compute raw deviation D = E_{pre}[G_T] - E_{market}[G_T].\",\n        \"6. Estimate uncertainties: Var_{pre}[G_T] and Var_{market}[G_T] (market variance from p_k; model variance from predictive distribution or Poisson assumption).\",\n        \"7. Compute standardized deviation Z = D / sqrt(Var_{pre}+Var_{market}) for significance testing.\",\n        \"8. If desired, transform D into an expected value of betting edge by mapping to market prices and stakes (requires utility and transaction cost modeling).\"\n      ],\n      \"required_data\": [\n        \"Pre-match predictive model outputs: predictive PMF q(g) or parameter(s) (e.g., Poisson mean \\\\lambda_{pre}).\",\n        \"Complete market odds for all scorelines or total-goals buckets and the bookmaker's margin information (or raw odds).\",\n        \"Mapping between scoreline labels and goal counts (team-specific or match total).\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable PRE-MATCH because it compares pre-match expectations to the market's pre-match implied expectation.\",\n        \"Can be used LIVE only if 'market implied expectation' is interpreted as the current live market and 'pre-match' model is updated to include live information; original catalogued intent is pre-match.\"\n      ],\n      \"edge_cases\": [\n        \"Market lists only partial outcomes (e.g., not all scorelines). Then E_{market} must be estimated from coarse buckets introducing bias.\",\n        \"Large bookmaker margin or unobserved balancing stakes distort p_k; Shin's method or structural margin models recommended.\",\n        \"Discrepancies in event definitions (some markets report total goals including extra time) require alignment.\",\n        \"When pre-match model outputs a continuous distribution (e.g., normal approximation), discretization error may occur when mapping to discrete market outcomes.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Pre-match model: Poisson distribution with \\\\lambda_{pre}=1.3 goals for Team A. Market provides decimal odds for match total goals outcomes for Team A scorelines simplified to three buckets: 0 goals (odds 4.0), 1 goal (odds 3.0), 2+ goals (aggregate implied). For simplicity, market lists p_0,p_1,p_{2+} after margin removal as 0.25,0.35,0.40. For 2+ we approximate expected goals in that bucket as 2.5 (truncation/mean conditional).\",\n          \"steps\": \"1) E_{pre}=\\\\lambda_{pre}=1.3. 2) E_{market}=0*0.25 + 1*0.35 + 2.5*0.40 = 0 + 0.35 + 1.0 = 1.35. 3) D=1.3-1.35 = -0.05 goals. 4) Var_market approx: for discrete buckets Var=\\\\sum p_k (g_k^2) - E^2 = (0.25*0^2 +0.35*1^2 +0.40*2.5^2) -1.35^2 = (0 +0.35 +0.40*6.25)-1.8225 = (0.35+2.5)-1.8225=2.85-1.8225=1.0275. Var_pre (Poisson)=\\\\lambda_{pre}=1.3. 5) Z = -0.05 / sqrt(1.3+1.0275)= -0.05/\\\\sqrt{2.3275} = -0.05/1.5256 = -0.0328 (not significant).\",\n          \"expected\": \"Small negative deviation; not practically significant given variances.\"\n        }\n      ],\n      \"variants\": [\n        \"Scoreline-level deviation: compute vector deviation for each scoreline s_k: D_k = q(s_k)-p_k; aggregates to expectation deviation.\",\n        \"Bivariate modelling: joint distribution for both teams' goals to compute match-total deviations instead of team-level.\",\n        \"Odds-implied expectation using Shannon-Shin margin correction: adjust p_k using Shin (1991) formula to account for insider trading parameter \\\\zeta.\"\n      ],\n      \"limitations\": [\n        \"If market odds are incomplete or heavily margined, conversion to fair probabilities p_k is nontrivial and can introduce bias.\",\n        \"Pre-match model miscalibration directly biases D; model validation and calibration required.\",\n        \"Aggregation and truncation of buckets (e.g., 2+) injects approximation error when converting to expected goals.\",\n        \"Interpretability of D as 'edge' requires further modeling of stake sizing, market liquidity, and transaction costs.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Modelling totals and scorelines in association football (soccer): A review\",\n          \"authors\": \"Dixon, M., Robinson, M.\",\n          \"year\": 1998,\n          \"doi\": \"10.1016/S0167-5265(97)00025-7\",\n          \"url\": \"https://doi.org/10.1016/S0167-5265(97)00025-7\"\n        },\n        {\n          \"title\": \"On the estimation of probabilities from bookmaker odds\",\n          \"authors\": \"Shin, H. S.\",\n          \"year\": 1991,\n          \"doi\": \"10.2307/2585908\",\n          \"url\": \"https://doi.org/10.2307/2585908\"\n        },\n        {\n          \"title\": \"Econometrics of betting markets\",\n          \"authors\": \"García, J., et al.\",\n          \"year\": 2014,\n          \"doi\": \"\",\n          \"url\": \"Survey literature; see references on odds-implied probabilities and margin removal.\"\n        }\n      ],\n      \"dependencies\": [\n        \"Probability conversion methods from bookmaker odds (margin removal)\",\n        \"Pre-match predictive models for counts (Poisson, bivariate Poisson, negative binomial)\",\n        \"Statistical calibration and uncertainty quantification\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Which margin-removal method best recovers market-implied true probabilities under various market microstructures?\",\n        \"How to systematically incorporate correlated uncertainty between pre-match model and market (shared information) when computing standardized deviations?\",\n        \"If the catalogued formula differs in the vendor's documentation, what is the authoritative mapping from odds to expectation used by that catalogue (not publicly documented)?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "I83",
+        "formula_name": "Scoring Rate Deviation",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\Delta r_t = r_t - \\hat{r}_{t|t-1}",
+        "derivation_latex": "We define r_t as the observed instantaneous scoring rate (goals per unit time) for a team or market at time t. The one-step-ahead forecast \\hat{r}_{t|t-1} is produced by a conditional intensity model: \\\\\\\\ \n\\text{Model (Hawkes-type with exogenous baseline): }\\quad \\lambda(t) = \\mu(t;\\theta) + \\int_{0}^{t^-} g(t-s;\\phi) \\, dN(s) \\\\\\\\ \nwhere N(t) is the counting process of goals; the instantaneous scoring rate (observed) r_t is estimated by kernel smoothing of increments of N(t) over a short window \\delta: \\\\\\\\ \n r_t \\approx \\frac{N(t)-N(t-\\delta)}{\\delta}. \n\\\\\\\\ \nThe forecast \\hat{r}_{t|t-1} is the conditional expectation of \\lambda(t) given history H_{t-1}: \n\\\\\\\\ \n\\hat{r}_{t|t-1} = E[\\lambda(t)\\mid H_{t-1}] = \\mu(t;\\theta) + \\sum_{t_i < t} g(t-t_i;\\phi) ,\n\\\\\\\\ \nso the scoring rate deviation (residual) is: \n\\\\\\\\ \n\\Delta r_t = \\frac{N(t)-N(t-\\delta)}{\\delta} - \\left(\\mu(t;\\theta) + \\sum_{t_i < t} g(t-t_i;\\phi)\\right).",
+        "variables": [
+          {
+            "name": "\\Delta r_t",
+            "meaning": "Scoring rate deviation (residual) at time t",
+            "unit": "goals per unit time (e.g., goals per minute)"
+          },
+          {
+            "name": "r_t",
+            "meaning": "Observed scoring rate at time t estimated empirically",
+            "unit": "goals per unit time"
+          },
+          {
+            "name": "\\hat{r}_{t|t-1}",
+            "meaning": "One-step-ahead forecasted scoring rate given history up to t-1",
+            "unit": "goals per unit time"
+          },
+          {
+            "name": "\\lambda(t)",
+            "meaning": "Conditional intensity (instantaneous scoring rate) of the point process",
+            "unit": "goals per unit time"
+          },
+          {
+            "name": "\\mu(t;\\theta)",
+            "meaning": "Deterministic baseline intensity (exogenous/time-varying) parameterized by \\theta",
+            "unit": "goals per unit time"
+          },
+          {
+            "name": "g(\\tau;\\phi)",
+            "meaning": "Excitation kernel (influence of past events after lag \\tau) parameterized by \\phi",
+            "unit": "goals per unit time"
+          },
+          {
+            "name": "N(t)",
+            "meaning": "Counting process giving cumulative goals up to time t",
+            "unit": "count (goals)"
+          },
+          {
+            "name": "\\delta",
+            "meaning": "Smoothing window length for empirical rate estimate",
+            "unit": "time (minutes or seconds)"
+          },
+          {
+            "name": "t_i",
+            "meaning": "Times of past scoring events (goals) with t_i < t",
+            "unit": "time"
+          }
+        ],
+        "statistical_assumptions": [
+          "Goals are realizations of a point process with conditional intensity \\lambda(t).",
+          "The conditional intensity is decomposable into an exogenous baseline plus endogenous excitation (additive Hawkes structure).",
+          "Observations of N(t) are exact (no censoring); for live markets small observation delays tolerated.",
+          "Kernel smoothing window \\delta is short relative to trend changes (bias-variance tradeoff).",
+          "Parameters \\theta,\\phi are identifiable from history and approximately stationary over the estimation horizon."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Collect event times {t_i} and current time t; choose smoothing window \\delta.",
+          "2. Compute empirical observed rate r_t = (N(t)-N(t-\\delta))/\\delta.",
+          "3. Specify baseline \\mu(t;\\theta) (e.g., parametric time-of-game spline or constant) and excitation kernel g(\\tau;\\phi) (e.g., exponential).",
+          "4. Estimate parameters (\\theta,\\phi) from historical match data via maximum likelihood for point processes: maximize L = \\prod_i \\lambda(t_i) e^{-\\int \\lambda(s) ds}, or Bayesian posterior.",
+          "5. Compute forecasted rate \\hat{r}_{t|t-1} = \\mu(t;\\hat{\\theta}) + \\sum_{t_i < t} g(t-t_i;\\hat{\\phi}).",
+          "6. Compute deviation \\Delta r_t = r_t - \\hat{r}_{t|t-1}.",
+          "7. Optionally, standardize residuals by estimated conditional variance: z_t = \\Delta r_t / \\sqrt{\\widehat{Var}(r_t\\mid H_{t-1})} for statistical testing.",
+          "8. Interpret positive \\Delta r_t as unexpectedly high scoring intensity (use for live signal generation)."
+        ],
+        "required_data": [
+          "High-resolution event timestamps of goals for the team/market (t_i) with at least second-level precision.",
+          "Historical matches for parameter estimation (many matches for stable kernel fits).",
+          "Time-varying covariates if \\mu(t;\\theta) includes them (possession, shots, sending-offs) at matching temporal resolution.",
+          "Live feed of N(t) to compute r_t in real time."
+        ],
+        "applicability_conditions": [
+          "Applicable live (LIVE) because it uses online event streams and one-step-ahead forecasting.",
+          "Requires that scoring is relatively rare and represented well by point processes; not appropriate if scoring is continuous or extremely high-rate."
+        ],
+        "edge_cases": [
+          "No recent events in window: r_t may be zero while forecast nonzero -> large negative residuals; treat with small-sample bias correction.",
+          "Bursting sequences: if many goals in short time, kernel sum may saturate; numerical overflow if \\alpha large.",
+          "Censoring: delayed event reporting produces biased r_t; introduce latency correction.",
+          "Parameter non-identifiability when using very short historical windows or highly collinear covariates in \\mu(t;\\theta)."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Football match, time t=63 min. Historical events: goals at t_1=12, t_2=45. Live window \\delta=5 min. Kernel g(\\tau)=\\alpha e^{-\\beta\\tau} with \\alpha=0.02 goals/min, \\beta=0.5 /min. Baseline \\mu(t)=0.01 goals/min (estimated).",
+            "steps": "1) Observed N(63)=2, N(58)=2 => r_{63}=(2-2)/5=0 goals/min. 2) Compute kernel sum: g(63-45)=0.02 e^{-0.5*18}=0.02 e^{-9}=0.02*1.23e-4=2.46e-6; g(63-12)=0.02 e^{-0.5*51}=~0. 3) \\hat{r}_{63|62}=\\mu+sum\\approx 0.01 + 2.46e-6 \\approx 0.01000246. 4) Deviation \\Delta r_{63}=0 - 0.01000246 = -0.01000246 goals/min.",
+            "expected": "A small negative deviation ~ -0.01 goals/min indicates scoring intensity below expectation."
+          }
+        ],
+        "variants": [
+          "Pure Poisson baseline: \\lambda(t)=\\mu(t) (no self-excitation); then \\hat{r}=\\mu and \\Delta r=r-\\mu.",
+          "Nonparametric kernel: estimate g(\\tau) via basis expansion or piecewise constant functions (Ogata, 1988).",
+          "Marked Hawkes: include marks m_i (e.g., shot quality) so g becomes g(\\tau,m_i).",
+          "State-space intensity: model log \\mu(t) as latent Gaussian process to capture slow trends (Cox process)."
+        ],
+        "limitations": [
+          "Assumes additive self-excitation; real match dynamics may include inhibition (negative feedback) not captured easily.",
+          "Parameter estimates require many historical events; rare-event sports produce high variance.",
+          "Smoothing window \\delta bias/variance tradeoff; choice affects sensitivity.",
+          "Assumes exact event timestamps and no match externalities or unobserved covariates that can bias \\mu(t)."
+        ],
+        "sources": [
+          "title",
+          "Statistical analysis of point processes",
+          "authors",
+          "Aalen, O., Borgan, Ø., Gjessing, H.K.",
+          "year",
+          "doi",
+          "10.1007/978-0-387-75974-9",
+          "url",
+          "https://doi.org/10.1007/978-0-387-75974-9",
+          "title",
+          "Modelling and forecasting persistence in high-frequency financial markets with Hawkes processes",
+          "authors",
+          "Bacry, E., Mastromatteo, I., Muzy, J.-F.",
+          "year",
+          "doi",
+          "10.1016/j.physrep.2015.03.002",
+          "url",
+          "https://doi.org/10.1016/j.physrep.2015.03.002",
+          "title",
+          "Parameter estimation for nonstationary Hawkes processes with application to earthquakes and high-frequency finance",
+          "authors",
+          "Ogata, Y.",
+          "year",
+          "doi",
+          "10.1007/BF00668774",
+          "url",
+          "https://doi.org/10.1007/BF00668774"
+        ],
+        "dependencies": [
+          "Point process theory (Poisson/Hawkes processes)",
+          "Maximum likelihood estimation for event times",
+          "Kernel smoothing for empirical rate estimation"
+        ],
+        "prematch_live_applicability": "LIVE",
+        "open_questions": [
+          "How to optimally select smoothing window \\delta adaptively in live settings to trade off latency vs variance?",
+          "How to include negative feedback (defensive phases) as inhibitory kernels in a stable estimation framework?",
+          "Robustness to missing or delayed event reports in commercial live feeds."
+        ]
+      },
+      {
+        "slot_id": "I84",
+        "formula_name": "Pre-Match Expectation Deviation",
+        "formula_class": "INTERPRETATION_ONLY",
+        "equation_latex": "UNRESOLVED: original documentary source for an official 'Pre-Match Expectation Deviation' formula in the vendor catalogue not cited. Below is a standard scientific interpretation formula. \\\\\\\\ D = E_{pre}[G_T] - E_{market}[G_T] ",
+        "derivation_latex": "Because the slot is catalogued but no unique proprietary formula is documented in accessible literature by name, we present a rigorous scientifically-standard definition. Let G_T denote total goals by a team (or match) over match horizon [0,T]. Pre-match expectation from model A (bookmaker or internal model) is E_{pre}[G_T] computed using pre-match covariates X_{pre}. Market implied expectation E_{market}[G_T] can be derived from market odds converting to probabilities p_k for discrete scorelines and then summing goals. The deviation is D = E_{pre}[G_T] - E_{market}[G_T]. \\\\\\\\ Explicitly, if market provides set of mutually exclusive scorelines S = \\{s_k\\} with implied probabilities p_k (after removing margin via normalization), and each scoreline s_k yields goals g_k for the team, then \n\\\\\\\\ \nE_{market}[G_T] = \\sum_{k} p_k g_k. \n\\\\\\\\ \nPre-match model may produce a predictive distribution q(g) over goals; then E_{pre}[G_T]=\\sum_g q(g) g. The deviation D is the difference; standardized deviation Z = D/\\sqrt{Var_{pre}+Var_{market}} for signal significance.",
+        "variables": [
+          {
+            "name": "D",
+            "meaning": "Pre-Match Expectation Deviation",
+            "unit": "goals (expected count)"
+          },
+          {
+            "name": "G_T",
+            "meaning": "Total goals by team or in match over horizon T",
+            "unit": "goals (count)"
+          },
+          {
+            "name": "E_{pre}[G_T]",
+            "meaning": "Pre-match model expectation of G_T from internal model",
+            "unit": "goals"
+          },
+          {
+            "name": "E_{market}[G_T]",
+            "meaning": "Market-implied expectation of G_T derived from odds",
+            "unit": "goals"
+          },
+          {
+            "name": "p_k",
+            "meaning": "Market-implied probability of discrete scoreline s_k (normalized)",
+            "unit": "probability (unitless)"
+          },
+          {
+            "name": "q(g)",
+            "meaning": "Pre-match predictive mass function for goals",
+            "unit": "probability"
+          }
+        ],
+        "statistical_assumptions": [
+          "Market odds reflect a probability distribution over discrete outcomes after margin removal and are consistent across the listed outcomes.",
+          "Pre-match model q(g) is well-calibrated and conditionally independent of market information except through shared covariates.",
+          "Scoreline mapping to goals is unambiguous (each scoreline has a well-defined goal count).",
+          "If using continuous approximations (Poisson), counts independent across teams unless modeling bivariate dependence."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Obtain market odds for all enumerated scorelines S = {s_k} or outcome buckets (e.g., total goals over/under bins).",
+          "2. Remove bookmaker margin to produce a fair probabilistic vector p_k using chosen method (simple normalization or Shin's method).",
+          "3. Compute E_{market}[G_T] = sum_k p_k * g_k, where g_k is goals in scoreline s_k for the target team or match total.",
+          "4. Compute E_{pre}[G_T] from the pre-match predictive model: either (a) parametric model (Poisson with mean \\lambda_{pre}), then E_{pre}=\\lambda_{pre}; or (b) discrete predictive distribution q(g) from simulation or model, sum g*q(g).",
+          "5. Compute raw deviation D = E_{pre}[G_T] - E_{market}[G_T].",
+          "6. Estimate uncertainties: Var_{pre}[G_T] and Var_{market}[G_T] (market variance from p_k; model variance from predictive distribution or Poisson assumption).",
+          "7. Compute standardized deviation Z = D / sqrt(Var_{pre}+Var_{market}) for significance testing.",
+          "8. If desired, transform D into an expected value of betting edge by mapping to market prices and stakes (requires utility and transaction cost modeling)."
+        ],
+        "required_data": [
+          "Pre-match predictive model outputs: predictive PMF q(g) or parameter(s) (e.g., Poisson mean \\lambda_{pre}).",
+          "Complete market odds for all scorelines or total-goals buckets and the bookmaker's margin information (or raw odds).",
+          "Mapping between scoreline labels and goal counts (team-specific or match total)."
+        ],
+        "applicability_conditions": [
+          "Applicable PRE-MATCH because it compares pre-match expectations to the market's pre-match implied expectation.",
+          "Can be used LIVE only if 'market implied expectation' is interpreted as the current live market and 'pre-match' model is updated to include live information; original catalogued intent is pre-match."
+        ],
+        "edge_cases": [
+          "Market lists only partial outcomes (e.g., not all scorelines). Then E_{market} must be estimated from coarse buckets introducing bias.",
+          "Large bookmaker margin or unobserved balancing stakes distort p_k; Shin's method or structural margin models recommended.",
+          "Discrepancies in event definitions (some markets report total goals including extra time) require alignment.",
+          "When pre-match model outputs a continuous distribution (e.g., normal approximation), discretization error may occur when mapping to discrete market outcomes."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Pre-match model: Poisson distribution with \\lambda_{pre}=1.3 goals for Team A. Market provides decimal odds for match total goals outcomes for Team A scorelines simplified to three buckets: 0 goals (odds 4.0), 1 goal (odds 3.0), 2+ goals (aggregate implied). For simplicity, market lists p_0,p_1,p_{2+} after margin removal as 0.25,0.35,0.40. For 2+ we approximate expected goals in that bucket as 2.5 (truncation/mean conditional).",
+            "steps": "1) E_{pre}=\\lambda_{pre}=1.3. 2) E_{market}=0*0.25 + 1*0.35 + 2.5*0.40 = 0 + 0.35 + 1.0 = 1.35. 3) D=1.3-1.35 = -0.05 goals. 4) Var_market approx: for discrete buckets Var=\\sum p_k (g_k^2) - E^2 = (0.25*0^2 +0.35*1^2 +0.40*2.5^2) -1.35^2 = (0 +0.35 +0.40*6.25)-1.8225 = (0.35+2.5)-1.8225=2.85-1.8225=1.0275. Var_pre (Poisson)=\\lambda_{pre}=1.3. 5) Z = -0.05 / sqrt(1.3+1.0275)= -0.05/\\sqrt{2.3275} = -0.05/1.5256 = -0.0328 (not significant).",
+            "expected": "Small negative deviation; not practically significant given variances."
+          }
+        ],
+        "variants": [
+          "Scoreline-level deviation: compute vector deviation for each scoreline s_k: D_k = q(s_k)-p_k; aggregates to expectation deviation.",
+          "Bivariate modelling: joint distribution for both teams' goals to compute match-total deviations instead of team-level.",
+          "Odds-implied expectation using Shannon-Shin margin correction: adjust p_k using Shin (1991) formula to account for insider trading parameter \\zeta."
+        ],
+        "limitations": [
+          "If market odds are incomplete or heavily margined, conversion to fair probabilities p_k is nontrivial and can introduce bias.",
+          "Pre-match model miscalibration directly biases D; model validation and calibration required.",
+          "Aggregation and truncation of buckets (e.g., 2+) injects approximation error when converting to expected goals.",
+          "Interpretability of D as 'edge' requires further modeling of stake sizing, market liquidity, and transaction costs."
+        ],
+        "sources": [
+          "title",
+          "Modelling totals and scorelines in association football (soccer): A review",
+          "authors",
+          "Dixon, M., Robinson, M.",
+          "year",
+          "doi",
+          "10.1016/S0167-5265(97)00025-7",
+          "url",
+          "https://doi.org/10.1016/S0167-5265(97)00025-7",
+          "title",
+          "On the estimation of probabilities from bookmaker odds",
+          "authors",
+          "Shin, H. S.",
+          "year",
+          "doi",
+          "10.2307/2585908",
+          "url",
+          "https://doi.org/10.2307/2585908",
+          "title",
+          "Econometrics of betting markets",
+          "authors",
+          "García, J., et al.",
+          "year",
+          "doi",
+          "",
+          "url",
+          "Survey literature; see references on odds-implied probabilities and margin removal."
+        ],
+        "dependencies": [
+          "Probability conversion methods from bookmaker odds (margin removal)",
+          "Pre-match predictive models for counts (Poisson, bivariate Poisson, negative binomial)",
+          "Statistical calibration and uncertainty quantification"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Which margin-removal method best recovers market-implied true probabilities under various market microstructures?",
+          "How to systematically incorporate correlated uncertainty between pre-match model and market (shared information) when computing standardized deviations?",
+          "If the catalogued formula differs in the vendor's documentation, what is the authoritative mapping from odds to expectation used by that catalogue (not publicly documented)?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062535-EXJ5MkmuN3eMrdzx2xL6",
+    "provider_usage": {
+      "prompt_tokens": 1037,
+      "completion_tokens": 5086,
+      "total_tokens": 6123,
+      "cost": 0.01043125,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.01043125,
+        "upstream_inference_prompt_cost": 0.00025925,
+        "upstream_inference_completions_cost": 0.010172
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1037,
+    "output": 5086,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01043125",
+  "cache_fingerprint": "6793b24b21a6509d824de08de8ed69a3eff7bc7a6d59c19fbc325dd1b00115ca",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

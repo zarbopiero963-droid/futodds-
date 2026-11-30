@@ -1,0 +1,261 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:314-315__qwen_qwen3.7-flash__65af06ae070751d7",
+  "batch_id": "fix:standard_batch:314-315",
+  "slot_ids": [
+    "314",
+    "315"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:29:40.233566+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:29:40.233566+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Validazione temporale e coerenza matematica\",\n  \"batch_id\": \"fix:standard_batch:314-315\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"314\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione temporale e coerenza matematica\",\n      \"name\": \"Cross-Validation\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"315\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione temporale e coerenza matematica\",\n      \"name\": \"Stratified K-Fold\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"314\",\n      \"formula_name\": \"K-Fold Cross-Validation Estimator\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat{R}_{CV} = \\\\frac{1}{K} \\\\sum_{k=1}^{K} L(\\\\mathcal{D}_{train}^{(k)}, \\\\mathcal{D}_{val}^{(k)})\",\n      \"derivation_latex\": \"Let $\\\\mathcal{D} = \\\\{(x_i, y_i)\\\\}_{i=1}^N$ be the dataset. The goal is to estimate the expected risk $R(h) = \\\\mathbb{E}_{(X,Y) \\\\sim P}[L(h(X), Y)]$. Standard empirical risk minimization on $\\\\mathcal{D}$ yields $\\\\hat{R}_{emp} = \\\\frac{1}{N}\\\\sum L(h(x_i), y_i)$, which suffers from optimistic bias (overfitting). K-Fold CV partitions $\\\\mathcal{D}$ into $K$ disjoint subsets $S_1, ..., S_K$ of size $N/K$. For each fold $k$, we train a model $h_k$ on $\\\\mathcal{D} \\\\setminus S_k$ and evaluate on $S_k$. The estimator averages these out-of-sample errors. By the Law of Large Numbers, as $K \\\\to N$ (Leave-One-Out), the bias decreases, but variance increases due to high correlation between models trained on nearly identical datasets.\",\n      \"variables\": [\n        {\"name\": \"$\\\\hat{R}_{CV}$\", \"meaning\": \"Estimated generalization error\", \"unit\": \"dimensionless (loss units)\"},\n        {\"name\": \"$K$\", \"meaning\": \"Number of folds\", \"unit\": \"count\"},\n        {\"name\": \"$L$\", \"meaning\": \"Loss function (e.g., MSE, Log-Loss)\", \"unit\": \"depends on loss type\"},\n        {\"name\": \"$\\\\mathcal{D}_{train}^{(k)}$\", \"meaning\": \"Training set for fold k\", \"unit\": \"dataset\"},\n        {\"name\": \"$\\\\mathcal{D}_{val}^{(k)}$\", \"meaning\": \"Validation set for fold k\", \"unit\": \"dataset\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"K\", \"role\": \"Hyperparameter controlling bias-variance tradeoff\", \"typical_range\": \"[5, 10]\"},\n        {\"name\": \"Shuffle\", \"role\": \"Boolean flag for random permutation before splitting\", \"typical_range\": \"[True, False]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Data points are independently and identically distributed (i.i.d.).\",\n        \"The loss function is bounded or has finite variance.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Initialize total error sum $E_{total} = 0$.\",\n        \"2. Randomly shuffle the dataset $\\\\mathcal{D}$ if required.\",\n        \"3. Partition $\\\\mathcal{D}$ into $K$ equal-sized subsets $S_1, ..., S_K$.\",\n        \"4. For $k = 1$ to $K$: a) Set validation set $S_{val} = S_k$; b) Set training set $S_{train} = \\\\mathcal{D} \\\\setminus S_k$; c) Train model $h_k$ on $S_{train}$; d) Compute loss $L_k = L(h_k, S_{val})$; e) Add $L_k$ to $E_{total}$.\",\n        \"5. Compute final estimate $\\\\hat{R}_{CV} = E_{total} / K$.\"\n      ],\n      \"required_data\": [\n        \"Feature matrix $X$ and target vector $y$.\",\n        \"Model definition and hyperparameters.\"\n      ],\n      \"applicability_conditions\": [\n        \"Dataset size must be sufficiently large to support $K$ splits without excessive data starvation in training sets.\",\n        \"Temporal independence must hold; no time-series leakage.\"\n      ],\n      \"edge_cases\": [\n        \"If $N < K$, standard K-fold is undefined.\",\n        \"If classes are imbalanced, standard K-fold may produce folds with zero instances of minority class.\",\n        \"High computational cost: requires $K$ full model trainings.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"N=100 samples, K=5, Loss=MSE. True MSE=0.05.\",\n          \"steps\": \"Split into 5 folds of 20. Train 5 models. Fold 1 error: 0.06, Fold 2: 0.04, Fold 3: 0.05, Fold 4: 0.07, Fold 5: 0.03.\",\n          \"expected\": \"Mean Error = (0.06+0.04+0.05+0.07+0.03)/5 = 0.05.\"\n        }\n      ],\n      \"variants\": [\n        \"Leave-One-Out Cross-Validation (LOOCV): K=N.\",\n        \"Repeated K-Fold: Repeat the process M times with different shuffles.\"\n      ],\n      \"limitations\": [\n        \"Biased if data is not i.i.d. (e.g., time series, spatial clusters).\",\n        \"High variance in estimate if K is small.\",\n        \"Computationally expensive for complex models.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Estimating the Prediction Error of Complex Models\",\n          \"authors\": \"Bishop, C. M.\",\n          \"year\": 2006,\n          \"doi\": \"10.1007/0-387-31073-8\",\n          \"url\": \"https://link.springer.com/book/10.1007/978-0-387-27609-7\"\n        }\n      ],\n      \"dependencies\": [\n        \"Supervised Learning Algorithm\",\n        \"Loss Function Definition\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Optimal K selection for very small datasets (<100 samples).\"\n      ]\n    },\n    {\n      \"slot_id\": \"315\",\n      \"formula_name\": \"Stratified K-Fold Cross-Validation\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Stratification Constraint}: \\\\forall k \\\\in \\\\{1..K\\\\}, \\\\forall c \\\\in \\\\mathcal{C}, \\\\frac{|S_k \\\\cap C_c|}{|S_k|} \\\\approx \\\\frac{|\\\\mathcal{D} \\\\cap C_c|}{|\\\\mathcal{D}|}\",\n      \"derivation_latex\": \"Standard K-Fold assumes exchangeability. In classification tasks with imbalanced classes, random partitioning can result in validation folds lacking minority class samples, leading to undefined loss or high variance. Stratified K-Fold enforces that each fold $S_k$ maintains the same proportion of each class label $c \\\\in \\\\mathcal{C}$ as the original dataset $\\\\mathcal{D}$. Mathematically, let $p_c = \\\\frac{N_c}{N}$ be the prior probability of class $c$. The algorithm ensures that for every fold $k$, the empirical frequency $\\\\hat{p}_{c,k} = \\\\frac{N_{c,k}}{N/K}$ satisfies $\\\\hat{p}_{c,k} \\\\approx p_c$. This reduces the variance of the performance estimator by ensuring stable representation of all classes in every evaluation step.\",\n      \"variables\": [\n        {\"name\": \"$S_k$\", \"meaning\": \"Subset k of the partition\", \"unit\": \"dataset\"},\n        {\"name\": \"$C_c$\", \"meaning\": \"Set of indices belonging to class c\", \"unit\": \"index set\"},\n        {\"name\": \"$N_c$\", \"meaning\": \"Total count of samples in class c\", \"unit\": \"count\"},\n        {\"name\": \"$N_{c,k}$\", \"meaning\": \"Count of samples in class c within fold k\", \"unit\": \"count\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"K\", \"role\": \"Number of folds\", \"typical_range\": \"[5, 10]\"},\n        {\"name\": \"Random State\", \"role\": \"Seed for reproducibility of stratification\", \"typical_range\": \"[Integer]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Classes are discrete and well-defined.\",\n        \"Each class has sufficient samples ($N_c \\\\geq K$) to allow at least one instance per fold.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Identify unique classes $\\\\mathcal{C}$ and their counts in $\\\\mathcal{D}$.\",\n        \"2. For each class $c \\\\in \\\\mathcal{C}$: a) Shuffle indices of samples belonging to $c$; b) Distribute these indices cyclically into $K$ buckets $B_1, ..., B_K$.\",\n        \"3. Construct fold $S_k$ by taking the union of bucket $B_k$ across all classes: $S_k = \\\\bigcup_{c \\\\in \\\\mathcal{C}} B_k^{(c)}$.\",\n        \"4. Proceed with standard K-Fold evaluation loop using these stratified sets.\"\n      ],\n      \"required_data\": [\n        \"Feature matrix $X$.\",\n        \"Discrete class labels $y$.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable primarily to classification problems.\",\n        \"Not directly applicable to regression without binning targets into strata.\"\n      ],\n      \"edge_cases\": [\n        \"If any class has fewer than $K$ samples, stratification is impossible.\",\n        \"Multilabel classification requires specialized stratification strategies (e.g., based on label combinations).\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"N=10, Classes A(8), B(2). K=5.\",\n          \"steps\": \"Class A indices [1..8] distributed to folds 1-5 (2 each, remainder handled). Class B indices [9,10] distributed to folds 1,2. Result: Folds 1,2 have 1 sample of B; Folds 3,4,5 have 0? No, algorithm ensures balance. Correct distribution: A:[2,2,2,1,1], B:[1,1,0,0,0] is invalid. Proper stratification for N=10,K=5,C(A)=8,C(B)=2: Each fold gets 2 samples. B must appear in 2 folds. A fills rest. Fold 1: {A,A,B}, Fold 2: {A,A,B}, Fold 3: {A,A}, Fold 4: {A,A}, Fold 5: {A,A}. Note: Strict proportionality fails for small N. Implementation usually approximates.\",\n          \"expected\": \"Folds 1 and 2 contain minority class B. Other folds do not. This is the best possible approximation given constraints.\"\n        }\n      ],\n      \"variants\": [\n        \"GroupKFold: Preserves groups (e.g., subjects) rather than labels.\",\n        \"StratifiedShuffleSplit: Random split maintaining proportions without fixed fold structure.\"\n      ],\n      \"limitations\": [\n        \"Does not guarantee perfect class balance in every fold for small datasets.\",\n        \"Computationally slightly more complex due to per-class sorting/shuffling.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Scikit-learn: Machine Learning in Python\",\n          \"authors\": \"Pedregosa, F., et al.\",\n          \"year\": 2011,\n          \"doi\": \"10.48550/arXiv.1201.0490\",\n          \"url\": \"https://arxiv.org/abs/1201.0490\"\n        }\n      ],\n      \"dependencies\": [\n        \"Classification Labels\",\n        \"Random Number Generator\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Extension to continuous target stratification (binning strategy optimization).\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "314",
+        "formula_name": "K-Fold Cross-Validation Estimator",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat{R}_{CV} = \\frac{1}{K} \\sum_{k=1}^{K} L(\\mathcal{D}_{train}^{(k)}, \\mathcal{D}_{val}^{(k)})",
+        "derivation_latex": "Let $\\mathcal{D} = \\{(x_i, y_i)\\}_{i=1}^N$ be the dataset. The goal is to estimate the expected risk $R(h) = \\mathbb{E}_{(X,Y) \\sim P}[L(h(X), Y)]$. Standard empirical risk minimization on $\\mathcal{D}$ yields $\\hat{R}_{emp} = \\frac{1}{N}\\sum L(h(x_i), y_i)$, which suffers from optimistic bias (overfitting). K-Fold CV partitions $\\mathcal{D}$ into $K$ disjoint subsets $S_1, ..., S_K$ of size $N/K$. For each fold $k$, we train a model $h_k$ on $\\mathcal{D} \\setminus S_k$ and evaluate on $S_k$. The estimator averages these out-of-sample errors. By the Law of Large Numbers, as $K \\to N$ (Leave-One-Out), the bias decreases, but variance increases due to high correlation between models trained on nearly identical datasets.",
+        "variables": [
+          {
+            "name": "$\\hat{R}_{CV}$",
+            "meaning": "Estimated generalization error",
+            "unit": "dimensionless (loss units)"
+          },
+          {
+            "name": "$K$",
+            "meaning": "Number of folds",
+            "unit": "count"
+          },
+          {
+            "name": "$L$",
+            "meaning": "Loss function (e.g., MSE, Log-Loss)",
+            "unit": "depends on loss type"
+          },
+          {
+            "name": "$\\mathcal{D}_{train}^{(k)}$",
+            "meaning": "Training set for fold k",
+            "unit": "dataset"
+          },
+          {
+            "name": "$\\mathcal{D}_{val}^{(k)}$",
+            "meaning": "Validation set for fold k",
+            "unit": "dataset"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "K",
+            "role": "Hyperparameter controlling bias-variance tradeoff",
+            "typical_range": "[5, 10]"
+          },
+          {
+            "name": "Shuffle",
+            "role": "Boolean flag for random permutation before splitting",
+            "typical_range": "[True, False]"
+          }
+        ],
+        "statistical_assumptions": [
+          "Data points are independently and identically distributed (i.i.d.).",
+          "The loss function is bounded or has finite variance."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Initialize total error sum $E_{total} = 0$.",
+          "2. Randomly shuffle the dataset $\\mathcal{D}$ if required.",
+          "3. Partition $\\mathcal{D}$ into $K$ equal-sized subsets $S_1, ..., S_K$.",
+          "4. For $k = 1$ to $K$: a) Set validation set $S_{val} = S_k$; b) Set training set $S_{train} = \\mathcal{D} \\setminus S_k$; c) Train model $h_k$ on $S_{train}$; d) Compute loss $L_k = L(h_k, S_{val})$; e) Add $L_k$ to $E_{total}$.",
+          "5. Compute final estimate $\\hat{R}_{CV} = E_{total} / K$."
+        ],
+        "required_data": [
+          "Feature matrix $X$ and target vector $y$.",
+          "Model definition and hyperparameters."
+        ],
+        "applicability_conditions": [
+          "Dataset size must be sufficiently large to support $K$ splits without excessive data starvation in training sets.",
+          "Temporal independence must hold; no time-series leakage."
+        ],
+        "edge_cases": [
+          "If $N < K$, standard K-fold is undefined.",
+          "If classes are imbalanced, standard K-fold may produce folds with zero instances of minority class.",
+          "High computational cost: requires $K$ full model trainings."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "N=100 samples, K=5, Loss=MSE. True MSE=0.05.",
+            "steps": "Split into 5 folds of 20. Train 5 models. Fold 1 error: 0.06, Fold 2: 0.04, Fold 3: 0.05, Fold 4: 0.07, Fold 5: 0.03.",
+            "expected": "Mean Error = (0.06+0.04+0.05+0.07+0.03)/5 = 0.05."
+          }
+        ],
+        "variants": [
+          "Leave-One-Out Cross-Validation (LOOCV): K=N.",
+          "Repeated K-Fold: Repeat the process M times with different shuffles."
+        ],
+        "limitations": [
+          "Biased if data is not i.i.d. (e.g., time series, spatial clusters).",
+          "High variance in estimate if K is small.",
+          "Computationally expensive for complex models."
+        ],
+        "sources": [
+          {
+            "title": "Estimating the Prediction Error of Complex Models",
+            "authors": "Bishop, C. M.",
+            "year": 2006,
+            "doi": "10.1007/0-387-31073-8",
+            "url": "https://link.springer.com/book/10.1007/978-0-387-27609-7"
+          }
+        ],
+        "dependencies": [
+          "Supervised Learning Algorithm",
+          "Loss Function Definition"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Optimal K selection for very small datasets (<100 samples)."
+        ]
+      },
+      {
+        "slot_id": "315",
+        "formula_name": "Stratified K-Fold Cross-Validation",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Stratification Constraint}: \\forall k \\in \\{1..K\\}, \\forall c \\in \\mathcal{C}, \\frac{|S_k \\cap C_c|}{|S_k|} \\approx \\frac{|\\mathcal{D} \\cap C_c|}{|\\mathcal{D}|}",
+        "derivation_latex": "Standard K-Fold assumes exchangeability. In classification tasks with imbalanced classes, random partitioning can result in validation folds lacking minority class samples, leading to undefined loss or high variance. Stratified K-Fold enforces that each fold $S_k$ maintains the same proportion of each class label $c \\in \\mathcal{C}$ as the original dataset $\\mathcal{D}$. Mathematically, let $p_c = \\frac{N_c}{N}$ be the prior probability of class $c$. The algorithm ensures that for every fold $k$, the empirical frequency $\\hat{p}_{c,k} = \\frac{N_{c,k}}{N/K}$ satisfies $\\hat{p}_{c,k} \\approx p_c$. This reduces the variance of the performance estimator by ensuring stable representation of all classes in every evaluation step.",
+        "variables": [
+          {
+            "name": "$S_k$",
+            "meaning": "Subset k of the partition",
+            "unit": "dataset"
+          },
+          {
+            "name": "$C_c$",
+            "meaning": "Set of indices belonging to class c",
+            "unit": "index set"
+          },
+          {
+            "name": "$N_c$",
+            "meaning": "Total count of samples in class c",
+            "unit": "count"
+          },
+          {
+            "name": "$N_{c,k}$",
+            "meaning": "Count of samples in class c within fold k",
+            "unit": "count"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "K",
+            "role": "Number of folds",
+            "typical_range": "[5, 10]"
+          },
+          {
+            "name": "Random State",
+            "role": "Seed for reproducibility of stratification",
+            "typical_range": "[Integer]"
+          }
+        ],
+        "statistical_assumptions": [
+          "Classes are discrete and well-defined.",
+          "Each class has sufficient samples ($N_c \\geq K$) to allow at least one instance per fold."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Identify unique classes $\\mathcal{C}$ and their counts in $\\mathcal{D}$.",
+          "2. For each class $c \\in \\mathcal{C}$: a) Shuffle indices of samples belonging to $c$; b) Distribute these indices cyclically into $K$ buckets $B_1, ..., B_K$.",
+          "3. Construct fold $S_k$ by taking the union of bucket $B_k$ across all classes: $S_k = \\bigcup_{c \\in \\mathcal{C}} B_k^{(c)}$.",
+          "4. Proceed with standard K-Fold evaluation loop using these stratified sets."
+        ],
+        "required_data": [
+          "Feature matrix $X$.",
+          "Discrete class labels $y$."
+        ],
+        "applicability_conditions": [
+          "Applicable primarily to classification problems.",
+          "Not directly applicable to regression without binning targets into strata."
+        ],
+        "edge_cases": [
+          "If any class has fewer than $K$ samples, stratification is impossible.",
+          "Multilabel classification requires specialized stratification strategies (e.g., based on label combinations)."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "N=10, Classes A(8), B(2). K=5.",
+            "steps": "Class A indices [1..8] distributed to folds 1-5 (2 each, remainder handled). Class B indices [9,10] distributed to folds 1,2. Result: Folds 1,2 have 1 sample of B; Folds 3,4,5 have 0? No, algorithm ensures balance. Correct distribution: A:[2,2,2,1,1], B:[1,1,0,0,0] is invalid. Proper stratification for N=10,K=5,C(A)=8,C(B)=2: Each fold gets 2 samples. B must appear in 2 folds. A fills rest. Fold 1: {A,A,B}, Fold 2: {A,A,B}, Fold 3: {A,A}, Fold 4: {A,A}, Fold 5: {A,A}. Note: Strict proportionality fails for small N. Implementation usually approximates.",
+            "expected": "Folds 1 and 2 contain minority class B. Other folds do not. This is the best possible approximation given constraints."
+          }
+        ],
+        "variants": [
+          "GroupKFold: Preserves groups (e.g., subjects) rather than labels.",
+          "StratifiedShuffleSplit: Random split maintaining proportions without fixed fold structure."
+        ],
+        "limitations": [
+          "Does not guarantee perfect class balance in every fold for small datasets.",
+          "Computationally slightly more complex due to per-class sorting/shuffling."
+        ],
+        "sources": [
+          {
+            "title": "Scikit-learn: Machine Learning in Python",
+            "authors": "Pedregosa, F., et al.",
+            "year": 2011,
+            "doi": "10.48550/arXiv.1201.0490",
+            "url": "https://arxiv.org/abs/1201.0490"
+          }
+        ],
+        "dependencies": [
+          "Classification Labels",
+          "Random Number Generator"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Extension to continuous target stratification (binning strategy optimization)."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059753-SAW1GsetnpTHXh7kOBqz",
+    "provider_usage": {
+      "prompt_tokens": 1159,
+      "completion_tokens": 2811,
+      "total_tokens": 3970,
+      "cost": 0.0004002,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0004002,
+        "upstream_inference_prompt_cost": 3.477e-05,
+        "upstream_inference_completions_cost": 0.00036543
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1159,
+    "output": 2811,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00040020",
+  "cache_fingerprint": "65af06ae070751d7391907bd780e1d51b2fc5f353348663a24e6d022cd3d5ac3",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

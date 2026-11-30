@@ -1,0 +1,164 @@
+{
+  "consultation_id": "pass2__standard_batch:I25__google_gemini-2.5-flash__a8ac71a039586bc6",
+  "batch_id": "standard_batch:I25",
+  "slot_ids": [
+    "I25"
+  ],
+  "model_id": "google/gemini-2.5-flash",
+  "model_name": "Google: Gemini 2.5 Flash",
+  "consulted_at_utc": "2026-11-30T18:19:46.466573+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:19:46.466573+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"Original 37\",\n  \"batch_id\": \"standard_batch:I25\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I25\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"Original 37\",\n      \"name\": \"First Goal Risk\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"I25\",\n      \"formula_name\": \"First Goal Risk\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{P}(\\\\text{First Goal by Team A}) = \\\\frac{\\\\lambda_A}{\\\\lambda_A + \\\\lambda_B}\",\n      \"derivation_latex\": \"The concept of 'First Goal Risk' for a specific team (say, Team A) can be framed as the probability that Team A scores the first goal in a match. This is fundamentally a problem of competing risks or, more simply, a ratio of scoring rates if we assume a Poisson process for goal scoring.\\n\\nLet $N_A(t)$ be the number of goals scored by Team A by time $t$, and $N_B(t)$ be the number of goals scored by Team B by time $t$. We assume that goal scoring for each team follows an independent Poisson process with constant rates $\\\\lambda_A$ and $\\\\lambda_B$ respectively. This is a common assumption in sports analytics, particularly for modeling goal counts.\\n\\nThe probability that Team A scores its first goal in the infinitesimal interval $(t, t+dt)$ is $\\\\lambda_A e^{-\\\\lambda_A t} dt$. Similarly, for Team B, it is $\\\\lambda_B e^{-\\\\lambda_B t} dt$.\\n\\nWe are interested in the event that Team A scores *before* Team B. Let $T_A$ be the time until Team A scores its first goal, and $T_B$ be the time until Team B scores its first goal. Under the Poisson process assumption, $T_A \\\\sim \\\\text{Exp}(\\\\lambda_A)$ and $T_B \\\\sim \\\\text{Exp}(\\\\lambda_B)$. The probability density functions are $f_{T_A}(t) = \\\\lambda_A e^{-\\\\lambda_A t}$ for $t \\\\ge 0$ and $f_{T_B}(t) = \\\\lambda_B e^{-\\\\lambda_B t}$ for $t \\\\ge 0$.\\n\\nThe probability that Team A scores the first goal is $\\\\text{P}(T_A < T_B)$. This can be calculated by integrating over all possible times $t$ when Team A could score, given that Team B scores after $t$:\\n\\n$\\\\text{P}(T_A < T_B) = \\\\int_0^{\\\\infty} \\\\text{P}(T_B > t | T_A = t) f_{T_A}(t) dt$\\n\\nSince $T_A$ and $T_B$ are independent, $\\\\text{P}(T_B > t | T_A = t) = \\\\text{P}(T_B > t)$.\\n\\n$\\\\text{P}(T_B > t) = \\\\int_t^{\\\\infty} \\\\lambda_B e^{-\\\\lambda_B u} du = [-e^{-\\\\lambda_B u}]_t^{\\\\infty} = 0 - (-e^{-\\\\lambda_B t}) = e^{-\\\\lambda_B t}$.\\n\\nSo, the integral becomes:\\n\\n$\\\\text{P}(T_A < T_B) = \\\\int_0^{\\\\infty} e^{-\\\\lambda_B t} (\\\\lambda_A e^{-\\\\lambda_A t}) dt$\\n\\n$\\\\text{P}(T_A < T_B) = \\\\lambda_A \\\\int_0^{\\\\infty} e^{-(\\\\lambda_A + \\\\lambda_B) t} dt$\\n\\nThis is a standard integral of an exponential function. Let $k = \\\\lambda_A + \\\\lambda_B$. Then:\\n\\n$\\\\text{P}(T_A < T_B) = \\\\lambda_A \\\\left[ -\\\\frac{1}{k} e^{-kt} \\\\right]_0^{\\\\infty}$\\n\\n$\\\\text{P}(T_A < T_B) = \\\\lambda_A \\\\left( 0 - \\\\left( -\\\\frac{1}{k} e^0 \\\\right) \\\\right)$\\n\\n$\\\\text{P}(T_A < T_B) = \\\\lambda_A \\\\left( \\\\frac{1}{k} \\\\right) = \\\\frac{\\\\lambda_A}{\\\\lambda_A + \\\\lambda_B}$\\n\\nThis result shows that the probability of Team A scoring the first goal is proportional to its scoring rate relative to the sum of both teams' scoring rates. This is a fundamental result for competing exponential random variables.\",\n      \"variables\": [\n        {\n          \"name\": \"P(First Goal by Team A)\",\n          \"meaning\": \"Probability that Team A scores the first goal of the match.\",\n          \"unit\": \"dimensionless (probability)\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"$\\\\lambda_A$\",\n          \"role\": \"Parameter: Average goal scoring rate for Team A per unit time.\",\n          \"typical_range\": \"0.5 - 2.5 goals/match (derived from historical data, often estimated via Poisson regression or similar models)\"\n        },\n        {\n          \"name\": \"$\\\\lambda_B$\",\n          \"role\": \"Parameter: Average goal scoring rate for Team B per unit time.\",\n          \"typical_range\": \"0.5 - 2.5 goals/match (derived from historical data, often estimated via Poisson regression or similar models)\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Goal scoring for each team follows an independent Poisson process.\",\n        \"The goal scoring rates ($\\\\lambda_A$, $\\\\lambda_B$) are constant throughout the match.\",\n        \"Goals are discrete events occurring randomly and independently over time.\",\n        \"The probability of two goals occurring at the exact same instant is zero.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Estimate the average goal scoring rate for Team A ($\\\\lambda_A$) based on historical data, considering factors like home/away advantage, opponent strength, recent form, etc.\",\n        \"2. Estimate the average goal scoring rate for Team B ($\\\\lambda_B$) using the same methodology as for Team A.\",\n        \"3. Ensure that $\\\\lambda_A$ and $\\\\lambda_B$ are expressed in consistent units (e.g., goals per 90 minutes).\",\n        \"4. Calculate the sum of the estimated scoring rates: $\\\\text{Total Rate} = \\\\lambda_A + \\\\lambda_B$.\",\n        \"5. Compute the 'First Goal Risk' for Team A by dividing Team A's scoring rate by the total rate: $\\\\text{P}(\\\\text{First Goal by Team A}) = \\\\frac{\\\\lambda_A}{\\\\lambda_A + \\\\lambda_B}$.\",\n        \"6. The 'First Goal Risk' for Team B can be similarly calculated as $\\\\text{P}(\\\\text{First Goal by Team B}) = \\\\frac{\\\\lambda_B}{\\\\lambda_A + \\\\lambda_B}$, or simply $1 - \\\\text{P}(\\\\text{First Goal by Team A})$ if no draw (0-0) is considered as a 'first goal' scenario.\"\n      ],\n      \"required_data\": [\n        \"Historical match data for both teams, including goals scored and conceded.\",\n        \"Contextual data such as home/away status, league strength, player injuries/suspensions, and recent form to refine $\\\\lambda$ estimates.\"\n      ],\n      \"applicability_conditions\": [\n        \"Assumes that goal scoring can be reasonably modeled by a Poisson process.\",\n        \"Requires reliable estimates for the scoring rates $\\\\lambda_A$ and $\\\\lambda_B$.\",\n        \"Most applicable in sports where goals are relatively rare, discrete events (e.g., football/soccer, ice hockey).\"\n      ],\n      \"edge_cases\": [\n        \"**$\\\\lambda_A = 0$ and $\\\\lambda_B = 0$**: If both rates are zero, the denominator is zero, leading to an undefined result. This implies no goals are ever scored, so no first goal can occur. In practice, rates are rarely exactly zero.\",\n        \"**One rate is zero (e.g., $\\\\lambda_A > 0, \\\\lambda_B = 0$)**: If $\\\\lambda_B = 0$, then $\\\\text{P}(\\\\text{First Goal by Team A}) = \\\\frac{\\\\lambda_A}{\\\\lambda_A + 0} = 1$. This implies Team A is guaranteed to score the first goal (assuming $\\\\lambda_A > 0$), which is theoretically sound but practically unlikely unless one team is vastly superior or playing against a non-scoring entity.\",\n        \"**Very low rates**: If both rates are very low, the probability of a 0-0 draw increases significantly, which this model implicitly handles by assigning probabilities to the first goal *if* a goal is scored. It does not directly model the probability of a 0-0 draw, only the conditional probability of who scores first given that a goal is scored.\",\n        \"**Highly dynamic matches**: If scoring rates change significantly during the match (e.g., due to red cards, tactical changes, fatigue), the constant rate assumption is violated, reducing accuracy.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Consider a football match where Team A is estimated to have an average scoring rate of $\\\\lambda_A = 1.5$ goals per match, and Team B is estimated to have an average scoring rate of $\\\\lambda_B = 1.0$ goals per match.\",\n          \"steps\": \"1. Identify $\\\\lambda_A = 1.5$ goals/match.\\n2. Identify $\\\\lambda_B = 1.0$ goals/match.\\n3. Calculate the sum of rates: $\\\\lambda_A + \\\\lambda_B = 1.5 + 1.0 = 2.5$ goals/match.\\n4. Apply the formula: $\\\\text{P}(\\\\text{First Goal by Team A}) = \\\\frac{1.5}{2.5}$.\",\n          \"expected\": \"$\\\\text{P}(\\\\text{First Goal by Team A}) = 0.6$ or 60%.\"\n        }\n      ],\n      \"variants\": [\n        \"**Incorporating a Draw (0-0) Probability**: The basic formula calculates the probability of who scores first *given that a goal is scored*. To get the unconditional probability, one might multiply this by $1 - \\\\text{P}(\\\\text{0-0 Draw})$. The probability of a 0-0 draw can be estimated using a bivariate Poisson model, where $\\\\text{P}(X_A=0, X_B=0) = e^{-(\\\\lambda_A + \\\\lambda_B)}$. Then, $\\\\text{P}(\\\\text{First Goal by Team A, and a goal is scored}) = \\\\frac{\\\\lambda_A}{\\\\lambda_A + \\\\lambda_B} (1 - e^{-(\\\\lambda_A + \\\\lambda_B)})$. However, the 'First Goal Risk' typically refers to the conditional probability.\",\n        \"**Time-dependent Poisson Process**: For more sophisticated models, $\\\\lambda_A(t)$ and $\\\\lambda_B(t)$ could be functions of time, reflecting changes in game dynamics. This would require more complex integration.\",\n        \"**Negative Binomial Regression**: If goal counts exhibit overdispersion (variance greater than mean), a Negative Binomial distribution might be used to model goal counts, leading to different $\\\\lambda$ estimates, but the core first goal probability formula (ratio of rates) often remains applicable if these rates are interpreted as effective rates.\"\n      ],\n      \"limitations\": [\n        \"**Constant Rate Assumption**: The primary limitation is the assumption of constant scoring rates throughout the match. In reality, rates can change due to game state (e.g., leading team might play more defensively, trailing team more aggressively), substitutions, red cards, or fatigue.\",\n        \"**Independence Assumption**: Assumes goal scoring events for each team are independent. This might not hold perfectly if, for example, one team's goal significantly impacts the other team's morale or strategy.\",\n        \"**No Consideration of Match Duration**: The formula inherently assumes the match is long enough for goals to occur according to the rates, but doesn't explicitly factor in the finite duration of a match beyond the rate estimation.\",\n        \"**Ignores Defensive Strength/Offensive Weakness**: The $\\\\lambda$ values are typically derived from models that already incorporate these factors (e.g., a team's attack strength vs. opponent's defense strength), but the formula itself doesn't explicitly show these components.\",\n        \"**Does not account for 'No Goal' outcome**: The formula provides the probability of who scores first *given that a goal is scored*. It does not directly give the probability of a 0-0 draw, which is a distinct outcome in football.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Modelling football matches using bivariate Poisson distributions\",\n          \"authors\": \"Maher, M. J.\",\n          \"year\": 1982,\n          \"doi\": \"10.2307/2347354\",\n          \"url\": \"https://www.jstor.org/stable/2347354\"\n        },\n        {\n          \"title\": \"Predicting outcomes of football matches\",\n          \"authors\": \"Dixon, M. J., Coles, S. G.\",\n          \"year\": 1997,\n          \"doi\": \"10.1111/1467-9876.00065\",\n          \"url\": \"https://onlinelibrary.wiley.com/doi/abs/10.1111/1467-9876.00065\"\n        },\n        {\n          \"title\": \"Statistical Modelling of Association Football Scores\",\n          \"authors\": \"Karlis, D., Ntzoufras, I.\",\n          \"year\": 2003,\n          \"doi\": \"10.1111/1467-9876.00402\",\n          \"url\": \"https://onlinelibrary.wiley.com/doi/abs/10.1111/1467-9876.00402\"\n        }\n      ],\n      \"dependencies\": [\n        \"Poisson Distribution / Poisson Process\",\n        \"Exponential Distribution\",\n        \"Statistical methods for estimating Poisson rates (e.g., Poisson regression, maximum likelihood estimation from historical data).\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"How to dynamically adjust $\\\\lambda_A$ and $\\\\lambda_B$ during a live match to account for real-time events (e.g., red cards, substitutions, current scoreline)?\",\n        \"How to robustly estimate $\\\\lambda$ values for teams with limited historical data or in new leagues?\",\n        \"What is the optimal time window for historical data to estimate current $\\\\lambda$ values, balancing recency with sample size?\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "I25",
+        "formula_name": "First Goal Risk",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{P}(\\text{First Goal by Team A}) = \\frac{\\lambda_A}{\\lambda_A + \\lambda_B}",
+        "derivation_latex": "The concept of 'First Goal Risk' for a specific team (say, Team A) can be framed as the probability that Team A scores the first goal in a match. This is fundamentally a problem of competing risks or, more simply, a ratio of scoring rates if we assume a Poisson process for goal scoring.\n\nLet $N_A(t)$ be the number of goals scored by Team A by time $t$, and $N_B(t)$ be the number of goals scored by Team B by time $t$. We assume that goal scoring for each team follows an independent Poisson process with constant rates $\\lambda_A$ and $\\lambda_B$ respectively. This is a common assumption in sports analytics, particularly for modeling goal counts.\n\nThe probability that Team A scores its first goal in the infinitesimal interval $(t, t+dt)$ is $\\lambda_A e^{-\\lambda_A t} dt$. Similarly, for Team B, it is $\\lambda_B e^{-\\lambda_B t} dt$.\n\nWe are interested in the event that Team A scores *before* Team B. Let $T_A$ be the time until Team A scores its first goal, and $T_B$ be the time until Team B scores its first goal. Under the Poisson process assumption, $T_A \\sim \\text{Exp}(\\lambda_A)$ and $T_B \\sim \\text{Exp}(\\lambda_B)$. The probability density functions are $f_{T_A}(t) = \\lambda_A e^{-\\lambda_A t}$ for $t \\ge 0$ and $f_{T_B}(t) = \\lambda_B e^{-\\lambda_B t}$ for $t \\ge 0$.\n\nThe probability that Team A scores the first goal is $\\text{P}(T_A < T_B)$. This can be calculated by integrating over all possible times $t$ when Team A could score, given that Team B scores after $t$:\n\n$\\text{P}(T_A < T_B) = \\int_0^{\\infty} \\text{P}(T_B > t | T_A = t) f_{T_A}(t) dt$\n\nSince $T_A$ and $T_B$ are independent, $\\text{P}(T_B > t | T_A = t) = \\text{P}(T_B > t)$.\n\n$\\text{P}(T_B > t) = \\int_t^{\\infty} \\lambda_B e^{-\\lambda_B u} du = [-e^{-\\lambda_B u}]_t^{\\infty} = 0 - (-e^{-\\lambda_B t}) = e^{-\\lambda_B t}$.\n\nSo, the integral becomes:\n\n$\\text{P}(T_A < T_B) = \\int_0^{\\infty} e^{-\\lambda_B t} (\\lambda_A e^{-\\lambda_A t}) dt$\n\n$\\text{P}(T_A < T_B) = \\lambda_A \\int_0^{\\infty} e^{-(\\lambda_A + \\lambda_B) t} dt$\n\nThis is a standard integral of an exponential function. Let $k = \\lambda_A + \\lambda_B$. Then:\n\n$\\text{P}(T_A < T_B) = \\lambda_A \\left[ -\\frac{1}{k} e^{-kt} \\right]_0^{\\infty}$\n\n$\\text{P}(T_A < T_B) = \\lambda_A \\left( 0 - \\left( -\\frac{1}{k} e^0 \\right) \\right)$\n\n$\\text{P}(T_A < T_B) = \\lambda_A \\left( \\frac{1}{k} \\right) = \\frac{\\lambda_A}{\\lambda_A + \\lambda_B}$\n\nThis result shows that the probability of Team A scoring the first goal is proportional to its scoring rate relative to the sum of both teams' scoring rates. This is a fundamental result for competing exponential random variables.",
+        "variables": [
+          {
+            "name": "P(First Goal by Team A)",
+            "meaning": "Probability that Team A scores the first goal of the match.",
+            "unit": "dimensionless (probability)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Goal scoring for each team follows an independent Poisson process.",
+          "The goal scoring rates ($\\lambda_A$, $\\lambda_B$) are constant throughout the match.",
+          "Goals are discrete events occurring randomly and independently over time.",
+          "The probability of two goals occurring at the exact same instant is zero."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Estimate the average goal scoring rate for Team A ($\\lambda_A$) based on historical data, considering factors like home/away advantage, opponent strength, recent form, etc.",
+          "2. Estimate the average goal scoring rate for Team B ($\\lambda_B$) using the same methodology as for Team A.",
+          "3. Ensure that $\\lambda_A$ and $\\lambda_B$ are expressed in consistent units (e.g., goals per 90 minutes).",
+          "4. Calculate the sum of the estimated scoring rates: $\\text{Total Rate} = \\lambda_A + \\lambda_B$.",
+          "5. Compute the 'First Goal Risk' for Team A by dividing Team A's scoring rate by the total rate: $\\text{P}(\\text{First Goal by Team A}) = \\frac{\\lambda_A}{\\lambda_A + \\lambda_B}$.",
+          "6. The 'First Goal Risk' for Team B can be similarly calculated as $\\text{P}(\\text{First Goal by Team B}) = \\frac{\\lambda_B}{\\lambda_A + \\lambda_B}$, or simply $1 - \\text{P}(\\text{First Goal by Team A})$ if no draw (0-0) is considered as a 'first goal' scenario."
+        ],
+        "required_data": [
+          "Historical match data for both teams, including goals scored and conceded.",
+          "Contextual data such as home/away status, league strength, player injuries/suspensions, and recent form to refine $\\lambda$ estimates."
+        ],
+        "applicability_conditions": [
+          "Assumes that goal scoring can be reasonably modeled by a Poisson process.",
+          "Requires reliable estimates for the scoring rates $\\lambda_A$ and $\\lambda_B$.",
+          "Most applicable in sports where goals are relatively rare, discrete events (e.g., football/soccer, ice hockey)."
+        ],
+        "edge_cases": [
+          "**$\\lambda_A = 0$ and $\\lambda_B = 0$**: If both rates are zero, the denominator is zero, leading to an undefined result. This implies no goals are ever scored, so no first goal can occur. In practice, rates are rarely exactly zero.",
+          "**One rate is zero (e.g., $\\lambda_A > 0, \\lambda_B = 0$)**: If $\\lambda_B = 0$, then $\\text{P}(\\text{First Goal by Team A}) = \\frac{\\lambda_A}{\\lambda_A + 0} = 1$. This implies Team A is guaranteed to score the first goal (assuming $\\lambda_A > 0$), which is theoretically sound but practically unlikely unless one team is vastly superior or playing against a non-scoring entity.",
+          "**Very low rates**: If both rates are very low, the probability of a 0-0 draw increases significantly, which this model implicitly handles by assigning probabilities to the first goal *if* a goal is scored. It does not directly model the probability of a 0-0 draw, only the conditional probability of who scores first given that a goal is scored.",
+          "**Highly dynamic matches**: If scoring rates change significantly during the match (e.g., due to red cards, tactical changes, fatigue), the constant rate assumption is violated, reducing accuracy."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Consider a football match where Team A is estimated to have an average scoring rate of $\\lambda_A = 1.5$ goals per match, and Team B is estimated to have an average scoring rate of $\\lambda_B = 1.0$ goals per match.",
+            "steps": "1. Identify $\\lambda_A = 1.5$ goals/match.\n2. Identify $\\lambda_B = 1.0$ goals/match.\n3. Calculate the sum of rates: $\\lambda_A + \\lambda_B = 1.5 + 1.0 = 2.5$ goals/match.\n4. Apply the formula: $\\text{P}(\\text{First Goal by Team A}) = \\frac{1.5}{2.5}$.",
+            "expected": "$\\text{P}(\\text{First Goal by Team A}) = 0.6$ or 60%."
+          }
+        ],
+        "variants": [
+          "**Incorporating a Draw (0-0) Probability**: The basic formula calculates the probability of who scores first *given that a goal is scored*. To get the unconditional probability, one might multiply this by $1 - \\text{P}(\\text{0-0 Draw})$. The probability of a 0-0 draw can be estimated using a bivariate Poisson model, where $\\text{P}(X_A=0, X_B=0) = e^{-(\\lambda_A + \\lambda_B)}$. Then, $\\text{P}(\\text{First Goal by Team A, and a goal is scored}) = \\frac{\\lambda_A}{\\lambda_A + \\lambda_B} (1 - e^{-(\\lambda_A + \\lambda_B)})$. However, the 'First Goal Risk' typically refers to the conditional probability.",
+          "**Time-dependent Poisson Process**: For more sophisticated models, $\\lambda_A(t)$ and $\\lambda_B(t)$ could be functions of time, reflecting changes in game dynamics. This would require more complex integration.",
+          "**Negative Binomial Regression**: If goal counts exhibit overdispersion (variance greater than mean), a Negative Binomial distribution might be used to model goal counts, leading to different $\\lambda$ estimates, but the core first goal probability formula (ratio of rates) often remains applicable if these rates are interpreted as effective rates."
+        ],
+        "limitations": [
+          "**Constant Rate Assumption**: The primary limitation is the assumption of constant scoring rates throughout the match. In reality, rates can change due to game state (e.g., leading team might play more defensively, trailing team more aggressively), substitutions, red cards, or fatigue.",
+          "**Independence Assumption**: Assumes goal scoring events for each team are independent. This might not hold perfectly if, for example, one team's goal significantly impacts the other team's morale or strategy.",
+          "**No Consideration of Match Duration**: The formula inherently assumes the match is long enough for goals to occur according to the rates, but doesn't explicitly factor in the finite duration of a match beyond the rate estimation.",
+          "**Ignores Defensive Strength/Offensive Weakness**: The $\\lambda$ values are typically derived from models that already incorporate these factors (e.g., a team's attack strength vs. opponent's defense strength), but the formula itself doesn't explicitly show these components.",
+          "**Does not account for 'No Goal' outcome**: The formula provides the probability of who scores first *given that a goal is scored*. It does not directly give the probability of a 0-0 draw, which is a distinct outcome in football."
+        ],
+        "sources": [
+          "title",
+          "Modelling football matches using bivariate Poisson distributions",
+          "authors",
+          "Maher, M. J.",
+          "year",
+          "doi",
+          "10.2307/2347354",
+          "url",
+          "https://www.jstor.org/stable/2347354",
+          "title",
+          "Predicting outcomes of football matches",
+          "authors",
+          "Dixon, M. J., Coles, S. G.",
+          "year",
+          "doi",
+          "10.1111/1467-9876.00065",
+          "url",
+          "https://onlinelibrary.wiley.com/doi/abs/10.1111/1467-9876.00065",
+          "title",
+          "Statistical Modelling of Association Football Scores",
+          "authors",
+          "Karlis, D., Ntzoufras, I.",
+          "year",
+          "doi",
+          "10.1111/1467-9876.00402",
+          "url",
+          "https://onlinelibrary.wiley.com/doi/abs/10.1111/1467-9876.00402"
+        ],
+        "dependencies": [
+          "Poisson Distribution / Poisson Process",
+          "Exponential Distribution",
+          "Statistical methods for estimating Poisson rates (e.g., Poisson regression, maximum likelihood estimation from historical data)."
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "How to dynamically adjust $\\lambda_A$ and $\\lambda_B$ during a live match to account for real-time events (e.g., red cards, substitutions, current scoreline)?",
+          "How to robustly estimate $\\lambda$ values for teams with limited historical data or in new leagues?",
+          "What is the optimal time window for historical data to estimate current $\\lambda$ values, balancing recency with sample size?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062769-dQ5hnFtQxZOp9xgkaVba",
+    "provider_usage": {
+      "prompt_tokens": 1058,
+      "completion_tokens": 3422,
+      "total_tokens": 4480,
+      "cost": 0.0088724,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0088724,
+        "upstream_inference_prompt_cost": 0.0003174,
+        "upstream_inference_completions_cost": 0.008555
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1058,
+    "output": 3422,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00887240",
+  "cache_fingerprint": "a8ac71a039586bc6737ebdb045776c0eccf7e954e786abcc2c45704daf3c0a02",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

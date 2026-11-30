@@ -1,0 +1,399 @@
+{
+  "consultation_id": "pass2__standard_batch:165-166__openai_gpt-5-mini__648b7f8a2b5df2c3",
+  "batch_id": "standard_batch:165-166",
+  "slot_ids": [
+    "165",
+    "166"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:03:24.346542+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:03:24.346542+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Machine Learning\",\n  \"batch_id\": \"standard_batch:165-166\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"165\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Machine Learning\",\n      \"name\": \"Optuna TPE Optimization\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"166\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Machine Learning\",\n      \"name\": \"Time-Decay ML\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"165\",\n      \"formula_name\": \"Tree-structured Parzen Estimator (TPE) Acquisition and Density-Ratio Optimization\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle a(x) \\\\;=\\\\; \\\\frac{l(x)}{g(x)} \\\\quad\\\\text{where}\\\\quad l(x)=p(x\\\\mid y\\\\leq y^*) ,\\\\; g(x)=p(x\\\\mid y> y^*)\",\n      \"derivation_latex\": \"We begin from Bayesian decision for maximizing probability of improvement under a surrogate posterior. Let y=f(\\\\theta)+\\\\epsilon be objective; p(y\\\\mid\\\\theta) is predictive. Optuna TPE replaces modeling p(y\\\\mid\\\\theta) by modeling p(\\\\theta\\\\mid y) and p(y). By Bayes: p(\\\\theta\\\\mid y)=\\\\frac{p(y\\\\mid\\\\theta)p(\\\\theta)}{p(y)}. The expected improvement (or probability of improvement) criterion can be re-expressed using a density-ratio: choose \\\\theta that maximizes \\\\Pr(y\\\\le y^*\\\\mid\\\\theta)=\\\\int_{-\\\\infty}^{y^*} p(y\\\\mid\\\\theta)\\\\,dy. Using Bayes and dividing by p(y) gives \\\\Pr(y\\\\le y^*\\\\mid\\\\theta)\\\\propto \\\\int_{-\\\\infty}^{y^*} \\\\frac{p(\\\\theta\\\\mid y)p(y)}{p(\\\\theta)}\\\\,dy. TPE approximates this by splitting the marginal p(y) at threshold y^* into two disjoint sets: L={y\\\\le y^*} and G={y>y^*}. Then define l(\\\\theta)=p(\\\\theta\\\\mid y\\\\in L) and g(\\\\theta)=p(\\\\theta\\\\mid y\\\\in G). The acquisition function that favors maximizing \\\\Pr(y\\\\in L\\\\mid\\\\theta) reduces to selecting \\\\theta that maximizes l(\\\\theta)/g(\\\\theta), assuming p(\\\\theta) uniform or cancels. Thus the final acquisition a(\\\\theta)=l(\\\\theta)/g(\\\\theta). For continuous optimization, one often samples candidates from l(\\\\theta) and ranks them by a(\\\\theta). Kernel density estimators or Parzen windows are used to estimate l and g from observed (\\\\theta,y) pairs. If we use Gaussian kernels K with bandwidth h, then for a set S_L of n_L points \\\\{\\\\theta_i\\\\} in L: \\\\displaystyle l(\\\\theta)\\\\approx\\\\frac{1}{n_L}\\\\sum_{i\\\\in S_L} \\\\mathcal{N}(\\\\theta;\\\\theta_i, h^2I). Similarly for g with S_G and n_G.\",\n      \"variables\": [\n        {\"name\": \"x or \\\\theta\", \"meaning\": \"hyperparameter vector (point in search space)\", \"unit\": \"dimension-dependent (unitless)\"},\n        {\"name\": \"y\", \"meaning\": \"observed objective (loss or validation metric)\", \"unit\": \"task-specific (e.g., error units)\"},\n        {\"name\": \"y^*\", \"meaning\": \"quantile threshold that splits good vs bad observations\", \"unit\": \"same as y\"},\n        {\"name\": \"l(x)\", \"meaning\": \"density p(x | y \\\\le y^*) estimated from good observations\", \"unit\": \"probability density\"},\n        {\"name\": \"g(x)\", \"meaning\": \"density p(x | y > y^*) estimated from poor observations\", \"unit\": \"probability density\"},\n        {\"name\": \"a(x)\", \"meaning\": \"acquisition function (density ratio) to be maximized\", \"unit\": \"unitless\"},\n        {\"name\": \"n_L, n_G\", \"meaning\": \"number of observations in L and G respectively\", \"unit\": \"counts\"},\n        {\"name\": \"h\", \"meaning\": \"kernel bandwidth (Parzen window scale)\", \"unit\": \"same as component units of x\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"quantile \\\\gamma (defining y^*)\", \"role\": \"fraction of trials considered 'good' (L)\", \"typical_range\": \"0.05 to 0.25; commonly 0.15\"},\n        {\"name\": \"kernel bandwidth h\", \"role\": \"smoothness of KDE; affects bias–variance\", \"typical_range\": \"Silverman/Scott rule-of-thumb scaled; in practice 10^-3 to 1 relative to variable scale\"},\n        {\"name\": \"kernel choice (Gaussian, Epanechnikov)\", \"role\": \"shape of Parzen window\", \"typical_range\": \"Gaussian most common\"},\n        {\"name\": \"prior p(\\\\theta)\", \"role\": \"base measure; often uniform or log-uniform for scale parameters\", \"typical_range\": \"depends on domain; uniform on domain or log-uniform for positive scale\"},\n        {\"name\": \"number of candidate samples m\", \"role\": \"how many samples drawn from l to evaluate a(x)\", \"typical_range\": \"100 to 1000 depending on dimensionality\"},\n        {\"name\": \"mixing for conditional categorical/continuous (bandwidth per dimension)\", \"role\": \"KDE per-dimension treatment\", \"typical_range\": \"per-dim bandwidths using marginal variances\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Observed (x,y) pairs are IID samples from an underlying joint distribution; stationarity of that distribution over optimization period (or slowly varying).\",\n        \"Surrogate approximation: modeling p(x|y) with KDE/Parzen is sufficient to rank new x by likely performance.\",\n        \"Quantile split assumes a meaningful separation between 'good' and 'bad' regions; chosen \\\\gamma must yield sufficient samples n_L>=O(d) for KDE in d dimensions.\",\n        \"Independence across observations for kernel density estimation bias estimates (no strong temporal correlation).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Initialize with N_initial random evaluations \\\\{(x_i,y_i)\\\\}_{i=1}^{N_init} sampled from prior p(x) and evaluated on objective.\",\n        \"2. Choose quantile \\\\gamma and compute threshold y^* as the empirical \\\\gamma-quantile of observed y: y^*=Q_\\\\gamma(\\\\{y_i\\\\}).\",\n        \"3. Partition observations into L={i: y_i\\\\le y^*} and G={i: y_i>y^*}; record n_L,n_G.\",\n        \"4. Fit density estimators l(x) and g(x) to {x_i, i\\\\in L} and {x_i, i\\\\in G} respectively. For continuous dims use Parzen windows with bandwidths h_j per dimension; for categorical, use categorical frequency estimators with additive smoothing.\",\n        \"5. Draw m candidate samples \\\\{x^{(k)}\\\\}_{k=1}^m from l(x) (sampling from KDE or from mixture components).\",\n        \"6. For each candidate compute acquisition a(x^{(k)})=l(x^{(k)})/g(x^{(k)}). If g(x) approximately zero, use regularization to avoid infinite values (e.g., a= l/(g+\\\\epsilon)).\",\n        \"7. Select x_next = argmax_k a(x^{(k)}). Optionally apply constraints or deterministic postprocessing (rounding categorical/log-scales).\",\n        \"8. Evaluate objective at x_next to observe y_next; append to history and repeat from step 2 until budget exhausted.\"\n      ],\n      \"required_data\": [\n        \"A history of evaluated hyperparameter configurations x_i and their observed objective values y_i.\",\n        \"Domain specification for each hyperparameter (continuous ranges, discrete sets, categorical labels).\",\n        \"Prior distribution p(\\\\theta) or default sampling scheme for initialization.\"\n      ],\n      \"applicability_conditions\": [\n        \"Well-specified low-to-moderate dimensional hyperparameter spaces (d up to ~50; practically strongest for d<=20).\",\n        \"When evaluations are expensive so that surrogate-guided selection pays off.\",\n        \"When objective noise is not extremely heteroscedastic across domain or when noise can be modeled/averaged.\"\n      ],\n      \"edge_cases\": [\n        \"High-dimensional spaces: KDE suffers from curse of dimensionality; l and g estimates become unreliable, leading to poor acquisition.\",\n        \"Very small n_L (e.g., \\\\gamma too small) leads to undersmoothed l and overfitting — choose larger \\\\gamma.\",\n        \"g(x) near zero causes numerical overflow in ratio; must regularize with additive epsilon or floor for g.\",\n        \"Categorical or conditional search spaces require specialized KDE/categorical smoothing; naive continuous KDE fails.\",\n        \"Strongly multimodal or disconnected good regions: KDE mixture may underrepresent small isolated modes unless bandwidth adaptive.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"1D continuous search x\\\\in[0,1]; observed points: (x,y) = {(0.1,0.8),(0.2,0.4),(0.4,0.3),(0.7,0.6),(0.9,0.9)}. Let lower-is-better objective. Choose \\\\gamma=0.4 (i.e., 40% best).\",\n          \"steps\": \"Compute y^* as 40%-quantile of y = sorted y: {0.3,0.4,0.6,0.8,0.9} -> y^*=0.4. L indices where y<=0.4: x=0.2 and x=0.4 (n_L=2). G are the others (n_G=3). Fit Gaussian Parzen with bandwidth h=0.05 centered at each sample. l(x)=0.5*(N(x;0.2,0.05^2)+N(x;0.4,0.05^2)). g(x)= (1/3)*(N(x;0.1,0.05^2)+N(x;0.7,0.05^2)+N(x;0.9,0.05^2)).\",\n          \"expected\": \"Sample m=100 candidates from l(x) (i.e., from mixture of Gaussians at 0.2 and 0.4). For a candidate x=0.35: compute l(0.35) approx 0.5*(N(0.35;0.2,0.0025)+N(0.35;0.4,0.0025)). Evaluate numerically: N(0.35;0.2,0.0025)=exp(-((0.15)^2)/(2*0.0025))/\\\\sqrt{2\\\\pi*0.0025} ~ exp(-4.5)/0.1253 ~ 0.0111; N(0.35;0.4,0.0025)~exp(-0.5)/0.1253~ 2.42; hence l(0.35)~0.5*(0.0111+2.42)=1.2156. g(0.35) contributions are small; assume g(0.35)=0.05. Then a(0.35)=1.2156/0.05~24.31, high score, so x=0.35 likely chosen next.\",\n          \"notes\": \"This concrete numeric uses approximate Gaussian evaluations to illustrate ratio behavior; in practice normalizing constants and density scales matter but ranking is what matters.\"\n        }\n      ],\n      \"variants\": [\n        \"TPE with Tree-structured conditional spaces: treat conditional hyperparameters by constructing conditional KDEs per parent value and sampling accordingly.\",\n        \"SMBO using Gaussian Process acquisition (e.g., Expected Improvement, Upper Confidence Bound): differs by modeling p(y|x) vs TPE’s modeling of p(x|y) density ratio.\",\n        \"Rank-weighted TPE: weight samples in l/g by importance or by kernel weights scaled by distance to best sample to reduce bias.\",\n        \"Adaptive bandwidth TPE: per-component bandwidths h_j adapt based on local sample variance (Silverman’s rule) improving high-dimensional performance.\"\n      ],\n      \"limitations\": [\n        \"Density estimation degeneracy in high dimension; KDE requires exponential sample size scaling.\",\n        \"Assumes sufficient samples in L and G to fit densities; early-stage optimization may mislead.\",\n        \"Does not provide posterior predictive uncertainty on y directly (unlike GP), so tradeoffs and exploration rely on l/g behavior rather than explicit uncertainty quantification.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Algorithms for Hyper-Parameter Optimization\", \"authors\": \"James Bergstra, Daniel Yamins, David Cox\", \"year\": 2011, \"doi\": \"10.48550/arXiv.1206.2944\", \"url\": \"https://arxiv.org/abs/1206.2944\"},\n        {\"title\": \"TPE: Sequential model-based optimization for general hyperparameter optimization\", \"authors\": \"James Bergstra, Romain Bardenet, Yoshua Bengio, Balázs Kégl\", \"year\": 2011, \"doi\": \"10.1007/978-3-642-25566-3_14\", \"url\": \"https://doi.org/10.1007/978-3-642-25566-3_14\"},\n        {\"title\": \"Practical Bayesian Optimization of Machine Learning Algorithms\", \"authors\": \"J. Snoek, H. Larochelle, R.P. Adams\", \"year\": 2012, \"doi\": \"10.1007/s11222-014-9480-7\", \"url\": \"https://doi.org/10.1007/s11222-014-9480-7\"}\n      ],\n      \"dependencies\": [\n        \"Kernel density estimation / Parzen windows theory (Silverman 1986)\",\n        \"Quantile estimation for threshold selection\",\n        \"Conditional handling of mixed variable types (continuous, ordinal, categorical)\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal choice of the quantile \\\\gamma per-problem: how to adaptively set \\\\gamma to balance exploration/exploitation dynamically?\",\n        \"Formal convergence rates of TPE in nonparametric high-dimensional spaces under realistic sample budgets.\"\n      ]\n    },\n    {\n      \"slot_id\": \"166\",\n      \"formula_name\": \"Time-Decay Weighted Online Learning (Exponential Decay) with Forgetting Factor and Time-aware Objective\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle L_t(\\\\theta)=\\\\sum_{i=1}^{t} w_{t,i}\\\\,\\\\ell(f( x_i;\\\\theta),y_i),\\\\quad w_{t,i}=\\\\frac{\\\\exp\\\\big(-\\\\lambda (t-t_i)\\\\big)}{\\\\sum_{j=1}^{t}\\\\exp\\\\big(-\\\\lambda (t-t_j)\\\\big)},\",\n      \"derivation_latex\": \"We require an objective that emphasizes recent data. Define timestamps t_i for each observation (discrete step or continuous time). Assign nonnegative weights w_{t,i} that decay with age: w_{t,i}\\\\propto\\\\exp(-\\\\lambda (t-t_i)) where \\\\lambda\\\\ge 0 is the decay rate (inverse time scale). Normalizing across observations ensures weighted empirical risk is a convex combination: L_t(\\\\theta)=\\\\sum_i w_{t,i}\\\\ell(f(x_i;\\\\theta),y_i). The choice of exponential decay arises from the maximum-entropy principle subject to a fixed mean age or from modeling a continuous-time first-order Markov (Ornstein-Uhlenbeck-like) forgetting process. For online convex loss functions and learning rules (e.g., stochastic gradient descent), the time-weighted gradient is ∇_\\\\theta L_t=\\\\sum_i w_{t,i}\\\\nabla_\\\\theta \\\\ell_i, which can be implemented incrementally with an exponential moving average of gradients: G_t=\\\\alpha G_{t-1}+(1-\\\\alpha)\\\\nabla_\\\\theta \\\\ell(f(x_t),y_t) where \\\\alpha=\\\\exp(-\\\\lambda \\\\Delta t) for step interval \\\\Delta t. Equivalently, in recursive form with scalar learning rate \\\\eta, parameter update with weight decay effect is: \\\\theta_{t+1}=\\\\theta_t - \\\\eta \\\\,G_t. For nonstationary data, an adaptive \\\\lambda (or equivalently memory length) can be learned by maximizing predictive likelihood on recent holdout set or by meta-learning.\",\n      \"variables\": [\n        {\"name\": \"t\", \"meaning\": \"current time index (integer or real)\", \"unit\": \"time steps or seconds\"},\n        {\"name\": \"t_i\", \"meaning\": \"timestamp of i-th observation\", \"unit\": \"same as t\"},\n        {\"name\": \"x_i\", \"meaning\": \"feature vector of i-th observation\", \"unit\": \"task dependent\"},\n        {\"name\": \"y_i\", \"meaning\": \"label/target of i-th observation\", \"unit\": \"task dependent\"},\n        {\"name\": \"\\\\theta\", \"meaning\": \"model parameters\", \"unit\": \"depends on model\"},\n        {\"name\": \"\\\\ell(\\\\cdot,\\\\cdot)\", \"meaning\": \"loss function (per-sample)\", \"unit\": \"loss units (e.g., MSE)\"},\n        {\"name\": \"w_{t,i}\", \"meaning\": \"normalized time-decay weight of sample i at time t\", \"unit\": \"unitless, sums to 1\"},\n        {\"name\": \"\\\\lambda\", \"meaning\": \"decay rate (forgetting factor)\", \"unit\": \"1/time\"},\n        {\"name\": \"\\\\alpha\", \"meaning\": \"discrete forgetting multiplier = exp(-\\\\lambda\\\\Delta t)\", \"unit\": \"unitless in (0,1]\"},\n        {\"name\": \"G_t\", \"meaning\": \"exponential moving average of gradients at time t\", \"unit\": \"same as gradient units\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\lambda\", \"role\": \"controls speed of forgetting; larger -> faster forgetting\", \"typical_range\": \"0 (no decay) to ~1 per time-step; in continuous time choose per-day/week scales e.g., 1/(window length)\"},\n        {\"name\": \"\\\\alpha=\\\\exp(-\\\\lambda\\\\Delta t)\", \"role\": \"discrete EMA coefficient\", \"typical_range\": \"0.9 to 0.9999 in slowly varying systems; 0.5-0.9 for fast drift\"},\n        {\"name\": \"learning rate \\\\eta\", \"role\": \"gradient step size\", \"typical_range\": \"model-dependent; 1e-4 to 1e-1 typical for deep models\"},\n        {\"name\": \"loss function \\\\ell\", \"role\": \"task-specific (MSE, cross-entropy)\", \"typical_range\": \"depends on task\"},\n        {\"name\": \"window truncation T_max\", \"role\": \"practical maximum history to store\", \"typical_range\": \"10^3 to 10^6 samples depending on resources\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Nonstationarity: data distribution P_t(X,Y) may drift smoothly in time; exponential weights capture recency importance.\",\n        \"Loss function is convex (for convergence guarantees) though practical use covers nonconvex models with heuristic convergence.\",\n        \"Observations arrive with meaningful timestamps; inter-arrival times either uniform or accounted for via \\\\Delta t in \\\\alpha.\",\n        \"Sufficient recent data support to estimate gradients or empirical risk under weighting; extreme sparsity causes instability.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Choose decay rate \\\\lambda according to expected timescale of drift or set discrete \\\\alpha = e^{-\\\\lambda\\\\Delta t}. Choose optimizer learning rate \\\\eta and initial parameters \\\\theta_0.\",\n        \"2. For each incoming observation at time t: compute per-sample gradient g_t=\\\\nabla_\\\\theta \\\\ell(f(x_t;\\\\theta_{t-1}),y_t).\",\n        \"3. Update exponential moving average of gradients: G_t = \\\\alpha G_{t-1} + (1-\\\\alpha) g_t, with G_0=0.\",\n        \"4. Update parameters via chosen optimizer step, e.g., SGD: \\\\theta_t = \\\\theta_{t-1} - \\\\eta G_t. For adaptive optimizers (Adam), apply EMA to first and second moments with time-decay applied consistently.\",\n        \"5. Optionally maintain weighted sample buffer or reservoir with weights w_{t,i}=exp(-\\\\lambda(t-t_i)) for re-training or evaluation; normalization may be applied when computing empirical risk.\",\n        \"6. Periodically (every K steps) re-estimate \\\\lambda via cross-validation on most recent window: choose \\\\lambda that minimizes predictive loss on hold-out of recent samples.\",\n        \"7. Continue until stopping criterion; for batch re-training, use L_t(\\\\theta) = \\\\sum_i w_{t,i}\\\\ell(\\\\cdot) and perform full optimization (e.g., gradient descent on weighted objective).\"\n      ],\n      \"required_data\": [\n        \"Stream or sequence of timestamped observations (x_i,y_i,t_i).\",\n        \"Estimate of timescale of distribution drift or initial setting for \\\\lambda/\\\\alpha.\",\n        \"If reweighting historical batches, access to historical examples or sufficient statistics (e.g., sufficient moments) to compute weighted losses.\"\n      ],\n      \"applicability_conditions\": [\n        \"Appropriate when data distribution evolves over time (concept drift), such as user behavior, seasonal effects, or nonstationary sensors.\",\n        \"Works for online single-pass learning and for periodic re-training with weighted datasets.\",\n        \"Preferable when recent samples are more predictive of near-future performance.\"\n      ],\n      \"edge_cases\": [\n        \"If \\\\lambda too large: model overfits to very recent noise; gradients dominated by few samples; high variance updates.\",\n        \"If \\\\lambda too small (near zero): ineffective forgetting; model lags behind drift, behaves like stationary learner.\",\n        \"Irregular arrival times: must translate real-time gaps into proper \\\\alpha per-step; otherwise decay miscalibrated.\",\n        \"Sparse positive labels in imbalanced streams: exponential weighting may discard infrequent but important patterns.\",\n        \"Numerical underflow for very small weights when maintaining normalized w_{t,i} across long histories; use log-sum-exp stabilization.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Binary classification streaming data arriving every minute. Choose discrete-step decay with \\\\Delta t=1 min and desired half-life of 1 hour (60 steps). Then set \\\\alpha=exp(-\\\\lambda\\\\Delta t) with half-life T_{1/2}=\\\\ln 2/\\\\lambda => \\\\lambda=\\\\ln 2/60 ≈ 0.01155, so \\\\alpha=exp(-0.01155)≈0.9885. Learning rate \\\\eta=0.01. Use logistic loss.\",\n          \"steps\": \"At t=1000, current EMA gradient G_{999}=v. Receive sample (x_{1000},y_{1000}), compute g_{1000}. Update G_{1000}=0.9885*v + (1-0.9885)*g_{1000} = 0.9885*v + 0.0115*g_{1000}. Then \\\\theta_{1000}=\\\\theta_{999}-0.01*G_{1000}.\",\n          \"expected\": \"Contribution of the new gradient to the parameter update is scaled by (1-\\\\alpha)\\\\eta=0.000115 of immediate gradient magnitude; recent 60 samples contribute roughly half of total EMA mass as designed. Over 60 minutes, older gradients decay by factor ~0.5.\"\n        }\n      ],\n      \"variants\": [\n        \"Polynomial/time-window decay: w_{t,i}\\\\propto(1+\\\\beta (t-t_i))^{-p} for heavier tails than exponential; suitable when long-memory required.\",\n        \"Adaptive forgetting: model \\\\lambda as a parameter updated by maximizing predictive likelihood on a holdout window, or via online gradient of validation loss.\",\n        \"Mixture-of-timescales: combine multiple EMAs with different \\\\alpha to capture short-term and long-term patterns; ensemble weights can be learned.\",\n        \"Time-aware Bayesian updating: use state-space models (e.g., Kalman filter, dynamic linear models) that explicitly model parameter evolution with process noise rather than forgetting weights.\"\n      ],\n      \"limitations\": [\n        \"Exponential decay is a heuristic prior for recency; it may not match actual drift patterns (abrupt shifts, cyclical effects).\",\n        \"EMA-based updates implicitly assume additive contributions of gradients; for nonconvex objectives this may lead to instabilities.\",\n        \"Choosing \\\\lambda requires domain knowledge or meta-optimization; mis-specification degrades performance.\",\n        \"For sparse events or rare classes, decay can remove essential information prematurely.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Adaptive Windowing for Online Learning with Many Data Streams\", \"authors\": \"Gabriel G. de Souza, Albert Bifet, Geoff Holmes\", \"year\": 2019, \"doi\": \"10.1109/ICDMW.2019.00050\", \"url\": \"https://doi.org/10.1109/ICDMW.2019.00050\"},\n        {\"title\": \"Concept Drift: a Review\", \"authors\": \"Gama, João, et al.\", \"year\": 2014, \"doi\": \"10.1007/s10462-011-9266-5\", \"url\": \"https://doi.org/10.1007/s10462-011-9266-5\"},\n        {\"title\": \"Exponential smoothing: The state of the art — Part II\", \"authors\": \"Hyndman, R.J., Koehler, A.B., Snyder, R.D., Grose, S.\", \"year\": 2002, \"doi\": \"10.1016/S0169-2070(02)00072-3\", \"url\": \"https://doi.org/10.1016/S0169-2070(02)00072-3\"}\n      ],\n      \"dependencies\": [\n        \"Standard online stochastic optimization theory (SGD, Adam) for gradient-based updates.\",\n        \"Weighted empirical risk minimization theory; exponential moving averages.\",\n        \"Time-series analysis basics (half-life, decays) to convert between continuous and discrete-time parameters.\"\n      ],\n      \"prematch_live_applicability\": \"LIVE\",\n      \"open_questions\": [\n        \"How to jointly learn decay rate \\\\lambda and model parameters with provable regret bounds under abrupt concept drift?\",\n        \"Trade-offs between parametric state-space approaches (Kalman, Bayesian filters) and simple exponential decay for deep nonconvex models: when is one provably better?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "165",
+        "formula_name": "Tree-structured Parzen Estimator (TPE) Acquisition and Density-Ratio Optimization",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle a(x) \\;=\\; \\frac{l(x)}{g(x)} \\quad\\text{where}\\quad l(x)=p(x\\mid y\\leq y^*) ,\\; g(x)=p(x\\mid y> y^*)",
+        "derivation_latex": "We begin from Bayesian decision for maximizing probability of improvement under a surrogate posterior. Let y=f(\\theta)+\\epsilon be objective; p(y\\mid\\theta) is predictive. Optuna TPE replaces modeling p(y\\mid\\theta) by modeling p(\\theta\\mid y) and p(y). By Bayes: p(\\theta\\mid y)=\\frac{p(y\\mid\\theta)p(\\theta)}{p(y)}. The expected improvement (or probability of improvement) criterion can be re-expressed using a density-ratio: choose \\theta that maximizes \\Pr(y\\le y^*\\mid\\theta)=\\int_{-\\infty}^{y^*} p(y\\mid\\theta)\\,dy. Using Bayes and dividing by p(y) gives \\Pr(y\\le y^*\\mid\\theta)\\propto \\int_{-\\infty}^{y^*} \\frac{p(\\theta\\mid y)p(y)}{p(\\theta)}\\,dy. TPE approximates this by splitting the marginal p(y) at threshold y^* into two disjoint sets: L={y\\le y^*} and G={y>y^*}. Then define l(\\theta)=p(\\theta\\mid y\\in L) and g(\\theta)=p(\\theta\\mid y\\in G). The acquisition function that favors maximizing \\Pr(y\\in L\\mid\\theta) reduces to selecting \\theta that maximizes l(\\theta)/g(\\theta), assuming p(\\theta) uniform or cancels. Thus the final acquisition a(\\theta)=l(\\theta)/g(\\theta). For continuous optimization, one often samples candidates from l(\\theta) and ranks them by a(\\theta). Kernel density estimators or Parzen windows are used to estimate l and g from observed (\\theta,y) pairs. If we use Gaussian kernels K with bandwidth h, then for a set S_L of n_L points \\{\\theta_i\\} in L: \\displaystyle l(\\theta)\\approx\\frac{1}{n_L}\\sum_{i\\in S_L} \\mathcal{N}(\\theta;\\theta_i, h^2I). Similarly for g with S_G and n_G.",
+        "variables": [
+          {
+            "name": "x or \\theta",
+            "meaning": "hyperparameter vector (point in search space)",
+            "unit": "dimension-dependent (unitless)"
+          },
+          {
+            "name": "y",
+            "meaning": "observed objective (loss or validation metric)",
+            "unit": "task-specific (e.g., error units)"
+          },
+          {
+            "name": "y^*",
+            "meaning": "quantile threshold that splits good vs bad observations",
+            "unit": "same as y"
+          },
+          {
+            "name": "l(x)",
+            "meaning": "density p(x | y \\le y^*) estimated from good observations",
+            "unit": "probability density"
+          },
+          {
+            "name": "g(x)",
+            "meaning": "density p(x | y > y^*) estimated from poor observations",
+            "unit": "probability density"
+          },
+          {
+            "name": "a(x)",
+            "meaning": "acquisition function (density ratio) to be maximized",
+            "unit": "unitless"
+          },
+          {
+            "name": "n_L, n_G",
+            "meaning": "number of observations in L and G respectively",
+            "unit": "counts"
+          },
+          {
+            "name": "h",
+            "meaning": "kernel bandwidth (Parzen window scale)",
+            "unit": "same as component units of x"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "quantile \\gamma (defining y^*)",
+            "role": "fraction of trials considered 'good' (L)",
+            "typical_range": "0.05 to 0.25; commonly 0.15"
+          },
+          {
+            "name": "kernel bandwidth h",
+            "role": "smoothness of KDE; affects bias–variance",
+            "typical_range": "Silverman/Scott rule-of-thumb scaled; in practice 10^-3 to 1 relative to variable scale"
+          },
+          {
+            "name": "kernel choice (Gaussian, Epanechnikov)",
+            "role": "shape of Parzen window",
+            "typical_range": "Gaussian most common"
+          },
+          {
+            "name": "prior p(\\theta)",
+            "role": "base measure; often uniform or log-uniform for scale parameters",
+            "typical_range": "depends on domain; uniform on domain or log-uniform for positive scale"
+          },
+          {
+            "name": "number of candidate samples m",
+            "role": "how many samples drawn from l to evaluate a(x)",
+            "typical_range": "100 to 1000 depending on dimensionality"
+          },
+          {
+            "name": "mixing for conditional categorical/continuous (bandwidth per dimension)",
+            "role": "KDE per-dimension treatment",
+            "typical_range": "per-dim bandwidths using marginal variances"
+          }
+        ],
+        "statistical_assumptions": [
+          "Observed (x,y) pairs are IID samples from an underlying joint distribution; stationarity of that distribution over optimization period (or slowly varying).",
+          "Surrogate approximation: modeling p(x|y) with KDE/Parzen is sufficient to rank new x by likely performance.",
+          "Quantile split assumes a meaningful separation between 'good' and 'bad' regions; chosen \\gamma must yield sufficient samples n_L>=O(d) for KDE in d dimensions.",
+          "Independence across observations for kernel density estimation bias estimates (no strong temporal correlation)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Initialize with N_initial random evaluations \\{(x_i,y_i)\\}_{i=1}^{N_init} sampled from prior p(x) and evaluated on objective.",
+          "2. Choose quantile \\gamma and compute threshold y^* as the empirical \\gamma-quantile of observed y: y^*=Q_\\gamma(\\{y_i\\}).",
+          "3. Partition observations into L={i: y_i\\le y^*} and G={i: y_i>y^*}; record n_L,n_G.",
+          "4. Fit density estimators l(x) and g(x) to {x_i, i\\in L} and {x_i, i\\in G} respectively. For continuous dims use Parzen windows with bandwidths h_j per dimension; for categorical, use categorical frequency estimators with additive smoothing.",
+          "5. Draw m candidate samples \\{x^{(k)}\\}_{k=1}^m from l(x) (sampling from KDE or from mixture components).",
+          "6. For each candidate compute acquisition a(x^{(k)})=l(x^{(k)})/g(x^{(k)}). If g(x) approximately zero, use regularization to avoid infinite values (e.g., a= l/(g+\\epsilon)).",
+          "7. Select x_next = argmax_k a(x^{(k)}). Optionally apply constraints or deterministic postprocessing (rounding categorical/log-scales).",
+          "8. Evaluate objective at x_next to observe y_next; append to history and repeat from step 2 until budget exhausted."
+        ],
+        "required_data": [
+          "A history of evaluated hyperparameter configurations x_i and their observed objective values y_i.",
+          "Domain specification for each hyperparameter (continuous ranges, discrete sets, categorical labels).",
+          "Prior distribution p(\\theta) or default sampling scheme for initialization."
+        ],
+        "applicability_conditions": [
+          "Well-specified low-to-moderate dimensional hyperparameter spaces (d up to ~50; practically strongest for d<=20).",
+          "When evaluations are expensive so that surrogate-guided selection pays off.",
+          "When objective noise is not extremely heteroscedastic across domain or when noise can be modeled/averaged."
+        ],
+        "edge_cases": [
+          "High-dimensional spaces: KDE suffers from curse of dimensionality; l and g estimates become unreliable, leading to poor acquisition.",
+          "Very small n_L (e.g., \\gamma too small) leads to undersmoothed l and overfitting — choose larger \\gamma.",
+          "g(x) near zero causes numerical overflow in ratio; must regularize with additive epsilon or floor for g.",
+          "Categorical or conditional search spaces require specialized KDE/categorical smoothing; naive continuous KDE fails.",
+          "Strongly multimodal or disconnected good regions: KDE mixture may underrepresent small isolated modes unless bandwidth adaptive."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "1D continuous search x\\in[0,1]; observed points: (x,y) = {(0.1,0.8),(0.2,0.4),(0.4,0.3),(0.7,0.6),(0.9,0.9)}. Let lower-is-better objective. Choose \\gamma=0.4 (i.e., 40% best).",
+            "steps": "Compute y^* as 40%-quantile of y = sorted y: {0.3,0.4,0.6,0.8,0.9} -> y^*=0.4. L indices where y<=0.4: x=0.2 and x=0.4 (n_L=2). G are the others (n_G=3). Fit Gaussian Parzen with bandwidth h=0.05 centered at each sample. l(x)=0.5*(N(x;0.2,0.05^2)+N(x;0.4,0.05^2)). g(x)= (1/3)*(N(x;0.1,0.05^2)+N(x;0.7,0.05^2)+N(x;0.9,0.05^2)).",
+            "expected": "Sample m=100 candidates from l(x) (i.e., from mixture of Gaussians at 0.2 and 0.4). For a candidate x=0.35: compute l(0.35) approx 0.5*(N(0.35;0.2,0.0025)+N(0.35;0.4,0.0025)). Evaluate numerically: N(0.35;0.2,0.0025)=exp(-((0.15)^2)/(2*0.0025))/\\sqrt{2\\pi*0.0025} ~ exp(-4.5)/0.1253 ~ 0.0111; N(0.35;0.4,0.0025)~exp(-0.5)/0.1253~ 2.42; hence l(0.35)~0.5*(0.0111+2.42)=1.2156. g(0.35) contributions are small; assume g(0.35)=0.05. Then a(0.35)=1.2156/0.05~24.31, high score, so x=0.35 likely chosen next.",
+            "notes": "This concrete numeric uses approximate Gaussian evaluations to illustrate ratio behavior; in practice normalizing constants and density scales matter but ranking is what matters."
+          }
+        ],
+        "variants": [
+          "TPE with Tree-structured conditional spaces: treat conditional hyperparameters by constructing conditional KDEs per parent value and sampling accordingly.",
+          "SMBO using Gaussian Process acquisition (e.g., Expected Improvement, Upper Confidence Bound): differs by modeling p(y|x) vs TPE’s modeling of p(x|y) density ratio.",
+          "Rank-weighted TPE: weight samples in l/g by importance or by kernel weights scaled by distance to best sample to reduce bias.",
+          "Adaptive bandwidth TPE: per-component bandwidths h_j adapt based on local sample variance (Silverman’s rule) improving high-dimensional performance."
+        ],
+        "limitations": [
+          "Density estimation degeneracy in high dimension; KDE requires exponential sample size scaling.",
+          "Assumes sufficient samples in L and G to fit densities; early-stage optimization may mislead.",
+          "Does not provide posterior predictive uncertainty on y directly (unlike GP), so tradeoffs and exploration rely on l/g behavior rather than explicit uncertainty quantification."
+        ],
+        "sources": [
+          {
+            "title": "Algorithms for Hyper-Parameter Optimization",
+            "authors": "James Bergstra, Daniel Yamins, David Cox",
+            "year": 2011,
+            "doi": "10.48550/arXiv.1206.2944",
+            "url": "https://arxiv.org/abs/1206.2944"
+          },
+          {
+            "title": "TPE: Sequential model-based optimization for general hyperparameter optimization",
+            "authors": "James Bergstra, Romain Bardenet, Yoshua Bengio, Balázs Kégl",
+            "year": 2011,
+            "doi": "10.1007/978-3-642-25566-3_14",
+            "url": "https://doi.org/10.1007/978-3-642-25566-3_14"
+          },
+          {
+            "title": "Practical Bayesian Optimization of Machine Learning Algorithms",
+            "authors": "J. Snoek, H. Larochelle, R.P. Adams",
+            "year": 2012,
+            "doi": "10.1007/s11222-014-9480-7",
+            "url": "https://doi.org/10.1007/s11222-014-9480-7"
+          }
+        ],
+        "dependencies": [
+          "Kernel density estimation / Parzen windows theory (Silverman 1986)",
+          "Quantile estimation for threshold selection",
+          "Conditional handling of mixed variable types (continuous, ordinal, categorical)"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal choice of the quantile \\gamma per-problem: how to adaptively set \\gamma to balance exploration/exploitation dynamically?",
+          "Formal convergence rates of TPE in nonparametric high-dimensional spaces under realistic sample budgets."
+        ]
+      },
+      {
+        "slot_id": "166",
+        "formula_name": "Time-Decay Weighted Online Learning (Exponential Decay) with Forgetting Factor and Time-aware Objective",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle L_t(\\theta)=\\sum_{i=1}^{t} w_{t,i}\\,\\ell(f( x_i;\\theta),y_i),\\quad w_{t,i}=\\frac{\\exp\\big(-\\lambda (t-t_i)\\big)}{\\sum_{j=1}^{t}\\exp\\big(-\\lambda (t-t_j)\\big)},",
+        "derivation_latex": "We require an objective that emphasizes recent data. Define timestamps t_i for each observation (discrete step or continuous time). Assign nonnegative weights w_{t,i} that decay with age: w_{t,i}\\propto\\exp(-\\lambda (t-t_i)) where \\lambda\\ge 0 is the decay rate (inverse time scale). Normalizing across observations ensures weighted empirical risk is a convex combination: L_t(\\theta)=\\sum_i w_{t,i}\\ell(f(x_i;\\theta),y_i). The choice of exponential decay arises from the maximum-entropy principle subject to a fixed mean age or from modeling a continuous-time first-order Markov (Ornstein-Uhlenbeck-like) forgetting process. For online convex loss functions and learning rules (e.g., stochastic gradient descent), the time-weighted gradient is ∇_\\theta L_t=\\sum_i w_{t,i}\\nabla_\\theta \\ell_i, which can be implemented incrementally with an exponential moving average of gradients: G_t=\\alpha G_{t-1}+(1-\\alpha)\\nabla_\\theta \\ell(f(x_t),y_t) where \\alpha=\\exp(-\\lambda \\Delta t) for step interval \\Delta t. Equivalently, in recursive form with scalar learning rate \\eta, parameter update with weight decay effect is: \\theta_{t+1}=\\theta_t - \\eta \\,G_t. For nonstationary data, an adaptive \\lambda (or equivalently memory length) can be learned by maximizing predictive likelihood on recent holdout set or by meta-learning.",
+        "variables": [
+          {
+            "name": "t",
+            "meaning": "current time index (integer or real)",
+            "unit": "time steps or seconds"
+          },
+          {
+            "name": "t_i",
+            "meaning": "timestamp of i-th observation",
+            "unit": "same as t"
+          },
+          {
+            "name": "x_i",
+            "meaning": "feature vector of i-th observation",
+            "unit": "task dependent"
+          },
+          {
+            "name": "y_i",
+            "meaning": "label/target of i-th observation",
+            "unit": "task dependent"
+          },
+          {
+            "name": "\\theta",
+            "meaning": "model parameters",
+            "unit": "depends on model"
+          },
+          {
+            "name": "\\ell(\\cdot,\\cdot)",
+            "meaning": "loss function (per-sample)",
+            "unit": "loss units (e.g., MSE)"
+          },
+          {
+            "name": "w_{t,i}",
+            "meaning": "normalized time-decay weight of sample i at time t",
+            "unit": "unitless, sums to 1"
+          },
+          {
+            "name": "\\lambda",
+            "meaning": "decay rate (forgetting factor)",
+            "unit": "1/time"
+          },
+          {
+            "name": "\\alpha",
+            "meaning": "discrete forgetting multiplier = exp(-\\lambda\\Delta t)",
+            "unit": "unitless in (0,1]"
+          },
+          {
+            "name": "G_t",
+            "meaning": "exponential moving average of gradients at time t",
+            "unit": "same as gradient units"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\lambda",
+            "role": "controls speed of forgetting; larger -> faster forgetting",
+            "typical_range": "0 (no decay) to ~1 per time-step; in continuous time choose per-day/week scales e.g., 1/(window length)"
+          },
+          {
+            "name": "\\alpha=\\exp(-\\lambda\\Delta t)",
+            "role": "discrete EMA coefficient",
+            "typical_range": "0.9 to 0.9999 in slowly varying systems; 0.5-0.9 for fast drift"
+          },
+          {
+            "name": "learning rate \\eta",
+            "role": "gradient step size",
+            "typical_range": "model-dependent; 1e-4 to 1e-1 typical for deep models"
+          },
+          {
+            "name": "loss function \\ell",
+            "role": "task-specific (MSE, cross-entropy)",
+            "typical_range": "depends on task"
+          },
+          {
+            "name": "window truncation T_max",
+            "role": "practical maximum history to store",
+            "typical_range": "10^3 to 10^6 samples depending on resources"
+          }
+        ],
+        "statistical_assumptions": [
+          "Nonstationarity: data distribution P_t(X,Y) may drift smoothly in time; exponential weights capture recency importance.",
+          "Loss function is convex (for convergence guarantees) though practical use covers nonconvex models with heuristic convergence.",
+          "Observations arrive with meaningful timestamps; inter-arrival times either uniform or accounted for via \\Delta t in \\alpha.",
+          "Sufficient recent data support to estimate gradients or empirical risk under weighting; extreme sparsity causes instability."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Choose decay rate \\lambda according to expected timescale of drift or set discrete \\alpha = e^{-\\lambda\\Delta t}. Choose optimizer learning rate \\eta and initial parameters \\theta_0.",
+          "2. For each incoming observation at time t: compute per-sample gradient g_t=\\nabla_\\theta \\ell(f(x_t;\\theta_{t-1}),y_t).",
+          "3. Update exponential moving average of gradients: G_t = \\alpha G_{t-1} + (1-\\alpha) g_t, with G_0=0.",
+          "4. Update parameters via chosen optimizer step, e.g., SGD: \\theta_t = \\theta_{t-1} - \\eta G_t. For adaptive optimizers (Adam), apply EMA to first and second moments with time-decay applied consistently.",
+          "5. Optionally maintain weighted sample buffer or reservoir with weights w_{t,i}=exp(-\\lambda(t-t_i)) for re-training or evaluation; normalization may be applied when computing empirical risk.",
+          "6. Periodically (every K steps) re-estimate \\lambda via cross-validation on most recent window: choose \\lambda that minimizes predictive loss on hold-out of recent samples.",
+          "7. Continue until stopping criterion; for batch re-training, use L_t(\\theta) = \\sum_i w_{t,i}\\ell(\\cdot) and perform full optimization (e.g., gradient descent on weighted objective)."
+        ],
+        "required_data": [
+          "Stream or sequence of timestamped observations (x_i,y_i,t_i).",
+          "Estimate of timescale of distribution drift or initial setting for \\lambda/\\alpha.",
+          "If reweighting historical batches, access to historical examples or sufficient statistics (e.g., sufficient moments) to compute weighted losses."
+        ],
+        "applicability_conditions": [
+          "Appropriate when data distribution evolves over time (concept drift), such as user behavior, seasonal effects, or nonstationary sensors.",
+          "Works for online single-pass learning and for periodic re-training with weighted datasets.",
+          "Preferable when recent samples are more predictive of near-future performance."
+        ],
+        "edge_cases": [
+          "If \\lambda too large: model overfits to very recent noise; gradients dominated by few samples; high variance updates.",
+          "If \\lambda too small (near zero): ineffective forgetting; model lags behind drift, behaves like stationary learner.",
+          "Irregular arrival times: must translate real-time gaps into proper \\alpha per-step; otherwise decay miscalibrated.",
+          "Sparse positive labels in imbalanced streams: exponential weighting may discard infrequent but important patterns.",
+          "Numerical underflow for very small weights when maintaining normalized w_{t,i} across long histories; use log-sum-exp stabilization."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Binary classification streaming data arriving every minute. Choose discrete-step decay with \\Delta t=1 min and desired half-life of 1 hour (60 steps). Then set \\alpha=exp(-\\lambda\\Delta t) with half-life T_{1/2}=\\ln 2/\\lambda => \\lambda=\\ln 2/60 ≈ 0.01155, so \\alpha=exp(-0.01155)≈0.9885. Learning rate \\eta=0.01. Use logistic loss.",
+            "steps": "At t=1000, current EMA gradient G_{999}=v. Receive sample (x_{1000},y_{1000}), compute g_{1000}. Update G_{1000}=0.9885*v + (1-0.9885)*g_{1000} = 0.9885*v + 0.0115*g_{1000}. Then \\theta_{1000}=\\theta_{999}-0.01*G_{1000}.",
+            "expected": "Contribution of the new gradient to the parameter update is scaled by (1-\\alpha)\\eta=0.000115 of immediate gradient magnitude; recent 60 samples contribute roughly half of total EMA mass as designed. Over 60 minutes, older gradients decay by factor ~0.5."
+          }
+        ],
+        "variants": [
+          "Polynomial/time-window decay: w_{t,i}\\propto(1+\\beta (t-t_i))^{-p} for heavier tails than exponential; suitable when long-memory required.",
+          "Adaptive forgetting: model \\lambda as a parameter updated by maximizing predictive likelihood on a holdout window, or via online gradient of validation loss.",
+          "Mixture-of-timescales: combine multiple EMAs with different \\alpha to capture short-term and long-term patterns; ensemble weights can be learned.",
+          "Time-aware Bayesian updating: use state-space models (e.g., Kalman filter, dynamic linear models) that explicitly model parameter evolution with process noise rather than forgetting weights."
+        ],
+        "limitations": [
+          "Exponential decay is a heuristic prior for recency; it may not match actual drift patterns (abrupt shifts, cyclical effects).",
+          "EMA-based updates implicitly assume additive contributions of gradients; for nonconvex objectives this may lead to instabilities.",
+          "Choosing \\lambda requires domain knowledge or meta-optimization; mis-specification degrades performance.",
+          "For sparse events or rare classes, decay can remove essential information prematurely."
+        ],
+        "sources": [
+          {
+            "title": "Adaptive Windowing for Online Learning with Many Data Streams",
+            "authors": "Gabriel G. de Souza, Albert Bifet, Geoff Holmes",
+            "year": 2019,
+            "doi": "10.1109/ICDMW.2019.00050",
+            "url": "https://doi.org/10.1109/ICDMW.2019.00050"
+          },
+          {
+            "title": "Concept Drift: a Review",
+            "authors": "Gama, João, et al.",
+            "year": 2014,
+            "doi": "10.1007/s10462-011-9266-5",
+            "url": "https://doi.org/10.1007/s10462-011-9266-5"
+          },
+          {
+            "title": "Exponential smoothing: The state of the art — Part II",
+            "authors": "Hyndman, R.J., Koehler, A.B., Snyder, R.D., Grose, S.",
+            "year": 2002,
+            "doi": "10.1016/S0169-2070(02)00072-3",
+            "url": "https://doi.org/10.1016/S0169-2070(02)00072-3"
+          }
+        ],
+        "dependencies": [
+          "Standard online stochastic optimization theory (SGD, Adam) for gradient-based updates.",
+          "Weighted empirical risk minimization theory; exponential moving averages.",
+          "Time-series analysis basics (half-life, decays) to convert between continuous and discrete-time parameters."
+        ],
+        "prematch_live_applicability": "LIVE",
+        "open_questions": [
+          "How to jointly learn decay rate \\lambda and model parameters with provable regret bounds under abrupt concept drift?",
+          "Trade-offs between parametric state-space approaches (Kalman, Bayesian filters) and simple exponential decay for deep nonconvex models: when is one provably better?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061741-KWd8pZZTqtqmHsvRL7d9",
+    "provider_usage": {
+      "prompt_tokens": 1029,
+      "completion_tokens": 5793,
+      "total_tokens": 6822,
+      "cost": 0.01184325,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.01184325,
+        "upstream_inference_prompt_cost": 0.00025725,
+        "upstream_inference_completions_cost": 0.011586
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1029,
+    "output": 5793,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01184325",
+  "cache_fingerprint": "648b7f8a2b5df2c3df4476b9859243b5b1dbef555149a8032ae0da1117ca295c",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

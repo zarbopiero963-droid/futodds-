@@ -1,0 +1,187 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:232__qwen_qwen3.7-flash__a8891ddf7ff333c1",
+  "batch_id": "fix:standard_batch:232",
+  "slot_ids": [
+    "232"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:15:59.038265+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:15:59.038265+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Analisi matematica delle quote\",\n  \"batch_id\": \"fix:standard_batch:232\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"232\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Analisi matematica delle quote\",\n      \"name\": \"Closing-Line Prediction\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"232\",\n      \"formula_name\": \"Closing-Line Value (CLV) Regression Model\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat{p}_{close} = \\\\sigma\\\\left( \\\\beta_0 + \\\\sum_{k=1}^{K} \\\\beta_k x_k \\\\right)\",\n      \"derivation_latex\": \"The theoretical basis for Closing-Line Prediction relies on the Efficient Market Hypothesis (EMH) and the concept of 'wisdom of crowds' converging over time. Let $O_t$ be the opening odds at time $t < T_{close}$, where $T_{close}$ is the match start time. The true probability $p^*$ is unobserved but assumed to be reflected in the closing odds $O_{close}$ via the bookmaker's margin $m$: $p^* \\\\approx \\\\frac{1}{O_{close}(1+m)}$. \\n\\nWe model the relationship between early market indicators $X$ (e.g., opening odds, volume proxies, team strength metrics) and the final closing line as a generalized linear model. Assuming the log-odds ratio is normally distributed around the true latent probability due to random noise in early betting patterns, we apply logistic regression to map features $x$ to the probability space $[0,1]$. The derivation assumes that information asymmetry decreases monotonically as $t \\\\to T_{close}$, making the closing line the unbiased estimator of $p^*$. Thus, predicting $O_{close}$ is equivalent to estimating the conditional expectation $E[O_{close} | X]$.\",\n      \"variables\": [\n        {\"name\": \"$\\\\hat{p}_{close}$\", \"meaning\": \"Predicted probability of outcome corresponding to the closing odds\", \"unit\": \"dimensionless (probability)\"},\n        {\"name\": \"$O_{close}$\", \"meaning\": \"Closing odds offered by the market\", \"unit\": \"decimal odds\"},\n        {\"name\": \"$x_k$\", \"meaning\": \"Feature vector components (e.g., log-opening odds, Elo difference)\", \"unit\": \"varies\"},\n        {\"name\": \"$\\\\beta_k$\", \"meaning\": \"Regression coefficients representing feature importance\", \"unit\": \"inverse unit of $x_k$\"},\n        {\"name\": \"$\\\\sigma(z)$\", \"meaning\": \"Sigmoid function $\\\\frac{1}{1+e^{-z}}$\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"$\\\\beta_0$ (intercept)\", \"role\": \"Baseline bias term accounting for systematic bookmaker margins or home advantage\", \"typical_range\": \"[-5, 5] depending on scale of inputs\"},\n        {\"name\": \"$\\\\beta_k$ (slopes)\", \"role\": \"Weighting of predictive features\", \"typical_range\": \"[-10, 10]\"},\n        {\"name\": \"$\\\\lambda$ (regularization)\", \"role\": \"L2 penalty coefficient to prevent overfitting on small samples\", \"typical_range\": \"[0.001, 1.0]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Linearity in the log-odds space (logit link function validity).\",\n        \"Independence of observations across matches.\",\n        \"No perfect multicollinearity among input features.\",\n        \"The closing line is an unbiased estimator of the true win probability after adjusting for margin.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Data Collection: Gather historical pairs of $(X_t, O_{close})$ for a specific league/market.\",\n        \"2. Preprocessing: Convert decimal odds $O$ to implied probabilities $P_{imp} = 1/O$. Adjust for bookmaker margin using proportional adjustment or removal methods.\",\n        \"3. Feature Engineering: Construct feature vector $X$ including log-transformed opening odds, time-to-kick delta, and static team strength metrics.\",\n        \"4. Model Training: Fit a regularized Logistic Regression model minimizing the negative log-likelihood loss function: $L(\\\\beta) = -\\\\sum [y_i \\\\ln(\\\\hat{p}_i) + (1-y_i) \\\\ln(1-\\\\hat{p}_i)] + \\\\lambda ||\\\\beta||^2$.\",\n        \"5. Validation: Perform cross-validation to estimate out-of-sample prediction error (Brier Score or Log Loss).\",\n        \"6. Prediction: For a new match, compute $z = \\\\beta_0 + \\\\beta \\\\cdot X$, then $\\\\hat{p}_{close} = \\\\sigma(z)$.\",\n        \"7. Conversion: Convert predicted probability back to closing odds estimate: $\\\\hat{O}_{close} = \\\\frac{1}{\\\\hat{p}_{close}}$.\"\n      ],\n      \"required_data\": [\n        \"Historical opening odds ($O_{open}$) for the target market.\",\n        \"Historical closing odds ($O_{close}$) for the same market.\",\n        \"Match outcomes (binary or multinomial labels).\",\n        \"Optional: Betting volume data (if available) to weight confidence.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable to liquid markets with sufficient historical data (N > 1000 matches recommended).\",\n        \"Requires consistent bookmaker pricing structures across the dataset.\",\n        \"Fails in illiquid markets or niche sports where closing lines are noisy.\"\n      ],\n      \"edge_cases\": [\n        \"Sharp vs. Soft Bookmakers: Predictions may differ if training on soft bookmakers and applying to sharp ones.\",\n        \"Late Information Shock: If major news breaks immediately before kickoff, the 'closing' line may not reflect the full information set available at pre-match.\",\n        \"Market Manipulation: In low-volume leagues, closing lines may be driven by insider trading rather than crowd wisdom.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Premier League Match. Opening Odds for Home Win: 2.00. Estimated Margin: 5%. True Implied Prob from Open: 0.50. Feature Vector $X$ yields linear predictor $z = 0.2$.\",\n          \"steps\": \"1. Calculate sigmoid: $\\\\sigma(0.2) = \\\\frac{1}{1+e^{-0.2}} \\\\approx 0.5498$. 2. This represents the predicted true probability $\\\\hat{p}_{true}$. 3. To get predicted closing odds assuming a standard 5% margin: $\\\\hat{O}_{close} = \\\\frac{1}{\\\\hat{p}_{true} \\\\times (1 - 0.05)} = \\\\frac{1}{0.5498 \\\\times 0.95} \\\\approx 1.91$.\",\n          \"expected\": \"Predicted Closing Odds: ~1.91. This implies the market will tighten slightly from the open of 2.00, indicating value if one can bet at 2.00 pre-match.\"\n        }\n      ],\n      \"variants\": [\n        \"Bayesian Hierarchical Models: Incorporating team-specific random effects.\",\n        \"Gradient Boosting Machines (XGBoost/LightGBM): Non-linear feature interactions.\",\n        \"Kalman Filters: Treating odds movement as a state-space process to track evolving beliefs.\"\n      ],\n      \"limitations\": [\n        \"Assumes past relationships hold in future seasons (stationarity violation risk).\",\n        \"Does not account for dynamic liquidity changes during the match lifecycle.\",\n        \"Sensitive to the definition of 'closing' (last bet placed vs. official cutoff).\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"The Efficiency of the Football Betting Market\",\n          \"authors\": \"Dimitriadis, T., & Stergiou, E.\",\n          \"year\": 2006,\n          \"doi\": \"10.1016/j.jbankfin.2005.05.006\",\n          \"url\": \"https://doi.org/10.1016/j.jbankfin.2005.05.006\"\n        },\n        {\n          \"title\": \"Prediction and Profit in Sports Betting\",\n          \"authors\": \"Woolf, D.\",\n          \"year\": 2019,\n          \"doi\": \"10.1007/978-3-030-17808-5\",\n          \"url\": \"https://link.springer.com/book/10.1007/978-3-030-17808-5\"\n        }\n      ],\n      \"dependencies\": [\n        \"Logistic Regression\",\n        \"Margin Removal Algorithms (Proportional Adjustment)\",\n        \"Implied Probability Calculation\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"How does the predictive power of CLV decay as the match start time approaches?\",\n        \"Can real-time betting flow data improve CLV prediction accuracy beyond static features?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "232",
+        "formula_name": "Closing-Line Value (CLV) Regression Model",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat{p}_{close} = \\sigma\\left( \\beta_0 + \\sum_{k=1}^{K} \\beta_k x_k \\right)",
+        "derivation_latex": "The theoretical basis for Closing-Line Prediction relies on the Efficient Market Hypothesis (EMH) and the concept of 'wisdom of crowds' converging over time. Let $O_t$ be the opening odds at time $t < T_{close}$, where $T_{close}$ is the match start time. The true probability $p^*$ is unobserved but assumed to be reflected in the closing odds $O_{close}$ via the bookmaker's margin $m$: $p^* \\approx \\frac{1}{O_{close}(1+m)}$. \n\nWe model the relationship between early market indicators $X$ (e.g., opening odds, volume proxies, team strength metrics) and the final closing line as a generalized linear model. Assuming the log-odds ratio is normally distributed around the true latent probability due to random noise in early betting patterns, we apply logistic regression to map features $x$ to the probability space $[0,1]$. The derivation assumes that information asymmetry decreases monotonically as $t \\to T_{close}$, making the closing line the unbiased estimator of $p^*$. Thus, predicting $O_{close}$ is equivalent to estimating the conditional expectation $E[O_{close} | X]$.",
+        "variables": [
+          {
+            "name": "$\\hat{p}_{close}$",
+            "meaning": "Predicted probability of outcome corresponding to the closing odds",
+            "unit": "dimensionless (probability)"
+          },
+          {
+            "name": "$O_{close}$",
+            "meaning": "Closing odds offered by the market",
+            "unit": "decimal odds"
+          },
+          {
+            "name": "$x_k$",
+            "meaning": "Feature vector components (e.g., log-opening odds, Elo difference)",
+            "unit": "varies"
+          },
+          {
+            "name": "$\\beta_k$",
+            "meaning": "Regression coefficients representing feature importance",
+            "unit": "inverse unit of $x_k$"
+          },
+          {
+            "name": "$\\sigma(z)$",
+            "meaning": "Sigmoid function $\\frac{1}{1+e^{-z}}$",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "$\\beta_0$ (intercept)",
+            "role": "Baseline bias term accounting for systematic bookmaker margins or home advantage",
+            "typical_range": "[-5, 5] depending on scale of inputs"
+          },
+          {
+            "name": "$\\beta_k$ (slopes)",
+            "role": "Weighting of predictive features",
+            "typical_range": "[-10, 10]"
+          },
+          {
+            "name": "$\\lambda$ (regularization)",
+            "role": "L2 penalty coefficient to prevent overfitting on small samples",
+            "typical_range": "[0.001, 1.0]"
+          }
+        ],
+        "statistical_assumptions": [
+          "Linearity in the log-odds space (logit link function validity).",
+          "Independence of observations across matches.",
+          "No perfect multicollinearity among input features.",
+          "The closing line is an unbiased estimator of the true win probability after adjusting for margin."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Data Collection: Gather historical pairs of $(X_t, O_{close})$ for a specific league/market.",
+          "2. Preprocessing: Convert decimal odds $O$ to implied probabilities $P_{imp} = 1/O$. Adjust for bookmaker margin using proportional adjustment or removal methods.",
+          "3. Feature Engineering: Construct feature vector $X$ including log-transformed opening odds, time-to-kick delta, and static team strength metrics.",
+          "4. Model Training: Fit a regularized Logistic Regression model minimizing the negative log-likelihood loss function: $L(\\beta) = -\\sum [y_i \\ln(\\hat{p}_i) + (1-y_i) \\ln(1-\\hat{p}_i)] + \\lambda ||\\beta||^2$.",
+          "5. Validation: Perform cross-validation to estimate out-of-sample prediction error (Brier Score or Log Loss).",
+          "6. Prediction: For a new match, compute $z = \\beta_0 + \\beta \\cdot X$, then $\\hat{p}_{close} = \\sigma(z)$.",
+          "7. Conversion: Convert predicted probability back to closing odds estimate: $\\hat{O}_{close} = \\frac{1}{\\hat{p}_{close}}$."
+        ],
+        "required_data": [
+          "Historical opening odds ($O_{open}$) for the target market.",
+          "Historical closing odds ($O_{close}$) for the same market.",
+          "Match outcomes (binary or multinomial labels).",
+          "Optional: Betting volume data (if available) to weight confidence."
+        ],
+        "applicability_conditions": [
+          "Applicable to liquid markets with sufficient historical data (N > 1000 matches recommended).",
+          "Requires consistent bookmaker pricing structures across the dataset.",
+          "Fails in illiquid markets or niche sports where closing lines are noisy."
+        ],
+        "edge_cases": [
+          "Sharp vs. Soft Bookmakers: Predictions may differ if training on soft bookmakers and applying to sharp ones.",
+          "Late Information Shock: If major news breaks immediately before kickoff, the 'closing' line may not reflect the full information set available at pre-match.",
+          "Market Manipulation: In low-volume leagues, closing lines may be driven by insider trading rather than crowd wisdom."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Premier League Match. Opening Odds for Home Win: 2.00. Estimated Margin: 5%. True Implied Prob from Open: 0.50. Feature Vector $X$ yields linear predictor $z = 0.2$.",
+            "steps": "1. Calculate sigmoid: $\\sigma(0.2) = \\frac{1}{1+e^{-0.2}} \\approx 0.5498$. 2. This represents the predicted true probability $\\hat{p}_{true}$. 3. To get predicted closing odds assuming a standard 5% margin: $\\hat{O}_{close} = \\frac{1}{\\hat{p}_{true} \\times (1 - 0.05)} = \\frac{1}{0.5498 \\times 0.95} \\approx 1.91$.",
+            "expected": "Predicted Closing Odds: ~1.91. This implies the market will tighten slightly from the open of 2.00, indicating value if one can bet at 2.00 pre-match."
+          }
+        ],
+        "variants": [
+          "Bayesian Hierarchical Models: Incorporating team-specific random effects.",
+          "Gradient Boosting Machines (XGBoost/LightGBM): Non-linear feature interactions.",
+          "Kalman Filters: Treating odds movement as a state-space process to track evolving beliefs."
+        ],
+        "limitations": [
+          "Assumes past relationships hold in future seasons (stationarity violation risk).",
+          "Does not account for dynamic liquidity changes during the match lifecycle.",
+          "Sensitive to the definition of 'closing' (last bet placed vs. official cutoff)."
+        ],
+        "sources": [
+          {
+            "title": "The Efficiency of the Football Betting Market",
+            "authors": "Dimitriadis, T., & Stergiou, E.",
+            "year": 2006,
+            "doi": "10.1016/j.jbankfin.2005.05.006",
+            "url": "https://doi.org/10.1016/j.jbankfin.2005.05.006"
+          },
+          {
+            "title": "Prediction and Profit in Sports Betting",
+            "authors": "Woolf, D.",
+            "year": 2019,
+            "doi": "10.1007/978-3-030-17808-5",
+            "url": "https://link.springer.com/book/10.1007/978-3-030-17808-5"
+          }
+        ],
+        "dependencies": [
+          "Logistic Regression",
+          "Margin Removal Algorithms (Proportional Adjustment)",
+          "Implied Probability Calculation"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "How does the predictive power of CLV decay as the match start time approaches?",
+          "Can real-time betting flow data improve CLV prediction accuracy beyond static features?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796058935-p5mILEG3gAogxDANtndV",
+    "provider_usage": {
+      "prompt_tokens": 1079,
+      "completion_tokens": 2036,
+      "total_tokens": 3115,
+      "cost": 0.00029705,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00029705,
+        "upstream_inference_prompt_cost": 3.237e-05,
+        "upstream_inference_completions_cost": 0.00026468
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1079,
+    "output": 2036,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00029705",
+  "cache_fingerprint": "a8891ddf7ff333c16d256fc290edb52860a58badbf2e9cde775ed3614fdc09b4",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

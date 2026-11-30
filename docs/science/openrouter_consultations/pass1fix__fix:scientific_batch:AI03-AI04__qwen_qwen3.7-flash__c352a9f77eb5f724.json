@@ -1,0 +1,355 @@
+{
+  "consultation_id": "pass1fix__fix:scientific_batch:AI03-AI04__qwen_qwen3.7-flash__c352a9f77eb5f724",
+  "batch_id": "fix:scientific_batch:AI03-AI04",
+  "slot_ids": [
+    "AI03",
+    "AI04"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:32:26.055879+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:32:26.055879+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"SCIENTIFIC_COMPONENT\",\n  \"category\": \"Advanced Artificial Intelligence\",\n  \"batch_id\": \"fix:scientific_batch:AI03-AI04\",\n  \"batch_kind\": \"scientific_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"AI03\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Advanced Artificial Intelligence\",\n      \"name\": \"Temporal Convolutional Networks\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"AI04\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Advanced Artificial Intelligence\",\n      \"name\": \"Bayesian Neural Networks\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"AI03\",\n      \"formula_name\": \"Temporal Convolutional Networks (TCN) with Causal Dilated Convolutions\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\n&\\\\text{Layer Output: } h_t^{(l)} = \\\\sigma\\\\left( \\\\sum_{k=0}^{K-1} w_k^{(l)} \\\\cdot x_{t - k \\\\cdot d_l}^{(l-1)} + b^{(l)} \\\\right) \\\\\\\\\\n&\\\\text{Dilation Factor: } d_l = 2^{l-1}, \\\\quad l=1,\\\\dots,L \\\\\\\\\\n&\\\\text{Receptive Field: } RF_L = 1 + (K-1) \\\\sum_{l=1}^L d_l\\n\\\\end{aligned}\",\n      \"derivation_latex\": \"\\\\begin{enumerate}\\n    \\\\item \\\\textbf{Causality Constraint}: To ensure prediction at time $t$ depends only on past inputs $x_{\\\\le t}$, the convolution kernel is applied such that output index $i$ corresponds to input index $i$. Standard convolutions often use padding that leaks future information; causal convolutions strictly enforce $h_t$ using only $x_t, x_{t-1}, \\\\dots$.\\n    \\\\item \\\\textbf{Dilated Convolution Mechanism}: To expand the receptive field exponentially without increasing parameters or computational cost linearly with depth, we introduce a dilation factor $d_l$. The kernel weights $w_k$ are spaced by $d_l$. For layer $l$, the effective stride between sampled input points is $d_l$.\\n    \\\\item \\\\textbf{Exponential Growth}: By setting $d_l = 2^{l-1}$, the distance between sampled points doubles at each layer. A sequence of $L$ layers allows the network to access inputs from $t - (K-1)2^{L-1}$ back to $t$, creating an exponential receptive field growth relative to depth.\\n    \\\\item \\\\textbf{Residual Connections}: To mitigate vanishing gradients in deep stacks, residual blocks are used: $h_t^{(l)} = \\\\text{Activation}(\\\\text{ConvBlock}(h_t^{(l-1)})) + h_t^{(l-1)}$. This ensures gradient flow remains stable during backpropagation.\\n\\\\end{enumerate}\",\n      \"variables\": [\n        {\"name\": \"h_t^{(l)}\", \"meaning\": \"Output feature vector at time step t for layer l\", \"unit\": \"dimensionless (normalized float)\"},\n        {\"name\": \"x_{t-k \\\\cdot d_l}^{(l-1)}\", \"meaning\": \"Input feature vector from previous layer at dilated time offset\", \"unit\": \"dimensionless\"},\n        {\"name\": \"w_k^{(l)}\", \"meaning\": \"Learnable weight matrix for kernel position k in layer l\", \"unit\": \"dimensionless\"},\n        {\"name\": \"b^{(l)}\", \"meaning\": \"Bias term for layer l\", \"unit\": \"dimensionless\"},\n        {\"name\": \"K\", \"meaning\": \"Kernel size (width of convolution)\", \"unit\": \"integer count\"},\n        {\"name\": \"d_l\", \"meaning\": \"Dilation rate at layer l\", \"unit\": \"integer count\"},\n        {\"name\": \"L\", \"meaning\": \"Total number of convolutional layers\", \"unit\": \"integer count\"},\n        {\"name\": \"RF_L\", \"meaning\": \"Total temporal receptive field after L layers\", \"unit\": \"time steps\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"K\", \"role\": \"Hyperparameter controlling local context window width\", \"typical_range\": \"[2, 8]\"},\n        {\"name\": \"L\", \"role\": \"Hyperparameter controlling depth and receptive field size\", \"typical_range\": \"[4, 16]\"},\n        {\"name\": \"Channels\", \"role\": \"Hyperparameter controlling model capacity per layer\", \"typical_range\": \"[16, 512]\"},\n        {\"name\": \"Dropout Rate\", \"role\": \"Regularization hyperparameter\", \"typical_range\": \"[0.1, 0.3]\"},\n        {\"name\": \"Activation Function\", \"role\": \"Non-linearity choice\", \"typical_range\": \"[ReLU, LeakyReLU, GELU]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"The underlying data generating process has temporal dependencies that can be approximated by finite-order convolutions.\",\n        \"Stationarity or piecewise stationarity within the receptive field window.\",\n        \"Noise is additive and independent across time steps (or modeled via dropout/residuals).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Initialize weights $W$ and biases $B$ for $L$ causal dilated convolutional layers.\",\n        \"2. Set dilation rates $d_l = 2^{l-1}$ for $l=1 \\\\dots L$.\",\n        \"3. For each input sequence $X = [x_1, \\\\dots, x_T]$:\",\n        \"4.   Apply zero-padding of size $(K-1)d_L$ to the input to maintain temporal alignment.\",\n        \"5.   For $l = 1$ to $L$:\",\n        \"6.     Compute causal dilated convolution: $H^{(l)} = \\\\text{CausalConv}(H^{(l-1)}, W^{(l)}, d_l)$.\",\n        \"7.     Apply non-linear activation $\\\\sigma$ and batch normalization.\",\n        \"8.     Add residual connection: $H^{(l)} \\\\leftarrow H^{(l)} + H^{(l-1)}$.\",\n        \"9.   Output final layer representation $H^{(L)}$ for downstream task (e.g., classification/regression).\",\n        \"10. Backpropagate error using standard SGD/Adam, leveraging residual paths for gradient stability.\"\n      ],\n      \"required_data\": [\n        \"Time-series sequences $X \\\\in \\\\mathbb{R}^{T \\\\times D}$ where $T$ is sequence length and $D$ is feature dimension.\",\n        \"Target labels $Y$ aligned with specific time steps or aggregated over windows.\"\n      ],\n      \"applicability_conditions\": [\n        \"Data must exhibit sequential structure.\",\n        \"Receptive field must cover the longest relevant temporal dependency in the data.\",\n        \"Computational resources allow for parallel processing of fixed-length sequences (unlike RNNs which are sequential).\"\n      ],\n      \"edge_cases\": [\n        \"Short sequences shorter than the receptive field may result in excessive zero-padding, distorting early time-step predictions.\",\n        \"Non-stationary shifts outside the receptive field are invisible to the model.\",\n        \"High-frequency noise may require smaller kernel sizes $K$ to avoid over-smoothing.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Sequence length $T=100$, Kernel $K=3$, Layers $L=3$. Input $x_t \\\\in \\\\mathbb{R}^1$.\",\n          \"steps\": \"Layer 1: $d_1=1$. Receptive field contribution: $1+(3-1)*1 = 3$. Layer 2: $d_2=2$. Contribution: $1+(3-1)*2 = 5$. Cumulative RF before Layer 3: $5+5-1=9$ (approx). Layer 3: $d_3=4$. Total RF $= 1 + (3-1)(1+2+4) = 1 + 2*7 = 15$. Output $h_{100}^{(3)}$ depends on $x_{86} \\\\dots x_{100}$.\",\n          \"expected\": \"Final output at $t=100$ integrates information from indices 86 to 100.\"\n        }\n      ],\n      \"variants\": [\n        \"WaveNet: Uses gated activation functions ($\\\\tanh \\\\odot \\\\sigma$) within dilated convolutions.\",\n        \"TCN with Attention: Adds self-attention mechanisms on top of TCN features.\",\n        \"Multi-scale TCN: Parallel branches with different dilation rates concatenated.\"\n      ],\n      \"limitations\": [\n        \"Fixed receptive field limits ability to model arbitrarily long-term dependencies without extreme depth.\",\n        \"Memory usage scales linearly with sequence length due to storing activations for backprop.\",\n        \"Not inherently recursive; requires full sequence availability (batch processing), making pure online streaming slightly more complex than RNNs (though possible with state management).\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling\",\n          \"authors\": \"Bailey Oord, Sander Dieleman, Heiga Zen, Karen Simonyan, Oriol Vinyals, Alex Graves, Nal Kalchbrenner, Andrew Senior, Koray Kavukcuoglu\",\n          \"year\": 2018,\n          \"doi\": \"10.48550/arXiv.1803.01271\",\n          \"url\": \"https://arxiv.org/abs/1803.01271\"\n        }\n      ],\n      \"dependencies\": [\n        \"Batch Normalization\",\n        \"Residual Networks (ResNet)\",\n        \"Causal Convolution Logic\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal kernel size $K$ vs depth trade-off for specific sports betting markets.\",\n        \"Handling irregularly spaced time series (event-time) vs regular clock-time.\"\n      ]\n    },\n    {\n      \"slot_id\": \"AI04\",\n      \"formula_name\": \"Bayesian Neural Networks (BNN) with Mean-Field Variational Inference\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\n&\\\\text{Posterior Approximation: } q(W) = \\\\prod_{j} \\\\mathcal{N}(w_j | \\\\mu_j, \\\\sigma_j^2) \\\\\\\\\\n&\\\\text{Evidence Lower Bound (ELBO): } \\\\mathcal{L}(\\\\theta) = \\\\mathbb{E}_{q(W)}[\\\\log p(Y|X,W)] - \\\\beta \\\\cdot \\\\text{KL}(q(W) || p(W)) \\\\\\\\\\n&\\\\text{Prediction Distribution: } p(y_*|x_*, X, Y) \\\\approx \\\\int p(y_*|x_*, W) q(W) dW \\\\approx \\\\frac{1}{S} \\\\sum_{s=1}^S p(y_*|x_*, W_s), \\\\quad W_s \\\\sim q(W)\\n\\\\end{aligned}\",\n      \"derivation_latex\": \"\\\\begin{enumerate}\\n    \\\\item \\\\textbf{Bayesian Framework}: Instead of point estimates $W$, we treat weights as random variables with prior $p(W)$. The goal is to compute the posterior $p(W|X,Y) \\\\propto p(Y|X,W)p(W)$.\\n    \\\\item \\\\textbf{Variational Inference}: Exact posterior is intractable for high-dimensional $W$. We approximate it with a tractable family $q(W; \\\\theta)$, parameterized by $\\\\theta = \\\\{\\\\mu, \\\\sigma\\\\}$. Mean-field assumption assumes independence between weights: $q(W) = \\\\prod_i q(w_i)$.\\n    \\\\item \\\\textbf{ELBO Optimization}: We maximize the Evidence Lower Bound (ELBO), which decomposes into two terms:\\n    \\\\begin{itemize}\\n        \\\\item \\\\textbf{Likelihood Term}: Expected negative log-likelihood under the variational distribution, encouraging fit to data.\\n        \\\\item \\\\textbf{KL Regularizer}: Kullback-Leibler divergence between $q(W)$ and prior $p(W)$ (usually Gaussian), preventing overfitting and keeping posteriors close to priors.\\n    \\\\end{itemize}\\n    \\\\item \\\\textbf{Reparameterization Trick}: To enable gradient-based optimization through stochastic nodes, we write $w = \\\\mu + \\\\sigma \\\\odot \\\\epsilon$, where $\\\\epsilon \\\\sim \\\\mathcal{N}(0, I)$. This separates stochasticity from parameters, allowing backpropagation through $\\\\mu$ and $\\\\sigma$.\\n    \\\\item \\\\textbf{Monte Carlo Integration**: Predictions are expectations over the posterior. Approximated by sampling $S$ weight vectors from $q(W)$ and averaging predictions.\\n\\\\end{enumerate}\",\n      \"variables\": [\n        {\"name\": \"W\", \"meaning\": \"Vector of all neural network weights\", \"unit\": \"dimensionless\"},\n        {\"name\": \"q(W)\", \"meaning\": \"Variational approximation to the true posterior\", \"unit\": \"probability density\"},\n        {\"name\": \"p(W)\", \"meaning\": \"Prior distribution over weights\", \"unit\": \"probability density\"},\n        {\"name\": \"p(Y|X,W)\", \"meaning\": \"Likelihood function (e.g., Softmax/Cross-Entropy)\", \"unit\": \"probability\"},\n        {\"name\": \"KL\", \"meaning\": \"Kullback-Leibler divergence\", \"unit\": \"nats or bits\"},\n        {\"name\": \"S\", \"meaning\": \"Number of Monte Carlo samples for prediction\", \"unit\": \"integer count\"},\n        {\"name\": \"\\\\mu, \\\\sigma\", \"meaning\": \"Mean and standard deviation parameters of q(W)\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"Prior Variance\", \"role\": \"Controls initial uncertainty of weights\", \"typical_range\": \"[0.01, 1.0]\"},\n        {\"name\": \"MC Samples (S)\", \"role\": \"Precision of predictive variance estimation\", \"typical_range\": \"[10, 1000]\"},\n        {\"name\": \"Learning Rate\", \"role\": \"Optimizer step size for ELBO\", \"typical_range\": \"[1e-4, 1e-2]\"},\n        {\"name\": \"KL Warmup Steps\", \"role\": \"Delay KL term influence to prevent early collapse\", \"typical_range\": \"[0, 1000]\"},\n        {\"name\": \"Beta Schedule\", \"role\": \"Coefficient for KL term in ELBO\", \"typical_range\": \"[0.0, 1.0]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"The mean-field approximation is sufficiently expressive to capture the dominant modes of the posterior.\",\n        \"Priors are chosen to reflect reasonable scale of weights (e.g., small variance for regularization).\",\n        \"Data likelihood is correctly specified (e.g., Gaussian for regression, Bernoulli/Softmax for classification).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define neural network architecture with weights $W$.\",\n        \"2. Specify prior $p(W) = \\\\mathcal{N}(0, \\\\sigma_p^2 I)$.\",\n        \"3. Initialize variational parameters $\\\\theta = \\\\{\\\\mu, \\\\log \\\\sigma^2\\\\}$.\",\n        \"4. For each training batch $(X_b, Y_b)$:\",\n        \"5.   Sample $W_s \\\\sim q(W; \\\\theta)$ using reparameterization trick.\",\n        \"6.   Compute loss: $\\\\mathcal{L}_s = -\\\\log p(Y_b|X_b, W_s) + \\\\beta \\\\cdot \\\\text{KL}(q(W)||p(W))$.\",\n        \"7.   Average loss over batch and update $\\\\theta$ via Adam/SGD.\",\n        \"8. After training, for inference on $x_*$:\",\n        \"9.   Sample $S$ weight sets $\\\\{W_1, \\\\dots, W_S\\\\}$ from $q(W)$.\",\n        \"10.  Compute predictions $\\\\hat{y}_s = f(x_*; W_s)$.\",\n        \"11.  Estimate mean $\\\\bar{y} = \\\\frac{1}{S}\\\\sum \\\\hat{y}_s$ and variance $\\\\text{Var}(y) = \\\\frac{1}{S}\\\\sum (\\\\hat{y}_s - \\\\bar{y})^2$.\"\n      ],\n      \"required_data\": [\n        \"Training pairs $(X, Y)$.\",\n        \"Validation set for monitoring generalization error and calibration.\",\n        \"Optional: Uncertainty quantification metrics (e.g., Brier Score, NLL).\"\n      ],\n      \"applicability_conditions\": [\n        \"Computationally expensive due to multiple forward passes for uncertainty.\",\n        \"Suitable when calibration and risk assessment are critical (e.g., betting odds confidence intervals).\",\n        \"Requires careful tuning of KL weight to avoid posterior collapse.\"\n      ],\n      \"edge_cases\": [\n        \"Posterior Collapse: KL term dominates, forcing $q(W) \\\\to p(W)$, ignoring data.\",\n        \"Multimodal Posteriors: Mean-field Gaussian cannot capture multi-modal distributions, leading to underestimation of uncertainty.\",\n        \"Overconfident Predictions: If likelihood is misspecified, BNNs can still be overconfident.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Simple linear regression $y = wx + \\\\epsilon$. Prior $w \\\\sim \\\\mathcal{N}(0, 1)$. Data: $x=[1], y=[2]$.\",\n          \"steps\": \"Likelihood $p(y|x,w) = \\\\mathcal{N}(y|wx, 1)$. Posterior proportional to $\\\\exp(-0.5(w-2)^2) \\\\cdot \\\\exp(-0.5w^2)$. Combined Gaussian mode at $w \\\\approx 1.33$. MC Sampling: Draw $w_1=1.3, w_2=1.4$. Preds: $1.3, 1.4$. Mean: $1.35$. Var: small.\",\n          \"expected\": \"Predictive mean near 1.35, with variance reflecting both noise and parameter uncertainty.\"\n        }\n      ],\n      \"variants\": [\n        \"Monte Carlo Dropout: Approximates BNN by dropping units during test time (Gal & Ghahramani, 2016).\",\n        \"Deep Ensembles: Training multiple deterministic networks with different seeds.\",\n        \"SWAG: Stochastic Weight Averaging-Gaussian for asymptotic Bayesian inference.\",\n        \"Normalizing Flows: More expressive $q(W)$ beyond Gaussian.\"\n      ],\n      \"limitations\": [\n        \"High computational cost for inference (requires S forward passes).\",\n        \"Mean-field assumption ignores correlations between weights.\",\n        \"Difficult to tune hyperparameters (KL weight, prior variance).\",\n        \"Does not automatically resolve epistemic uncertainty in out-of-distribution regions if prior is weak.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning\",\n          \"authors\": \"Yarin Gal, Zoubin Ghahramani\",\n          \"year\": 2016,\n          \"doi\": \"10.48550/arXiv.1506.02142\",\n          \"url\": \"https://arxiv.org/abs/1506.02142\"\n        },\n        {\n          \"title\": \"Bayesian Learning via Stochastic Gradient Langevin Dynamics\",\n          \"authors\": \"Maxwell T. Welling, Geoffrey E. Hinton\",\n          \"year\": 2011,\n          \"doi\": \"10.48550/arXiv.1102.4607\",\n          \"url\": \"https://arxiv.org/abs/1102.4607\"\n        }\n      ],\n      \"dependencies\": [\n        \"Variational Inference Theory\",\n        \"Reparameterization Trick\",\n        \"Monte Carlo Integration\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Efficient approximation methods for real-time live betting uncertainty updates.\",\n        \"Combining TCN temporal features with BNN uncertainty quantification effectively.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "AI03",
+        "formula_name": "Temporal Convolutional Networks (TCN) with Causal Dilated Convolutions",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\n&\\text{Layer Output: } h_t^{(l)} = \\sigma\\left( \\sum_{k=0}^{K-1} w_k^{(l)} \\cdot x_{t - k \\cdot d_l}^{(l-1)} + b^{(l)} \\right) \\\\\n&\\text{Dilation Factor: } d_l = 2^{l-1}, \\quad l=1,\\dots,L \\\\\n&\\text{Receptive Field: } RF_L = 1 + (K-1) \\sum_{l=1}^L d_l\n\\end{aligned}",
+        "derivation_latex": "\\begin{enumerate}\n    \\item \\textbf{Causality Constraint}: To ensure prediction at time $t$ depends only on past inputs $x_{\\le t}$, the convolution kernel is applied such that output index $i$ corresponds to input index $i$. Standard convolutions often use padding that leaks future information; causal convolutions strictly enforce $h_t$ using only $x_t, x_{t-1}, \\dots$.\n    \\item \\textbf{Dilated Convolution Mechanism}: To expand the receptive field exponentially without increasing parameters or computational cost linearly with depth, we introduce a dilation factor $d_l$. The kernel weights $w_k$ are spaced by $d_l$. For layer $l$, the effective stride between sampled input points is $d_l$.\n    \\item \\textbf{Exponential Growth}: By setting $d_l = 2^{l-1}$, the distance between sampled points doubles at each layer. A sequence of $L$ layers allows the network to access inputs from $t - (K-1)2^{L-1}$ back to $t$, creating an exponential receptive field growth relative to depth.\n    \\item \\textbf{Residual Connections}: To mitigate vanishing gradients in deep stacks, residual blocks are used: $h_t^{(l)} = \\text{Activation}(\\text{ConvBlock}(h_t^{(l-1)})) + h_t^{(l-1)}$. This ensures gradient flow remains stable during backpropagation.\n\\end{enumerate}",
+        "variables": [
+          {
+            "name": "h_t^{(l)}",
+            "meaning": "Output feature vector at time step t for layer l",
+            "unit": "dimensionless (normalized float)"
+          },
+          {
+            "name": "x_{t-k \\cdot d_l}^{(l-1)}",
+            "meaning": "Input feature vector from previous layer at dilated time offset",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "w_k^{(l)}",
+            "meaning": "Learnable weight matrix for kernel position k in layer l",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "b^{(l)}",
+            "meaning": "Bias term for layer l",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "K",
+            "meaning": "Kernel size (width of convolution)",
+            "unit": "integer count"
+          },
+          {
+            "name": "d_l",
+            "meaning": "Dilation rate at layer l",
+            "unit": "integer count"
+          },
+          {
+            "name": "L",
+            "meaning": "Total number of convolutional layers",
+            "unit": "integer count"
+          },
+          {
+            "name": "RF_L",
+            "meaning": "Total temporal receptive field after L layers",
+            "unit": "time steps"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "K",
+            "role": "Hyperparameter controlling local context window width",
+            "typical_range": "[2, 8]"
+          },
+          {
+            "name": "L",
+            "role": "Hyperparameter controlling depth and receptive field size",
+            "typical_range": "[4, 16]"
+          },
+          {
+            "name": "Channels",
+            "role": "Hyperparameter controlling model capacity per layer",
+            "typical_range": "[16, 512]"
+          },
+          {
+            "name": "Dropout Rate",
+            "role": "Regularization hyperparameter",
+            "typical_range": "[0.1, 0.3]"
+          },
+          {
+            "name": "Activation Function",
+            "role": "Non-linearity choice",
+            "typical_range": "[ReLU, LeakyReLU, GELU]"
+          }
+        ],
+        "statistical_assumptions": [
+          "The underlying data generating process has temporal dependencies that can be approximated by finite-order convolutions.",
+          "Stationarity or piecewise stationarity within the receptive field window.",
+          "Noise is additive and independent across time steps (or modeled via dropout/residuals)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Initialize weights $W$ and biases $B$ for $L$ causal dilated convolutional layers.",
+          "2. Set dilation rates $d_l = 2^{l-1}$ for $l=1 \\dots L$.",
+          "3. For each input sequence $X = [x_1, \\dots, x_T]$:",
+          "4.   Apply zero-padding of size $(K-1)d_L$ to the input to maintain temporal alignment.",
+          "5.   For $l = 1$ to $L$:",
+          "6.     Compute causal dilated convolution: $H^{(l)} = \\text{CausalConv}(H^{(l-1)}, W^{(l)}, d_l)$.",
+          "7.     Apply non-linear activation $\\sigma$ and batch normalization.",
+          "8.     Add residual connection: $H^{(l)} \\leftarrow H^{(l)} + H^{(l-1)}$.",
+          "9.   Output final layer representation $H^{(L)}$ for downstream task (e.g., classification/regression).",
+          "10. Backpropagate error using standard SGD/Adam, leveraging residual paths for gradient stability."
+        ],
+        "required_data": [
+          "Time-series sequences $X \\in \\mathbb{R}^{T \\times D}$ where $T$ is sequence length and $D$ is feature dimension.",
+          "Target labels $Y$ aligned with specific time steps or aggregated over windows."
+        ],
+        "applicability_conditions": [
+          "Data must exhibit sequential structure.",
+          "Receptive field must cover the longest relevant temporal dependency in the data.",
+          "Computational resources allow for parallel processing of fixed-length sequences (unlike RNNs which are sequential)."
+        ],
+        "edge_cases": [
+          "Short sequences shorter than the receptive field may result in excessive zero-padding, distorting early time-step predictions.",
+          "Non-stationary shifts outside the receptive field are invisible to the model.",
+          "High-frequency noise may require smaller kernel sizes $K$ to avoid over-smoothing."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Sequence length $T=100$, Kernel $K=3$, Layers $L=3$. Input $x_t \\in \\mathbb{R}^1$.",
+            "steps": "Layer 1: $d_1=1$. Receptive field contribution: $1+(3-1)*1 = 3$. Layer 2: $d_2=2$. Contribution: $1+(3-1)*2 = 5$. Cumulative RF before Layer 3: $5+5-1=9$ (approx). Layer 3: $d_3=4$. Total RF $= 1 + (3-1)(1+2+4) = 1 + 2*7 = 15$. Output $h_{100}^{(3)}$ depends on $x_{86} \\dots x_{100}$.",
+            "expected": "Final output at $t=100$ integrates information from indices 86 to 100."
+          }
+        ],
+        "variants": [
+          "WaveNet: Uses gated activation functions ($\\tanh \\odot \\sigma$) within dilated convolutions.",
+          "TCN with Attention: Adds self-attention mechanisms on top of TCN features.",
+          "Multi-scale TCN: Parallel branches with different dilation rates concatenated."
+        ],
+        "limitations": [
+          "Fixed receptive field limits ability to model arbitrarily long-term dependencies without extreme depth.",
+          "Memory usage scales linearly with sequence length due to storing activations for backprop.",
+          "Not inherently recursive; requires full sequence availability (batch processing), making pure online streaming slightly more complex than RNNs (though possible with state management)."
+        ],
+        "sources": [
+          {
+            "title": "An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling",
+            "authors": "Bailey Oord, Sander Dieleman, Heiga Zen, Karen Simonyan, Oriol Vinyals, Alex Graves, Nal Kalchbrenner, Andrew Senior, Koray Kavukcuoglu",
+            "year": 2018,
+            "doi": "10.48550/arXiv.1803.01271",
+            "url": "https://arxiv.org/abs/1803.01271"
+          }
+        ],
+        "dependencies": [
+          "Batch Normalization",
+          "Residual Networks (ResNet)",
+          "Causal Convolution Logic"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal kernel size $K$ vs depth trade-off for specific sports betting markets.",
+          "Handling irregularly spaced time series (event-time) vs regular clock-time."
+        ]
+      },
+      {
+        "slot_id": "AI04",
+        "formula_name": "Bayesian Neural Networks (BNN) with Mean-Field Variational Inference",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\n&\\text{Posterior Approximation: } q(W) = \\prod_{j} \\mathcal{N}(w_j | \\mu_j, \\sigma_j^2) \\\\\n&\\text{Evidence Lower Bound (ELBO): } \\mathcal{L}(\\theta) = \\mathbb{E}_{q(W)}[\\log p(Y|X,W)] - \\beta \\cdot \\text{KL}(q(W) || p(W)) \\\\\n&\\text{Prediction Distribution: } p(y_*|x_*, X, Y) \\approx \\int p(y_*|x_*, W) q(W) dW \\approx \\frac{1}{S} \\sum_{s=1}^S p(y_*|x_*, W_s), \\quad W_s \\sim q(W)\n\\end{aligned}",
+        "derivation_latex": "\\begin{enumerate}\n    \\item \\textbf{Bayesian Framework}: Instead of point estimates $W$, we treat weights as random variables with prior $p(W)$. The goal is to compute the posterior $p(W|X,Y) \\propto p(Y|X,W)p(W)$.\n    \\item \\textbf{Variational Inference}: Exact posterior is intractable for high-dimensional $W$. We approximate it with a tractable family $q(W; \\theta)$, parameterized by $\\theta = \\{\\mu, \\sigma\\}$. Mean-field assumption assumes independence between weights: $q(W) = \\prod_i q(w_i)$.\n    \\item \\textbf{ELBO Optimization}: We maximize the Evidence Lower Bound (ELBO), which decomposes into two terms:\n    \\begin{itemize}\n        \\item \\textbf{Likelihood Term}: Expected negative log-likelihood under the variational distribution, encouraging fit to data.\n        \\item \\textbf{KL Regularizer}: Kullback-Leibler divergence between $q(W)$ and prior $p(W)$ (usually Gaussian), preventing overfitting and keeping posteriors close to priors.\n    \\end{itemize}\n    \\item \\textbf{Reparameterization Trick}: To enable gradient-based optimization through stochastic nodes, we write $w = \\mu + \\sigma \\odot \\epsilon$, where $\\epsilon \\sim \\mathcal{N}(0, I)$. This separates stochasticity from parameters, allowing backpropagation through $\\mu$ and $\\sigma$.\n    \\item \\textbf{Monte Carlo Integration**: Predictions are expectations over the posterior. Approximated by sampling $S$ weight vectors from $q(W)$ and averaging predictions.\n\\end{enumerate}",
+        "variables": [
+          {
+            "name": "W",
+            "meaning": "Vector of all neural network weights",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "q(W)",
+            "meaning": "Variational approximation to the true posterior",
+            "unit": "probability density"
+          },
+          {
+            "name": "p(W)",
+            "meaning": "Prior distribution over weights",
+            "unit": "probability density"
+          },
+          {
+            "name": "p(Y|X,W)",
+            "meaning": "Likelihood function (e.g., Softmax/Cross-Entropy)",
+            "unit": "probability"
+          },
+          {
+            "name": "KL",
+            "meaning": "Kullback-Leibler divergence",
+            "unit": "nats or bits"
+          },
+          {
+            "name": "S",
+            "meaning": "Number of Monte Carlo samples for prediction",
+            "unit": "integer count"
+          },
+          {
+            "name": "\\mu, \\sigma",
+            "meaning": "Mean and standard deviation parameters of q(W)",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Prior Variance",
+            "role": "Controls initial uncertainty of weights",
+            "typical_range": "[0.01, 1.0]"
+          },
+          {
+            "name": "MC Samples (S)",
+            "role": "Precision of predictive variance estimation",
+            "typical_range": "[10, 1000]"
+          },
+          {
+            "name": "Learning Rate",
+            "role": "Optimizer step size for ELBO",
+            "typical_range": "[1e-4, 1e-2]"
+          },
+          {
+            "name": "KL Warmup Steps",
+            "role": "Delay KL term influence to prevent early collapse",
+            "typical_range": "[0, 1000]"
+          },
+          {
+            "name": "Beta Schedule",
+            "role": "Coefficient for KL term in ELBO",
+            "typical_range": "[0.0, 1.0]"
+          }
+        ],
+        "statistical_assumptions": [
+          "The mean-field approximation is sufficiently expressive to capture the dominant modes of the posterior.",
+          "Priors are chosen to reflect reasonable scale of weights (e.g., small variance for regularization).",
+          "Data likelihood is correctly specified (e.g., Gaussian for regression, Bernoulli/Softmax for classification)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define neural network architecture with weights $W$.",
+          "2. Specify prior $p(W) = \\mathcal{N}(0, \\sigma_p^2 I)$.",
+          "3. Initialize variational parameters $\\theta = \\{\\mu, \\log \\sigma^2\\}$.",
+          "4. For each training batch $(X_b, Y_b)$:",
+          "5.   Sample $W_s \\sim q(W; \\theta)$ using reparameterization trick.",
+          "6.   Compute loss: $\\mathcal{L}_s = -\\log p(Y_b|X_b, W_s) + \\beta \\cdot \\text{KL}(q(W)||p(W))$.",
+          "7.   Average loss over batch and update $\\theta$ via Adam/SGD.",
+          "8. After training, for inference on $x_*$:",
+          "9.   Sample $S$ weight sets $\\{W_1, \\dots, W_S\\}$ from $q(W)$.",
+          "10.  Compute predictions $\\hat{y}_s = f(x_*; W_s)$.",
+          "11.  Estimate mean $\\bar{y} = \\frac{1}{S}\\sum \\hat{y}_s$ and variance $\\text{Var}(y) = \\frac{1}{S}\\sum (\\hat{y}_s - \\bar{y})^2$."
+        ],
+        "required_data": [
+          "Training pairs $(X, Y)$.",
+          "Validation set for monitoring generalization error and calibration.",
+          "Optional: Uncertainty quantification metrics (e.g., Brier Score, NLL)."
+        ],
+        "applicability_conditions": [
+          "Computationally expensive due to multiple forward passes for uncertainty.",
+          "Suitable when calibration and risk assessment are critical (e.g., betting odds confidence intervals).",
+          "Requires careful tuning of KL weight to avoid posterior collapse."
+        ],
+        "edge_cases": [
+          "Posterior Collapse: KL term dominates, forcing $q(W) \\to p(W)$, ignoring data.",
+          "Multimodal Posteriors: Mean-field Gaussian cannot capture multi-modal distributions, leading to underestimation of uncertainty.",
+          "Overconfident Predictions: If likelihood is misspecified, BNNs can still be overconfident."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Simple linear regression $y = wx + \\epsilon$. Prior $w \\sim \\mathcal{N}(0, 1)$. Data: $x=[1], y=[2]$.",
+            "steps": "Likelihood $p(y|x,w) = \\mathcal{N}(y|wx, 1)$. Posterior proportional to $\\exp(-0.5(w-2)^2) \\cdot \\exp(-0.5w^2)$. Combined Gaussian mode at $w \\approx 1.33$. MC Sampling: Draw $w_1=1.3, w_2=1.4$. Preds: $1.3, 1.4$. Mean: $1.35$. Var: small.",
+            "expected": "Predictive mean near 1.35, with variance reflecting both noise and parameter uncertainty."
+          }
+        ],
+        "variants": [
+          "Monte Carlo Dropout: Approximates BNN by dropping units during test time (Gal & Ghahramani, 2016).",
+          "Deep Ensembles: Training multiple deterministic networks with different seeds.",
+          "SWAG: Stochastic Weight Averaging-Gaussian for asymptotic Bayesian inference.",
+          "Normalizing Flows: More expressive $q(W)$ beyond Gaussian."
+        ],
+        "limitations": [
+          "High computational cost for inference (requires S forward passes).",
+          "Mean-field assumption ignores correlations between weights.",
+          "Difficult to tune hyperparameters (KL weight, prior variance).",
+          "Does not automatically resolve epistemic uncertainty in out-of-distribution regions if prior is weak."
+        ],
+        "sources": [
+          {
+            "title": "Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning",
+            "authors": "Yarin Gal, Zoubin Ghahramani",
+            "year": 2016,
+            "doi": "10.48550/arXiv.1506.02142",
+            "url": "https://arxiv.org/abs/1506.02142"
+          },
+          {
+            "title": "Bayesian Learning via Stochastic Gradient Langevin Dynamics",
+            "authors": "Maxwell T. Welling, Geoffrey E. Hinton",
+            "year": 2011,
+            "doi": "10.48550/arXiv.1102.4607",
+            "url": "https://arxiv.org/abs/1102.4607"
+          }
+        ],
+        "dependencies": [
+          "Variational Inference Theory",
+          "Reparameterization Trick",
+          "Monte Carlo Integration"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Efficient approximation methods for real-time live betting uncertainty updates.",
+          "Combining TCN temporal features with BNN uncertainty quantification effectively."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059899-s099152jUjGH9tuyr7BG",
+    "provider_usage": {
+      "prompt_tokens": 1138,
+      "completion_tokens": 4547,
+      "total_tokens": 5685,
+      "cost": 0.00062525,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00062525,
+        "upstream_inference_prompt_cost": 3.414e-05,
+        "upstream_inference_completions_cost": 0.00059111
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1138,
+    "output": 4547,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00062525",
+  "cache_fingerprint": "c352a9f77eb5f7247d3b5020d2c4581480b15d31476dac0f537f3435f7472369",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

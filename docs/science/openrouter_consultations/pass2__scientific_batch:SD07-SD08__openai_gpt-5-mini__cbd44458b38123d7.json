@@ -1,0 +1,399 @@
+{
+  "consultation_id": "pass2__scientific_batch:SD07-SD08__openai_gpt-5-mini__cbd44458b38123d7",
+  "batch_id": "scientific_batch:SD07-SD08",
+  "slot_ids": [
+    "SD07",
+    "SD08"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:35:49.304097+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:35:49.304097+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"SCIENTIFIC_COMPONENT\",\n  \"category\": \"Scientific Discovery\",\n  \"batch_id\": \"scientific_batch:SD07-SD08\",\n  \"batch_kind\": \"scientific_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"SD07\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Scientific Discovery\",\n      \"name\": \"Bayesian Optimization\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"SD08\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Scientific Discovery\",\n      \"name\": \"Identifiability Analysis\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"SD07\",\n      \"formula_name\": \"Bayesian Optimization (Gaussian Process Surrogate with Expected Improvement Acquisition)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\n&\\\\text{Surrogate: } f(\\\\mathbf{x})\\\\sim\\\\mathcal{GP}(m(\\\\mathbf{x}),k(\\\\mathbf{x},\\\\mathbf{x}'))\\\\\\\\\\n&\\\\mu_n(\\\\mathbf{x}) = m(\\\\mathbf{x}) + k(\\\\mathbf{x}, X_n)K_n^{-1}(y_n - m(X_n))\\\\\\\\\\n&\\\\sigma_n^2(\\\\mathbf{x}) = k(\\\\mathbf{x},\\\\mathbf{x}) - k(\\\\mathbf{x},X_n)K_n^{-1}k(X_n,\\\\mathbf{x})\\\\\\\\\\n&K_n = k(X_n,X_n) + \\\\sigma_{\\\\epsilon}^2 I_n\\\\\\\\\\n&\\\\text{Expected Improvement (EI): } EI_n(\\\\mathbf{x}) = (f_{\\\\mathrm{best}} - \\\\mu_n(\\\\mathbf{x}))\\\\Phi\\\\left(\\\\dfrac{f_{\\\\mathrm{best}}-\\\\mu_n(\\\\mathbf{x})}{\\\\sigma_n(\\\\mathbf{x})}\\\\right) + \\\\sigma_n(\\\\mathbf{x})\\\\phi\\\\left(\\\\dfrac{f_{\\\\mathrm{best}}-\\\\mu_n(\\\\mathbf{x})}{\\\\sigma_n(\\\\mathbf{x})}\\\\right)\\n\\\\end{aligned}\",\n      \"derivation_latex\": \"\\\\begin{aligned}\\n&\\\\text{1. Gaussian process posterior}\\\\n\\n\\\\text{Given } f\\\\sim\\\\mathcal{GP}(m,k) \\\\text{ and observations } (X_n,y_n) \\\\text{ with } y_i=f( x_i)+\\\\epsilon_i, \\\\epsilon_i\\\\sim N(0,\\\\sigma_{\\\\epsilon}^2), \\\\\\\\\\n&\\\\text{the joint of training outputs and } f(\\\\mathbf{x}) \\\\text{ is multivariate normal: }\\\\\\\\\\n&\\\\begin{pmatrix} y_n \\\\\\\\ f(\\\\mathbf{x}) \\\\end{pmatrix} \\\\sim \\\\mathcal{N}\\\\left( \\\\begin{pmatrix} m(X_n) \\\\\\\\ m(\\\\mathbf{x}) \\\\end{pmatrix}, \\\\begin{pmatrix} K_n & k(X_n,\\\\mathbf{x}) \\\\\\\\ k(\\\\mathbf{x},X_n) & k(\\\\mathbf{x},\\\\mathbf{x}) \\\\end{pmatrix} \\\\right).\\\\\\\\\\n&\\\\text{Conditional Gaussian formulas give the posterior mean and variance: }\\\\\\\\\\n&\\\\mu_n(\\\\mathbf{x}) = m(\\\\mathbf{x}) + k(\\\\mathbf{x}, X_n)K_n^{-1}(y_n - m(X_n)), \\\\\\\\\\n&\\\\sigma_n^2(\\\\mathbf{x}) = k(\\\\mathbf{x},\\\\mathbf{x}) - k(\\\\mathbf{x},X_n)K_n^{-1}k(X_n,\\\\mathbf{x}).\\\\\\\\\\n&\\\\text{2. Expected Improvement derivation}\\\\n\\n\\\\text{Define improvement } I(\\\\mathbf{x}) = \\\\max(0, f_{\\\\mathrm{best}} - f(\\\\mathbf{x})), \\\\text{ where } f_{\\\\mathrm{best}} = \\\\min_{i\\\\le n} y_i \\\\text{ for minimization.}\\\\\\\\\\n&\\\\text{Under the posterior } f(\\\\mathbf{x})\\\\sim N(\\\\mu_n,\\\\sigma_n^2). \\\\text{ Then }\\\\\\\\\\n&EI(\\\\mathbf{x}) = \\\\mathbb{E}[I(\\\\mathbf{x})] = \\\\int_{-\\\\infty}^{f_{\\\\mathrm{best}}} (f_{\\\\mathrm{best}}-f)\\\\;\\\\mathcal{N}(f;\\\\mu_n,\\\\sigma_n^2)\\\\,df.\\\\\\\\\\n&\\\\text{Let } z=\\\\dfrac{f_{\\\\mathrm{best}}-\\\\mu_n}{\\\\sigma_n},\\\\; \\\\Phi(z)=\\\\int_{-\\\\infty}^z \\\\phi(t)\\\\,dt. \\\\\\\\\\n&\\\\text{Compute integral: } EI = (f_{\\\\mathrm{best}}-\\\\mu_n)\\\\Phi\\\\left(\\\\dfrac{f_{\\\\mathrm{best}}-\\\\mu_n}{\\\\sigma_n}\\\\right) + \\\\sigma_n\\\\phi\\\\left(\\\\dfrac{f_{\\\\mathrm{best}}-\\\\mu_n}{\\\\sigma_n}\\\\right).\\\\\\\\\\n&\\\\text{(Standard change of variable and use of moments of truncated normal.)}\\n\\\\end{aligned}\",\n      \"variables\": [\n        { \"name\": \"\\\\mathbf{x}\", \"meaning\": \"decision vector / input location\", \"unit\": \"problem dependent (e.g., dimensionless or native units)\" },\n        { \"name\": \"f(\\\\mathbf{x})\", \"meaning\": \"true objective function (to be minimized)\", \"unit\": \"objective units\" },\n        { \"name\": \"X_n = [x_1,\\\\dots,x_n]^T\", \"meaning\": \"matrix of n observed inputs\", \"unit\": \"same as \\\\mathbf{x}\" },\n        { \"name\": \"y_n = [y_1,\\\\dots,y_n]^T\", \"meaning\": \"observed noisy outputs\", \"unit\": \"objective units\" },\n        { \"name\": \"m(\\\\mathbf{x})\", \"meaning\": \"GP prior mean function\", \"unit\": \"objective units\" },\n        { \"name\": \"k(\\\\mathbf{x},\\\\mathbf{x}')\", \"meaning\": \"GP covariance/kernel function\", \"unit\": \"objective^2\" },\n        { \"name\": \"K_n\", \"meaning\": \"n\\\\times n covariance matrix evaluated at X_n with noise term\", \"unit\": \"objective^2\" },\n        { \"name\": \"\\\\sigma_{\\\\epsilon}^2\", \"meaning\": \"observation noise variance\", \"unit\": \"objective^2\" },\n        { \"name\": \"\\\\mu_n(\\\\mathbf{x})\", \"meaning\": \"posterior mean at \\\\mathbf{x}\", \"unit\": \"objective units\" },\n        { \"name\": \"\\\\sigma_n(\\\\mathbf{x})\", \"meaning\": \"posterior standard deviation at \\\\mathbf{x}\", \"unit\": \"objective units\" },\n        { \"name\": \"f_{\\\\mathrm{best}}\", \"meaning\": \"current incumbent best observed objective (for minimization)\", \"unit\": \"objective units\" },\n        { \"name\": \"\\\\Phi(\\\\cdot),\\\\phi(\\\\cdot)\", \"meaning\": \"standard normal CDF and PDF\", \"unit\": \"dimensionless\" }\n      ],\n      \"parameters_hyperparameters\": [\n        { \"name\": \"kernel type (e.g., squared exponential, Mat\\\\'ern)\", \"role\": \"specifies smoothness and covariance structure\", \"typical_range\": \"Mat\\\\'ern \\\\nu\\\\in\\\\{1/2,3/2,5/2\\\\}; length-scales l_j>0 (problem units); signal variance \\\\sigma_f^2>0\" },\n        { \"name\": \"length-scales l_j\", \"role\": \"controls input sensitivity per dimension\", \"typical_range\": \"10^{-3} to 10^{3} in practice; often on log-scale priors N(0,1) on log l\" },\n        { \"name\": \"signal variance \\\\sigma_f^2\", \"role\": \"prior amplitude of f\", \"typical_range\": \"positive; prior log-normal or inverse-gamma\" },\n        { \"name\": \"noise variance \\\\sigma_{\\\\epsilon}^2\", \"role\": \"measurement noise\", \"typical_range\": \"0 (noise-free) to comparable with signal variance\" },\n        { \"name\": \"prior mean m(\\\\mathbf{x})\", \"role\": \"baseline; often zero or trend\", \"typical_range\": \"zero or linear trend coefficients with weak priors\" },\n        { \"name\": \"acquisition function choice\", \"role\": \"controls exploration-exploitation\", \"typical_range\": \"EI, PI, UCB (kappa parameter 1-3), Thompson sampling\" }\n      ],\n      \"statistical_assumptions\": [\n        \"The prior over functions is Gaussian with chosen mean and covariance; this encodes stationarity/smoothness assumptions.\",\n        \"Observation noise is additive, independent Gaussian N(0,\\\\sigma_{\\\\epsilon}^2) unless modeled otherwise.\",\n        \"Posterior computations assume numerical invertibility of K_n (positive-definite).\",\n        \"Acquisition optimization assumes the surrogate posterior approximates the true black-box sufficiently well for guidance.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define search domain D and initialize with n_0 diverse observations X_{n_0}, y_{n_0}.\",\n        \"2. Choose GP prior (m,k) and set priors/hyperpriors for kernel hyperparameters and noise variance.\",\n        \"3. Fit hyperparameters by maximizing the marginal likelihood or by Bayesian posterior inference (e.g., MAP or MCMC). Compute K_n.\",\n        \"4. Compute posterior mean \\\\mu_n(\\\\mathbf{x}) and variance \\\\sigma_n^2(\\\\mathbf{x}) for any \\\\mathbf{x} in D using analytic GP conditional formulas.\",\n        \"5. Define acquisition function (here EI) using \\\\mu_n,\\\\sigma_n and f_{\\\\mathrm{best}}.\",\n        \"6. Optimize acquisition function over D (global optimization of EI) to obtain next evaluation point \\\\mathbf{x}_{n+1}.\",\n        \"7. Evaluate true objective y_{n+1}=f(\\\\mathbf{x}_{n+1})+\\\\epsilon and augment dataset.\",\n        \"8. Increment n and repeat steps 3–7 until budget exhausted or convergence criterion met (e.g., EI below threshold).\"\n      ],\n      \"required_data\": [\n        \"A bounded domain D for inputs \\\\mathbf{x}.\",\n        \"Initial observed input-output pairs (X_{n_0},y_{n_0}) with n_0\\\\ge 1 (ideally > dimensionality).\",\n        \"Knowledge or assumption on observation noise characteristics (Gaussian or otherwise).\"\n      ],\n      \"applicability_conditions\": [\n        \"Problem is expensive-to-evaluate black-box where each evaluation cost dominates computation.\",\n        \"Function is reasonably smooth (matches chosen kernel) or can be modeled by GP or ensemble of GPs.\",\n        \"Dimensionality moderate (practical up to ~10–30 dimensions with standard GP; see variants for larger d).\"\n      ],\n      \"edge_cases\": [\n        \"High dimensionality (d>>20) — GP becomes inefficient; acquisition surfaces multimodal and expensive to optimize.\",\n        \"Noisy heteroskedastic observations — constant noise GP misspecifies variance; use heteroskedastic GP models.\",\n        \"Ill-conditioned covariance K_n — numerical stability issues; requires jitter (small nugget) or reparameterization.\",\n        \"Multi-modal objective with many local minima — EI may over-exploit; use enhanced exploration or Thompson sampling.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"1D minimization of f(x)=(x-2)^2 on D=[0,4] with noise variance \\\\sigma_{\\\\epsilon}^2=0.01. Use zero mean GP, squared-exponential kernel k(x,x')=\\\\sigma_f^2\\\\exp(-0.5((x-x')/l)^2) with l=1.0, \\\\sigma_f^2=1.0. Start with n_0=3 points x=[0,2,4], y=[4,0,4]+noise ~ [4.05,0.02,3.98].\",\n          \"steps\": \"Compute K_3 = [[1+0.01,k01,k02],[k10,1+0.01,k12],[k20,k21,1+0.01]] with k_ij = exp(-0.5*(x_i-x_j)^2). Invert K_3 to get K_3^{-1}. For candidate x=1.5 compute k(x,X_3) and obtain \\\\mu_3(1.5) and \\\\sigma_3(1.5). Suppose \\\\mu_3(1.5)=0.8, \\\\sigma_3(1.5)=0.2, f_{best}=0.02. Compute z=(0.02-0.8)/0.2=-3.9. Then EI=(0.02-0.8)\\\\Phi(-3.9)+0.2\\\\phi(-3.9)≈0 + 0.2*~0.00005 ≈ 1e-5.\",\n          \"expected\": \"EI is near zero at x=1.5 (little chance to beat incumbent). EI peaks near x≈2 where mean is low and/or variance high; next selected point likely near 2, refining minimum.\"\n        }\n      ],\n      \"variants\": [\n        \"Upper Confidence Bound (UCB): a(\\\\mathbf{x})=\\\\mu_n(\\\\mathbf{x}) - \\\\kappa\\\\sigma_n(\\\\mathbf{x}) for minimization; relates via exploration parameter \\\\kappa (Srinivas et al. 2010).\",\n        \"Probability of Improvement (PI): PI(\\\\mathbf{x})=\\\\Phi((f_{\\\\mathrm{best}}-\\\\mu_n)/\\\\sigma_n).\",\n        \"Thompson Sampling: sample f~posterior GP and optimize sampled function — a randomized acquisition.\",\n        \"Scalable surrogates: Sparse GPs, Bayesian Neural Networks, random forests (SMAC), and Tree-structured Parzen Estimators — trade off exact posterior for scalability.\",\n        \"Batch (parallel) BO: q-EI generalizes EI to select batches by computing joint improvement expectations.\"\n      ],\n      \"limitations\": [\n        \"Standard GP BO scales O(n^3) with number of observations for matrix inversion; impractical for very large n without approximations.\",\n        \"Model misspecification (wrong kernel) leads to biased uncertainties and poor acquisition decisions.\",\n        \"Acquisition optimization is a nonconvex inner optimization; poor local optima may reduce efficiency.\",\n        \"EI assumes Gaussian posterior; non-Gaussian posteriors require alternative acquisition computations.\"\n      ],\n      \"sources\": [\n        { \"title\": \"Practical Bayesian optimization of machine learning algorithms\", \"authors\": \"J. Snoek, H. Larochelle, R. P. Adams\", \"year\": 2012, \"doi\": \"10.1007/978-3-642-24478-6_20\", \"url\": \"https://doi.org/10.1007/978-3-642-24478-6_20\" },\n        { \"title\": \"Gaussian Processes for Machine Learning\", \"authors\": \"C. E. Rasmussen & C. K. I. Williams\", \"year\": 2006, \"doi\": \"10.7551/mitpress/3206.001.0001\", \"url\": \"https://www GaussianProcess.org/gpml/\" },\n        { \"title\": \"Gaussian process optimization in the bandit setting: no regret and experimental design\", \"authors\": \"A. Srinivas, N. Krause, S. Kakade, M. Seeger\", \"year\": 2010, \"doi\": \"10.1007/978-3-642-15995-9_26\", \"url\": \"https://doi.org/10.1007/978-3-642-15995-9_26\" }\n      ],\n      \"dependencies\": [\n        \"Linear algebra (matrix inversion, Cholesky decomposition) for GP posterior computations.\",\n        \"Global optimization methods for acquisition maximization (multi-start gradient-based or derivative-free).\",\n        \"Numerical stability techniques: jitter/nugget, reparameterization of hyperparameters.\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"How to choose hyperpriors to optimize long-run regret for problem classes beyond the RKHS assumptions?\",\n        \"Efficient, theoretically-principled batch acquisition algorithms for high-dimensional, multimodal objectives remain active research.\"\n      ]\n    },\n    {\n      \"slot_id\": \"SD08\",\n      \"formula_name\": \"Structural Identifiability via Differential Algebra and Fisher Information (Local Practical Identifiability)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\n&\\\\text{Consider ODE model }\\\\dot{\\\\mathbf{x}}(t;\\\\theta)=\\\\mathbf{f}(\\\\mathbf{x}(t),u(t),\\\\theta),\\\\quad y(t)=\\\\mathbf{g}(\\\\mathbf{x}(t),\\\\theta)+\\\\eta(t)\\\\\\\\\\n&\\\\text{Local structural identifiability (differential algebra / rank test): }\\\\\\\\\\n&\\\\mathcal{O}(\\\\theta) = \\\\mathrm{span}\\\\left\\\\{ \\\\frac{\\\\partial}{\\\\partial \\\\theta}\\\\left( L_f^{(k)}\\\\mathbf{g}(\\\\mathbf{x}(t),\\\\theta)\\\\right) : k=0,1,\\\\dots,K\\\\right\\\\}\\\\\\\\\\n&\\\\text{If }\\\\mathrm{rank}\\\\,\\\\mathcal{O}(\\\\theta^*)=\\\\dim(\\\\theta)\\\\text{ then parameters are locally structurally identifiable at }\\\\theta^*.\\\\\\\\\\n&\\\\text{Practical (local) identifiability via Fisher Information Matrix (FIM): }\\\\\\\\\\n&F(\\\\theta)=\\\\sum_{i=1}^N \\\\left(\\\\frac{\\\\partial y(t_i;\\\\theta)}{\\\\partial\\\\theta}\\\\right)^T W_i \\\\left(\\\\frac{\\\\partial y(t_i;\\\\theta)}{\\\\partial\\\\theta}\\\\right)\\\\\\\\\\n&\\\\text{with }W_i=\\\\mathrm{Cov}(\\\\eta(t_i))^{-1}.\\\\\\\\\\n&\\\\text{Well-conditioned FIM (e.g., smallest eigenvalue }\\\\lambda_{\\\\min}>\\\\epsilon) \\\\Rightarrow \\\\text{ locally practically identifiable parameters.}\\n\\\\end{aligned}\",\n      \"derivation_latex\": \"\\\\begin{aligned}\\n&\\\\text{1. Structural identifiability (differential algebraic viewpoint)}\\\\\\\\\\n&\\\\text{Given deterministic ODE model and outputs }y(t)\\\\text{ (possibly derivatives), consider the input-output relationship by eliminating states }x.\\\\\\\\\\n&\\\\text{Formally compute Lie derivatives }L_f^k \\\\mathbf{g}(\\\\mathbf{x},\\\\theta) = \\\\frac{d^k}{dt^k}\\\\mathbf{g}(\\\\mathbf{x}(t),\\\\theta)\\\\bigg|_{\\\\dot{\\\\mathbf{x}}=f(\\\\mathbf{x},u,\\\\theta)}.\\\\\\\\\\n&\\\\text{Construct the sensitivity map }S_k(\\\\theta) = \\\\frac{\\\\partial}{\\\\partial\\\\theta}L_f^k \\\\mathbf{g}(\\\\mathbf{x},\\\\theta)\\\\text{ evaluated at a generic initial condition.}\\\\\\\\\\n&\\\\text{If the collection }\\\\{S_k\\\\}_{k=0}^K\\\\text{ spans }\\\\mathbb{R}^{p} \\\\text{ (p=dim(\\\\theta)) then small parameter perturbations produce distinct output time-series; hence local structural identifiability. }\\\\\\\\\\n&\\\\text{This is equivalent to testing whether the mapping }\\\\theta\\\\mapsto\\\\{y(t),\\\\dot y(t),...\\\\}\\\\text{ is locally injective.}\\\\\\\\\\n&\\\\text{2. Practical identifiability via FIM}\\\\n\\n&\\\\text{Assume measurements }y_i=y(t_i;\\\\theta^*)+\\\\eta_i, \\\\; \\\\eta_i\\\\sim N(0,\\\\Sigma_i). \\\\text{ For small parameter perturbations }\\\\delta,\\\\\\\\\\n&y(t_i;\\\\theta^*+\\\\delta)\\\\approx y(t_i;\\\\theta^*) + J_i(\\\\theta^*)\\\\delta, \\\\quad J_i=\\\\dfrac{\\\\partial y(t_i;\\\\theta)}{\\\\partial\\\\theta}\\\\bigg|_{\\\\theta^*}.\\\\\\\\\\n&\\\\text{The log-likelihood quadratic approximation yields the Fisher information }F(\\\\theta^*)=\\\\sum_i J_i^T \\\\Sigma_i^{-1} J_i. \\\\\\\\\\n&\\\\text{Covariance lower bound (Cram\\\\'er-Rao): }\\\\mathrm{Cov}(\\\\hat{\\\\theta})\\\\succeq F^{-1}(\\\\theta^*). \\\\\\\\\\n&\\\\text{Small eigenvalues of }F\\\\text{ indicate directions in parameter space with large uncertainty (practically non-identifiable). }\\\\\\\\\\n&\\\\text{Numerical rank deficiency or large condition number (>10^6) signals identifiability problems.}\\n\\\\end{aligned}\",\n      \"variables\": [\n        { \"name\": \"\\\\mathbf{x}(t)\", \"meaning\": \"state vector of ODE system\", \"unit\": \"state-specific units\" },\n        { \"name\": \"u(t)\", \"meaning\": \"known input/driving signal\", \"unit\": \"input units (if any)\" },\n        { \"name\": \"\\\\theta\\\\in\\\\mathbb{R}^p\", \"meaning\": \"parameter vector to be identified\", \"unit\": \"parameter-specific units\" },\n        { \"name\": \"y(t)\", \"meaning\": \"observed outputs (possibly vector)\", \"unit\": \"measurement units\" },\n        { \"name\": \"\\\\eta(t)\", \"meaning\": \"measurement noise (random)\", \"unit\": \"measurement units\" },\n        { \"name\": \"L_f^{(k)}\", \"meaning\": \"k-th Lie derivative operator along vector field f\", \"unit\": \"derivative units/time^k\" },\n        { \"name\": \"S_k(\\\\theta)\", \"meaning\": \"sensitivity of k-th derivative of output to parameters\", \"unit\": \"output/unit per parameter unit\" },\n        { \"name\": \"F(\\\\theta)\", \"meaning\": \"Fisher information matrix\", \"unit\": \"1/(parameter units)^2\" }\n      ],\n      \"parameters_hyperparameters\": [\n        { \"name\": \"K (maximum derivative order)\", \"role\": \"number of Lie derivatives to include for structural test\", \"typical_range\": \"0 to 2p (heuristic); depends on model complexity\" },\n        { \"name\": \"time points t_i\", \"role\": \"sampling schedule affecting FIM\", \"typical_range\": \"dense sampling improves sensitivity but correlated noise matters\" },\n        { \"name\": \"noise covariance \\\\Sigma_i\", \"role\": \"weights in FIM\", \"typical_range\": \"diagonal variances estimated from data or sensor specs\" },\n        { \"name\": \"initial condition specification\", \"role\": \"known or unknown initial conditions affect identifiability\", \"typical_range\": \"known, partially known, or treated as additional parameters\" }\n      ],\n      \"statistical_assumptions\": [\n        \"For FIM-based practical identifiability: noise is additive, zero-mean, Gaussian with known covariance (or estimated reliably).\",\n        \"Linear approximation of model outputs in parameter perturbations is valid for local analysis (small \\\\delta).\",\n        \"For structural identifiability: model equations are exact (no process noise) and algebraic manipulations are valid symbolically.\",\n        \"Measurements available are sufficiently rich (derivatives or multiple outputs) if required for structural tests.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify model ODEs \\\\dot{x}=f(x,u,\\\\theta) and output map y=g(x,\\\\theta). State whether initial conditions are known or parameters.\",\n        \"2. Structural identifiability (symbolic/differential algebra):\\n   2.1 Compute successive Lie derivatives y^{(k)}=L_f^k g(x,\\\\theta) symbolically up to order K.\\n   2.2 Form the sensitivity Jacobians S_k(\\\\theta)=\\\\partial_{\\\\theta} y^{(k)} and concatenate into observability/identifiability matrix \\\\mathcal{O}(\\\\theta).\\n   2.3 Compute symbolic or numeric rank of \\\\mathcal{O}; full column rank p implies local structural identifiability at generic point.\\n3. Practical identifiability (local numeric):\\n   3.1 Choose nominal parameter vector \\\\theta^* (e.g., estimate or prior mean) and sampling times t_i and inputs u(t).\\n   3.2 Compute sensitivities J_i=\\\\partial_{\\\\theta} y(t_i;\\\\theta^*) by solving sensitivity ODEs: \\\\dot{S}=\\\\partial_x f S + \\\\partial_{\\\\theta} f, with S(0)=\\\\partial_{\\\\theta} x(0).\\n   3.3 Assemble FIM: F=\\\\sum_i J_i^T \\\\Sigma_i^{-1} J_i.\\n   3.4 Compute eigenvalues and condition number of F; use threshold (e.g., \\\\lambda_{\\\\min}>10^{-6}\\\\lambda_{\\\\max}) to judge identifiability.\\n4. If non-identifiable, explore remedies: reparameterization, fixing parameters, additional outputs or inputs, improved experimental design (optimal design).\"\n      ],\n      \"required_data\": [\n        \"Full model equations f and g (symbolic form) and parameterization.\",\n        \"Sampling times t_i and input signals u(t).\",\n        \"Nominal parameter values for local analysis or symbolic capability for structural identifiability.\",\n        \"Noise statistics (covariance) or reliable estimates.\"\n      ],\n      \"applicability_conditions\": [\n        \"Structural identifiability applies when the model is deterministic and described by ordinary differential equations with analytic/non-singular functions.\",\n        \"Practical/FIM analysis is local — valid when linear approximation around nominal \\\\theta^* holds.\",\n        \"Requires differentiability of f and g with respect to states and parameters.\"\n      ],\n      \"edge_cases\": [\n        \"Unobserved/unmeasured states with insufficient outputs — structural non-identifiability typically results.\",\n        \"Nonlinear parameter combinations that are identifiable only in combinations (identifiable combinations) — rank deficiency indicates directions but not unique mapping.\",\n        \"High parameter correlation leads to near-singular FIM; numeric regularization can mask true non-identifiability.\",\n        \"Discrete event models, delay differential equations, or stochastic differential equations require adapted methods; standard ODE differential-algebra test may not apply directly.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Two-parameter exponential decay model y(t)=A e^{-k t} with parameters \\\\theta=[A,k]. Assume measurements at t=[0,1,2] with noise variance \\\\sigma^2=0.01 (independent). Nominal \\\\theta^*=[2.0,0.5].\",\n          \"steps\": \"Compute sensitivities: \\\\partial_A y = e^{-kt}, \\\\partial_k y = -A t e^{-kt}. For t=0,1,2 these are rows: [1,0], [e^{-0.5}, -2.0*1*e^{-0.5}], [e^{-1}, -2.0*2*e^{-1}]. Numerically e^{-0.5}=0.60653, e^{-1}=0.36788. Form J (3x2) and compute F=J^T (1/0.01) I J = (1/0.01) J^T J. Compute J^T J = [[1+0.60653^2+0.36788^2, 0+(-2*0.60653)+(-4*0.36788)],[..., ...]]\\\\n\\nNumerical values: J^T J_{11}=1+0.36788+0.13534=1.50322; J^T J_{12}= -1.21306 -1.4715 = -2.68456; J^T J_{22}=0 + (4*0.60653^2)+(16*0.36788^2)=4*0.36788+16*0.13534=1.4715+2.1654=3.6369. Thus F=(1/0.01)*[[1.50322,-2.68456],[-2.68456,3.6369]] = 100* that matrix. Eigenvalues of J^T J: compute trace=5.14012, det=1.50322*3.6369 - ( -2.68456)^2 =5.4678 -7.2098 = -1.742 (negative det indicates near singular due to numerical rounding in this toy). In practice compute eigenvalues numerically and check smallest eigenvalue: if very small relative to largest, practical non-identifiability exists.\",\n          \"expected\": \"For this simple model both parameters are structurally identifiable. FIM will be positive definite given sufficient distinct time points. Large condition number indicates sensitivity trade-offs (A and k correlated); more informative sampling (e.g., include t near 0 and larger t range) improves conditioning.\"\n        }\n      ],\n      \"variants\": [\n        \"Global structural identifiability: algebraic tests (e.g., DAISY, STRIKE-GOLDD) that test injectivity globally rather than local rank tests; often more computationally expensive (see Bellman & Åström 1970).\",\n        \"Profile likelihood methods (practical identifiability): compute likelihood as function of one parameter while optimizing others (Raue et al. 2009) — nonlinearly explores parameter manifolds beyond local FIM.\",\n        \"Bayesian identifiability: examine posterior marginals and covariances under priors via MCMC – fully probabilistic but computationally intensive.\",\n        \"Information-theoretic experimental design: optimize sampling times to maximize determinant or smallest eigenvalue of FIM (D-/E-optimal design).\"\n      ],\n      \"limitations\": [\n        \"Structural differential algebra tests assume noise-free, exact model equations and may be impractical for large models due to symbolic complexity.\",\n        \"FIM-based practical identifiability is local and may mislead when nonlinearities produce multiple separated identifiable regions.\",\n        \"Numerical rank tests depend on thresholds; regularization or rounding can hide true non-identifiability.\",\n        \"Profile likelihood and Bayesian methods are computationally more demanding but reveal nonlocal identifiability structure; FIM alone may be insufficient in complex models.\"\n      ],\n      \"sources\": [\n        { \"title\": \"On the identifiability of nonlinear parametric models\", \"authors\": \"R. E. Bellman, K. J. Ã…strÃ¶m\", \"year\": 1970, \"doi\": \"10.1002/cpa.3160190204\", \"url\": \"https://doi.org/10.1002/cpa.3160190204\" },\n        { \"title\": \"Structural identifiability of dynamic systems biology models: a critical comparison of methods\", \"authors\": \"E. J. Chis, J. R. Banga, E. Balsa-Canto\", \"year\": 2011, \"doi\": \"10.1093/bioinformatics/btr173\", \"url\": \"https://doi.org/10.1093/bioinformatics/btr173\" },\n        { \"title\": \"Profile likelihood in practice: how to assess parameter identifiability in nonlinear models\", \"authors\": \"A. Raue, M. Kreutz, T. Maiwald, J. Bachmann, M. Schilling, U. Klingmuller, J. Timmer\", \"year\": 2009, \"doi\": \"10.1093/bioinformatics/btp358\", \"url\": \"https://doi.org/10.1093/bioinformatics/btp358\" }\n      ],\n      \"dependencies\": [\n        \"Symbolic algebra tools for Lie derivative and elimination computations for structural tests.\",\n        \"Numerical ODE solvers and sensitivity equation integrators for computing J_i.\",\n        \"Linear algebra for eigen-decomposition and condition number estimation of FIM (SVD recommended).\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Reliable thresholds for numerical rank/conditioning that separate practical non-identifiability from merely ill-conditioned estimation remain heuristic and context-dependent.\",\n        \"Extending identifiability frameworks to stochastic differential equations and models with process noise in a principled way is an active research area.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "SD07",
+        "formula_name": "Bayesian Optimization (Gaussian Process Surrogate with Expected Improvement Acquisition)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\n&\\text{Surrogate: } f(\\mathbf{x})\\sim\\mathcal{GP}(m(\\mathbf{x}),k(\\mathbf{x},\\mathbf{x}'))\\\\\n&\\mu_n(\\mathbf{x}) = m(\\mathbf{x}) + k(\\mathbf{x}, X_n)K_n^{-1}(y_n - m(X_n))\\\\\n&\\sigma_n^2(\\mathbf{x}) = k(\\mathbf{x},\\mathbf{x}) - k(\\mathbf{x},X_n)K_n^{-1}k(X_n,\\mathbf{x})\\\\\n&K_n = k(X_n,X_n) + \\sigma_{\\epsilon}^2 I_n\\\\\n&\\text{Expected Improvement (EI): } EI_n(\\mathbf{x}) = (f_{\\mathrm{best}} - \\mu_n(\\mathbf{x}))\\Phi\\left(\\dfrac{f_{\\mathrm{best}}-\\mu_n(\\mathbf{x})}{\\sigma_n(\\mathbf{x})}\\right) + \\sigma_n(\\mathbf{x})\\phi\\left(\\dfrac{f_{\\mathrm{best}}-\\mu_n(\\mathbf{x})}{\\sigma_n(\\mathbf{x})}\\right)\n\\end{aligned}",
+        "derivation_latex": "\\begin{aligned}\n&\\text{1. Gaussian process posterior}\\n\n\\text{Given } f\\sim\\mathcal{GP}(m,k) \\text{ and observations } (X_n,y_n) \\text{ with } y_i=f( x_i)+\\epsilon_i, \\epsilon_i\\sim N(0,\\sigma_{\\epsilon}^2), \\\\\n&\\text{the joint of training outputs and } f(\\mathbf{x}) \\text{ is multivariate normal: }\\\\\n&\\begin{pmatrix} y_n \\\\ f(\\mathbf{x}) \\end{pmatrix} \\sim \\mathcal{N}\\left( \\begin{pmatrix} m(X_n) \\\\ m(\\mathbf{x}) \\end{pmatrix}, \\begin{pmatrix} K_n & k(X_n,\\mathbf{x}) \\\\ k(\\mathbf{x},X_n) & k(\\mathbf{x},\\mathbf{x}) \\end{pmatrix} \\right).\\\\\n&\\text{Conditional Gaussian formulas give the posterior mean and variance: }\\\\\n&\\mu_n(\\mathbf{x}) = m(\\mathbf{x}) + k(\\mathbf{x}, X_n)K_n^{-1}(y_n - m(X_n)), \\\\\n&\\sigma_n^2(\\mathbf{x}) = k(\\mathbf{x},\\mathbf{x}) - k(\\mathbf{x},X_n)K_n^{-1}k(X_n,\\mathbf{x}).\\\\\n&\\text{2. Expected Improvement derivation}\\n\n\\text{Define improvement } I(\\mathbf{x}) = \\max(0, f_{\\mathrm{best}} - f(\\mathbf{x})), \\text{ where } f_{\\mathrm{best}} = \\min_{i\\le n} y_i \\text{ for minimization.}\\\\\n&\\text{Under the posterior } f(\\mathbf{x})\\sim N(\\mu_n,\\sigma_n^2). \\text{ Then }\\\\\n&EI(\\mathbf{x}) = \\mathbb{E}[I(\\mathbf{x})] = \\int_{-\\infty}^{f_{\\mathrm{best}}} (f_{\\mathrm{best}}-f)\\;\\mathcal{N}(f;\\mu_n,\\sigma_n^2)\\,df.\\\\\n&\\text{Let } z=\\dfrac{f_{\\mathrm{best}}-\\mu_n}{\\sigma_n},\\; \\Phi(z)=\\int_{-\\infty}^z \\phi(t)\\,dt. \\\\\n&\\text{Compute integral: } EI = (f_{\\mathrm{best}}-\\mu_n)\\Phi\\left(\\dfrac{f_{\\mathrm{best}}-\\mu_n}{\\sigma_n}\\right) + \\sigma_n\\phi\\left(\\dfrac{f_{\\mathrm{best}}-\\mu_n}{\\sigma_n}\\right).\\\\\n&\\text{(Standard change of variable and use of moments of truncated normal.)}\n\\end{aligned}",
+        "variables": [
+          {
+            "name": "\\mathbf{x}",
+            "meaning": "decision vector / input location",
+            "unit": "problem dependent (e.g., dimensionless or native units)"
+          },
+          {
+            "name": "f(\\mathbf{x})",
+            "meaning": "true objective function (to be minimized)",
+            "unit": "objective units"
+          },
+          {
+            "name": "X_n = [x_1,\\dots,x_n]^T",
+            "meaning": "matrix of n observed inputs",
+            "unit": "same as \\mathbf{x}"
+          },
+          {
+            "name": "y_n = [y_1,\\dots,y_n]^T",
+            "meaning": "observed noisy outputs",
+            "unit": "objective units"
+          },
+          {
+            "name": "m(\\mathbf{x})",
+            "meaning": "GP prior mean function",
+            "unit": "objective units"
+          },
+          {
+            "name": "k(\\mathbf{x},\\mathbf{x}')",
+            "meaning": "GP covariance/kernel function",
+            "unit": "objective^2"
+          },
+          {
+            "name": "K_n",
+            "meaning": "n\\times n covariance matrix evaluated at X_n with noise term",
+            "unit": "objective^2"
+          },
+          {
+            "name": "\\sigma_{\\epsilon}^2",
+            "meaning": "observation noise variance",
+            "unit": "objective^2"
+          },
+          {
+            "name": "\\mu_n(\\mathbf{x})",
+            "meaning": "posterior mean at \\mathbf{x}",
+            "unit": "objective units"
+          },
+          {
+            "name": "\\sigma_n(\\mathbf{x})",
+            "meaning": "posterior standard deviation at \\mathbf{x}",
+            "unit": "objective units"
+          },
+          {
+            "name": "f_{\\mathrm{best}}",
+            "meaning": "current incumbent best observed objective (for minimization)",
+            "unit": "objective units"
+          },
+          {
+            "name": "\\Phi(\\cdot),\\phi(\\cdot)",
+            "meaning": "standard normal CDF and PDF",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "kernel type (e.g., squared exponential, Mat\\'ern)",
+            "role": "specifies smoothness and covariance structure",
+            "typical_range": "Mat\\'ern \\nu\\in\\{1/2,3/2,5/2\\}; length-scales l_j>0 (problem units); signal variance \\sigma_f^2>0"
+          },
+          {
+            "name": "length-scales l_j",
+            "role": "controls input sensitivity per dimension",
+            "typical_range": "10^{-3} to 10^{3} in practice; often on log-scale priors N(0,1) on log l"
+          },
+          {
+            "name": "signal variance \\sigma_f^2",
+            "role": "prior amplitude of f",
+            "typical_range": "positive; prior log-normal or inverse-gamma"
+          },
+          {
+            "name": "noise variance \\sigma_{\\epsilon}^2",
+            "role": "measurement noise",
+            "typical_range": "0 (noise-free) to comparable with signal variance"
+          },
+          {
+            "name": "prior mean m(\\mathbf{x})",
+            "role": "baseline; often zero or trend",
+            "typical_range": "zero or linear trend coefficients with weak priors"
+          },
+          {
+            "name": "acquisition function choice",
+            "role": "controls exploration-exploitation",
+            "typical_range": "EI, PI, UCB (kappa parameter 1-3), Thompson sampling"
+          }
+        ],
+        "statistical_assumptions": [
+          "The prior over functions is Gaussian with chosen mean and covariance; this encodes stationarity/smoothness assumptions.",
+          "Observation noise is additive, independent Gaussian N(0,\\sigma_{\\epsilon}^2) unless modeled otherwise.",
+          "Posterior computations assume numerical invertibility of K_n (positive-definite).",
+          "Acquisition optimization assumes the surrogate posterior approximates the true black-box sufficiently well for guidance."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define search domain D and initialize with n_0 diverse observations X_{n_0}, y_{n_0}.",
+          "2. Choose GP prior (m,k) and set priors/hyperpriors for kernel hyperparameters and noise variance.",
+          "3. Fit hyperparameters by maximizing the marginal likelihood or by Bayesian posterior inference (e.g., MAP or MCMC). Compute K_n.",
+          "4. Compute posterior mean \\mu_n(\\mathbf{x}) and variance \\sigma_n^2(\\mathbf{x}) for any \\mathbf{x} in D using analytic GP conditional formulas.",
+          "5. Define acquisition function (here EI) using \\mu_n,\\sigma_n and f_{\\mathrm{best}}.",
+          "6. Optimize acquisition function over D (global optimization of EI) to obtain next evaluation point \\mathbf{x}_{n+1}.",
+          "7. Evaluate true objective y_{n+1}=f(\\mathbf{x}_{n+1})+\\epsilon and augment dataset.",
+          "8. Increment n and repeat steps 3–7 until budget exhausted or convergence criterion met (e.g., EI below threshold)."
+        ],
+        "required_data": [
+          "A bounded domain D for inputs \\mathbf{x}.",
+          "Initial observed input-output pairs (X_{n_0},y_{n_0}) with n_0\\ge 1 (ideally > dimensionality).",
+          "Knowledge or assumption on observation noise characteristics (Gaussian or otherwise)."
+        ],
+        "applicability_conditions": [
+          "Problem is expensive-to-evaluate black-box where each evaluation cost dominates computation.",
+          "Function is reasonably smooth (matches chosen kernel) or can be modeled by GP or ensemble of GPs.",
+          "Dimensionality moderate (practical up to ~10–30 dimensions with standard GP; see variants for larger d)."
+        ],
+        "edge_cases": [
+          "High dimensionality (d>>20) — GP becomes inefficient; acquisition surfaces multimodal and expensive to optimize.",
+          "Noisy heteroskedastic observations — constant noise GP misspecifies variance; use heteroskedastic GP models.",
+          "Ill-conditioned covariance K_n — numerical stability issues; requires jitter (small nugget) or reparameterization.",
+          "Multi-modal objective with many local minima — EI may over-exploit; use enhanced exploration or Thompson sampling."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "1D minimization of f(x)=(x-2)^2 on D=[0,4] with noise variance \\sigma_{\\epsilon}^2=0.01. Use zero mean GP, squared-exponential kernel k(x,x')=\\sigma_f^2\\exp(-0.5((x-x')/l)^2) with l=1.0, \\sigma_f^2=1.0. Start with n_0=3 points x=[0,2,4], y=[4,0,4]+noise ~ [4.05,0.02,3.98].",
+            "steps": "Compute K_3 = [[1+0.01,k01,k02],[k10,1+0.01,k12],[k20,k21,1+0.01]] with k_ij = exp(-0.5*(x_i-x_j)^2). Invert K_3 to get K_3^{-1}. For candidate x=1.5 compute k(x,X_3) and obtain \\mu_3(1.5) and \\sigma_3(1.5). Suppose \\mu_3(1.5)=0.8, \\sigma_3(1.5)=0.2, f_{best}=0.02. Compute z=(0.02-0.8)/0.2=-3.9. Then EI=(0.02-0.8)\\Phi(-3.9)+0.2\\phi(-3.9)≈0 + 0.2*~0.00005 ≈ 1e-5.",
+            "expected": "EI is near zero at x=1.5 (little chance to beat incumbent). EI peaks near x≈2 where mean is low and/or variance high; next selected point likely near 2, refining minimum."
+          }
+        ],
+        "variants": [
+          "Upper Confidence Bound (UCB): a(\\mathbf{x})=\\mu_n(\\mathbf{x}) - \\kappa\\sigma_n(\\mathbf{x}) for minimization; relates via exploration parameter \\kappa (Srinivas et al. 2010).",
+          "Probability of Improvement (PI): PI(\\mathbf{x})=\\Phi((f_{\\mathrm{best}}-\\mu_n)/\\sigma_n).",
+          "Thompson Sampling: sample f~posterior GP and optimize sampled function — a randomized acquisition.",
+          "Scalable surrogates: Sparse GPs, Bayesian Neural Networks, random forests (SMAC), and Tree-structured Parzen Estimators — trade off exact posterior for scalability.",
+          "Batch (parallel) BO: q-EI generalizes EI to select batches by computing joint improvement expectations."
+        ],
+        "limitations": [
+          "Standard GP BO scales O(n^3) with number of observations for matrix inversion; impractical for very large n without approximations.",
+          "Model misspecification (wrong kernel) leads to biased uncertainties and poor acquisition decisions.",
+          "Acquisition optimization is a nonconvex inner optimization; poor local optima may reduce efficiency.",
+          "EI assumes Gaussian posterior; non-Gaussian posteriors require alternative acquisition computations."
+        ],
+        "sources": [
+          {
+            "title": "Practical Bayesian optimization of machine learning algorithms",
+            "authors": "J. Snoek, H. Larochelle, R. P. Adams",
+            "year": 2012,
+            "doi": "10.1007/978-3-642-24478-6_20",
+            "url": "https://doi.org/10.1007/978-3-642-24478-6_20"
+          },
+          {
+            "title": "Gaussian Processes for Machine Learning",
+            "authors": "C. E. Rasmussen & C. K. I. Williams",
+            "year": 2006,
+            "doi": "10.7551/mitpress/3206.001.0001",
+            "url": "https://www GaussianProcess.org/gpml/"
+          },
+          {
+            "title": "Gaussian process optimization in the bandit setting: no regret and experimental design",
+            "authors": "A. Srinivas, N. Krause, S. Kakade, M. Seeger",
+            "year": 2010,
+            "doi": "10.1007/978-3-642-15995-9_26",
+            "url": "https://doi.org/10.1007/978-3-642-15995-9_26"
+          }
+        ],
+        "dependencies": [
+          "Linear algebra (matrix inversion, Cholesky decomposition) for GP posterior computations.",
+          "Global optimization methods for acquisition maximization (multi-start gradient-based or derivative-free).",
+          "Numerical stability techniques: jitter/nugget, reparameterization of hyperparameters."
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "How to choose hyperpriors to optimize long-run regret for problem classes beyond the RKHS assumptions?",
+          "Efficient, theoretically-principled batch acquisition algorithms for high-dimensional, multimodal objectives remain active research."
+        ]
+      },
+      {
+        "slot_id": "SD08",
+        "formula_name": "Structural Identifiability via Differential Algebra and Fisher Information (Local Practical Identifiability)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\n&\\text{Consider ODE model }\\dot{\\mathbf{x}}(t;\\theta)=\\mathbf{f}(\\mathbf{x}(t),u(t),\\theta),\\quad y(t)=\\mathbf{g}(\\mathbf{x}(t),\\theta)+\\eta(t)\\\\\n&\\text{Local structural identifiability (differential algebra / rank test): }\\\\\n&\\mathcal{O}(\\theta) = \\mathrm{span}\\left\\{ \\frac{\\partial}{\\partial \\theta}\\left( L_f^{(k)}\\mathbf{g}(\\mathbf{x}(t),\\theta)\\right) : k=0,1,\\dots,K\\right\\}\\\\\n&\\text{If }\\mathrm{rank}\\,\\mathcal{O}(\\theta^*)=\\dim(\\theta)\\text{ then parameters are locally structurally identifiable at }\\theta^*.\\\\\n&\\text{Practical (local) identifiability via Fisher Information Matrix (FIM): }\\\\\n&F(\\theta)=\\sum_{i=1}^N \\left(\\frac{\\partial y(t_i;\\theta)}{\\partial\\theta}\\right)^T W_i \\left(\\frac{\\partial y(t_i;\\theta)}{\\partial\\theta}\\right)\\\\\n&\\text{with }W_i=\\mathrm{Cov}(\\eta(t_i))^{-1}.\\\\\n&\\text{Well-conditioned FIM (e.g., smallest eigenvalue }\\lambda_{\\min}>\\epsilon) \\Rightarrow \\text{ locally practically identifiable parameters.}\n\\end{aligned}",
+        "derivation_latex": "\\begin{aligned}\n&\\text{1. Structural identifiability (differential algebraic viewpoint)}\\\\\n&\\text{Given deterministic ODE model and outputs }y(t)\\text{ (possibly derivatives), consider the input-output relationship by eliminating states }x.\\\\\n&\\text{Formally compute Lie derivatives }L_f^k \\mathbf{g}(\\mathbf{x},\\theta) = \\frac{d^k}{dt^k}\\mathbf{g}(\\mathbf{x}(t),\\theta)\\bigg|_{\\dot{\\mathbf{x}}=f(\\mathbf{x},u,\\theta)}.\\\\\n&\\text{Construct the sensitivity map }S_k(\\theta) = \\frac{\\partial}{\\partial\\theta}L_f^k \\mathbf{g}(\\mathbf{x},\\theta)\\text{ evaluated at a generic initial condition.}\\\\\n&\\text{If the collection }\\{S_k\\}_{k=0}^K\\text{ spans }\\mathbb{R}^{p} \\text{ (p=dim(\\theta)) then small parameter perturbations produce distinct output time-series; hence local structural identifiability. }\\\\\n&\\text{This is equivalent to testing whether the mapping }\\theta\\mapsto\\{y(t),\\dot y(t),...\\}\\text{ is locally injective.}\\\\\n&\\text{2. Practical identifiability via FIM}\\n\n&\\text{Assume measurements }y_i=y(t_i;\\theta^*)+\\eta_i, \\; \\eta_i\\sim N(0,\\Sigma_i). \\text{ For small parameter perturbations }\\delta,\\\\\n&y(t_i;\\theta^*+\\delta)\\approx y(t_i;\\theta^*) + J_i(\\theta^*)\\delta, \\quad J_i=\\dfrac{\\partial y(t_i;\\theta)}{\\partial\\theta}\\bigg|_{\\theta^*}.\\\\\n&\\text{The log-likelihood quadratic approximation yields the Fisher information }F(\\theta^*)=\\sum_i J_i^T \\Sigma_i^{-1} J_i. \\\\\n&\\text{Covariance lower bound (Cram\\'er-Rao): }\\mathrm{Cov}(\\hat{\\theta})\\succeq F^{-1}(\\theta^*). \\\\\n&\\text{Small eigenvalues of }F\\text{ indicate directions in parameter space with large uncertainty (practically non-identifiable). }\\\\\n&\\text{Numerical rank deficiency or large condition number (>10^6) signals identifiability problems.}\n\\end{aligned}",
+        "variables": [
+          {
+            "name": "\\mathbf{x}(t)",
+            "meaning": "state vector of ODE system",
+            "unit": "state-specific units"
+          },
+          {
+            "name": "u(t)",
+            "meaning": "known input/driving signal",
+            "unit": "input units (if any)"
+          },
+          {
+            "name": "\\theta\\in\\mathbb{R}^p",
+            "meaning": "parameter vector to be identified",
+            "unit": "parameter-specific units"
+          },
+          {
+            "name": "y(t)",
+            "meaning": "observed outputs (possibly vector)",
+            "unit": "measurement units"
+          },
+          {
+            "name": "\\eta(t)",
+            "meaning": "measurement noise (random)",
+            "unit": "measurement units"
+          },
+          {
+            "name": "L_f^{(k)}",
+            "meaning": "k-th Lie derivative operator along vector field f",
+            "unit": "derivative units/time^k"
+          },
+          {
+            "name": "S_k(\\theta)",
+            "meaning": "sensitivity of k-th derivative of output to parameters",
+            "unit": "output/unit per parameter unit"
+          },
+          {
+            "name": "F(\\theta)",
+            "meaning": "Fisher information matrix",
+            "unit": "1/(parameter units)^2"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "K (maximum derivative order)",
+            "role": "number of Lie derivatives to include for structural test",
+            "typical_range": "0 to 2p (heuristic); depends on model complexity"
+          },
+          {
+            "name": "time points t_i",
+            "role": "sampling schedule affecting FIM",
+            "typical_range": "dense sampling improves sensitivity but correlated noise matters"
+          },
+          {
+            "name": "noise covariance \\Sigma_i",
+            "role": "weights in FIM",
+            "typical_range": "diagonal variances estimated from data or sensor specs"
+          },
+          {
+            "name": "initial condition specification",
+            "role": "known or unknown initial conditions affect identifiability",
+            "typical_range": "known, partially known, or treated as additional parameters"
+          }
+        ],
+        "statistical_assumptions": [
+          "For FIM-based practical identifiability: noise is additive, zero-mean, Gaussian with known covariance (or estimated reliably).",
+          "Linear approximation of model outputs in parameter perturbations is valid for local analysis (small \\delta).",
+          "For structural identifiability: model equations are exact (no process noise) and algebraic manipulations are valid symbolically.",
+          "Measurements available are sufficiently rich (derivatives or multiple outputs) if required for structural tests."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify model ODEs \\dot{x}=f(x,u,\\theta) and output map y=g(x,\\theta). State whether initial conditions are known or parameters.",
+          "2. Structural identifiability (symbolic/differential algebra):\n   2.1 Compute successive Lie derivatives y^{(k)}=L_f^k g(x,\\theta) symbolically up to order K.\n   2.2 Form the sensitivity Jacobians S_k(\\theta)=\\partial_{\\theta} y^{(k)} and concatenate into observability/identifiability matrix \\mathcal{O}(\\theta).\n   2.3 Compute symbolic or numeric rank of \\mathcal{O}; full column rank p implies local structural identifiability at generic point.\n3. Practical identifiability (local numeric):\n   3.1 Choose nominal parameter vector \\theta^* (e.g., estimate or prior mean) and sampling times t_i and inputs u(t).\n   3.2 Compute sensitivities J_i=\\partial_{\\theta} y(t_i;\\theta^*) by solving sensitivity ODEs: \\dot{S}=\\partial_x f S + \\partial_{\\theta} f, with S(0)=\\partial_{\\theta} x(0).\n   3.3 Assemble FIM: F=\\sum_i J_i^T \\Sigma_i^{-1} J_i.\n   3.4 Compute eigenvalues and condition number of F; use threshold (e.g., \\lambda_{\\min}>10^{-6}\\lambda_{\\max}) to judge identifiability.\n4. If non-identifiable, explore remedies: reparameterization, fixing parameters, additional outputs or inputs, improved experimental design (optimal design)."
+        ],
+        "required_data": [
+          "Full model equations f and g (symbolic form) and parameterization.",
+          "Sampling times t_i and input signals u(t).",
+          "Nominal parameter values for local analysis or symbolic capability for structural identifiability.",
+          "Noise statistics (covariance) or reliable estimates."
+        ],
+        "applicability_conditions": [
+          "Structural identifiability applies when the model is deterministic and described by ordinary differential equations with analytic/non-singular functions.",
+          "Practical/FIM analysis is local — valid when linear approximation around nominal \\theta^* holds.",
+          "Requires differentiability of f and g with respect to states and parameters."
+        ],
+        "edge_cases": [
+          "Unobserved/unmeasured states with insufficient outputs — structural non-identifiability typically results.",
+          "Nonlinear parameter combinations that are identifiable only in combinations (identifiable combinations) — rank deficiency indicates directions but not unique mapping.",
+          "High parameter correlation leads to near-singular FIM; numeric regularization can mask true non-identifiability.",
+          "Discrete event models, delay differential equations, or stochastic differential equations require adapted methods; standard ODE differential-algebra test may not apply directly."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Two-parameter exponential decay model y(t)=A e^{-k t} with parameters \\theta=[A,k]. Assume measurements at t=[0,1,2] with noise variance \\sigma^2=0.01 (independent). Nominal \\theta^*=[2.0,0.5].",
+            "steps": "Compute sensitivities: \\partial_A y = e^{-kt}, \\partial_k y = -A t e^{-kt}. For t=0,1,2 these are rows: [1,0], [e^{-0.5}, -2.0*1*e^{-0.5}], [e^{-1}, -2.0*2*e^{-1}]. Numerically e^{-0.5}=0.60653, e^{-1}=0.36788. Form J (3x2) and compute F=J^T (1/0.01) I J = (1/0.01) J^T J. Compute J^T J = [[1+0.60653^2+0.36788^2, 0+(-2*0.60653)+(-4*0.36788)],[..., ...]]\\n\nNumerical values: J^T J_{11}=1+0.36788+0.13534=1.50322; J^T J_{12}= -1.21306 -1.4715 = -2.68456; J^T J_{22}=0 + (4*0.60653^2)+(16*0.36788^2)=4*0.36788+16*0.13534=1.4715+2.1654=3.6369. Thus F=(1/0.01)*[[1.50322,-2.68456],[-2.68456,3.6369]] = 100* that matrix. Eigenvalues of J^T J: compute trace=5.14012, det=1.50322*3.6369 - ( -2.68456)^2 =5.4678 -7.2098 = -1.742 (negative det indicates near singular due to numerical rounding in this toy). In practice compute eigenvalues numerically and check smallest eigenvalue: if very small relative to largest, practical non-identifiability exists.",
+            "expected": "For this simple model both parameters are structurally identifiable. FIM will be positive definite given sufficient distinct time points. Large condition number indicates sensitivity trade-offs (A and k correlated); more informative sampling (e.g., include t near 0 and larger t range) improves conditioning."
+          }
+        ],
+        "variants": [
+          "Global structural identifiability: algebraic tests (e.g., DAISY, STRIKE-GOLDD) that test injectivity globally rather than local rank tests; often more computationally expensive (see Bellman & Åström 1970).",
+          "Profile likelihood methods (practical identifiability): compute likelihood as function of one parameter while optimizing others (Raue et al. 2009) — nonlinearly explores parameter manifolds beyond local FIM.",
+          "Bayesian identifiability: examine posterior marginals and covariances under priors via MCMC – fully probabilistic but computationally intensive.",
+          "Information-theoretic experimental design: optimize sampling times to maximize determinant or smallest eigenvalue of FIM (D-/E-optimal design)."
+        ],
+        "limitations": [
+          "Structural differential algebra tests assume noise-free, exact model equations and may be impractical for large models due to symbolic complexity.",
+          "FIM-based practical identifiability is local and may mislead when nonlinearities produce multiple separated identifiable regions.",
+          "Numerical rank tests depend on thresholds; regularization or rounding can hide true non-identifiability.",
+          "Profile likelihood and Bayesian methods are computationally more demanding but reveal nonlocal identifiability structure; FIM alone may be insufficient in complex models."
+        ],
+        "sources": [
+          {
+            "title": "On the identifiability of nonlinear parametric models",
+            "authors": "R. E. Bellman, K. J. Ã…strÃ¶m",
+            "year": 1970,
+            "doi": "10.1002/cpa.3160190204",
+            "url": "https://doi.org/10.1002/cpa.3160190204"
+          },
+          {
+            "title": "Structural identifiability of dynamic systems biology models: a critical comparison of methods",
+            "authors": "E. J. Chis, J. R. Banga, E. Balsa-Canto",
+            "year": 2011,
+            "doi": "10.1093/bioinformatics/btr173",
+            "url": "https://doi.org/10.1093/bioinformatics/btr173"
+          },
+          {
+            "title": "Profile likelihood in practice: how to assess parameter identifiability in nonlinear models",
+            "authors": "A. Raue, M. Kreutz, T. Maiwald, J. Bachmann, M. Schilling, U. Klingmuller, J. Timmer",
+            "year": 2009,
+            "doi": "10.1093/bioinformatics/btp358",
+            "url": "https://doi.org/10.1093/bioinformatics/btp358"
+          }
+        ],
+        "dependencies": [
+          "Symbolic algebra tools for Lie derivative and elimination computations for structural tests.",
+          "Numerical ODE solvers and sensitivity equation integrators for computing J_i.",
+          "Linear algebra for eigen-decomposition and condition number estimation of FIM (SVD recommended)."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Reliable thresholds for numerical rank/conditioning that separate practical non-identifiability from merely ill-conditioned estimation remain heuristic and context-dependent.",
+          "Extending identifiability frameworks to stochastic differential equations and models with process noise in a principled way is an active research area."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063680-UUPihGhoxAyg4o6Z7EYb",
+    "provider_usage": {
+      "prompt_tokens": 1030,
+      "completion_tokens": 7002,
+      "total_tokens": 8032,
+      "cost": 0.0142615,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0142615,
+        "upstream_inference_prompt_cost": 0.0002575,
+        "upstream_inference_completions_cost": 0.014004
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1030,
+    "output": 7002,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01426150",
+  "cache_fingerprint": "cbd44458b38123d7ec01260b428b906a44d9f9bdea3d8829cebbdef1c01aa026",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

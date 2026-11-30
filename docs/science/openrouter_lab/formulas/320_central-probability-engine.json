@@ -1,0 +1,154 @@
+{
+  "slot_id": "320",
+  "formula_name": "Central Probability Engine",
+  "equation": "P(\\theta_t \\mid D_t) = \\frac{P(D_t \\mid \\theta_t) \\, P(\\theta_t \\mid D_{t-1})}{\\int P(D_t \\mid \\theta_t) \\, P(\\theta_t \\mid D_{t-1}) \\, d\\theta_t}",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Football Results: A Statistical Comparison",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Raftery, A. E.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1080/01621459.1995.10476565",
+      "doi": "10.1080/01621459.1995.10476565",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Bayesian Data Analysis",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A., Rubin, D. B.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1201/bia112",
+      "doi": "10.1201/bia112",
+      "status": "pending_verification"
+    },
+    {
+      "title": "https://www.routledge.com/Bayesian-Data-Analysis/Gelman/p/book/9781439840955",
+      "doi": "",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1__standard_batch:math-calculation:validazione-temporale-e-coerenza-matematica:061__qwen_qwen3.7-flash__95d0593737d61f82"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1278,
+    "output": 8000,
+    "reasoning": 4734
+  },
+  "cost_usd": "0.00107834",
+  "variables": [
+    {
+      "name": "\\theta",
+      "meaning": "Latent team/strength parameter",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "D_t",
+      "meaning": "Observed event counts in interval t",
+      "unit": "count"
+    },
+    {
+      "name": "\\Delta t",
+      "meaning": "Time elapsed between updates",
+      "unit": "seconds"
+    },
+    {
+      "name": "P(\\cdot)",
+      "meaning": "Probability mass/density function",
+      "unit": "dimensionless"
+    }
+  ],
+  "hypotheses": [
+    "Markovian state transitions within sliding windows",
+    "Independent increments of scoring events",
+    "Weak stationarity of underlying intensity within each update horizon",
+    "Prior dominates when data is sparse; likelihood dominates when data is dense"
+  ],
+  "applicability_conditions": [
+    "Requires contiguous time series with identifiable event boundaries",
+    "Assumes event process does not exhibit long-range dependence beyond window",
+    "Valid for both discrete and continuous scoring systems"
+  ],
+  "numerical_examples": null,
+  "formula_class": "INTERPRETATION_ONLY",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "1. Begin with a prior belief over latent strength \\theta at time t-1: P(\\theta_{t-1} \\mid D_{t-1}).\\n2. Model event arrivals (e.g., goals, points) as a homogeneous Poisson process with intensity \\lambda(\\theta) = e^{\\theta}.\\n3. The likelihood of observing n events in interval \\Delta t is P(n \\mid \\theta) = \\frac{(\\lambda(\\theta)\\Delta t)^n e^{-\\lambda(\\theta)\\Delta t}}{n!}.\\n4. Apply Bayes' theorem: posterior \\propto likelihood \\times prior.\\n5. Integrate denominator over parameter space to enforce normalization.\\n6. Result yields a recursively updated posterior that incorporates temporal evidence while preserving prior coherence.",
+  "theoretical_algorithm_steps": [
+    "1. Initialize prior distribution P(\\theta_0) using historical baselines.",
+    "2. Define observation window \\Delta t and collect event count n_t.",
+    "3. Compute Poisson likelihood L(\\theta) = P(n_t \\mid \\theta, \\Delta t).",
+    "4. Multiply L(\\theta) by discounted prior \\gamma P(\\theta_{t-1} \\mid D_{t-1}).",
+    "5. Perform numerical integration or conjugate approximation to normalize.",
+    "6. Extract posterior mean/mode as updated central probability estimate.",
+    "7. Propagate posterior as prior for next interval."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Prior mean \\theta_0 = 0.40 (implies \\lambda_0 \\approx 1.49 goals/h). Interval \\Delta t = 0.5 h. Observed n = 2 events.",
+      "steps": "Likelihood peak at \\hat{\\lambda} = n/\\Delta t = 4.0. Posterior concentrates between prior mode (1.49) and MLE (4.0). With \\gamma=0.95, weighted update yields posterior mean \\theta_t \\approx 0.68.",
+      "expected": "Updated intensity \\lambda_t = e^{0.68} \\approx 1.97 goals/h. Probability engine reports elevated win/expectancy probability proportional to \\lambda_t."
+    }
+  ],
+  "limitations": [
+    "Conjugate approximations may distort heavy-tailed posteriors",
+    "Assumes constant hazard within \\Delta t; breaks under tactical substitutions",
+    "Computationally intensive for high-dimensional \\theta without variational simplification"
+  ],
+  "variants": [
+    "Kalman Filter (linear-Gaussian approximation)",
+    "Particle Filter (non-parametric sequential Monte Carlo)",
+    "Hidden Markov Model with discrete states"
+  ],
+  "prematch_live_applicability": "BOTH",
+  "alternative_formulas": []
+}

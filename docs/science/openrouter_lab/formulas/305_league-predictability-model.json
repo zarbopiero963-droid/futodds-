@@ -1,0 +1,147 @@
+{
+  "slot_id": "305",
+  "formula_name": "League Predictability Index (Entropy-Based)",
+  "equation": "\\mathcal{P}_{\\text{league}} = 1 - \\frac{\\frac{1}{M}\\sum_{m=1}^{M} H\\big(\\mathbf{p}^{(m)}\\big)}{\\log_2(|\\mathcal{O}|)}",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Information Theory, Inference, and Learning Algorithms",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "MacKay, D.J.C.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1017/CBO9780511804779",
+      "doi": "10.1017/CBO9780511804779",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Competitive Balance in Sports Leagues: An Introduction",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Szymanski, S., Kuennel, S.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1257/0895330041720036",
+      "doi": "10.1257/0895330041720036",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1__standard_batch:math-calculation:validazione-statistica:057__qwen_qwen3.7-flash__fe2aba9d08b29198"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1248,
+    "output": 8000,
+    "reasoning": 2784
+  },
+  "cost_usd": "0.00107744",
+  "variables": [
+    {
+      "name": "$\\mathcal{P}_{\\text{league}}$",
+      "meaning": "League predictability score",
+      "unit": "dimensionless [0,1]"
+    },
+    {
+      "name": "$M$",
+      "meaning": "Total number of matches evaluated",
+      "unit": "count"
+    },
+    {
+      "name": "$\\mathbf{p}^{(m)}$",
+      "meaning": "Calibrated outcome probability vector for match $m$",
+      "unit": "probability"
+    },
+    {
+      "name": "$|\\mathcal{O}|$",
+      "meaning": "Size of outcome alphabet",
+      "unit": "count"
+    }
+  ],
+  "hypotheses": [
+    "Probabilities are well-calibrated (reliability diagram slope ≈ 1)",
+    "Matches are conditionally independent given team strength covariates",
+    "Outcome space is exhaustive and mutually exclusive"
+  ],
+  "applicability_conditions": [
+    "Requires probabilistic rather than point forecasts",
+    "Assumes consistent outcome coding across seasons",
+    "Sensitive to forecast horizon (pre-match vs in-play)"
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "Predictability in competitive leagues is inversely related to the informational uncertainty of match outcomes. Let $\\mathcal{O}$ be the discrete outcome space (e.g., Home Win, Draw, Away Win) with cardinality $|\\mathcal{O}|$. For each match $m$, let $\\mathbf{p}^{(m)} = (p_1^{(m)}, p_2^{(m)}, p_3^{(m)})$ denote calibrated probabilities assigned prior to kickoff. The Shannon entropy $H(\\mathbf{p}^{(m)}) = -\\sum_{o \\in \\mathcal{O}} p_o^{(m)} \\log_2 p_o^{(m)}$ quantifies match-level uncertainty. Averaging over $M$ matches yields the league-wide expected uncertainty. Normalizing by the maximum possible entropy $\\log_2(|\\mathcal{O}|)$ (achieved under uniform priors) maps the index to $[0,1]$. Values near 1 indicate highly predictable leagues (low entropy relative to ceiling); values near 0 indicate maximum unpredictability. This formulation aligns with information-theoretic foundations of competitive balance and forecasting skill assessment.",
+  "theoretical_algorithm_steps": [
+    "1. Collect pre-match probability vectors $\\mathbf{p}^{(m)}$ for all $M$ fixtures.",
+    "2. Apply Laplace smoothing: $\\tilde{p}_o^{(m)} = (p_o^{(m)} + \\epsilon)/Z_m$.",
+    "3. Compute per-match entropy: $H^{(m)} = -\\sum_o \\tilde{p}_o^{(m)} \\log_2 \\tilde{p}_o^{(m)}$.",
+    "4. Average entropies: $\\bar{H} = \\frac{1}{M}\\sum_m H^{(m)}$.",
+    "5. Normalize: $\\mathcal{P}_{\\text{league}} = 1 - \\bar{H}/\\log_2(|\\mathcal{O}|)$.",
+    "6. Report score alongside calibration metrics (ECE, Brier) for robustness."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "3-match mini-league, $|\\mathcal{O}|=3$. Probabilities: $\\mathbf{p}^{(1)}=(0.8,0.1,0.1)$, $\\mathbf{p}^{(2)}=(0.5,0.3,0.2)$, $\\mathbf{p}^{(3)}=(0.3,0.4,0.3)$. $\\epsilon=10^{-6}$.",
+      "steps": "Entropies: $H^{(1)}\\approx0.473$, $H^{(2)}\\approx1.485$, $H^{(3)}\\approx1.578$. Mean $\\bar{H}\\approx1.179$. Max entropy $\\log_2(3)\\approx1.585$. $\\mathcal{P}=1-(1.179/1.585)=0.256$.",
+      "expected": "Predictability index $\\approx 0.26$, indicating moderate unpredictability"
+    }
+  ],
+  "limitations": [
+    "Depends entirely on quality of input probability calibration",
+    "Does not capture tactical or economic drivers of competitiveness",
+    "Ignores magnitude of scorelines, treating all outcomes equally"
+  ],
+  "variants": [
+    "Gini-Simpson diversity index applied to standings points",
+    "CRPS-based predictability decomposition",
+    "Elo-difference variance scaling models"
+  ],
+  "prematch_live_applicability": "PRE_MATCH",
+  "alternative_formulas": []
+}

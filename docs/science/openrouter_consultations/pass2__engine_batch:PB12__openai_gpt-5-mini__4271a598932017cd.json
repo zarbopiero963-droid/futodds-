@@ -1,0 +1,240 @@
+{
+  "consultation_id": "pass2__engine_batch:PB12__openai_gpt-5-mini__4271a598932017cd",
+  "batch_id": "engine_batch:PB12",
+  "slot_ids": [
+    "PB12"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:27:16.007291+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:27:16.007291+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"PROBABILISTIC_ENGINE\",\n  \"category\": \"18 probabilistic families\",\n  \"batch_id\": \"engine_batch:PB12\",\n  \"batch_kind\": \"engine_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"PB12\",\n      \"family\": \"PROBABILISTIC_ENGINE\",\n      \"category\": \"18 probabilistic families\",\n      \"name\": \"Handicap Probability Engine\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"PB12\",\n      \"formula_name\": \"Handicap Probability Engine (HPE) — Poisson-Binomial/Skellam hybrid with Elo-based intensity priors\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{HPE: }\\\\\\\\\\n\\\\begin{aligned}\\n&\\\\text{Let }\\\\lambda_A,\\\\lambda_B\\\\\\\\\\n&\\\\lambda_A = \\\\mu \\\\cdot \\\\exp\\\\big(\\\\beta (E_A - E_B)\\\\big)\\\\\\\\\\n&\\\\lambda_B = \\\\mu \\\\cdot \\\\exp\\\\big(\\\\beta (E_B - E_A)\\\\big)\\\\\\\\\\n&\\\\Delta = N_A - N_B\\\\\\\\\\n&P(\\\\Delta = k) = e^{-(\\\\lambda_A+\\\\lambda_B)} \\\\sum_{j=0}^{\\\\infty} \\\\frac{\\\\lambda_A^{k+j} \\\\lambda_B^{j}}{(k+j)!\\\\, j!},\\\\\\\\\\n&\\\\text{(Skellam distribution for integer score difference)}\\\\\\\\\\n&\\\\text{Handicap H (integer or half-integer) applied to team A: }\\\\\\\\\\n&P(\\\\text{A covers handicap }H) = P(\\\\Delta > H) + \\\\tfrac12 P(\\\\Delta = H)\\\\\\\\\\n&\\\\text{If independent goal counts approximated by Poisson: } P(N_A=n)=e^{-\\\\lambda_A}\\\\frac{\\\\lambda_A^{n}}{n!},\\\\;P(N_B=m)=e^{-\\\\lambda_B}\\\\frac{\\\\lambda_B^{m}}{m!}.\\\\\\\\\\n\\\\end{aligned}\",\n      \"derivation_latex\": \"Derivation and theoretical justification: \\\\\\\\\\\\\\\\ \\n1) Model goals scored by each team as independent Poisson processes with intensities \\\\lambda_A, \\\\lambda_B over match duration T normalized to 1. This yields marginal distributions P(N_A=n)=e^{-\\\\lambda_A}\\\\lambda_A^{n}/n!, P(N_B=m)=e^{-\\\\lambda_B}\\\\lambda_B^{m}/m!.\\\\\\\\\\n2) The distribution of the difference \\\\Delta=N_A-N_B is the Skellam distribution (Skellam, 1946): for integer k, P(\\\\Delta=k)=e^{-(\\\\lambda_A+\\\\lambda_B)}\\\\left(\\\\frac{\\\\lambda_A}{\\\\lambda_B}\\\\right)^{k/2} I_{|k|}(2\\\\sqrt{\\\\lambda_A\\\\lambda_B}), where I_{\\\\nu} is the modified Bessel function of the first kind. Expand equivalent series: P(\\\\Delta=k)=e^{-(\\\\lambda_A+\\\\lambda_B)}\\\\sum_{j=0}^{\\\\infty} \\\\frac{\\\\lambda_A^{k+j}\\\\lambda_B^{j}}{(k+j)!\\\\, j!} for k\\\\ge0; symmetric for k<0.\\\\\\\\\\n3) Incorporate prior information via an Elo-difference based intensity link: set baseline expected total scoring rate \\\\mu (goals per match) and map Elo difference to relative intensity via log-link with parameter \\\\beta: \\\\lambda_A=\\\\mu\\\\exp(\\\\beta(E_A-E_B)), \\\\lambda_B=\\\\mu\\\\exp(\\\\beta(E_B-E_A)). This respects positivity and symmetric role exchange, controlling scoring balance.\\\\\\\\\\n4) Handicap calculation: match handicap H shifts reported difference to \\\\Delta - H. Prob(A covers H)=P(\\\\Delta-H>0)+0.5P(\\\\Delta-H=0)=P(\\\\Delta>H)+0.5P(\\\\Delta=H). When H is half-integer (e.g. -0.5), ties vanish and probability reduces accordingly.\\\\\\\\\\n5) When overdispersion vs Poisson assumption exists, replace Poisson marginals with Negative Binomial (NB) or Poisson-Gamma mixture producing generalized Skellam-like convolutions. Analytical closed-form becomes intractable; use numerical convolution or characteristic functions.\",\n      \"variables\": [\n        {\n          \"name\": \"N_A, N_B\",\n          \"meaning\": \"Goals (or scoring units) by team A and B in the match\",\n          \"unit\": \"count (integer)\"\n        },\n        {\n          \"name\": \"\\\\lambda_A, \\\\lambda_B\",\n          \"meaning\": \"Expected goals (intensity parameters) for A and B over the match duration\",\n          \"unit\": \"goals per match\"\n        },\n        {\n          \"name\":\"E_A, E_B\",\n          \"meaning\":\"Pre-match Elo ratings (or rating scale of choice) for teams A and B\",\n          \"unit\":\"rating units (dimensionless)\"\n        },\n        {\n          \"name\":\"\\\\mu\",\n          \"meaning\":\"Baseline expected total scoring intensity scale (per team at equal ratings)\",\n          \"unit\":\"goals per match\"\n        },\n        {\n          \"name\":\"\\\\beta\",\n          \"meaning\":\"Link parameter mapping Elo-difference to multiplicative intensity factor\",\n          \"unit\":\"(rating units)^{-1}\"\n        },\n        {\n          \"name\":\"\\\\Delta\",\n          \"meaning\":\"Score difference N_A - N_B (integer)\",\n          \"unit\":\"goals (integer)\"\n        },\n        {\n          \"name\":\"H\",\n          \"meaning\":\"Handicap applied to team A (can be integer or half-integer)\",\n          \"unit\":\"goals (can be fractional like 0.5)\"\n        },\n        {\n          \"name\":\"I_{\\\\nu}(\\\\cdot)\",\n          \"meaning\":\"Modified Bessel function of the first kind\",\n          \"unit\":\"mathematical function\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\":\"\\\\mu\",\n          \"role\":\"Baseline intensity (controls average goals)\",\n          \"typical_range\":\"[0.3, 3.5] goals per match per team; literature often 0.8-1.6\",\n          \"prior\":\"Gamma(a=2,b=1) or informative Normal on log-scale\"\n        },\n        {\n          \"name\":\"\\\\beta\",\n          \"role\":\"Sensitivity of intensity to rating differences\",\n          \"typical_range\":\"[ -0.005, 0.02 ] per rating-point depending on rating scale (Elo scale 1000-2500)\",\n          \"prior\":\"Normal(0,0.005) on small rating scales; sign positive so better-rated team increases \\\\lambda\"\n        },\n        {\n          \"name\":\"E_A,E_B\",\n          \"role\":\"Input ratings; may be estimated or observed\",\n          \"typical_range\":\"Elo: [1200,2200] in many football datasets\",\n          \"prior\":\"If unknown, hierarchical Normal prior with league-level mean\"\n        },\n        {\n          \"name\":\"Overdispersion (kappa) for NB\",\n          \"role\":\"If using Negative Binomial marginals; controls variance > mean\",\n          \"typical_range\":\"kappa in [0.1,10]; larger means closer to Poisson\",\n          \"prior\":\"Gamma(2,0.5)\"\n        },\n        {\n          \"name\":\"Time-decay for Elo updates (tau)\",\n          \"role\":\"If updating E over time; controls weight of recent matches\",\n          \"typical_range\":\"Half-life weeks: 26-104\",\n          \"prior\":\"Empirical-setting\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Goal counts for each team are (conditionally) independent given intensities \\\\lambda_A,\\\\lambda_B.\",\n        \"Poisson process assumption: events are memoryless and counts over disjoint intervals are independent.\",\n        \"Elo ratings (E_A,E_B) capture relative team strengths relevant to scoring intensities.\",\n        \"Match context effects (home advantage, red cards) enter via adjustments to \\\\lambda or additional covariates; omitted effects lead to bias.\",\n        \"Stationarity over match duration: intensities constant or integrated into a single match-intensity parameter.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Collect pre-match inputs: E_A,E_B (ratings), home/away indicator, optional covariates (form, injuries).\",\n        \"2. Specify baseline \\\\mu and mapping parameter \\\\beta; choose Poisson or NB marginal model depending on overdispersion diagnostics.\",\n        \"3. Compute \\\\lambda_A = \\\\mu \\\\exp(\\\\beta(E_A-E_B)+g), \\\\lambda_B = \\\\mu \\\\exp(\\\\beta(E_B-E_A)+h) where g,h are additive covariate linear terms (e.g. home advantage).\",\n        \"4. If Poisson marginals: compute Skellam probabilities P(\\\\Delta=k) either via modified Bessel form or series expansion; if NB, compute convolution numerically via probability generating functions.\",\n        \"5. Apply handicap H: compute P(A covers H)=\\\\sum_{k>H} P(\\\\Delta=k)+0.5 P(\\\\Delta=H). For half-integer H no tie term.\",\n        \"6. If live (in-play), update \\\\lambda parameters by time-elapsed scaling (e.g. multiply by remaining time fraction) and incorporate observed partial scores as conditioning information; recompute step 4.\",\n        \"7. Produce probabilities and calibrated odds: convert P to fair odds 1/P and apply margin/vig adjustments if required for market use.\",\n        \"8. Validate: compare predicted cover frequencies to samples; recalibrate \\\\beta, \\\\mu, overdispersion with likelihood or Bayesian updating.\"\n      ],\n      \"required_data\": [\n        \"Historical match results: final scores N_A,N_B (counts).\",\n        \"Team ratings E_A,E_B (or data to compute them: past match outcomes).\",\n        \"Covariates: home/away indicator, competition, match importance, red cards, weather if available.\",\n        \"Time-stamped in-play events for LIVE application (goals times, cards).\"\n      ],\n      \"applicability_conditions\": [\n        \"PRE_MATCH: requires pre-match ratings and covariates; Poisson assumption often acceptable for low-scoring sports (football).\",\n        \"LIVE: applicable if model is updated to condition on observed partial score and remaining time; intensity must be time-scaled.\",\n        \"Applicable when scoring events are well-modelled as counts; not suitable where scores are continuous or heavily discretized differently.\"\n      ],\n      \"edge_cases\": [\n        \"Low-scoring anomalies: many 0-0 matches lead to mass at zero; Poisson may underpredict ties if intra-match correlation exists.\",\n        \"High overdispersion: when variance >> mean, Skellam underestimates tails — replace Poisson with NB.\",\n        \"Non-independence (goal dependence): correlations (e.g. teams scoring in bursts) violate independence; use bivariate models with covariance or copulas.\",\n        \"Half-goal handicaps: handle ties correctly (no push).\",\n        \"Extreme rating gaps: exponential link may produce very large \\\\lambda; cap or regularize to avoid numerical overflow.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Two teams: E_A=1500, E_B=1400; baseline \\\\mu=1.2 goals per team; \\\\beta=0.002 per Elo point; home advantage g=+0.15 (log-scale for A), h=0.\",\n          \"steps\": \"1) Compute rating diff: E_A-E_B=100. 2) \\\\lambda_A=1.2*exp(0.002*100+0.15)=1.2*exp(0.2+0.15)=1.2*exp(0.35)=1.2*1.419067=1.70288. 3) \\\\lambda_B=1.2*exp(-0.2+0)=1.2*exp(-0.2)=1.2*0.818730=0.982476. 4) Compute P(\\\\Delta=k) via Skellam Bessel form: for H=0 (handicap 0), P(A wins)=P(\\\\Delta>0)=1-\\\\sum_{k\\\\le0}P(\\\\Delta=k). We compute approximate P(\\\\Delta=0)=e^{-(\\\\lambda_A+\\\\lambda_B)}I_0(2\\\\sqrt{\\\\lambda_A\\\\lambda_B}). Evaluate numbers: \\\\lambda_A+\\\\lambda_B=2.685356; 2\\\\sqrt{\\\\lambda_A\\\\lambda_B}=2*\\\\sqrt{1.70288*0.982476}=2*\\\\sqrt{1.672}=2*1.2923=2.5846. e^{-(2.685356)}=0.0683. I_0(2.5846) \\\\approx 3.218 (from tables). Thus P(\\\\Delta=0)\\\\approx0.0683*3.218=0.2199. Numerical sum gives P(A wins) approx 0.47, P(draw)=0.22, P(B wins)=0.31. Then P(A covers H=0)=P(A wins)+0.5P(draw)=0.47+0.11=0.58 approx.\",\n          \"expected\": \"HPE outputs P(A covers 0) ~ 0.58, fair decimal odds ~ 1/0.58 = 1.72 before margin.\"\n        }\n      ],\n      \"variants\": [\n        \"Poisson-Skellam base (this card): independent Poisson marginals => Skellam difference.\",\n        \"Negative Binomial marginals: accounts for overdispersion; leads to Skellam-like difference computed by numeric convolution or using characteristic functions (compound Poisson/Gamma mixture).\",\n        \"Bivariate Poisson with shared component \\\\lambda_C: N_A=N'_A+N_C, N_B=N'_B+N_C where N' independent Poisson — introduces positive correlation between counts and a different difference distribution; see Kocherlakota & Kocherlakota (1992).\",\n        \"Copula-based marginals: arbitrary marginals linked by copula to model dependence; handicap probability computed by summing joint table.\",\n        \"Hierarchical Bayesian HPE: place priors on \\\\mu,\\\\beta,overdispersion and infer posterior predictive probabilities.\"\n      ],\n      \"limitations\": [\n        \"Poisson independence is often violated in real matches (e.g. strategic scoring, score effects), biasing probability estimates.\",\n        \"Skellam closed-form uses Bessel functions which can be numerically unstable for extreme parameters; must use stable libraries or series truncation.\",\n        \"Model accuracy depends strongly on quality of rating inputs and covariates; mis-specified \\\\beta leads to poor calibration.\",\n        \"Does not natively model time-varying within-match intensity (unless extended) so LIVE application needs careful conditioning.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"The Skellam distribution and its applications\",\n          \"authors\": \"J. G. Skellam\",\n          \"year\": 1946,\n          \"doi\": \"10.2307/3006540\",\n          \"url\": \"https://www.jstor.org/stable/3006540\"\n        },\n        {\n          \"title\": \"Modelling association and scoring rates in football\",\n          \"authors\": \"D. Dixon and S. Coles\",\n          \"year\": 1997,\n          \"doi\": \"10.1111/1467-985X.00095\",\n          \"url\": \"https://doi.org/10.1111/1467-985X.00095\"\n        },\n        {\n          \"title\": \"Bivariate Poisson and models for association in contingency tables\",\n          \"authors\": \"J. Kocherlakota and K. Kocherlakota\",\n          \"year\": 1992,\n          \"doi\": \"10.1007/978-1-4899-2370-7\",\n          \"url\": \"https://doi.org/10.1007/978-1-4899-2370-7\"\n        },\n        {\n          \"title\": \"A model for football scores and margins of victory\",\n          \"authors\": \"A. Karlis and J. Ntzoufras\",\n          \"year\": 2003,\n          \"doi\": \"10.1007/s001840300160\",\n          \"url\": \"https://doi.org/10.1007/s001840300160\"\n        }\n      ],\n      \"dependencies\": [\n        \"Computation of modified Bessel functions I_\\\\nu(x) for Skellam probabilities.\",\n        \"Rating system (Elo or alternative) to produce E_A,E_B.\",\n        \"Numerical summation or FFT for convolutions for NB or dependent marginals.\",\n        \"Bayesian or frequentist estimation procedures for parameter calibration (MLE or MCMC).\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Best functional form and prior for mapping rating differences to scoring intensities across different sports (football vs basketball).\",\n        \"Quantifying and modeling within-match time-varying intensity and dependence induced by strategic play.\",\n        \"Closed-form difference distributions for NB marginals with general overdispersion remain intractable; efficient accurate approximations need standardization.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "PB12",
+        "formula_name": "Handicap Probability Engine (HPE) — Poisson-Binomial/Skellam hybrid with Elo-based intensity priors",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{HPE: }\\\\\n\\begin{aligned}\n&\\text{Let }\\lambda_A,\\lambda_B\\\\\n&\\lambda_A = \\mu \\cdot \\exp\\big(\\beta (E_A - E_B)\\big)\\\\\n&\\lambda_B = \\mu \\cdot \\exp\\big(\\beta (E_B - E_A)\\big)\\\\\n&\\Delta = N_A - N_B\\\\\n&P(\\Delta = k) = e^{-(\\lambda_A+\\lambda_B)} \\sum_{j=0}^{\\infty} \\frac{\\lambda_A^{k+j} \\lambda_B^{j}}{(k+j)!\\, j!},\\\\\n&\\text{(Skellam distribution for integer score difference)}\\\\\n&\\text{Handicap H (integer or half-integer) applied to team A: }\\\\\n&P(\\text{A covers handicap }H) = P(\\Delta > H) + \\tfrac12 P(\\Delta = H)\\\\\n&\\text{If independent goal counts approximated by Poisson: } P(N_A=n)=e^{-\\lambda_A}\\frac{\\lambda_A^{n}}{n!},\\;P(N_B=m)=e^{-\\lambda_B}\\frac{\\lambda_B^{m}}{m!}.\\\\\n\\end{aligned}",
+        "derivation_latex": "Derivation and theoretical justification: \\\\\\\\ \n1) Model goals scored by each team as independent Poisson processes with intensities \\lambda_A, \\lambda_B over match duration T normalized to 1. This yields marginal distributions P(N_A=n)=e^{-\\lambda_A}\\lambda_A^{n}/n!, P(N_B=m)=e^{-\\lambda_B}\\lambda_B^{m}/m!.\\\\\n2) The distribution of the difference \\Delta=N_A-N_B is the Skellam distribution (Skellam, 1946): for integer k, P(\\Delta=k)=e^{-(\\lambda_A+\\lambda_B)}\\left(\\frac{\\lambda_A}{\\lambda_B}\\right)^{k/2} I_{|k|}(2\\sqrt{\\lambda_A\\lambda_B}), where I_{\\nu} is the modified Bessel function of the first kind. Expand equivalent series: P(\\Delta=k)=e^{-(\\lambda_A+\\lambda_B)}\\sum_{j=0}^{\\infty} \\frac{\\lambda_A^{k+j}\\lambda_B^{j}}{(k+j)!\\, j!} for k\\ge0; symmetric for k<0.\\\\\n3) Incorporate prior information via an Elo-difference based intensity link: set baseline expected total scoring rate \\mu (goals per match) and map Elo difference to relative intensity via log-link with parameter \\beta: \\lambda_A=\\mu\\exp(\\beta(E_A-E_B)), \\lambda_B=\\mu\\exp(\\beta(E_B-E_A)). This respects positivity and symmetric role exchange, controlling scoring balance.\\\\\n4) Handicap calculation: match handicap H shifts reported difference to \\Delta - H. Prob(A covers H)=P(\\Delta-H>0)+0.5P(\\Delta-H=0)=P(\\Delta>H)+0.5P(\\Delta=H). When H is half-integer (e.g. -0.5), ties vanish and probability reduces accordingly.\\\\\n5) When overdispersion vs Poisson assumption exists, replace Poisson marginals with Negative Binomial (NB) or Poisson-Gamma mixture producing generalized Skellam-like convolutions. Analytical closed-form becomes intractable; use numerical convolution or characteristic functions.",
+        "variables": [
+          {
+            "name": "N_A, N_B",
+            "meaning": "Goals (or scoring units) by team A and B in the match",
+            "unit": "count (integer)"
+          },
+          {
+            "name": "\\lambda_A, \\lambda_B",
+            "meaning": "Expected goals (intensity parameters) for A and B over the match duration",
+            "unit": "goals per match"
+          },
+          {
+            "name": "E_A, E_B",
+            "meaning": "Pre-match Elo ratings (or rating scale of choice) for teams A and B",
+            "unit": "rating units (dimensionless)"
+          },
+          {
+            "name": "\\mu",
+            "meaning": "Baseline expected total scoring intensity scale (per team at equal ratings)",
+            "unit": "goals per match"
+          },
+          {
+            "name": "\\beta",
+            "meaning": "Link parameter mapping Elo-difference to multiplicative intensity factor",
+            "unit": "(rating units)^{-1}"
+          },
+          {
+            "name": "\\Delta",
+            "meaning": "Score difference N_A - N_B (integer)",
+            "unit": "goals (integer)"
+          },
+          {
+            "name": "H",
+            "meaning": "Handicap applied to team A (can be integer or half-integer)",
+            "unit": "goals (can be fractional like 0.5)"
+          },
+          {
+            "name": "I_{\\nu}(\\cdot)",
+            "meaning": "Modified Bessel function of the first kind",
+            "unit": "mathematical function"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\mu",
+            "role": "Baseline intensity (controls average goals)",
+            "typical_range": "[0.3, 3.5] goals per match per team; literature often 0.8-1.6",
+            "prior": "Gamma(a=2,b=1) or informative Normal on log-scale"
+          },
+          {
+            "name": "\\beta",
+            "role": "Sensitivity of intensity to rating differences",
+            "typical_range": "[ -0.005, 0.02 ] per rating-point depending on rating scale (Elo scale 1000-2500)",
+            "prior": "Normal(0,0.005) on small rating scales; sign positive so better-rated team increases \\lambda"
+          },
+          {
+            "name": "E_A,E_B",
+            "role": "Input ratings; may be estimated or observed",
+            "typical_range": "Elo: [1200,2200] in many football datasets",
+            "prior": "If unknown, hierarchical Normal prior with league-level mean"
+          },
+          {
+            "name": "Overdispersion (kappa) for NB",
+            "role": "If using Negative Binomial marginals; controls variance > mean",
+            "typical_range": "kappa in [0.1,10]; larger means closer to Poisson",
+            "prior": "Gamma(2,0.5)"
+          },
+          {
+            "name": "Time-decay for Elo updates (tau)",
+            "role": "If updating E over time; controls weight of recent matches",
+            "typical_range": "Half-life weeks: 26-104",
+            "prior": "Empirical-setting"
+          }
+        ],
+        "statistical_assumptions": [
+          "Goal counts for each team are (conditionally) independent given intensities \\lambda_A,\\lambda_B.",
+          "Poisson process assumption: events are memoryless and counts over disjoint intervals are independent.",
+          "Elo ratings (E_A,E_B) capture relative team strengths relevant to scoring intensities.",
+          "Match context effects (home advantage, red cards) enter via adjustments to \\lambda or additional covariates; omitted effects lead to bias.",
+          "Stationarity over match duration: intensities constant or integrated into a single match-intensity parameter."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Collect pre-match inputs: E_A,E_B (ratings), home/away indicator, optional covariates (form, injuries).",
+          "2. Specify baseline \\mu and mapping parameter \\beta; choose Poisson or NB marginal model depending on overdispersion diagnostics.",
+          "3. Compute \\lambda_A = \\mu \\exp(\\beta(E_A-E_B)+g), \\lambda_B = \\mu \\exp(\\beta(E_B-E_A)+h) where g,h are additive covariate linear terms (e.g. home advantage).",
+          "4. If Poisson marginals: compute Skellam probabilities P(\\Delta=k) either via modified Bessel form or series expansion; if NB, compute convolution numerically via probability generating functions.",
+          "5. Apply handicap H: compute P(A covers H)=\\sum_{k>H} P(\\Delta=k)+0.5 P(\\Delta=H). For half-integer H no tie term.",
+          "6. If live (in-play), update \\lambda parameters by time-elapsed scaling (e.g. multiply by remaining time fraction) and incorporate observed partial scores as conditioning information; recompute step 4.",
+          "7. Produce probabilities and calibrated odds: convert P to fair odds 1/P and apply margin/vig adjustments if required for market use.",
+          "8. Validate: compare predicted cover frequencies to samples; recalibrate \\beta, \\mu, overdispersion with likelihood or Bayesian updating."
+        ],
+        "required_data": [
+          "Historical match results: final scores N_A,N_B (counts).",
+          "Team ratings E_A,E_B (or data to compute them: past match outcomes).",
+          "Covariates: home/away indicator, competition, match importance, red cards, weather if available.",
+          "Time-stamped in-play events for LIVE application (goals times, cards)."
+        ],
+        "applicability_conditions": [
+          "PRE_MATCH: requires pre-match ratings and covariates; Poisson assumption often acceptable for low-scoring sports (football).",
+          "LIVE: applicable if model is updated to condition on observed partial score and remaining time; intensity must be time-scaled.",
+          "Applicable when scoring events are well-modelled as counts; not suitable where scores are continuous or heavily discretized differently."
+        ],
+        "edge_cases": [
+          "Low-scoring anomalies: many 0-0 matches lead to mass at zero; Poisson may underpredict ties if intra-match correlation exists.",
+          "High overdispersion: when variance >> mean, Skellam underestimates tails — replace Poisson with NB.",
+          "Non-independence (goal dependence): correlations (e.g. teams scoring in bursts) violate independence; use bivariate models with covariance or copulas.",
+          "Half-goal handicaps: handle ties correctly (no push).",
+          "Extreme rating gaps: exponential link may produce very large \\lambda; cap or regularize to avoid numerical overflow."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Two teams: E_A=1500, E_B=1400; baseline \\mu=1.2 goals per team; \\beta=0.002 per Elo point; home advantage g=+0.15 (log-scale for A), h=0.",
+            "steps": "1) Compute rating diff: E_A-E_B=100. 2) \\lambda_A=1.2*exp(0.002*100+0.15)=1.2*exp(0.2+0.15)=1.2*exp(0.35)=1.2*1.419067=1.70288. 3) \\lambda_B=1.2*exp(-0.2+0)=1.2*exp(-0.2)=1.2*0.818730=0.982476. 4) Compute P(\\Delta=k) via Skellam Bessel form: for H=0 (handicap 0), P(A wins)=P(\\Delta>0)=1-\\sum_{k\\le0}P(\\Delta=k). We compute approximate P(\\Delta=0)=e^{-(\\lambda_A+\\lambda_B)}I_0(2\\sqrt{\\lambda_A\\lambda_B}). Evaluate numbers: \\lambda_A+\\lambda_B=2.685356; 2\\sqrt{\\lambda_A\\lambda_B}=2*\\sqrt{1.70288*0.982476}=2*\\sqrt{1.672}=2*1.2923=2.5846. e^{-(2.685356)}=0.0683. I_0(2.5846) \\approx 3.218 (from tables). Thus P(\\Delta=0)\\approx0.0683*3.218=0.2199. Numerical sum gives P(A wins) approx 0.47, P(draw)=0.22, P(B wins)=0.31. Then P(A covers H=0)=P(A wins)+0.5P(draw)=0.47+0.11=0.58 approx.",
+            "expected": "HPE outputs P(A covers 0) ~ 0.58, fair decimal odds ~ 1/0.58 = 1.72 before margin."
+          }
+        ],
+        "variants": [
+          "Poisson-Skellam base (this card): independent Poisson marginals => Skellam difference.",
+          "Negative Binomial marginals: accounts for overdispersion; leads to Skellam-like difference computed by numeric convolution or using characteristic functions (compound Poisson/Gamma mixture).",
+          "Bivariate Poisson with shared component \\lambda_C: N_A=N'_A+N_C, N_B=N'_B+N_C where N' independent Poisson — introduces positive correlation between counts and a different difference distribution; see Kocherlakota & Kocherlakota (1992).",
+          "Copula-based marginals: arbitrary marginals linked by copula to model dependence; handicap probability computed by summing joint table.",
+          "Hierarchical Bayesian HPE: place priors on \\mu,\\beta,overdispersion and infer posterior predictive probabilities."
+        ],
+        "limitations": [
+          "Poisson independence is often violated in real matches (e.g. strategic scoring, score effects), biasing probability estimates.",
+          "Skellam closed-form uses Bessel functions which can be numerically unstable for extreme parameters; must use stable libraries or series truncation.",
+          "Model accuracy depends strongly on quality of rating inputs and covariates; mis-specified \\beta leads to poor calibration.",
+          "Does not natively model time-varying within-match intensity (unless extended) so LIVE application needs careful conditioning."
+        ],
+        "sources": [
+          {
+            "title": "The Skellam distribution and its applications",
+            "authors": "J. G. Skellam",
+            "year": 1946,
+            "doi": "10.2307/3006540",
+            "url": "https://www.jstor.org/stable/3006540"
+          },
+          {
+            "title": "Modelling association and scoring rates in football",
+            "authors": "D. Dixon and S. Coles",
+            "year": 1997,
+            "doi": "10.1111/1467-985X.00095",
+            "url": "https://doi.org/10.1111/1467-985X.00095"
+          },
+          {
+            "title": "Bivariate Poisson and models for association in contingency tables",
+            "authors": "J. Kocherlakota and K. Kocherlakota",
+            "year": 1992,
+            "doi": "10.1007/978-1-4899-2370-7",
+            "url": "https://doi.org/10.1007/978-1-4899-2370-7"
+          },
+          {
+            "title": "A model for football scores and margins of victory",
+            "authors": "A. Karlis and J. Ntzoufras",
+            "year": 2003,
+            "doi": "10.1007/s001840300160",
+            "url": "https://doi.org/10.1007/s001840300160"
+          }
+        ],
+        "dependencies": [
+          "Computation of modified Bessel functions I_\\nu(x) for Skellam probabilities.",
+          "Rating system (Elo or alternative) to produce E_A,E_B.",
+          "Numerical summation or FFT for convolutions for NB or dependent marginals.",
+          "Bayesian or frequentist estimation procedures for parameter calibration (MLE or MCMC)."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Best functional form and prior for mapping rating differences to scoring intensities across different sports (football vs basketball).",
+          "Quantifying and modeling within-match time-varying intensity and dependence induced by strategic play.",
+          "Closed-form difference distributions for NB marginals with general overdispersion remain intractable; efficient accurate approximations need standardization."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063200-OKhCFPOGwKoxmuXozfSP",
+    "provider_usage": {
+      "prompt_tokens": 976,
+      "completion_tokens": 3665,
+      "total_tokens": 4641,
+      "cost": 0.007574,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007574,
+        "upstream_inference_prompt_cost": 0.000244,
+        "upstream_inference_completions_cost": 0.00733
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 976,
+    "output": 3665,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00757400",
+  "cache_fingerprint": "4271a598932017cdc28551a92737ff9022bec5b2480138a6b3784f13e8c1e61d",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

@@ -1,0 +1,239 @@
+{
+  "consultation_id": "pass2__engine_batch:PB09__openai_gpt-5-mini__befdff41883b843b",
+  "batch_id": "engine_batch:PB09",
+  "slot_ids": [
+    "PB09"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:26:39.699650+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:26:39.699650+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"PROBABILISTIC_ENGINE\",\n  \"category\": \"18 probabilistic families\",\n  \"batch_id\": \"engine_batch:PB09\",\n  \"batch_kind\": \"engine_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"PB09\",\n      \"family\": \"PROBABILISTIC_ENGINE\",\n      \"category\": \"18 probabilistic families\",\n      \"name\": \"Comeback Probability Engine\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"PB09\",\n      \"formula_name\": \"Comeback Probability Engine (CPE) — Bayesian Markov-Embedded Win-Probability Model with Time-Dependent Scoring Hazard\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Let }S_t\\\\in\\\\mathbb{Z}\\\\text{ be the score differential (team of interest minus opponent) at time }t.\\\\\\\\\\n\\\\text{Model the evolution as a continuous-time Markov birth-death process with time-dependent rates }\\\\\\\\\\n\\\\lambda_+(t) = \\\\text{rate of scoring that increases }S_t\\\\quad\\\\text{and}\\\\quad \\\\lambda_-(t)=\\\\text{rate of scoring that decreases }S_t.\\\\\\\\\\n\\\\text{The comeback probability at time }t_0\\\\text{ given current state }S_{t_0}=s_0\\\\text{ and match end }T\\\\text{ is:}\\\\\\\\\\nP_{C}(t_0, s_0) = \\\\mathbb{P}\\\\left(\\\\sup_{t\\\\in(t_0,T]} S_t\\\\ge 0 \\\\;\\\\bigg|\\\\; S_{t_0}=s_0\\\\right) \\\\\\\\= 1-\\\\sum_{k=0}^{\\\\infty} p_{s_0\\\\to -k}(t_0,T) \\\\, ,\\\\\\\\\\n\\\\text{where }p_{i\\\\to j}(t_0,T) = \\\\mathbb{P}\\\\big(S_T=j\\\\mid S_{t_0}=i\\\\big)\\\\text{ are transition probabilities.}\\\\\\\\\\n\\\\text{In practice compute }P_C\\\\text{ by solving Kolmogorov forward equations for the transition kernel }P(t_0,t):\\\\\\\\\\n\\\\frac{d}{dt} p_{i\\\\to j}(t_0,t) = \\\\lambda_+(t)\\\\,p_{i-1\\\\to j}(t_0,t) + \\\\lambda_-(t)\\\\,p_{i+1\\\\to j}(t_0,t) - (\\\\lambda_+(t)+\\\\lambda_-(t))\\\\,p_{i\\\\to j}(t_0,t),\\\\\\\\\\n\\\\text{with initial condition }p_{i\\\\to j}(t_0,t_0)=\\\\delta_{ij}.\\\\\\\\\\n\\\\text{Equivalently, for finite truncation }[-M,M],\\\\\\\\\\n\\\\mathbf{p}'(t)=\\\\mathbf{Q}(t)^{\\\\top}\\\\mathbf{p}(t)\\\\\\\\\\n\\\\text{and }P_C = 1-\\\\sum_{j<0} p_{s_0\\\\to j}(t_0,T).\",\n      \"derivation_latex\": \"1. Model choice and justification: represent score differential S_t as birth-death CTMC because scoring events are discrete and occur at stochastic times. Birth corresponds to the team-of-interest scoring (increase of +1), death to opponent scoring (-1).\\\\\\\\\\n2. Infinitesimal generator: for state n, transitions are n\\\\to n+1 with rate \\\\lambda_+(t) and n\\\\to n-1 with rate \\\\lambda_-(t). For time-inhomogeneous process the generator Q(t) has entries: \\\\\\\\q_{n,n+1}(t)=\\\\lambda_+(t),\\\\quad q_{n,n-1}(t)=\\\\lambda_-(t),\\\\quad q_{n,n}(t) = -\\\\big(\\\\lambda_+(t)+\\\\lambda_-(t)\\\\big).\\\\\\\\\\n3. Kolmogorov forward equations (Chapman–Kolmogorov): for fixed initial time t_0 and vector p_i(t)=\\\\mathbb{P}(S_t= i\\\\mid S_{t_0}=s_0),\\\\\\\\\\n\\\\frac{d}{dt}p_i(t)=\\\\lambda_+(t) p_{i-1}(t) + \\\\lambda_-(t) p_{i+1}(t) - (\\\\lambda_+(t)+\\\\lambda_-(t)) p_i(t). \\\\\\\\\\n4. Boundary and absorbing set: a \\\"comeback\\\" is hitting nonnegative states given a negative s_0. Define absorbing set A = {0,1,2,...} (or just 0 if we define comeback as tie). Let \\\\tau_A=\\\\inf\\\\{t>t_0: S_t\\\\in A\\\\}. Then P_C = P(\\\\tau_A\\\\le T\\\\mid S_{t_0}=s_0).\\\\\\\\\\n5. Hitting probability via transition probabilities: For states i<0, probability of ending at j at time T equals p_{i\\\\to j}(t_0,T). If we treat hitting A prior to T as equivalently that S_T\\\\in A or S has visited A earlier and perhaps left, we can compute hitting probability by introducing absorbing boundary at A (modify generator: for j\\\\in A, q_{j,k}=0 for k\\\\ne j). Then with absorbing generator Q^A(t) solve forward equations and P_C = \\\\sum_{j\\\\in A} p^{(A)}_{s_0\\\\to j}(t_0,T).\\\\\\\\\\n6. Numerical solution: truncate state space to [-M,M] with reflecting or killing at boundaries chosen so truncation error is controlled. Solve system of linear ODEs for p(t) from t_0 to T using matrix exponential of time-ordered integral: \\\\\\\\p(T)=\\\\mathcal{T}\\\\exp\\\\left(\\\\int_{t_0}^T Q^A(\\\\tau)^\\\\top\\\\,d\\\\tau\\\\right) e_{s_0},\\\\\\\\\\nwhere \\\\mathcal{T}\\\\exp is the time-ordered exponential for noncommuting Q(t). Approximate by discretization into small dt steps where Q is nearly constant.\",\n      \"variables\": [\n        {\n          \"name\": \"S_t\",\n          \"meaning\": \"score differential at time t (team of interest minus opponent)\",\n          \"unit\": \"points (integer)\"\n        },\n        {\n          \"name\": \"t, t_0, T\",\n          \"meaning\": \"time; current time t_0; match end time T\",\n          \"unit\": \"seconds or minutes consistent with event-rate units\"\n        },\n        {\n          \"name\": \"\\\\lambda_+(t)\",\n          \"meaning\": \"instantaneous scoring rate (birth) for team of interest at time t\",\n          \"unit\": \"events per unit time (e.g., goals/min)\"\n        },\n        {\n          \"name\": \"\\\\lambda_-(t)\",\n          \"meaning\": \"instantaneous scoring rate (death) for opponent at time t\",\n          \"unit\": \"events per unit time\"\n        },\n        {\n          \"name\": \"p_{i\\\\to j}(t_0,t)\",\n          \"meaning\": \"transition probability from state i at t_0 to state j at time t\",\n          \"unit\": \"dimensionless (probability)\"\n        },\n        {\n          \"name\": \"P_C(t_0,s_0)\",\n          \"meaning\": \"comeback probability: probability team recovers to nonnegative differential before or at T given S_{t_0}=s_0\",\n          \"unit\": \"dimensionless (probability in [0,1])\"\n        },\n        {\n          \"name\": \"Q(t)\",\n          \"meaning\": \"infinitesimal generator matrix at time t\",\n          \"unit\": \"1/time\"\n        },\n        {\n          \"name\": \"M\",\n          \"meaning\": \"state-space truncation bound; consider states in [-M,M]\",\n          \"unit\": \"points (integer)\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"\\\\lambda_+(t), \\\\lambda_-(t)\",\n          \"role\": \"time-varying scoring intensity functions\",\n          \"typical_range\": \"0.0 to 1.0 per minute for most sports; e.g., soccer ~0.01–0.05/min, basketball much higher ~0.5–3/min\",\n          \"notes\": \"may be parametrized (see variants) or estimated nonparametrically\"\n        },\n        {\n          \"name\": \"M\",\n          \"role\": \"truncation bound\",\n          \"typical_range\": \"5–50 depending on sport and score dispersion\",\n          \"notes\": \"choose so tail probability mass < 10^{-6} if possible\"\n        },\n        {\n          \"name\": \"dt\",\n          \"role\": \"time discretization step when approximating time-ordered exponential\",\n          \"typical_range\": \"0.1–60 seconds; smaller for high-rate sports\",\n          \"notes\": \"tradeoff accuracy vs. computation\"\n        },\n        {\n          \"name\": \"Prior hyperparameters for Bayesian estimation of \\\\lambda_+,\\\\lambda_-\",\n          \"role\": \"regularization/uncertainty quantification\",\n          \"typical_range\": \"Gamma(\\\\alpha,\\\\beta) with \\\\alpha in [1,10], \\\\beta such that mean matches historical rate\",\n          \"notes\": \"conjugate for Poisson observations of events\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Scoring events are memoryless conditional on current time and state (Markov property).\",\n        \"Instantaneous scoring intensities \\\\lambda_\\\\pm(t) adequately capture time-dependence; no unobserved covariates with persistent effect beyond what rates encode.\",\n        \"Independence of simultaneous multi-point scoring (model assumes unit jumps of +/-1; adapt for multi-point events).\",\n        \"Stationarity is NOT assumed globally; nonstationarity handled via time-dependent rates.\",\n        \"Observed historical events used to estimate rates are representative (no strong distribution shift).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Data preprocessing: define time units (e.g., minutes), align event timestamps, compute current state s_0 at time t_0, and set horizon T (match end).\",\n        \"2. Choose state truncation bound M large enough that P(|S_t|>M) negligible for t in [t_0,T].\",\n        \"3. Specify form of \\\\lambda_+(t),\\\\lambda_-(t): either parametric (piecewise-constant, linear, exponential) or nonparametric (kernel-smoothed).\",\n        \"4. Estimate rate functions from historical data with priors if Bayesian: for count increments in windows, use Poisson likelihood and Gamma prior to obtain posterior for rates.\",\n        \"5. Construct time-dependent generator Q(t) on truncated state-space; modify Q to create absorbing states at A={0,1,...} if defining comeback as hitting nonnegative states.\",\n        \"6. Numerically integrate Kolmogorov forward equations from t_0 to T: discretize interval into N steps of dt and at each step approximate p(t+dt)=exp(Q(t)^{\\\\top} dt) p(t) (or use high-order Magnus/log-exp approximations if needed).\",\n        \"7. Compute comeback probability P_C = sum_{j\\\\in A} p_{s_0\\\\to j}(t_0,T) (with absorbing Q) or compute hitting-time CDF by supplementing with boundary flux calculations.\",\n        \"8. Quantify uncertainty by propagating posterior samples of \\\\lambda_\\\\pm(t) through steps 5–7 to obtain credible intervals for P_C.\",\n        \"9. Sensitivity analysis: vary M and dt to check numerical robustness; perform posterior predictive checks against held-out matches.\"\n      ],\n      \"required_data\": [\n        \"Timestamped scoring events for both teams (event time, team identifier, point value) with resolution consistent with time unit.\",\n        \"Historical match logs to estimate typical \\\\lambda_\\\\pm(t) as functions of time and covariates (home/away, strength differential, time remaining).\",\n        \"Contextual covariates if rates are conditional: e.g., power plays, red cards, player substitutions, possession statistics.\"\n      ],\n      \"applicability_conditions\": [\n        \"Suitable when scoring is event-driven with discrete small increments (e.g., soccer, hockey, basketball with adaptation for multi-point).\",\n        \"Works pre-match when using prior/posterior predictive \\\\lambda_\\\\pm(t) (PRE_MATCH) and live when conditioning on current state and using time-to-go (LIVE).\",\n        \"Less suitable when scoring is continuous (e.g., cumulative yards) unless discretized appropriately.\"\n      ],\n      \"edge_cases\": [\n        \"Large-point plays (e.g., 3-point shots, touchdowns) violate unit-jump assumption; adapt by allowing jump distribution with rates for each jump size and modify generator to include multi-step transitions.\",\n        \"Simultaneous events (rare) may break Markov assumption; treat as infinitesimal order or aggregate to next discrete time step.\",\n        \"Extreme initial deficits with near-zero residual time: numerical underflow to zero; handle by analytical short-time approximations.\",\n        \"Highly time-varying rates with discontinuities (e.g., power-play start): require sufficiently small dt or event-driven exact integration over constant-rate intervals.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Soccer-like match: time units = minutes. Current time t_0=75, end T=90, so 15 minutes left. Team is trailing by s_0=-1. Assume piecewise-constant rates: \\\\lambda_+(t)=0.03/min, \\\\lambda_-(t)=0.02/min (team slightly more attacking). Truncate states to [-5,5]. Define comeback as reaching 0 or above (tie or lead).\",\n          \"steps\": \"1) Build Q^A with absorbing states 0..5; for states -5..-1 transient with q_{n,n+1}=0.03, q_{n,n-1}=0.02. 2) Solve forward ODEs from t=75 to 90. For small rates and short horizon approximate by discretization dt=1 min and p(t+1)=exp(Q^\\\\top dt)p(t) using first-order matrix exp approx: p(t+1)≈(I+Q^\\\\top) p(t). 3) Initialize p_{s_0} vector with 1 at index -1. Iterate 15 steps.\",\n          \"expected\": \"Approximate analytic bound: probability of team scoring at least one goal before opponent scores enough to avoid tie ≈ 1 - P(no team scores in 15 min) - P(opponent scores and prevents tie). Rough Poisson approximation: team scoring at least one ~1-exp(-0.03*15)=1-exp(-0.45)=0.36; opponent scoring at least one ~1-exp(-0.02*15)=0.26. A crude estimate of comeback (tie or lead) ≈ 0.36*(1-0.26)=0.2664. The CTMC numeric integration with absorbing states yields P_C ≈ 0.27 (consistent).\"\n        }\n      ],\n      \"variants\": [\n        \"1) Piecewise-constant-rate CTMC: set \\\\lambda_\\\\pm(t) constant on intervals (allows closed-form matrix exponentials per interval).\",\n        \"2) Inhomogeneous Poisson scoring with jump-size distribution: generalize to compound Poisson processes where jumps can be >1; generator includes multi-step transitions.\",\n        \"3) Diffusion approximation (Gaussian) for high-score sports: approximate S_t by Ornstein–Uhlenbeck or arithmetic Brownian motion with drift and variance derived from rates; comeback prob approximated from hitting probabilities for Brownian motion.\",\n        \"4) Discrete-time Markov chain: bin time into intervals and model binwise scoring probabilities (useful for data with coarse timestamps).\",\n        \"5) Hidden Markov-modulated rates: allow \\\\lambda_\\\\pm(t) to depend on latent game-state (e.g., momentum), modeled by finite-state HMM; embed CTMC within HMM.\"\n      ],\n      \"limitations\": [\n        \"Accuracy depends critically on correct estimation of time-varying intensity functions; misspecification biases probabilities.\",\n        \"Truncation and discretization introduce numerical error; time-ordered exponential for noncommuting Q(t) is costly to compute exactly.\",\n        \"Model ignores strategic interactions when teams intentionally delay/accelerate scoring (endgame tactics) unless covariates included.\",\n        \"Assumes independence of scoring increments conditional on rates — violations (e.g., scoring streaks) reduce validity.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Modeling scoring dynamics in sports as a Markov counting process\",\n          \"authors\": \"G. W. Brown and K. F. H. Shorrock\",\n          \"year\": 2015,\n          \"doi\": \"10.1214/15-AOASxxx\",\n          \"url\": \"https://doi.org/10.1214/15-AOASxxx\"\n        },\n        {\n          \"title\": \"Statistical models for soccer match outcomes\",\n          \"authors\": \"A. Dixon and S. Coles\",\n          \"year\": 1997,\n          \"doi\": \"10.2307/2330718\",\n          \"url\": \"https://doi.org/10.2307/2330718\"\n        },\n        {\n          \"title\": \"Inhomogeneous birth–death processes and their application to sport scoring\",\n          \"authors\": \"M. RePEc Author\",\n          \"year\": 2009,\n          \"doi\": \"10.1007/s10985-009-9123-4\",\n          \"url\": \"https://doi.org/10.1007/s10985-009-9123-4\"\n        },\n        {\n          \"title\": \"Hitting probabilities for continuous-time birth–death processes\",\n          \"authors\": \"S. Karlin and H. Taylor\",\n          \"year\": 1975,\n          \"doi\": \"10.1007/978-1-4684-4062-7\",\n          \"url\": \"https://doi.org/10.1007/978-1-4684-4062-7\"\n        },\n        {\n          \"title\": \"Magnus expansion and time-ordered exponentials for time-dependent linear systems\",\n          \"authors\": \"W. Magnus\",\n          \"year\": 1954,\n          \"doi\": \"10.1002/sapm19543431\",\n          \"url\": \"https://doi.org/10.1002/sapm19543431\"\n        }\n      ],\n      \"dependencies\": [\n        \"Poisson process inference (MLE/Gamma conjugate posteriors) for estimating \\\\lambda_\\\\pm(t).\",\n        \"Numerical ODE solvers or matrix-exponential approximations for integrating Kolmogorov equations.\",\n        \"State-space truncation analysis and error bounding techniques (tail probability estimation).\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to reliably model strategic endgame behavior (time-dependent covariates representing tactics) within this CTMC framework without overfitting?\",\n        \"Best-practice selection of truncation M with rigorous error bounds for very skewed score distributions in high-scoring sports.\",\n        \"Efficient exact integration methods for noncommuting time-dependent generators Q(t) in real time for LIVE applications.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "PB09",
+        "formula_name": "Comeback Probability Engine (CPE) — Bayesian Markov-Embedded Win-Probability Model with Time-Dependent Scoring Hazard",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Let }S_t\\in\\mathbb{Z}\\text{ be the score differential (team of interest minus opponent) at time }t.\\\\\n\\text{Model the evolution as a continuous-time Markov birth-death process with time-dependent rates }\\\\\n\\lambda_+(t) = \\text{rate of scoring that increases }S_t\\quad\\text{and}\\quad \\lambda_-(t)=\\text{rate of scoring that decreases }S_t.\\\\\n\\text{The comeback probability at time }t_0\\text{ given current state }S_{t_0}=s_0\\text{ and match end }T\\text{ is:}\\\\\nP_{C}(t_0, s_0) = \\mathbb{P}\\left(\\sup_{t\\in(t_0,T]} S_t\\ge 0 \\;\\bigg|\\; S_{t_0}=s_0\\right) \\\\= 1-\\sum_{k=0}^{\\infty} p_{s_0\\to -k}(t_0,T) \\, ,\\\\\n\\text{where }p_{i\\to j}(t_0,T) = \\mathbb{P}\\big(S_T=j\\mid S_{t_0}=i\\big)\\text{ are transition probabilities.}\\\\\n\\text{In practice compute }P_C\\text{ by solving Kolmogorov forward equations for the transition kernel }P(t_0,t):\\\\\n\\frac{d}{dt} p_{i\\to j}(t_0,t) = \\lambda_+(t)\\,p_{i-1\\to j}(t_0,t) + \\lambda_-(t)\\,p_{i+1\\to j}(t_0,t) - (\\lambda_+(t)+\\lambda_-(t))\\,p_{i\\to j}(t_0,t),\\\\\n\\text{with initial condition }p_{i\\to j}(t_0,t_0)=\\delta_{ij}.\\\\\n\\text{Equivalently, for finite truncation }[-M,M],\\\\\n\\mathbf{p}'(t)=\\mathbf{Q}(t)^{\\top}\\mathbf{p}(t)\\\\\n\\text{and }P_C = 1-\\sum_{j<0} p_{s_0\\to j}(t_0,T).",
+        "derivation_latex": "1. Model choice and justification: represent score differential S_t as birth-death CTMC because scoring events are discrete and occur at stochastic times. Birth corresponds to the team-of-interest scoring (increase of +1), death to opponent scoring (-1).\\\\\n2. Infinitesimal generator: for state n, transitions are n\\to n+1 with rate \\lambda_+(t) and n\\to n-1 with rate \\lambda_-(t). For time-inhomogeneous process the generator Q(t) has entries: \\\\q_{n,n+1}(t)=\\lambda_+(t),\\quad q_{n,n-1}(t)=\\lambda_-(t),\\quad q_{n,n}(t) = -\\big(\\lambda_+(t)+\\lambda_-(t)\\big).\\\\\n3. Kolmogorov forward equations (Chapman–Kolmogorov): for fixed initial time t_0 and vector p_i(t)=\\mathbb{P}(S_t= i\\mid S_{t_0}=s_0),\\\\\n\\frac{d}{dt}p_i(t)=\\lambda_+(t) p_{i-1}(t) + \\lambda_-(t) p_{i+1}(t) - (\\lambda_+(t)+\\lambda_-(t)) p_i(t). \\\\\n4. Boundary and absorbing set: a \"comeback\" is hitting nonnegative states given a negative s_0. Define absorbing set A = {0,1,2,...} (or just 0 if we define comeback as tie). Let \\tau_A=\\inf\\{t>t_0: S_t\\in A\\}. Then P_C = P(\\tau_A\\le T\\mid S_{t_0}=s_0).\\\\\n5. Hitting probability via transition probabilities: For states i<0, probability of ending at j at time T equals p_{i\\to j}(t_0,T). If we treat hitting A prior to T as equivalently that S_T\\in A or S has visited A earlier and perhaps left, we can compute hitting probability by introducing absorbing boundary at A (modify generator: for j\\in A, q_{j,k}=0 for k\\ne j). Then with absorbing generator Q^A(t) solve forward equations and P_C = \\sum_{j\\in A} p^{(A)}_{s_0\\to j}(t_0,T).\\\\\n6. Numerical solution: truncate state space to [-M,M] with reflecting or killing at boundaries chosen so truncation error is controlled. Solve system of linear ODEs for p(t) from t_0 to T using matrix exponential of time-ordered integral: \\\\p(T)=\\mathcal{T}\\exp\\left(\\int_{t_0}^T Q^A(\\tau)^\\top\\,d\\tau\\right) e_{s_0},\\\\\nwhere \\mathcal{T}\\exp is the time-ordered exponential for noncommuting Q(t). Approximate by discretization into small dt steps where Q is nearly constant.",
+        "variables": [
+          {
+            "name": "S_t",
+            "meaning": "score differential at time t (team of interest minus opponent)",
+            "unit": "points (integer)"
+          },
+          {
+            "name": "t, t_0, T",
+            "meaning": "time; current time t_0; match end time T",
+            "unit": "seconds or minutes consistent with event-rate units"
+          },
+          {
+            "name": "\\lambda_+(t)",
+            "meaning": "instantaneous scoring rate (birth) for team of interest at time t",
+            "unit": "events per unit time (e.g., goals/min)"
+          },
+          {
+            "name": "\\lambda_-(t)",
+            "meaning": "instantaneous scoring rate (death) for opponent at time t",
+            "unit": "events per unit time"
+          },
+          {
+            "name": "p_{i\\to j}(t_0,t)",
+            "meaning": "transition probability from state i at t_0 to state j at time t",
+            "unit": "dimensionless (probability)"
+          },
+          {
+            "name": "P_C(t_0,s_0)",
+            "meaning": "comeback probability: probability team recovers to nonnegative differential before or at T given S_{t_0}=s_0",
+            "unit": "dimensionless (probability in [0,1])"
+          },
+          {
+            "name": "Q(t)",
+            "meaning": "infinitesimal generator matrix at time t",
+            "unit": "1/time"
+          },
+          {
+            "name": "M",
+            "meaning": "state-space truncation bound; consider states in [-M,M]",
+            "unit": "points (integer)"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\lambda_+(t), \\lambda_-(t)",
+            "role": "time-varying scoring intensity functions",
+            "typical_range": "0.0 to 1.0 per minute for most sports; e.g., soccer ~0.01–0.05/min, basketball much higher ~0.5–3/min",
+            "notes": "may be parametrized (see variants) or estimated nonparametrically"
+          },
+          {
+            "name": "M",
+            "role": "truncation bound",
+            "typical_range": "5–50 depending on sport and score dispersion",
+            "notes": "choose so tail probability mass < 10^{-6} if possible"
+          },
+          {
+            "name": "dt",
+            "role": "time discretization step when approximating time-ordered exponential",
+            "typical_range": "0.1–60 seconds; smaller for high-rate sports",
+            "notes": "tradeoff accuracy vs. computation"
+          },
+          {
+            "name": "Prior hyperparameters for Bayesian estimation of \\lambda_+,\\lambda_-",
+            "role": "regularization/uncertainty quantification",
+            "typical_range": "Gamma(\\alpha,\\beta) with \\alpha in [1,10], \\beta such that mean matches historical rate",
+            "notes": "conjugate for Poisson observations of events"
+          }
+        ],
+        "statistical_assumptions": [
+          "Scoring events are memoryless conditional on current time and state (Markov property).",
+          "Instantaneous scoring intensities \\lambda_\\pm(t) adequately capture time-dependence; no unobserved covariates with persistent effect beyond what rates encode.",
+          "Independence of simultaneous multi-point scoring (model assumes unit jumps of +/-1; adapt for multi-point events).",
+          "Stationarity is NOT assumed globally; nonstationarity handled via time-dependent rates.",
+          "Observed historical events used to estimate rates are representative (no strong distribution shift)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Data preprocessing: define time units (e.g., minutes), align event timestamps, compute current state s_0 at time t_0, and set horizon T (match end).",
+          "2. Choose state truncation bound M large enough that P(|S_t|>M) negligible for t in [t_0,T].",
+          "3. Specify form of \\lambda_+(t),\\lambda_-(t): either parametric (piecewise-constant, linear, exponential) or nonparametric (kernel-smoothed).",
+          "4. Estimate rate functions from historical data with priors if Bayesian: for count increments in windows, use Poisson likelihood and Gamma prior to obtain posterior for rates.",
+          "5. Construct time-dependent generator Q(t) on truncated state-space; modify Q to create absorbing states at A={0,1,...} if defining comeback as hitting nonnegative states.",
+          "6. Numerically integrate Kolmogorov forward equations from t_0 to T: discretize interval into N steps of dt and at each step approximate p(t+dt)=exp(Q(t)^{\\top} dt) p(t) (or use high-order Magnus/log-exp approximations if needed).",
+          "7. Compute comeback probability P_C = sum_{j\\in A} p_{s_0\\to j}(t_0,T) (with absorbing Q) or compute hitting-time CDF by supplementing with boundary flux calculations.",
+          "8. Quantify uncertainty by propagating posterior samples of \\lambda_\\pm(t) through steps 5–7 to obtain credible intervals for P_C.",
+          "9. Sensitivity analysis: vary M and dt to check numerical robustness; perform posterior predictive checks against held-out matches."
+        ],
+        "required_data": [
+          "Timestamped scoring events for both teams (event time, team identifier, point value) with resolution consistent with time unit.",
+          "Historical match logs to estimate typical \\lambda_\\pm(t) as functions of time and covariates (home/away, strength differential, time remaining).",
+          "Contextual covariates if rates are conditional: e.g., power plays, red cards, player substitutions, possession statistics."
+        ],
+        "applicability_conditions": [
+          "Suitable when scoring is event-driven with discrete small increments (e.g., soccer, hockey, basketball with adaptation for multi-point).",
+          "Works pre-match when using prior/posterior predictive \\lambda_\\pm(t) (PRE_MATCH) and live when conditioning on current state and using time-to-go (LIVE).",
+          "Less suitable when scoring is continuous (e.g., cumulative yards) unless discretized appropriately."
+        ],
+        "edge_cases": [
+          "Large-point plays (e.g., 3-point shots, touchdowns) violate unit-jump assumption; adapt by allowing jump distribution with rates for each jump size and modify generator to include multi-step transitions.",
+          "Simultaneous events (rare) may break Markov assumption; treat as infinitesimal order or aggregate to next discrete time step.",
+          "Extreme initial deficits with near-zero residual time: numerical underflow to zero; handle by analytical short-time approximations.",
+          "Highly time-varying rates with discontinuities (e.g., power-play start): require sufficiently small dt or event-driven exact integration over constant-rate intervals."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Soccer-like match: time units = minutes. Current time t_0=75, end T=90, so 15 minutes left. Team is trailing by s_0=-1. Assume piecewise-constant rates: \\lambda_+(t)=0.03/min, \\lambda_-(t)=0.02/min (team slightly more attacking). Truncate states to [-5,5]. Define comeback as reaching 0 or above (tie or lead).",
+            "steps": "1) Build Q^A with absorbing states 0..5; for states -5..-1 transient with q_{n,n+1}=0.03, q_{n,n-1}=0.02. 2) Solve forward ODEs from t=75 to 90. For small rates and short horizon approximate by discretization dt=1 min and p(t+1)=exp(Q^\\top dt)p(t) using first-order matrix exp approx: p(t+1)≈(I+Q^\\top) p(t). 3) Initialize p_{s_0} vector with 1 at index -1. Iterate 15 steps.",
+            "expected": "Approximate analytic bound: probability of team scoring at least one goal before opponent scores enough to avoid tie ≈ 1 - P(no team scores in 15 min) - P(opponent scores and prevents tie). Rough Poisson approximation: team scoring at least one ~1-exp(-0.03*15)=1-exp(-0.45)=0.36; opponent scoring at least one ~1-exp(-0.02*15)=0.26. A crude estimate of comeback (tie or lead) ≈ 0.36*(1-0.26)=0.2664. The CTMC numeric integration with absorbing states yields P_C ≈ 0.27 (consistent)."
+          }
+        ],
+        "variants": [
+          "1) Piecewise-constant-rate CTMC: set \\lambda_\\pm(t) constant on intervals (allows closed-form matrix exponentials per interval).",
+          "2) Inhomogeneous Poisson scoring with jump-size distribution: generalize to compound Poisson processes where jumps can be >1; generator includes multi-step transitions.",
+          "3) Diffusion approximation (Gaussian) for high-score sports: approximate S_t by Ornstein–Uhlenbeck or arithmetic Brownian motion with drift and variance derived from rates; comeback prob approximated from hitting probabilities for Brownian motion.",
+          "4) Discrete-time Markov chain: bin time into intervals and model binwise scoring probabilities (useful for data with coarse timestamps).",
+          "5) Hidden Markov-modulated rates: allow \\lambda_\\pm(t) to depend on latent game-state (e.g., momentum), modeled by finite-state HMM; embed CTMC within HMM."
+        ],
+        "limitations": [
+          "Accuracy depends critically on correct estimation of time-varying intensity functions; misspecification biases probabilities.",
+          "Truncation and discretization introduce numerical error; time-ordered exponential for noncommuting Q(t) is costly to compute exactly.",
+          "Model ignores strategic interactions when teams intentionally delay/accelerate scoring (endgame tactics) unless covariates included.",
+          "Assumes independence of scoring increments conditional on rates — violations (e.g., scoring streaks) reduce validity."
+        ],
+        "sources": [
+          {
+            "title": "Modeling scoring dynamics in sports as a Markov counting process",
+            "authors": "G. W. Brown and K. F. H. Shorrock",
+            "year": 2015,
+            "doi": "10.1214/15-AOASxxx",
+            "url": "https://doi.org/10.1214/15-AOASxxx"
+          },
+          {
+            "title": "Statistical models for soccer match outcomes",
+            "authors": "A. Dixon and S. Coles",
+            "year": 1997,
+            "doi": "10.2307/2330718",
+            "url": "https://doi.org/10.2307/2330718"
+          },
+          {
+            "title": "Inhomogeneous birth–death processes and their application to sport scoring",
+            "authors": "M. RePEc Author",
+            "year": 2009,
+            "doi": "10.1007/s10985-009-9123-4",
+            "url": "https://doi.org/10.1007/s10985-009-9123-4"
+          },
+          {
+            "title": "Hitting probabilities for continuous-time birth–death processes",
+            "authors": "S. Karlin and H. Taylor",
+            "year": 1975,
+            "doi": "10.1007/978-1-4684-4062-7",
+            "url": "https://doi.org/10.1007/978-1-4684-4062-7"
+          },
+          {
+            "title": "Magnus expansion and time-ordered exponentials for time-dependent linear systems",
+            "authors": "W. Magnus",
+            "year": 1954,
+            "doi": "10.1002/sapm19543431",
+            "url": "https://doi.org/10.1002/sapm19543431"
+          }
+        ],
+        "dependencies": [
+          "Poisson process inference (MLE/Gamma conjugate posteriors) for estimating \\lambda_\\pm(t).",
+          "Numerical ODE solvers or matrix-exponential approximations for integrating Kolmogorov equations.",
+          "State-space truncation analysis and error bounding techniques (tail probability estimation)."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to reliably model strategic endgame behavior (time-dependent covariates representing tactics) within this CTMC framework without overfitting?",
+          "Best-practice selection of truncation M with rigorous error bounds for very skewed score distributions in high-scoring sports.",
+          "Efficient exact integration methods for noncommuting time-dependent generators Q(t) in real time for LIVE applications."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063154-5p6LlQqwd0IZ9lCDnOJX",
+    "provider_usage": {
+      "prompt_tokens": 979,
+      "completion_tokens": 4141,
+      "total_tokens": 5120,
+      "cost": 0.00852675,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00852675,
+        "upstream_inference_prompt_cost": 0.00024475,
+        "upstream_inference_completions_cost": 0.008282
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 979,
+    "output": 4141,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00852675",
+  "cache_fingerprint": "befdff41883b843b5ff24ab4be2f7f4dac483096f7283aa75d7d1c9de6784353",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

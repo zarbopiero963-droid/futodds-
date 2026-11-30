@@ -1,0 +1,252 @@
+{
+  "consultation_id": "pass2__standard_batch:182__anthropic_claude-haiku-5.5__ff754b75c3b28b8d",
+  "batch_id": "standard_batch:182",
+  "slot_ids": [
+    "182"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T17:58:17.306333+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:58:17.306333+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Ensemble, Monte Carlo e copule\",\n  \"batch_id\": \"standard_batch:182\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"182\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Ensemble, Monte Carlo e copule\",\n      \"name\": \"Advanced Monte Carlo\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"182\",\n      \"formula_name\": \"Advanced Monte Carlo (variance-reduced Monte Carlo estimation with importance sampling, control variates, and antithetic variates)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat{\\\\mu}_N = \\\\frac{1}{N}\\\\sum_{i=1}^{N} f(X_i), \\\\quad X_i \\\\sim p(x)\\\\ \\\\text{i.i.d.};\\\\qquad \\\\hat{\\\\mu}_{\\\\text{IS}} = \\\\frac{1}{N}\\\\sum_{i=1}^{N} f(Y_i)\\\\,\\\\frac{p(Y_i)}{q(Y_i)},\\\\quad Y_i\\\\sim q;\\\\qquad \\\\hat{\\\\mu}_{\\\\text{CV}} = \\\\frac{1}{N}\\\\sum_{i=1}^{N}\\\\bigl[f(X_i)-\\\\beta(g(X_i)-\\\\mathbb{E}[g])\\\\bigr];\\\\qquad \\\\hat{\\\\mu}_{\\\\text{AV}} = \\\\frac{1}{2N}\\\\sum_{i=1}^{N}\\\\bigl[f(U_i)+f(1-U_i)\\\\bigr]\",\n      \"derivation_latex\": \"Let \\\\mu = \\\\mathbb{E}_p[f(X)] = \\\\int f(x)p(x)\\\\,dx. The crude estimator is unbiased with \\\\mathrm{Var}(\\\\hat\\\\mu_N)=\\\\sigma^2/N, \\\\sigma^2=\\\\mathrm{Var}_p[f]. (1) Importance sampling: \\\\mathbb{E}_q[f(Y)w(Y)] = \\\\int f\\\\,(p/q)\\\\,q\\\\,dx = \\\\mu, w=p/q. Variance-minimising proposal is q^*(x)\\\\propto |f(x)|p(x), giving zero variance when f\\\\ge 0. (2) Control variates: for g with known mean m_g, Var(f-\\\\beta(g-m_g)) = \\\\sigma_f^2 - 2\\\\beta\\\\,\\\\mathrm{Cov}(f,g)+\\\\beta^2\\\\sigma_g^2, minimised at \\\\beta^*=\\\\mathrm{Cov}(f,g)/\\\\sigma_g^2, yielding variance \\\\sigma_f^2(1-\\\\rho_{fg}^2). (3) Antithetic variates: with U\\\\sim\\\\mathrm{Unif}(0,1) and f monotone, \\\\mathrm{Cov}(f(U),f(1-U))\\\\le 0, so \\\\mathrm{Var}(\\\\text{pair mean})\\\\le \\\\sigma^2/2. Convergence: by the CLT, \\\\sqrt{N}(\\\\hat\\\\mu_N-\\\\mu)\\\\Rightarrow\\\\mathcal{N}(0,\\\\sigma^2) and the standard error decays as O(N^{-1/2}) for all variants; variance reduction changes only the constant.\",\n      \"variables\": [\n        {\"name\": \"f\", \"meaning\": \"integrand / payoff or quantity of interest\", \"unit\": \"problem-dependent\"},\n        {\"name\": \"p(x)\", \"meaning\": \"target probability density\", \"unit\": \"1/[x]\"},\n        {\"name\": \"q(x)\", \"meaning\": \"proposal (importance) density\", \"unit\": \"1/[x]\"},\n        {\"name\": \"w(x)\", \"meaning\": \"importance weight p(x)/q(x)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"g\", \"meaning\": \"control variate with known mean m_g\", \"unit\": \"same as f\"},\n        {\"name\": \"beta\", \"meaning\": \"control-variate coefficient\", \"unit\": \"unit(f)/unit(g)\"},\n        {\"name\": \"N\", \"meaning\": \"number of samples\", \"unit\": \"dimensionless\"},\n        {\"name\": \"U\", \"meaning\": \"uniform random number on (0,1)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"sigma^2\", \"meaning\": \"variance of f under p\", \"unit\": \"unit(f)^2\"},\n        {\"name\": \"rho_fg\", \"meaning\": \"correlation between f and g\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"N\", \"role\": \"sample size; controls standard error sigma/sqrt(N)\", \"typical_range\": \"10^3 to 10^7\"},\n        {\"name\": \"beta*\", \"role\": \"optimal control-variate coefficient estimated by OLS of f on g\", \"typical_range\": \"data-driven, typically in [-2,2] after standardisation\"},\n        {\"name\": \"proposal family\", \"role\": \"shape/scale of q (e.g. Student-t with heavier tails than p)\", \"typical_range\": \"tail index slightly below target's\"},\n        {\"name\": \"ESS threshold\", \"role\": \"minimum effective sample size ESS=(sum w)^2/sum w^2 before resampling\", \"typical_range\": \"0.5N to 0.8N\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Samples are i.i.d. (or ergodic for MCMC-based variants, with autocorrelation accounted for).\",\n        \"Finite variance of f (and of f*w for importance sampling) so the CLT applies.\",\n        \"Control variate g has known mean and is correlated with f; beta is estimated with negligible bias for large N.\",\n        \"Antithetic gain requires f monotone (or approximately so) in the uniform/normal input.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify target p and integrand f; establish the baseline variance sigma^2 from a pilot run.\",\n        \"2. Choose a proposal q with support covering supp(p) and heavier tails than p; verify finite variance of f*w.\",\n        \"3. Compute ESS to diagnose weight degeneracy; if ESS is too small, adapt q (adaptive IS) or resample.\",\n        \"4. Select a control variate g with known E[g] and high |rho_fg|; estimate beta* by regression of f on g.\",\n        \"5. Pair samples via U and 1-U (or Gaussian negatives) to form antithetic estimators where f is monotone.\",\n        \"6. Combine techniques (e.g. IS + CV) by applying the control variate to the weighted integrand.\",\n        \"7. Report the estimate and its standard error s/sqrt(N) with a CLT-based confidence interval.\"\n      ],\n      \"required_data\": [\n        \"Target density or sampling mechanism for p (up to normalisation for self-normalised IS).\",\n        \"Integrand values f evaluated on samples; known analytic means for any control variate.\",\n        \"Pilot sample to estimate sigma^2, rho_fg and beta*.\",\n        \"Stationary sample sequence if MCMC-based.\"\n      ],\n      \"applicability_conditions\": [\n        \"Finite second moments of f and of the weighted integrand.\",\n        \"Known or independently estimable control-variate mean.\",\n        \"Proposal support must cover the target support (absolute continuity p<<q).\"\n      ],\n      \"edge_cases\": [\n        \"Heavy-tailed weights: infinite variance of w leads to unreliable standard errors and non-normal sampling distributions.\",\n        \"Weight degeneracy: ESS collapses to a few samples while the estimate appears precise.\",\n        \"Estimated beta introduces O(1/N) bias; negligible for large N but not for small N.\",\n        \"Antithetic variates fail or inflate variance when f is non-monotone and even-symmetric in the input.\",\n        \"Rare-event integrands: crude MC needs prohibitive N; IS must be tailored to the event.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Estimate E[X^2] for X ~ N(0,1) with a control variate g=X (known mean 0), N=10000, pilot estimate rho_fg approx 0.6 from f=X^2 vs g=X.\",\n          \"steps\": \"sigma^2 for f=X^2 is 2 (Var(X^2)=2). Note Cov(X^2,X)=0 for symmetric X, so rho=0 and CV gives no gain here; instead use g=X^2-1 with known mean 0 to achieve rho=1 (perfect control). Antithetic: pair X and -X; f(X)=X^2 is even so antithetic gives zero reduction.\",\n          \"expected\": \"Crude estimate ~1.00 with s.e. sqrt(2/10000)=0.0141. With g=X^2-1 and beta=1, residual variance is 0 so estimate is exact (1.00). Antithetic on even f gives no gain, illustrating the failure mode.\"\n        },\n        {\n          \"setup\": \"Estimate P(X>3) for X~N(0,1) via importance sampling with proposal q=N(3.5,1), N=10000.\",\n          \"steps\": \"Weight w(y)=phi(y)/phi(y-3.5); estimator (1/N)sum 1{Y_i>3} w(Y_i). True value 1.35e-3. Crude MC with N=10000 gives expected ~13.5 hits, s.e. ~3.7e-4 (relative ~27%). IS yields s.e. roughly 10x smaller in relative terms.\",\n          \"expected\": \"IS estimate near 1.35e-3 with relative standard error well below 5%, versus roughly 27% for crude MC.\"\n        }\n      ],\n      \"variants\": [\n        \"Quasi-Monte Carlo (low-discrepancy sequences) replacing i.i.d. samples; error O((log N)^d / N).\",\n        \"Adaptive importance sampling (population Monte Carlo, cross-entropy method).\",\n        \"Multilevel Monte Carlo: telescoping sums over discretisation levels, a control-variate-like decomposition.\",\n        \"Self-normalised IS: ratio estimator sum(w f)/sum(w), needed when p is known only up to a constant.\",\n        \"Stratified sampling and Latin hypercube sampling as alternative variance reduction.\",\n        \"Russian roulette / splitting for rare events.\"\n      ],\n      \"limitations\": [\n        \"Variance reduction is problem-specific; no universal optimal proposal without knowledge of f.\",\n        \"Standard errors from the CLT may be unreliable with heavy tails or small ESS.\",\n        \"High-dimensional problems suffer from weight degeneracy in IS.\",\n        \"Estimates are random; reproducibility requires fixed seeds and reported confidence intervals.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Monte Carlo Methods in Financial Engineering\", \"authors\": \"Glasserman, P.\", \"year\": 2003, \"doi\": \"10.1007/978-0-387-21617-1\", \"url\": \"https://doi.org/10.1007/978-0-387-21617-1\"},\n        {\"title\": \"Monte Carlo Statistical Methods\", \"authors\": \"Robert, C. P.; Casella, G.\", \"year\": 2004, \"doi\": \"10.1007/978-1-4757-4145-2\", \"url\": \"https://doi.org/10.1007/978-1-4757-4145-2\"},\n        {\"title\": \"Importance Sampling: Promises and Limitations\", \"authors\": \"Owen, A. B.\", \"year\": 2013, \"doi\": \"10.1214/13-STS432\", \"url\": \"https://doi.org/10.1214/13-STS432\"},\n        {\"title\": \"Monte Carlo Theory, Methods and Examples\", \"authors\": \"Owen, A. B.\", \"year\": 2013, \"doi\": \"\", \"url\": \"https://statweb.stanford.edu/~owen/mc/\"},\n        {\"title\": \"Multilevel Monte Carlo Path Simulation\", \"authors\": \"Giles, M. B.\", \"year\": 2008, \"doi\": \"10.1287/opre.1070.0496\", \"url\": \"https://doi.org/10.1287/opre.1070.0496\"}\n      ],\n      \"dependencies\": [\n        \"Law of large numbers and central limit theorem\",\n        \"Regression / OLS for beta estimation\",\n        \"Random variate generation (inverse transform, rejection)\",\n        \"Quasi-random sequences if QMC variants are used\",\n        \"Copulas and ensemble methods when dependence structures are sampled jointly\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal proposal for multi-modal targets with unknown mode locations.\",\n        \"Joint control-variate design when f depends on high-dimensional, correlated inputs.\",\n        \"Precise sample-size rules for combined IS+CV+antithetic in finite samples.\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "182",
+        "formula_name": "Advanced Monte Carlo (variance-reduced Monte Carlo estimation with importance sampling, control variates, and antithetic variates)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat{\\mu}_N = \\frac{1}{N}\\sum_{i=1}^{N} f(X_i), \\quad X_i \\sim p(x)\\ \\text{i.i.d.};\\qquad \\hat{\\mu}_{\\text{IS}} = \\frac{1}{N}\\sum_{i=1}^{N} f(Y_i)\\,\\frac{p(Y_i)}{q(Y_i)},\\quad Y_i\\sim q;\\qquad \\hat{\\mu}_{\\text{CV}} = \\frac{1}{N}\\sum_{i=1}^{N}\\bigl[f(X_i)-\\beta(g(X_i)-\\mathbb{E}[g])\\bigr];\\qquad \\hat{\\mu}_{\\text{AV}} = \\frac{1}{2N}\\sum_{i=1}^{N}\\bigl[f(U_i)+f(1-U_i)\\bigr]",
+        "derivation_latex": "Let \\mu = \\mathbb{E}_p[f(X)] = \\int f(x)p(x)\\,dx. The crude estimator is unbiased with \\mathrm{Var}(\\hat\\mu_N)=\\sigma^2/N, \\sigma^2=\\mathrm{Var}_p[f]. (1) Importance sampling: \\mathbb{E}_q[f(Y)w(Y)] = \\int f\\,(p/q)\\,q\\,dx = \\mu, w=p/q. Variance-minimising proposal is q^*(x)\\propto |f(x)|p(x), giving zero variance when f\\ge 0. (2) Control variates: for g with known mean m_g, Var(f-\\beta(g-m_g)) = \\sigma_f^2 - 2\\beta\\,\\mathrm{Cov}(f,g)+\\beta^2\\sigma_g^2, minimised at \\beta^*=\\mathrm{Cov}(f,g)/\\sigma_g^2, yielding variance \\sigma_f^2(1-\\rho_{fg}^2). (3) Antithetic variates: with U\\sim\\mathrm{Unif}(0,1) and f monotone, \\mathrm{Cov}(f(U),f(1-U))\\le 0, so \\mathrm{Var}(\\text{pair mean})\\le \\sigma^2/2. Convergence: by the CLT, \\sqrt{N}(\\hat\\mu_N-\\mu)\\Rightarrow\\mathcal{N}(0,\\sigma^2) and the standard error decays as O(N^{-1/2}) for all variants; variance reduction changes only the constant.",
+        "variables": [
+          {
+            "name": "f",
+            "meaning": "integrand / payoff or quantity of interest",
+            "unit": "problem-dependent"
+          },
+          {
+            "name": "p(x)",
+            "meaning": "target probability density",
+            "unit": "1/[x]"
+          },
+          {
+            "name": "q(x)",
+            "meaning": "proposal (importance) density",
+            "unit": "1/[x]"
+          },
+          {
+            "name": "w(x)",
+            "meaning": "importance weight p(x)/q(x)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "g",
+            "meaning": "control variate with known mean m_g",
+            "unit": "same as f"
+          },
+          {
+            "name": "beta",
+            "meaning": "control-variate coefficient",
+            "unit": "unit(f)/unit(g)"
+          },
+          {
+            "name": "N",
+            "meaning": "number of samples",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "U",
+            "meaning": "uniform random number on (0,1)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "sigma^2",
+            "meaning": "variance of f under p",
+            "unit": "unit(f)^2"
+          },
+          {
+            "name": "rho_fg",
+            "meaning": "correlation between f and g",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "N",
+            "role": "sample size; controls standard error sigma/sqrt(N)",
+            "typical_range": "10^3 to 10^7"
+          },
+          {
+            "name": "beta*",
+            "role": "optimal control-variate coefficient estimated by OLS of f on g",
+            "typical_range": "data-driven, typically in [-2,2] after standardisation"
+          },
+          {
+            "name": "proposal family",
+            "role": "shape/scale of q (e.g. Student-t with heavier tails than p)",
+            "typical_range": "tail index slightly below target's"
+          },
+          {
+            "name": "ESS threshold",
+            "role": "minimum effective sample size ESS=(sum w)^2/sum w^2 before resampling",
+            "typical_range": "0.5N to 0.8N"
+          }
+        ],
+        "statistical_assumptions": [
+          "Samples are i.i.d. (or ergodic for MCMC-based variants, with autocorrelation accounted for).",
+          "Finite variance of f (and of f*w for importance sampling) so the CLT applies.",
+          "Control variate g has known mean and is correlated with f; beta is estimated with negligible bias for large N.",
+          "Antithetic gain requires f monotone (or approximately so) in the uniform/normal input."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify target p and integrand f; establish the baseline variance sigma^2 from a pilot run.",
+          "2. Choose a proposal q with support covering supp(p) and heavier tails than p; verify finite variance of f*w.",
+          "3. Compute ESS to diagnose weight degeneracy; if ESS is too small, adapt q (adaptive IS) or resample.",
+          "4. Select a control variate g with known E[g] and high |rho_fg|; estimate beta* by regression of f on g.",
+          "5. Pair samples via U and 1-U (or Gaussian negatives) to form antithetic estimators where f is monotone.",
+          "6. Combine techniques (e.g. IS + CV) by applying the control variate to the weighted integrand.",
+          "7. Report the estimate and its standard error s/sqrt(N) with a CLT-based confidence interval."
+        ],
+        "required_data": [
+          "Target density or sampling mechanism for p (up to normalisation for self-normalised IS).",
+          "Integrand values f evaluated on samples; known analytic means for any control variate.",
+          "Pilot sample to estimate sigma^2, rho_fg and beta*.",
+          "Stationary sample sequence if MCMC-based."
+        ],
+        "applicability_conditions": [
+          "Finite second moments of f and of the weighted integrand.",
+          "Known or independently estimable control-variate mean.",
+          "Proposal support must cover the target support (absolute continuity p<<q)."
+        ],
+        "edge_cases": [
+          "Heavy-tailed weights: infinite variance of w leads to unreliable standard errors and non-normal sampling distributions.",
+          "Weight degeneracy: ESS collapses to a few samples while the estimate appears precise.",
+          "Estimated beta introduces O(1/N) bias; negligible for large N but not for small N.",
+          "Antithetic variates fail or inflate variance when f is non-monotone and even-symmetric in the input.",
+          "Rare-event integrands: crude MC needs prohibitive N; IS must be tailored to the event."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Estimate E[X^2] for X ~ N(0,1) with a control variate g=X (known mean 0), N=10000, pilot estimate rho_fg approx 0.6 from f=X^2 vs g=X.",
+            "steps": "sigma^2 for f=X^2 is 2 (Var(X^2)=2). Note Cov(X^2,X)=0 for symmetric X, so rho=0 and CV gives no gain here; instead use g=X^2-1 with known mean 0 to achieve rho=1 (perfect control). Antithetic: pair X and -X; f(X)=X^2 is even so antithetic gives zero reduction.",
+            "expected": "Crude estimate ~1.00 with s.e. sqrt(2/10000)=0.0141. With g=X^2-1 and beta=1, residual variance is 0 so estimate is exact (1.00). Antithetic on even f gives no gain, illustrating the failure mode."
+          },
+          {
+            "setup": "Estimate P(X>3) for X~N(0,1) via importance sampling with proposal q=N(3.5,1), N=10000.",
+            "steps": "Weight w(y)=phi(y)/phi(y-3.5); estimator (1/N)sum 1{Y_i>3} w(Y_i). True value 1.35e-3. Crude MC with N=10000 gives expected ~13.5 hits, s.e. ~3.7e-4 (relative ~27%). IS yields s.e. roughly 10x smaller in relative terms.",
+            "expected": "IS estimate near 1.35e-3 with relative standard error well below 5%, versus roughly 27% for crude MC."
+          }
+        ],
+        "variants": [
+          "Quasi-Monte Carlo (low-discrepancy sequences) replacing i.i.d. samples; error O((log N)^d / N).",
+          "Adaptive importance sampling (population Monte Carlo, cross-entropy method).",
+          "Multilevel Monte Carlo: telescoping sums over discretisation levels, a control-variate-like decomposition.",
+          "Self-normalised IS: ratio estimator sum(w f)/sum(w), needed when p is known only up to a constant.",
+          "Stratified sampling and Latin hypercube sampling as alternative variance reduction.",
+          "Russian roulette / splitting for rare events."
+        ],
+        "limitations": [
+          "Variance reduction is problem-specific; no universal optimal proposal without knowledge of f.",
+          "Standard errors from the CLT may be unreliable with heavy tails or small ESS.",
+          "High-dimensional problems suffer from weight degeneracy in IS.",
+          "Estimates are random; reproducibility requires fixed seeds and reported confidence intervals."
+        ],
+        "sources": [
+          {
+            "title": "Monte Carlo Methods in Financial Engineering",
+            "authors": "Glasserman, P.",
+            "year": 2003,
+            "doi": "10.1007/978-0-387-21617-1",
+            "url": "https://doi.org/10.1007/978-0-387-21617-1"
+          },
+          {
+            "title": "Monte Carlo Statistical Methods",
+            "authors": "Robert, C. P.; Casella, G.",
+            "year": 2004,
+            "doi": "10.1007/978-1-4757-4145-2",
+            "url": "https://doi.org/10.1007/978-1-4757-4145-2"
+          },
+          {
+            "title": "Importance Sampling: Promises and Limitations",
+            "authors": "Owen, A. B.",
+            "year": 2013,
+            "doi": "10.1214/13-STS432",
+            "url": "https://doi.org/10.1214/13-STS432"
+          },
+          {
+            "title": "Monte Carlo Theory, Methods and Examples",
+            "authors": "Owen, A. B.",
+            "year": 2013,
+            "doi": "",
+            "url": "https://statweb.stanford.edu/~owen/mc/"
+          },
+          {
+            "title": "Multilevel Monte Carlo Path Simulation",
+            "authors": "Giles, M. B.",
+            "year": 2008,
+            "doi": "10.1287/opre.1070.0496",
+            "url": "https://doi.org/10.1287/opre.1070.0496"
+          }
+        ],
+        "dependencies": [
+          "Law of large numbers and central limit theorem",
+          "Regression / OLS for beta estimation",
+          "Random variate generation (inverse transform, rejection)",
+          "Quasi-random sequences if QMC variants are used",
+          "Copulas and ensemble methods when dependence structures are sampled jointly"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal proposal for multi-modal targets with unknown mode locations.",
+          "Joint control-variate design when f depends on high-dimensional, correlated inputs.",
+          "Precise sample-size rules for combined IS+CV+antithetic in finite samples."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061479-Vcx1Kv65RuyjCIn7Bpmn",
+    "provider_usage": {
+      "prompt_tokens": 1658,
+      "completion_tokens": 4273,
+      "total_tokens": 5931,
+      "cost": 0.0023023,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0023023,
+        "upstream_inference_prompt_cost": 0.0001658,
+        "upstream_inference_completions_cost": 0.0021365
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1658,
+    "output": 4273,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00230230",
+  "cache_fingerprint": "ff754b75c3b28b8d575687cd8c4b999b320dc4e927e1b9eda3c93df79bb67cdf",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

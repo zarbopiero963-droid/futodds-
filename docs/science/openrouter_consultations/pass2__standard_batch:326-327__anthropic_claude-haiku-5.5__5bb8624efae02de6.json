@@ -1,0 +1,312 @@
+{
+  "consultation_id": "pass2__standard_batch:326-327__anthropic_claude-haiku-5.5__5bb8624efae02de6",
+  "batch_id": "standard_batch:326-327",
+  "slot_ids": [
+    "326",
+    "327"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:14:15.824630+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:14:15.824630+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Validazione temporale e coerenza matematica\",\n  \"batch_id\": \"standard_batch:326-327\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"326\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione temporale e coerenza matematica\",\n      \"name\": \"Probability-to-Fair-Odds Transform\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"327\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione temporale e coerenza matematica\",\n      \"name\": \"Model Output Standardization\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"326\",\n      \"formula_name\": \"Probability-to-Fair-Odds Transform\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{For a mutually exclusive, exhaustive outcome set } \\\\{1,\\\\dots,K\\\\} \\\\text{ with model probabilities } p_k,\\\\ \\\\sum_k p_k = 1,\\\\ p_k>0: \\\\quad O_k^{\\\\text{fair}} = \\\\frac{1}{p_k}, \\\\qquad \\\\text{and with overround-free normalisation } \\\\hat p_k = \\\\frac{p_k}{\\\\sum_j p_j}.\\\\\\\\ \\\\text{Implied margin-free decimal odds: } O_k = \\\\frac{1}{\\\\hat p_k}. \\\\\\\\ \\\\text{Logit-to-odds (binary): } O_1 = \\\\frac{1}{p},\\\\quad O_2 = \\\\frac{1}{1-p}. \\\\\\\\ \\\\text{Power (Shin-type) de-vigging: } p_k = o_k^{-1}\\\\Big/\\\\sum_j o_j^{-1} \\\\text{ (proportional);}\\\\quad \\\\text{Shin: solve } \\\\sum_k \\\\big(\\\\sqrt{z^2+4(1-z)\\\\,\\\\pi_k^{\\\\,2}/o_k}\\\\,-\\\\,z\\\\big)/(2(1-z))=1 \\\\text{ for } z.\",\n      \"derivation_latex\": \"Start from the definition of fair odds as the reciprocal of the probability of an event (expected-value neutrality: stake S, payout O S with prob p gives E[P&L]=pOS - S = 0 \\\\Rightarrow O=1/p). For a complete partition, \\\\sum_k p_k=1 must hold; a model output vector that does not sum to 1 is first projected onto the simplex by normalisation \\\\hat p_k=p_k/\\\\sum_j p_j, which is the unique scale-equivariant choice preserving ratios p_k/p_l. The overround of a bookmaker book with quoted decimal odds o_k is \\\\Omega=\\\\sum_k 1/o_k - 1; proportional de-vigging sets \\\\hat p_k=(1/o_k)/(1+\\\\Omega), recovering fair odds O_k=(1+\\\\Omega)o_k. Shin's model assumes a fraction z of insider money, giving the closed form above; it corrects the favourite-longshot bias that proportional scaling does not.\",\n      \"variables\": [\n        {\"name\": \"p_k\", \"meaning\": \"model/raw probability of outcome k\", \"unit\": \"dimensionless in [0,1]\"},\n        {\"name\": \"\\\\hat p_k\", \"meaning\": \"normalised probability on the simplex\", \"unit\": \"dimensionless\"},\n        {\"name\": \"O_k^{fair}\", \"meaning\": \"fair decimal odds for outcome k\", \"unit\": \"decimal multiplier (≥1)\"},\n        {\"name\": \"o_k\", \"meaning\": \"quoted bookmaker decimal odds\", \"unit\": \"decimal multiplier\"},\n        {\"name\": \"\\\\Omega\", \"meaning\": \"overround (bookmaker margin)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"z\", \"meaning\": \"Shin insider-trading parameter\", \"unit\": \"dimensionless in [0,1)\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"Overround \\\\Omega\", \"role\": \"margin to remove\", \"typical_range\": \"0.02–0.10 for major markets\"},\n        {\"name\": \"Shin z\", \"role\": \"insider-share estimate\", \"typical_range\": \"0–0.10 typical\"},\n        {\"name\": \"Rounding precision\", \"role\": \"numerical output resolution\", \"typical_range\": \"2–4 decimal places\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Outcomes are mutually exclusive and exhaustive over the market.\",\n        \"Probabilities are calibrated: observed frequency equals p_k in the long run.\",\n        \"Stake-independent pricing (no liquidity or price impact at the margin).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Verify p_k in (0,1) and collect the vector p.\",\n        \"2. Compute S=\\\\sum_k p_k; if |S-1| exceeds tolerance, normalise to \\\\hat p_k=p_k/S.\",\n        \"3. For each k, compute O_k^{fair}=1/\\\\hat p_k.\",\n        \"4. If converting quoted odds, compute \\\\Omega=\\\\sum_k 1/o_k-1 and apply proportional or Shin de-vigging.\",\n        \"5. Round outputs and verify \\\\sum_k 1/O_k^{fair}=1 within numerical tolerance.\"\n      ],\n      \"required_data\": [\"Vector of model probabilities for all outcomes\", \"Optional quoted bookmaker odds for de-vigging\"],\n      \"applicability_conditions\": [\"Complete outcome partition\", \"Strictly positive probabilities\"],\n      \"edge_cases\": [\n        \"p_k=0 yields infinite odds; must be floored or excluded.\",\n        \"p_k=1 for one outcome forces degenerate market.\",\n        \"Sum deviating from 1 by more than rounding indicates a non-exhaustive or mis-specified partition.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Three-way outcome with model probabilities p=(0.50, 0.30, 0.25), sum S=1.05 (overround-like excess).\",\n          \"steps\": \"\\\\hat p=(0.4762, 0.2857, 0.2381); O^{fair}=(1/0.4762, 1/0.2857, 1/0.2381)=(2.100, 3.500, 4.200).\",\n          \"expected\": \"Fair odds (2.10, 3.50, 4.20); check \\\\sum 1/O=1.000.\"\n        },\n        {\n          \"setup\": \"Quoted odds o=(2.00, 3.60, 4.00), so \\\\sum 1/o=0.5+0.2778+0.25=1.0278, \\\\Omega=0.0278.\",\n          \"steps\": \"Proportional: \\\\hat p_k=(1/o_k)/1.0278 gives (0.4865, 0.2703, 0.2432); O^{fair}=(2.056, 3.700, 4.111).\",\n          \"expected\": \"De-vigged fair odds approximately (2.06, 3.70, 4.11).\"\n        }\n      ],\n      \"variants\": [\n        \"Proportional (multiplicative) normalisation.\",\n        \"Power method: \\\\hat p_k \\\\propto (1/o_k)^{\\\\gamma}, with \\\\gamma solved to sum to 1.\",\n        \"Shin model accounting for favourite-longshot bias.\",\n        \"Additive normalisation: \\\\hat p_k=1/o_k - \\\\Omega/K.\"\n      ],\n      \"limitations\": [\n        \"Fair odds are only as good as calibration of p_k.\",\n        \"De-vigging methods disagree materially in heavy-favourite markets.\",\n        \"Ignores transaction costs, limits and liquidity.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Fixed odds betting and the favourite-longshot bias\", \"authors\": \"Shin, H.S.\", \"year\": 1991, \"doi\": \"10.2307/2234398\", \"url\": \"https://doi.org/10.2307/2234398\"},\n        {\"title\": \"Measuring the impact of market efficiency on odds\", \"authors\": \"Cain, M., Law, D., Peel, D.\", \"year\": 2000, \"doi\": \"10.1111/1467-9485.00149\", \"url\": \"https://doi.org/10.1111/1467-9485.00149\"},\n        {\"title\": \"Prediction Markets\", \"authors\": \"Wolfers, J., Zitzewitz, E.\", \"year\": 2004, \"doi\": \"10.1257/0895330042162430\", \"url\": \"https://doi.org/10.1257/0895330042162430\"}\n      ],\n      \"dependencies\": [\"Probability normalisation on the simplex\", \"Expected value of wagers\", \"Shin (1991) insider model\", \"Calibration theory (Brier decomposition)\"],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Whether power or Shin de-vigging is preferable under thin liquidity is not settled in the literature.\",\n        \"Live-state odds may be non-stationary between price updates; the transform itself is instantaneous but its inputs are not.\"\n      ]\n    },\n    {\n      \"slot_id\": \"327\",\n      \"formula_name\": \"Model Output Standardization\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\tilde x_{i} = \\\\frac{x_i - \\\\mu}{\\\\sigma}, \\\\qquad \\\\mu=\\\\frac{1}{n}\\\\sum_{i=1}^n x_i,\\\\quad \\\\sigma^2=\\\\frac{1}{n-1}\\\\sum_{i=1}^n (x_i-\\\\mu)^2. \\\\\\\\ \\\\text{Robust variant: } \\\\tilde x_i=\\\\frac{x_i-\\\\mathrm{med}(x)}{1.4826\\\\cdot \\\\mathrm{MAD}(x)}. \\\\\\\\ \\\\text{Softmax-normalised probability vector: } \\\\pi_k = \\\\frac{\\\\exp(s_k/T)}{\\\\sum_j \\\\exp(s_j/T)}.\",\n      \"derivation_latex\": \"Standardisation is the affine map x\\\\mapsto (x-\\\\mu)/\\\\sigma, chosen so the transformed sample has zero mean and unit (unbiased) variance; the n-1 denominator follows from Bessel's correction, which makes \\\\sigma^2 an unbiased estimator of the population variance under i.i.d. sampling. The MAD constant 1.4826 = 1/\\\\Phi^{-1}(3/4) makes MAD\\\\cdot1.4826 a consistent estimator of \\\\sigma under normality. Softmax maps unconstrained scores s_k to the simplex, and temperature T controls entropy: as T\\\\to0 it approaches argmax, as T\\\\to\\\\infty it approaches uniform. Gradient-free normalisation preserves ordering and, for affine transforms, preserves ratios of differences.\",\n      \"variables\": [\n        {\"name\": \"x_i\", \"meaning\": \"raw model output for observation i\", \"unit\": \"same as model output\"},\n        {\"name\": \"\\\\mu, \\\\sigma\", \"meaning\": \"sample mean and standard deviation\", \"unit\": \"same as x\"},\n        {\"name\": \"\\\\mathrm{MAD}\", \"meaning\": \"median absolute deviation\", \"unit\": \"same as x\"},\n        {\"name\": \"s_k, T\", \"meaning\": \"logit score and softmax temperature\", \"unit\": \"logit units; T>0 dimensionless\"},\n        {\"name\": \"\\\\pi_k\", \"meaning\": \"normalised softmax probability\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"Temperature T\", \"role\": \"controls output entropy\", \"typical_range\": \"0.5–2.0\"},\n        {\"name\": \"Scaling constant 1.4826\", \"role\": \"MAD consistency factor\", \"typical_range\": \"fixed\"},\n        {\"name\": \"Reference window\", \"role\": \"sample used for \\\\mu, \\\\sigma\", \"typical_range\": \"rolling window of tens to thousands of observations\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Standardisation statistics are estimated on a reference set disjoint from the evaluated observation (no look-ahead).\",\n        \"Finite second moment for z-score; for heavy tails prefer the robust variant.\",\n        \"Affine invariance is assumed when comparing across models.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Fix a reference window W strictly prior to the evaluation time.\",\n        \"2. Compute \\\\mu and \\\\sigma (or med and MAD) on W.\",\n        \"3. Apply the affine map to each raw output x_i.\",\n        \"4. For probability-valued outputs, map scores through softmax with chosen T.\",\n        \"5. Verify transformed reference statistics: mean 0, variance 1 (or median 0, scale 1).\"\n      ],\n      \"required_data\": [\"Historical or reference sample of raw model outputs\", \"Designated evaluation time index\"],\n      \"applicability_conditions\": [\"Non-degenerate reference variance (\\\\sigma>0)\", \"Reference strictly precedes evaluation\"],\n      \"edge_cases\": [\n        \"\\\\sigma=0 (constant output) makes the map undefined.\",\n        \"Outliers distort z-scores; use robust form.\",\n        \"Softmax overflow for large s_k: subtract \\\\max_k s_k before exponentiation.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Reference outputs x=(2, 4, 4, 4, 5, 5, 7, 9), n=8.\",\n          \"steps\": \"\\\\mu=5; \\\\sum(x-\\\\mu)^2=32; \\\\sigma^2=32/7=4.571, \\\\sigma=2.138. For x=9: \\\\tilde x=(9-5)/2.138=1.871.\",\n          \"expected\": \"Standardised value 1.87.\"\n        },\n        {\n          \"setup\": \"Scores s=(1.0, 2.0, 0.5), T=1.\",\n          \"steps\": \"Subtract max: (-1, 0, -1.5); exp: (0.3679, 1, 0.2231); sum 1.5910; \\\\pi=(0.2312, 0.6285, 0.1402).\",\n          \"expected\": \"Probabilities (0.231, 0.629, 0.140).\"\n        }\n      ],\n      \"variants\": [\n        \"Min-max scaling to [0,1].\",\n        \"Robust z-score via median and MAD.\",\n        \"Rank-based (quantile) normalisation.\",\n        \"Softmax with temperature or Gumbel-calibrated scaling.\"\n      ],\n      \"limitations\": [\n        \"Standardisation statistics drift in non-stationary series.\",\n        \"Softmax normalisation does not guarantee calibration; it only maps to the simplex.\",\n        \"Rank methods discard magnitude information.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Robust Statistics\", \"authors\": \"Huber, P.J., Ronchetti, E.M.\", \"year\": 2009, \"doi\": \"10.1002/9780470434697\", \"url\": \"https://doi.org/10.1002/9780470434697\"},\n        {\"title\": \"Deep Learning\", \"authors\": \"Goodfellow, I., Bengio, Y., Courville, A.\", \"year\": 2016, \"doi\": \"\", \"url\": \"https://www.deeplearningbook.org/\"},\n        {\"title\": \"On Calibration of Modern Neural Networks\", \"authors\": \"Guo, C., Pleiss, G., Sun, Y., Weinberger, K.Q.\", \"year\": 2017, \"doi\": \"10.48550/arXiv.1706.04599\", \"url\": \"https://doi.org/10.48550/arXiv.1706.04599\"}\n      ],\n      \"dependencies\": [\"Sample moments and Bessel correction\", \"Robust location/scale estimation\", \"Softmax and log-sum-exp stability\", \"Probability calibration\"],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal reference window length under regime change is not universally specified.\",\n        \"Choice of temperature T should be justified by calibration theory, which is case-dependent.\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "326",
+        "formula_name": "Probability-to-Fair-Odds Transform",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{For a mutually exclusive, exhaustive outcome set } \\{1,\\dots,K\\} \\text{ with model probabilities } p_k,\\ \\sum_k p_k = 1,\\ p_k>0: \\quad O_k^{\\text{fair}} = \\frac{1}{p_k}, \\qquad \\text{and with overround-free normalisation } \\hat p_k = \\frac{p_k}{\\sum_j p_j}.\\\\ \\text{Implied margin-free decimal odds: } O_k = \\frac{1}{\\hat p_k}. \\\\ \\text{Logit-to-odds (binary): } O_1 = \\frac{1}{p},\\quad O_2 = \\frac{1}{1-p}. \\\\ \\text{Power (Shin-type) de-vigging: } p_k = o_k^{-1}\\Big/\\sum_j o_j^{-1} \\text{ (proportional);}\\quad \\text{Shin: solve } \\sum_k \\big(\\sqrt{z^2+4(1-z)\\,\\pi_k^{\\,2}/o_k}\\,-\\,z\\big)/(2(1-z))=1 \\text{ for } z.",
+        "derivation_latex": "Start from the definition of fair odds as the reciprocal of the probability of an event (expected-value neutrality: stake S, payout O S with prob p gives E[P&L]=pOS - S = 0 \\Rightarrow O=1/p). For a complete partition, \\sum_k p_k=1 must hold; a model output vector that does not sum to 1 is first projected onto the simplex by normalisation \\hat p_k=p_k/\\sum_j p_j, which is the unique scale-equivariant choice preserving ratios p_k/p_l. The overround of a bookmaker book with quoted decimal odds o_k is \\Omega=\\sum_k 1/o_k - 1; proportional de-vigging sets \\hat p_k=(1/o_k)/(1+\\Omega), recovering fair odds O_k=(1+\\Omega)o_k. Shin's model assumes a fraction z of insider money, giving the closed form above; it corrects the favourite-longshot bias that proportional scaling does not.",
+        "variables": [
+          {
+            "name": "p_k",
+            "meaning": "model/raw probability of outcome k",
+            "unit": "dimensionless in [0,1]"
+          },
+          {
+            "name": "\\hat p_k",
+            "meaning": "normalised probability on the simplex",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "O_k^{fair}",
+            "meaning": "fair decimal odds for outcome k",
+            "unit": "decimal multiplier (≥1)"
+          },
+          {
+            "name": "o_k",
+            "meaning": "quoted bookmaker decimal odds",
+            "unit": "decimal multiplier"
+          },
+          {
+            "name": "\\Omega",
+            "meaning": "overround (bookmaker margin)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "z",
+            "meaning": "Shin insider-trading parameter",
+            "unit": "dimensionless in [0,1)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Outcomes are mutually exclusive and exhaustive over the market.",
+          "Probabilities are calibrated: observed frequency equals p_k in the long run.",
+          "Stake-independent pricing (no liquidity or price impact at the margin)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Verify p_k in (0,1) and collect the vector p.",
+          "2. Compute S=\\sum_k p_k; if |S-1| exceeds tolerance, normalise to \\hat p_k=p_k/S.",
+          "3. For each k, compute O_k^{fair}=1/\\hat p_k.",
+          "4. If converting quoted odds, compute \\Omega=\\sum_k 1/o_k-1 and apply proportional or Shin de-vigging.",
+          "5. Round outputs and verify \\sum_k 1/O_k^{fair}=1 within numerical tolerance."
+        ],
+        "required_data": [
+          "Vector of model probabilities for all outcomes",
+          "Optional quoted bookmaker odds for de-vigging"
+        ],
+        "applicability_conditions": [
+          "Complete outcome partition",
+          "Strictly positive probabilities"
+        ],
+        "edge_cases": [
+          "p_k=0 yields infinite odds; must be floored or excluded.",
+          "p_k=1 for one outcome forces degenerate market.",
+          "Sum deviating from 1 by more than rounding indicates a non-exhaustive or mis-specified partition."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Three-way outcome with model probabilities p=(0.50, 0.30, 0.25), sum S=1.05 (overround-like excess).",
+            "steps": "\\hat p=(0.4762, 0.2857, 0.2381); O^{fair}=(1/0.4762, 1/0.2857, 1/0.2381)=(2.100, 3.500, 4.200).",
+            "expected": "Fair odds (2.10, 3.50, 4.20); check \\sum 1/O=1.000."
+          },
+          {
+            "setup": "Quoted odds o=(2.00, 3.60, 4.00), so \\sum 1/o=0.5+0.2778+0.25=1.0278, \\Omega=0.0278.",
+            "steps": "Proportional: \\hat p_k=(1/o_k)/1.0278 gives (0.4865, 0.2703, 0.2432); O^{fair}=(2.056, 3.700, 4.111).",
+            "expected": "De-vigged fair odds approximately (2.06, 3.70, 4.11)."
+          }
+        ],
+        "variants": [
+          "Proportional (multiplicative) normalisation.",
+          "Power method: \\hat p_k \\propto (1/o_k)^{\\gamma}, with \\gamma solved to sum to 1.",
+          "Shin model accounting for favourite-longshot bias.",
+          "Additive normalisation: \\hat p_k=1/o_k - \\Omega/K."
+        ],
+        "limitations": [
+          "Fair odds are only as good as calibration of p_k.",
+          "De-vigging methods disagree materially in heavy-favourite markets.",
+          "Ignores transaction costs, limits and liquidity."
+        ],
+        "sources": [
+          "title",
+          "Fixed odds betting and the favourite-longshot bias",
+          "authors",
+          "Shin, H.S.",
+          "year",
+          "doi",
+          "10.2307/2234398",
+          "url",
+          "https://doi.org/10.2307/2234398",
+          "title",
+          "Measuring the impact of market efficiency on odds",
+          "authors",
+          "Cain, M., Law, D., Peel, D.",
+          "year",
+          "doi",
+          "10.1111/1467-9485.00149",
+          "url",
+          "https://doi.org/10.1111/1467-9485.00149",
+          "title",
+          "Prediction Markets",
+          "authors",
+          "Wolfers, J., Zitzewitz, E.",
+          "year",
+          "doi",
+          "10.1257/0895330042162430",
+          "url",
+          "https://doi.org/10.1257/0895330042162430"
+        ],
+        "dependencies": [
+          "Probability normalisation on the simplex",
+          "Expected value of wagers",
+          "Shin (1991) insider model",
+          "Calibration theory (Brier decomposition)"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Whether power or Shin de-vigging is preferable under thin liquidity is not settled in the literature.",
+          "Live-state odds may be non-stationary between price updates; the transform itself is instantaneous but its inputs are not."
+        ]
+      },
+      {
+        "slot_id": "327",
+        "formula_name": "Model Output Standardization",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\tilde x_{i} = \\frac{x_i - \\mu}{\\sigma}, \\qquad \\mu=\\frac{1}{n}\\sum_{i=1}^n x_i,\\quad \\sigma^2=\\frac{1}{n-1}\\sum_{i=1}^n (x_i-\\mu)^2. \\\\ \\text{Robust variant: } \\tilde x_i=\\frac{x_i-\\mathrm{med}(x)}{1.4826\\cdot \\mathrm{MAD}(x)}. \\\\ \\text{Softmax-normalised probability vector: } \\pi_k = \\frac{\\exp(s_k/T)}{\\sum_j \\exp(s_j/T)}.",
+        "derivation_latex": "Standardisation is the affine map x\\mapsto (x-\\mu)/\\sigma, chosen so the transformed sample has zero mean and unit (unbiased) variance; the n-1 denominator follows from Bessel's correction, which makes \\sigma^2 an unbiased estimator of the population variance under i.i.d. sampling. The MAD constant 1.4826 = 1/\\Phi^{-1}(3/4) makes MAD\\cdot1.4826 a consistent estimator of \\sigma under normality. Softmax maps unconstrained scores s_k to the simplex, and temperature T controls entropy: as T\\to0 it approaches argmax, as T\\to\\infty it approaches uniform. Gradient-free normalisation preserves ordering and, for affine transforms, preserves ratios of differences.",
+        "variables": [
+          {
+            "name": "x_i",
+            "meaning": "raw model output for observation i",
+            "unit": "same as model output"
+          },
+          {
+            "name": "\\mu, \\sigma",
+            "meaning": "sample mean and standard deviation",
+            "unit": "same as x"
+          },
+          {
+            "name": "\\mathrm{MAD}",
+            "meaning": "median absolute deviation",
+            "unit": "same as x"
+          },
+          {
+            "name": "s_k, T",
+            "meaning": "logit score and softmax temperature",
+            "unit": "logit units; T>0 dimensionless"
+          },
+          {
+            "name": "\\pi_k",
+            "meaning": "normalised softmax probability",
+            "unit": "dimensionless"
+          }
+        ],
+        "statistical_assumptions": [
+          "Standardisation statistics are estimated on a reference set disjoint from the evaluated observation (no look-ahead).",
+          "Finite second moment for z-score; for heavy tails prefer the robust variant.",
+          "Affine invariance is assumed when comparing across models."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Fix a reference window W strictly prior to the evaluation time.",
+          "2. Compute \\mu and \\sigma (or med and MAD) on W.",
+          "3. Apply the affine map to each raw output x_i.",
+          "4. For probability-valued outputs, map scores through softmax with chosen T.",
+          "5. Verify transformed reference statistics: mean 0, variance 1 (or median 0, scale 1)."
+        ],
+        "required_data": [
+          "Historical or reference sample of raw model outputs",
+          "Designated evaluation time index"
+        ],
+        "applicability_conditions": [
+          "Non-degenerate reference variance (\\sigma>0)",
+          "Reference strictly precedes evaluation"
+        ],
+        "edge_cases": [
+          "\\sigma=0 (constant output) makes the map undefined.",
+          "Outliers distort z-scores; use robust form.",
+          "Softmax overflow for large s_k: subtract \\max_k s_k before exponentiation."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Reference outputs x=(2, 4, 4, 4, 5, 5, 7, 9), n=8.",
+            "steps": "\\mu=5; \\sum(x-\\mu)^2=32; \\sigma^2=32/7=4.571, \\sigma=2.138. For x=9: \\tilde x=(9-5)/2.138=1.871.",
+            "expected": "Standardised value 1.87."
+          },
+          {
+            "setup": "Scores s=(1.0, 2.0, 0.5), T=1.",
+            "steps": "Subtract max: (-1, 0, -1.5); exp: (0.3679, 1, 0.2231); sum 1.5910; \\pi=(0.2312, 0.6285, 0.1402).",
+            "expected": "Probabilities (0.231, 0.629, 0.140)."
+          }
+        ],
+        "variants": [
+          "Min-max scaling to [0,1].",
+          "Robust z-score via median and MAD.",
+          "Rank-based (quantile) normalisation.",
+          "Softmax with temperature or Gumbel-calibrated scaling."
+        ],
+        "limitations": [
+          "Standardisation statistics drift in non-stationary series.",
+          "Softmax normalisation does not guarantee calibration; it only maps to the simplex.",
+          "Rank methods discard magnitude information."
+        ],
+        "sources": [
+          "title",
+          "Robust Statistics",
+          "authors",
+          "Huber, P.J., Ronchetti, E.M.",
+          "year",
+          "doi",
+          "10.1002/9780470434697",
+          "url",
+          "https://doi.org/10.1002/9780470434697",
+          "title",
+          "Deep Learning",
+          "authors",
+          "Goodfellow, I., Bengio, Y., Courville, A.",
+          "year",
+          "doi",
+          "",
+          "url",
+          "https://www.deeplearningbook.org/",
+          "title",
+          "On Calibration of Modern Neural Networks",
+          "authors",
+          "Guo, C., Pleiss, G., Sun, Y., Weinberger, K.Q.",
+          "year",
+          "doi",
+          "10.48550/arXiv.1706.04599",
+          "url",
+          "https://doi.org/10.48550/arXiv.1706.04599"
+        ],
+        "dependencies": [
+          "Sample moments and Bessel correction",
+          "Robust location/scale estimation",
+          "Softmax and log-sum-exp stability",
+          "Probability calibration"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal reference window length under regime change is not universally specified.",
+          "Choice of temperature T should be justified by calibration theory, which is case-dependent."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062434-12pV94S2ip4rNIjOvm7g",
+    "provider_usage": {
+      "prompt_tokens": 1755,
+      "completion_tokens": 5249,
+      "total_tokens": 7004,
+      "cost": 0.0028,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0028,
+        "upstream_inference_prompt_cost": 0.0001755,
+        "upstream_inference_completions_cost": 0.0026245
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1755,
+    "output": 5249,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00280000",
+  "cache_fingerprint": "5bb8624efae02de6cec448848bb90c5cb56d4a457b1bd848701e9077613673fb",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

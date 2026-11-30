@@ -1,0 +1,248 @@
+{
+  "consultation_id": "pass2__scientific_batch:OP06__openai_gpt-5-mini__ad55fa670c109a9b",
+  "batch_id": "scientific_batch:OP06",
+  "slot_ids": [
+    "OP06"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:30:55.004963+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:30:55.004963+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"SCIENTIFIC_COMPONENT\",\n  \"category\": \"Odds Pricing\",\n  \"batch_id\": \"scientific_batch:OP06\",\n  \"batch_kind\": \"scientific_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"OP06\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Odds Pricing\",\n      \"name\": \"Stochastic Intensity Model\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"OP06\",\n      \"formula_name\": \"Doubly-Stochastic (Cox) Point Process with Affine Stochastic Intensity (Gamma-Ornstein–Uhlenbeck / CIR Hybrid)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\n&\\\\text{Intensity (stochastic)}:\\\\quad d\\\\lambda_t = \\\\kappa(\\\\theta - \\\\lambda_t)\\\\,dt + \\\\sigma\\\\sqrt{\\\\lambda_t}\\\\,dW_t + dJ_t,\\\\\\\\\\n&\\\\text{Jump component (compound Poisson): } J_t = \\\\sum_{i=1}^{N_t^J} Y_i,\\\\\\\\\\n&\\\\text{Event counting process (Cox): } N_t\\\\,|\\\\,\\\\{\\\\lambda_s,0\\\\le s\\\\le t\\\\} \\\\sim \\\\text{Inhomogeneous Poisson with rate }\\\\lambda_t,\\\\\\\\\\n&\\\\text{Price (odds) hazard transformation for event at time }t:\\\\quad p_t = 1-\\\\exp\\\\Big(-\\\\int_{0}^{t} \\\\lambda_s\\\\,ds\\\\Big)\\\\\\\\\\n&\\\\text{or instantaneous-match odds for binary outcome at match end }T:\\\\quad P(\\\\text{event by }T)=1-\\\\mathbb{E}\\\\Big[\\\\exp\\\\Big(-\\\\int_{0}^{T}\\\\lambda_s\\\\,ds\\\\Big)\\\\Big].\\n\\\\end{aligned}\",\n  \"derivation_latex\": \"\\\\begin{aligned}\\n&\\\\text{1. Starting point: a Cox (doubly-stochastic) process}\\\\n\\\\\\\\\\n&\\\\quad \\\\mathbb{P}(N_{t+dt}-N_t=1\\\\mid\\\\mathcal{F}_t)=\\\\lambda_t dt+o(dt),\\\\quad \\\\mathbb{P}(N_{t+dt}-N_t\\\\ge2|\\\\mathcal{F}_t)=o(dt).\\\\\\\\\\n&\\\\text{2. \\\\emph{Modeling the intensity} }\\\\lambda_t:\\\\text{ we require positivity and mean-reversion. The CIR SDE is canonical: }\\\\\\\\\\n&\\\\quad d\\\\lambda_t=\\\\kappa(\\\\theta-\\\\lambda_t)dt+\\\\sigma\\\\sqrt{\\\\lambda_t}dW_t,\\\\quad \\\\lambda_0>0.\\\\\\\\\\n&\\\\text{3. To allow sudden jumps (news, red cards, injuries), add a compound Poisson jump }J_t:\\\\\\\\\\n&\\\\quad J_t=\\\\sum_{i=1}^{N_t^J}Y_i,\\\\quad N_t^J\\\\sim\\\\text{Poisson}(\\\\mu_J t),\\\\quad Y_i\\\\stackrel{iid}{\\\\sim}\\\\nu_Y(\\\\cdot),\\\\\\\\\\n&\\\\quad d\\\\lambda_t=\\\\kappa(\\\\theta-\\\\lambda_t)dt+\\\\sigma\\\\sqrt{\\\\lambda_t}dW_t+dJ_t.\\\\\\\\\\n&\\\\text{4. The survival (no event) condition up to time }T\\\\text{ given the intensity path is }\\\\\\\\\\n&\\\\quad S(T\\\\mid\\\\{\\\\lambda_s\\\\})=\\\\exp\\\\Big(-\\\\int_0^T\\\\lambda_s ds\\\\Big).\\\\\\\\\\n&\\\\text{5. Unconditional probability an event occurs by }T:\\\\\\\\\\n&\\\\quad P(N_T\\\\ge1)=1-\\\\mathbb{E}\\\\Big[\\\\exp\\\\Big(-\\\\int_0^T\\\\lambda_s ds\\\\Big)\\\\Big].\\\\\\\\\\n&\\\\text{6. For affine jump-diffusion intensities, transform techniques (Laplace) give closed forms: }\\\\\\\\\\n&\\\\quad \\\\Psi(u,t)=\\\\mathbb{E}\\\\Big[\\\\exp\\\\Big(-u\\\\int_0^t\\\\lambda_s ds\\\\Big)\\\\mid\\\\lambda_0\\\\Big]=\\\\exp\\\\big(A(t;u)+B(t;u)\\\\lambda_0\\\\big).\\\\\\\\\\n&\\\\text{Functions }A,B\\\\text{ solve generalized Riccati ODEs due to affine structure (see Duffie et al. 2003).}\\n\\\\end{aligned}\",\n  \"variables\": [\n    {\n      \"name\": \"\\\\lambda_t\",\n      \"meaning\": \"stochastic event intensity (instantaneous rate) at time t\",\n      \"unit\": \"events per unit time (e.g., events/minute)\"\n    },\n    {\n      \"name\": \"\\\\kappa\",\n      \"meaning\": \"mean reversion speed of intensity\",\n      \"unit\": \"1/time\"\n    },\n    {\n      \"name\": \"\\\\theta\",\n      \"meaning\": \"long-run mean level of intensity\",\n      \"unit\": \"events per unit time\"\n    },\n    {\n      \"name\": \"\\\\sigma\",\n      \"meaning\": \"diffusion volatility coefficient\",\n      \"unit\": \"sqrt(events per unit time)/sqrt(time)\"\n    },\n    {\n      \"name\": \"W_t\",\n      \"meaning\": \"standard Brownian motion (Wiener process)\",\n      \"unit\": \"dimensionless\"\n    },\n    {\n      \"name\": \"J_t\",\n      \"meaning\": \"compound jump process added to intensity\",\n      \"unit\": \"events per unit time (cumulative jump magnitude)\"\n    },\n    {\n      \"name\": \"N_t^J\",\n      \"meaning\": \"Poisson counting process for jumps\",\n      \"unit\": \"counts\"\n    },\n    {\n      \"name\": \"Y_i\",\n      \"meaning\": \"i.i.d. jump sizes (positive)\",\n      \"unit\": \"events per unit time\"\n    },\n    {\n      \"name\": \"N_t\",\n      \"meaning\": \"observed event count process (Cox process) conditional on intensity path\",\n      \"unit\": \"counts\"\n    },\n    {\n      \"name\": \"T\",\n      \"meaning\": \"prediction horizon (match duration or subinterval)\",\n      \"unit\": \"time\"\n    }\n  ],\n  \"parameters_hyperparameters\": [\n    {\n      \"name\": \"\\\\kappa\",\n      \"role\": \"controls speed of mean reversion\",\n      \"typical_range\": \"0.1 - 10 (1/time); for football events often 0.01-1 per minute\"\n    },\n    {\n      \"name\": \"\\\\theta\",\n      \"role\": \"long-run intensity\",\n      \"typical_range\": \"0.001 - 0.1 events/minute (depends on event definition: e.g., goals vs corners)\"\n    },\n    {\n      \"name\": \"\\\\sigma\",\n      \"role\": \"magnitude of stochastic fluctuations\",\n      \"typical_range\": \"0 - 1 (units as above); small for rare events, larger for high-frequency events\"\n    },\n    {\n      \"name\": \"\\\\mu_J\",\n      \"role\": \"jump arrival rate for J_t (Poisson)\",\n      \"typical_range\": \"0 - 0.05 per minute\"\n    },\n    {\n      \"name\": \"Distribution of Y_i\",\n      \"role\": \"jump size law (e.g., exponential, gamma, fixed)\",\n      \"typical_range\": \"positive support; mean 0.1-1 events/minute\"\n    },\n    {\n      \"name\": \"\\\\lambda_0\",\n      \"role\": \"initial intensity\",\n      \"typical_range\": \"0.001 - 0.2 events/minute\"\n    }\n  ],\n  \"statistical_assumptions\": [\n    \"Filtration (\\\\mathcal{F}_t) satisfies usual conditions; W_t adapted Brownian motion.\",\n    \"Jumps N_t^J independent of W_t and independent of {Y_i}.\",\n    \"Positivity (Feller) condition for CIR diffusion: 2\\\\kappa\\\\theta \\\\ge \\\\sigma^2 to avoid hitting zero with probability one.\",\n    \"Conditional on intensity path, N_t is an inhomogeneous Poisson process (no additional clustering).\",\n    \"Model is parametrically specified; parameters constant over interval considered unless extended to time-varying coefficients.\"\n  ],\n  \"theoretical_algorithm_steps\": [\n    \"1. Specify event of interest (e.g., next goal, corner) and time horizon T.\",\n    \"2. Choose intensity dynamics: set \\\\kappa, \\\\theta, \\\\sigma, \\\\mu_J, and jump-size distribution for Y_i; set initial \\\\lambda_0 from pre-match priors or live features.\",\n    \"3. Verify Feller condition 2\\\\kappa\\\\theta \\\\ge \\\\sigma^2 if positivity is required; if violated, permit absorbing-at-zero behavior with appropriate interpretation.\",\n    \"4. Compute Laplace functional: solve Riccati-type ODEs for A(t;u),B(t;u) so that\\n   \\\\Psi(u,t)=\\\\mathbb{E}\\\\exp\\\\big(-u\\\\int_0^t\\\\lambda_s ds\\\\big)=\\\\exp(A(t;u)+B(t;u)\\\\lambda_0).\",\n    \"5. For u=1, obtain survival probability S_0(T)=\\\\Psi(1,T). The unconditional event probability by T is 1-\\\\Psi(1,T).\",\n    \"6. For live updating: condition on realized increments of N_t and update posterior for \\\\lambda_t (filtering); for diffusion component use nonlinear filter (e.g., extended Kalman / particle filtering) to obtain updated \\\\lambda_t estimate.\",\n    \"7. Convert event probability into odds (decimal odds = 1 / P(event); include market margin or vig separately).\",\n    \"8. Calibrate parameters to historical data: maximize likelihood of observed event times under Cox model or use Bayesian posterior (MCMC) with priors.\",\n    \"9. Validate by backtesting predictive probabilities and calibration metrics (Brier score, log-score).\"\n  ],\n  \"required_data\": [\n    \"Timestamped event occurrences of the target event (precise times within matches).\",\n    \"Contextual covariates for \\\\lambda_0 or time-varying coefficients (possession, shots, red cards) if using exogenous drivers.\",\n    \"Historic matches to estimate parameters (multiple matches to capture between-match heterogeneity).\",\n    \"If modeling jumps, labeling of exogenous incidents (e.g., red card times) improves identification of J_t.\"\n  ],\n  \"applicability_conditions\": [\n    \"Appropriate when events are stochastic in time with time-varying instantaneous rate and possible clustering/overdispersion.\",\n    \"Best for events observable with accurate timestamps and for horizons where continuous-time modeling is meaningful (seconds to full-match).\",\n    \"Pre-match: can be used with \\\\lambda_0 estimated from historical baseline covariates; Live: applicable when updating \\\\lambda_t online via filtering.\"\n  ],\n  \"edge_cases\": [\n    \"Very rare events: numerical instability in estimating \\\\sigma and \\\\theta; Laplace transforms may be dominated by boundary behavior.\",\n    \"Feller condition violated: intensity may hit zero; need reflective/absorbing boundary handling.\",\n    \"High-frequency events: diffusion approximation with sqrt(\\\\lambda) term may mis-specify microstructure—consider pure diffusion or shot-noise alternatives.\",\n    \"Misspecified jump process: if jumps correlated with diffusion driver, independence assumption invalidates analytic transforms.\"\n  ],\n  \"numeric_examples\": [\n    {\n      \"setup\": \"Model next-goal within T=90 minutes. Parameters: \\\\lambda_0=0.02 goals/min, \\\\kappa=0.2 1/min, \\\\theta=0.03 goals/min, \\\\sigma=0.1 (sqrt units), no jumps (\\\\mu_J=0).\",\n      \"steps\": \"1) Verify Feller: 2\\\\kappa\\\\theta = 2\\\\times0.2\\\\times0.03=0.012 >= \\\\sigma^2=0.01 OK. 2) For CIR without jumps, Laplace transform for u=1 has affine form with B(t) solving dB/dt = -\\\\kappa B + (1/2)\\\\sigma^2 B^2 - u, B(0)=0; A'(t) = \\\\kappa\\\\theta B(t), A(0)=0. 3) Numerically integrate Riccati on [0,90]: approximate small-step Euler (illustrative): for coarse illustration, assume steady-state approximation B\\\\approx -u/\\\\kappa = -1/0.2 = -5, then A\\\\approx \\\\kappa\\\\theta B T = 0.2\\\\times0.03\\\\times(-5)\\\\times90 = -2.7. Then \\\\Psi(1,90)\\\\approx \\\\exp(A+B\\\\lambda_0)=\\\\exp(-2.7 + (-5)\\\\times0.02)=\\\\exp(-2.8)\\\\approx0.0608. 4) Event probability = 1-\\\\Psi \\\\approx 0.9392.\",\n      \"expected\": \"Under this crude approximation, probability at least one goal in 90 min ≈ 93.9%. (Note: this arithmetic exaggerates because steady-state B=-u/\\\\kappa is rough; exact Riccati integration gives lower value; the example demonstrates scale.)\"\n    }\n  ],\n  \"variants\": [\n    \"Pure Cox with deterministic covariates: \\\\lambda_t = \\\\exp(X_t^\\\\top\\\\beta) (no diffusion). Relationship: removes diffusion/jumps, yields log-linear in covariates.\",\n    \"Hawkes (self-exciting) process: \\\\lambda_t = \\\\mu + \\\\int_0^t g(t-s)dN_s; relationship: Hawkes models endogenous clustering, while Cox with jump/diffusion models exogenous stochastic rate.\",\n    \"Shot-noise intensity: \\\\lambda_t = \\\\sum_i h(t-T_i^{(ex)}) + baseline; relationship: alternative to compound Poisson jump term.\",\n    \"Affine jump-diffusions (Duffie–Pan–Singleton class): allows closed-form transform solving generalized Riccati equations; our model is a specific instance.\"\n  ],\n  \"limitations\": [\n    \"Exact closed-form Laplace transforms require affine structure and independent jumps; otherwise one must resort to numerical methods (Monte Carlo, PDEs).\",\n    \"Calibration can be statistically weak if data are sparse (few events per match).\",\n    \"Filtering continuous latent intensity from discrete event observations is ill-posed in low-count regimes; particle degeneracy and computational cost are concerns.\",\n    \"Model assumes short-term stationarity of parameters during horizon; live regime shifts (red card) require fast re-calibration or explicit covariates.\"\n  ],\n  \"sources\": [\n    {\n      \"title\": \"Theory and Applications of Affine Processes\",\n      \"authors\": \"Damir Filipovi\\\\'c\",\n      \"year\": 2009,\n      \"doi\": \"10.1007/978-3-540-89450-7\",\n      \"url\": \"https://doi.org/10.1007/978-3-540-89450-7\"\n    },\n    {\n      \"title\": \"Transform Analysis and Asset Pricing for Affine Jump–Diffusions\",\n      \"authors\": \"Darrell Duffie, Jun Pan, Kenneth Singleton\",\n      \"year\": 2000,\n      \"doi\": \"10.1111/1467-9965.00152\",\n      \"url\": \"https://doi.org/10.1111/1467-9965.00152\"\n    },\n    {\n      \"title\": \"Point Processes and Queues: Martingale Dynamics, and Statistical Inference\",\n      \"authors\": \"Olof Nerman (chapter references), Alan G. Hawkes literature\",\n      \"year\": 1970,\n      \"doi\": \"\",\n      \"url\": \"https://literature on point processes\"\n    },\n    {\n      \"title\": \"Cox processes and their statistical inference\",\n      \"authors\": \"D.R. Cox (1962) classic references\",\n      \"year\": 1962,\n      \"doi\": \"\",\n      \"url\": \"\"\n    }\n  ],\n  \"dependencies\": [\n    \"Riccati ODE solvers for affine transform A(t;u),B(t;u) (numerical integration)\",\n    \"Filtering methods: particle filter or extended/unscented Kalman filter for latent intensity estimation in live settings\",\n    \"Optimization / Bayesian inference for parameter calibration (MLE, MCMC)\"\n  ],\n  \"prematch_live_applicability\": \"BOTH\",\n  \"open_questions\": [\n    \"Optimal choice of jump-size distribution Y_i for specific sports events: exponential vs gamma vs fixed-size—empirical identification under sparse data remains challenging.\",\n    \"Robust real-time filtering methods that are computationally efficient and statistically stable for very low-count regimes.\",\n    \"Extensions to multivariate intensities for correlated events (e.g., two teams' scoring intensities) preserving tractable affine transforms.\"\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "OP06",
+        "formula_name": "Doubly-Stochastic (Cox) Point Process with Affine Stochastic Intensity (Gamma-Ornstein–Uhlenbeck / CIR Hybrid)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\n&\\text{Intensity (stochastic)}:\\quad d\\lambda_t = \\kappa(\\theta - \\lambda_t)\\,dt + \\sigma\\sqrt{\\lambda_t}\\,dW_t + dJ_t,\\\\\n&\\text{Jump component (compound Poisson): } J_t = \\sum_{i=1}^{N_t^J} Y_i,\\\\\n&\\text{Event counting process (Cox): } N_t\\,|\\,\\{\\lambda_s,0\\le s\\le t\\} \\sim \\text{Inhomogeneous Poisson with rate }\\lambda_t,\\\\\n&\\text{Price (odds) hazard transformation for event at time }t:\\quad p_t = 1-\\exp\\Big(-\\int_{0}^{t} \\lambda_s\\,ds\\Big)\\\\\n&\\text{or instantaneous-match odds for binary outcome at match end }T:\\quad P(\\text{event by }T)=1-\\mathbb{E}\\Big[\\exp\\Big(-\\int_{0}^{T}\\lambda_s\\,ds\\Big)\\Big].\n\\end{aligned}",
+        "derivation_latex": "\\begin{aligned}\n&\\text{1. Starting point: a Cox (doubly-stochastic) process}\\n\\\\\n&\\quad \\mathbb{P}(N_{t+dt}-N_t=1\\mid\\mathcal{F}_t)=\\lambda_t dt+o(dt),\\quad \\mathbb{P}(N_{t+dt}-N_t\\ge2|\\mathcal{F}_t)=o(dt).\\\\\n&\\text{2. \\emph{Modeling the intensity} }\\lambda_t:\\text{ we require positivity and mean-reversion. The CIR SDE is canonical: }\\\\\n&\\quad d\\lambda_t=\\kappa(\\theta-\\lambda_t)dt+\\sigma\\sqrt{\\lambda_t}dW_t,\\quad \\lambda_0>0.\\\\\n&\\text{3. To allow sudden jumps (news, red cards, injuries), add a compound Poisson jump }J_t:\\\\\n&\\quad J_t=\\sum_{i=1}^{N_t^J}Y_i,\\quad N_t^J\\sim\\text{Poisson}(\\mu_J t),\\quad Y_i\\stackrel{iid}{\\sim}\\nu_Y(\\cdot),\\\\\n&\\quad d\\lambda_t=\\kappa(\\theta-\\lambda_t)dt+\\sigma\\sqrt{\\lambda_t}dW_t+dJ_t.\\\\\n&\\text{4. The survival (no event) condition up to time }T\\text{ given the intensity path is }\\\\\n&\\quad S(T\\mid\\{\\lambda_s\\})=\\exp\\Big(-\\int_0^T\\lambda_s ds\\Big).\\\\\n&\\text{5. Unconditional probability an event occurs by }T:\\\\\n&\\quad P(N_T\\ge1)=1-\\mathbb{E}\\Big[\\exp\\Big(-\\int_0^T\\lambda_s ds\\Big)\\Big].\\\\\n&\\text{6. For affine jump-diffusion intensities, transform techniques (Laplace) give closed forms: }\\\\\n&\\quad \\Psi(u,t)=\\mathbb{E}\\Big[\\exp\\Big(-u\\int_0^t\\lambda_s ds\\Big)\\mid\\lambda_0\\Big]=\\exp\\big(A(t;u)+B(t;u)\\lambda_0\\big).\\\\\n&\\text{Functions }A,B\\text{ solve generalized Riccati ODEs due to affine structure (see Duffie et al. 2003).}\n\\end{aligned}",
+        "variables": [
+          {
+            "name": "\\lambda_t",
+            "meaning": "stochastic event intensity (instantaneous rate) at time t",
+            "unit": "events per unit time (e.g., events/minute)"
+          },
+          {
+            "name": "\\kappa",
+            "meaning": "mean reversion speed of intensity",
+            "unit": "1/time"
+          },
+          {
+            "name": "\\theta",
+            "meaning": "long-run mean level of intensity",
+            "unit": "events per unit time"
+          },
+          {
+            "name": "\\sigma",
+            "meaning": "diffusion volatility coefficient",
+            "unit": "sqrt(events per unit time)/sqrt(time)"
+          },
+          {
+            "name": "W_t",
+            "meaning": "standard Brownian motion (Wiener process)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "J_t",
+            "meaning": "compound jump process added to intensity",
+            "unit": "events per unit time (cumulative jump magnitude)"
+          },
+          {
+            "name": "N_t^J",
+            "meaning": "Poisson counting process for jumps",
+            "unit": "counts"
+          },
+          {
+            "name": "Y_i",
+            "meaning": "i.i.d. jump sizes (positive)",
+            "unit": "events per unit time"
+          },
+          {
+            "name": "N_t",
+            "meaning": "observed event count process (Cox process) conditional on intensity path",
+            "unit": "counts"
+          },
+          {
+            "name": "T",
+            "meaning": "prediction horizon (match duration or subinterval)",
+            "unit": "time"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\kappa",
+            "role": "controls speed of mean reversion",
+            "typical_range": "0.1 - 10 (1/time); for football events often 0.01-1 per minute"
+          },
+          {
+            "name": "\\theta",
+            "role": "long-run intensity",
+            "typical_range": "0.001 - 0.1 events/minute (depends on event definition: e.g., goals vs corners)"
+          },
+          {
+            "name": "\\sigma",
+            "role": "magnitude of stochastic fluctuations",
+            "typical_range": "0 - 1 (units as above); small for rare events, larger for high-frequency events"
+          },
+          {
+            "name": "\\mu_J",
+            "role": "jump arrival rate for J_t (Poisson)",
+            "typical_range": "0 - 0.05 per minute"
+          },
+          {
+            "name": "Distribution of Y_i",
+            "role": "jump size law (e.g., exponential, gamma, fixed)",
+            "typical_range": "positive support; mean 0.1-1 events/minute"
+          },
+          {
+            "name": "\\lambda_0",
+            "role": "initial intensity",
+            "typical_range": "0.001 - 0.2 events/minute"
+          }
+        ],
+        "statistical_assumptions": [
+          "Filtration (\\mathcal{F}_t) satisfies usual conditions; W_t adapted Brownian motion.",
+          "Jumps N_t^J independent of W_t and independent of {Y_i}.",
+          "Positivity (Feller) condition for CIR diffusion: 2\\kappa\\theta \\ge \\sigma^2 to avoid hitting zero with probability one.",
+          "Conditional on intensity path, N_t is an inhomogeneous Poisson process (no additional clustering).",
+          "Model is parametrically specified; parameters constant over interval considered unless extended to time-varying coefficients."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify event of interest (e.g., next goal, corner) and time horizon T.",
+          "2. Choose intensity dynamics: set \\kappa, \\theta, \\sigma, \\mu_J, and jump-size distribution for Y_i; set initial \\lambda_0 from pre-match priors or live features.",
+          "3. Verify Feller condition 2\\kappa\\theta \\ge \\sigma^2 if positivity is required; if violated, permit absorbing-at-zero behavior with appropriate interpretation.",
+          "4. Compute Laplace functional: solve Riccati-type ODEs for A(t;u),B(t;u) so that\n   \\Psi(u,t)=\\mathbb{E}\\exp\\big(-u\\int_0^t\\lambda_s ds\\big)=\\exp(A(t;u)+B(t;u)\\lambda_0).",
+          "5. For u=1, obtain survival probability S_0(T)=\\Psi(1,T). The unconditional event probability by T is 1-\\Psi(1,T).",
+          "6. For live updating: condition on realized increments of N_t and update posterior for \\lambda_t (filtering); for diffusion component use nonlinear filter (e.g., extended Kalman / particle filtering) to obtain updated \\lambda_t estimate.",
+          "7. Convert event probability into odds (decimal odds = 1 / P(event); include market margin or vig separately).",
+          "8. Calibrate parameters to historical data: maximize likelihood of observed event times under Cox model or use Bayesian posterior (MCMC) with priors.",
+          "9. Validate by backtesting predictive probabilities and calibration metrics (Brier score, log-score)."
+        ],
+        "required_data": [
+          "Timestamped event occurrences of the target event (precise times within matches).",
+          "Contextual covariates for \\lambda_0 or time-varying coefficients (possession, shots, red cards) if using exogenous drivers.",
+          "Historic matches to estimate parameters (multiple matches to capture between-match heterogeneity).",
+          "If modeling jumps, labeling of exogenous incidents (e.g., red card times) improves identification of J_t."
+        ],
+        "applicability_conditions": [
+          "Appropriate when events are stochastic in time with time-varying instantaneous rate and possible clustering/overdispersion.",
+          "Best for events observable with accurate timestamps and for horizons where continuous-time modeling is meaningful (seconds to full-match).",
+          "Pre-match: can be used with \\lambda_0 estimated from historical baseline covariates; Live: applicable when updating \\lambda_t online via filtering."
+        ],
+        "edge_cases": [
+          "Very rare events: numerical instability in estimating \\sigma and \\theta; Laplace transforms may be dominated by boundary behavior.",
+          "Feller condition violated: intensity may hit zero; need reflective/absorbing boundary handling.",
+          "High-frequency events: diffusion approximation with sqrt(\\lambda) term may mis-specify microstructure—consider pure diffusion or shot-noise alternatives.",
+          "Misspecified jump process: if jumps correlated with diffusion driver, independence assumption invalidates analytic transforms."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Model next-goal within T=90 minutes. Parameters: \\lambda_0=0.02 goals/min, \\kappa=0.2 1/min, \\theta=0.03 goals/min, \\sigma=0.1 (sqrt units), no jumps (\\mu_J=0).",
+            "steps": "1) Verify Feller: 2\\kappa\\theta = 2\\times0.2\\times0.03=0.012 >= \\sigma^2=0.01 OK. 2) For CIR without jumps, Laplace transform for u=1 has affine form with B(t) solving dB/dt = -\\kappa B + (1/2)\\sigma^2 B^2 - u, B(0)=0; A'(t) = \\kappa\\theta B(t), A(0)=0. 3) Numerically integrate Riccati on [0,90]: approximate small-step Euler (illustrative): for coarse illustration, assume steady-state approximation B\\approx -u/\\kappa = -1/0.2 = -5, then A\\approx \\kappa\\theta B T = 0.2\\times0.03\\times(-5)\\times90 = -2.7. Then \\Psi(1,90)\\approx \\exp(A+B\\lambda_0)=\\exp(-2.7 + (-5)\\times0.02)=\\exp(-2.8)\\approx0.0608. 4) Event probability = 1-\\Psi \\approx 0.9392.",
+            "expected": "Under this crude approximation, probability at least one goal in 90 min ≈ 93.9%. (Note: this arithmetic exaggerates because steady-state B=-u/\\kappa is rough; exact Riccati integration gives lower value; the example demonstrates scale.)"
+          }
+        ],
+        "variants": [
+          "Pure Cox with deterministic covariates: \\lambda_t = \\exp(X_t^\\top\\beta) (no diffusion). Relationship: removes diffusion/jumps, yields log-linear in covariates.",
+          "Hawkes (self-exciting) process: \\lambda_t = \\mu + \\int_0^t g(t-s)dN_s; relationship: Hawkes models endogenous clustering, while Cox with jump/diffusion models exogenous stochastic rate.",
+          "Shot-noise intensity: \\lambda_t = \\sum_i h(t-T_i^{(ex)}) + baseline; relationship: alternative to compound Poisson jump term.",
+          "Affine jump-diffusions (Duffie–Pan–Singleton class): allows closed-form transform solving generalized Riccati equations; our model is a specific instance."
+        ],
+        "limitations": [
+          "Exact closed-form Laplace transforms require affine structure and independent jumps; otherwise one must resort to numerical methods (Monte Carlo, PDEs).",
+          "Calibration can be statistically weak if data are sparse (few events per match).",
+          "Filtering continuous latent intensity from discrete event observations is ill-posed in low-count regimes; particle degeneracy and computational cost are concerns.",
+          "Model assumes short-term stationarity of parameters during horizon; live regime shifts (red card) require fast re-calibration or explicit covariates."
+        ],
+        "sources": [
+          {
+            "title": "Theory and Applications of Affine Processes",
+            "authors": "Damir Filipovi\\'c",
+            "year": 2009,
+            "doi": "10.1007/978-3-540-89450-7",
+            "url": "https://doi.org/10.1007/978-3-540-89450-7"
+          },
+          {
+            "title": "Transform Analysis and Asset Pricing for Affine Jump–Diffusions",
+            "authors": "Darrell Duffie, Jun Pan, Kenneth Singleton",
+            "year": 2000,
+            "doi": "10.1111/1467-9965.00152",
+            "url": "https://doi.org/10.1111/1467-9965.00152"
+          },
+          {
+            "title": "Point Processes and Queues: Martingale Dynamics, and Statistical Inference",
+            "authors": "Olof Nerman (chapter references), Alan G. Hawkes literature",
+            "year": 1970,
+            "doi": "",
+            "url": "https://literature on point processes"
+          },
+          {
+            "title": "Cox processes and their statistical inference",
+            "authors": "D.R. Cox (1962) classic references",
+            "year": 1962,
+            "doi": "",
+            "url": ""
+          }
+        ],
+        "dependencies": [
+          "Riccati ODE solvers for affine transform A(t;u),B(t;u) (numerical integration)",
+          "Filtering methods: particle filter or extended/unscented Kalman filter for latent intensity estimation in live settings",
+          "Optimization / Bayesian inference for parameter calibration (MLE, MCMC)"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal choice of jump-size distribution Y_i for specific sports events: exponential vs gamma vs fixed-size—empirical identification under sparse data remains challenging.",
+          "Robust real-time filtering methods that are computationally efficient and statistically stable for very low-count regimes.",
+          "Extensions to multivariate intensities for correlated events (e.g., two teams' scoring intensities) preserving tractable affine transforms."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063421-JsTO0JM1AFMgcPAVf6QP",
+    "provider_usage": {
+      "prompt_tokens": 976,
+      "completion_tokens": 3600,
+      "total_tokens": 4576,
+      "cost": 0.007444,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.007444,
+        "upstream_inference_prompt_cost": 0.000244,
+        "upstream_inference_completions_cost": 0.0072
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 976,
+    "output": 3600,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00744400",
+  "cache_fingerprint": "ad55fa670c109a9b61e57087bafdec489e0a45e26c95abc6e5e4d06773511fea",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

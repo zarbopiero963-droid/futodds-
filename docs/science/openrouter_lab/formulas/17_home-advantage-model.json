@@ -1,0 +1,147 @@
+{
+  "slot_id": "17",
+  "formula_name": "Home Advantage Model",
+  "equation": "\\gamma = \\log\\left(\\frac{\\bar{g}_{\\text{home}}}{\\bar{g}_{\\text{away}}}\\right) \\quad \\text{or in GLM:} \\quad \\log(\\lambda_{H}^{(i)}) = \\mu + \\alpha_{\\text{attack}}^{(i)} + \\beta_{\\text{defence}}^{(j)} + \\gamma",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "The home advantage in sport competitions: Its psychophysiological and psychological bases",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Pollard, R.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1080/17461390701223086",
+      "doi": "10.1080/17461390701223086",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Statistical models for the analysis of association football",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Lee, C.J.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.18637/jss.v070.i01",
+      "doi": "10.18637/jss.v070.i01",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1__standard_batch:math-calculation:modelli-matematici-dei-gol:040__qwen_qwen3.7-flash__f88b26421601fd77"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1314,
+    "output": 8000,
+    "reasoning": 4427
+  },
+  "cost_usd": "0.00107942",
+  "variables": [
+    {
+      "name": "\\gamma",
+      "meaning": "Home advantage coefficient (log-scale)",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "\\bar{g}_home",
+      "meaning": "Average goals scored by home teams",
+      "unit": "goals/match"
+    },
+    {
+      "name": "\\bar{g}_away",
+      "meaning": "Average goals scored by away teams",
+      "unit": "goals/match"
+    },
+    {
+      "name": "\\mu_\\gamma",
+      "role": "Prior mean for HA",
+      "unit": "dimensionless"
+    }
+  ],
+  "hypotheses": [
+    "Home advantage is additive in log-expectation space.",
+    "Effect is roughly constant across teams within a league.",
+    "No major structural changes (e.g., stadium capacity, travel rules) during observation period."
+  ],
+  "applicability_conditions": [
+    "Requires balanced home/away fixture distribution.",
+    "Valid for professional leagues with standardised regulations.",
+    "Breaks down in neutral-venue finals or pandemic-era empty stadiums."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "1. Empirical studies consistently show home teams score approximately 30% more goals than away teams under identical conditions.\\n2. Model this as an additive shift in log-space: $\\log(\\lambda_H) = \\eta + \\gamma$, where $\\gamma > 0$.\\n3. Derive $\\gamma$ from observed marginal means: $\\bar{g}_{\\text{home}} = \\frac{1}{N}\\sum G_{H,m}$, $\\bar{g}_{\\text{away}} = \\frac{1}{N}\\sum G_{A,m}$.\\n4. Under Poisson assumptions, $\\gamma = \\log(E[G_H]/E[G_A])$.\\n5. In hierarchical settings, $\\gamma$ is treated as a random effect with prior $\\gamma \\sim \\mathcal{N}(\\mu_\\gamma, \\sigma_\\gamma^2)$ to allow competition-specific variation.",
+  "theoretical_algorithm_steps": [
+    "1. Partition historical matches into home/away outcome sets.",
+    "2. Compute marginal mean goals for home and away sides.",
+    "3. Calculate raw $\\hat{\\gamma} = \\log(\\bar{g}_{\\text{home}} / \\bar{g}_{\\text{away}})$.",
+    "4. Apply shrinkage toward domain prior if sample size is limited.",
+    "5. Validate via residual analysis: check if $\\hat{\\gamma}$ removes systematic home/away bias in Poisson deviance residuals.",
+    "6. Fix $\\hat{\\gamma}$ as input to joint distribution models."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "League averages: Home teams score 1.52 goals/match, Away teams 1.08 goals/match.",
+      "steps": "\\hat{\\gamma} = \\log(1.52 / 1.08) = \\log(1.407) \\approx 0.341. Shrinkage toward prior 0.30 yields \\tilde{\\gamma} \\approx 0.32.",
+      "expected": "Home Advantage Coefficient \\gamma \\approx 0.32 (log-multiplier) \\Rightarrow exp(0.32) \\approx 1.38x home boost"
+    }
+  ],
+  "limitations": [
+    "Treats HA as static; ignores tactical evolution.",
+    "Cannot isolate causal mechanisms (crowd, referee, travel).",
+    "May confound with home-team offensive strength if not orthogonalised."
+  ],
+  "variants": [
+    "Stadium-specific HA (capacity-adjusted)",
+    "Travel-distance decay functions",
+    "Time-varying HA via Kalman filtering"
+  ],
+  "prematch_live_applicability": "PRE_MATCH",
+  "alternative_formulas": []
+}

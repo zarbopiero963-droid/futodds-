@@ -1,0 +1,120 @@
+{
+  "slot_id": "1",
+  "formula_name": "Poisson Distribution",
+  "equation": "P(X = k) = \\frac{\\lambda^k e^{-\\lambda}}{k!}, \\quad k \\in \\{0, 1, 2, \\dots\\}",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Statistical Models for Soccer Match Results",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Raftery, A.E.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1080/01621459.1985.10478148",
+      "doi": "10.1080/01621459.1985.10478148",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1__standard_batch:math-calculation:modelli-matematici-dei-gol:037__qwen_qwen3.7-flash__fe37f2e5d0bdccc3"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1311,
+    "output": 8000,
+    "reasoning": 5891
+  },
+  "cost_usd": "0.00107933",
+  "variables": [
+    {
+      "name": "k",
+      "meaning": "Observed number of goals",
+      "unit": "dimensionless count"
+    },
+    {
+      "name": "\\lambda",
+      "meaning": "Expected number of goals (intensity parameter)",
+      "unit": "dimensionless"
+    }
+  ],
+  "hypotheses": [
+    "Events are mutually independent across time intervals",
+    "Constant hazard rate over the observation window",
+    "Equidispersion: Var(X) = E[X] = \\lambda"
+  ],
+  "applicability_conditions": [
+    "Suitable for baseline modeling when overdispersion is mild",
+    "Requires stationary scoring rates or explicit time-varying \\lambda(t)"
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "The Poisson distribution arises as the limit of a Binomial distribution $B(n, p)$ when $n \\to \\infty$ and $np \\to \\lambda$, where $\\lambda$ represents the expected number of events in a fixed interval. Alternatively, it can be derived from a homogeneous Poisson process assuming: (1) events occur independently, (2) the average rate $\\lambda$ is constant, and (3) two events cannot occur simultaneously. Under these conditions, the probability of observing exactly $k$ events follows the mass function above.",
+  "theoretical_algorithm_steps": [
+    "1. Define the observation window (e.g., full match duration T).",
+    "2. Estimate \\lambda via maximum likelihood: \\hat{\\lambda} = \\frac{1}{N}\\sum_{i=1}^N k_i, or via regression linking covariates to log(\\lambda).",
+    "3. Compute P(X=k) for k = 0, 1, ..., K_max using the PMF.",
+    "4. Aggregate probabilities for match outcomes (W/D/L) by summing over relevant k regions."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Estimate \\lambda = 1.5 goals per team",
+      "steps": "Compute P(X=2) = (1.5^2 * e^{-1.5}) / 2! = (2.25 * 0.2231) / 2 ≈ 0.251",
+      "expected": "P(X=2) ≈ 0.251"
+    }
+  ],
+  "limitations": [
+    "Assumes equidispersion, rarely true in football where Var(X) > E[X]",
+    "Cannot model correlation between home and away scoring",
+    "Ignores game-state dynamics (scoreline pressure, red cards)"
+  ],
+  "variants": [
+    "Zero-inflated Poisson (ZIP)",
+    "Hurdle Poisson",
+    "Mixed Poisson (Gamma-Poisson → Negative Binomial)",
+    "Time-inhomogeneous Poisson with rate function \\lambda(t)"
+  ],
+  "prematch_live_applicability": "BOTH",
+  "alternative_formulas": []
+}

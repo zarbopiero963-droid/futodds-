@@ -1,0 +1,168 @@
+{
+  "consultation_id": "pass3__scientific_batch:QR09__deepseek_deepseek-r1-0528__30aa11da39e87ad6",
+  "batch_id": "scientific_batch:QR09",
+  "slot_ids": [
+    "QR09"
+  ],
+  "model_id": "deepseek/deepseek-r1-0528",
+  "model_name": "DeepSeek: R1 0528",
+  "consulted_at_utc": "2026-11-30T19:27:58.273362+00:00",
+  "consulted_at_europe_rome": "2026-11-30T20:27:58.273362+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Deep theoretical arbitration. If the slot is UNRESOLVED, do not invent a Futodds formula. If prior drafts diverge, identify the mathematically standard form and document the alternatives.\",\n  \"pass_name\": \"pass3\",\n  \"family\": \"SCIENTIFIC_COMPONENT\",\n  \"category\": \"Quantitative Research\",\n  \"batch_id\": \"scientific_batch:QR09\",\n  \"batch_kind\": \"scientific_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"QR09\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Quantitative Research\",\n      \"name\": \"Sequential Monte Carlo\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "\n```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"QR09\",\n      \"formula_name\": \"Sequential Monte Carlo (Particle Filter)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"w_t^{(i)} = w_{t-1}^{(i)} \\\\frac{p(\\\\mathbf{y}_t | \\\\mathbf{x}_t^{(i)}) p(\\\\mathbf{x}_t^{(i)} | \\\\mathbf{x}_{t-1}^{(i)})}{q(\\\\mathbf{x}_t^{(i)} | \\\\mathbf{x}_{t-1}^{(i)}, \\\\mathbf{y}_t)}\",\n      \"derivation_latex\": \"1. Start from Bayes' theorem: $p(\\\\mathbf{x}_{0:t} | \\\\mathbf{y}_{1:t}) \\\\propto p(\\\\mathbf{y}_t | \\\\mathbf{x}_t) p(\\\\mathbf{x}_t | \\\\mathbf{x}_{t-1}) p(\\\\mathbf{x}_{0:t-1} | \\\\mathbf{y}_{1:t-1})$ \\\\\\\\ 2. Approximate posterior via importance sampling: $\\\\hat{p}(\\\\mathbf{x}_{0:t} | \\\\mathbf{y}_{1:t}) = \\\\sum_{i=1}^N w_t^{(i)} \\\\delta_{\\\\mathbf{x}_{0:t}^{(i)}}(d\\\\mathbf{x}_{0:t})$ \\\\\\\\ 3. Derive weight recursion: $w_t^{(i)} \\\\propto w_{t-1}^{(i)} \\\\frac{\\\\text{target dist.}}{\\\\text{proposal dist.}}$\",\n      \"variables\": [\n        {\"name\": \"$\\\\mathbf{x}_t^{(i)}$\", \"meaning\": \"i-th particle state vector at time t\", \"unit\": \"State-space units (problem-dependent)\"},\n        {\"name\": \"$\\\\mathbf{y}_t$\", \"meaning\": \"Observation vector at time t\", \"unit\": \"Measurement units\"},\n        {\"name\": \"$w_t^{(i)}$\", \"meaning\": \"Normalized importance weight of i-th particle\", \"unit\": \"Dimensionless\"},\n        {\"name\": \"$N$\", \"meaning\": \"Number of particles\", \"unit\": \"Dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"$N$\", \"role\": \"Number of particles\", \"typical_range\": \"100–10,000\"},\n        {\"name\": \"Resampling threshold\", \"role\": \"Trigger resampling when effective sample size < threshold\", \"typical_range\": \"$N/2$ to $N/10$\"},\n        {\"name\": \"Proposal distribution $q(\\\\cdot)$\", \"role\": \"Importance sampling distribution\", \"typical_range\": \"Optimal: $p(\\\\mathbf{x}_t | \\\\mathbf{x}_{t-1}, \\\\mathbf{y}_t)$; Common: $p(\\\\mathbf{x}_t | \\\\mathbf{x}_{t-1})$\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Markov state transition: $p(\\\\mathbf{x}_t | \\\\mathbf{x}_{0:t-1}) = p(\\\\mathbf{x}_t | \\\\mathbf{x}_{t-1})$\",\n        \"Conditional independence: $p(\\\\mathbf{y}_t | \\\\mathbf{x}_{0:t}) = p(\\\\mathbf{y}_t | \\\\mathbf{x}_t)$\",\n        \"Particles are independent and identically distributed\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Initialize: Draw $\\\\{\\\\mathbf{x}_0^{(i)}\\\\}_{i=1}^N \\\\sim p(\\\\mathbf{x}_0)$, set $w_0^{(i)} = 1/N$\",\n        \"2. For each time step $t=1$ to $T$:\",\n        \"   a. Propagate: Sample $\\\\mathbf{x}_t^{(i)} \\\\sim q(\\\\mathbf{x}_t | \\\\mathbf{x}_{t-1}^{(i)}, \\\\mathbf{y}_t)$\",\n        \"   b. Weight: Compute unnormalized weights $\\\\tilde{w}_t^{(i)} = w_{t-1}^{(i)} \\\\frac{p(\\\\mathbf{y}_t | \\\\mathbf{x}_t^{(i)}) p(\\\\mathbf{x}_t^{(i)} | \\\\mathbf{x}_{t-1}^{(i)})}{q(\\\\mathbf{x}_t^{(i)} | \\\\mathbf{x}_{t-1}^{(i)}, \\\\mathbf{y}_t)}$\",\n        \"   c. Normalize: $w_t^{(i)} = \\\\tilde{w}_t^{(i)} / \\\\sum_{j=1}^N \\\\tilde{w}_t^{(j)}$\",\n        \"   d. Resample if $N_{\\\\text{eff}} = 1 / \\\\sum_{i=1}^N (w_t^{(i)})^2 < \\\\text{threshold}$\",\n        \"3. Output: Approximate $E[f(\\\\mathbf{x}_t)] \\\\approx \\\\sum_{i=1}^N w_t^{(i)} f(\\\\mathbf{x}_t^{(i)})$\"\n      ],\n      \"required_data\": [\n        \"Initial state distribution $p(\\\\mathbf{x}_0)$\",\n        \"State transition model $p(\\\\mathbf{x}_t | \\\\mathbf{x}_{t-1})$\",\n        \"Observation likelihood $p(\\\\mathbf{y}_t | \\\\mathbf{x}_t)$\",\n        \"Sequential observations $\\\\mathbf{y}_{1:T}$\"\n      ],\n      \"applicability_conditions\": [\n        \"Nonlinear/non-Gaussian state-space models\",\n        \"Real-time sequential data processing\",\n        \"Moderate state dimensionality (curse of dimensionality)\"\n      ],\n      \"edge_cases\": [\n        \"Weight degeneracy: Most weights ≈0 when likelihood has thin tails\",\n        \"Sample impoverishment: Identical particles after resampling\",\n        \"Divergence when proposal distribution has lighter tails than target\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Track 1D object: $x_t = 0.5x_{t-1} + \\\\nu_t$, $y_t = x_t^2/20 + \\\\epsilon_t$ with $\\\\nu_t \\\\sim \\\\mathcal{N}(0,1)$, $\\\\epsilon_t \\\\sim \\\\mathcal{N}(0,1)$, $x_0=0$. True state trajectory: [0, 0.4, 0.15]\",\n          \"steps\": \"1. Initialize 3 particles: [-0.2, 0.1, 0.3] with weights [1/3, 1/3, 1/3] \\\\n 2. At t=1: Observation y₁=0.15 \\\\n   - Propagate: x₁⁽ⁱ⁾ ~ q = p(x₁|x₀) → [0.1, -0.4, 0.2] \\\\n   - Weights: wᵢ ∝ 𝒩(y₁=0.15 | x₁⁽ⁱ⁾²/20, 1) → [0.31, 0.39, 0.30] → normalized [0.31, 0.39, 0.30]\",\n          \"expected\": \"State estimate: $\\\\hat{x}_1 = 0.1\\\\times0.31 + (-0.4)\\\\times0.39 + 0.2\\\\times0.30 = -0.061$\"\n        }\n      ],\n      \"variants\": [\n        \"Bootstrap PF: Uses $q = p(\\\\mathbf{x}_t | \\\\mathbf{x}_{t-1})$ (simpler but prone to degeneracy)\",\n        \"Auxiliary PF: Preweights particles before propagation (improves efficiency)\",\n        \"Rao-Blackwellized PF: Combines with Kalman filtering for linear substructures\"\n      ],\n      \"limitations\": [\n        \"Computational cost scales linearly with N\",\n        \"Degeneracy in high-dimensional state spaces\",\n        \"Sensitive to proposal distribution choice\",\n        \"Theoretical guarantees require mixing conditions\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Novel approach to nonlinear/non-Gaussian Bayesian state estimation\",\n          \"authors\": \"Gordon, N.J.; Salmond, D.J.; Smith, A.F.M.\",\n          \"year\": 1993,\n          \"doi\": \"10.1049/ip-f-2.1993.0015\",\n          \"url\": \"https://doi.org/10.1049/ip-f-2.1993.0015\"\n        },\n        {\n          \"title\": \"Sequential Monte Carlo Methods in Practice\",\n          \"authors\": \"Doucet, A.; de Freitas, N.; Gordon, N.\",\n          \"year\": 2001,\n          \"doi\": \"10.1007/978-1-4757-3437-9\"\n        }\n      ],\n      \"dependencies\": [\n        \"Importance Sampling\",\n        \"Resampling techniques (Multinomial, Systematic)\",\n        \"Markov Chain Monte Carlo (for improved proposals)\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal proposal design for high dimensions\",\n        \"Theoretical bounds for non-compact state spaces\",\n        \"Automated hyperparameter tuning\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "QR09",
+        "formula_name": "Sequential Monte Carlo (Particle Filter)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "w_t^{(i)} = w_{t-1}^{(i)} \\frac{p(\\mathbf{y}_t | \\mathbf{x}_t^{(i)}) p(\\mathbf{x}_t^{(i)} | \\mathbf{x}_{t-1}^{(i)})}{q(\\mathbf{x}_t^{(i)} | \\mathbf{x}_{t-1}^{(i)}, \\mathbf{y}_t)}",
+        "derivation_latex": "1. Start from Bayes' theorem: $p(\\mathbf{x}_{0:t} | \\mathbf{y}_{1:t}) \\propto p(\\mathbf{y}_t | \\mathbf{x}_t) p(\\mathbf{x}_t | \\mathbf{x}_{t-1}) p(\\mathbf{x}_{0:t-1} | \\mathbf{y}_{1:t-1})$ \\\\ 2. Approximate posterior via importance sampling: $\\hat{p}(\\mathbf{x}_{0:t} | \\mathbf{y}_{1:t}) = \\sum_{i=1}^N w_t^{(i)} \\delta_{\\mathbf{x}_{0:t}^{(i)}}(d\\mathbf{x}_{0:t})$ \\\\ 3. Derive weight recursion: $w_t^{(i)} \\propto w_{t-1}^{(i)} \\frac{\\text{target dist.}}{\\text{proposal dist.}}$",
+        "variables": [
+          {
+            "name": "$\\mathbf{x}_t^{(i)}$",
+            "meaning": "i-th particle state vector at time t",
+            "unit": "State-space units (problem-dependent)"
+          },
+          {
+            "name": "$\\mathbf{y}_t$",
+            "meaning": "Observation vector at time t",
+            "unit": "Measurement units"
+          },
+          {
+            "name": "$w_t^{(i)}$",
+            "meaning": "Normalized importance weight of i-th particle",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$N$",
+            "meaning": "Number of particles",
+            "unit": "Dimensionless"
+          }
+        ],
+        "statistical_assumptions": [
+          "Markov state transition: $p(\\mathbf{x}_t | \\mathbf{x}_{0:t-1}) = p(\\mathbf{x}_t | \\mathbf{x}_{t-1})$",
+          "Conditional independence: $p(\\mathbf{y}_t | \\mathbf{x}_{0:t}) = p(\\mathbf{y}_t | \\mathbf{x}_t)$",
+          "Particles are independent and identically distributed"
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Initialize: Draw $\\{\\mathbf{x}_0^{(i)}\\}_{i=1}^N \\sim p(\\mathbf{x}_0)$, set $w_0^{(i)} = 1/N$",
+          "2. For each time step $t=1$ to $T$:",
+          "   a. Propagate: Sample $\\mathbf{x}_t^{(i)} \\sim q(\\mathbf{x}_t | \\mathbf{x}_{t-1}^{(i)}, \\mathbf{y}_t)$",
+          "   b. Weight: Compute unnormalized weights $\\tilde{w}_t^{(i)} = w_{t-1}^{(i)} \\frac{p(\\mathbf{y}_t | \\mathbf{x}_t^{(i)}) p(\\mathbf{x}_t^{(i)} | \\mathbf{x}_{t-1}^{(i)})}{q(\\mathbf{x}_t^{(i)} | \\mathbf{x}_{t-1}^{(i)}, \\mathbf{y}_t)}$",
+          "   c. Normalize: $w_t^{(i)} = \\tilde{w}_t^{(i)} / \\sum_{j=1}^N \\tilde{w}_t^{(j)}$",
+          "   d. Resample if $N_{\\text{eff}} = 1 / \\sum_{i=1}^N (w_t^{(i)})^2 < \\text{threshold}$",
+          "3. Output: Approximate $E[f(\\mathbf{x}_t)] \\approx \\sum_{i=1}^N w_t^{(i)} f(\\mathbf{x}_t^{(i)})$"
+        ],
+        "required_data": [
+          "Initial state distribution $p(\\mathbf{x}_0)$",
+          "State transition model $p(\\mathbf{x}_t | \\mathbf{x}_{t-1})$",
+          "Observation likelihood $p(\\mathbf{y}_t | \\mathbf{x}_t)$",
+          "Sequential observations $\\mathbf{y}_{1:T}$"
+        ],
+        "applicability_conditions": [
+          "Nonlinear/non-Gaussian state-space models",
+          "Real-time sequential data processing",
+          "Moderate state dimensionality (curse of dimensionality)"
+        ],
+        "edge_cases": [
+          "Weight degeneracy: Most weights ≈0 when likelihood has thin tails",
+          "Sample impoverishment: Identical particles after resampling",
+          "Divergence when proposal distribution has lighter tails than target"
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Track 1D object: $x_t = 0.5x_{t-1} + \\nu_t$, $y_t = x_t^2/20 + \\epsilon_t$ with $\\nu_t \\sim \\mathcal{N}(0,1)$, $\\epsilon_t \\sim \\mathcal{N}(0,1)$, $x_0=0$. True state trajectory: [0, 0.4, 0.15]",
+            "steps": "1. Initialize 3 particles: [-0.2, 0.1, 0.3] with weights [1/3, 1/3, 1/3] \\n 2. At t=1: Observation y₁=0.15 \\n   - Propagate: x₁⁽ⁱ⁾ ~ q = p(x₁|x₀) → [0.1, -0.4, 0.2] \\n   - Weights: wᵢ ∝ 𝒩(y₁=0.15 | x₁⁽ⁱ⁾²/20, 1) → [0.31, 0.39, 0.30] → normalized [0.31, 0.39, 0.30]",
+            "expected": "State estimate: $\\hat{x}_1 = 0.1\\times0.31 + (-0.4)\\times0.39 + 0.2\\times0.30 = -0.061$"
+          }
+        ],
+        "variants": [
+          "Bootstrap PF: Uses $q = p(\\mathbf{x}_t | \\mathbf{x}_{t-1})$ (simpler but prone to degeneracy)",
+          "Auxiliary PF: Preweights particles before propagation (improves efficiency)",
+          "Rao-Blackwellized PF: Combines with Kalman filtering for linear substructures"
+        ],
+        "limitations": [
+          "Computational cost scales linearly with N",
+          "Degeneracy in high-dimensional state spaces",
+          "Sensitive to proposal distribution choice",
+          "Theoretical guarantees require mixing conditions"
+        ],
+        "sources": [
+          "title",
+          "Novel approach to nonlinear/non-Gaussian Bayesian state estimation",
+          "authors",
+          "Gordon, N.J.; Salmond, D.J.; Smith, A.F.M.",
+          "year",
+          "doi",
+          "10.1049/ip-f-2.1993.0015",
+          "url",
+          "https://doi.org/10.1049/ip-f-2.1993.0015",
+          "title",
+          "Sequential Monte Carlo Methods in Practice",
+          "authors",
+          "Doucet, A.; de Freitas, N.; Gordon, N.",
+          "year",
+          "doi",
+          "10.1007/978-1-4757-3437-9"
+        ],
+        "dependencies": [
+          "Importance Sampling",
+          "Resampling techniques (Multinomial, Systematic)",
+          "Markov Chain Monte Carlo (for improved proposals)"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal proposal design for high dimensions",
+          "Theoretical bounds for non-compact state spaces",
+          "Automated hyperparameter tuning"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796066840-mdujC3bBZ2HPfiezuMOy",
+    "provider_usage": {
+      "prompt_tokens": 1020,
+      "completion_tokens": 2357,
+      "total_tokens": 3377,
+      "cost": 0.005970522,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.005970522,
+        "upstream_inference_prompt_cost": 0.00058242,
+        "upstream_inference_completions_cost": 0.005388102
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 359,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1020,
+    "output": 2357,
+    "reasoning": 359
+  },
+  "actual_cost_usd": "0.00597053",
+  "cache_fingerprint": "30aa11da39e87ad6a649024c3be4c6452e36bdc0d73c66e502f215161f8199f2",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

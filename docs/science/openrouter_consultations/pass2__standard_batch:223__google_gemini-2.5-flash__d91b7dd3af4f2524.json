@@ -1,0 +1,222 @@
+{
+  "consultation_id": "pass2__standard_batch:223__google_gemini-2.5-flash__d91b7dd3af4f2524",
+  "batch_id": "standard_batch:223",
+  "slot_ids": [
+    "223"
+  ],
+  "model_id": "google/gemini-2.5-flash",
+  "model_name": "Google: Gemini 2.5 Flash",
+  "consulted_at_utc": "2026-11-30T17:50:50.762134+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:50:50.762134+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Analisi matematica delle quote\",\n  \"batch_id\": \"standard_batch:223\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"223\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Analisi matematica delle quote\",\n      \"name\": \"CLV Model\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"223\",\n      \"formula_name\": \"CLV Model\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"CLV = \\\\sum_{t=0}^{T-1} (R_t - C_t) \\\\cdot (1 + d)^{-t} \\\\cdot P(L_t)\",\n      \"derivation_latex\": \"The Customer Lifetime Value (CLV) model, in its most general form, represents the net present value of all future profits generated from a customer over their entire relationship with a business. The derivation begins by considering the profit generated in a single period $t$, which is the revenue $R_t$ minus the cost $C_t$. This profit needs to be discounted back to the present value using a discount rate $d$, reflecting the time value of money. The term $(1 + d)^{-t}$ achieves this for period $t$. However, a customer might churn (cease to be a customer) at any point. Therefore, the profit from each future period must be weighted by the probability that the customer is still active in that period, denoted as $P(L_t)$, where $L_t$ signifies the event that the customer is 'alive' (active) at time $t$. The total CLV is then the sum of these discounted, probability-weighted profits over the customer's expected lifetime $T$. If $T$ is infinite, the sum becomes an infinite series, often simplified under steady-state assumptions for revenue, cost, and churn probability.\\n\\nA common simplification, particularly for subscription-based models or when assuming constant margins and churn rates, is the 'simplified CLV' or 'perpetual CLV' formula:\\n\\n$CLV = \\\\frac{M \\\\cdot P}{1 - P + d}$\\n\\nwhere $M$ is the average profit margin per period, $P$ is the retention rate (probability of a customer remaining active from one period to the next), and $d$ is the discount rate. This simplified form assumes that $R_t - C_t = M$ for all $t$, and $P(L_t) = P^t$. The sum of a geometric series $\\\\sum_{t=0}^{\\\\infty} M \\\\cdot P^t \\\\cdot (1+d)^{-t}$ converges to $M \\\\cdot \\\\frac{1}{1 - \\\\frac{P}{1+d}} = M \\\\cdot \\\\frac{1+d}{1+d-P}$. If we consider the profit from the *next* period onwards, the formula often appears as $M \\\\cdot \\\\frac{P}{1-P+d}$ or $M \\\\cdot \\\\frac{P}{1-(P/(1+d))}$. The form $M \\\\cdot \\\\frac{P}{1-P+d}$ is particularly prevalent when the discount rate $d$ is applied to the *effective* churn rate $(1-P)$.\",\n      \"variables\": [\n        {\n          \"name\": \"$CLV$\",\n          \"meaning\": \"Customer Lifetime Value\",\n          \"unit\": \"Currency Unit (e.g., EUR)\"\n        },\n        {\n          \"name\": \"$R_t$\",\n          \"meaning\": \"Revenue generated from the customer in period $t$\",\n          \"unit\": \"Currency Unit\"\n        },\n        {\n          \"name\": \"$C_t$\",\n          \"meaning\": \"Cost incurred to serve the customer in period $t$\",\n          \"unit\": \"Currency Unit\"\n        },\n        {\n          \"name\": \"$d$\",\n          \"meaning\": \"Discount rate per period\",\n          \"unit\": \"Dimensionless (e.g., %/period)\"\n        },\n        {\n          \"name\": \"$t$\",\n          \"meaning\": \"Time period index\",\n          \"unit\": \"Dimensionless (e.g., months, quarters, years)\"\n        },\n        {\n          \"name\": \"$T$\",\n          \"meaning\": \"Total number of periods in the customer's expected lifetime or prediction horizon\",\n          \"unit\": \"Dimensionless\"\n        },\n        {\n          \"name\": \"$P(L_t)$\",\n          \"meaning\": \"Probability that the customer is still 'alive' (active) at the beginning of period $t$\",\n          \"unit\": \"Dimensionless (probability)\"\n        },\n        {\n          \"name\": \"$M$\",\n          \"meaning\": \"Average profit margin per customer per period (in simplified models)\",\n          \"unit\": \"Currency Unit\"\n        },\n        {\n          \"name\": \"$P$\",\n          \"meaning\": \"Retention rate (probability of a customer remaining active from one period to the next) (in simplified models)\",\n          \"unit\": \"Dimensionless (probability)\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"$d$\",\n          \"role\": \"Parameter: Discount rate, reflecting the time value of money and risk.\",\n          \"typical_range\": \"0.05 - 0.20 (5% to 20% annually, adjusted for period length)\"\n        },\n        {\n          \"name\": \"$T$\",\n          \"role\": \"Hyperparameter: Prediction horizon for CLV calculation. Can be finite or infinite.\",\n          \"typical_range\": \"3 - 5 years (finite); $\\\\infty$ (infinite for steady-state models)\"\n        },\n        {\n          \"name\": \"Churn Rate (implicit in $P(L_t)$ or $P$)\",\n          \"role\": \"Parameter: Probability of a customer terminating their relationship.\",\n          \"typical_range\": \"0.01 - 0.10 (1% to 10% per period, depending on industry)\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"The discount rate $d$ is constant over the prediction horizon.\",\n        \"Future revenues and costs can be estimated with reasonable accuracy.\",\n        \"The probability of a customer being 'alive' $P(L_t)$ can be accurately modeled (e.g., using historical churn rates or survival analysis).\",\n        \"In simplified models, profit margins ($M$) and retention rates ($P$) are assumed constant over time.\",\n        \"The model assumes that the customer relationship is discrete in time periods.\",\n        \"The model assumes that the customer's future behavior is predictable based on past behavior and current models.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define the prediction horizon $T$ (e.g., 3 years, 5 years, or infinite for steady-state).\",\n        \"2. Determine the appropriate discount rate $d$ per period (e.g., annual rate converted to monthly if periods are months).\",\n        \"3. For each period $t$ from $0$ to $T-1$ (or $1$ to $T$ depending on convention):\",\n        \"   a. Estimate the expected revenue $R_t$ from the customer in period $t$.\",\n        \"   b. Estimate the expected cost $C_t$ to serve the customer in period $t$.\",\n        \"   c. Calculate the expected profit for period $t$: $Profit_t = R_t - C_t$.\",\n        \"   d. Estimate the probability $P(L_t)$ that the customer is still active at the beginning of period $t$. This often involves a churn model or historical retention rates.\",\n        \"   e. Calculate the discounted, probability-weighted profit for period $t$: $DP_t = Profit_t \\\\cdot (1 + d)^{-t} \\\\cdot P(L_t)$.\",\n        \"4. Sum the discounted, probability-weighted profits over all periods: $CLV = \\\\sum_{t=0}^{T-1} DP_t$.\",\n        \"5. (For simplified models): Calculate average profit margin $M$ and retention rate $P$ per period. Apply the simplified formula $CLV = \\\\frac{M \\\\cdot P}{1 - P + d}$.\"\n      ],\n      \"required_data\": [\n        \"Historical customer transaction data (revenues, costs, dates).\",\n        \"Customer churn/retention data (dates of acquisition, churn, or last activity).\",\n        \"Cost of acquisition (if included in a variant of CLV, e.g., Net CLV).\",\n        \"Discount rate (typically a company-specific or industry-standard rate).\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable to businesses with recurring customer relationships or where future customer value can be reasonably estimated.\",\n        \"Requires sufficient historical data to model customer behavior (revenue, cost, churn).\",\n        \"Assumes that customer behavior patterns (e.g., churn, spending) are somewhat stable or predictable over time.\"\n      ],\n      \"edge_cases\": [\n        \"**New Customers (No History):** CLV is harder to estimate for new customers without historical data. Cohort analysis or predictive models based on initial behavior are often used.\",\n        \"**Infrequent Purchases:** For businesses with very infrequent or irregular purchases, defining 'active' and 'churn' can be challenging, requiring probabilistic models (e.g., BG/NBD, Pareto/NBD).\",\n        \"**High Churn Rates:** If churn rates are extremely high, the CLV will be very low, and the prediction horizon might be very short, making the model less impactful.\",\n        \"**Negative CLV:** If costs consistently exceed revenues, CLV can be negative, indicating an unprofitable customer segment.\",\n        \"**Changing Business Models:** Significant changes in pricing, product offerings, or market conditions can invalidate historical assumptions about revenue, cost, and churn.\",\n        \"**Data Sparsity:** Insufficient data can lead to unreliable estimates of $R_t$, $C_t$, and $P(L_t)$.\",\n        \"**Discount Rate Sensitivity:** CLV can be highly sensitive to the chosen discount rate, especially over long prediction horizons.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Consider a customer with an expected profit margin of €10 per month, a monthly retention rate of 95% (0.95), and a monthly discount rate of 0.5% (0.005). We want to calculate the CLV using the simplified perpetual model.\",\n          \"steps\": \"Given:\\n$M = €10$\\n$P = 0.95$\\n$d = 0.005$\\n\\nUsing the simplified formula: $CLV = \\\\frac{M \\\\cdot P}{1 - P + d}$\\n\\nSubstitute the values:\\n$CLV = \\\\frac{10 \\\\cdot 0.95}{1 - 0.95 + 0.005}$\\n$CLV = \\\\frac{9.5}{0.05 + 0.005}$\\n$CLV = \\\\frac{9.5}{0.055}$\",\n          \"expected\": \"$CLV \\\\approx €172.73$\"\n        }\n      ],\n      \"variants\": [\n        \"**Historic CLV:** Calculates the actual profit generated by a customer up to a specific point in time, without future prediction. Useful for segmentation and understanding past performance.\",\n        \"**Predictive CLV:** The main form, estimating future value. Can be deterministic (as shown) or probabilistic (e.g., using models like BG/NBD or Pareto/NBD for transaction-based businesses).\",\n        \"**Probabilistic CLV Models (e.g., BG/NBD, Pareto/NBD):** These models explicitly account for the uncertainty in customer purchasing behavior and churn. They model the number of transactions a customer will make and the probability of them being 'alive' at any given time. They are particularly useful for non-contractual settings where churn is not directly observed.\",\n        \"**Cohort-based CLV:** Calculates the average CLV for a group of customers acquired at the same time, allowing for analysis of acquisition channel effectiveness.\",\n        \"**Net CLV:** Subtracts the Customer Acquisition Cost (CAC) from the gross CLV to provide a net value, indicating the true profitability of acquiring a customer.\",\n        \"**CLV with Customer Equity:** Aggregates the CLV of all customers to estimate the total value of the customer base for a company.\",\n        \"**RFM-based CLV:** Incorporates Recency, Frequency, and Monetary value scores into CLV prediction, often using regression or machine learning models.\"\n      ],\n      \"limitations\": [\n        \"**Data Dependency:** Requires robust and accurate historical data on customer transactions, costs, and churn. Poor data quality leads to inaccurate CLV estimates.\",\n        \"**Assumption Sensitivity:** Highly sensitive to assumptions about future customer behavior (revenue, cost, churn) and the discount rate. Small changes in these assumptions can significantly alter CLV.\",\n        \"**Complexity for Non-Contractual Businesses:** For businesses where customer relationships are not explicitly contractual (e.g., retail, e-commerce), defining 'churn' and 'active' can be ambiguous, requiring more sophisticated probabilistic models.\",\n        \"**Ignores Customer Heterogeneity:** Simple CLV models often assume homogeneous customer behavior, which may not hold true. More advanced models attempt to segment customers or use individual-level predictions.\",\n        \"**Does Not Account for External Factors:** Typically does not directly incorporate macroeconomic changes, competitive actions, or product innovations that could impact future customer value.\",\n        \"**Implementation Challenges:** Requires significant data infrastructure and analytical capabilities to implement and maintain accurately.\",\n        \"**Focus on Profit, Not Growth:** While valuable for profitability, it doesn't directly guide strategies for market share growth or new customer acquisition beyond identifying valuable segments.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Customer Lifetime Value: An Introduction\",\n          \"authors\": \"Peter Fader, Bruce Hardie\",\n          \"year\": 2007,\n          \"doi\": \"10.1509/jmkg.71.1.139\",\n          \"url\": \"https://doi.org/10.1509/jmkg.71.1.139\"\n        },\n        {\n          \"title\": \"Customer-Base Analysis: A Review and Outlook\",\n          \"authors\": \"Peter S. Fader, Bruce G. S. Hardie, Ka Lok Lee\",\n          \"year\": 2005,\n          \"doi\": \"10.1287/mksc.1050.0121\",\n          \"url\": \"https://doi.org/10.1287/mksc.1050.0121\"\n        },\n        {\n          \"title\": \"The Customer Lifetime Value Equation\",\n          \"authors\": \"Dwight G. Stephen\",\n          \"year\": 2004,\n          \"doi\": null,\n          \"url\": \"https://www.researchgate.net/publication/237375267_The_Customer_Lifetime_Value_Equation\"\n        }\n      ],\n      \"dependencies\": [\n        \"Discounted Cash Flow (DCF) principles\",\n        \"Survival Analysis (for modeling $P(L_t)$)\",\n        \"Time Series Analysis (for forecasting $R_t$ and $C_t$)\",\n        \"Cohort Analysis\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"How to accurately model $P(L_t)$ for highly dynamic customer bases or in industries with rapid technological change?\",\n        \"What is the optimal prediction horizon $T$ when customer behavior is highly uncertain beyond a short term?\",\n        \"How to integrate CLV with broader strategic planning, particularly when balancing short-term profitability with long-term growth initiatives?\",\n        \"How to effectively incorporate the impact of marketing interventions and competitive actions on future CLV?\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "223",
+        "formula_name": "CLV Model",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "CLV = \\sum_{t=0}^{T-1} (R_t - C_t) \\cdot (1 + d)^{-t} \\cdot P(L_t)",
+        "derivation_latex": "The Customer Lifetime Value (CLV) model, in its most general form, represents the net present value of all future profits generated from a customer over their entire relationship with a business. The derivation begins by considering the profit generated in a single period $t$, which is the revenue $R_t$ minus the cost $C_t$. This profit needs to be discounted back to the present value using a discount rate $d$, reflecting the time value of money. The term $(1 + d)^{-t}$ achieves this for period $t$. However, a customer might churn (cease to be a customer) at any point. Therefore, the profit from each future period must be weighted by the probability that the customer is still active in that period, denoted as $P(L_t)$, where $L_t$ signifies the event that the customer is 'alive' (active) at time $t$. The total CLV is then the sum of these discounted, probability-weighted profits over the customer's expected lifetime $T$. If $T$ is infinite, the sum becomes an infinite series, often simplified under steady-state assumptions for revenue, cost, and churn probability.\n\nA common simplification, particularly for subscription-based models or when assuming constant margins and churn rates, is the 'simplified CLV' or 'perpetual CLV' formula:\n\n$CLV = \\frac{M \\cdot P}{1 - P + d}$\n\nwhere $M$ is the average profit margin per period, $P$ is the retention rate (probability of a customer remaining active from one period to the next), and $d$ is the discount rate. This simplified form assumes that $R_t - C_t = M$ for all $t$, and $P(L_t) = P^t$. The sum of a geometric series $\\sum_{t=0}^{\\infty} M \\cdot P^t \\cdot (1+d)^{-t}$ converges to $M \\cdot \\frac{1}{1 - \\frac{P}{1+d}} = M \\cdot \\frac{1+d}{1+d-P}$. If we consider the profit from the *next* period onwards, the formula often appears as $M \\cdot \\frac{P}{1-P+d}$ or $M \\cdot \\frac{P}{1-(P/(1+d))}$. The form $M \\cdot \\frac{P}{1-P+d}$ is particularly prevalent when the discount rate $d$ is applied to the *effective* churn rate $(1-P)$.",
+        "variables": [
+          {
+            "name": "$CLV$",
+            "meaning": "Customer Lifetime Value",
+            "unit": "Currency Unit (e.g., EUR)"
+          },
+          {
+            "name": "$R_t$",
+            "meaning": "Revenue generated from the customer in period $t$",
+            "unit": "Currency Unit"
+          },
+          {
+            "name": "$C_t$",
+            "meaning": "Cost incurred to serve the customer in period $t$",
+            "unit": "Currency Unit"
+          },
+          {
+            "name": "$d$",
+            "meaning": "Discount rate per period",
+            "unit": "Dimensionless (e.g., %/period)"
+          },
+          {
+            "name": "$t$",
+            "meaning": "Time period index",
+            "unit": "Dimensionless (e.g., months, quarters, years)"
+          },
+          {
+            "name": "$T$",
+            "meaning": "Total number of periods in the customer's expected lifetime or prediction horizon",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$P(L_t)$",
+            "meaning": "Probability that the customer is still 'alive' (active) at the beginning of period $t$",
+            "unit": "Dimensionless (probability)"
+          },
+          {
+            "name": "$M$",
+            "meaning": "Average profit margin per customer per period (in simplified models)",
+            "unit": "Currency Unit"
+          },
+          {
+            "name": "$P$",
+            "meaning": "Retention rate (probability of a customer remaining active from one period to the next) (in simplified models)",
+            "unit": "Dimensionless (probability)"
+          }
+        ],
+        "statistical_assumptions": [
+          "The discount rate $d$ is constant over the prediction horizon.",
+          "Future revenues and costs can be estimated with reasonable accuracy.",
+          "The probability of a customer being 'alive' $P(L_t)$ can be accurately modeled (e.g., using historical churn rates or survival analysis).",
+          "In simplified models, profit margins ($M$) and retention rates ($P$) are assumed constant over time.",
+          "The model assumes that the customer relationship is discrete in time periods.",
+          "The model assumes that the customer's future behavior is predictable based on past behavior and current models."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define the prediction horizon $T$ (e.g., 3 years, 5 years, or infinite for steady-state).",
+          "2. Determine the appropriate discount rate $d$ per period (e.g., annual rate converted to monthly if periods are months).",
+          "3. For each period $t$ from $0$ to $T-1$ (or $1$ to $T$ depending on convention):",
+          "   a. Estimate the expected revenue $R_t$ from the customer in period $t$.",
+          "   b. Estimate the expected cost $C_t$ to serve the customer in period $t$.",
+          "   c. Calculate the expected profit for period $t$: $Profit_t = R_t - C_t$.",
+          "   d. Estimate the probability $P(L_t)$ that the customer is still active at the beginning of period $t$. This often involves a churn model or historical retention rates.",
+          "   e. Calculate the discounted, probability-weighted profit for period $t$: $DP_t = Profit_t \\cdot (1 + d)^{-t} \\cdot P(L_t)$.",
+          "4. Sum the discounted, probability-weighted profits over all periods: $CLV = \\sum_{t=0}^{T-1} DP_t$.",
+          "5. (For simplified models): Calculate average profit margin $M$ and retention rate $P$ per period. Apply the simplified formula $CLV = \\frac{M \\cdot P}{1 - P + d}$."
+        ],
+        "required_data": [
+          "Historical customer transaction data (revenues, costs, dates).",
+          "Customer churn/retention data (dates of acquisition, churn, or last activity).",
+          "Cost of acquisition (if included in a variant of CLV, e.g., Net CLV).",
+          "Discount rate (typically a company-specific or industry-standard rate)."
+        ],
+        "applicability_conditions": [
+          "Applicable to businesses with recurring customer relationships or where future customer value can be reasonably estimated.",
+          "Requires sufficient historical data to model customer behavior (revenue, cost, churn).",
+          "Assumes that customer behavior patterns (e.g., churn, spending) are somewhat stable or predictable over time."
+        ],
+        "edge_cases": [
+          "**New Customers (No History):** CLV is harder to estimate for new customers without historical data. Cohort analysis or predictive models based on initial behavior are often used.",
+          "**Infrequent Purchases:** For businesses with very infrequent or irregular purchases, defining 'active' and 'churn' can be challenging, requiring probabilistic models (e.g., BG/NBD, Pareto/NBD).",
+          "**High Churn Rates:** If churn rates are extremely high, the CLV will be very low, and the prediction horizon might be very short, making the model less impactful.",
+          "**Negative CLV:** If costs consistently exceed revenues, CLV can be negative, indicating an unprofitable customer segment.",
+          "**Changing Business Models:** Significant changes in pricing, product offerings, or market conditions can invalidate historical assumptions about revenue, cost, and churn.",
+          "**Data Sparsity:** Insufficient data can lead to unreliable estimates of $R_t$, $C_t$, and $P(L_t)$.",
+          "**Discount Rate Sensitivity:** CLV can be highly sensitive to the chosen discount rate, especially over long prediction horizons."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Consider a customer with an expected profit margin of €10 per month, a monthly retention rate of 95% (0.95), and a monthly discount rate of 0.5% (0.005). We want to calculate the CLV using the simplified perpetual model.",
+            "steps": "Given:\n$M = €10$\n$P = 0.95$\n$d = 0.005$\n\nUsing the simplified formula: $CLV = \\frac{M \\cdot P}{1 - P + d}$\n\nSubstitute the values:\n$CLV = \\frac{10 \\cdot 0.95}{1 - 0.95 + 0.005}$\n$CLV = \\frac{9.5}{0.05 + 0.005}$\n$CLV = \\frac{9.5}{0.055}$",
+            "expected": "$CLV \\approx €172.73$"
+          }
+        ],
+        "variants": [
+          "**Historic CLV:** Calculates the actual profit generated by a customer up to a specific point in time, without future prediction. Useful for segmentation and understanding past performance.",
+          "**Predictive CLV:** The main form, estimating future value. Can be deterministic (as shown) or probabilistic (e.g., using models like BG/NBD or Pareto/NBD for transaction-based businesses).",
+          "**Probabilistic CLV Models (e.g., BG/NBD, Pareto/NBD):** These models explicitly account for the uncertainty in customer purchasing behavior and churn. They model the number of transactions a customer will make and the probability of them being 'alive' at any given time. They are particularly useful for non-contractual settings where churn is not directly observed.",
+          "**Cohort-based CLV:** Calculates the average CLV for a group of customers acquired at the same time, allowing for analysis of acquisition channel effectiveness.",
+          "**Net CLV:** Subtracts the Customer Acquisition Cost (CAC) from the gross CLV to provide a net value, indicating the true profitability of acquiring a customer.",
+          "**CLV with Customer Equity:** Aggregates the CLV of all customers to estimate the total value of the customer base for a company.",
+          "**RFM-based CLV:** Incorporates Recency, Frequency, and Monetary value scores into CLV prediction, often using regression or machine learning models."
+        ],
+        "limitations": [
+          "**Data Dependency:** Requires robust and accurate historical data on customer transactions, costs, and churn. Poor data quality leads to inaccurate CLV estimates.",
+          "**Assumption Sensitivity:** Highly sensitive to assumptions about future customer behavior (revenue, cost, churn) and the discount rate. Small changes in these assumptions can significantly alter CLV.",
+          "**Complexity for Non-Contractual Businesses:** For businesses where customer relationships are not explicitly contractual (e.g., retail, e-commerce), defining 'churn' and 'active' can be ambiguous, requiring more sophisticated probabilistic models.",
+          "**Ignores Customer Heterogeneity:** Simple CLV models often assume homogeneous customer behavior, which may not hold true. More advanced models attempt to segment customers or use individual-level predictions.",
+          "**Does Not Account for External Factors:** Typically does not directly incorporate macroeconomic changes, competitive actions, or product innovations that could impact future customer value.",
+          "**Implementation Challenges:** Requires significant data infrastructure and analytical capabilities to implement and maintain accurately.",
+          "**Focus on Profit, Not Growth:** While valuable for profitability, it doesn't directly guide strategies for market share growth or new customer acquisition beyond identifying valuable segments."
+        ],
+        "sources": [
+          "title",
+          "Customer Lifetime Value: An Introduction",
+          "authors",
+          "Peter Fader, Bruce Hardie",
+          "year",
+          "doi",
+          "10.1509/jmkg.71.1.139",
+          "url",
+          "https://doi.org/10.1509/jmkg.71.1.139",
+          "title",
+          "Customer-Base Analysis: A Review and Outlook",
+          "authors",
+          "Peter S. Fader, Bruce G. S. Hardie, Ka Lok Lee",
+          "year",
+          "doi",
+          "10.1287/mksc.1050.0121",
+          "url",
+          "https://doi.org/10.1287/mksc.1050.0121",
+          "title",
+          "The Customer Lifetime Value Equation",
+          "authors",
+          "Dwight G. Stephen",
+          "year",
+          "doi",
+          "url",
+          "https://www.researchgate.net/publication/237375267_The_Customer_Lifetime_Value_Equation"
+        ],
+        "dependencies": [
+          "Discounted Cash Flow (DCF) principles",
+          "Survival Analysis (for modeling $P(L_t)$)",
+          "Time Series Analysis (for forecasting $R_t$ and $C_t$)",
+          "Cohort Analysis"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "How to accurately model $P(L_t)$ for highly dynamic customer bases or in industries with rapid technological change?",
+          "What is the optimal prediction horizon $T$ when customer behavior is highly uncertain beyond a short term?",
+          "How to integrate CLV with broader strategic planning, particularly when balancing short-term profitability with long-term growth initiatives?",
+          "How to effectively incorporate the impact of marketing interventions and competitive actions on future CLV?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061031-Z5BVr56yL0ClhtGEQxMF",
+    "provider_usage": {
+      "prompt_tokens": 1066,
+      "completion_tokens": 3522,
+      "total_tokens": 4588,
+      "cost": 0.0091248,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0091248,
+        "upstream_inference_prompt_cost": 0.0003198,
+        "upstream_inference_completions_cost": 0.008805
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1066,
+    "output": 3522,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00912480",
+  "cache_fingerprint": "d91b7dd3af4f252447f2ebc364d329d1f880e3165946b1d7854a0687befedacb",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

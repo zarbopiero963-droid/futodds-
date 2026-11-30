@@ -1,0 +1,147 @@
+{
+  "slot_id": "281",
+  "formula_name": "Brier Score",
+  "equation": "BS = \\frac{1}{N} \\sum_{i=1}^{N} (f_i - o_i)^2",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Probability Score: A New Measure of Forecast Accuracy",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Brier, G.W.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1214/aoms/1177729811",
+      "doi": "10.1214/aoms/1177729811",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "https://projecteuclid.org/euclid.aoms/1177729811",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Strictly Proper Scoring Rules, Prediction, and Estimation",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Gneiting, T., Raftery, A.E.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1198/016214506000001437",
+      "doi": "10.1198/016214506000001437",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1__standard_batch:math-calculation:validazione-statistica:052__qwen_qwen3.7-flash__2901e0c958b6a662"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1297,
+    "output": 8000,
+    "reasoning": 4684
+  },
+  "cost_usd": "0.00107891",
+  "variables": [
+    {
+      "name": "f_i",
+      "meaning": "Predicted probability of the event occurring for trial i",
+      "unit": "dimensionless [0,1]"
+    },
+    {
+      "name": "o_i",
+      "meaning": "Observed binary outcome for trial i (1 if occurred, 0 otherwise)",
+      "unit": "dimensionless {0,1}"
+    },
+    {
+      "name": "N",
+      "meaning": "Total number of independent forecast-outcome pairs",
+      "unit": "count"
+    }
+  ],
+  "hypotheses": [
+    "Independent and identically distributed trials",
+    "Probabilities represent subjective or frequentist confidence levels",
+    "Binary event space with mutually exclusive complement"
+  ],
+  "applicability_conditions": [
+    "Requires probabilistic inputs, not point estimates",
+    "Valid for retrospective backtesting and live model monitoring",
+    "Assumes no systematic selection bias in forecast submission"
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "The Brier Score arises as the unique strictly proper scoring rule for binary events under quadratic loss. Let $X \\sim \\text{Bernoulli}(p)$ denote the latent truth, and let $f \\in [0,1]$ be the reported probability. The expected loss is $\\mathbb{E}_p[(f-X)^2] = p(1-f)^2 + (1-p)f^2 = p^2 - 2pf + f^2 + p - 2p + 1 = (f-p)^2 + p(1-p)$. Minimizing with respect to $f$ yields $f=p$, proving strict propriety. The score decomposes via the Murphy decomposition: $BS = \\text{Reliability} - \\text{Resolution} + \\text{Uncertainty}$, where Reliability measures calibration bias, Resolution quantifies separation of conditional frequencies from the base rate, and Uncertainty equals $p(1-p)$, the inherent variance of the event.",
+  "theoretical_algorithm_steps": [
+    "1. Collect paired observations $(f_i, o_i)$ for $i=1 \\dots N$.",
+    "2. Verify $f_i \\in [0,1]$ and $o_i \\in \\{0,1\\}$.",
+    "3. Compute squared deviation $d_i = (f_i - o_i)^2$ for each trial.",
+    "4. Aggregate via arithmetic mean $BS = \\frac{1}{N}\\sum d_i$.",
+    "5. Optionally decompose into reliability/resolution components using binned calibration curves."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "N=3, forecasts f=[0.7, 0.4, 0.9], outcomes o=[1, 0, 1]",
+      "steps": "d_1=(0.7-1)^2=0.09; d_2=(0.4-0)^2=0.16; d_3=(0.9-1)^2=0.01. Sum=0.26. BS=0.26/3=0.0867.",
+      "expected": "BS ≈ 0.0867 (lower indicates better calibration)"
+    }
+  ],
+  "limitations": [
+    "Only defined for binary outcomes",
+    "Does not penalize ranking errors or ordinal proximity",
+    "Sensitive to base-rate shifts without normalization",
+    "Unbounded variance in finite samples"
+  ],
+  "variants": [
+    "Brier Skill Score (BSS) relative to climatology baseline",
+    "Weighted Brier Score for imbalanced event frequencies",
+    "Brier Odds Ratio transformation for multiplicative interpretation"
+  ],
+  "prematch_live_applicability": "BOTH",
+  "alternative_formulas": []
+}

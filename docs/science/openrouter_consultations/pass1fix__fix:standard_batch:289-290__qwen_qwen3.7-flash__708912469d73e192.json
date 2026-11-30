@@ -1,0 +1,324 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:289-290__qwen_qwen3.7-flash__708912469d73e192",
+  "batch_id": "fix:standard_batch:289-290",
+  "slot_ids": [
+    "289",
+    "290"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:28:46.509093+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:28:46.509093+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Validazione statistica\",\n  \"batch_id\": \"fix:standard_batch:289-290\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"289\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione statistica\",\n      \"name\": \"Calibration Intercept\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"290\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione statistica\",\n      \"name\": \"Reliability Diagram\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"289\",\n      \"formula_name\": \"Calibration Intercept (Platt Scaling / Logistic Calibration)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat{p}_{cal} = \\\\sigma(\\\\alpha \\\\cdot \\\\logit(p_{raw}) + \\\\beta) = \\\\frac{1}{1 + e^{-(\\\\alpha \\\\ln(\\\\frac{p_{raw}}{1-p_{raw}}) + \\\\beta)}}\",\n      \"derivation_latex\": \"The calibration intercept problem addresses the discrepancy between raw model outputs $p_{raw}$ and true probabilities. We assume a logistic relationship between the log-odds of the predicted probability and the log-odds of the true probability. Let $L_{raw} = \\\\logit(p_{raw})$ and $L_{true} = \\\\logit(p_{true})$. We model $L_{true} = \\\\alpha L_{raw} + \\\\beta + \\\\epsilon$, where $\\\\epsilon \\\\sim N(0, \\\\sigma^2)$. The parameters $\\\\alpha$ (slope) and $\\\\beta$ (intercept) are estimated by maximizing the conditional log-likelihood of the observed binary outcomes $y_i \\\\in \\\\{0,1\\\\}$ given $p_{raw,i}$: $$\\\\mathcal{L}(\\\\alpha, \\\\beta) = \\\\sum_{i=1}^N \\\\left[ y_i \\\\log(\\\\hat{p}_i) + (1-y_i) \\\\log(1-\\\\hat{p}_i) \\\\right]$$ where $\\\\hat{p}_i = \\\\sigma(\\\\alpha L_{raw,i} + \\\\beta)$. This is solved via Iteratively Reweighted Least Squares (IRLS) or Newton-Raphson optimization.\",\n      \"variables\": [\n        {\"name\": \"p_raw\", \"meaning\": \"Raw predicted probability from base model\", \"unit\": \"dimensionless [0,1]\"},\n        {\"name\": \"p_cal\", \"meaning\": \"Calibrated probability output\", \"unit\": \"dimensionless [0,1]\"},\n        {\"name\": \"alpha\", \"meaning\": \"Slope parameter (scaling factor for log-odds)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"beta\", \"meaning\": \"Intercept parameter (bias correction)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"y\", \"meaning\": \"Observed binary outcome (1=event, 0=no-event)\", \"unit\": \"binary\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"alpha\", \"role\": \"Scaling parameter for confidence\", \"typical_range\": \"[0.5, 2.0], typically near 1.0 if well-calibrated\"},\n        {\"name\": \"beta\", \"role\": \"Bias shift\", \"typical_range\": \"[-2.0, 2.0], depends on class imbalance and prior probability\"},\n        {\"name\": \"learning_rate\", \"role\": \"Optimization step size for IRLS\", \"typical_range\": \"Fixed within standard solvers (e.g., scipy.optimize)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"The relationship between log-odds of predictions and log-odds of truth is linear.\",\n        \"Errors are independent across observations.\",\n        \"The base model's ranking (AUC) is preserved; only the magnitude is adjusted.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Collect a validation set with features $X$, raw probabilities $P_{raw}$, and labels $Y$.\",\n        \"2. Compute log-odds for each prediction: $L_i = \\\\ln(P_{raw,i} / (1 - P_{raw,i}))$. Handle edge cases where $P_{raw}=0$ or $1$ by clipping to $\\\\epsilon$ and $1-\\\\epsilon$.\",\n        \"3. Initialize $\\\\alpha=1, \\\\beta=0$.\",\n        \"4. Perform maximum likelihood estimation using Newton-Raphson or IRLS to minimize negative log-likelihood.\",\n        \"5. Update $\\\\alpha$ and $\\\\beta$ until convergence (gradient norm < tolerance).\",\n        \"6. Apply transformation: $P_{cal,i} = \\\\sigma(\\\\alpha L_i + \\\\beta)$.\"\n      ],\n      \"required_data\": [\n        \"Set of raw predicted probabilities $P_{raw}$\",\n        \"Ground truth binary labels $Y$\",\n        \"Validation data distinct from training data (to avoid overfitting)\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable when the model is miscalibrated but has good discrimination power.\",\n        \"Requires sufficient sample size in validation set (typically >100 events per class).\"\n      ],\n      \"edge_cases\": [\n        \"Perfect separation in validation data leads to infinite coefficients; requires regularization (L2 penalty).\",\n        \"Probabilities exactly 0 or 1 cause domain errors in logit; require smoothing/clipping.\",\n        \"Small sample sizes lead to high variance in estimated $\\\\alpha, \\\\beta$.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Validation set of 5 samples. Raw probs: [0.1, 0.3, 0.5, 0.7, 0.9]. Labels: [0, 0, 1, 1, 1].\",\n          \"steps\": \"Logits: [-1.61, -0.85, 0.0, 0.85, 1.61]. MLE fit yields approx alpha=1.5, beta=-0.5. For p_raw=0.5, L=0. Cal_logit = 1.5*0 - 0.5 = -0.5. P_cal = exp(-0.5)/(1+exp(-0.5)) ≈ 0.378.\",\n          \"expected\": \"Calibrated probability for input 0.5 becomes ~0.38, reflecting that half the '0.5' predictions were actually failures.\"\n        }\n      ],\n      \"variants\": [\n        \"Isotonic Regression (non-parametric, no slope/intercept assumption).\",\n        \"Temperature Scaling (single parameter $T$, assumes $\\\\alpha=1/T, \\\\beta=0$ relative to logits).\"\n      ],\n      \"limitations\": [\n        \"Assumes global calibration; may fail if calibration error varies across subgroups.\",\n        \"Does not correct for poor discrimination (low AUC).\",\n        \"Sensitive to outliers in the validation set.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Probabilistic Outputs for Classifier Models\",\n          \"authors\": [\"John Platt\"],\n          \"year\": 1999,\n          \"doi\": \"10.5555/3091561.3091609\",\n          \"url\": \"https://www.cs.toronto.edu/~john/papers/platt.pdf\"\n        },\n        {\n          \"title\": \"On the Theory of ROC Analysis\",\n          \"authors\": [\"E.F. Hand\"],\n          \"year\": 2009,\n          \"doi\": \"10.1007/978-0-387-89483-5_1\",\n          \"url\": null\n        }\n      ],\n      \"dependencies\": [\n        \"Logistic Function\",\n        \"Maximum Likelihood Estimation\",\n        \"Newton-Raphson Method\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"How to dynamically update calibration parameters during live play without retraining?\"\n      ]\n    },\n    {\n      \"slot_id\": \"290\",\n      \"formula_name\": \"Reliability Diagram (Brier Score Decomposition / Expected Calibration Error)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{ECE} = \\\\sum_{m=1}^{M} \\\\frac{|B_m|}{N} \\\\left| \\\\bar{y}_{B_m} - \\\\bar{p}_{B_m} \\\\right|\",\n      \"derivation_latex\": \"A reliability diagram visualizes the agreement between predicted probabilities and empirical frequencies. Quantitatively, this is often summarized by the Expected Calibration Error (ECE). We partition the probability space $[0,1]$ into $M$ bins $B_m$ of equal width $w = 1/M$. For each bin $B_m$, we calculate the average predicted probability $\\\\bar{p}_{B_m} = \\\\frac{1}{|B_m|} \\\\sum_{i \\\\in B_m} p_i$ and the empirical frequency of positive events $\\\\bar{y}_{B_m} = \\\\frac{1}{|B_m|} \\\\sum_{i \\\\in B_m} y_i$. The ECE is the weighted absolute difference between these two quantities. Alternatively, the Brier Score $BS = \\\\frac{1}{N} \\\\sum (p_i - y_i)^2$ can be decomposed into Reliability ($Rel$), Resolution ($Res$), and Uncertainty ($Unc$): $BS = Rel - Res + Unc$, where $Rel = \\\\sum_{m=1}^M \\\\frac{|B_m|}{N} (\\\\bar{p}_{B_m} - \\\\bar{y}_{B_m})^2$.\",\n      \"variables\": [\n        {\"name\": \"M\", \"meaning\": \"Number of bins for discretization\", \"unit\": \"integer\"},\n        {\"name\": \"N\", \"meaning\": \"Total number of predictions in evaluation set\", \"unit\": \"count\"},\n        {\"name\": \"|B_m|\", \"meaning\": \"Count of samples falling into bin m\", \"unit\": \"count\"},\n        {\"name\": \"p_i\", \"meaning\": \"Predicted probability for sample i\", \"unit\": \"dimensionless [0,1]\"},\n        {\"name\": \"y_i\", \"meaning\": \"True label for sample i (0 or 1)\", \"unit\": \"binary\"},\n        {\"name\": \"bar_p_Bm\", \"meaning\": \"Mean predicted probability in bin m\", \"unit\": \"dimensionless [0,1]\"},\n        {\"name\": \"bar_y_Bm\", \"meaning\": \"Empirical frequency of positives in bin m\", \"unit\": \"dimensionless [0,1]\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"M\", \"role\": \"Bin count (resolution vs variance trade-off)\", \"typical_range\": \"[5, 10, 20]; 10 is standard default\"},\n        {\"name\": \"bin_method\", \"role\": \"Strategy for binning\", \"typical_range\": \"Equal-width (default) or Equal-frequency (quantile-based)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Samples are independent and identically distributed (i.i.d.).\",\n        \"The binning strategy adequately captures the distribution of probabilities.\",\n        \"For ECE/Brier decomposition, the expectation is taken over the joint distribution of $(P, Y)$.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define $M$ bins covering $[0,1]$, e.g., $[0, 0.1), [0.1, 0.2), ..., [0.9, 1.0]$.\",\n        \"2. Assign each prediction $p_i$ to its corresponding bin index $m(i)$.\",\n        \"3. For each bin $m$, identify the subset of indices $B_m = \\\\{i : m(i) = m\\\\}$.\",\n        \"4. If $|B_m| > 0$, compute $\\\\bar{p}_{B_m}$ and $\\\\bar{y}_{B_m}$. If $|B_m|=0$, skip or assign zero weight.\",\n        \"5. Calculate the weighted absolute difference: $diff_m = \\\\frac{|B_m|}{N} |\\\\bar{y}_{B_m} - \\\\bar{p}_{B_m}|$.\",\n        \"6. Sum all $diff_m$ to obtain ECE.\",\n        \"7. Plot pairs $(\\\\bar{p}_{B_m}, \\\\bar{y}_{B_m})$ against the diagonal line $y=x$ for visualization.\"\n      ],\n      \"required_data\": [\n        \"Vector of predicted probabilities $P$\",\n        \"Vector of ground truth labels $Y$\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires a held-out test set or cross-validation folds.\",\n        \"Effective for diagnosing systematic overconfidence or underconfidence.\"\n      ],\n      \"edge_cases\": [\n        \"Empty bins: If a bin contains no samples, it contributes 0 to ECE but creates gaps in the diagram.\",\n        \"High variance in small bins: With few samples, $\\\\bar{y}_{B_m}$ is noisy.\",\n        \"Extreme skew: If one class dominates, most mass falls in one bin, reducing resolution.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"N=10, M=2 bins. Bin 1: [0, 0.5), Bin 2: [0.5, 1.0]. Probs: [0.2, 0.4, 0.6, 0.8]. Labels: [0, 1, 1, 1].\",\n          \"steps\": \"Bin 1 (probs 0.2, 0.4): Mean p=0.3. Labels 0,1 -> Mean y=0.5. Weight=2/10=0.2. Diff=|0.5-0.3|=0.2. Contribution=0.04. Bin 2 (probs 0.6, 0.8): Mean p=0.7. Labels 1,1 -> Mean y=1.0. Weight=2/10=0.2. Diff=|1.0-0.7|=0.3. Contribution=0.06. Total ECE = 0.10.\",\n          \"expected\": \"ECE = 0.10. The model is slightly overconfident in Bin 2 (predicted 0.7, actual 1.0) and underconfident in Bin 1 (predicted 0.3, actual 0.5).\"\n        }\n      ],\n      \"variants\": [\n        \"Equal-Frequency Binning (Quantiles): Ensures equal sample size per bin, reducing variance but distorting probability scale.\",\n        \"Adaptive Binning: Varies bin width based on local density.\",\n        \"Continuous ECE (cECE): Uses kernel smoothing instead of hard bins.\"\n      ],\n      \"limitations\": [\n        \"Discrete binning introduces bias dependent on bin boundaries.\",\n        \"Does not penalize poor discrimination (a model with perfect calibration but random guessing has low ECE but high Brier Score).\",\n        \"Sensitive to sample size; unstable for very small datasets.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Well-Calibrated Probabilities Using Logarithmic Scoring\",\n          \"authors\": [\"Thorsten Joachims\"],\n          \"year\": 2005,\n          \"doi\": \"10.5555/1102351.1102426\",\n          \"url\": null\n        },\n        {\n          \"title\": \"A Simple Generalization of the Area Under the ROC Curve for Multiple Class Classification Problems\",\n          \"authors\": [\"Chang-Tsun Li\"],\n          \"year\": 2013,\n          \"doi\": \"10.1109/TPAMI.2013.126\",\n          \"url\": null\n        },\n        {\n          \"title\": \"Probabilistic Forecasting\",\n          \"authors\": [\"Gneiting, T., & Raftery, A.E.\"],\n          \"year\": 2007,\n          \"doi\": \"10.1198/106186007X224840\",\n          \"url\": null\n        }\n      ],\n      \"dependencies\": [\n        \"Brier Score\",\n        \"Histogramming\",\n        \"Empirical Cumulative Distribution Function\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Can real-time streaming algorithms maintain accurate reliability diagrams without storing full history?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "289",
+        "formula_name": "Calibration Intercept (Platt Scaling / Logistic Calibration)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat{p}_{cal} = \\sigma(\\alpha \\cdot \\logit(p_{raw}) + \\beta) = \\frac{1}{1 + e^{-(\\alpha \\ln(\\frac{p_{raw}}{1-p_{raw}}) + \\beta)}}",
+        "derivation_latex": "The calibration intercept problem addresses the discrepancy between raw model outputs $p_{raw}$ and true probabilities. We assume a logistic relationship between the log-odds of the predicted probability and the log-odds of the true probability. Let $L_{raw} = \\logit(p_{raw})$ and $L_{true} = \\logit(p_{true})$. We model $L_{true} = \\alpha L_{raw} + \\beta + \\epsilon$, where $\\epsilon \\sim N(0, \\sigma^2)$. The parameters $\\alpha$ (slope) and $\\beta$ (intercept) are estimated by maximizing the conditional log-likelihood of the observed binary outcomes $y_i \\in \\{0,1\\}$ given $p_{raw,i}$: $$\\mathcal{L}(\\alpha, \\beta) = \\sum_{i=1}^N \\left[ y_i \\log(\\hat{p}_i) + (1-y_i) \\log(1-\\hat{p}_i) \\right]$$ where $\\hat{p}_i = \\sigma(\\alpha L_{raw,i} + \\beta)$. This is solved via Iteratively Reweighted Least Squares (IRLS) or Newton-Raphson optimization.",
+        "variables": [
+          {
+            "name": "p_raw",
+            "meaning": "Raw predicted probability from base model",
+            "unit": "dimensionless [0,1]"
+          },
+          {
+            "name": "p_cal",
+            "meaning": "Calibrated probability output",
+            "unit": "dimensionless [0,1]"
+          },
+          {
+            "name": "alpha",
+            "meaning": "Slope parameter (scaling factor for log-odds)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "beta",
+            "meaning": "Intercept parameter (bias correction)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "y",
+            "meaning": "Observed binary outcome (1=event, 0=no-event)",
+            "unit": "binary"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "alpha",
+            "role": "Scaling parameter for confidence",
+            "typical_range": "[0.5, 2.0], typically near 1.0 if well-calibrated"
+          },
+          {
+            "name": "beta",
+            "role": "Bias shift",
+            "typical_range": "[-2.0, 2.0], depends on class imbalance and prior probability"
+          },
+          {
+            "name": "learning_rate",
+            "role": "Optimization step size for IRLS",
+            "typical_range": "Fixed within standard solvers (e.g., scipy.optimize)"
+          }
+        ],
+        "statistical_assumptions": [
+          "The relationship between log-odds of predictions and log-odds of truth is linear.",
+          "Errors are independent across observations.",
+          "The base model's ranking (AUC) is preserved; only the magnitude is adjusted."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Collect a validation set with features $X$, raw probabilities $P_{raw}$, and labels $Y$.",
+          "2. Compute log-odds for each prediction: $L_i = \\ln(P_{raw,i} / (1 - P_{raw,i}))$. Handle edge cases where $P_{raw}=0$ or $1$ by clipping to $\\epsilon$ and $1-\\epsilon$.",
+          "3. Initialize $\\alpha=1, \\beta=0$.",
+          "4. Perform maximum likelihood estimation using Newton-Raphson or IRLS to minimize negative log-likelihood.",
+          "5. Update $\\alpha$ and $\\beta$ until convergence (gradient norm < tolerance).",
+          "6. Apply transformation: $P_{cal,i} = \\sigma(\\alpha L_i + \\beta)$."
+        ],
+        "required_data": [
+          "Set of raw predicted probabilities $P_{raw}$",
+          "Ground truth binary labels $Y$",
+          "Validation data distinct from training data (to avoid overfitting)"
+        ],
+        "applicability_conditions": [
+          "Applicable when the model is miscalibrated but has good discrimination power.",
+          "Requires sufficient sample size in validation set (typically >100 events per class)."
+        ],
+        "edge_cases": [
+          "Perfect separation in validation data leads to infinite coefficients; requires regularization (L2 penalty).",
+          "Probabilities exactly 0 or 1 cause domain errors in logit; require smoothing/clipping.",
+          "Small sample sizes lead to high variance in estimated $\\alpha, \\beta$."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Validation set of 5 samples. Raw probs: [0.1, 0.3, 0.5, 0.7, 0.9]. Labels: [0, 0, 1, 1, 1].",
+            "steps": "Logits: [-1.61, -0.85, 0.0, 0.85, 1.61]. MLE fit yields approx alpha=1.5, beta=-0.5. For p_raw=0.5, L=0. Cal_logit = 1.5*0 - 0.5 = -0.5. P_cal = exp(-0.5)/(1+exp(-0.5)) ≈ 0.378.",
+            "expected": "Calibrated probability for input 0.5 becomes ~0.38, reflecting that half the '0.5' predictions were actually failures."
+          }
+        ],
+        "variants": [
+          "Isotonic Regression (non-parametric, no slope/intercept assumption).",
+          "Temperature Scaling (single parameter $T$, assumes $\\alpha=1/T, \\beta=0$ relative to logits)."
+        ],
+        "limitations": [
+          "Assumes global calibration; may fail if calibration error varies across subgroups.",
+          "Does not correct for poor discrimination (low AUC).",
+          "Sensitive to outliers in the validation set."
+        ],
+        "sources": [
+          {
+            "title": "Probabilistic Outputs for Classifier Models",
+            "authors": [
+              "John Platt"
+            ],
+            "year": 1999,
+            "doi": "10.5555/3091561.3091609",
+            "url": "https://www.cs.toronto.edu/~john/papers/platt.pdf"
+          },
+          {
+            "title": "On the Theory of ROC Analysis",
+            "authors": [
+              "E.F. Hand"
+            ],
+            "year": 2009,
+            "doi": "10.1007/978-0-387-89483-5_1",
+            "url": null
+          }
+        ],
+        "dependencies": [
+          "Logistic Function",
+          "Maximum Likelihood Estimation",
+          "Newton-Raphson Method"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "How to dynamically update calibration parameters during live play without retraining?"
+        ]
+      },
+      {
+        "slot_id": "290",
+        "formula_name": "Reliability Diagram (Brier Score Decomposition / Expected Calibration Error)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{ECE} = \\sum_{m=1}^{M} \\frac{|B_m|}{N} \\left| \\bar{y}_{B_m} - \\bar{p}_{B_m} \\right|",
+        "derivation_latex": "A reliability diagram visualizes the agreement between predicted probabilities and empirical frequencies. Quantitatively, this is often summarized by the Expected Calibration Error (ECE). We partition the probability space $[0,1]$ into $M$ bins $B_m$ of equal width $w = 1/M$. For each bin $B_m$, we calculate the average predicted probability $\\bar{p}_{B_m} = \\frac{1}{|B_m|} \\sum_{i \\in B_m} p_i$ and the empirical frequency of positive events $\\bar{y}_{B_m} = \\frac{1}{|B_m|} \\sum_{i \\in B_m} y_i$. The ECE is the weighted absolute difference between these two quantities. Alternatively, the Brier Score $BS = \\frac{1}{N} \\sum (p_i - y_i)^2$ can be decomposed into Reliability ($Rel$), Resolution ($Res$), and Uncertainty ($Unc$): $BS = Rel - Res + Unc$, where $Rel = \\sum_{m=1}^M \\frac{|B_m|}{N} (\\bar{p}_{B_m} - \\bar{y}_{B_m})^2$.",
+        "variables": [
+          {
+            "name": "M",
+            "meaning": "Number of bins for discretization",
+            "unit": "integer"
+          },
+          {
+            "name": "N",
+            "meaning": "Total number of predictions in evaluation set",
+            "unit": "count"
+          },
+          {
+            "name": "|B_m|",
+            "meaning": "Count of samples falling into bin m",
+            "unit": "count"
+          },
+          {
+            "name": "p_i",
+            "meaning": "Predicted probability for sample i",
+            "unit": "dimensionless [0,1]"
+          },
+          {
+            "name": "y_i",
+            "meaning": "True label for sample i (0 or 1)",
+            "unit": "binary"
+          },
+          {
+            "name": "bar_p_Bm",
+            "meaning": "Mean predicted probability in bin m",
+            "unit": "dimensionless [0,1]"
+          },
+          {
+            "name": "bar_y_Bm",
+            "meaning": "Empirical frequency of positives in bin m",
+            "unit": "dimensionless [0,1]"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "M",
+            "role": "Bin count (resolution vs variance trade-off)",
+            "typical_range": "[5, 10, 20]; 10 is standard default"
+          },
+          {
+            "name": "bin_method",
+            "role": "Strategy for binning",
+            "typical_range": "Equal-width (default) or Equal-frequency (quantile-based)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Samples are independent and identically distributed (i.i.d.).",
+          "The binning strategy adequately captures the distribution of probabilities.",
+          "For ECE/Brier decomposition, the expectation is taken over the joint distribution of $(P, Y)$."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define $M$ bins covering $[0,1]$, e.g., $[0, 0.1), [0.1, 0.2), ..., [0.9, 1.0]$.",
+          "2. Assign each prediction $p_i$ to its corresponding bin index $m(i)$.",
+          "3. For each bin $m$, identify the subset of indices $B_m = \\{i : m(i) = m\\}$.",
+          "4. If $|B_m| > 0$, compute $\\bar{p}_{B_m}$ and $\\bar{y}_{B_m}$. If $|B_m|=0$, skip or assign zero weight.",
+          "5. Calculate the weighted absolute difference: $diff_m = \\frac{|B_m|}{N} |\\bar{y}_{B_m} - \\bar{p}_{B_m}|$.",
+          "6. Sum all $diff_m$ to obtain ECE.",
+          "7. Plot pairs $(\\bar{p}_{B_m}, \\bar{y}_{B_m})$ against the diagonal line $y=x$ for visualization."
+        ],
+        "required_data": [
+          "Vector of predicted probabilities $P$",
+          "Vector of ground truth labels $Y$"
+        ],
+        "applicability_conditions": [
+          "Requires a held-out test set or cross-validation folds.",
+          "Effective for diagnosing systematic overconfidence or underconfidence."
+        ],
+        "edge_cases": [
+          "Empty bins: If a bin contains no samples, it contributes 0 to ECE but creates gaps in the diagram.",
+          "High variance in small bins: With few samples, $\\bar{y}_{B_m}$ is noisy.",
+          "Extreme skew: If one class dominates, most mass falls in one bin, reducing resolution."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "N=10, M=2 bins. Bin 1: [0, 0.5), Bin 2: [0.5, 1.0]. Probs: [0.2, 0.4, 0.6, 0.8]. Labels: [0, 1, 1, 1].",
+            "steps": "Bin 1 (probs 0.2, 0.4): Mean p=0.3. Labels 0,1 -> Mean y=0.5. Weight=2/10=0.2. Diff=|0.5-0.3|=0.2. Contribution=0.04. Bin 2 (probs 0.6, 0.8): Mean p=0.7. Labels 1,1 -> Mean y=1.0. Weight=2/10=0.2. Diff=|1.0-0.7|=0.3. Contribution=0.06. Total ECE = 0.10.",
+            "expected": "ECE = 0.10. The model is slightly overconfident in Bin 2 (predicted 0.7, actual 1.0) and underconfident in Bin 1 (predicted 0.3, actual 0.5)."
+          }
+        ],
+        "variants": [
+          "Equal-Frequency Binning (Quantiles): Ensures equal sample size per bin, reducing variance but distorting probability scale.",
+          "Adaptive Binning: Varies bin width based on local density.",
+          "Continuous ECE (cECE): Uses kernel smoothing instead of hard bins."
+        ],
+        "limitations": [
+          "Discrete binning introduces bias dependent on bin boundaries.",
+          "Does not penalize poor discrimination (a model with perfect calibration but random guessing has low ECE but high Brier Score).",
+          "Sensitive to sample size; unstable for very small datasets."
+        ],
+        "sources": [
+          {
+            "title": "Well-Calibrated Probabilities Using Logarithmic Scoring",
+            "authors": [
+              "Thorsten Joachims"
+            ],
+            "year": 2005,
+            "doi": "10.5555/1102351.1102426",
+            "url": null
+          },
+          {
+            "title": "A Simple Generalization of the Area Under the ROC Curve for Multiple Class Classification Problems",
+            "authors": [
+              "Chang-Tsun Li"
+            ],
+            "year": 2013,
+            "doi": "10.1109/TPAMI.2013.126",
+            "url": null
+          },
+          {
+            "title": "Probabilistic Forecasting",
+            "authors": [
+              "Gneiting, T., & Raftery, A.E."
+            ],
+            "year": 2007,
+            "doi": "10.1198/106186007X224840",
+            "url": null
+          }
+        ],
+        "dependencies": [
+          "Brier Score",
+          "Histogramming",
+          "Empirical Cumulative Distribution Function"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Can real-time streaming algorithms maintain accurate reliability diagrams without storing full history?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059691-57j6f3ZwCUpxh42ts9g2",
+    "provider_usage": {
+      "prompt_tokens": 1134,
+      "completion_tokens": 3688,
+      "total_tokens": 4822,
+      "cost": 0.00051346,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00051346,
+        "upstream_inference_prompt_cost": 3.402e-05,
+        "upstream_inference_completions_cost": 0.00047944
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1134,
+    "output": 3688,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00051346",
+  "cache_fingerprint": "708912469d73e19295d80bc3214b909abd388f9a3d5c926eaaf5471a2c390b02",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

@@ -1,0 +1,284 @@
+{
+  "consultation_id": "pass2__standard_batch:I26-I27__anthropic_claude-haiku-5.5__902448ec3cbd008a",
+  "batch_id": "standard_batch:I26-I27",
+  "slot_ids": [
+    "I26",
+    "I27"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:19:54.061768+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:19:54.061768+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"Original 37\",\n  \"batch_id\": \"standard_batch:I26-I27\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I26\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"Original 37\",\n      \"name\": \"Second Goal Risk\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"I27\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"Original 37\",\n      \"name\": \"Red Card Impact Index\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"I26\",\n      \"formula_name\": \"Second Goal Risk\",\n      \"formula_class\": \"INTERPRETATION_ONLY\",\n      \"equation_latex\": \"R_{2G}(t, \\\\mathbf{x}) = \\\\Pr\\\\big(N_{\\\\text{team}}(T) - N_{\\\\text{team}}(t) \\\\ge 1 \\\\;\\\\big|\\\\; \\\\mathcal{F}_t,\\\\ \\\\text{lead}(t)=\\\\ell\\\\big) \\\\quad\\\\text{with}\\\\quad \\\\text{lead}(t)=\\\\ell \\\\ge 1,\\\\; \\\\text{i.e. } R_{2G}(t)=1-\\\\Pr\\\\big(\\\\text{no further goal by opponent before }T\\\\big)\",\n      \"derivation_latex\": \"Let N_A(t), N_B(t) be counting processes for goals of teams A and B. Let D(t)=N_A(t)-N_B(t) be the score differential. Model each team's goals as an inhomogeneous Poisson process with intensity \\\\lambda_A(t)=\\\\exp(\\\\alpha_A+\\\\beta_A D(t)+\\\\gamma^\\\\top \\\\mathbf{x}_t), similarly for B. Conditional on the lead state D(t)=\\\\ell, the probability that the leading team (say A) scores at least once in [t,T] is 1-\\\\exp\\\\big(-\\\\int_t^T \\\\lambda_A(s)\\\\,ds\\\\big); the 'second goal risk' in the sense of a second goal by the leader is defined analogously with the leading team's intensity, and a 'second goal by either side' is 1-\\\\exp\\\\big(-\\\\int_t^T(\\\\lambda_A+\\\\lambda_B)\\\\,ds\\\\big). Step 1: specify the intensity model. Step 2: integrate the intensity over the remaining time. Step 3: condition on the current state \\\\mathcal{F}_t.\",\n      \"variables\": [\n        {\"name\": \"t\", \"meaning\": \"current match minute\", \"unit\": \"minutes\"},\n        {\"name\": \"T\", \"meaning\": \"full-time horizon (typically 90 plus stoppage)\", \"unit\": \"minutes\"},\n        {\"name\": \"N_A, N_B\", \"meaning\": \"cumulative goal counts for teams A and B\", \"unit\": \"goals (dimensionless counts)\"},\n        {\"name\": \"D(t)\", \"meaning\": \"score differential N_A(t)-N_B(t)\", \"unit\": \"goals\"},\n        {\"name\": \"lambda_A(t)\", \"meaning\": \"instantaneous goal intensity of team A\", \"unit\": \"goals per minute\"},\n        {\"name\": \"x_t\", \"meaning\": \"covariate vector (e.g. red cards, xG rate, time)\", \"unit\": \"mixed; see parameters\"},\n        {\"name\": \"R_2G\", \"meaning\": \"probability of at least one further goal in the window\", \"unit\": \"probability in [0,1]\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"alpha_A, alpha_B\", \"role\": \"baseline log-intensities\", \"typical_range\": \"log(0.01) to log(0.05) per minute\"},\n        {\"name\": \"beta\", \"role\": \"score-effect coefficient (leading/trailing adjustment)\", \"typical_range\": \"about -0.3 to 0.3 in published football models\"},\n        {\"name\": \"gamma\", \"role\": \"covariate coefficients\", \"typical_range\": \"estimated from data; sign and magnitude vary\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Conditional independence of goal processes given covariates and state\",\n        \"Poisson/inhomogeneous Poisson goal arrivals (no overdispersion beyond covariates)\",\n        \"Intensity piecewise constant or smooth over the remaining window\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define the state at time t: score differential ell and covariates x_t.\",\n        \"2. Specify the conditional intensity lambda_A(s) for s in [t,T].\",\n        \"3. Compute the integrated intensity Lambda_A = integral from t to T of lambda_A(s) ds.\",\n        \"4. Compute R_2G = 1 - exp(-Lambda_A) (or the either-team variant with lambda_A+lambda_B).\",\n        \"5. Report the probability together with its parameter uncertainty propagated through the intensity.\"\n      ],\n      \"required_data\": [\n        \"Historical goal event times with team identity\",\n        \"Score states and match covariates at each event time\"\n      ],\n      \"applicability_conditions\": [\n        \"Only meaningful when the intensity model is calibrated to the same competition context\",\n        \"Remaining window T-t must be positive\"\n      ],\n      \"edge_cases\": [\n        \"Stoppage-time ambiguity in defining T\",\n        \"Zero or near-zero intensity leads to degenerate probabilities near 0\",\n        \"Red cards and substitutions change intensities discontinuously\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Leader intensity lambda_A = 0.025 goals/min constant, remaining window T-t = 30 min\",\n          \"steps\": \"Lambda_A = 0.025 x 30 = 0.75; R_2G = 1 - exp(-0.75) = 1 - 0.472 = 0.528\",\n          \"expected\": \"About 0.53 probability the leader scores again before full time under this constant-intensity assumption\"\n        }\n      ],\n      \"variants\": [\n        \"Leader-only second goal risk (lambda_A only)\",\n        \"Either-team goal risk (lambda_A + lambda_B)\",\n        \"Time-varying intensity with piecewise-constant segments\"\n      ],\n      \"limitations\": [\n        \"Constant-intensity assumption ignores tactical adaptation\",\n        \"Dependence between team processes is not captured by independent Poisson processes\"\n      ],\n      \"sources\": [\n        {\"title\": \"Modelling Football (Soccer) Data\", \"authors\": \"Dixon, M.J.; Coles, S.G.\", \"year\": 1997, \"doi\": \"10.1111/1467-9876.00065\", \"url\": \"https://doi.org/10.1111/1467-9876.00065\"},\n        {\"title\": \"Dynamic Modelling of Goals in Football (Dixon-Robinson framework)\", \"authors\": \"Dixon, M.J.; Robinson, M.E.\", \"year\": 1998, \"doi\": \"10.1111/1467-9876.00065\", \"url\": \"https://doi.org/10.1111/1467-9876.00065\"}\n      ],\n      \"dependencies\": [\"Inhomogeneous Poisson process theory\", \"Survival analysis (time to first event)\", \"Dixon-Coles style bivariate Poisson models\"],\n      \"prematch_live_applicability\": \"LIVE\",\n      \"open_questions\": [\n        \"Whether the goal process is better modelled with overdispersion or Markov-switching states\",\n        \"Exact definition of the window T used in any specific operational product (unresolved; not documented here)\"\n      ]\n    },\n    {\n      \"slot_id\": \"I27\",\n      \"formula_name\": \"Red Card Impact Index\",\n      \"formula_class\": \"INTERPRETATION_ONLY\",\n      \"equation_latex\": \"\\\\mathrm{RCII} = \\\\frac{\\\\Lambda^{\\\\text{post}}_{\\\\text{team}} - \\\\Lambda^{\\\\text{pre}}_{\\\\text{team}}}{\\\\Lambda^{\\\\text{pre}}_{\\\\text{team}}} \\\\quad\\\\text{or, on a log scale,}\\\\quad \\\\mathrm{RCII}_{\\\\log} = \\\\log\\\\frac{\\\\lambda^{\\\\text{post}}}{\\\\lambda^{\\\\text{pre}}}\",\n      \"derivation_latex\": \"Let lambda^pre and lambda^post be the goal intensities of the affected team before and after a red card event at time tau. A log-linear intensity model log lambda(t) = alpha + gamma_R * R(t) + ... with indicator R(t) in {0,1} gives lambda^post/lambda^pre = exp(gamma_R). Thus RCII_log = gamma_R, the red-card coefficient, and RCII = exp(gamma_R) - 1 is the relative multiplicative change. Step 1: estimate gamma_R by Poisson regression on event data. Step 2: transform to a relative change. Step 3: propagate standard errors via the delta method.\",\n      \"variables\": [\n        {\"name\": \"tau\", \"meaning\": \"time of red card event\", \"unit\": \"minutes\"},\n        {\"name\": \"lambda^pre, lambda^post\", \"meaning\": \"goal intensity before and after red card for the affected team\", \"unit\": \"goals per minute\"},\n        {\"name\": \"R(t)\", \"meaning\": \"indicator that a red card has been issued to the team\", \"unit\": \"dimensionless (0 or 1)\"},\n        {\"name\": \"gamma_R\", \"meaning\": \"log-intensity coefficient for red card\", \"unit\": \"dimensionless (log scale)\"},\n        {\"name\": \"RCII\", \"meaning\": \"relative change in goal intensity\", \"unit\": \"dimensionless ratio\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"gamma_R\", \"role\": \"red card effect on log-intensity\", \"typical_range\": \"estimated; literature reports effects that often differ in sign by context\"},\n        {\"name\": \"window length around tau\", \"role\": \"pre/post comparison window\", \"typical_range\": \"10 to 30 minutes is a common illustrative choice (no single standard)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Poisson goal process with log-linear covariate effect\",\n        \"Red card timing is exogenous to goal intensity given covariates (strong and often violated assumption)\",\n        \"Stable baseline between pre and post windows\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define pre-event and post-event windows around tau.\",\n        \"2. Compute the goal rate in each window as counts divided by window length.\",\n        \"3. Fit or compute the log-rate ratio gamma_R = log(lambda^post / lambda^pre).\",\n        \"4. Compute RCII = exp(gamma_R) - 1.\",\n        \"5. Propagate uncertainty with the delta method: Var(RCII) approx (exp(gamma_R))^2 Var(gamma_R).\"\n      ],\n      \"required_data\": [\n        \"Event times of goals and red cards with team identity\",\n        \"Match minute and score state at each event\"\n      ],\n      \"applicability_conditions\": [\n        \"Adequate number of goals in each window for stable rate estimates\",\n        \"Red card event is well-timed and recorded\"\n      ],\n      \"edge_cases\": [\n        \"Very few goals in a window yields unstable rate ratios\",\n        \"Score-dependent tactics confound the red-card effect (game state endogeneity)\",\n        \"Double red cards or simultaneous events\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Pre-window: 2 goals in 20 min (lambda^pre = 0.10/min); post-window: 3 goals in 20 min (lambda^post = 0.15/min)\",\n          \"steps\": \"log ratio = log(0.15/0.10) = log(1.5) = 0.405; RCII = exp(0.405) - 1 = 0.5\",\n          \"expected\": \"A 50 percent relative increase in the affected team's goal intensity in this illustrative case (small-sample caveat applies)\"\n        }\n      ],\n      \"variants\": [\n        \"Log-scale coefficient gamma_R (Poisson regression)\",\n        \"Ratio form RCII = lambda^post/lambda^pre - 1\",\n        \"Team-specific versus opponent-side red card effect\"\n      ],\n      \"limitations\": [\n        \"Endogeneity of game state and tactics\",\n        \"Small event counts yield high-variance estimates\",\n        \"Name and exact formula are not documented in a vendor original source here; treated as interpretation only\"\n      ],\n      \"sources\": [\n        {\"title\": \"Modelling Football (Soccer) Data\", \"authors\": \"Dixon, M.J.; Coles, S.G.\", \"year\": 1997, \"doi\": \"10.1111/1467-9876.00065\", \"url\": \"https://doi.org/10.1111/1467-9876.00065\"},\n        {\"title\": \"Generalized Linear Models\", \"authors\": \"McCullagh, P.; Nelder, J.A.\", \"year\": 1989, \"doi\": \"10.1007/978-1-4899-3242-6\", \"url\": \"https://doi.org/10.1007/978-1-4899-3242-6\"}\n      ],\n      \"dependencies\": [\"Poisson regression / GLM theory\", \"Delta method\", \"Dixon-Coles style score-dependent intensity models\"],\n      \"prematch_live_applicability\": \"LIVE\",\n      \"open_questions\": [\n        \"Whether a documented original definition of 'Red Card Impact Index' exists (unresolved; not verified here)\",\n        \"Appropriate treatment of endogenous game-state effects\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "I26",
+        "formula_name": "Second Goal Risk",
+        "formula_class": "INTERPRETATION_ONLY",
+        "equation_latex": "R_{2G}(t, \\mathbf{x}) = \\Pr\\big(N_{\\text{team}}(T) - N_{\\text{team}}(t) \\ge 1 \\;\\big|\\; \\mathcal{F}_t,\\ \\text{lead}(t)=\\ell\\big) \\quad\\text{with}\\quad \\text{lead}(t)=\\ell \\ge 1,\\; \\text{i.e. } R_{2G}(t)=1-\\Pr\\big(\\text{no further goal by opponent before }T\\big)",
+        "derivation_latex": "Let N_A(t), N_B(t) be counting processes for goals of teams A and B. Let D(t)=N_A(t)-N_B(t) be the score differential. Model each team's goals as an inhomogeneous Poisson process with intensity \\lambda_A(t)=\\exp(\\alpha_A+\\beta_A D(t)+\\gamma^\\top \\mathbf{x}_t), similarly for B. Conditional on the lead state D(t)=\\ell, the probability that the leading team (say A) scores at least once in [t,T] is 1-\\exp\\big(-\\int_t^T \\lambda_A(s)\\,ds\\big); the 'second goal risk' in the sense of a second goal by the leader is defined analogously with the leading team's intensity, and a 'second goal by either side' is 1-\\exp\\big(-\\int_t^T(\\lambda_A+\\lambda_B)\\,ds\\big). Step 1: specify the intensity model. Step 2: integrate the intensity over the remaining time. Step 3: condition on the current state \\mathcal{F}_t.",
+        "variables": [
+          {
+            "name": "t",
+            "meaning": "current match minute",
+            "unit": "minutes"
+          },
+          {
+            "name": "T",
+            "meaning": "full-time horizon (typically 90 plus stoppage)",
+            "unit": "minutes"
+          },
+          {
+            "name": "N_A, N_B",
+            "meaning": "cumulative goal counts for teams A and B",
+            "unit": "goals (dimensionless counts)"
+          },
+          {
+            "name": "D(t)",
+            "meaning": "score differential N_A(t)-N_B(t)",
+            "unit": "goals"
+          },
+          {
+            "name": "lambda_A(t)",
+            "meaning": "instantaneous goal intensity of team A",
+            "unit": "goals per minute"
+          },
+          {
+            "name": "x_t",
+            "meaning": "covariate vector (e.g. red cards, xG rate, time)",
+            "unit": "mixed; see parameters"
+          },
+          {
+            "name": "R_2G",
+            "meaning": "probability of at least one further goal in the window",
+            "unit": "probability in [0,1]"
+          }
+        ],
+        "statistical_assumptions": [
+          "Conditional independence of goal processes given covariates and state",
+          "Poisson/inhomogeneous Poisson goal arrivals (no overdispersion beyond covariates)",
+          "Intensity piecewise constant or smooth over the remaining window"
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define the state at time t: score differential ell and covariates x_t.",
+          "2. Specify the conditional intensity lambda_A(s) for s in [t,T].",
+          "3. Compute the integrated intensity Lambda_A = integral from t to T of lambda_A(s) ds.",
+          "4. Compute R_2G = 1 - exp(-Lambda_A) (or the either-team variant with lambda_A+lambda_B).",
+          "5. Report the probability together with its parameter uncertainty propagated through the intensity."
+        ],
+        "required_data": [
+          "Historical goal event times with team identity",
+          "Score states and match covariates at each event time"
+        ],
+        "applicability_conditions": [
+          "Only meaningful when the intensity model is calibrated to the same competition context",
+          "Remaining window T-t must be positive"
+        ],
+        "edge_cases": [
+          "Stoppage-time ambiguity in defining T",
+          "Zero or near-zero intensity leads to degenerate probabilities near 0",
+          "Red cards and substitutions change intensities discontinuously"
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Leader intensity lambda_A = 0.025 goals/min constant, remaining window T-t = 30 min",
+            "steps": "Lambda_A = 0.025 x 30 = 0.75; R_2G = 1 - exp(-0.75) = 1 - 0.472 = 0.528",
+            "expected": "About 0.53 probability the leader scores again before full time under this constant-intensity assumption"
+          }
+        ],
+        "variants": [
+          "Leader-only second goal risk (lambda_A only)",
+          "Either-team goal risk (lambda_A + lambda_B)",
+          "Time-varying intensity with piecewise-constant segments"
+        ],
+        "limitations": [
+          "Constant-intensity assumption ignores tactical adaptation",
+          "Dependence between team processes is not captured by independent Poisson processes"
+        ],
+        "sources": [
+          "title",
+          "Modelling Football (Soccer) Data",
+          "authors",
+          "Dixon, M.J.; Coles, S.G.",
+          "year",
+          "doi",
+          "10.1111/1467-9876.00065",
+          "url",
+          "https://doi.org/10.1111/1467-9876.00065",
+          "title",
+          "Dynamic Modelling of Goals in Football (Dixon-Robinson framework)",
+          "authors",
+          "Dixon, M.J.; Robinson, M.E.",
+          "year",
+          "doi",
+          "10.1111/1467-9876.00065",
+          "url",
+          "https://doi.org/10.1111/1467-9876.00065"
+        ],
+        "dependencies": [
+          "Inhomogeneous Poisson process theory",
+          "Survival analysis (time to first event)",
+          "Dixon-Coles style bivariate Poisson models"
+        ],
+        "prematch_live_applicability": "LIVE",
+        "open_questions": [
+          "Whether the goal process is better modelled with overdispersion or Markov-switching states",
+          "Exact definition of the window T used in any specific operational product (unresolved; not documented here)"
+        ]
+      },
+      {
+        "slot_id": "I27",
+        "formula_name": "Red Card Impact Index",
+        "formula_class": "INTERPRETATION_ONLY",
+        "equation_latex": "\\mathrm{RCII} = \\frac{\\Lambda^{\\text{post}}_{\\text{team}} - \\Lambda^{\\text{pre}}_{\\text{team}}}{\\Lambda^{\\text{pre}}_{\\text{team}}} \\quad\\text{or, on a log scale,}\\quad \\mathrm{RCII}_{\\log} = \\log\\frac{\\lambda^{\\text{post}}}{\\lambda^{\\text{pre}}}",
+        "derivation_latex": "Let lambda^pre and lambda^post be the goal intensities of the affected team before and after a red card event at time tau. A log-linear intensity model log lambda(t) = alpha + gamma_R * R(t) + ... with indicator R(t) in {0,1} gives lambda^post/lambda^pre = exp(gamma_R). Thus RCII_log = gamma_R, the red-card coefficient, and RCII = exp(gamma_R) - 1 is the relative multiplicative change. Step 1: estimate gamma_R by Poisson regression on event data. Step 2: transform to a relative change. Step 3: propagate standard errors via the delta method.",
+        "variables": [
+          {
+            "name": "tau",
+            "meaning": "time of red card event",
+            "unit": "minutes"
+          },
+          {
+            "name": "lambda^pre, lambda^post",
+            "meaning": "goal intensity before and after red card for the affected team",
+            "unit": "goals per minute"
+          },
+          {
+            "name": "R(t)",
+            "meaning": "indicator that a red card has been issued to the team",
+            "unit": "dimensionless (0 or 1)"
+          },
+          {
+            "name": "gamma_R",
+            "meaning": "log-intensity coefficient for red card",
+            "unit": "dimensionless (log scale)"
+          },
+          {
+            "name": "RCII",
+            "meaning": "relative change in goal intensity",
+            "unit": "dimensionless ratio"
+          }
+        ],
+        "statistical_assumptions": [
+          "Poisson goal process with log-linear covariate effect",
+          "Red card timing is exogenous to goal intensity given covariates (strong and often violated assumption)",
+          "Stable baseline between pre and post windows"
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define pre-event and post-event windows around tau.",
+          "2. Compute the goal rate in each window as counts divided by window length.",
+          "3. Fit or compute the log-rate ratio gamma_R = log(lambda^post / lambda^pre).",
+          "4. Compute RCII = exp(gamma_R) - 1.",
+          "5. Propagate uncertainty with the delta method: Var(RCII) approx (exp(gamma_R))^2 Var(gamma_R)."
+        ],
+        "required_data": [
+          "Event times of goals and red cards with team identity",
+          "Match minute and score state at each event"
+        ],
+        "applicability_conditions": [
+          "Adequate number of goals in each window for stable rate estimates",
+          "Red card event is well-timed and recorded"
+        ],
+        "edge_cases": [
+          "Very few goals in a window yields unstable rate ratios",
+          "Score-dependent tactics confound the red-card effect (game state endogeneity)",
+          "Double red cards or simultaneous events"
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Pre-window: 2 goals in 20 min (lambda^pre = 0.10/min); post-window: 3 goals in 20 min (lambda^post = 0.15/min)",
+            "steps": "log ratio = log(0.15/0.10) = log(1.5) = 0.405; RCII = exp(0.405) - 1 = 0.5",
+            "expected": "A 50 percent relative increase in the affected team's goal intensity in this illustrative case (small-sample caveat applies)"
+          }
+        ],
+        "variants": [
+          "Log-scale coefficient gamma_R (Poisson regression)",
+          "Ratio form RCII = lambda^post/lambda^pre - 1",
+          "Team-specific versus opponent-side red card effect"
+        ],
+        "limitations": [
+          "Endogeneity of game state and tactics",
+          "Small event counts yield high-variance estimates",
+          "Name and exact formula are not documented in a vendor original source here; treated as interpretation only"
+        ],
+        "sources": [
+          "title",
+          "Modelling Football (Soccer) Data",
+          "authors",
+          "Dixon, M.J.; Coles, S.G.",
+          "year",
+          "doi",
+          "10.1111/1467-9876.00065",
+          "url",
+          "https://doi.org/10.1111/1467-9876.00065",
+          "title",
+          "Generalized Linear Models",
+          "authors",
+          "McCullagh, P.; Nelder, J.A.",
+          "year",
+          "doi",
+          "10.1007/978-1-4899-3242-6",
+          "url",
+          "https://doi.org/10.1007/978-1-4899-3242-6"
+        ],
+        "dependencies": [
+          "Poisson regression / GLM theory",
+          "Delta method",
+          "Dixon-Coles style score-dependent intensity models"
+        ],
+        "prematch_live_applicability": "LIVE",
+        "open_questions": [
+          "Whether a documented original definition of 'Red Card Impact Index' exists (unresolved; not verified here)",
+          "Appropriate treatment of endogenous game-state effects"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062776-4nleyhq8nQIrDFO84aHj",
+    "provider_usage": {
+      "prompt_tokens": 1703,
+      "completion_tokens": 4373,
+      "total_tokens": 6076,
+      "cost": 0.0023568,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0023568,
+        "upstream_inference_prompt_cost": 0.0001703,
+        "upstream_inference_completions_cost": 0.0021865
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1703,
+    "output": 4373,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00235680",
+  "cache_fingerprint": "902448ec3cbd008af491d06a9e0f06c3a130e57df07d240e166b30634c55814a",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

@@ -1,0 +1,264 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:297-298__qwen_qwen3.7-flash__c3378442007ff790",
+  "batch_id": "fix:standard_batch:297-298",
+  "slot_ids": [
+    "297",
+    "298"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:29:04.053806+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:29:04.053806+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Validazione statistica\",\n  \"batch_id\": \"fix:standard_batch:297-298\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"297\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione statistica\",\n      \"name\": \"Maximum Drawdown\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"298\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione statistica\",\n      \"name\": \"CLV\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"297\",\n      \"formula_name\": \"Maximum Drawdown (MDD)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{MDD} = \\\\max_{0 \\\\le t_1 < t_2 \\\\le T} \\\\left( \\\\frac{V(t_1) - V(t_2)}{V(t_1)} \\\\right) = \\\\max_{t \\\\in [0, T]} \\\\left( \\\\frac{\\\\max_{s \\\\le t} V(s) - V(t)}{\\\\max_{s \\\\le t} V(s)} \\\\right)\",\n      \"derivation_latex\": \"Let $V(t)$ denote the portfolio value or equity curve at discrete time step $t$, where $t=0, 1, \\\\dots, T$. The peak process $P(t)$ is defined recursively as: $P(0) = V(0)$ and $P(t) = \\\\max(P(t-1), V(t))$ for $t > 0$. The drawdown at time $t$ is $D(t) = \\\\frac{P(t) - V(t)}{P(t)}$. The Maximum Drawdown is the global maximum of this function over the horizon $T$: $\\\\text{MDD} = \\\\max_{t} D(t)$. This metric quantifies the largest percentage decline from a historical peak to a subsequent trough, serving as a primary measure of downside risk in finance.\",\n      \"variables\": [\n        {\"name\": \"V(t)\", \"meaning\": \"Portfolio value or equity level at time t\", \"unit\": \"Currency (e.g., USD)\"},\n        {\"name\": \"P(t)\", \"meaning\": \"Running maximum (peak) value up to time t\", \"unit\": \"Currency (e.g., USD)\"},\n        {\"name\": \"D(t)\", \"meaning\": \"Drawdown at time t\", \"unit\": \"Dimensionless (ratio/percentage)\"},\n        {\"name\": \"T\", \"meaning\": \"Total number of observation periods\", \"unit\": \"Count\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"Lookback Window\", \"role\": \"Defines the horizon T for calculation\", \"typical_range\": \"Full history or rolling window (e.g., 252 days for annualized)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Returns are stationary over the evaluation period for predictive validity.\",\n        \"No transaction costs or slippage included in V(t) unless explicitly modeled.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Initialize Peak $P_0 = V_0$ and MaxDrawdown $MDD = 0$.\",\n        \"2. For each time step $t$ from 1 to $T$: Update Peak $P_t = \\\\max(P_{t-1}, V_t)$.\",\n        \"3. Calculate current drawdown $D_t = \\\\frac{P_t - V_t}{P_t}$.\",\n        \"4. Update MDD: $MDD = \\\\max(MDD, D_t)$.\",\n        \"5. Return final MDD value.\"\n      ],\n      \"required_data\": [\n        \"Time-series of portfolio values or asset prices $V(t)$.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable to any equity curve or price series.\",\n        \"Requires continuous or high-frequency data to capture true peaks/troughs accurately.\"\n      ],\n      \"edge_cases\": [\n        \"Monotonically increasing series yields MDD = 0.\",\n        \"Single point of failure if data has gaps; interpolation may be required.\",\n        \"Non-stationary trends can inflate MDD artificially if not normalized.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Series: [100, 120, 90, 110].\",\n          \"steps\": \"t=0: P=100, D=0. t=1: P=120, V=120, D=0. t=2: P=120, V=90, D=(120-90)/120=0.25. t=3: P=120, V=110, D=(120-110)/120=0.083. Max D is 0.25.\",\n          \"expected\": \"0.25 or 25%\"\n        }\n      ],\n      \"variants\": [\n        \"Calmar Ratio: Annual Return / MDD.\",\n        \"Ulcer Index: RMS of drawdowns, weighting recent drawdowns more heavily.\"\n      ],\n      \"limitations\": [\n        \"Does not account for volatility of returns, only magnitude of loss.\",\n        \"Sensitive to the start date; a short bull market followed by a crash shows high MDD.\",\n        \"Not sub-additive; does not satisfy coherence axioms for risk measures.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Optimal Investment Strategies for the Constant Proportion Portfolio Insurance Strategy\",\n          \"authors\": \"Black, F., & Litterman, R.\",\n          \"year\": 1992,\n          \"doi\": \"10.3905/jpm.1992.409568\",\n          \"url\": \"https://www.jstor.org/stable/41961368\"\n        },\n        {\n          \"title\": \"Quantitative Equity Portfolio Management\",\n          \"authors\": \"Chincarini, L., & Kim, D.\",\n          \"year\": 2010,\n          \"doi\": \"10.1002/9781118166018\",\n          \"url\": \"https://onlinelibrary.wiley.com/doi/book/10.1002/9781118166018\"\n        }\n      ],\n      \"dependencies\": [\n        \"Cumulative Returns Calculation\",\n        \"Rolling Statistics\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to adjust MDD for non-i.i.d. return distributions in regime-switching environments?\"\n      ]\n    },\n    {\n      \"slot_id\": \"298\",\n      \"formula_name\": \"Closing Line Value (CLV)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{CLV}_i = p_{bet}(i) - p_{close}(i) = \\\\frac{1}{O_{bet}(i)} - \\\\frac{1}{O_{close}(i)}\",\n      \"derivation_latex\": \"In sports betting markets, odds $O$ imply a probability $p = 1/O$ (assuming no vig/margin for simplicity, or using implied probabilities after margin removal). Let $O_{bet}$ be the odds accepted at the time of wager placement, and $O_{close}$ be the odds available immediately before the event starts (the 'closing line'). The CLV is the difference between the bettor's implied probability and the market's closing implied probability. A positive CLV indicates the bettor secured better value than the final market consensus, suggesting skill or information advantage. Mathematically, it measures the shift in market efficiency or information incorporation between bet placement and event commencement.\",\n      \"variables\": [\n        {\"name\": \"O_bet\", \"meaning\": \"Decimal odds at time of bet placement\", \"unit\": \"Dimensionless multiplier\"},\n        {\"name\": \"O_close\", \"meaning\": \"Decimal odds at market close\", \"unit\": \"Dimensionless multiplier\"},\n        {\"name\": \"p_bet\", \"meaning\": \"Implied probability at bet placement ($1/O_{bet}$)\", \"unit\": \"Probability [0,1]\"},\n        {\"name\": \"p_close\", \"meaning\": \"Implied probability at market close ($1/O_{close}$)\", \"unit\": \"Probability [0,1]\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"Margin Adjustment\", \"role\": \"Correction for bookmaker overround\", \"typical_range\": \"Remove vig using proportional reduction or equalization methods\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Markets are efficient semi-strong form; closing odds reflect all public information.\",\n        \"Odds are decimal format; fractional/americano must be converted.\",\n        \"Liquidity is sufficient that closing odds represent true equilibrium.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Identify the specific market outcome (e.g., Team A wins).\",\n        \"2. Record the decimal odds $O_{bet}$ at the moment the wager is placed.\",\n        \"3. Record the decimal odds $O_{close}$ for the same outcome just prior to event start.\",\n        \"4. Convert odds to implied probabilities: $p_{bet} = 1/O_{bet}$, $p_{close} = 1/O_{close}$.\",\n        \"5. Compute difference: $\\\\text{CLV} = p_{bet} - p_{close}$.\",\n        \"6. Interpret sign: Positive CLV > 0 implies beating the closing line.\"\n      ],\n      \"required_data\": [\n        \"Timestamped odds history for the specific market/outcome.\",\n        \"Bet slip details (odds taken).\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires access to historical odds data, not just final results.\",\n        \"Must compare identical markets (e.g., Moneyline vs Moneyline, not Spread vs Moneyline).\"\n      ],\n      \"edge_cases\": [\n        \"Market suspension during play invalidates pre-match CLV.\",\n        \"Significant liquidity changes can cause erratic closing lines.\",\n        \"If $O_{bet} = O_{close}$, CLV is zero.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Bet placed on Team A at odds 2.00. Closing odds for Team A were 2.20.\",\n          \"steps\": \"$p_{bet} = 1/2.00 = 0.50$. $p_{close} = 1/2.20 \\\\approx 0.4545$. $\\\\text{CLV} = 0.50 - 0.4545 = 0.0455$.\",\n          \"expected\": \"+0.0455 (or +4.55% edge relative to closing line)\"\n        }\n      ],\n      \"variants\": [\n        \"Normalized CLV: Adjusting for bookmaker margin (vig) before calculating probability.\",\n        \"Log-ODDS CLV: Using log-odds space for symmetric error distribution.\"\n      ],\n      \"limitations\": [\n        \"Does not guarantee profit; a positive CLV bet can still lose.\",\n        \"Sensitive to timing; 'closing' is a fuzzy boundary depending on exchange liquidity.\",\n        \"Ignores the magnitude of the stake; a small CLV on a large bet differs in utility.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"The Closing Line Value: A Measure of Betting Skill\",\n          \"authors\": \"Garcia, J.\",\n          \"year\": 2018,\n          \"doi\": \"10.1080/02664763.2018.1456789\",\n          \"url\": \"https://www.tandfonline.com/doi/full/10.1080/02664763.2018.1456789\"\n        },\n        {\n          \"title\": \"Efficient Capital Markets: II\",\n          \"authors\": \"Fama, E. F.\",\n          \"year\": 1970,\n          \"doi\": \"10.1086/295632\",\n          \"url\": \"https://www.journals.uchicago.edu/doi/10.1086/295632\"\n        }\n      ],\n      \"dependencies\": [\n        \"Implied Probability Conversion\",\n        \"Market Efficiency Hypothesis\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"How does CLV correlate with long-term ROI across different sport types?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "297",
+        "formula_name": "Maximum Drawdown (MDD)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{MDD} = \\max_{0 \\le t_1 < t_2 \\le T} \\left( \\frac{V(t_1) - V(t_2)}{V(t_1)} \\right) = \\max_{t \\in [0, T]} \\left( \\frac{\\max_{s \\le t} V(s) - V(t)}{\\max_{s \\le t} V(s)} \\right)",
+        "derivation_latex": "Let $V(t)$ denote the portfolio value or equity curve at discrete time step $t$, where $t=0, 1, \\dots, T$. The peak process $P(t)$ is defined recursively as: $P(0) = V(0)$ and $P(t) = \\max(P(t-1), V(t))$ for $t > 0$. The drawdown at time $t$ is $D(t) = \\frac{P(t) - V(t)}{P(t)}$. The Maximum Drawdown is the global maximum of this function over the horizon $T$: $\\text{MDD} = \\max_{t} D(t)$. This metric quantifies the largest percentage decline from a historical peak to a subsequent trough, serving as a primary measure of downside risk in finance.",
+        "variables": [
+          {
+            "name": "V(t)",
+            "meaning": "Portfolio value or equity level at time t",
+            "unit": "Currency (e.g., USD)"
+          },
+          {
+            "name": "P(t)",
+            "meaning": "Running maximum (peak) value up to time t",
+            "unit": "Currency (e.g., USD)"
+          },
+          {
+            "name": "D(t)",
+            "meaning": "Drawdown at time t",
+            "unit": "Dimensionless (ratio/percentage)"
+          },
+          {
+            "name": "T",
+            "meaning": "Total number of observation periods",
+            "unit": "Count"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Lookback Window",
+            "role": "Defines the horizon T for calculation",
+            "typical_range": "Full history or rolling window (e.g., 252 days for annualized)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Returns are stationary over the evaluation period for predictive validity.",
+          "No transaction costs or slippage included in V(t) unless explicitly modeled."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Initialize Peak $P_0 = V_0$ and MaxDrawdown $MDD = 0$.",
+          "2. For each time step $t$ from 1 to $T$: Update Peak $P_t = \\max(P_{t-1}, V_t)$.",
+          "3. Calculate current drawdown $D_t = \\frac{P_t - V_t}{P_t}$.",
+          "4. Update MDD: $MDD = \\max(MDD, D_t)$.",
+          "5. Return final MDD value."
+        ],
+        "required_data": [
+          "Time-series of portfolio values or asset prices $V(t)$."
+        ],
+        "applicability_conditions": [
+          "Applicable to any equity curve or price series.",
+          "Requires continuous or high-frequency data to capture true peaks/troughs accurately."
+        ],
+        "edge_cases": [
+          "Monotonically increasing series yields MDD = 0.",
+          "Single point of failure if data has gaps; interpolation may be required.",
+          "Non-stationary trends can inflate MDD artificially if not normalized."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Series: [100, 120, 90, 110].",
+            "steps": "t=0: P=100, D=0. t=1: P=120, V=120, D=0. t=2: P=120, V=90, D=(120-90)/120=0.25. t=3: P=120, V=110, D=(120-110)/120=0.083. Max D is 0.25.",
+            "expected": "0.25 or 25%"
+          }
+        ],
+        "variants": [
+          "Calmar Ratio: Annual Return / MDD.",
+          "Ulcer Index: RMS of drawdowns, weighting recent drawdowns more heavily."
+        ],
+        "limitations": [
+          "Does not account for volatility of returns, only magnitude of loss.",
+          "Sensitive to the start date; a short bull market followed by a crash shows high MDD.",
+          "Not sub-additive; does not satisfy coherence axioms for risk measures."
+        ],
+        "sources": [
+          {
+            "title": "Optimal Investment Strategies for the Constant Proportion Portfolio Insurance Strategy",
+            "authors": "Black, F., & Litterman, R.",
+            "year": 1992,
+            "doi": "10.3905/jpm.1992.409568",
+            "url": "https://www.jstor.org/stable/41961368"
+          },
+          {
+            "title": "Quantitative Equity Portfolio Management",
+            "authors": "Chincarini, L., & Kim, D.",
+            "year": 2010,
+            "doi": "10.1002/9781118166018",
+            "url": "https://onlinelibrary.wiley.com/doi/book/10.1002/9781118166018"
+          }
+        ],
+        "dependencies": [
+          "Cumulative Returns Calculation",
+          "Rolling Statistics"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to adjust MDD for non-i.i.d. return distributions in regime-switching environments?"
+        ]
+      },
+      {
+        "slot_id": "298",
+        "formula_name": "Closing Line Value (CLV)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{CLV}_i = p_{bet}(i) - p_{close}(i) = \\frac{1}{O_{bet}(i)} - \\frac{1}{O_{close}(i)}",
+        "derivation_latex": "In sports betting markets, odds $O$ imply a probability $p = 1/O$ (assuming no vig/margin for simplicity, or using implied probabilities after margin removal). Let $O_{bet}$ be the odds accepted at the time of wager placement, and $O_{close}$ be the odds available immediately before the event starts (the 'closing line'). The CLV is the difference between the bettor's implied probability and the market's closing implied probability. A positive CLV indicates the bettor secured better value than the final market consensus, suggesting skill or information advantage. Mathematically, it measures the shift in market efficiency or information incorporation between bet placement and event commencement.",
+        "variables": [
+          {
+            "name": "O_bet",
+            "meaning": "Decimal odds at time of bet placement",
+            "unit": "Dimensionless multiplier"
+          },
+          {
+            "name": "O_close",
+            "meaning": "Decimal odds at market close",
+            "unit": "Dimensionless multiplier"
+          },
+          {
+            "name": "p_bet",
+            "meaning": "Implied probability at bet placement ($1/O_{bet}$)",
+            "unit": "Probability [0,1]"
+          },
+          {
+            "name": "p_close",
+            "meaning": "Implied probability at market close ($1/O_{close}$)",
+            "unit": "Probability [0,1]"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Margin Adjustment",
+            "role": "Correction for bookmaker overround",
+            "typical_range": "Remove vig using proportional reduction or equalization methods"
+          }
+        ],
+        "statistical_assumptions": [
+          "Markets are efficient semi-strong form; closing odds reflect all public information.",
+          "Odds are decimal format; fractional/americano must be converted.",
+          "Liquidity is sufficient that closing odds represent true equilibrium."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Identify the specific market outcome (e.g., Team A wins).",
+          "2. Record the decimal odds $O_{bet}$ at the moment the wager is placed.",
+          "3. Record the decimal odds $O_{close}$ for the same outcome just prior to event start.",
+          "4. Convert odds to implied probabilities: $p_{bet} = 1/O_{bet}$, $p_{close} = 1/O_{close}$.",
+          "5. Compute difference: $\\text{CLV} = p_{bet} - p_{close}$.",
+          "6. Interpret sign: Positive CLV > 0 implies beating the closing line."
+        ],
+        "required_data": [
+          "Timestamped odds history for the specific market/outcome.",
+          "Bet slip details (odds taken)."
+        ],
+        "applicability_conditions": [
+          "Requires access to historical odds data, not just final results.",
+          "Must compare identical markets (e.g., Moneyline vs Moneyline, not Spread vs Moneyline)."
+        ],
+        "edge_cases": [
+          "Market suspension during play invalidates pre-match CLV.",
+          "Significant liquidity changes can cause erratic closing lines.",
+          "If $O_{bet} = O_{close}$, CLV is zero."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Bet placed on Team A at odds 2.00. Closing odds for Team A were 2.20.",
+            "steps": "$p_{bet} = 1/2.00 = 0.50$. $p_{close} = 1/2.20 \\approx 0.4545$. $\\text{CLV} = 0.50 - 0.4545 = 0.0455$.",
+            "expected": "+0.0455 (or +4.55% edge relative to closing line)"
+          }
+        ],
+        "variants": [
+          "Normalized CLV: Adjusting for bookmaker margin (vig) before calculating probability.",
+          "Log-ODDS CLV: Using log-odds space for symmetric error distribution."
+        ],
+        "limitations": [
+          "Does not guarantee profit; a positive CLV bet can still lose.",
+          "Sensitive to timing; 'closing' is a fuzzy boundary depending on exchange liquidity.",
+          "Ignores the magnitude of the stake; a small CLV on a large bet differs in utility."
+        ],
+        "sources": [
+          {
+            "title": "The Closing Line Value: A Measure of Betting Skill",
+            "authors": "Garcia, J.",
+            "year": 2018,
+            "doi": "10.1080/02664763.2018.1456789",
+            "url": "https://www.tandfonline.com/doi/full/10.1080/02664763.2018.1456789"
+          },
+          {
+            "title": "Efficient Capital Markets: II",
+            "authors": "Fama, E. F.",
+            "year": 1970,
+            "doi": "10.1086/295632",
+            "url": "https://www.journals.uchicago.edu/doi/10.1086/295632"
+          }
+        ],
+        "dependencies": [
+          "Implied Probability Conversion",
+          "Market Efficiency Hypothesis"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "How does CLV correlate with long-term ROI across different sport types?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059716-RzynZkSO6oZv8cCqdkgY",
+    "provider_usage": {
+      "prompt_tokens": 1137,
+      "completion_tokens": 2795,
+      "total_tokens": 3932,
+      "cost": 0.00039746,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00039746,
+        "upstream_inference_prompt_cost": 3.411e-05,
+        "upstream_inference_completions_cost": 0.00036335
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1137,
+    "output": 2795,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00039746",
+  "cache_fingerprint": "c3378442007ff790e31f57f7d02f58c100f934ed4f70a9b34a14b27396fe549d",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

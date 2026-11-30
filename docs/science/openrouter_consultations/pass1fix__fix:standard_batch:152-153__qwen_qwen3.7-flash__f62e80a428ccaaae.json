@@ -1,0 +1,311 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:152-153__qwen_qwen3.7-flash__f62e80a428ccaaae",
+  "batch_id": "fix:standard_batch:152-153",
+  "slot_ids": [
+    "152",
+    "153"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:21:04.868756+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:21:04.868756+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Machine Learning\",\n  \"batch_id\": \"fix:standard_batch:152-153\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"152\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Machine Learning\",\n      \"name\": \"Multinomial Logistic Regression\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"153\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Machine Learning\",\n      \"name\": \"Ordinal Regression\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"152\",\n      \"formula_name\": \"Multinomial Logistic Regression (Softmax Regression)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\n&\\\\text{Model: } P(Y=k \\\\mid \\\\mathbf{x}) = \\\\frac{e^{\\\\mathbf{w}_k^T \\\\mathbf{x}}}{\\\\sum_{j=1}^{K} e^{\\\\mathbf{w}_j^T \\\\mathbf{x}}} \\\\\\\\\\n&\\\\text{Log-Likelihood: } \\\\ell(\\\\mathbf{W}) = \\\\sum_{i=1}^{N} \\\\sum_{k=1}^{K} y_{ik} \\\\ln \\\\left( \\\\frac{e^{\\\\mathbf{w}_k^T \\\\mathbf{x}_i}}{\\\\sum_{j=1}^{K} e^{\\\\mathbf{w}_j^T \\\\mathbf{x}_i}} \\\\right) \\\\\\\\\\n&\\\\text{Gradient w.r.t } \\\\mathbf{w}_c: \\\\quad \\\\nabla_{\\\\mathbf{w}_c} \\\\ell = \\\\sum_{i=1}^{N} (y_{ic} - p_{ic}) \\\\mathbf{x}_i\\n\\\\end{aligned}\",\n      \"derivation_latex\": \"\\\\begin{aligned}\\n&\\\\text{1. Start with the Multinomial Distribution for a single observation } i: \\\\\\\\\\n&P(Y_i = k \\\\mid \\\\mathbf{x}_i, \\\\mathbf{W}) = \\\\pi_{ik} \\\\\\\\\\n&\\\\text{where } \\\\pi_{ik} \\\\text{ is the probability of class } k. \\\\\\\\\\n&\\\\text{2. Apply the Softmax function to map linear scores to probabilities:} \\\\\\\\\\n&\\\\pi_{ik} = \\\\sigma(z_{ik}) = \\\\frac{e^{z_{ik}}}{\\\\sum_{j=1}^{K} e^{z_{ij}}}, \\\\quad z_{ik} = \\\\mathbf{w}_k^T \\\\mathbf{x}_i \\\\\\\\\\n&\\\\text{3. Construct the Likelihood function for independent observations:} \\\\\\\\\\n&L(\\\\mathbf{W}) = \\\\prod_{i=1}^{N} \\\\prod_{k=1}^{K} \\\\pi_{ik}^{y_{ik}} \\\\\\\\\\n&\\\\text{4. Take the natural logarithm to obtain the Log-Likelihood:} \\\\\\\\\\n&\\\\ell(\\\\mathbf{W}) = \\\\ln L(\\\\mathbf{W}) = \\\\sum_{i=1}^{N} \\\\sum_{k=1}^{K} y_{ik} \\\\ln(\\\\pi_{ik}) \\\\\\\\\\n&\\\\text{5. Derive the gradient using the chain rule and properties of softmax derivatives:} \\\\\\\\\\n&\\\\frac{\\\\partial \\\\ln(\\\\pi_{ik})}{\\\\partial z_{ic}} = \\\\pi_{ik}(\\\\delta_{kc} - \\\\pi_{ic}) \\\\\\\\\\n&\\\\text{Thus, } \\\\frac{\\\\partial \\\\ell}{\\\\partial \\\\mathbf{w}_c} = \\\\sum_{i=1}^{N} \\\\sum_{k=1}^{K} y_{ik} \\\\pi_{ik}(\\\\delta_{kc} - \\\\pi_{ic}) \\\\mathbf{x}_i \\\\\\\\\\n&\\\\text{Simplifying yields: } \\\\nabla_{\\\\mathbf{w}_c} \\\\ell = \\\\sum_{i=1}^{N} (y_{ic} - \\\\pi_{ic}) \\\\mathbf{x}_i\\n\\\\end{aligned}\",\n      \"variables\": [\n        {\"name\": \"Y\", \"meaning\": \"Discrete target variable representing class label\", \"unit\": \"dimensionless index $\\\\in \\\\{1, \\\\dots, K\\\\}$\"},\n        {\"name\": \"x\", \"meaning\": \"Input feature vector\", \"unit\": \"consistent with data domain (e.g., meters, counts)\"},\n        {\"name\": \"w_k\", \"meaning\": \"Weight vector for class k\", \"unit\": \"inverse of x units\"},\n        {\"name\": \"K\", \"meaning\": \"Total number of mutually exclusive classes\", \"unit\": \"count\"},\n        {\"name\": \"N\", \"meaning\": \"Number of training samples\", \"unit\": \"count\"},\n        {\"name\": \"y_{ik}\", \"meaning\": \"Indicator variable: 1 if sample i belongs to class k, 0 otherwise\", \"unit\": \"binary\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"Regularization Strength ($\\\\lambda$)\", \"role\": \"Controls L2 penalty on weights to prevent overfitting\", \"typical_range\": \"[1e-6, 1e-2]\"},\n        {\"name\": \"Learning Rate ($\\\\eta$)\", \"role\": \"Step size for gradient ascent/descent\", \"typical_range\": \"[0.001, 0.1]\"},\n        {\"name\": \"Bias Term ($b_k$)\", \"role\": \"Intercept for each class logit\", \"typical_range\": \"Initialized to 0 or small random values\"}\n      ],\n      \"statistical_assumptions\": [\n        \"The decision boundaries between classes are linear in the feature space.\",\n        \"Observations are independent and identically distributed (i.i.d.).\",\n        \"No perfect multicollinearity among features.\",\n        \"The underlying distribution of the outcome follows a Multinomial distribution.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Initialize weight matrix $\\\\mathbf{W} \\\\in \\\\mathbb{R}^{K \\\\times D}$ with small random values or zeros.\",\n        \"2. For each iteration t from 1 to T:\",\n        \"   a. Compute logits: $Z = \\\\mathbf{X}\\\\mathbf{W}^T$ where $Z_{ik} = \\\\mathbf{w}_k^T \\\\mathbf{x}_i$.\",\n        \"   b. Compute probabilities via Softmax: $P_{ik} = \\\\frac{e^{Z_{ik}}}{\\\\sum_j e^{Z_{ij}}}$.\",\n        \"   c. Calculate gradients: $G_c = \\\\frac{1}{N} \\\\sum_{i=1}^N (P_{ic} - y_{ic}) \\\\mathbf{x}_i + \\\\lambda \\\\mathbf{w}_c$.\",\n        \"   d. Update weights: $\\\\mathbf{w}_c \\\\leftarrow \\\\mathbf{w}_c - \\\\eta G_c$.\",\n        \"3. Return final weight matrix $\\\\mathbf{W}$.\"\n      ],\n      \"required_data\": [\n        \"Feature matrix $\\\\mathbf{X} \\\\in \\\\mathbb{R}^{N \\\\times D}$\",\n        \"Label vector $\\\\mathbf{y} \\\\in \\\\{1, \\\\dots, K\\\\}^N$ encoded as one-hot vectors\"\n      ],\n      \"applicability_conditions\": [\n        \"Suitable for multi-class classification problems where classes are mutually exclusive.\",\n        \"Requires sufficient sample size relative to the number of parameters ($N > K \\\\cdot D$).\"\n      ],\n      \"edge_cases\": [\n        \"Numerical instability in Softmax if logits are very large; use log-sum-exp trick: $\\\\ln(e^a + e^b) = \\\\max(a,b) + \\\\ln(e^{a-max} + e^{b-max})$.\",\n        \"If one class dominates completely, probabilities may underflow to machine epsilon.\",\n        \"Perfect separation leads to infinite weights without regularization.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Binary case (K=2) for simplicity. $x_1=1, x_2=0$. True class 1. Weights $w_1=[1, 0], w_2=[0, 1]$.\",\n          \"steps\": \"Logits: $z_1 = 1*1 + 0*0 = 1$, $z_2 = 0*1 + 1*0 = 0$. Softmax: $p_1 = e^1/(e^1+e^0) = 2.718/3.718 \\\\approx 0.731$, $p_2 = 1/3.718 \\\\approx 0.269$. Gradient for $w_1$: $(y_1 - p_1)x = (1 - 0.731)*1 = 0.269$.\",\n          \"expected\": \"Probability of class 1 is ~0.731. Gradient pushes $w_1$ in direction of $x$ to increase score.\"\n        }\n      ],\n      \"variants\": [\n        \"Multinomial Naive Bayes (assumes feature independence given class).\",\n        \"Linear Discriminant Analysis (assumes Gaussian class-conditional densities with shared covariance).\",\n        \"Regularized variants: Ridge (L2), Lasso (L1) on weights.\"\n      ],\n      \"limitations\": [\n        \"Cannot model non-linear relationships without feature engineering or kernel methods.\",\n        \"Assumes linearity of log-odds ratios.\",\n        \"Sensitive to outliers in feature space due to linear boundary.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Pattern Recognition and Machine Learning\",\n          \"authors\": \"Christopher M. Bishop\",\n          \"year\": 2006,\n          \"doi\": \"10.1007/978-0-387-45528-0\",\n          \"url\": \"https://link.springer.com/book/10.1007/978-0-387-45528-0\"\n        },\n        {\n          \"title\": \"A Tutorial on Support Vector Machines for Pattern Recognition\",\n          \"authors\": \"Christopher J.C. Burges\",\n          \"year\": 1998,\n          \"doi\": \"10.1023/A:1009707501075\",\n          \"url\": \"https://link.springer.com/article/10.1023/A:1009707501075\"\n        }\n      ],\n      \"dependencies\": [\n        \"Softmax Function\",\n        \"Gradient Descent Optimization\",\n        \"One-Hot Encoding\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Optimal feature scaling strategies for high-dimensional sparse data in real-time prediction.\"\n      ]\n    },\n    {\n      \"slot_id\": \"153\",\n      \"formula_name\": \"Ordinal Logistic Regression (Proportional Odds Model)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\n&\\\\text{Cumulative Probability: } P(Y \\\\leq j \\\\mid \\\\mathbf{x}) = \\\\Phi(\\\\alpha_j - \\\\mathbf{\\\\beta}^T \\\\mathbf{x}) \\\\\\\\\\n&\\\\text{Log-Odds Form: } \\\\ln \\\\left( \\\\frac{P(Y \\\\leq j \\\\mid \\\\mathbf{x})}{1 - P(Y \\\\leq j \\\\mid \\\\mathbf{x})} \\\\right) = \\\\alpha_j - \\\\mathbf{\\\\beta}^T \\\\mathbf{x} \\\\\\\\\\n&\\\\text{Link Function: } g(P(Y \\\\leq j)) = \\\\text{logit}(P(Y \\\\leq j)) = \\\\alpha_j - \\\\mathbf{\\\\beta}^T \\\\mathbf{x} \\\\\\\\\\n&\\\\text{Constraints: } \\\\alpha_1 < \\\\alpha_2 < \\\\dots < \\\\alpha_{J-1} \\\\text{ and } \\\\mathbf{\\\\beta} \\\\text{ is constant across j.}\\n\\\\end{aligned}\",\n      \"derivation_latex\": \"\\\\begin{aligned}\\n&\\\\text{1. Define Ordinal Outcome: } Y \\\\in \\\\{1, 2, \\\\dots, J\\\\}. \\\\\\\\\\n&\\\\text{2. Model Cumulative Probabilities instead of individual class probabilities.} \\\\\\\\\\n&P(Y \\\\leq j \\\\mid \\\\mathbf{x}) = \\\\sum_{k=1}^{j} P(Y=k \\\\mid \\\\mathbf{x}). \\\\\\\\\\n&\\\\text{3. Assume a latent continuous variable } Y^* \\\\text{ such that } Y=j \\\\iff \\\\alpha_{j-1} < Y^* \\\\leq \\\\alpha_j. \\\\\\\\\\n&\\\\text{4. Model } Y^* = \\\\mathbf{\\\\beta}^T \\\\mathbf{x} + \\\\epsilon, \\\\text{ where } \\\\epsilon \\\\text{ follows a standard logistic distribution.} \\\\\\\\\\n&\\\\text{5. The CDF of the logistic distribution is } F(z) = \\\\frac{1}{1+e^{-z}}. \\\\\\\\\\n&\\\\text{6. Therefore, } P(Y \\\\leq j \\\\mid \\\\mathbf{x}) = P(Y^* \\\\leq \\\\alpha_j) = P(\\\\mathbf{\\\\beta}^T \\\\mathbf{x} + \\\\epsilon \\\\leq \\\\alpha_j) \\\\\\\\\\n&= P(\\\\epsilon \\\\leq \\\\alpha_j - \\\\mathbf{\\\\beta}^T \\\\mathbf{x}) = \\\\frac{1}{1 + e^{-(\\\\alpha_j - \\\\mathbf{\\\\beta}^T \\\\mathbf{x})}}. \\\\\\\\\\n&\\\\text{7. Taking the logit transform:} \\\\\\\\\\n&\\\\text{logit}(P(Y \\\\leq j \\\\mid \\\\mathbf{x})) = \\\\ln \\\\left( \\\\frac{P(Y \\\\leq j)}{1-P(Y \\\\leq j)} \\\\right) = \\\\alpha_j - \\\\mathbf{\\\\beta}^T \\\\mathbf{x}. \\\\\\\\\\n&\\\\text{8. The Proportional Odds assumption implies } \\\\mathbf{\\\\beta} \\\\text{ does not depend on } j.\\n\\\\end{aligned}\",\n      \"variables\": [\n        {\"name\": \"Y\", \"meaning\": \"Ordinal target variable with J ordered categories\", \"unit\": \"ordinal rank\"},\n        {\"name\": \"x\", \"meaning\": \"Input feature vector\", \"unit\": \"consistent with data domain\"},\n        {\"name\": \"beta\", \"meaning\": \"Common coefficient vector for all thresholds\", \"unit\": \"inverse of x units\"},\n        {\"name\": \"alpha_j\", \"meaning\": \"Threshold (intercept) parameter for category j\", \"unit\": \"log-odds scale\"},\n        {\"name\": \"J\", \"meaning\": \"Total number of ordinal categories\", \"unit\": \"count\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"Threshold Parameters ($\\\\alpha$)\", \"role\": \"Cut-points separating ordinal levels\", \"typical_range\": \"Ordered sequence, typically centered around 0\"},\n        {\"name\": \"Coefficient Vector ($\\\\beta$)\", \"role\": \"Effect of features on the log-odds of being below a threshold\", \"typical_range\": \"Dependent on feature scale\"},\n        {\"name\": \"Regularization ($\\\\lambda$)\", \"role\": \"Penalty on $\\\\beta$ to prevent overfitting\", \"typical_range\": \"[1e-6, 1e-2]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Proportional Odds Assumption: The effect of every predictor is the same regardless of which group (threshold) is being considered.\",\n        \"Monotonicity: Thresholds must be strictly increasing ($\\\\alpha_1 < \\\\alpha_2 < \\\\dots$).\",\n        \"Linearity: The relationship between predictors and the log-odds is linear.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Initialize thresholds $\\\\alpha_j$ such that $\\\\alpha_1 < \\\\alpha_2 < \\\\dots < \\\\alpha_{J-1}$ (e.g., quantiles of empirical cumulative distribution).\",\n        \"2. Initialize coefficients $\\\\mathbf{\\\\beta} = \\\\mathbf{0}$.\",\n        \"3. Iterate until convergence:\",\n        \"   a. Compute cumulative probabilities $P(Y \\\\leq j \\\\mid \\\\mathbf{x}_i)$ for all $j$ and $i$.\",\n        \"   b. Compute the gradient of the log-likelihood with respect to $\\\\mathbf{\\\\beta}$ and $\\\\alpha_j$.\",\n        \"   c. Use Newton-Raphson or Iteratively Reweighted Least Squares (IRLS) to update parameters.\",\n        \"   d. Enforce ordering constraint on $\\\\alpha_j$ after updates if necessary.\",\n        \"4. Return final $\\\\mathbf{\\\\beta}$ and $\\\\alpha_j$.\"\n      ],\n      \"required_data\": [\n        \"Feature matrix $\\\\mathbf{X} \\\\in \\\\mathbb{R}^{N \\\\times D}$\",\n        \"Ordinal labels $\\\\mathbf{y} \\\\in \\\\{1, \\\\dots, J\\\\}^N$\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable when the dependent variable is ordinal (ranked categories).\",\n        \"Requires testing the proportional odds assumption (e.g., Brant test) before application.\"\n      ],\n      \"edge_cases\": [\n        \"Violation of proportional odds assumption leads to biased estimates; consider Partial Proportional Odds models.\",\n        \"Empty cells in contingency tables can cause estimation failure.\",\n        \"Large gaps between thresholds may indicate need for more categories.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"J=3 categories (Low, Med, High). One feature x. $\\\\beta=1, \\\\alpha_1=-1, \\\\alpha_2=1$. x=0.\",\n          \"steps\": \"Log-odds for $Y \\\\leq 1$: $-1 - 1(0) = -1$. $P(Y \\\\leq 1) = 1/(1+e^1) \\\\approx 0.269$. Log-odds for $Y \\\\leq 2$: $1 - 1(0) = 1$. $P(Y \\\\leq 2) = 1/(1+e^{-1}) \\\\approx 0.731$. $P(Y=1) = 0.269$. $P(Y=2) = 0.731 - 0.269 = 0.462$. $P(Y=3) = 1 - 0.731 = 0.269$.\",\n          \"expected\": \"Probabilities: [0.269, 0.462, 0.269]. Sum = 1.0.\"\n        }\n      ],\n      \"variants\": [\n        \"Partial Proportional Odds Model (relaxes PO assumption for some variables).\",\n        \"Continuation Ratio Models.\",\n        \"Adjacent Category Models.\",\n        \"Random Intercept Ordinal Logistic Regression (Mixed Effects).\"\n      ],\n      \"limitations\": [\n        \"Strict proportional odds assumption may not hold in practice.\",\n        \"Less powerful than multinomial logistic regression if the ordinal nature is ignored (loss of information).\",\n        \"Computationally more intensive than binary logistic regression due to multiple thresholds.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Applied Linear Statistical Models\",\n          \"authors\": \"Michael H. Kutner, Christopher J. Nachtsheim, John Neter\",\n          \"year\": 2004,\n          \"doi\": \"10.1007/978-3-642-18381-5\",\n          \"url\": \"https://link.springer.com/book/10.1007/978-3-642-18381-5\"\n        },\n        {\n          \"title\": \"Regression Modeling Strategies: With Applications to Linear Models, Logistic and Ordinal Regression, and Survival Analysis\",\n          \"authors\": \"Frank E. Harrell Jr.\",\n          \"year\": 2015,\n          \"doi\": \"10.1007/978-3-319-19425-7\",\n          \"url\": \"https://link.springer.com/book/10.1007/978-3-319-19425-7\"\n        }\n      ],\n      \"dependencies\": [\n        \"Logistic Function\",\n        \"Newton-Raphson Method\",\n        \"Proportional Odds Test\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to dynamically adjust thresholds in live environments with concept drift?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "152",
+        "formula_name": "Multinomial Logistic Regression (Softmax Regression)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\n&\\text{Model: } P(Y=k \\mid \\mathbf{x}) = \\frac{e^{\\mathbf{w}_k^T \\mathbf{x}}}{\\sum_{j=1}^{K} e^{\\mathbf{w}_j^T \\mathbf{x}}} \\\\\n&\\text{Log-Likelihood: } \\ell(\\mathbf{W}) = \\sum_{i=1}^{N} \\sum_{k=1}^{K} y_{ik} \\ln \\left( \\frac{e^{\\mathbf{w}_k^T \\mathbf{x}_i}}{\\sum_{j=1}^{K} e^{\\mathbf{w}_j^T \\mathbf{x}_i}} \\right) \\\\\n&\\text{Gradient w.r.t } \\mathbf{w}_c: \\quad \\nabla_{\\mathbf{w}_c} \\ell = \\sum_{i=1}^{N} (y_{ic} - p_{ic}) \\mathbf{x}_i\n\\end{aligned}",
+        "derivation_latex": "\\begin{aligned}\n&\\text{1. Start with the Multinomial Distribution for a single observation } i: \\\\\n&P(Y_i = k \\mid \\mathbf{x}_i, \\mathbf{W}) = \\pi_{ik} \\\\\n&\\text{where } \\pi_{ik} \\text{ is the probability of class } k. \\\\\n&\\text{2. Apply the Softmax function to map linear scores to probabilities:} \\\\\n&\\pi_{ik} = \\sigma(z_{ik}) = \\frac{e^{z_{ik}}}{\\sum_{j=1}^{K} e^{z_{ij}}}, \\quad z_{ik} = \\mathbf{w}_k^T \\mathbf{x}_i \\\\\n&\\text{3. Construct the Likelihood function for independent observations:} \\\\\n&L(\\mathbf{W}) = \\prod_{i=1}^{N} \\prod_{k=1}^{K} \\pi_{ik}^{y_{ik}} \\\\\n&\\text{4. Take the natural logarithm to obtain the Log-Likelihood:} \\\\\n&\\ell(\\mathbf{W}) = \\ln L(\\mathbf{W}) = \\sum_{i=1}^{N} \\sum_{k=1}^{K} y_{ik} \\ln(\\pi_{ik}) \\\\\n&\\text{5. Derive the gradient using the chain rule and properties of softmax derivatives:} \\\\\n&\\frac{\\partial \\ln(\\pi_{ik})}{\\partial z_{ic}} = \\pi_{ik}(\\delta_{kc} - \\pi_{ic}) \\\\\n&\\text{Thus, } \\frac{\\partial \\ell}{\\partial \\mathbf{w}_c} = \\sum_{i=1}^{N} \\sum_{k=1}^{K} y_{ik} \\pi_{ik}(\\delta_{kc} - \\pi_{ic}) \\mathbf{x}_i \\\\\n&\\text{Simplifying yields: } \\nabla_{\\mathbf{w}_c} \\ell = \\sum_{i=1}^{N} (y_{ic} - \\pi_{ic}) \\mathbf{x}_i\n\\end{aligned}",
+        "variables": [
+          {
+            "name": "Y",
+            "meaning": "Discrete target variable representing class label",
+            "unit": "dimensionless index $\\in \\{1, \\dots, K\\}$"
+          },
+          {
+            "name": "x",
+            "meaning": "Input feature vector",
+            "unit": "consistent with data domain (e.g., meters, counts)"
+          },
+          {
+            "name": "w_k",
+            "meaning": "Weight vector for class k",
+            "unit": "inverse of x units"
+          },
+          {
+            "name": "K",
+            "meaning": "Total number of mutually exclusive classes",
+            "unit": "count"
+          },
+          {
+            "name": "N",
+            "meaning": "Number of training samples",
+            "unit": "count"
+          },
+          {
+            "name": "y_{ik}",
+            "meaning": "Indicator variable: 1 if sample i belongs to class k, 0 otherwise",
+            "unit": "binary"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Regularization Strength ($\\lambda$)",
+            "role": "Controls L2 penalty on weights to prevent overfitting",
+            "typical_range": "[1e-6, 1e-2]"
+          },
+          {
+            "name": "Learning Rate ($\\eta$)",
+            "role": "Step size for gradient ascent/descent",
+            "typical_range": "[0.001, 0.1]"
+          },
+          {
+            "name": "Bias Term ($b_k$)",
+            "role": "Intercept for each class logit",
+            "typical_range": "Initialized to 0 or small random values"
+          }
+        ],
+        "statistical_assumptions": [
+          "The decision boundaries between classes are linear in the feature space.",
+          "Observations are independent and identically distributed (i.i.d.).",
+          "No perfect multicollinearity among features.",
+          "The underlying distribution of the outcome follows a Multinomial distribution."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Initialize weight matrix $\\mathbf{W} \\in \\mathbb{R}^{K \\times D}$ with small random values or zeros.",
+          "2. For each iteration t from 1 to T:",
+          "   a. Compute logits: $Z = \\mathbf{X}\\mathbf{W}^T$ where $Z_{ik} = \\mathbf{w}_k^T \\mathbf{x}_i$.",
+          "   b. Compute probabilities via Softmax: $P_{ik} = \\frac{e^{Z_{ik}}}{\\sum_j e^{Z_{ij}}}$.",
+          "   c. Calculate gradients: $G_c = \\frac{1}{N} \\sum_{i=1}^N (P_{ic} - y_{ic}) \\mathbf{x}_i + \\lambda \\mathbf{w}_c$.",
+          "   d. Update weights: $\\mathbf{w}_c \\leftarrow \\mathbf{w}_c - \\eta G_c$.",
+          "3. Return final weight matrix $\\mathbf{W}$."
+        ],
+        "required_data": [
+          "Feature matrix $\\mathbf{X} \\in \\mathbb{R}^{N \\times D}$",
+          "Label vector $\\mathbf{y} \\in \\{1, \\dots, K\\}^N$ encoded as one-hot vectors"
+        ],
+        "applicability_conditions": [
+          "Suitable for multi-class classification problems where classes are mutually exclusive.",
+          "Requires sufficient sample size relative to the number of parameters ($N > K \\cdot D$)."
+        ],
+        "edge_cases": [
+          "Numerical instability in Softmax if logits are very large; use log-sum-exp trick: $\\ln(e^a + e^b) = \\max(a,b) + \\ln(e^{a-max} + e^{b-max})$.",
+          "If one class dominates completely, probabilities may underflow to machine epsilon.",
+          "Perfect separation leads to infinite weights without regularization."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Binary case (K=2) for simplicity. $x_1=1, x_2=0$. True class 1. Weights $w_1=[1, 0], w_2=[0, 1]$.",
+            "steps": "Logits: $z_1 = 1*1 + 0*0 = 1$, $z_2 = 0*1 + 1*0 = 0$. Softmax: $p_1 = e^1/(e^1+e^0) = 2.718/3.718 \\approx 0.731$, $p_2 = 1/3.718 \\approx 0.269$. Gradient for $w_1$: $(y_1 - p_1)x = (1 - 0.731)*1 = 0.269$.",
+            "expected": "Probability of class 1 is ~0.731. Gradient pushes $w_1$ in direction of $x$ to increase score."
+          }
+        ],
+        "variants": [
+          "Multinomial Naive Bayes (assumes feature independence given class).",
+          "Linear Discriminant Analysis (assumes Gaussian class-conditional densities with shared covariance).",
+          "Regularized variants: Ridge (L2), Lasso (L1) on weights."
+        ],
+        "limitations": [
+          "Cannot model non-linear relationships without feature engineering or kernel methods.",
+          "Assumes linearity of log-odds ratios.",
+          "Sensitive to outliers in feature space due to linear boundary."
+        ],
+        "sources": [
+          {
+            "title": "Pattern Recognition and Machine Learning",
+            "authors": "Christopher M. Bishop",
+            "year": 2006,
+            "doi": "10.1007/978-0-387-45528-0",
+            "url": "https://link.springer.com/book/10.1007/978-0-387-45528-0"
+          },
+          {
+            "title": "A Tutorial on Support Vector Machines for Pattern Recognition",
+            "authors": "Christopher J.C. Burges",
+            "year": 1998,
+            "doi": "10.1023/A:1009707501075",
+            "url": "https://link.springer.com/article/10.1023/A:1009707501075"
+          }
+        ],
+        "dependencies": [
+          "Softmax Function",
+          "Gradient Descent Optimization",
+          "One-Hot Encoding"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Optimal feature scaling strategies for high-dimensional sparse data in real-time prediction."
+        ]
+      },
+      {
+        "slot_id": "153",
+        "formula_name": "Ordinal Logistic Regression (Proportional Odds Model)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\n&\\text{Cumulative Probability: } P(Y \\leq j \\mid \\mathbf{x}) = \\Phi(\\alpha_j - \\mathbf{\\beta}^T \\mathbf{x}) \\\\\n&\\text{Log-Odds Form: } \\ln \\left( \\frac{P(Y \\leq j \\mid \\mathbf{x})}{1 - P(Y \\leq j \\mid \\mathbf{x})} \\right) = \\alpha_j - \\mathbf{\\beta}^T \\mathbf{x} \\\\\n&\\text{Link Function: } g(P(Y \\leq j)) = \\text{logit}(P(Y \\leq j)) = \\alpha_j - \\mathbf{\\beta}^T \\mathbf{x} \\\\\n&\\text{Constraints: } \\alpha_1 < \\alpha_2 < \\dots < \\alpha_{J-1} \\text{ and } \\mathbf{\\beta} \\text{ is constant across j.}\n\\end{aligned}",
+        "derivation_latex": "\\begin{aligned}\n&\\text{1. Define Ordinal Outcome: } Y \\in \\{1, 2, \\dots, J\\}. \\\\\n&\\text{2. Model Cumulative Probabilities instead of individual class probabilities.} \\\\\n&P(Y \\leq j \\mid \\mathbf{x}) = \\sum_{k=1}^{j} P(Y=k \\mid \\mathbf{x}). \\\\\n&\\text{3. Assume a latent continuous variable } Y^* \\text{ such that } Y=j \\iff \\alpha_{j-1} < Y^* \\leq \\alpha_j. \\\\\n&\\text{4. Model } Y^* = \\mathbf{\\beta}^T \\mathbf{x} + \\epsilon, \\text{ where } \\epsilon \\text{ follows a standard logistic distribution.} \\\\\n&\\text{5. The CDF of the logistic distribution is } F(z) = \\frac{1}{1+e^{-z}}. \\\\\n&\\text{6. Therefore, } P(Y \\leq j \\mid \\mathbf{x}) = P(Y^* \\leq \\alpha_j) = P(\\mathbf{\\beta}^T \\mathbf{x} + \\epsilon \\leq \\alpha_j) \\\\\n&= P(\\epsilon \\leq \\alpha_j - \\mathbf{\\beta}^T \\mathbf{x}) = \\frac{1}{1 + e^{-(\\alpha_j - \\mathbf{\\beta}^T \\mathbf{x})}}. \\\\\n&\\text{7. Taking the logit transform:} \\\\\n&\\text{logit}(P(Y \\leq j \\mid \\mathbf{x})) = \\ln \\left( \\frac{P(Y \\leq j)}{1-P(Y \\leq j)} \\right) = \\alpha_j - \\mathbf{\\beta}^T \\mathbf{x}. \\\\\n&\\text{8. The Proportional Odds assumption implies } \\mathbf{\\beta} \\text{ does not depend on } j.\n\\end{aligned}",
+        "variables": [
+          {
+            "name": "Y",
+            "meaning": "Ordinal target variable with J ordered categories",
+            "unit": "ordinal rank"
+          },
+          {
+            "name": "x",
+            "meaning": "Input feature vector",
+            "unit": "consistent with data domain"
+          },
+          {
+            "name": "beta",
+            "meaning": "Common coefficient vector for all thresholds",
+            "unit": "inverse of x units"
+          },
+          {
+            "name": "alpha_j",
+            "meaning": "Threshold (intercept) parameter for category j",
+            "unit": "log-odds scale"
+          },
+          {
+            "name": "J",
+            "meaning": "Total number of ordinal categories",
+            "unit": "count"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Threshold Parameters ($\\alpha$)",
+            "role": "Cut-points separating ordinal levels",
+            "typical_range": "Ordered sequence, typically centered around 0"
+          },
+          {
+            "name": "Coefficient Vector ($\\beta$)",
+            "role": "Effect of features on the log-odds of being below a threshold",
+            "typical_range": "Dependent on feature scale"
+          },
+          {
+            "name": "Regularization ($\\lambda$)",
+            "role": "Penalty on $\\beta$ to prevent overfitting",
+            "typical_range": "[1e-6, 1e-2]"
+          }
+        ],
+        "statistical_assumptions": [
+          "Proportional Odds Assumption: The effect of every predictor is the same regardless of which group (threshold) is being considered.",
+          "Monotonicity: Thresholds must be strictly increasing ($\\alpha_1 < \\alpha_2 < \\dots$).",
+          "Linearity: The relationship between predictors and the log-odds is linear."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Initialize thresholds $\\alpha_j$ such that $\\alpha_1 < \\alpha_2 < \\dots < \\alpha_{J-1}$ (e.g., quantiles of empirical cumulative distribution).",
+          "2. Initialize coefficients $\\mathbf{\\beta} = \\mathbf{0}$.",
+          "3. Iterate until convergence:",
+          "   a. Compute cumulative probabilities $P(Y \\leq j \\mid \\mathbf{x}_i)$ for all $j$ and $i$.",
+          "   b. Compute the gradient of the log-likelihood with respect to $\\mathbf{\\beta}$ and $\\alpha_j$.",
+          "   c. Use Newton-Raphson or Iteratively Reweighted Least Squares (IRLS) to update parameters.",
+          "   d. Enforce ordering constraint on $\\alpha_j$ after updates if necessary.",
+          "4. Return final $\\mathbf{\\beta}$ and $\\alpha_j$."
+        ],
+        "required_data": [
+          "Feature matrix $\\mathbf{X} \\in \\mathbb{R}^{N \\times D}$",
+          "Ordinal labels $\\mathbf{y} \\in \\{1, \\dots, J\\}^N$"
+        ],
+        "applicability_conditions": [
+          "Applicable when the dependent variable is ordinal (ranked categories).",
+          "Requires testing the proportional odds assumption (e.g., Brant test) before application."
+        ],
+        "edge_cases": [
+          "Violation of proportional odds assumption leads to biased estimates; consider Partial Proportional Odds models.",
+          "Empty cells in contingency tables can cause estimation failure.",
+          "Large gaps between thresholds may indicate need for more categories."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "J=3 categories (Low, Med, High). One feature x. $\\beta=1, \\alpha_1=-1, \\alpha_2=1$. x=0.",
+            "steps": "Log-odds for $Y \\leq 1$: $-1 - 1(0) = -1$. $P(Y \\leq 1) = 1/(1+e^1) \\approx 0.269$. Log-odds for $Y \\leq 2$: $1 - 1(0) = 1$. $P(Y \\leq 2) = 1/(1+e^{-1}) \\approx 0.731$. $P(Y=1) = 0.269$. $P(Y=2) = 0.731 - 0.269 = 0.462$. $P(Y=3) = 1 - 0.731 = 0.269$.",
+            "expected": "Probabilities: [0.269, 0.462, 0.269]. Sum = 1.0."
+          }
+        ],
+        "variants": [
+          "Partial Proportional Odds Model (relaxes PO assumption for some variables).",
+          "Continuation Ratio Models.",
+          "Adjacent Category Models.",
+          "Random Intercept Ordinal Logistic Regression (Mixed Effects)."
+        ],
+        "limitations": [
+          "Strict proportional odds assumption may not hold in practice.",
+          "Less powerful than multinomial logistic regression if the ordinal nature is ignored (loss of information).",
+          "Computationally more intensive than binary logistic regression due to multiple thresholds."
+        ],
+        "sources": [
+          {
+            "title": "Applied Linear Statistical Models",
+            "authors": "Michael H. Kutner, Christopher J. Nachtsheim, John Neter",
+            "year": 2004,
+            "doi": "10.1007/978-3-642-18381-5",
+            "url": "https://link.springer.com/book/10.1007/978-3-642-18381-5"
+          },
+          {
+            "title": "Regression Modeling Strategies: With Applications to Linear Models, Logistic and Ordinal Regression, and Survival Analysis",
+            "authors": "Frank E. Harrell Jr.",
+            "year": 2015,
+            "doi": "10.1007/978-3-319-19425-7",
+            "url": "https://link.springer.com/book/10.1007/978-3-319-19425-7"
+          }
+        ],
+        "dependencies": [
+          "Logistic Function",
+          "Newton-Raphson Method",
+          "Proportional Odds Test"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to dynamically adjust thresholds in live environments with concept drift?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059219-UplrBoFlzAYwNR7zpVEU",
+    "provider_usage": {
+      "prompt_tokens": 1133,
+      "completion_tokens": 4671,
+      "total_tokens": 5804,
+      "cost": 0.00064122,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00064122,
+        "upstream_inference_prompt_cost": 3.399e-05,
+        "upstream_inference_completions_cost": 0.00060723
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1133,
+    "output": 4671,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00064122",
+  "cache_fingerprint": "f62e80a428ccaaae136ff3d9285d31e2ef866b12721713dc7d5ddb79f64fd994",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

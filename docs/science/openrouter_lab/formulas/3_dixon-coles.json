@@ -1,0 +1,138 @@
+{
+  "slot_id": "3",
+  "formula_name": "Dixon-Coles Model",
+  "equation": "\\begin{aligned} \\lambda_{i,j} &= \\exp(\\alpha_i + \\beta_j) \\\\ \\rho(x, y) &= \\begin{cases} 1 - \\exp(-\\xi \\lambda_{i,j}) & \\text{if } x = y = 0 \\\\ 1 - \\exp(-\\xi \\lambda_{i,j} (1 - \\frac{1}{x})(1 - \\frac{1}{y})) & \\text{if } x > 0, y > 0 \\\\ 1 & \\text{otherwise} \\end{cases} \\\\ P(X=x, Y=y) &= \\rho(x,y) \\cdot \\frac{e^{-\\lambda_{i,j}} \\lambda_{i,j}^{x+y}}{x! y!} \\end{aligned}",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Modelling Draw Probability in Professional Football",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Dixon, M. J.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Coles, S. G.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1080/02664769723300",
+      "doi": "10.1080/02664769723300",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1fix__fix:standard_batch:3-4__qwen_qwen3.7-flash__fe2ce2f7dcea9d5d"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1137,
+    "output": 3015,
+    "reasoning": 0
+  },
+  "cost_usd": "0.00042606",
+  "variables": [
+    {
+      "name": "$\\lambda_{i,j}$",
+      "meaning": "Expected total goals for match between team i (home) and j (away)",
+      "unit": "dimensionless (count)"
+    },
+    {
+      "name": "$\\alpha_i$",
+      "meaning": "Home advantage and attack strength parameter for team i",
+      "unit": "log-goals"
+    },
+    {
+      "name": "$\\beta_j$",
+      "meaning": "Defense strength parameter for team j",
+      "unit": "log-goals"
+    },
+    {
+      "name": "$\\xi$",
+      "meaning": "Dependence parameter controlling the weight of low-score draws",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "$X, Y$",
+      "meaning": "Observed goals for home and away teams respectively",
+      "unit": "integer count"
+    }
+  ],
+  "hypotheses": [
+    "Goals follow a Poisson distribution conditionally.",
+    "Correlation is primarily driven by the dependency of low-scoring events.",
+    "Independence holds for scores $\\geq 2$."
+  ],
+  "applicability_conditions": [
+    "Requires sufficient historical data to stabilize parameter estimation.",
+    "Best suited for leagues with moderate scoring variance."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "The standard independent Poisson model assumes $P(X=x, Y=y) = \\frac{e^{-\\lambda_H}\\lambda_H^x}{x!} \\frac{e^{-\\lambda_A}\\lambda_A^y}{y!}$. Dixon and Coles (1997) observed that low-scoring outcomes (especially 0-0, 1-0, 0-1, 1-1) are underrepresented in real football data compared to the independent Poisson prediction. They introduce a multiplicative correction factor $\\rho(x,y)$ to the joint probability mass function. The parameter $\\xi$ controls the magnitude of this adjustment. For high scores ($x,y \\geq 2$), $\\rho \\to 1$, recovering the independent Poisson assumption. The expected goals $\\lambda_{i,j}$ are modeled via log-linear regression on team attack/defense strengths.",
+  "theoretical_algorithm_steps": [
+    "1. Construct the design matrix for team attack and defense parameters including a home advantage term.",
+    "2. Define the log-likelihood function incorporating the $\\rho(x,y)$ correction factor for all observed matches.",
+    "3. Maximize the likelihood function using Newton-Raphson or BFGS optimization to estimate $\\alpha, \\beta, \\xi$.",
+    "4. Compute predicted probabilities $P(X=x, Y=y)$ for any scoreline using the estimated parameters.",
+    "5. Aggregate probabilities to derive market odds (Win/Draw/Loss, Over/Under)."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Home Expected Goals $\\lambda_H = 1.5$, Away Expected Goals $\\lambda_A = 1.0$. $\\xi = 0.15$. Calculate $P(0,0)$.",
+      "steps": "Standard Poisson $P(0,0) = e^{-1.5}e^{-1.0} \\approx 0.223$. Correction factor $\\rho(0,0) = 1 - \\exp(-0.15 \\times 1.5) \\approx 1 - 0.7985 = 0.2015$. Adjusted Prob $= 0.223 \\times 0.2015 \\approx 0.045$.",
+      "expected": "Approximately 0.045 (significantly lower than independent Poisson due to negative correlation at 0-0)."
+    }
+  ],
+  "limitations": [
+    "Assumes constant team strength over time unless explicitly modeled dynamically.",
+    "Does not account for red cards or game state dynamics."
+  ],
+  "variants": [
+    "Time-weighted Dixon-Coles (giving more weight to recent matches).",
+    "Hierarchical Bayesian Dixon-Coles (incorporating priors on team strengths)."
+  ],
+  "prematch_live_applicability": "PRE_MATCH",
+  "alternative_formulas": []
+}

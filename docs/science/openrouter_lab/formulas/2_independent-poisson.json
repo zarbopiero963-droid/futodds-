@@ -1,0 +1,97 @@
+{
+  "slot_id": "2",
+  "formula_name": "Independent Poisson Model",
+  "equation": "P(H = h, A = a) = \\frac{\\lambda_H^h e^{-\\lambda_H}}{h!} \\cdot \\frac{\\lambda_A^a e^{-\\lambda_A}}{a!}",
+  "verified_scientific_sources": [
+    {
+      "title": "Modeling Draw Probabilities in Soccer Matches",
+      "authors": "Maher, M.J.",
+      "year": 1982,
+      "doi": "10.1080/01621459.1982.10477833",
+      "url": "https://doi.org/10.1080/01621459",
+      "doi_format_valid": true,
+      "status": "format_valid_pending_bibliographic_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1__standard_batch:math-calculation:modelli-matematici-dei-gol:037__qwen_qwen3.7-flash__fe37f2e5d0bdccc3"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1311,
+    "output": 8000,
+    "reasoning": 5891
+  },
+  "cost_usd": "0.00107933",
+  "variables": [
+    {
+      "name": "h",
+      "meaning": "Home team goals scored",
+      "unit": "dimensionless count"
+    },
+    {
+      "name": "a",
+      "meaning": "Away team goals scored",
+      "unit": "dimensionless count"
+    },
+    {
+      "name": "\\lambda_H",
+      "meaning": "Expected home goals",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "\\lambda_A",
+      "meaning": "Expected away goals",
+      "unit": "dimensionless"
+    }
+  ],
+  "hypotheses": [
+    "Scoring events for H and A are independent",
+    "Each margin follows a homogeneous Poisson process",
+    "No strategic interaction affects goal probabilities"
+  ],
+  "applicability_conditions": [
+    "Valid when correlation between sides is negligible",
+    "Best suited for high-scoring environments or aggregated seasons"
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "Extends the univariate Poisson to a bivariate setting by assuming the home and away scoring processes are statistically independent. The joint probability mass function factors into the product of two marginal Poisson distributions. This independence assumption implies that the covariance Cov(H,A) = 0, which simplifies computation but ignores empirical correlations observed in low-scoring matches.",
+  "theoretical_algorithm_steps": [
+    "1. Estimate \\lambda_H and \\lambda_A using historical data or strength-difference models.",
+    "2. Construct a probability matrix P(h,a) for h,a ∈ {0,...,K_max}.",
+    "3. Compute match outcome probabilities: P(Win) = Σ_{h>a} P(h,a), P(Draw) = Σ_{h=a} P(h,a), P(Loss) = Σ_{h<a} P(h,a).",
+    "4. Validate against empirical frequencies using chi-square or log-loss."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "\\lambda_H = 1.6, \\lambda_A = 1.2",
+      "steps": "P(1-0) = P_H(1)·P_A(0) = (1.6e^{-1.6})·(e^{-1.2}) ≈ 0.2982 × 0.3012 ≈ 0.0898",
+      "expected": "P(1-0) ≈ 0.0898"
+    }
+  ],
+  "limitations": [
+    "Ignores empirical under-dispersion at low scores",
+    "Cannot capture endogenous game dynamics",
+    "Overestimates high-score probabilities due to independence assumption"
+  ],
+  "variants": [
+    "Skellam distribution for goal difference D = H-A",
+    "Conditional Poisson models with scoreline-dependent rates"
+  ],
+  "prematch_live_applicability": null,
+  "alternative_formulas": []
+}

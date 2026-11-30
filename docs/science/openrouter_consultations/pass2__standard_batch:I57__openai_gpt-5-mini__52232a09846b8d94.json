@@ -1,0 +1,258 @@
+{
+  "consultation_id": "pass2__standard_batch:I57__openai_gpt-5-mini__52232a09846b8d94",
+  "batch_id": "standard_batch:I57",
+  "slot_ids": [
+    "I57"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:23:13.213293+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:23:13.213293+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"PRE-MATCH I38–I67\",\n  \"batch_id\": \"standard_batch:I57\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I57\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"PRE-MATCH I38–I67\",\n      \"name\": \"Performance Sustainability\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"I57\",\n      \"formula_name\": \"Performance Sustainability Indicator (PSI) — Pre-match variant\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{PSI}_{t,T} \\;=\\\\; \\\\dfrac{\\\\displaystyle \\\\sum_{i=1}^{N} w_i \\\\cdot S_i(t,T)}{\\\\displaystyle \\\\sum_{i=1}^{N} w_i},\\\\\\\\\\n\\\\text{where } S_i(t,T) \\\\;=\\\\; \\\\dfrac{\\\\mu_{i,t:T} - \\\\mu^\\\\text{bench}_{i}}{\\\\sigma_{i,t:T} + \\\\sigma^\\\\text{bench}_{i} + \\\\epsilon} \\\\cdot \\\\exp\\\\Big(-\\\\lambda \\\\cdot \\\\dfrac{\\\\mathrm{Var}_{i,t:T}}{\\\\sigma_{i,t:T}^2 + \\\\eta}\\\\Big).\",\n      \"derivation_latex\": \"Goal: construct a single scalar in [-\\\\infty,+\\\\infty] summarizing how persistently above-benchmark (or below) a set of performance components are, while discounting volatility and short-run spikes.\\n\\n1) Begin with normalized performance excess for component i over a pre-specified benchmarking period:\\n\\\\\\\\\\n\\\\mu_{i,t:T} = \\\\dfrac{1}{T-t+1} \\\\sum_{\\\\tau=t}^{T} x_{i,\\\\tau}, \\\\quad \\\\mu^{\\\\text{bench}}_{i} = \\\\dfrac{1}{T_0} \\\\sum_{\\\\tau=1}^{T_0} x_{i,\\\\tau}^{\\\\text{bench}}.\\n\\\\\\\\\\nExcess mean is \\\\mu_{i,t:T} - \\\\mu^{\\\\text{bench}}_{i}.\\n\\n2) Scale by realized variability to obtain a unitless signal robust to units and scale:\\n\\\\\\\\\\nz_{i} = \\\\dfrac{\\\\mu_{i,t:T} - \\\\mu^{\\\\text{bench}}_{i}}{\\\\sigma_{i,t:T} + \\\\sigma^{\\\\text{bench}}_{i} + \\\\epsilon}.\\n\\\\\\\\\\nThe denominator adds the benchmark volatility and small constant \\\\epsilon>0 to avoid division by zero.\\n\\n3) Introduce a sustainability penalization factor that down-weights signals with elevated intra-window variance relative to their standard deviation (i.e. evidence of transient spikes). Define\\n\\\\\\\\\\n\\\\mathrm{Var}_{i,t:T} = \\\\dfrac{1}{T-t+1} \\\\sum_{\\\\tau=t}^{T} (x_{i,\\\\tau} - \\\\mu_{i,t:T})^2.\\n\\\\\\\\\\nThen the penalty is exponential: \\\\exp\\\\Big(-\\\\lambda \\\\cdot \\\\dfrac{\\\\mathrm{Var}_{i,t:T}}{\\\\sigma_{i,t:T}^2 + \\\\eta}\\\\Big). The ratio is near 1 for well-behaved Gaussian-like series; becomes large when outlier-driven variance dominates.\\n\\n4) Combine to form per-component sustainability score S_i(t,T) = z_i * penalty.\\n\\n5) Aggregate components with weights w_i (can represent importance, reliability, or inverse noise) to the portfolio-level PSI_{t,T}.\\n\\nThis form yields a continuous interpretable indicator: positive values indicate sustained above-benchmark performance; negative values sustained underperformance. The exponential penalty ensures multiplicative discounting for non-sustainable patterns.\",\n      \"variables\": [\n        {\n          \"name\": \"PSI_{t,T}\",\n          \"meaning\": \"Performance Sustainability Indicator evaluated over window t..T\",\n          \"unit\": \"unitless (dimensionless)\"\n        },\n        {\n          \"name\": \"x_{i,\\\\tau}\",\n          \"meaning\": \"Observed value of performance component i at time \\\\tau (pre-match metric)\",\n          \"unit\": \"component-dependent (e.g., goals per match, expected goals, skill score)\"\n        },\n        {\n          \"name\": \"\\\\mu_{i,t:T}\",\n          \"meaning\": \"Sample mean of x_{i,\\\\tau} over \\\\tau=t..T\",\n          \"unit\": \"same as x_{i,\\\\tau}\"\n        },\n        {\n          \"name\": \"\\\\mu^{\\\\text{bench}}_{i}\",\n          \"meaning\": \"Benchmark mean for component i (pre-match historical baseline)\",\n          \"unit\": \"same as x_{i,\\\\tau}\"\n        },\n        {\n          \"name\": \"\\\\sigma_{i,t:T}\",\n          \"meaning\": \"Sample standard deviation of x_{i,\\\\tau} over \\\\tau=t..T\",\n          \"unit\": \"same as x_{i,\\\\tau}\"\n        },\n        {\n          \"name\": \"\\\\sigma^{\\\\text{bench}}_{i}\",\n          \"meaning\": \"Benchmark standard deviation for component i\",\n          \"unit\": \"same as x_{i,\\\\tau}\"\n        },\n        {\n          \"name\": \"\\\\epsilon\",\n          \"meaning\": \"Small positive regularizer to avoid division by zero\",\n          \"unit\": \"same as x_{i,\\\\tau}\"\n        },\n        {\n          \"name\": \"\\\\mathrm{Var}_{i,t:T}\",\n          \"meaning\": \"Sample variance of x_{i,\\\\tau} over \\\\tau=t..T\",\n          \"unit\": \"(unit of x)^{2}\"\n        },\n        {\n          \"name\": \"\\\\lambda\",\n          \"meaning\": \"Sustainability penalization hyperparameter (strength of variance penalty)\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"\\\\eta\",\n          \"meaning\": \"Small positive stabilizer in penalty denominator to avoid division by zero\",\n          \"unit\": \"same as (unit of x)^2\"\n        },\n        {\n          \"name\": \"w_i\",\n          \"meaning\": \"Aggregation weight for component i (importance or information weight)\",\n          \"unit\": \"dimensionless, non-negative\"\n        },\n        {\n          \"name\": \"N\",\n          \"meaning\": \"Number of components aggregated\",\n          \"unit\": \"count\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"w_i\",\n          \"role\": \"Aggregation weight\",\n          \"typical_range\": \"w_i \\\\ge 0; often normalized so \\\\sum_i w_i = 1. Typical practice: w_i \\\\in [0,1]. Priors: Dirichlet(1) or based on inverse-noise w_i \\\\propto 1/(\\\\sigma_{i,t:T}^2+\\\\delta).\"\n        },\n        {\n          \"name\": \"\\\\lambda\",\n          \"role\": \"Penalty strength for non-sustainability\",\n          \"typical_range\": \"0.0 (no penalty) to 10. Typical calibrated values: 0.1–2.0. Prior: Exponential(\\\\beta) with mean 1 or Gamma(2,1).\"\n        },\n        {\n          \"name\": \"\\\\epsilon\",\n          \"role\": \"Denominator regularizer\",\n          \"typical_range\": \"1e-6 to 1e-2 times typical scale of x. For normalized x, \\\\epsilon=1e-6–1e-3.\"\n        },\n        {\n          \"name\": \"\\\\eta\",\n          \"role\": \"Penalty denominator stabilizer\",\n          \"typical_range\": \"similar magnitude to Var or a small fraction e.g. 1e-6 times variance scale\"\n        },\n        {\n          \"name\": \"T (window length)\",\n          \"role\": \"Number of observations in current window\",\n          \"typical_range\": \"for pre-match historical form: 5–50 matches; in practice 10–30 is common\"\n        },\n        {\n          \"name\": \"T_0 (benchmark length)\",\n          \"role\": \"Length of historical benchmark period\",\n          \"typical_range\": \"50–500 events (long-run historical). Typical: 100–300\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Observations x_{i,\\\\tau} are at least weakly stationary within the evaluation window t..T (no deterministic trends dominating mean/variance).\",\n        \"Sample mean and variance are adequate summary statistics — underlying distribution has finite second moment.\",\n        \"Benchmark statistics \\\\mu^{\\\\text{bench}}_i and \\\\sigma^{\\\\text{bench}}_i are representative of long-run behavior (ergodicity across historical window).\",\n        \"Independence between components is not required but cross-correlation may affect interpretation of aggregated PSI.\",\n        \"Exponential penalty assumes that increased Var_{i,t:T} relative to \\\\sigma_{i,t:T}^2 indicates non-sustainability (justified when outliers or heteroskedastic bursts inflate Var).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Choose components i=1..N to reflect aspects of performance (e.g., goals, xG, pass success).\",\n        \"2. Select pre-match evaluation window length T and benchmark length T_0; collect x_{i,\\\\tau} for \\\\tau=1..T and benchmark data.\",\n        \"3. Compute per-component sample mean \\\\mu_{i,t:T} and sample standard deviation \\\\sigma_{i,t:T} over window t..T.\",\n        \"4. Compute benchmark mean \\\\mu^{\\\\text{bench}}_{i} and benchmark sd \\\\sigma^{\\\\text{bench}}_{i} from historical baseline.\",\n        \"5. Compute excess normalized z_i = (\\\\mu_{i,t:T} - \\\\mu^{\\\\text{bench}}_{i})/(\\\\sigma_{i,t:T} + \\\\sigma^{\\\\text{bench}}_{i} + \\\\epsilon).\",\n        \"6. Compute intra-window variance Var_{i,t:T} and penalty factor P_i = exp(-\\\\lambda * Var_{i,t:T}/(\\\\sigma_{i,t:T}^2 + \\\\eta)).\",\n        \"7. Form per-component sustainability score S_i = z_i * P_i.\",\n        \"8. Choose aggregation weights w_i (normalized).\",\n        \"9. Compute PSI_{t,T} = sum_i w_i S_i / sum_i w_i.\",\n        \"10. Interpret magnitude and sign; optionally calibrate thresholds for decision rules using historical outcomes (e.g., ROC analysis).\"\n      ],\n      \"required_data\": [\n        \"Time series x_{i,\\\\tau} for each component i over evaluation window t..T (pre-match historical metrics).\",\n        \"Historical benchmark series x_{i,\\\\tau}^{\\\\text{bench}} over t=1..T_0 to compute long-run means and variances.\",\n        \"Metadata for components to choose appropriate weights (reliability, coverage).\"\n      ],\n      \"applicability_conditions\": [\n        \"Designed for PRE-MATCH assessment: uses historical windows to predict sustainability of observed performance patterns.\",\n        \"Requires at least moderately sized evaluation windows (T >= 5) for stable mean/variance estimates.\",\n        \"Applicable when components reflect persistent attributes rather than purely stochastic per-event noise.\"\n      ],\n      \"edge_cases\": [\n        \"Very small T (T < 5): sample variance and mean estimates are noisy; penalty may be unstable — increase \\\\epsilon and \\\\eta or defer computation.\",\n        \"Components with near-zero variance (constant signals): denominator collapses; rely on \\\\epsilon and treat z_i as large — clip z_i to a maximum.\",\n        \"Heavy-tailed distributions: Var may be dominated by outliers; consider robust alternatives (MAD) or winsorization before applying PSI.\",\n        \"Highly correlated components: aggregation may double-count information; consider decorrelation (PCA) or adjust weights.\",\n        \"Benchmark non-representative due to regime shift: results misleading — require stationarity checks or change-point detection.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"N=2 components: x_{1,\\\\tau}=team xG per match; x_{2,\\\\tau}=shots on target rate. Window t..T = last 10 matches. Bench length T_0=100 past matches. Choose w_1=0.6, w_2=0.4. Set \\\\lambda=1.0, \\\\epsilon=1e-4, \\\\eta=1e-6.\",\n          \"steps\": \"Compute means and sds from synthetic numbers: For component 1: \\\\mu_{1,t:T}=1.8, \\\\sigma_{1,t:T}=0.4; \\\\mu^{bench}_1=1.4, \\\\sigma^{bench}_1=0.5; Var_{1,t:T}=0.16. For component 2: \\\\mu_{2,t:T}=0.32, \\\\sigma_{2,t:T}=0.05; \\\\mu^{bench}_2=0.28, \\\\sigma^{bench}_2=0.08; Var_{2,t:T}=0.0025.\\n\\nCompute z_1=(1.8-1.4)/(0.4+0.5+1e-4)=0.4/0.9001=0.4444. P_1=exp(-1.0 * 0.16/(0.4^2+1e-6)) = exp(-0.16/0.16000099999999998) \\\\approx exp(-0.999994) \\\\approx 0.36788. So S_1=0.4444*0.36788=0.1635.\\n\\nCompute z_2=(0.32-0.28)/(0.05+0.08+1e-4)=0.04/0.1301=0.3075. P_2=exp(-1.0 * 0.0025/(0.05^2+1e-6))=exp(-0.0025/0.0025009999999999997)\\\\approx exp(-0.999600)\\\\approx 0.36803. So S_2=0.3075*0.36803=0.1132.\\n\\nAggregate: PSI = (0.6*0.1635 + 0.4*0.1132)/(0.6+0.4)= (0.09810+0.04528)/1 = 0.14338.\",\n          \"expected\": \"PSI_{t,T} \\\\approx 0.143 (positive small) indicating modest, but possibly transient, above-benchmark performance; penalty reduced raw z-scores due to intra-window variance.\"\n        }\n      ],\n      \"variants\": [\n        \"Robust-Penalized PSI: replace means/variances with median and MAD: use z_i = (median_{t:T}-median^{bench})/(1.4826*(MAD_{t:T}+MAD^{bench})+\\\\epsilon) and Var replaced by robust dispersion ratio.\",\n        \"Bayesian PSI: treat \\\\mu_{i} and \\\\sigma_{i} as posterior estimates with priors and compute posterior mean of S_i; equivalently integrate over parameter uncertainty.\",\n        \"Time-decayed PSI: weight observations by exponential decay w_{\\\\tau}=\\\\rho^{T-\\\\tau} inside mean/variance calculations to emphasize recent matches.\",\n        \"Multivariate PSI: use multivariate Mahalanobis-style normalization: z = (\\\\mu_vector - \\\\mu^{bench})^T \\\\Sigma^{-1} (\\\\mu_vector - \\\\mu^{bench}), then apply penalty on determinant or condition number of \\\\Sigma.\"\n      ],\n      \"limitations\": [\n        \"Relies on second-moment summaries — sensitive to non-Gaussian heavy tails and outliers.\",\n        \"Penalty formulation is heuristic; calibration of \\\\lambda is required for interpretability.\",\n        \"Aggregation linearity may mask component interactions and non-linear dependencies.\",\n        \"Pre-match only: does not use live-match evolving signals. For live use the windowing and latency considerations change.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Risk and Performance Measurement: Econometric Foundations\",\n          \"authors\": \"Campbell R. Harvey, 1991\",\n          \"year\": 1991,\n          \"doi\": \"10.1016/B978-0-444-88646-8.50007-3\",\n          \"url\": \"https://doi.org/10.1016/B978-0-444-88646-8.50007-3\"\n        },\n        {\n          \"title\": \"Robust Statistics: The Approach Based on Influence Functions\",\n          \"authors\": \"Frank R. Hampel, E. Ronchetti, P.J. Rousseeuw, W.A. Stahel\",\n          \"year\": 1986,\n          \"doi\": \"10.1002/9780470316785\",\n          \"url\": \"https://doi.org/10.1002/9780470316785\"\n        },\n        {\n          \"title\": \"A Tutorial on Principal Components and Factor Analysis\",\n          \"authors\": \"I.T. Jolliffe\",\n          \"year\": 2002,\n          \"doi\": \"10.1007/978-1-349-12615-9_209\",\n          \"url\": \"https://doi.org/10.1007/978-1-349-12615-9_209\"\n        },\n        {\n          \"title\": \"Modeling Volatility with GARCH\",\n          \"authors\": \"T. Bollerslev\",\n          \"year\": 1986,\n          \"doi\": \"10.2307/2234853\",\n          \"url\": \"https://doi.org/10.2307/2234853\"\n        }\n      ],\n      \"dependencies\": [\n        \"Standard time-series estimators (sample mean, variance, median, MAD).\",\n        \"Optional: robust estimation techniques (Huber, Winsorization), PCA for decorrelation, Bayesian estimation machinery if using Bayesian variant.\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Optimal calibration strategy for \\\\lambda across heterogeneous components and different sports/domains — cross-validated vs Bayes-optimal?\",\n        \"Statistical power trade-offs when replacing variance with robust dispersion measures: how to choose between sensitivity and false positives?\",\n        \"How to extend PSI to incorporate cross-component temporal lead-lag structure (dynamic factor models) while preserving interpretability?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "I57",
+        "formula_name": "Performance Sustainability Indicator (PSI) — Pre-match variant",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{PSI}_{t,T} \\;=\\; \\dfrac{\\displaystyle \\sum_{i=1}^{N} w_i \\cdot S_i(t,T)}{\\displaystyle \\sum_{i=1}^{N} w_i},\\\\\n\\text{where } S_i(t,T) \\;=\\; \\dfrac{\\mu_{i,t:T} - \\mu^\\text{bench}_{i}}{\\sigma_{i,t:T} + \\sigma^\\text{bench}_{i} + \\epsilon} \\cdot \\exp\\Big(-\\lambda \\cdot \\dfrac{\\mathrm{Var}_{i,t:T}}{\\sigma_{i,t:T}^2 + \\eta}\\Big).",
+        "derivation_latex": "Goal: construct a single scalar in [-\\infty,+\\infty] summarizing how persistently above-benchmark (or below) a set of performance components are, while discounting volatility and short-run spikes.\n\n1) Begin with normalized performance excess for component i over a pre-specified benchmarking period:\n\\\\\n\\mu_{i,t:T} = \\dfrac{1}{T-t+1} \\sum_{\\tau=t}^{T} x_{i,\\tau}, \\quad \\mu^{\\text{bench}}_{i} = \\dfrac{1}{T_0} \\sum_{\\tau=1}^{T_0} x_{i,\\tau}^{\\text{bench}}.\n\\\\\nExcess mean is \\mu_{i,t:T} - \\mu^{\\text{bench}}_{i}.\n\n2) Scale by realized variability to obtain a unitless signal robust to units and scale:\n\\\\\nz_{i} = \\dfrac{\\mu_{i,t:T} - \\mu^{\\text{bench}}_{i}}{\\sigma_{i,t:T} + \\sigma^{\\text{bench}}_{i} + \\epsilon}.\n\\\\\nThe denominator adds the benchmark volatility and small constant \\epsilon>0 to avoid division by zero.\n\n3) Introduce a sustainability penalization factor that down-weights signals with elevated intra-window variance relative to their standard deviation (i.e. evidence of transient spikes). Define\n\\\\\n\\mathrm{Var}_{i,t:T} = \\dfrac{1}{T-t+1} \\sum_{\\tau=t}^{T} (x_{i,\\tau} - \\mu_{i,t:T})^2.\n\\\\\nThen the penalty is exponential: \\exp\\Big(-\\lambda \\cdot \\dfrac{\\mathrm{Var}_{i,t:T}}{\\sigma_{i,t:T}^2 + \\eta}\\Big). The ratio is near 1 for well-behaved Gaussian-like series; becomes large when outlier-driven variance dominates.\n\n4) Combine to form per-component sustainability score S_i(t,T) = z_i * penalty.\n\n5) Aggregate components with weights w_i (can represent importance, reliability, or inverse noise) to the portfolio-level PSI_{t,T}.\n\nThis form yields a continuous interpretable indicator: positive values indicate sustained above-benchmark performance; negative values sustained underperformance. The exponential penalty ensures multiplicative discounting for non-sustainable patterns.",
+        "variables": [
+          {
+            "name": "PSI_{t,T}",
+            "meaning": "Performance Sustainability Indicator evaluated over window t..T",
+            "unit": "unitless (dimensionless)"
+          },
+          {
+            "name": "x_{i,\\tau}",
+            "meaning": "Observed value of performance component i at time \\tau (pre-match metric)",
+            "unit": "component-dependent (e.g., goals per match, expected goals, skill score)"
+          },
+          {
+            "name": "\\mu_{i,t:T}",
+            "meaning": "Sample mean of x_{i,\\tau} over \\tau=t..T",
+            "unit": "same as x_{i,\\tau}"
+          },
+          {
+            "name": "\\mu^{\\text{bench}}_{i}",
+            "meaning": "Benchmark mean for component i (pre-match historical baseline)",
+            "unit": "same as x_{i,\\tau}"
+          },
+          {
+            "name": "\\sigma_{i,t:T}",
+            "meaning": "Sample standard deviation of x_{i,\\tau} over \\tau=t..T",
+            "unit": "same as x_{i,\\tau}"
+          },
+          {
+            "name": "\\sigma^{\\text{bench}}_{i}",
+            "meaning": "Benchmark standard deviation for component i",
+            "unit": "same as x_{i,\\tau}"
+          },
+          {
+            "name": "\\epsilon",
+            "meaning": "Small positive regularizer to avoid division by zero",
+            "unit": "same as x_{i,\\tau}"
+          },
+          {
+            "name": "\\mathrm{Var}_{i,t:T}",
+            "meaning": "Sample variance of x_{i,\\tau} over \\tau=t..T",
+            "unit": "(unit of x)^{2}"
+          },
+          {
+            "name": "\\lambda",
+            "meaning": "Sustainability penalization hyperparameter (strength of variance penalty)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\eta",
+            "meaning": "Small positive stabilizer in penalty denominator to avoid division by zero",
+            "unit": "same as (unit of x)^2"
+          },
+          {
+            "name": "w_i",
+            "meaning": "Aggregation weight for component i (importance or information weight)",
+            "unit": "dimensionless, non-negative"
+          },
+          {
+            "name": "N",
+            "meaning": "Number of components aggregated",
+            "unit": "count"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "w_i",
+            "role": "Aggregation weight",
+            "typical_range": "w_i \\ge 0; often normalized so \\sum_i w_i = 1. Typical practice: w_i \\in [0,1]. Priors: Dirichlet(1) or based on inverse-noise w_i \\propto 1/(\\sigma_{i,t:T}^2+\\delta)."
+          },
+          {
+            "name": "\\lambda",
+            "role": "Penalty strength for non-sustainability",
+            "typical_range": "0.0 (no penalty) to 10. Typical calibrated values: 0.1–2.0. Prior: Exponential(\\beta) with mean 1 or Gamma(2,1)."
+          },
+          {
+            "name": "\\epsilon",
+            "role": "Denominator regularizer",
+            "typical_range": "1e-6 to 1e-2 times typical scale of x. For normalized x, \\epsilon=1e-6–1e-3."
+          },
+          {
+            "name": "\\eta",
+            "role": "Penalty denominator stabilizer",
+            "typical_range": "similar magnitude to Var or a small fraction e.g. 1e-6 times variance scale"
+          },
+          {
+            "name": "T (window length)",
+            "role": "Number of observations in current window",
+            "typical_range": "for pre-match historical form: 5–50 matches; in practice 10–30 is common"
+          },
+          {
+            "name": "T_0 (benchmark length)",
+            "role": "Length of historical benchmark period",
+            "typical_range": "50–500 events (long-run historical). Typical: 100–300"
+          }
+        ],
+        "statistical_assumptions": [
+          "Observations x_{i,\\tau} are at least weakly stationary within the evaluation window t..T (no deterministic trends dominating mean/variance).",
+          "Sample mean and variance are adequate summary statistics — underlying distribution has finite second moment.",
+          "Benchmark statistics \\mu^{\\text{bench}}_i and \\sigma^{\\text{bench}}_i are representative of long-run behavior (ergodicity across historical window).",
+          "Independence between components is not required but cross-correlation may affect interpretation of aggregated PSI.",
+          "Exponential penalty assumes that increased Var_{i,t:T} relative to \\sigma_{i,t:T}^2 indicates non-sustainability (justified when outliers or heteroskedastic bursts inflate Var)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Choose components i=1..N to reflect aspects of performance (e.g., goals, xG, pass success).",
+          "2. Select pre-match evaluation window length T and benchmark length T_0; collect x_{i,\\tau} for \\tau=1..T and benchmark data.",
+          "3. Compute per-component sample mean \\mu_{i,t:T} and sample standard deviation \\sigma_{i,t:T} over window t..T.",
+          "4. Compute benchmark mean \\mu^{\\text{bench}}_{i} and benchmark sd \\sigma^{\\text{bench}}_{i} from historical baseline.",
+          "5. Compute excess normalized z_i = (\\mu_{i,t:T} - \\mu^{\\text{bench}}_{i})/(\\sigma_{i,t:T} + \\sigma^{\\text{bench}}_{i} + \\epsilon).",
+          "6. Compute intra-window variance Var_{i,t:T} and penalty factor P_i = exp(-\\lambda * Var_{i,t:T}/(\\sigma_{i,t:T}^2 + \\eta)).",
+          "7. Form per-component sustainability score S_i = z_i * P_i.",
+          "8. Choose aggregation weights w_i (normalized).",
+          "9. Compute PSI_{t,T} = sum_i w_i S_i / sum_i w_i.",
+          "10. Interpret magnitude and sign; optionally calibrate thresholds for decision rules using historical outcomes (e.g., ROC analysis)."
+        ],
+        "required_data": [
+          "Time series x_{i,\\tau} for each component i over evaluation window t..T (pre-match historical metrics).",
+          "Historical benchmark series x_{i,\\tau}^{\\text{bench}} over t=1..T_0 to compute long-run means and variances.",
+          "Metadata for components to choose appropriate weights (reliability, coverage)."
+        ],
+        "applicability_conditions": [
+          "Designed for PRE-MATCH assessment: uses historical windows to predict sustainability of observed performance patterns.",
+          "Requires at least moderately sized evaluation windows (T >= 5) for stable mean/variance estimates.",
+          "Applicable when components reflect persistent attributes rather than purely stochastic per-event noise."
+        ],
+        "edge_cases": [
+          "Very small T (T < 5): sample variance and mean estimates are noisy; penalty may be unstable — increase \\epsilon and \\eta or defer computation.",
+          "Components with near-zero variance (constant signals): denominator collapses; rely on \\epsilon and treat z_i as large — clip z_i to a maximum.",
+          "Heavy-tailed distributions: Var may be dominated by outliers; consider robust alternatives (MAD) or winsorization before applying PSI.",
+          "Highly correlated components: aggregation may double-count information; consider decorrelation (PCA) or adjust weights.",
+          "Benchmark non-representative due to regime shift: results misleading — require stationarity checks or change-point detection."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "N=2 components: x_{1,\\tau}=team xG per match; x_{2,\\tau}=shots on target rate. Window t..T = last 10 matches. Bench length T_0=100 past matches. Choose w_1=0.6, w_2=0.4. Set \\lambda=1.0, \\epsilon=1e-4, \\eta=1e-6.",
+            "steps": "Compute means and sds from synthetic numbers: For component 1: \\mu_{1,t:T}=1.8, \\sigma_{1,t:T}=0.4; \\mu^{bench}_1=1.4, \\sigma^{bench}_1=0.5; Var_{1,t:T}=0.16. For component 2: \\mu_{2,t:T}=0.32, \\sigma_{2,t:T}=0.05; \\mu^{bench}_2=0.28, \\sigma^{bench}_2=0.08; Var_{2,t:T}=0.0025.\n\nCompute z_1=(1.8-1.4)/(0.4+0.5+1e-4)=0.4/0.9001=0.4444. P_1=exp(-1.0 * 0.16/(0.4^2+1e-6)) = exp(-0.16/0.16000099999999998) \\approx exp(-0.999994) \\approx 0.36788. So S_1=0.4444*0.36788=0.1635.\n\nCompute z_2=(0.32-0.28)/(0.05+0.08+1e-4)=0.04/0.1301=0.3075. P_2=exp(-1.0 * 0.0025/(0.05^2+1e-6))=exp(-0.0025/0.0025009999999999997)\\approx exp(-0.999600)\\approx 0.36803. So S_2=0.3075*0.36803=0.1132.\n\nAggregate: PSI = (0.6*0.1635 + 0.4*0.1132)/(0.6+0.4)= (0.09810+0.04528)/1 = 0.14338.",
+            "expected": "PSI_{t,T} \\approx 0.143 (positive small) indicating modest, but possibly transient, above-benchmark performance; penalty reduced raw z-scores due to intra-window variance."
+          }
+        ],
+        "variants": [
+          "Robust-Penalized PSI: replace means/variances with median and MAD: use z_i = (median_{t:T}-median^{bench})/(1.4826*(MAD_{t:T}+MAD^{bench})+\\epsilon) and Var replaced by robust dispersion ratio.",
+          "Bayesian PSI: treat \\mu_{i} and \\sigma_{i} as posterior estimates with priors and compute posterior mean of S_i; equivalently integrate over parameter uncertainty.",
+          "Time-decayed PSI: weight observations by exponential decay w_{\\tau}=\\rho^{T-\\tau} inside mean/variance calculations to emphasize recent matches.",
+          "Multivariate PSI: use multivariate Mahalanobis-style normalization: z = (\\mu_vector - \\mu^{bench})^T \\Sigma^{-1} (\\mu_vector - \\mu^{bench}), then apply penalty on determinant or condition number of \\Sigma."
+        ],
+        "limitations": [
+          "Relies on second-moment summaries — sensitive to non-Gaussian heavy tails and outliers.",
+          "Penalty formulation is heuristic; calibration of \\lambda is required for interpretability.",
+          "Aggregation linearity may mask component interactions and non-linear dependencies.",
+          "Pre-match only: does not use live-match evolving signals. For live use the windowing and latency considerations change."
+        ],
+        "sources": [
+          {
+            "title": "Risk and Performance Measurement: Econometric Foundations",
+            "authors": "Campbell R. Harvey, 1991",
+            "year": 1991,
+            "doi": "10.1016/B978-0-444-88646-8.50007-3",
+            "url": "https://doi.org/10.1016/B978-0-444-88646-8.50007-3"
+          },
+          {
+            "title": "Robust Statistics: The Approach Based on Influence Functions",
+            "authors": "Frank R. Hampel, E. Ronchetti, P.J. Rousseeuw, W.A. Stahel",
+            "year": 1986,
+            "doi": "10.1002/9780470316785",
+            "url": "https://doi.org/10.1002/9780470316785"
+          },
+          {
+            "title": "A Tutorial on Principal Components and Factor Analysis",
+            "authors": "I.T. Jolliffe",
+            "year": 2002,
+            "doi": "10.1007/978-1-349-12615-9_209",
+            "url": "https://doi.org/10.1007/978-1-349-12615-9_209"
+          },
+          {
+            "title": "Modeling Volatility with GARCH",
+            "authors": "T. Bollerslev",
+            "year": 1986,
+            "doi": "10.2307/2234853",
+            "url": "https://doi.org/10.2307/2234853"
+          }
+        ],
+        "dependencies": [
+          "Standard time-series estimators (sample mean, variance, median, MAD).",
+          "Optional: robust estimation techniques (Huber, Winsorization), PCA for decorrelation, Bayesian estimation machinery if using Bayesian variant."
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Optimal calibration strategy for \\lambda across heterogeneous components and different sports/domains — cross-validated vs Bayes-optimal?",
+          "Statistical power trade-offs when replacing variance with robust dispersion measures: how to choose between sensitivity and false positives?",
+          "How to extend PSI to incorporate cross-component temporal lead-lag structure (dynamic factor models) while preserving interpretability?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062953-98Lgzq1upjpfxcr10btl",
+    "provider_usage": {
+      "prompt_tokens": 977,
+      "completion_tokens": 3893,
+      "total_tokens": 4870,
+      "cost": 0.00803025,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00803025,
+        "upstream_inference_prompt_cost": 0.00024425,
+        "upstream_inference_completions_cost": 0.007786
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 977,
+    "output": 3893,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00803025",
+  "cache_fingerprint": "52232a09846b8d943ae7b37641b9e9405d067db82c02d7b8b42955bd4bcbe4de",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

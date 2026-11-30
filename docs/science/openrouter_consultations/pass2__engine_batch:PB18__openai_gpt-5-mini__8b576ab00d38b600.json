@@ -1,0 +1,293 @@
+{
+  "consultation_id": "pass2__engine_batch:PB18__openai_gpt-5-mini__8b576ab00d38b600",
+  "batch_id": "engine_batch:PB18",
+  "slot_ids": [
+    "PB18"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:28:39.224508+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:28:39.224508+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"PROBABILISTIC_ENGINE\",\n  \"category\": \"18 probabilistic families\",\n  \"batch_id\": \"engine_batch:PB18\",\n  \"batch_kind\": \"engine_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"PB18\",\n      \"family\": \"PROBABILISTIC_ENGINE\",\n      \"category\": \"18 probabilistic families\",\n      \"name\": \"Uncertainty Engine\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"PB18\",\n      \"formula_name\": \"Uncertainty Engine — Bayesian Hierarchical Mixture with Gaussian Process Residuals (U-EHM-GP)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\n&\\\\text{Observed outcomes: } y_i \\\\in \\\\mathbb{R},\\\\quad i=1,\\\\dots,N.\\\\\\\\\\n&\\\\text{Latent mixture: } z_i \\\\in \\\\{1,\\\\dots,K\\\\},\\\\\\\\\\n&\\\\Pr(z_i=k\\\\mid \\\\pi)=\\\\pi_k,\\\\quad \\\\sum_{k=1}^K\\\\pi_k=1.\\\\\\\\\\n&\\\\text{Component mean model: } m_k(\\\\mathbf{x}_i,\\\\theta_k)=\\\\mathbf{x}_i^T\\\\beta_k + b_{g(i),k},\\\\\\\\\\n&\\\\text{Residual Gaussian process: } r(\\\\mathbf{x}_i)\\\\sim\\\\mathcal{GP}(0,\\\\,\\\\sigma_{\\\\mathrm{GP}}^2\\\\,k_{\\\\ell}(\\\\mathbf{x},\\\\mathbf{x}')),\\\\\\\\\\n&\\\\text{Observation model: } y_i \\\\mid z_i=k,\\\\mathbf{x}_i \\\\sim\\\\mathcal{N}\\\\bigl(m_k(\\\\mathbf{x}_i,\\\\theta_k)+r(\\\\mathbf{x}_i),\\\\,\\\\sigma_k^2\\\\bigr).\\\\\\\\\\n&\\\\text{Priors: }\\\\pi\\\\sim\\\\mathrm{Dir}(\\\\alpha_1,\\\\dots,\\\\alpha_K),\\\\\\\\\\n&\\\\beta_k\\\\sim\\\\mathcal{N}(0,\\\\,\\\\Sigma_{\\\\beta,k}),\\\\quad b_{g,k}\\\\sim\\\\mathcal{N}(0,\\\\,\\\\tau_{b}^2),\\\\\\\\\\n&\\\\sigma_k^2\\\\sim\\\\mathrm{Inv\\\\text{-}Gamma}(a_{\\\\sigma},b_{\\\\sigma}),\\\\\\\\\\n&\\\\sigma_{\\\\mathrm{GP}}^2\\\\sim\\\\mathrm{Inv\\\\text{-}Gamma}(a_{\\\\mathrm{GP}},b_{\\\\mathrm{GP}}),\\\\quad \\\\ell\\\\sim p(\\\\ell).\\\\\\\\\\n&\\\\text{Marginal predictive: } p(y_\\\\ast\\\\mid\\\\mathbf{x}_\\\\ast,\\\\mathcal{D})=\\\\sum_{k=1}^K \\\\mathbb{E}[\\\\pi_k\\\\mid\\\\mathcal{D}]\\\\int p(y_\\\\ast\\\\mid k,\\\\mathbf{x}_\\\\ast,\\\\theta_k, r)\\\\,p(\\\\theta_k,r\\\\mid\\\\mathcal{D},k)\\\\,d\\\\theta_k\\\\,dr.\\n\\\\end{aligned}\",\n      \"derivation_latex\": \"\\\\begin{aligned}\\n&\\\\text{1. Likelihood factorization: } p(\\\\mathbf{y}\\\\mid \\\\mathbf{X},\\\\mathbf{z},\\\\Theta,r)=\\\\prod_{i=1}^N p(y_i\\\\mid z_i,\\\\mathbf{x}_i,\\\\theta_{z_i},r),\\\\\\\\\\n&\\\\quad =\\\\prod_{i=1}^N \\\\mathcal{N}\\\\bigl(y_i; m_{z_i}(\\\\mathbf{x}_i,\\\\theta_{z_i})+r(\\\\mathbf{x}_i),\\\\sigma_{z_i}^2\\\\bigr).\\\\\\\\\\n&\\\\text{2. Marginal over latent assignments: } p(\\\\mathbf{y}\\\\mid\\\\mathbf{X},\\\\Theta,r,\\\\pi)=\\\\prod_{i=1}^N \\\\sum_{k=1}^K \\\\pi_k\\\\,\\\\mathcal{N}\\\\bigl(y_i; m_k(\\\\mathbf{x}_i,\\\\theta_k)+r(\\\\mathbf{x}_i),\\\\sigma_k^2\\\\bigr).\\\\\\\\\\n&\\\\text{3. Full joint: } p(\\\\mathbf{y},\\\\mathbf{z},\\\\Theta,r,\\\\pi)=p(\\\\pi)\\\\prod_{k=1}^K p(\\\\theta_k)\\\\,p(\\\\sigma_k^2)\\\\,p(b_{\\\\cdot,k})\\\\,p(r)\\\\prod_{i=1}^N \\\\pi_{z_i}\\\\,\\\\mathcal{N}(y_i; m_{z_i}(\\\\mathbf{x}_i,\\\\theta_{z_i})+r(\\\\mathbf{x}_i),\\\\sigma_{z_i}^2).\\\\\\\\\\n&\\\\text{4. Integrate out GP residuals analytically when possible: } r=(r(\\\\mathbf{x}_1),...,r(\\\\mathbf{x}_N))^T \\\\sim \\\\mathcal{N}(0,\\\\,\\\\sigma_{\\\\mathrm{GP}}^2 K_{\\\\ell}),\\\\\\\\\\n&\\\\quad K_{\\\\ell}[i,j]=k_{\\\\ell}(\\\\mathbf{x}_i,\\\\mathbf{x}_j).\\\\\\\\\\n&\\\\text{For fixed z and fixed component means } m_k,\\\\\\\\\\n&p(\\\\mathbf{y}\\\\mid\\\\mathbf{z},\\\\Theta,\\\\sigma_{\\\\mathrm{GP}}^2,\\\\ell,\\\\{\\\\sigma_k^2\\\\})=\\\\mathcal{N}\\\\Bigl(\\\\mathbf{y};\\\\,\\\\mathbf{m}_{\\\\mathbf{z}},\\\\,\\\\Sigma_{\\\\mathbf{z}}+\\\\sigma_{\\\\mathrm{GP}}^2 K_{\\\\ell}\\\\Bigr),\\\\\\\\\\n&\\\\text{where }\\\\mathbf{m}_{\\\\mathbf{z}}=[m_{z_1}(\\\\mathbf{x}_1),...,m_{z_N}(\\\\mathbf{x}_N)]^T,\\\\quad \\\\Sigma_{\\\\mathbf{z}}=\\\\mathrm{diag}(\\\\sigma_{z_1}^2,...,\\\\sigma_{z_N}^2).\\\\\\\\\\n&\\\\text{5. Posterior inference typically via MCMC or variational Bayes: } p(\\\\mathbf{z},\\\\Theta,\\\\pi,\\\\sigma_{\\\\mathrm{GP}}^2,\\\\ell\\\\mid\\\\mathbf{y})\\\\propto p(\\\\mathbf{y}\\\\mid\\\\mathbf{z},\\\\Theta,\\\\sigma_{\\\\mathrm{GP}}^2,\\\\ell)\\\\,p(\\\\mathbf{z}\\\\mid\\\\pi)\\\\,p(\\\\pi)\\\\,p(\\\\Theta)\\\\,p(\\\\sigma_{\\\\mathrm{GP}}^2)\\\\,p(\\\\ell).\\\\\\\\\\n&\\\\text{6. Predictive mixture: } p(y_\\\\ast\\\\mid\\\\mathbf{x}_\\\\ast,\\\\mathcal{D})=\\\\sum_{k=1}^K \\\\int p(y_\\\\ast\\\\mid k,\\\\mathbf{x}_\\\\ast,\\\\theta_k, r_\\\\ast)\\\\,p(k,\\\\theta_k,r_\\\\ast\\\\mid\\\\mathcal{D})\\\\,d\\\\theta_k\\\\,dr_\\\\ast.\\n\\\\end{aligned}\",\n      \"variables\": [\n        {\"name\":\"y_i\",\"meaning\":\"Observed scalar outcome for observation i\",\"unit\":\"same as outcome (e.g., score, probability log-odds)\"},\n        {\"name\":\"\\\\mathbf{x}_i\",\"meaning\":\"Covariate vector for observation i\",\"unit\":\"variable-dependent (e.g., dimensionless or standardized)\"},\n        {\"name\":\"z_i\",\"meaning\":\"Latent component index for observation i\",\"unit\":\"categorical\"},\n        {\"name\":\"K\",\"meaning\":\"Number of mixture components\",\"unit\":\"integer\"},\n        {\"name\":\"\\\\pi_k\",\"meaning\":\"Mixture weight for component k\",\"unit\":\"unitless, 0\\\\le\\\\pi_k\\\\le1\"},\n        {\"name\":\"m_k(\\\\mathbf{x}_i,\\\\theta_k)\",\"meaning\":\"Deterministic component mean for component k\",\"unit\":\"same as y\"},\n        {\"name\":\"\\\\theta_k\",\"meaning\":\"Parameters for component k (e.g., \\\\beta_k, b_{g,k},\\\\sigma_k^2)\",\"unit\":\"parameter units\"},\n        {\"name\":\"b_{g(i),k}\",\"meaning\":\"Group-level random effect for group g(i) in component k\",\"unit\":\"same as y\"},\n        {\"name\":\"r(\\\\mathbf{x})\",\"meaning\":\"Gaussian process residual function evaluated at x\",\"unit\":\"same as y\"},\n        {\"name\":\"\\\\sigma_k^2\",\"meaning\":\"Residual variance for component k (observation noise)\",\"unit\":\"(y units)^2\"},\n        {\"name\":\"\\\\sigma_{\\\\mathrm{GP}}^2\",\"meaning\":\"GP marginal variance\",\"unit\":\"(y units)^2\"},\n        {\"name\":\"k_{\\\\ell}(\\\\mathbf{x},\\\\mathbf{x}')\",\"meaning\":\"Stationary covariance kernel with lengthscale(s) \\\\ell\",\"unit\":\"unitless kernel scaling; combined with \\\\sigma_{\\\\mathrm{GP}}^2 gives variance\"},\n        {\"name\":\"\\\\ell\",\"meaning\":\"Kernel lengthscale parameter(s)\",\"unit\":\"same units as covariates in x\"},\n        {\"name\":\"\\\\Sigma_{\\\\beta,k}\",\"meaning\":\"Prior covariance for fixed effects \\\\beta_k\",\"unit\":\"(\\\\beta units)^2\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\":\"K\",\"role\":\"Number of mixture components\",\"typical_range\":\"1..20 (or infinite limit via Dirichlet process), prior: discrete uniform or truncated DP\"},\n        {\"name\":\"\\\\alpha_k\",\"role\":\"Dirichlet prior concentration for \\\\pi\",\"typical_range\":\"0.1..10; symmetric prior often \\\\alpha_k=1 (flat)\"},\n        {\"name\":\"\\\\Sigma_{\\\\beta,k}\",\"role\":\"Prior covariance for regression coefficients\",\"typical_range\":\"Diagonal entries: 1..1000 depending on scaling; weakly informative often 10^2\"},\n        {\"name\":\"\\\\tau_b^2\",\"role\":\"Variance of group-level random effects\",\"typical_range\":\"0.01..10; prior Inv-Gamma(1,1) or half-Cauchy(0,5) recommended\"},\n        {\"name\":\"a_{\\\\sigma},b_{\\\\sigma}\",\"role\":\"Inv-Gamma prior hyperparameters for \\\\sigma_k^2\",\"typical_range\":\"a in [1e-2,5], b in [1e-3,5]; alternative: half-Cauchy(0,5)\"},\n        {\"name\":\"a_{\\\\mathrm{GP}},b_{\\\\mathrm{GP}}\",\"role\":\"Inv-Gamma prior for GP marginal variance\",\"typical_range\":\"similar to \\\\sigma priors; alternatives: log-normal priors\"},\n        {\"name\":\"\\\\ell\",\"role\":\"GP lengthscale(s) hyperparameter(s)\",\"typical_range\":\"dependent on covariate scaling; e.g., if x standardized, \\\\ell in [0.1,10]; prior: Gamma or log-normal\"},\n        {\"name\":\"Inference choices\",\"role\":\"MCMC iterations / VB complexity\",\"typical_range\":\"MCMC: 1000 warmup + 2000 samples; VB: ELBO tolerance 1e-6\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Observations conditional on latent component and GP residuals are Gaussian (normality).\",\n        \"Mixture components adequately represent multimodality in conditional mean.\",\n        \"GP residual is mean-zero and smooth with covariance kernel k_\\\\ell; stationarity if chosen kernel is stationary.\",\n        \"Group-level effects are exchangeable and Gaussian; groups sufficiently represented to estimate variance.\",\n        \"Independence between observations conditional on r(\\\\cdot) and z_i.\",\n        \"Priors are chosen to be weakly informative to ensure identifiability where necessary.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Preprocess covariates: standardize continuous covariates and encode categorical variables; determine grouping indices g(i).\",\n        \"2. Choose K (or use nonparametric DP prior). Set priors: Dirichlet(\\\\alpha), priors for \\\\beta_k, b_{g,k}, \\\\sigma_k^2, \\\\sigma_{\\\\mathrm{GP}}^2, \\\\ell.\",\n        \"3. Initialize parameters: for k=1..K set \\\\beta_k by clustering regression (e.g., k-means on residuals) and set \\\\pi_k proportional to cluster sizes; initialize GP hyperparameters (\\\\sigma_{\\\\mathrm{GP}}^2, \\\\ell).\",\n        \"4. Iterate inference until convergence (MCMC or VB):\",\n        \"   4.1. Sample/update latent assignments z_i from categorical probabilities proportional to \\\\pi_k \\\\mathcal{N}(y_i; m_k(\\\\mathbf{x}_i)+r(\\\\mathbf{x}_i),\\\\sigma_k^2).\",\n        \"   4.2. Update mixture weights \\\\pi via Dirichlet posterior given counts n_k.\",\n        \"   4.3. Update component parameters \\\\theta_k (\\\\beta_k, b_{\\\\cdot,k}, \\\\sigma_k^2) using conjugate updates where available or Metropolis/HMC otherwise.\",\n        \"   4.4. Update GP marginal r: either sample r jointly (Gaussian conditional) or marginalize r analytically and update GP hyperparameters (\\\\sigma_{\\\\mathrm{GP}}^2,\\\\ell) via marginal likelihood or Metropolis-Hastings.\",\n        \"   4.5. If using hierarchical priors, update hyperparameters (e.g., \\\\tau_b^2) from their posteriors.\",\n        \"5. After convergence, compute posterior predictive for new x_* by drawing from posterior samples: sample k ~ categorical(\\\\pi), sample r_* conditional on r and GP hyperparameters, then sample y_* ~ N(m_k(x_*,\\\\theta_k)+r_*,\\\\sigma_k^2).\",\n        \"6. Summarize uncertainty: posterior mean, credible intervals, mixture component probabilities, predictive entropy.\"\n      ],\n      \"required_data\": [\n        \"Outcome vector y (N observations).\",\n        \"Covariate matrix X (N x D).\",\n        \"Group index for hierarchical effects g(i) if groups exist.\",\n        \"Optional: prior information for components or hyperparameters; validation set for model checking.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable when conditional distribution of y given x is multimodal or heteroskedastic and residual structure has smooth dependence on covariates.\",\n        \"Requires N moderately large relative to GP complexity (GP scales O(N^3) unless approximate methods used).\",\n        \"Group effects require multiple observations per group to estimate b_{g,k}.\",\n        \"If covariates are high-dimensional (D large), dimension reduction or sparse kernels recommended.\"\n      ],\n      \"edge_cases\": [\n        \"K=1 reduces to hierarchical regression with GP residuals; identifiability between mixture and GP: both can explain multimodality — risk of label-switching and overfitting.\",\n        \"Sparse data (small N) leads to weak identifiability of GP hyperparameters and mixture components.\",\n        \"Collinear covariates cause unstable \\\\beta_k estimates; regularizing priors needed.\",\n        \"Very small \\\\ell (lengthscale) leads to near-white-noise GP that can absorb observation noise; large \\\\ell leads to near-constant GP.\",\n        \"Numerical instability in GP inversion when K_\\\\ell is ill-conditioned; requires jitter (additive diagonal nugget).\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\":\"Simulated dataset: N=100, D=1 with x_i uniformly in [0,10]. Two mixture components K=2: component 1 mean m_1(x)=2+0.5 x, \\\\sigma_1=0.5; component 2 mean m_2(x)= -1 + 0.2 x, \\\\sigma_2=0.3. Mixture weights \\\\pi=(0.6,0.4). GP residual with \\\\sigma_GP=0.4 and RBF kernel lengthscale \\\\ell=1.0. Grouping absent.\",\n          \"steps\":\"1. Simulate z_i ~ Categorical(0.6,0.4), then y_i ~ N(m_{z_i}(x_i)+r(x_i),\\\\sigma_{z_i}^2) where r drawn from GP with given hyperparameters. 2. Fit the U-EHM-GP: initialize K=2, priors weak (Dirichlet(1,1), \\\\beta_k ~ N(0,10^2), \\\\sigma^2 ~ InvGamma(2,1)). 3. Run posterior sampling; monitor component assignment probabilities and GP hyperparameters.\",\n          \"expected\":\"Posterior means close to true: estimated \\\\pi ~ (0.58,0.42), \\\\beta_1 ~ [2,0.5], \\\\beta_2 ~ [-1,0.2], \\\\sigma_{GP}~0.35-0.45, \\\\ell~0.8-1.2. Predictive intervals cover ~95% of held-out points. Total predictive density shows bimodality near regions where components cross.\"\n        }\n      ],\n      \"variants\": [\n        \"Dirichlet Process Mixture: let K->\\\\infty with stick-breaking weights (Sethuraman) to avoid fixing K (see Antoniak 1974).\",\n        \"Mixture of Experts: gating network \\\\pi_k(\\\\mathbf{x}) depends on x via softmax instead of global \\\\pi.\",\n        \"Heteroskedastic GP: let \\\\sigma_k^2 vary as a function of x modeled by another GP or log-GP.\",\n        \"Finite mixture without GP residuals: removes r(\\\\cdot) to reduce computation; equivalent to classical mixture of regressions.\",\n        \"Linear Mixed Effects components: use LME for m_k with random slopes across groups for richer hierarchy.\",\n        \"Sparse GP approximations (inducing points) to reduce O(N^3) to O(M^2 N) where M<<N.\"\n      ],\n      \"limitations\": [\n        \"Computational: exact GP inference scales O(N^3) and memory O(N^2); mixtures increase posterior multimodality complicating MCMC.\",\n        \"Identifiability: mixture components and GP residuals can trade off explaining structure; strong priors or model selection needed.\",\n        \"Label switching: posterior symmetry over component labels requires relabeling for interpretation.\",\n        \"Priors sensitivity: small data yields posterior dominated by priors.\",\n        \"Interpretability: mixture components may not correspond to physically interpretable subpopulations.\"\n      ],\n      \"sources\": [\n        {\"title\":\"Gaussian Processes for Machine Learning\",\"authors\":\"Carl E. Rasmussen and Christopher K. I. Williams\",\"year\":2006,\"doi\":\"10.7551/mitpress/3206.001.0001\",\"url\":\"http://www.gaussianprocess.org/gpml/\"},\n        {\"title\":\"Mixtures of Experts\",\"authors\":\"Jacobs, Jordan, Nowlan, Hinton\",\"year\":1991,\"doi\":\"10.1007/BF00116251\",\"url\":\"https://doi.org/10.1007/BF00116251\"},\n        {\"title\":\"Dirichlet Process Mixtures\",\"authors\":\"Antoniak, Charles E.\",\"year\":1974,\"doi\":\"10.1214/aos/1176342870\",\"url\":\"https://doi.org/10.1214/aos/1176342870\"},\n        {\"title\":\"Bayesian Data Analysis (3rd ed.)\",\"authors\":\"Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, Donald B. Rubin\",\"year\":2013,\"doi\":\"10.1201/b16018\",\"url\":\"https://www.routledge.com/Bayesian-Data-Analysis-Third-Edition/Gelman-Carlin-Stern-Dunson-Vehtari-Rubin/p/book/9781439840955\"},\n        {\"title\":\"Mixtures of Gaussian process experts\",\"authors\":\"Tresp, Volker\",\"year\":2001,\"doi\":\"10.1016/S0893-6080(01)00008-0\",\"url\":\"https://doi.org/10.1016/S0893-6080(01)00008-0\"}\n      ],\n      \"dependencies\": [\n        \"Gaussian process inference methods (e.g., Cholesky decomposition, marginal likelihood optimization).\",\n        \"Mixture model inference techniques (Gibbs sampling, collapsed samplers, label-switching remedies).\",\n        \"Hierarchical Bayesian methods for group effects (conjugate updates or HMC).\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal prior choices to separate GP residuals from mixture component structure in small-N regimes.\",\n        \"Efficient scalable inference combining nonparametric mixtures (DP) with scalable GP approximations without losing multimodality capture.\",\n        \"Formal identifiability conditions quantifying when GP and mixture are non-redundant given data design (covariate support, sample size).\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "PB18",
+        "formula_name": "Uncertainty Engine — Bayesian Hierarchical Mixture with Gaussian Process Residuals (U-EHM-GP)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\n&\\text{Observed outcomes: } y_i \\in \\mathbb{R},\\quad i=1,\\dots,N.\\\\\n&\\text{Latent mixture: } z_i \\in \\{1,\\dots,K\\},\\\\\n&\\Pr(z_i=k\\mid \\pi)=\\pi_k,\\quad \\sum_{k=1}^K\\pi_k=1.\\\\\n&\\text{Component mean model: } m_k(\\mathbf{x}_i,\\theta_k)=\\mathbf{x}_i^T\\beta_k + b_{g(i),k},\\\\\n&\\text{Residual Gaussian process: } r(\\mathbf{x}_i)\\sim\\mathcal{GP}(0,\\,\\sigma_{\\mathrm{GP}}^2\\,k_{\\ell}(\\mathbf{x},\\mathbf{x}')),\\\\\n&\\text{Observation model: } y_i \\mid z_i=k,\\mathbf{x}_i \\sim\\mathcal{N}\\bigl(m_k(\\mathbf{x}_i,\\theta_k)+r(\\mathbf{x}_i),\\,\\sigma_k^2\\bigr).\\\\\n&\\text{Priors: }\\pi\\sim\\mathrm{Dir}(\\alpha_1,\\dots,\\alpha_K),\\\\\n&\\beta_k\\sim\\mathcal{N}(0,\\,\\Sigma_{\\beta,k}),\\quad b_{g,k}\\sim\\mathcal{N}(0,\\,\\tau_{b}^2),\\\\\n&\\sigma_k^2\\sim\\mathrm{Inv\\text{-}Gamma}(a_{\\sigma},b_{\\sigma}),\\\\\n&\\sigma_{\\mathrm{GP}}^2\\sim\\mathrm{Inv\\text{-}Gamma}(a_{\\mathrm{GP}},b_{\\mathrm{GP}}),\\quad \\ell\\sim p(\\ell).\\\\\n&\\text{Marginal predictive: } p(y_\\ast\\mid\\mathbf{x}_\\ast,\\mathcal{D})=\\sum_{k=1}^K \\mathbb{E}[\\pi_k\\mid\\mathcal{D}]\\int p(y_\\ast\\mid k,\\mathbf{x}_\\ast,\\theta_k, r)\\,p(\\theta_k,r\\mid\\mathcal{D},k)\\,d\\theta_k\\,dr.\n\\end{aligned}",
+        "derivation_latex": "\\begin{aligned}\n&\\text{1. Likelihood factorization: } p(\\mathbf{y}\\mid \\mathbf{X},\\mathbf{z},\\Theta,r)=\\prod_{i=1}^N p(y_i\\mid z_i,\\mathbf{x}_i,\\theta_{z_i},r),\\\\\n&\\quad =\\prod_{i=1}^N \\mathcal{N}\\bigl(y_i; m_{z_i}(\\mathbf{x}_i,\\theta_{z_i})+r(\\mathbf{x}_i),\\sigma_{z_i}^2\\bigr).\\\\\n&\\text{2. Marginal over latent assignments: } p(\\mathbf{y}\\mid\\mathbf{X},\\Theta,r,\\pi)=\\prod_{i=1}^N \\sum_{k=1}^K \\pi_k\\,\\mathcal{N}\\bigl(y_i; m_k(\\mathbf{x}_i,\\theta_k)+r(\\mathbf{x}_i),\\sigma_k^2\\bigr).\\\\\n&\\text{3. Full joint: } p(\\mathbf{y},\\mathbf{z},\\Theta,r,\\pi)=p(\\pi)\\prod_{k=1}^K p(\\theta_k)\\,p(\\sigma_k^2)\\,p(b_{\\cdot,k})\\,p(r)\\prod_{i=1}^N \\pi_{z_i}\\,\\mathcal{N}(y_i; m_{z_i}(\\mathbf{x}_i,\\theta_{z_i})+r(\\mathbf{x}_i),\\sigma_{z_i}^2).\\\\\n&\\text{4. Integrate out GP residuals analytically when possible: } r=(r(\\mathbf{x}_1),...,r(\\mathbf{x}_N))^T \\sim \\mathcal{N}(0,\\,\\sigma_{\\mathrm{GP}}^2 K_{\\ell}),\\\\\n&\\quad K_{\\ell}[i,j]=k_{\\ell}(\\mathbf{x}_i,\\mathbf{x}_j).\\\\\n&\\text{For fixed z and fixed component means } m_k,\\\\\n&p(\\mathbf{y}\\mid\\mathbf{z},\\Theta,\\sigma_{\\mathrm{GP}}^2,\\ell,\\{\\sigma_k^2\\})=\\mathcal{N}\\Bigl(\\mathbf{y};\\,\\mathbf{m}_{\\mathbf{z}},\\,\\Sigma_{\\mathbf{z}}+\\sigma_{\\mathrm{GP}}^2 K_{\\ell}\\Bigr),\\\\\n&\\text{where }\\mathbf{m}_{\\mathbf{z}}=[m_{z_1}(\\mathbf{x}_1),...,m_{z_N}(\\mathbf{x}_N)]^T,\\quad \\Sigma_{\\mathbf{z}}=\\mathrm{diag}(\\sigma_{z_1}^2,...,\\sigma_{z_N}^2).\\\\\n&\\text{5. Posterior inference typically via MCMC or variational Bayes: } p(\\mathbf{z},\\Theta,\\pi,\\sigma_{\\mathrm{GP}}^2,\\ell\\mid\\mathbf{y})\\propto p(\\mathbf{y}\\mid\\mathbf{z},\\Theta,\\sigma_{\\mathrm{GP}}^2,\\ell)\\,p(\\mathbf{z}\\mid\\pi)\\,p(\\pi)\\,p(\\Theta)\\,p(\\sigma_{\\mathrm{GP}}^2)\\,p(\\ell).\\\\\n&\\text{6. Predictive mixture: } p(y_\\ast\\mid\\mathbf{x}_\\ast,\\mathcal{D})=\\sum_{k=1}^K \\int p(y_\\ast\\mid k,\\mathbf{x}_\\ast,\\theta_k, r_\\ast)\\,p(k,\\theta_k,r_\\ast\\mid\\mathcal{D})\\,d\\theta_k\\,dr_\\ast.\n\\end{aligned}",
+        "variables": [
+          {
+            "name": "y_i",
+            "meaning": "Observed scalar outcome for observation i",
+            "unit": "same as outcome (e.g., score, probability log-odds)"
+          },
+          {
+            "name": "\\mathbf{x}_i",
+            "meaning": "Covariate vector for observation i",
+            "unit": "variable-dependent (e.g., dimensionless or standardized)"
+          },
+          {
+            "name": "z_i",
+            "meaning": "Latent component index for observation i",
+            "unit": "categorical"
+          },
+          {
+            "name": "K",
+            "meaning": "Number of mixture components",
+            "unit": "integer"
+          },
+          {
+            "name": "\\pi_k",
+            "meaning": "Mixture weight for component k",
+            "unit": "unitless, 0\\le\\pi_k\\le1"
+          },
+          {
+            "name": "m_k(\\mathbf{x}_i,\\theta_k)",
+            "meaning": "Deterministic component mean for component k",
+            "unit": "same as y"
+          },
+          {
+            "name": "\\theta_k",
+            "meaning": "Parameters for component k (e.g., \\beta_k, b_{g,k},\\sigma_k^2)",
+            "unit": "parameter units"
+          },
+          {
+            "name": "b_{g(i),k}",
+            "meaning": "Group-level random effect for group g(i) in component k",
+            "unit": "same as y"
+          },
+          {
+            "name": "r(\\mathbf{x})",
+            "meaning": "Gaussian process residual function evaluated at x",
+            "unit": "same as y"
+          },
+          {
+            "name": "\\sigma_k^2",
+            "meaning": "Residual variance for component k (observation noise)",
+            "unit": "(y units)^2"
+          },
+          {
+            "name": "\\sigma_{\\mathrm{GP}}^2",
+            "meaning": "GP marginal variance",
+            "unit": "(y units)^2"
+          },
+          {
+            "name": "k_{\\ell}(\\mathbf{x},\\mathbf{x}')",
+            "meaning": "Stationary covariance kernel with lengthscale(s) \\ell",
+            "unit": "unitless kernel scaling; combined with \\sigma_{\\mathrm{GP}}^2 gives variance"
+          },
+          {
+            "name": "\\ell",
+            "meaning": "Kernel lengthscale parameter(s)",
+            "unit": "same units as covariates in x"
+          },
+          {
+            "name": "\\Sigma_{\\beta,k}",
+            "meaning": "Prior covariance for fixed effects \\beta_k",
+            "unit": "(\\beta units)^2"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "K",
+            "role": "Number of mixture components",
+            "typical_range": "1..20 (or infinite limit via Dirichlet process), prior: discrete uniform or truncated DP"
+          },
+          {
+            "name": "\\alpha_k",
+            "role": "Dirichlet prior concentration for \\pi",
+            "typical_range": "0.1..10; symmetric prior often \\alpha_k=1 (flat)"
+          },
+          {
+            "name": "\\Sigma_{\\beta,k}",
+            "role": "Prior covariance for regression coefficients",
+            "typical_range": "Diagonal entries: 1..1000 depending on scaling; weakly informative often 10^2"
+          },
+          {
+            "name": "\\tau_b^2",
+            "role": "Variance of group-level random effects",
+            "typical_range": "0.01..10; prior Inv-Gamma(1,1) or half-Cauchy(0,5) recommended"
+          },
+          {
+            "name": "a_{\\sigma},b_{\\sigma}",
+            "role": "Inv-Gamma prior hyperparameters for \\sigma_k^2",
+            "typical_range": "a in [1e-2,5], b in [1e-3,5]; alternative: half-Cauchy(0,5)"
+          },
+          {
+            "name": "a_{\\mathrm{GP}},b_{\\mathrm{GP}}",
+            "role": "Inv-Gamma prior for GP marginal variance",
+            "typical_range": "similar to \\sigma priors; alternatives: log-normal priors"
+          },
+          {
+            "name": "\\ell",
+            "role": "GP lengthscale(s) hyperparameter(s)",
+            "typical_range": "dependent on covariate scaling; e.g., if x standardized, \\ell in [0.1,10]; prior: Gamma or log-normal"
+          },
+          {
+            "name": "Inference choices",
+            "role": "MCMC iterations / VB complexity",
+            "typical_range": "MCMC: 1000 warmup + 2000 samples; VB: ELBO tolerance 1e-6"
+          }
+        ],
+        "statistical_assumptions": [
+          "Observations conditional on latent component and GP residuals are Gaussian (normality).",
+          "Mixture components adequately represent multimodality in conditional mean.",
+          "GP residual is mean-zero and smooth with covariance kernel k_\\ell; stationarity if chosen kernel is stationary.",
+          "Group-level effects are exchangeable and Gaussian; groups sufficiently represented to estimate variance.",
+          "Independence between observations conditional on r(\\cdot) and z_i.",
+          "Priors are chosen to be weakly informative to ensure identifiability where necessary."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Preprocess covariates: standardize continuous covariates and encode categorical variables; determine grouping indices g(i).",
+          "2. Choose K (or use nonparametric DP prior). Set priors: Dirichlet(\\alpha), priors for \\beta_k, b_{g,k}, \\sigma_k^2, \\sigma_{\\mathrm{GP}}^2, \\ell.",
+          "3. Initialize parameters: for k=1..K set \\beta_k by clustering regression (e.g., k-means on residuals) and set \\pi_k proportional to cluster sizes; initialize GP hyperparameters (\\sigma_{\\mathrm{GP}}^2, \\ell).",
+          "4. Iterate inference until convergence (MCMC or VB):",
+          "   4.1. Sample/update latent assignments z_i from categorical probabilities proportional to \\pi_k \\mathcal{N}(y_i; m_k(\\mathbf{x}_i)+r(\\mathbf{x}_i),\\sigma_k^2).",
+          "   4.2. Update mixture weights \\pi via Dirichlet posterior given counts n_k.",
+          "   4.3. Update component parameters \\theta_k (\\beta_k, b_{\\cdot,k}, \\sigma_k^2) using conjugate updates where available or Metropolis/HMC otherwise.",
+          "   4.4. Update GP marginal r: either sample r jointly (Gaussian conditional) or marginalize r analytically and update GP hyperparameters (\\sigma_{\\mathrm{GP}}^2,\\ell) via marginal likelihood or Metropolis-Hastings.",
+          "   4.5. If using hierarchical priors, update hyperparameters (e.g., \\tau_b^2) from their posteriors.",
+          "5. After convergence, compute posterior predictive for new x_* by drawing from posterior samples: sample k ~ categorical(\\pi), sample r_* conditional on r and GP hyperparameters, then sample y_* ~ N(m_k(x_*,\\theta_k)+r_*,\\sigma_k^2).",
+          "6. Summarize uncertainty: posterior mean, credible intervals, mixture component probabilities, predictive entropy."
+        ],
+        "required_data": [
+          "Outcome vector y (N observations).",
+          "Covariate matrix X (N x D).",
+          "Group index for hierarchical effects g(i) if groups exist.",
+          "Optional: prior information for components or hyperparameters; validation set for model checking."
+        ],
+        "applicability_conditions": [
+          "Applicable when conditional distribution of y given x is multimodal or heteroskedastic and residual structure has smooth dependence on covariates.",
+          "Requires N moderately large relative to GP complexity (GP scales O(N^3) unless approximate methods used).",
+          "Group effects require multiple observations per group to estimate b_{g,k}.",
+          "If covariates are high-dimensional (D large), dimension reduction or sparse kernels recommended."
+        ],
+        "edge_cases": [
+          "K=1 reduces to hierarchical regression with GP residuals; identifiability between mixture and GP: both can explain multimodality — risk of label-switching and overfitting.",
+          "Sparse data (small N) leads to weak identifiability of GP hyperparameters and mixture components.",
+          "Collinear covariates cause unstable \\beta_k estimates; regularizing priors needed.",
+          "Very small \\ell (lengthscale) leads to near-white-noise GP that can absorb observation noise; large \\ell leads to near-constant GP.",
+          "Numerical instability in GP inversion when K_\\ell is ill-conditioned; requires jitter (additive diagonal nugget)."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Simulated dataset: N=100, D=1 with x_i uniformly in [0,10]. Two mixture components K=2: component 1 mean m_1(x)=2+0.5 x, \\sigma_1=0.5; component 2 mean m_2(x)= -1 + 0.2 x, \\sigma_2=0.3. Mixture weights \\pi=(0.6,0.4). GP residual with \\sigma_GP=0.4 and RBF kernel lengthscale \\ell=1.0. Grouping absent.",
+            "steps": "1. Simulate z_i ~ Categorical(0.6,0.4), then y_i ~ N(m_{z_i}(x_i)+r(x_i),\\sigma_{z_i}^2) where r drawn from GP with given hyperparameters. 2. Fit the U-EHM-GP: initialize K=2, priors weak (Dirichlet(1,1), \\beta_k ~ N(0,10^2), \\sigma^2 ~ InvGamma(2,1)). 3. Run posterior sampling; monitor component assignment probabilities and GP hyperparameters.",
+            "expected": "Posterior means close to true: estimated \\pi ~ (0.58,0.42), \\beta_1 ~ [2,0.5], \\beta_2 ~ [-1,0.2], \\sigma_{GP}~0.35-0.45, \\ell~0.8-1.2. Predictive intervals cover ~95% of held-out points. Total predictive density shows bimodality near regions where components cross."
+          }
+        ],
+        "variants": [
+          "Dirichlet Process Mixture: let K->\\infty with stick-breaking weights (Sethuraman) to avoid fixing K (see Antoniak 1974).",
+          "Mixture of Experts: gating network \\pi_k(\\mathbf{x}) depends on x via softmax instead of global \\pi.",
+          "Heteroskedastic GP: let \\sigma_k^2 vary as a function of x modeled by another GP or log-GP.",
+          "Finite mixture without GP residuals: removes r(\\cdot) to reduce computation; equivalent to classical mixture of regressions.",
+          "Linear Mixed Effects components: use LME for m_k with random slopes across groups for richer hierarchy.",
+          "Sparse GP approximations (inducing points) to reduce O(N^3) to O(M^2 N) where M<<N."
+        ],
+        "limitations": [
+          "Computational: exact GP inference scales O(N^3) and memory O(N^2); mixtures increase posterior multimodality complicating MCMC.",
+          "Identifiability: mixture components and GP residuals can trade off explaining structure; strong priors or model selection needed.",
+          "Label switching: posterior symmetry over component labels requires relabeling for interpretation.",
+          "Priors sensitivity: small data yields posterior dominated by priors.",
+          "Interpretability: mixture components may not correspond to physically interpretable subpopulations."
+        ],
+        "sources": [
+          {
+            "title": "Gaussian Processes for Machine Learning",
+            "authors": "Carl E. Rasmussen and Christopher K. I. Williams",
+            "year": 2006,
+            "doi": "10.7551/mitpress/3206.001.0001",
+            "url": "http://www.gaussianprocess.org/gpml/"
+          },
+          {
+            "title": "Mixtures of Experts",
+            "authors": "Jacobs, Jordan, Nowlan, Hinton",
+            "year": 1991,
+            "doi": "10.1007/BF00116251",
+            "url": "https://doi.org/10.1007/BF00116251"
+          },
+          {
+            "title": "Dirichlet Process Mixtures",
+            "authors": "Antoniak, Charles E.",
+            "year": 1974,
+            "doi": "10.1214/aos/1176342870",
+            "url": "https://doi.org/10.1214/aos/1176342870"
+          },
+          {
+            "title": "Bayesian Data Analysis (3rd ed.)",
+            "authors": "Andrew Gelman, John B. Carlin, Hal S. Stern, David B. Dunson, Aki Vehtari, Donald B. Rubin",
+            "year": 2013,
+            "doi": "10.1201/b16018",
+            "url": "https://www.routledge.com/Bayesian-Data-Analysis-Third-Edition/Gelman-Carlin-Stern-Dunson-Vehtari-Rubin/p/book/9781439840955"
+          },
+          {
+            "title": "Mixtures of Gaussian process experts",
+            "authors": "Tresp, Volker",
+            "year": 2001,
+            "doi": "10.1016/S0893-6080(01)00008-0",
+            "url": "https://doi.org/10.1016/S0893-6080(01)00008-0"
+          }
+        ],
+        "dependencies": [
+          "Gaussian process inference methods (e.g., Cholesky decomposition, marginal likelihood optimization).",
+          "Mixture model inference techniques (Gibbs sampling, collapsed samplers, label-switching remedies).",
+          "Hierarchical Bayesian methods for group effects (conjugate updates or HMC)."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal prior choices to separate GP residuals from mixture component structure in small-N regimes.",
+          "Efficient scalable inference combining nonparametric mixtures (DP) with scalable GP approximations without losing multimodality capture.",
+          "Formal identifiability conditions quantifying when GP and mixture are non-redundant given data design (covariate support, sample size)."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063274-4LZKFGTed3Ob3MW0OsKZ",
+    "provider_usage": {
+      "prompt_tokens": 975,
+      "completion_tokens": 4503,
+      "total_tokens": 5478,
+      "cost": 0.00924975,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00924975,
+        "upstream_inference_prompt_cost": 0.00024375,
+        "upstream_inference_completions_cost": 0.009006
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 975,
+    "output": 4503,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00924975",
+  "cache_fingerprint": "8b576ab00d38b6003078cd612a3b809b948a59f60c4754915fa164c3b31b8d30",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

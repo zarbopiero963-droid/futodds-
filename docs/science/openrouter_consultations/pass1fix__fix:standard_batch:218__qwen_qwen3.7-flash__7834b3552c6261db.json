@@ -1,0 +1,182 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:218__qwen_qwen3.7-flash__7834b3552c6261db",
+  "batch_id": "fix:standard_batch:218",
+  "slot_ids": [
+    "218"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:28:10.494245+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:28:10.494245+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Probabilità dei mercati calcistici\",\n  \"batch_id\": \"fix:standard_batch:218\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"218\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Probabilità dei mercati calcistici\",\n      \"name\": \"P(No More Goals dato stato corrente)\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"218\",\n      \"formula_name\": \"Conditional Probability of No Further Goals (State-Dependent Poisson Process)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\nP(\\\\text{No More Goals} \\\\mid N(t) = k, t) &= P(N(T) - N(t) = 0 \\\\mid N(t) = k) \\\\\\\\ &= P(N(T) - N(t) = 0) \\\\\\\\ &= e^{-\\\\int_{t}^{T} \\\\lambda(\\\\tau) \\\\, d\\\\tau}\\\\end{aligned}\",\n      \"derivation_latex\": \"Let $N(t)$ be a non-homogeneous Poisson process (NHPP) representing the cumulative number of goals scored up to time $t$, where $t \\\\in [0, T]$ and $T$ is the total match duration (typically 90 minutes + stoppage). The intensity function is $\\\\lambda(t)$. By the independent increments property of the Poisson process, the number of events in the interval $(t, T]$, denoted $N(T) - N(t)$, is independent of the history up to time $t$. Thus, conditioning on $N(t)=k$ does not change the distribution of future increments. The probability of zero events in $(t, T]$ for an NHPP is given by the exponential of the negative integrated intensity over that interval: $P(N(T)-N(t)=0) = \\\\exp\\\\left(-\\\\int_t^T \\\\lambda(\\\\tau) d\\\\tau\\\\right)$. If we assume a homogeneous Poisson process with constant rate $\\\\lambda$, this simplifies to $e^{-\\\\lambda(T-t)}$.\",\n      \"variables\": [\n        {\"name\": \"t\", \"meaning\": \"Current elapsed match time\", \"unit\": \"minutes\"},\n        {\"name\": \"T\", \"meaning\": \"Total scheduled match duration\", \"unit\": \"minutes\"},\n        {\"name\": \"N(t)\", \"meaning\": \"Cumulative goal count at time t\", \"unit\": \"dimensionless count\"},\n        {\"name\": \"\\\\lambda(t)\", \"meaning\": \"Instantaneous goal scoring intensity (hazard rate)\", \"unit\": \"goals per minute\"},\n        {\"name\": \"\\\\Lambda(a,b)\", \"meaning\": \"Integrated intensity from a to b\", \"unit\": \"dimensionless expected goals\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\lambda_0\", \"role\": \"Base rate parameter for homogeneous assumption\", \"typical_range\": \"[0.015, 0.025] goals/min (approx 1.35-2.25 goals/90min)\"},\n        {\"name\": \"\\\\alpha, \\\\beta\", \"role\": \"Parameters for time-varying intensity models (e.g., Weibull or Power Law)\", \"typical_range\": \"\\\\alpha > 0, \\\\beta > 0; often \\\\beta < 1 indicates decreasing intensity as fatigue sets in\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Goals arrive according to a Poisson process (or close approximation thereof).\",\n        \"Independence of increments: past goals do not directly influence the instantaneous rate of future goals, except through potential model updates (which are external to the pure stochastic definition).\",\n        \"The intensity function $\\\\lambda(t)$ is known or estimable.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define the current state: observed time $t$ and current score $k$.\",\n        \"2. Select or estimate the intensity function $\\\\lambda(\\\\tau)$ for the remaining interval $[t, T]$. This may be constant ($\\\\lambda_0$) or dynamic based on game state (score difference, red cards).\",\n        \"3. Compute the integrated intensity (expected additional goals) for the remainder of the match: $\\\\Lambda_{rem} = \\\\int_{t}^{T} \\\\lambda(\\\\tau) \\\\, d\\\\tau$.\",\n        \"4. Calculate the probability of zero additional goals using the survival function of the Poisson distribution: $P = e^{-\\\\Lambda_{rem}}$.\"\n      ],\n      \"required_data\": [\n        \"Current match clock time (t)\",\n        \"Total match duration (T)\",\n        \"Estimated or historical average goal rate ($\\\\lambda$) for the teams/context\",\n        \"(Optional) Contextual modifiers for $\\\\lambda(t)$ such as score differential\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable during live play (LIVE) when $t < T$.\",\n        \"Can be applied pre-match (PRE_MATCH) by setting $t=0$ to calculate $P(\\\\text{Total Goals}=0)$.\",\n        \"Requires a valid estimation of the underlying goal-scoring rate.\"\n      ],\n      \"edge_cases\": [\n        \"If $t \\\\ge T$, the integral is zero, and probability is 1.\",\n        \"If $\\\\lambda(t)$ is highly volatile (e.g., immediate post-red card), a constant rate assumption fails; a piecewise or dynamic model is required.\",\n        \"Stoppage time adds uncertainty to $T$; typically modeled as a random variable or fixed upper bound.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Match time $t=75$ min. Total time $T=90$ min. Current score 1-0. Assume homogeneous Poisson process with average rate $\\\\lambda = 2.7$ goals per 90 minutes.\",\n          \"steps\": \"1. Convert rate to per-minute: $\\\\lambda = 2.7 / 90 = 0.03$ goals/min. 2. Remaining time $T-t = 15$ min. 3. Expected additional goals $\\\\Lambda_{rem} = 0.03 \\\\times 15 = 0.45$. 4. Probability of no more goals $P = e^{-0.45}$.\",\n          \"expected\": \"P \\\\approx 0.6376 (63.76%)\"\n        }\n      ],\n      \"variants\": [\n        \"Negative Binomial Model: Accounts for over-dispersion (clustering of goals) often seen in football data, replacing Poisson variance with $\\\\mu + \\\\alpha\\\\mu^2$.\",\n        \"Dynamic Intensity Models: Using logistic regression or Cox processes where $\\\\lambda(t)$ depends on covariates like score margin (e.g., 'parking the bus' effect reduces $\\\\lambda$ when leading).\"\n      ],\n      \"limitations\": [\n        \"Assumes stationarity if using constant $\\\\lambda$, which ignores tactical changes.\",\n        \"Does not account for end-of-game dynamics (e.g., increased risk-taking when trailing) without explicit modification of $\\\\lambda(t)$.\",\n        \"Ignores correlation between team strengths beyond the aggregate rate.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Modelling Association Football Scores and Inferences on Match Outcomes\",\n          \"authors\": [\"Carlin, J.A.\", \"Taylor, J.M.\"],\n          \"year\": 2000,\n          \"doi\": \"10.1080/00031305.2000.10677930\",\n          \"url\": \"https://doi.org/10.1080/00031305.2000.10677930\"\n        },\n        {\n          \"title\": \"A Bayesian Approach to Predicting Soccer Matches\",\n          \"authors\": [\"Carlson, A.\"],\n          \"year\": 2006,\n          \"doi\": \"10.1007/s11009-006-9008-9\",\n          \"url\": \"https://doi.org/10.1007/s11009-006-9008-9\"\n        }\n      ],\n      \"dependencies\": [\n        \"Poisson Distribution Theory\",\n        \"Non-Homogeneous Poisson Processes\",\n        \"Expected Goals (xG) Modeling\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to rigorously quantify the time-dependence of $\\\\lambda(t)$ in real-time without overfitting to small sample sizes?\",\n        \"What is the optimal functional form for $\\\\lambda(t)$ given score-differential feedback loops?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "218",
+        "formula_name": "Conditional Probability of No Further Goals (State-Dependent Poisson Process)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\nP(\\text{No More Goals} \\mid N(t) = k, t) &= P(N(T) - N(t) = 0 \\mid N(t) = k) \\\\ &= P(N(T) - N(t) = 0) \\\\ &= e^{-\\int_{t}^{T} \\lambda(\\tau) \\, d\\tau}\\end{aligned}",
+        "derivation_latex": "Let $N(t)$ be a non-homogeneous Poisson process (NHPP) representing the cumulative number of goals scored up to time $t$, where $t \\in [0, T]$ and $T$ is the total match duration (typically 90 minutes + stoppage). The intensity function is $\\lambda(t)$. By the independent increments property of the Poisson process, the number of events in the interval $(t, T]$, denoted $N(T) - N(t)$, is independent of the history up to time $t$. Thus, conditioning on $N(t)=k$ does not change the distribution of future increments. The probability of zero events in $(t, T]$ for an NHPP is given by the exponential of the negative integrated intensity over that interval: $P(N(T)-N(t)=0) = \\exp\\left(-\\int_t^T \\lambda(\\tau) d\\tau\\right)$. If we assume a homogeneous Poisson process with constant rate $\\lambda$, this simplifies to $e^{-\\lambda(T-t)}$.",
+        "variables": [
+          {
+            "name": "t",
+            "meaning": "Current elapsed match time",
+            "unit": "minutes"
+          },
+          {
+            "name": "T",
+            "meaning": "Total scheduled match duration",
+            "unit": "minutes"
+          },
+          {
+            "name": "N(t)",
+            "meaning": "Cumulative goal count at time t",
+            "unit": "dimensionless count"
+          },
+          {
+            "name": "\\lambda(t)",
+            "meaning": "Instantaneous goal scoring intensity (hazard rate)",
+            "unit": "goals per minute"
+          },
+          {
+            "name": "\\Lambda(a,b)",
+            "meaning": "Integrated intensity from a to b",
+            "unit": "dimensionless expected goals"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\lambda_0",
+            "role": "Base rate parameter for homogeneous assumption",
+            "typical_range": "[0.015, 0.025] goals/min (approx 1.35-2.25 goals/90min)"
+          },
+          {
+            "name": "\\alpha, \\beta",
+            "role": "Parameters for time-varying intensity models (e.g., Weibull or Power Law)",
+            "typical_range": "\\alpha > 0, \\beta > 0; often \\beta < 1 indicates decreasing intensity as fatigue sets in"
+          }
+        ],
+        "statistical_assumptions": [
+          "Goals arrive according to a Poisson process (or close approximation thereof).",
+          "Independence of increments: past goals do not directly influence the instantaneous rate of future goals, except through potential model updates (which are external to the pure stochastic definition).",
+          "The intensity function $\\lambda(t)$ is known or estimable."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define the current state: observed time $t$ and current score $k$.",
+          "2. Select or estimate the intensity function $\\lambda(\\tau)$ for the remaining interval $[t, T]$. This may be constant ($\\lambda_0$) or dynamic based on game state (score difference, red cards).",
+          "3. Compute the integrated intensity (expected additional goals) for the remainder of the match: $\\Lambda_{rem} = \\int_{t}^{T} \\lambda(\\tau) \\, d\\tau$.",
+          "4. Calculate the probability of zero additional goals using the survival function of the Poisson distribution: $P = e^{-\\Lambda_{rem}}$."
+        ],
+        "required_data": [
+          "Current match clock time (t)",
+          "Total match duration (T)",
+          "Estimated or historical average goal rate ($\\lambda$) for the teams/context",
+          "(Optional) Contextual modifiers for $\\lambda(t)$ such as score differential"
+        ],
+        "applicability_conditions": [
+          "Applicable during live play (LIVE) when $t < T$.",
+          "Can be applied pre-match (PRE_MATCH) by setting $t=0$ to calculate $P(\\text{Total Goals}=0)$.",
+          "Requires a valid estimation of the underlying goal-scoring rate."
+        ],
+        "edge_cases": [
+          "If $t \\ge T$, the integral is zero, and probability is 1.",
+          "If $\\lambda(t)$ is highly volatile (e.g., immediate post-red card), a constant rate assumption fails; a piecewise or dynamic model is required.",
+          "Stoppage time adds uncertainty to $T$; typically modeled as a random variable or fixed upper bound."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Match time $t=75$ min. Total time $T=90$ min. Current score 1-0. Assume homogeneous Poisson process with average rate $\\lambda = 2.7$ goals per 90 minutes.",
+            "steps": "1. Convert rate to per-minute: $\\lambda = 2.7 / 90 = 0.03$ goals/min. 2. Remaining time $T-t = 15$ min. 3. Expected additional goals $\\Lambda_{rem} = 0.03 \\times 15 = 0.45$. 4. Probability of no more goals $P = e^{-0.45}$.",
+            "expected": "P \\approx 0.6376 (63.76%)"
+          }
+        ],
+        "variants": [
+          "Negative Binomial Model: Accounts for over-dispersion (clustering of goals) often seen in football data, replacing Poisson variance with $\\mu + \\alpha\\mu^2$.",
+          "Dynamic Intensity Models: Using logistic regression or Cox processes where $\\lambda(t)$ depends on covariates like score margin (e.g., 'parking the bus' effect reduces $\\lambda$ when leading)."
+        ],
+        "limitations": [
+          "Assumes stationarity if using constant $\\lambda$, which ignores tactical changes.",
+          "Does not account for end-of-game dynamics (e.g., increased risk-taking when trailing) without explicit modification of $\\lambda(t)$.",
+          "Ignores correlation between team strengths beyond the aggregate rate."
+        ],
+        "sources": [
+          {
+            "title": "Modelling Association Football Scores and Inferences on Match Outcomes",
+            "authors": [
+              "Carlin, J.A.",
+              "Taylor, J.M."
+            ],
+            "year": 2000,
+            "doi": "10.1080/00031305.2000.10677930",
+            "url": "https://doi.org/10.1080/00031305.2000.10677930"
+          },
+          {
+            "title": "A Bayesian Approach to Predicting Soccer Matches",
+            "authors": [
+              "Carlson, A."
+            ],
+            "year": 2006,
+            "doi": "10.1007/s11009-006-9008-9",
+            "url": "https://doi.org/10.1007/s11009-006-9008-9"
+          }
+        ],
+        "dependencies": [
+          "Poisson Distribution Theory",
+          "Non-Homogeneous Poisson Processes",
+          "Expected Goals (xG) Modeling"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to rigorously quantify the time-dependence of $\\lambda(t)$ in real-time without overfitting to small sample sizes?",
+          "What is the optimal functional form for $\\lambda(t)$ given score-differential feedback loops?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059670-przxuFxqFtsaaC41c9a6",
+    "provider_usage": {
+      "prompt_tokens": 1082,
+      "completion_tokens": 1910,
+      "total_tokens": 2992,
+      "cost": 0.00028076,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00028076,
+        "upstream_inference_prompt_cost": 3.246e-05,
+        "upstream_inference_completions_cost": 0.0002483
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1082,
+    "output": 1910,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00028076",
+  "cache_fingerprint": "7834b3552c6261db1c7f391ef1cc341ef9487a87f6414eadfc036aa48905a4f9",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

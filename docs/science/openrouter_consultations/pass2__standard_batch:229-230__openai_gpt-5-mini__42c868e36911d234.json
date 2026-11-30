@@ -1,0 +1,386 @@
+{
+  "consultation_id": "pass2__standard_batch:229-230__openai_gpt-5-mini__42c868e36911d234",
+  "batch_id": "standard_batch:229-230",
+  "slot_ids": [
+    "229",
+    "230"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T17:50:21.614567+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:50:21.614567+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Analisi matematica delle quote\",\n  \"batch_id\": \"standard_batch:229-230\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"229\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Analisi matematica delle quote\",\n      \"name\": \"Odds Movement Model\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"230\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Analisi matematica delle quote\",\n      \"name\": \"Steam Detection\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"229\",\n      \"formula_name\": \"Odds Movement Model (Stochastic Drift with Event Impact)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle dO_t = \\\\mu(O_t,t)\\\\,dt + \\\\sigma(O_t,t)\\\\,dW_t + \\\\sum_{i=1}^{N_t} J_i\\\\,dN_t^{(i)}\",\n      \"derivation_latex\": \"We model the quoted odds O_t as a one-dimensional stochastic process on t \\\\ge 0. Start from the continuous It\\\\^o SDE with jump component to capture discrete information shocks (bets, news). Let W_t be a standard Brownian motion. Let N_t^{(i)} be point processes (counting processes) representing different classes of jumps (e.g., high-stake bet, injury news). The general form is:\\n\\n\\\\begin{align*}\\nO_t &= O_0 + \\\\int_0^t \\\\mu(O_s,s)\\\\,ds + \\\\int_0^t \\\\sigma(O_s,s)\\\\,dW_s + \\\\sum_{i}\\\\sum_{k: T_k^{(i)}\\\\le t} J_{i,k},\\n\\\\end{align*}\\n\\nwhere jumps J_{i,k} are random variables drawn from a distribution conditioned on pre-jump state; equivalently in differential form:\\n\\n\\\\displaystyle dO_t = \\\\mu(O_t,t)\\\\,dt + \\\\sigma(O_t,t)\\\\,dW_t + \\\\sum_{i} J_i\\\\,dN_t^{(i)}.\\n\\nA common parametric specialization (log-odds or odds-ratio space) uses multiplicative dynamics to preserve positivity. Let X_t=\\\\log O_t. Then by It\\\\^o's lemma:\\n\\n\\\\displaystyle dX_t = \\\\left(\\\\frac{\\\\mu(O_t,t)}{O_t} - \\\\tfrac12\\\\frac{\\\\sigma^2(O_t,t)}{O_t^2}\\\\right)dt + \\\\frac{\\\\sigma(O_t,t)}{O_t}dW_t + \\\\sum_i \\\\log\\\\left(1+\\\\frac{J_i}{O_{t-}}\\\\right) dN_t^{(i)}.\\n\\nFor tractable estimation use parametric forms: \\\\mu(O_t,t)=\\\\alpha_0 + \\\\alpha_1 O_t + \\\\alpha_2 I_t (information flow rate), \\\\sigma(O_t,t)=\\\\sigma_0 +\\\\sigma_1 O_t, and jumps with intensities \\\\lambda_i(t) possibly depending on state and exogenous covariates C_t.\\n\\nEstimation often proceeds via maximum likelihood for discretely sampled observations or via particle filtering for state-dependent intensities and unobserved jumps.\",\n  \"variables\": [\n    {\n      \"name\": \"O_t\",\n      \"meaning\": \"Quoted decimal odds at time t\",\n      \"unit\": \"dimensionless (decimal odds)\"\n    },\n    {\n      \"name\": \"t\",\n      \"meaning\": \"Time (relative to match start or market time)\",\n      \"unit\": \"seconds or minutes (choose consistent unit)\"\n    },\n    {\n      \"name\": \"\\\\mu(O_t,t)\",\n      \"meaning\": \"Deterministic drift of odds\",\n      \"unit\": \"odds / time\"\n    },\n    {\n      \"name\": \"\\\\sigma(O_t,t)\",\n      \"meaning\": \"Diffusion (volatility) coefficient\",\n      \"unit\": \"odds / sqrt(time)\"\n    },\n    {\n      \"name\": \"W_t\",\n      \"meaning\": \"Standard Brownian motion\",\n      \"unit\": \"unitless stochastic process\"\n    },\n    {\n      \"name\": \"N_t^{(i)}\",\n      \"meaning\": \"Counting process for jump class i (e.g., big bets, news)\",\n      \"unit\": \"counts\"\n    },\n    {\n      \"name\": \"J_i or J_{i,k}\",\n      \"meaning\": \"Jump size for class i (absolute change in odds)\",\n      \"unit\": \"odds (positive or negative)\"\n    },\n    {\n      \"name\": \"X_t\",\n      \"meaning\": \"Log-odds, X_t=\\\\log O_t\",\n      \"unit\": \"natural log of odds\"\n    },\n    {\n      \"name\": \"\\\\lambda_i(t)\",\n      \"meaning\": \"Intensity (rate) of jumps of class i\",\n      \"unit\": \"1 / time\"\n    },\n    {\n      \"name\": \"C_t\",\n      \"meaning\": \"Exogenous covariates (volume, time-to-start, injuries)\",\n      \"unit\": \"various (normalized)\"\n    }\n  ],\n  \"parameters_hyperparameters\": [\n    {\n      \"name\": \"\\\\alpha_0,\\\\alpha_1,\\\\alpha_2\",\n      \"role\": \"Drift parameters\",\n      \"typical_range\": \"\\\\alpha_0\\\\in[-0.5,0.5] (odds/time), \\\\alpha_1\\\\in[-1,1], \\\\alpha_2 small\"\n    },\n    {\n      \"name\": \"\\\\sigma_0,\\\\sigma_1\",\n      \"role\": \"Diffusion parameters\",\n      \"typical_range\": \"\\\\sigma_0\\\\in[0.001,0.5], \\\\sigma_1\\\\in[0,1]\"\n    },\n    {\n      \"name\": \"\\\\lambda_i\",\n      \"role\": \"Jump intensities\",\n      \"typical_range\": \"low-intensity events: 0.001–0.1 per minute; frequent micro-events depend on market\"\n    },\n    {\n      \"name\": \"Jump distribution parameters (mean, var)\",\n      \"role\": \"Controls jump sizes (J_i)\",\n      \"typical_range\": \"mean jump size in odds: -0.5 to 0.5; heavy-tailed options: use Pareto or exponential\"\n    },\n    {\n      \"name\": \"State-dependency coefficients\",\n      \"role\": \"Couple drift/volatility to covariates\",\n      \"typical_range\": \"small magnitudes; priors ~ N(0,1)\"\n    }\n  ],\n  \"statistical_assumptions\": [\n    \"It\\\\^o semimartingale representation: odds can be decomposed into continuous martingale part + finite-activity jumps.\",\n    \"Brownian term approximates aggregated small trades and information noise (central limit at small scales).\",\n    \"Jump processes are conditionally independent given covariates or follow Cox-process (doubly stochastic Poisson) with intensity \\\\lambda_i(t|C_t).\",\n    \"Stationarity is not required; model allows time-varying coefficients.\",\n    \"Observations are irregularly spaced in time; discretely sampled likelihood approximations assume high-frequency sampling for diffusion approximation.\"\n  ],\n  \"theoretical_algorithm_steps\": [\n    \"1. Data preprocessing: convert raw market quotes to consistent time series O_{t_k} with timestamps; remove obvious outliers and locked markets.\",\n    \"2. Choose representation: raw odds O_t or log-odds X_t=\\\\log O_t (recommended to preserve positivity and model multiplicative effects).\",\n    \"3. Specify parametric forms for \\\\mu,\\\\sigma and jump intensities \\\\lambda_i(t|C_t).\",\n    \"4. Initialize parameter priors or starting values (MLE, moment estimates, or Bayesian priors).\",\n    \"5. Identify candidate jumps: apply thresholding on increments (|\\\\Delta X|>h_{th}) or use filtering for latent jumps (EM or particle smoother).\",\n    \"6. Estimate continuous part parameters using likelihood for discretized SDE (Euler approximation) conditional on no-jump intervals, or via quasi-maximum likelihood.\",\n    \"7. Estimate jump intensity and jump size distribution parameters using point-process likelihood conditioned on identified events or via joint likelihood factoring continuous and jump parts.\",\n    \"8. Iterate: refine jump classification and re-estimate parameters (EM algorithm or Bayesian posterior sampling).\",\n    \"9. Validate: goodness-of-fit via residual diagnostics on continuous part (standardized increments should be approx. N(0,1)), time-rescaling tests for point processes, and out-of-sample predictive checks.\",\n    \"10. Use fitted model for forecasting, scenario simulation, or anomaly detection by simulating paths of the SDE with jumps.\"\n  ],\n  \"required_data\": [\n    \"High-frequency timestamped odds quotes (O_{t_k}) with millisecond to second resolution where possible\",\n    \"Matched volumes or stake sizes associated with quote changes (if available)\",\n    \"Market microstructure indicators: best-bid/best-offer, orderbook snapshots (if available)\",\n    \"Exogenous covariates: time-to-start, injury reports, news timestamps, large-bet alerts\"\n  ],\n  \"applicability_conditions\": [\n    \"Appropriate when odds evolve continuously with intermittent discrete shocks (sports and financial-like betting markets).\",\n    \"Requires sufficient temporal resolution to justify diffusion approximation for continuous part.\",\n    \"Jump-class identification requires distinct events or volume flags to separate from diffusion noise.\"\n  ],\n  \"edge_cases\": [\n    \"Low-liquidity markets: diffusion term negligible; jumps dominate — model degenerates to pure jump process.\",\n    \"Locked/untradable markets with no updates: parameter estimates biased if not removed.\",\n    \"Extreme symmetric odds changes (0 or infinite) violate log transform; must handle zeros or caps.\",\n    \"Simultaneous multiple updates at identical timestamps: ordering ambiguity; treat as compound jump or aggregate.\"\n  ],\n  \"numeric_examples\": [\n    {\n      \"setup\": \"Use log-odds X_t with parametric SDE: dX_t = ( -0.02 + 0.01 X_t ) dt + 0.05 dW_t + J dN_t, where N_t is Poisson with rate \\\\lambda=0.02 per minute and J~Normal(\\\\mu_J=-0.1,\\\\sigma_J=0.05). Initial odds O_0=2.0 => X_0=ln2=0.6931. Time unit = minutes. Simulate 60 minutes.\",\n      \"steps\": \"1) Continuous drift small: on average drift term over 1 minute approx (-0.02+0.01*0.6931)=-0.01307. 2) Diffusive std over 1 minute =0.05. 3) Expected number of jumps in 60 minutes = 1.2; typical 1 or 2 jumps. 4) If one jump at t=30 with J=-0.12 then X_{30+}=X_{30-}+\\\\log(1+J/e^{X_{30-}}) approx X_{30-}+\\\\log(1-0.12/O_{30-}). For O_{30-}\\\\approx2, jump in X approx \\\\log(1-0.06)\\\\approx -0.0618, so odds drop from ~2 to ~1.88.\",\n      \"expected\": \"After 60 min expected X_{60}\\\\approx X_0 + 60*(-0.01307)+0 + E[number of jumps]*E[log(1+J/O)] ~0.6931 -0.7842 + 1.2*(-0.062) ~ -0.0534 => O_{60}\\\\approx exp(-0.0534)=0.948 => indicates strong drift-down scenario; realistic calibration needed. The example shows mechanics and relative magnitudes.\"\n    }\n  ],\n  \"variants\": [\n    \"Pure diffusion model (no jumps): dO_t=\\\\mu(O_t,t)dt+\\\\sigma(O_t,t)dW_t — suitable for very liquid markets.\",\n    \"Pure jump models (compound Poisson or Lévy): O_t = O_0 + \\\\sum_{k=1}^{N_t} J_k — suitable for thin markets.\",\n    \"Cox (doubly stochastic) jump processes: \\\\lambda_i(t)=g(C_t, O_{t-}) to model clustering of jumps.\",\n    \"Hawkes-process driven jumps: self-exciting intensities \\\\lambda(t)=\\\\lambda_0 + \\\\int_0^t \\\\phi(t-s)dN_s to capture contagion of moves (see Bacry et al.).\",\n    \"State-space partially observed models with latent liquidity factor L_t estimated by Kalman/particle filters.\"\n  ],\n  \"limitations\": [\n    \"Model complexity: joint estimation of diffusion and jumps is statistically challenging with limited data.\",\n    \"Identification: distinguishing small jumps from diffusion noise is nontrivial; threshold choices bias estimates.\",\n    \"Assumes Markovian local dynamics; long-memory effects require different kernels (e.g., fractional Brownian).\",\n    \"Requires high-frequency data and event annotations for good calibration.\"\n  ],\n  \"sources\": [\n    {\n      \"title\": \"Modeling asset price jumps: A review\",\n      \"authors\": \"A. Cont, P. Tankov\",\n      \"year\": 2004,\n      \"doi\": \"10.1007/978-3-540-36145-8\",\n      \"url\": \"https://link.springer.com/book/10.1007/978-3-540-36145-8\"\n    },\n    {\n      \"title\": \"Hawkes processes in finance\",\n      \"authors\": \"F. Bacry, I. Mastromatteo, J.-F. Muzy\",\n      \"year\": 2015,\n      \"doi\": \"10.1016/j.physa.2015.05.038\",\n      \"url\": \"https://doi.org/10.1016/j.physa.2015.05.038\"\n    },\n    {\n      \"title\": \"Inference for jump-diffusion models\",\n      \"authors\": \"Y. Aït-Sahalia, J. Jacod\",\n      \"year\": 2012,\n      \"doi\": \"10.1093/acprof:oso/9780199641199.001.0001\",\n      \"url\": \"https://doi.org/10.1093/acprof:oso/9780199641199.001.0001\"\n    }\n  ],\n  \"dependencies\": [\n    \"It\\\\^o calculus and stochastic differential equations\",\n    \"Point-process theory (Poisson, Cox, Hawkes)\",\n    \"Statistical inference for continuous-time processes (MLE, EM, particle methods)\"\n  ],\n  \"prematch_live_applicability\": \"BOTH\",\n  \"open_questions\": [\n    \"Optimal threshold selection for jump identification that balances Type I/II errors in finite samples.\",\n    \"Best-practice choice between additive vs. multiplicative jump specification for different market microstructures.\",\n    \"Robust estimation strategies under asynchronous multi-book data and missing volume fields.\"\n  ]\n},\n{\n  \"slot_id\": \"230\",\n  \"formula_name\": \"Steam Detection via Likelihood-Ratio Test on Intensity Surge (Hawkes-Cox Hybrid)\",\n  \"formula_class\": \"STANDARD_SCIENTIFIC\",\n  \"equation_latex\": \"\\\\displaystyle H_0:\\\\; \\\\lambda(t)=\\\\lambda_0(t)\\\\quad\\\\text{vs.}\\\\quad H_1:\\\\; \\\\lambda(t)=\\\\lambda_0(t)+\\\\sum_{t_i<t}\\\\kappa e^{-\\\\beta(t-t_i)} + S(t),\\n\\n\\\\text{Test statistic }\\\\;LR = 2\\\\left(\\\\ell(\\\\hat\\\\theta_1)-\\\\ell(\\\\hat\\\\theta_0)\\\\right),\",\n  \"derivation_latex\": \"Steam (rapid, sustained odds movement associated with informed money) can be formalized as a transient surge in the intensity of large-update events. Model the counting process of large updates N_t with baseline intensity \\\\lambda_0(t;\\\\theta_0) (time-varying) under H_0. Under H_1 introduce additional components: (a) a self-exciting Hawkes kernel capturing clustering of updates, and (b) an exogenous steam signal S(t;\\\\phi) representing an external surge (e.g., large-bet cascade). The log-likelihood for a point process on [0,T] is:\\n\\n\\\\ell(\\\\theta)=\\\\int_0^T \\\\log\\\\lambda(t;\\\\theta) dN_t - \\\\int_0^T \\\\lambda(t;\\\\theta) dt.\\n\\nCompute maximum likelihood estimates under null (\\\\hat\\\\theta_0) and alternative (\\\\hat\\\\theta_1). The likelihood-ratio statistic LR asymptotically (under regularity) follows a chi-square distribution with degrees equal to difference in parameter dimensions. For real-time detection, form sequential generalized likelihood ratio (GLR) or use score/CUSUM tests. A parametric steam function S(t;\\\\phi) can be a localized bump: S(t)=A \\\\exp(-\\\\gamma (t-t_s)) 1_{t\\\\ge t_s}, with unknown onset t_s and amplitude A>0. The GLR over candidate onset times t_s is:\\n\\n\\\\displaystyle GLR = \\\\max_{t_s\\\\in[0,T],\\\\phi} 2\\\\left(\\\\ell(\\\\theta_0,\\\\phi,t_s)-\\\\ell(\\\\theta_0)\\\\right).\\n\\nFor online operation use windowed likelihood ratios and control for multiple testing via time-rescaled p-values or FDR.\",\n  \"variables\": [\n    {\n      \"name\": \"N_t\",\n      \"meaning\": \"Counting process of 'large' updates (candidate steam events)\",\n      \"unit\": \"counts\"\n    },\n    {\n      \"name\": \"\\\\lambda_0(t)\",\n      \"meaning\": \"Baseline intensity function for updates\",\n      \"unit\": \"1/time\"\n    },\n    {\n      \"name\": \"\\\\lambda(t)\",\n      \"meaning\": \"Alternative intensity including self-exciting and steam components\",\n      \"unit\": \"1/time\"\n    },\n    {\n      \"name\": \"\\\\kappa,\\\\beta\",\n      \"meaning\": \"Hawkes kernel amplitude and decay rate\",\n      \"unit\": \"\\\\kappa (dimensionless multiplier), \\\\beta (1/time)\"\n    },\n    {\n      \"name\": \"S(t)=A e^{-\\\\gamma(t-t_s)}1_{t\\\\ge t_s}\",\n      \"meaning\": \"Exogenous steam surge with amplitude A, decay \\\\gamma, onset t_s\",\n      \"unit\": \"1/time\"\n    },\n    {\n      \"name\": \"LR\",\n      \"meaning\": \"Likelihood-ratio test statistic\",\n      \"unit\": \"dimensionless (chi-square under H_0 asymptotically)\"\n    }\n  ],\n  \"parameters_hyperparameters\": [\n    {\n      \"name\": \"Window size W\",\n      \"role\": \"Detection latency vs. sensitivity tradeoff\",\n      \"typical_range\": \"seconds to minutes; e.g., W=30s–10min depending on market speed\"\n    },\n    {\n      \"name\": \"Threshold for 'large' update (magnitude h)\",\n      \"role\": \"Define events N_t\",\n      \"typical_range\": \"Absolute or relative change >1–5% or >0.01–0.1 odds\"\n    },\n    {\n      \"name\": \"Hawkes parameters (\\\\kappa,\\\\beta)\",\n      \"role\": \"Shape of self-excitation\",\n      \"typical_range\": \"\\\\kappa\\\\in[0,1], \\\\beta\\\\in[0.1,10] (1/min)\"\n    },\n    {\n      \"name\": \"Steam amplitude A and decay \\\\gamma\",\n      \"role\": \"Characterize exogenous surge\",\n      \"typical_range\": \"A positive, small; \\\\gamma similar to \\\\beta; priors exponential or normal\"\n    }\n  ],\n  \"statistical_assumptions\": [\n    \"Point-process likelihood regularity conditions apply (non-explosive intensities, integrable).\",\n    \"Under H_0, model is correctly specified and parameters identifiable for chi-square asymptotics.\",\n    \"Event definitions (large updates) are consistent and not contaminated by systematic quote refreshes.\",\n    \"Stationarity is local; baseline intensity \\\\lambda_0(t) may be nonstationary but must be estimable within the detection window.\"\n  ],\n  \"theoretical_algorithm_steps\": [\n    \"1. Predefine event criterion: choose magnitude threshold h to flag large updates and construct event times {t_i}.\",\n    \"2. Estimate baseline intensity \\\\lambda_0(t) using historical windows (kernel smoothing, periodic components) or parametric time-of-day models.\",\n    \"3. Specify alternative intensity: a Hawkes component with parameters (\\\\kappa,\\\\beta) and an exogenous steam shape S(t;A,\\\\gamma,t_s).\",\n    \"4. For a sliding detection window [t-T_w,t], compute log-likelihood under H_0: \\\\ell_0 = \\\\sum_{t_i\\\\in window}\\\\log\\\\lambda_0(t_i)-\\\\int_{window}\\\\lambda_0(s)ds.\",\n    \"5. Maximize alternative likelihood over parameters (or use profile likelihood over onset t_s): compute \\\\ell_1 = \\\\max_{\\\\theta_1}\\\\{\\\\sum \\\\log\\\\lambda(t_i;\\\\theta_1)-\\\\int\\\\lambda(s;\\\\theta_1)ds\\\\}.\",\n    \"6. Compute LR = 2(\\\\ell_1-\\\\ell_0) and compare to threshold (chi-square or empirically calibrated via simulations) to declare steam.\",\n    \"7. For online detection run steps 4–6 on each new event or periodically; apply sequential correction for multiplicity.\",\n    \"8. Post-detection, optionally classify steam types via estimated A, \\\\kappa, and jump size distribution.\"\n  ],\n  \"required_data\": [\n    \"Timestamped sequence of odds with sufficient resolution to detect rapid updates\",\n    \"Magnitude of update per quote and associated volumes/stake information if available\",\n    \"Historical baseline activity to estimate \\\\lambda_0(t) (several comparable matches)\",\n    \"Exogenous event logs (news, injury reports) for validation\"\n  ],\n  \"applicability_conditions\": [\n    \"Best when 'steam' produces clustered large updates distinguishable from ordinary noise.\",\n    \"Requires a reliable event definition and non-explosive event rates in detection windows.\",\n    \"Works in live markets for rapid detection; pre-match markets also applicable but dynamics differ (less intra-match self-excitation).\"\n  ],\n  \"edge_cases\": [\n    \"Regular scheduled batch updates (systematic refresh) may appear as steam unless baseline accounts for them.\",\n    \"High-frequency quote chatter (microstructure) can produce false positives unless h threshold tuned.\",\n    \"Simultaneous cross-market events may cause correlated surges; single-market detection may misattribute cause.\",\n    \"Model misspecification of baseline intensity leads to inflated false-alarm rate.\"\n  ],\n  \"numeric_examples\": [\n    {\n      \"setup\": \"Define event threshold h=\\\\Delta O/O >0.03 (3% move). In a 10-minute window we observe event times (minutes): {1.2,1.5,1.7,3.4,4.0,4.2,4.25}. Baseline intensity estimated by kernel smoothing from prior data gives \\\\lambda_0(t)~0.1 events/min. Use Hawkes with \\\\kappa=0.6, \\\\beta=2 (1/min) and no exogenous steam (test H_0 vs Hawkes).\",\n      \"steps\": \"1) Compute \\\\ell_0 = \\\\sum log(0.1)=7*log0.1 =7*(-2.3026)=-16.118, minus integral \\\\int_0^{10}0.1 dt = -1.0 => total \\\\ell_0 = -17.118. 2) Under Hawkes, conditional intensities at each t_i: \\\\lambda(t_i)=\\\\lambda_0 + \\\\sum_{t_j<t_i}\\\\kappa e^{-\\\\beta(t_i-t_j)}; compute sequentially: first event \\\\lambda=0.1; second \\\\lambda=0.1+0.6 e^{-2*0.3}=0.1+0.6*e^{-0.6}=0.1+0.6*0.5488=0.4293; and so on. 3) Sum log intensities approx: log(0.1)+log(0.4293)+... ~ (-2.3026)+(-0.846)+... = approximate -6.0 (illustrative). 4) Integral term \\\\int_0^{10}\\\\lambda(s)ds = 1.0 + extra area from Hawkes excitation; approximate extra 0.8 => \\\\ell_1 ~ -6.0 -1.8 = -7.8. 5) LR = 2(-7.8 - (-17.118)) = 18.636, which is highly significant vs chi-square df=2 (~5.99 at 0.05).\",\n      \"expected\": \"Detection: reject H_0 and declare steam/self-excitation present. Numeric serves to demonstrate calculation mechanics; exact values require full computation of intensities and integrals.\"\n    }\n  ],\n  \"variants\": [\n    \"Nonparametric detection using time-rescaling and Kolmogorov-Smirnov tests on transformed inter-event times (detect departure from baseline Poisson).\",\n    \"CUSUM and sequential probability ratio tests (SPRT) applied to counts in sliding windows for faster online detection.\",\n    \"Change-point models on intensity using Bayesian online changepoint detection (Adams & MacKay) to signal onset t_s.\",\n    \"Machine-learning classification on engineered features (rate, magnitude, skew) — INTERPRETATION_ONLY unless documented.\"\n  ],\n  \"limitations\": [\n    \"Reliance on event definition; poor thresholding yields either missed steam or many false positives.\",\n    \"Parametric assumptions (Hawkes exponential kernel, steam shape) may not hold—nonparametric approaches trade power for robustness.\",\n    \"Likelihood maximization under alternative with unknown onset t_s can be computationally intensive in real-time; approximations required.\",\n    \"Asymptotic chi-square approximation for LR may be poor in small-sample detection windows; empirical calibration recommended.\"\n  ],\n  \"sources\": [\n    {\n      \"title\": \"Statistical inference for Hawkes processes\",\n      \"authors\": \"O. Bacry, S. Delattre, M. Hoffmann, J.-F. Muzy\",\n      \"year\": 2013,\n      \"doi\": \"10.1214/12-AOS1046\",\n      \"url\": \"https://doi.org/10.1214/12-AOS1046\"\n    },\n    {\n      \"title\": \"Sequential change-point detection in point processes\",\n      \"authors\": \"A. Shiryaev, A. Tartakovsky\",\n      \"year\": 2009,\n      \"doi\": \"10.1007/978-3-540-69311-2\",\n      \"url\": \"https://doi.org/10.1007/978-3-540-69311-2\"\n    },\n    {\n      \"title\": \"Detecting 'sharp' changes in trading intensity in continuous-time models\",\n      \"authors\": \"Y. Aït-Sahalia, P. Mykland\",\n      \"year\": 2004,\n      \"doi\": \"10.1093/biomet/azh009\",\n      \"url\": \"https://doi.org/10.1093/biomet/azh009\"\n    }\n  ],\n  \"dependencies\": [\n    \"Point-process likelihood theory\",\n    \"Hawkes-process estimation (MLE, EM)\",\n    \"Sequential hypothesis testing and change-point detection literature\"\n  ],\n  \"prematch_live_applicability\": \"BOTH\",\n  \"open_questions\": [\n    \"Optimal real-time calibration of event threshold h under nonstationary baseline intensity.\",\n    \"Trade-offs between parametric Hawkes forms vs nonparametric intensity surge detectors in live low-latency environments.\",\n    \"Best corrections for multiple testing in sliding-window GLR for minimizing delay while controlling false alarms.\"\n  ]\n}\n]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "229",
+        "formula_name": "Odds Movement Model (Stochastic Drift with Event Impact)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle dO_t = \\mu(O_t,t)\\,dt + \\sigma(O_t,t)\\,dW_t + \\sum_{i=1}^{N_t} J_i\\,dN_t^{(i)}",
+        "derivation_latex": "We model the quoted odds O_t as a one-dimensional stochastic process on t \\ge 0. Start from the continuous It\\^o SDE with jump component to capture discrete information shocks (bets, news). Let W_t be a standard Brownian motion. Let N_t^{(i)} be point processes (counting processes) representing different classes of jumps (e.g., high-stake bet, injury news). The general form is:\n\n\\begin{align*}\nO_t &= O_0 + \\int_0^t \\mu(O_s,s)\\,ds + \\int_0^t \\sigma(O_s,s)\\,dW_s + \\sum_{i}\\sum_{k: T_k^{(i)}\\le t} J_{i,k},\n\\end{align*}\n\nwhere jumps J_{i,k} are random variables drawn from a distribution conditioned on pre-jump state; equivalently in differential form:\n\n\\displaystyle dO_t = \\mu(O_t,t)\\,dt + \\sigma(O_t,t)\\,dW_t + \\sum_{i} J_i\\,dN_t^{(i)}.\n\nA common parametric specialization (log-odds or odds-ratio space) uses multiplicative dynamics to preserve positivity. Let X_t=\\log O_t. Then by It\\^o's lemma:\n\n\\displaystyle dX_t = \\left(\\frac{\\mu(O_t,t)}{O_t} - \\tfrac12\\frac{\\sigma^2(O_t,t)}{O_t^2}\\right)dt + \\frac{\\sigma(O_t,t)}{O_t}dW_t + \\sum_i \\log\\left(1+\\frac{J_i}{O_{t-}}\\right) dN_t^{(i)}.\n\nFor tractable estimation use parametric forms: \\mu(O_t,t)=\\alpha_0 + \\alpha_1 O_t + \\alpha_2 I_t (information flow rate), \\sigma(O_t,t)=\\sigma_0 +\\sigma_1 O_t, and jumps with intensities \\lambda_i(t) possibly depending on state and exogenous covariates C_t.\n\nEstimation often proceeds via maximum likelihood for discretely sampled observations or via particle filtering for state-dependent intensities and unobserved jumps.",
+        "variables": [
+          {
+            "name": "O_t",
+            "meaning": "Quoted decimal odds at time t",
+            "unit": "dimensionless (decimal odds)"
+          },
+          {
+            "name": "t",
+            "meaning": "Time (relative to match start or market time)",
+            "unit": "seconds or minutes (choose consistent unit)"
+          },
+          {
+            "name": "\\mu(O_t,t)",
+            "meaning": "Deterministic drift of odds",
+            "unit": "odds / time"
+          },
+          {
+            "name": "\\sigma(O_t,t)",
+            "meaning": "Diffusion (volatility) coefficient",
+            "unit": "odds / sqrt(time)"
+          },
+          {
+            "name": "W_t",
+            "meaning": "Standard Brownian motion",
+            "unit": "unitless stochastic process"
+          },
+          {
+            "name": "N_t^{(i)}",
+            "meaning": "Counting process for jump class i (e.g., big bets, news)",
+            "unit": "counts"
+          },
+          {
+            "name": "J_i or J_{i,k}",
+            "meaning": "Jump size for class i (absolute change in odds)",
+            "unit": "odds (positive or negative)"
+          },
+          {
+            "name": "X_t",
+            "meaning": "Log-odds, X_t=\\log O_t",
+            "unit": "natural log of odds"
+          },
+          {
+            "name": "\\lambda_i(t)",
+            "meaning": "Intensity (rate) of jumps of class i",
+            "unit": "1 / time"
+          },
+          {
+            "name": "C_t",
+            "meaning": "Exogenous covariates (volume, time-to-start, injuries)",
+            "unit": "various (normalized)"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\alpha_0,\\alpha_1,\\alpha_2",
+            "role": "Drift parameters",
+            "typical_range": "\\alpha_0\\in[-0.5,0.5] (odds/time), \\alpha_1\\in[-1,1], \\alpha_2 small"
+          },
+          {
+            "name": "\\sigma_0,\\sigma_1",
+            "role": "Diffusion parameters",
+            "typical_range": "\\sigma_0\\in[0.001,0.5], \\sigma_1\\in[0,1]"
+          },
+          {
+            "name": "\\lambda_i",
+            "role": "Jump intensities",
+            "typical_range": "low-intensity events: 0.001–0.1 per minute; frequent micro-events depend on market"
+          },
+          {
+            "name": "Jump distribution parameters (mean, var)",
+            "role": "Controls jump sizes (J_i)",
+            "typical_range": "mean jump size in odds: -0.5 to 0.5; heavy-tailed options: use Pareto or exponential"
+          },
+          {
+            "name": "State-dependency coefficients",
+            "role": "Couple drift/volatility to covariates",
+            "typical_range": "small magnitudes; priors ~ N(0,1)"
+          }
+        ],
+        "statistical_assumptions": [
+          "It\\^o semimartingale representation: odds can be decomposed into continuous martingale part + finite-activity jumps.",
+          "Brownian term approximates aggregated small trades and information noise (central limit at small scales).",
+          "Jump processes are conditionally independent given covariates or follow Cox-process (doubly stochastic Poisson) with intensity \\lambda_i(t|C_t).",
+          "Stationarity is not required; model allows time-varying coefficients.",
+          "Observations are irregularly spaced in time; discretely sampled likelihood approximations assume high-frequency sampling for diffusion approximation."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Data preprocessing: convert raw market quotes to consistent time series O_{t_k} with timestamps; remove obvious outliers and locked markets.",
+          "2. Choose representation: raw odds O_t or log-odds X_t=\\log O_t (recommended to preserve positivity and model multiplicative effects).",
+          "3. Specify parametric forms for \\mu,\\sigma and jump intensities \\lambda_i(t|C_t).",
+          "4. Initialize parameter priors or starting values (MLE, moment estimates, or Bayesian priors).",
+          "5. Identify candidate jumps: apply thresholding on increments (|\\Delta X|>h_{th}) or use filtering for latent jumps (EM or particle smoother).",
+          "6. Estimate continuous part parameters using likelihood for discretized SDE (Euler approximation) conditional on no-jump intervals, or via quasi-maximum likelihood.",
+          "7. Estimate jump intensity and jump size distribution parameters using point-process likelihood conditioned on identified events or via joint likelihood factoring continuous and jump parts.",
+          "8. Iterate: refine jump classification and re-estimate parameters (EM algorithm or Bayesian posterior sampling).",
+          "9. Validate: goodness-of-fit via residual diagnostics on continuous part (standardized increments should be approx. N(0,1)), time-rescaling tests for point processes, and out-of-sample predictive checks.",
+          "10. Use fitted model for forecasting, scenario simulation, or anomaly detection by simulating paths of the SDE with jumps."
+        ],
+        "required_data": [
+          "High-frequency timestamped odds quotes (O_{t_k}) with millisecond to second resolution where possible",
+          "Matched volumes or stake sizes associated with quote changes (if available)",
+          "Market microstructure indicators: best-bid/best-offer, orderbook snapshots (if available)",
+          "Exogenous covariates: time-to-start, injury reports, news timestamps, large-bet alerts"
+        ],
+        "applicability_conditions": [
+          "Appropriate when odds evolve continuously with intermittent discrete shocks (sports and financial-like betting markets).",
+          "Requires sufficient temporal resolution to justify diffusion approximation for continuous part.",
+          "Jump-class identification requires distinct events or volume flags to separate from diffusion noise."
+        ],
+        "edge_cases": [
+          "Low-liquidity markets: diffusion term negligible; jumps dominate — model degenerates to pure jump process.",
+          "Locked/untradable markets with no updates: parameter estimates biased if not removed.",
+          "Extreme symmetric odds changes (0 or infinite) violate log transform; must handle zeros or caps.",
+          "Simultaneous multiple updates at identical timestamps: ordering ambiguity; treat as compound jump or aggregate."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Use log-odds X_t with parametric SDE: dX_t = ( -0.02 + 0.01 X_t ) dt + 0.05 dW_t + J dN_t, where N_t is Poisson with rate \\lambda=0.02 per minute and J~Normal(\\mu_J=-0.1,\\sigma_J=0.05). Initial odds O_0=2.0 => X_0=ln2=0.6931. Time unit = minutes. Simulate 60 minutes.",
+            "steps": "1) Continuous drift small: on average drift term over 1 minute approx (-0.02+0.01*0.6931)=-0.01307. 2) Diffusive std over 1 minute =0.05. 3) Expected number of jumps in 60 minutes = 1.2; typical 1 or 2 jumps. 4) If one jump at t=30 with J=-0.12 then X_{30+}=X_{30-}+\\log(1+J/e^{X_{30-}}) approx X_{30-}+\\log(1-0.12/O_{30-}). For O_{30-}\\approx2, jump in X approx \\log(1-0.06)\\approx -0.0618, so odds drop from ~2 to ~1.88.",
+            "expected": "After 60 min expected X_{60}\\approx X_0 + 60*(-0.01307)+0 + E[number of jumps]*E[log(1+J/O)] ~0.6931 -0.7842 + 1.2*(-0.062) ~ -0.0534 => O_{60}\\approx exp(-0.0534)=0.948 => indicates strong drift-down scenario; realistic calibration needed. The example shows mechanics and relative magnitudes."
+          }
+        ],
+        "variants": [
+          "Pure diffusion model (no jumps): dO_t=\\mu(O_t,t)dt+\\sigma(O_t,t)dW_t — suitable for very liquid markets.",
+          "Pure jump models (compound Poisson or Lévy): O_t = O_0 + \\sum_{k=1}^{N_t} J_k — suitable for thin markets.",
+          "Cox (doubly stochastic) jump processes: \\lambda_i(t)=g(C_t, O_{t-}) to model clustering of jumps.",
+          "Hawkes-process driven jumps: self-exciting intensities \\lambda(t)=\\lambda_0 + \\int_0^t \\phi(t-s)dN_s to capture contagion of moves (see Bacry et al.).",
+          "State-space partially observed models with latent liquidity factor L_t estimated by Kalman/particle filters."
+        ],
+        "limitations": [
+          "Model complexity: joint estimation of diffusion and jumps is statistically challenging with limited data.",
+          "Identification: distinguishing small jumps from diffusion noise is nontrivial; threshold choices bias estimates.",
+          "Assumes Markovian local dynamics; long-memory effects require different kernels (e.g., fractional Brownian).",
+          "Requires high-frequency data and event annotations for good calibration."
+        ],
+        "sources": [
+          {
+            "title": "Modeling asset price jumps: A review",
+            "authors": "A. Cont, P. Tankov",
+            "year": 2004,
+            "doi": "10.1007/978-3-540-36145-8",
+            "url": "https://link.springer.com/book/10.1007/978-3-540-36145-8"
+          },
+          {
+            "title": "Hawkes processes in finance",
+            "authors": "F. Bacry, I. Mastromatteo, J.-F. Muzy",
+            "year": 2015,
+            "doi": "10.1016/j.physa.2015.05.038",
+            "url": "https://doi.org/10.1016/j.physa.2015.05.038"
+          },
+          {
+            "title": "Inference for jump-diffusion models",
+            "authors": "Y. Aït-Sahalia, J. Jacod",
+            "year": 2012,
+            "doi": "10.1093/acprof:oso/9780199641199.001.0001",
+            "url": "https://doi.org/10.1093/acprof:oso/9780199641199.001.0001"
+          }
+        ],
+        "dependencies": [
+          "It\\^o calculus and stochastic differential equations",
+          "Point-process theory (Poisson, Cox, Hawkes)",
+          "Statistical inference for continuous-time processes (MLE, EM, particle methods)"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal threshold selection for jump identification that balances Type I/II errors in finite samples.",
+          "Best-practice choice between additive vs. multiplicative jump specification for different market microstructures.",
+          "Robust estimation strategies under asynchronous multi-book data and missing volume fields."
+        ]
+      },
+      {
+        "slot_id": "230",
+        "formula_name": "Steam Detection via Likelihood-Ratio Test on Intensity Surge (Hawkes-Cox Hybrid)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle H_0:\\; \\lambda(t)=\\lambda_0(t)\\quad\\text{vs.}\\quad H_1:\\; \\lambda(t)=\\lambda_0(t)+\\sum_{t_i<t}\\kappa e^{-\\beta(t-t_i)} + S(t),\n\n\\text{Test statistic }\\;LR = 2\\left(\\ell(\\hat\\theta_1)-\\ell(\\hat\\theta_0)\\right),",
+        "derivation_latex": "Steam (rapid, sustained odds movement associated with informed money) can be formalized as a transient surge in the intensity of large-update events. Model the counting process of large updates N_t with baseline intensity \\lambda_0(t;\\theta_0) (time-varying) under H_0. Under H_1 introduce additional components: (a) a self-exciting Hawkes kernel capturing clustering of updates, and (b) an exogenous steam signal S(t;\\phi) representing an external surge (e.g., large-bet cascade). The log-likelihood for a point process on [0,T] is:\n\n\\ell(\\theta)=\\int_0^T \\log\\lambda(t;\\theta) dN_t - \\int_0^T \\lambda(t;\\theta) dt.\n\nCompute maximum likelihood estimates under null (\\hat\\theta_0) and alternative (\\hat\\theta_1). The likelihood-ratio statistic LR asymptotically (under regularity) follows a chi-square distribution with degrees equal to difference in parameter dimensions. For real-time detection, form sequential generalized likelihood ratio (GLR) or use score/CUSUM tests. A parametric steam function S(t;\\phi) can be a localized bump: S(t)=A \\exp(-\\gamma (t-t_s)) 1_{t\\ge t_s}, with unknown onset t_s and amplitude A>0. The GLR over candidate onset times t_s is:\n\n\\displaystyle GLR = \\max_{t_s\\in[0,T],\\phi} 2\\left(\\ell(\\theta_0,\\phi,t_s)-\\ell(\\theta_0)\\right).\n\nFor online operation use windowed likelihood ratios and control for multiple testing via time-rescaled p-values or FDR.",
+        "variables": [
+          {
+            "name": "N_t",
+            "meaning": "Counting process of 'large' updates (candidate steam events)",
+            "unit": "counts"
+          },
+          {
+            "name": "\\lambda_0(t)",
+            "meaning": "Baseline intensity function for updates",
+            "unit": "1/time"
+          },
+          {
+            "name": "\\lambda(t)",
+            "meaning": "Alternative intensity including self-exciting and steam components",
+            "unit": "1/time"
+          },
+          {
+            "name": "\\kappa,\\beta",
+            "meaning": "Hawkes kernel amplitude and decay rate",
+            "unit": "\\kappa (dimensionless multiplier), \\beta (1/time)"
+          },
+          {
+            "name": "S(t)=A e^{-\\gamma(t-t_s)}1_{t\\ge t_s}",
+            "meaning": "Exogenous steam surge with amplitude A, decay \\gamma, onset t_s",
+            "unit": "1/time"
+          },
+          {
+            "name": "LR",
+            "meaning": "Likelihood-ratio test statistic",
+            "unit": "dimensionless (chi-square under H_0 asymptotically)"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Window size W",
+            "role": "Detection latency vs. sensitivity tradeoff",
+            "typical_range": "seconds to minutes; e.g., W=30s–10min depending on market speed"
+          },
+          {
+            "name": "Threshold for 'large' update (magnitude h)",
+            "role": "Define events N_t",
+            "typical_range": "Absolute or relative change >1–5% or >0.01–0.1 odds"
+          },
+          {
+            "name": "Hawkes parameters (\\kappa,\\beta)",
+            "role": "Shape of self-excitation",
+            "typical_range": "\\kappa\\in[0,1], \\beta\\in[0.1,10] (1/min)"
+          },
+          {
+            "name": "Steam amplitude A and decay \\gamma",
+            "role": "Characterize exogenous surge",
+            "typical_range": "A positive, small; \\gamma similar to \\beta; priors exponential or normal"
+          }
+        ],
+        "statistical_assumptions": [
+          "Point-process likelihood regularity conditions apply (non-explosive intensities, integrable).",
+          "Under H_0, model is correctly specified and parameters identifiable for chi-square asymptotics.",
+          "Event definitions (large updates) are consistent and not contaminated by systematic quote refreshes.",
+          "Stationarity is local; baseline intensity \\lambda_0(t) may be nonstationary but must be estimable within the detection window."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Predefine event criterion: choose magnitude threshold h to flag large updates and construct event times {t_i}.",
+          "2. Estimate baseline intensity \\lambda_0(t) using historical windows (kernel smoothing, periodic components) or parametric time-of-day models.",
+          "3. Specify alternative intensity: a Hawkes component with parameters (\\kappa,\\beta) and an exogenous steam shape S(t;A,\\gamma,t_s).",
+          "4. For a sliding detection window [t-T_w,t], compute log-likelihood under H_0: \\ell_0 = \\sum_{t_i\\in window}\\log\\lambda_0(t_i)-\\int_{window}\\lambda_0(s)ds.",
+          "5. Maximize alternative likelihood over parameters (or use profile likelihood over onset t_s): compute \\ell_1 = \\max_{\\theta_1}\\{\\sum \\log\\lambda(t_i;\\theta_1)-\\int\\lambda(s;\\theta_1)ds\\}.",
+          "6. Compute LR = 2(\\ell_1-\\ell_0) and compare to threshold (chi-square or empirically calibrated via simulations) to declare steam.",
+          "7. For online detection run steps 4–6 on each new event or periodically; apply sequential correction for multiplicity.",
+          "8. Post-detection, optionally classify steam types via estimated A, \\kappa, and jump size distribution."
+        ],
+        "required_data": [
+          "Timestamped sequence of odds with sufficient resolution to detect rapid updates",
+          "Magnitude of update per quote and associated volumes/stake information if available",
+          "Historical baseline activity to estimate \\lambda_0(t) (several comparable matches)",
+          "Exogenous event logs (news, injury reports) for validation"
+        ],
+        "applicability_conditions": [
+          "Best when 'steam' produces clustered large updates distinguishable from ordinary noise.",
+          "Requires a reliable event definition and non-explosive event rates in detection windows.",
+          "Works in live markets for rapid detection; pre-match markets also applicable but dynamics differ (less intra-match self-excitation)."
+        ],
+        "edge_cases": [
+          "Regular scheduled batch updates (systematic refresh) may appear as steam unless baseline accounts for them.",
+          "High-frequency quote chatter (microstructure) can produce false positives unless h threshold tuned.",
+          "Simultaneous cross-market events may cause correlated surges; single-market detection may misattribute cause.",
+          "Model misspecification of baseline intensity leads to inflated false-alarm rate."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Define event threshold h=\\Delta O/O >0.03 (3% move). In a 10-minute window we observe event times (minutes): {1.2,1.5,1.7,3.4,4.0,4.2,4.25}. Baseline intensity estimated by kernel smoothing from prior data gives \\lambda_0(t)~0.1 events/min. Use Hawkes with \\kappa=0.6, \\beta=2 (1/min) and no exogenous steam (test H_0 vs Hawkes).",
+            "steps": "1) Compute \\ell_0 = \\sum log(0.1)=7*log0.1 =7*(-2.3026)=-16.118, minus integral \\int_0^{10}0.1 dt = -1.0 => total \\ell_0 = -17.118. 2) Under Hawkes, conditional intensities at each t_i: \\lambda(t_i)=\\lambda_0 + \\sum_{t_j<t_i}\\kappa e^{-\\beta(t_i-t_j)}; compute sequentially: first event \\lambda=0.1; second \\lambda=0.1+0.6 e^{-2*0.3}=0.1+0.6*e^{-0.6}=0.1+0.6*0.5488=0.4293; and so on. 3) Sum log intensities approx: log(0.1)+log(0.4293)+... ~ (-2.3026)+(-0.846)+... = approximate -6.0 (illustrative). 4) Integral term \\int_0^{10}\\lambda(s)ds = 1.0 + extra area from Hawkes excitation; approximate extra 0.8 => \\ell_1 ~ -6.0 -1.8 = -7.8. 5) LR = 2(-7.8 - (-17.118)) = 18.636, which is highly significant vs chi-square df=2 (~5.99 at 0.05).",
+            "expected": "Detection: reject H_0 and declare steam/self-excitation present. Numeric serves to demonstrate calculation mechanics; exact values require full computation of intensities and integrals."
+          }
+        ],
+        "variants": [
+          "Nonparametric detection using time-rescaling and Kolmogorov-Smirnov tests on transformed inter-event times (detect departure from baseline Poisson).",
+          "CUSUM and sequential probability ratio tests (SPRT) applied to counts in sliding windows for faster online detection.",
+          "Change-point models on intensity using Bayesian online changepoint detection (Adams & MacKay) to signal onset t_s.",
+          "Machine-learning classification on engineered features (rate, magnitude, skew) — INTERPRETATION_ONLY unless documented."
+        ],
+        "limitations": [
+          "Reliance on event definition; poor thresholding yields either missed steam or many false positives.",
+          "Parametric assumptions (Hawkes exponential kernel, steam shape) may not hold—nonparametric approaches trade power for robustness.",
+          "Likelihood maximization under alternative with unknown onset t_s can be computationally intensive in real-time; approximations required.",
+          "Asymptotic chi-square approximation for LR may be poor in small-sample detection windows; empirical calibration recommended."
+        ],
+        "sources": [
+          {
+            "title": "Statistical inference for Hawkes processes",
+            "authors": "O. Bacry, S. Delattre, M. Hoffmann, J.-F. Muzy",
+            "year": 2013,
+            "doi": "10.1214/12-AOS1046",
+            "url": "https://doi.org/10.1214/12-AOS1046"
+          },
+          {
+            "title": "Sequential change-point detection in point processes",
+            "authors": "A. Shiryaev, A. Tartakovsky",
+            "year": 2009,
+            "doi": "10.1007/978-3-540-69311-2",
+            "url": "https://doi.org/10.1007/978-3-540-69311-2"
+          },
+          {
+            "title": "Detecting 'sharp' changes in trading intensity in continuous-time models",
+            "authors": "Y. Aït-Sahalia, P. Mykland",
+            "year": 2004,
+            "doi": "10.1093/biomet/azh009",
+            "url": "https://doi.org/10.1093/biomet/azh009"
+          }
+        ],
+        "dependencies": [
+          "Point-process likelihood theory",
+          "Hawkes-process estimation (MLE, EM)",
+          "Sequential hypothesis testing and change-point detection literature"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal real-time calibration of event threshold h under nonstationary baseline intensity.",
+          "Trade-offs between parametric Hawkes forms vs nonparametric intensity surge detectors in live low-latency environments.",
+          "Best corrections for multiple testing in sliding-window GLR for minimizing delay while controlling false alarms."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796060961-kTVPMGAqYQEXAqSEgKOa",
+    "provider_usage": {
+      "prompt_tokens": 1037,
+      "completion_tokens": 5953,
+      "total_tokens": 6990,
+      "cost": 0.01216525,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.01216525,
+        "upstream_inference_prompt_cost": 0.00025925,
+        "upstream_inference_completions_cost": 0.011906
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1037,
+    "output": 5953,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01216525",
+  "cache_fingerprint": "42c868e36911d2340eb4c2e1e8a6f158bab48cb2d9b3c567257cf6441635826a",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

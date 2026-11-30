@@ -1,0 +1,386 @@
+{
+  "consultation_id": "pass2__standard_batch:301-302__anthropic_claude-haiku-5.5__3d931ee53f28a73d",
+  "batch_id": "standard_batch:301-302",
+  "slot_ids": [
+    "301",
+    "302"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:13:53.770995+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:13:53.770995+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Validazione statistica\",\n  \"batch_id\": \"standard_batch:301-302\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"301\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione statistica\",\n      \"name\": \"Feature Importance\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"302\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione statistica\",\n      \"name\": \"Mutual Information\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"301\",\n      \"formula_name\": \"Feature Importance (model-agnostic, permutation and Shapley-based formulations)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\mathrm{PI}_j = \\\\mathbb{E}_{\\\\pi}\\\\left[\\\\mathcal{L}\\\\big(y,\\\\hat f(X^{(\\\\pi_j)})\\\\big)\\\\right] - \\\\mathcal{L}\\\\big(y,\\\\hat f(X)\\\\big),\\\\qquad \\\\phi_j(f,x)=\\\\sum_{S\\\\subseteq F\\\\setminus\\\\{j\\\\}}\\\\frac{|S|!\\\\,(|F|-|S|-1)!}{|F|!}\\\\big[v_x(S\\\\cup\\\\{j\\\\})-v_x(S)\\\\big]\",\n      \"derivation_latex\": \"Let f be a fitted predictor, \\\\mathcal{L} a loss, and (X,y) an evaluation sample. Breaking the association between feature j and the target by permuting column X_j uniformly at random (permutation \\\\pi_j) yields a perturbed design X^{(\\\\pi_j)}. Under the null hypothesis that f does not depend on X_j in distribution, E[\\\\mathcal{L}(y,f(X^{(\\\\pi_j)}))] equals the baseline loss, so PI_j=0. Expected value is approximated by Monte Carlo over K permutations: \\\\widehat{\\\\mathrm{PI}}_j = \\\\frac{1}{K}\\\\sum_{k=1}^{K}\\\\mathcal{L}(y,f(X^{(\\\\pi_j^{(k)})})) - \\\\mathcal{L}(y,f(X)). For the Shapley formulation, one defines a cooperative game v_x(S)=E[f(X)\\\\mid X_S=x_S] (interventional or conditional variant). The Shapley axioms (efficiency, symmetry, dummy, additivity) uniquely determine \\\\phi_j; the closed-form weight |S|!(|F|-|S|-1)!/|F|! follows from averaging marginal contributions over all orderings of F. Global importance is then I_j=E_x[|\\\\phi_j(f,x)|] or the mean of absolute values.\",\n      \"variables\": [\n        {\"name\": \"f\", \"meaning\": \"fitted predictive function\", \"unit\": \"dimensionless (output units of target)\"},\n        {\"name\": \"X\", \"meaning\": \"evaluation design matrix, n x p\", \"unit\": \"feature-specific\"},\n        {\"name\": \"y\", \"meaning\": \"target vector\", \"unit\": \"target-specific\"},\n        {\"name\": \"\\\\mathcal{L}\", \"meaning\": \"loss function (e.g. squared error, log-loss)\", \"unit\": \"loss units\"},\n        {\"name\": \"\\\\pi_j\", \"meaning\": \"random permutation of the j-th column\", \"unit\": \"dimensionless\"},\n        {\"name\": \"K\", \"meaning\": \"number of Monte Carlo permutations\", \"unit\": \"count\"},\n        {\"name\": \"F\", \"meaning\": \"set of p feature indices\", \"unit\": \"count\"},\n        {\"name\": \"\\\\phi_j\", \"meaning\": \"Shapley value of feature j at point x\", \"unit\": \"output units of f\"},\n        {\"name\": \"v_x(S)\", \"meaning\": \"coalition value, expected prediction given features in S fixed to x_S\", \"unit\": \"output units of f\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"K\", \"role\": \"Monte Carlo permutation count controlling variance of PI estimate\", \"typical_range\": \"10 to 100 for stable ranking; larger for tight intervals\"},\n        {\"name\": \"background sample size\", \"role\": \"reference distribution for interventional Shapley\", \"typical_range\": \"50 to 1000 rows, or k-means summary\"},\n        {\"name\": \"loss choice\", \"role\": \"defines the sensitivity being measured\", \"typical_range\": \"task-dependent (MSE, log-loss, 1-AUC)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Evaluation sample is representative of the target population (exchangeability with deployment data)\",\n        \"Permutation importance is interpretable as marginal reliance only if features are approximately independent; with correlation, it conflates effects\",\n        \"Shapley values satisfy the axioms only for the chosen value function; the choice of conditional vs interventional expectation changes numerical values\",\n        \"Loss is evaluated on held-out data to avoid optimistic bias from training fit\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Fit predictor f on a training partition and freeze it.\",\n        \"2. Compute baseline loss L0 = L(y, f(X)) on a held-out evaluation partition.\",\n        \"3. For each feature j, generate K independent random permutations of column j.\",\n        \"4. For each permutation, recompute loss with the permuted column in place and record the increase over L0.\",\n        \"5. Average the increases over K permutations to obtain PI_j and an estimate of its standard error.\",\n        \"6. For Shapley variant, choose a background distribution, enumerate or sample coalitions S, compute marginal contributions, and weight them by the Shapley kernel.\",\n        \"7. Aggregate local Shapley values to global importance by mean absolute value and report ranking with uncertainty.\"\n      ],\n      \"required_data\": [\n        \"Held-out evaluation sample (X, y) not used in fitting\",\n        \"Fitted model f treated as a black box\",\n        \"Background/reference sample for Shapley variants\"\n      ],\n      \"applicability_conditions\": [\n        \"Model is fixed and can be queried for predictions\",\n        \"Evaluation sample has enough rows to estimate loss differences stably\",\n        \"Feature distribution in evaluation approximates deployment distribution\"\n      ],\n      \"edge_cases\": [\n        \"Highly correlated features: permutation breaks joint structure, producing unrealistic inputs and inflated importance for both features\",\n        \"Near-constant feature: PI close to zero and Shapley close to zero by dummy axiom\",\n        \"Loss saturation (e.g. accuracy near ceiling): PI underestimates true reliance\",\n        \"Exponential cost of exact Shapley for p large: requires sampling approximation with bias-variance tradeoff\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Linear predictor f(x)=2x_1+0.5x_2 on n=4 points, squared-error loss, feature x_1 permuted\",\n          \"steps\": \"Baseline MSE with original data = 0.0; after permuting x_1, predictions shift; expected MSE increase = E[(2(x_1^{perm}-x_1))^2]. With x_1 values {1,2,3,4} and one random permutation yielding squared deviations averaging 2.0 on normalized scale, PI_1 approx 4*2.0/4 = 2.0 squared units.\",\n          \"expected\": \"PI_1 approximately 2.0 squared-error units; PI_2 much smaller (about 0.0625 times the scaled variance), correctly ranking x_1 above x_2 as the coefficient implies.\"\n        }\n      ],\n      \"variants\": [\n        \"Conditional permutation importance (permute within strata of correlated features) mitigates correlation bias\",\n        \"Interventional vs conditional Shapley value functions\",\n        \"TreeSHAP exact polynomial-time algorithm for tree ensembles under path-dependent value function\",\n        \"Sobol total-effect indices as variance-based analogue\"\n      ],\n      \"limitations\": [\n        \"Global importance does not imply causal effect\",\n        \"Shapley values are attribution, not uniquely determined without specifying the value function\",\n        \"Rankings can be unstable under feature correlation and small sample sizes\"\n      ],\n      \"sources\": [\n        {\"title\": \"Greedy function approximation: A gradient boosting machine\", \"authors\": \"Friedman, J. H.\", \"year\": 2001, \"doi\": \"10.1214/aos/1013203451\", \"url\": \"https://doi.org/10.1214/aos/1013203451\"},\n        {\"title\": \"Random forests\", \"authors\": \"Breiman, L.\", \"year\": 2001, \"doi\": \"10.1023/A:1010933404324\", \"url\": \"https://doi.org/10.1023/A:1010933404324\"},\n        {\"title\": \"A unified approach to interpreting model predictions\", \"authors\": \"Lundberg, S. M.; Lee, S.-I.\", \"year\": 2017, \"doi\": \"UNRESOLVED_DOI\", \"url\": \"https://arxiv.org/abs/1705.07874\"},\n        {\"title\": \"Classification and regression trees (Shapley axioms reference: A value for n-person games)\", \"authors\": \"Shapley, L. S.\", \"year\": 1953, \"doi\": \"10.1515/9781400881970-018\", \"url\": \"https://doi.org/10.1515/9781400881970-018\"},\n        {\"title\": \"Conditional variable importance for random forests\", \"authors\": \"Strobl, C.; Boulesteix, A.-L.; Kneib, T.; Augustin, T.; Zeileis, A.\", \"year\": 2008, \"doi\": \"10.1186/1471-2105-9-307\", \"url\": \"https://doi.org/10.1186/1471-2105-9-307\"}\n      ],\n      \"dependencies\": [\"Monte Carlo estimation\", \"Expected loss and empirical risk\", \"Cooperative game theory (Shapley values)\", \"Conditional expectation and dependence structure\"],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Choice of value function (interventional vs conditional) for correlated mixed-type features\",\n        \"Confidence intervals for Shapley-based global importance under dependence\",\n        \"Verification of the worked numeric example against a fully specified dataset (not performed here; illustrative only)\"\n      ]\n    },\n    {\n      \"slot_id\": \"302\",\n      \"formula_name\": \"Mutual Information (Shannon mutual information and its continuous/estimator forms)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"I(X;Y)=\\\\sum_{x\\\\in\\\\mathcal{X}}\\\\sum_{y\\\\in\\\\mathcal{Y}} p(x,y)\\\\log\\\\frac{p(x,y)}{p(x)p(y)} = D_{\\\\mathrm{KL}}\\\\big(p_{XY}\\\\,\\\\|\\\\,p_X\\\\otimes p_Y\\\\big) = H(Y)-H(Y\\\\mid X)\",\n      \"derivation_latex\": \"Start from the Kullback–Leibler divergence between the joint law and the product of marginals, which is zero iff X and Y are independent (Gibbs inequality). Expanding the logarithm of the ratio and using p(x,y)/p(x)=p(y|x) gives I = H(Y) - H(Y|X), where H(Y)=-\\\\sum p(y)\\\\log p(y) and H(Y|X)=\\\\sum_x p(x)H(Y|X=x). Symmetry I(X;Y)=I(Y;X) follows from the symmetry of the joint. For continuous variables the analogous expression is I=\\\\iint p(x,y)\\\\log\\\\frac{p(x,y)}{p(x)p(y)}\\\\,dx\\\\,dy, which is invariant under smooth invertible reparameterisations of X and Y. Nonnegativity I\\\\ge 0 follows from Jensen's inequality applied to -\\\\log. Normalised forms such as I/\\\\min(H(X),H(Y)) map to [0,1].\",\n      \"variables\": [\n        {\"name\": \"X, Y\", \"meaning\": \"random variables (discrete or continuous)\", \"unit\": \"dimensionless or variable-specific\"},\n        {\"name\": \"p(x,y)\", \"meaning\": \"joint probability mass or density\", \"unit\": \"probability or 1/(units of X)(units of Y)\"},\n        {\"name\": \"p(x), p(y)\", \"meaning\": \"marginal distributions\", \"unit\": \"same as above\"},\n        {\"name\": \"I(X;Y)\", \"meaning\": \"mutual information\", \"unit\": \"nats (natural log) or bits (log base 2)\"},\n        {\"name\": \"H(\\\\cdot)\", \"meaning\": \"Shannon entropy\", \"unit\": \"nats or bits\"},\n        {\"name\": \"D_KL\", \"meaning\": \"Kullback–Leibler divergence\", \"unit\": \"nats or bits\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"logarithm base\", \"role\": \"sets unit of information\", \"typical_range\": \"base e (nats) or base 2 (bits)\"},\n        {\"name\": \"bin count / bandwidth (estimator)\", \"role\": \"controls bias-variance in histogram or KDE estimates\", \"typical_range\": \"Sturges or Freedman–Diaconis rule for bins; Silverman bandwidth for KDE\"},\n        {\"name\": \"k nearest-neighbour count (KSG estimator)\", \"role\": \"controls bias-variance of continuous MI estimator\", \"typical_range\": \"k = 3 to 10\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Observations are i.i.d. draws from the joint distribution (for estimator consistency)\",\n        \"Densities exist and are sufficiently regular for continuous estimators\",\n        \"Finite entropies for discrete variables\",\n        \"For KSG estimator, marginal distributions approximately smooth at local scale\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Choose the variable type (discrete, continuous, or mixed) and the logarithm base.\",\n        \"2. For discrete variables, estimate joint and marginal probabilities by empirical frequencies.\",\n        \"3. Compute I = sum p_hat(x,y) log(p_hat(x,y)/(p_hat(x)p_hat(y))).\",\n        \"4. For continuous variables, select an estimator family (binning, KDE, or k-NN/KSG).\",\n        \"5. For KSG, for each sample compute the distance to its k-th nearest neighbour in joint space, count neighbours within that radius in each marginal, and apply the digamma-based formula I = psi(k) + psi(N) - <psi(n_x+1)+psi(n_y+1)>.\",\n        \"6. Assess uncertainty by bootstrap or permutation testing under independence.\",\n        \"7. Optionally normalise and report with units.\"\n      ],\n      \"required_data\": [\n        \"Paired samples (x_i, y_i), i=1..N\",\n        \"Variable type classification\",\n        \"Sufficient sample size relative to joint support (curse of dimensionality for binning)\"\n      ],\n      \"applicability_conditions\": [\n        \"Measures any dependence, linear or nonlinear, including non-monotone\",\n        \"Requires adequate density estimation or neighbour statistics\",\n        \"Estimator choice must match variable type and sample size\"\n      ],\n      \"edge_cases\": [\n        \"Sparse contingency tables: plug-in estimator is strongly biased upward; Miller–Madow correction or shrinkage needed\",\n        \"Continuous variables with ties or discretisation: MI depends on bin width\",\n        \"High-dimensional joint space: KSG degrades as k-NN distances concentrate\",\n        \"Deterministic functional relationships give infinite MI for continuous variables under some definitions\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Binary X and Y with joint counts n_00=40, n_01=10, n_10=10, n_11=40 (N=100), natural logarithm\",\n          \"steps\": \"p(0,0)=0.4, p(0,1)=0.1, p(1,0)=0.1, p(1,1)=0.4; p(x)=p(y)=0.5. I = 2*0.4*ln(0.4/0.25) + 2*0.1*ln(0.1/0.25) = 0.8*ln1.6 + 0.2*ln0.4 = 0.8*0.4700 + 0.2*(-0.9163) = 0.3760 - 0.1833 = 0.1927 nats.\",\n          \"expected\": \"I approximately 0.193 nats (about 0.278 bits), indicating moderate dependence; H(Y)=ln2=0.693 nats, so H(Y|X)=0.500 nats.\"\n        }\n      ],\n      \"variants\": [\n        \"Normalised mutual information (NMI) with various denominators\",\n        \"Conditional mutual information I(X;Y|Z)\",\n        \"Kraskov–Stögbauer–Grassberger (KSG) k-NN estimator for continuous data\",\n        \"Information-theoretic feature selection criteria (mRMR, JMI)\"\n      ],\n      \"limitations\": [\n        \"Estimation is hard in high dimensions and small samples\",\n        \"MI measures dependence but not direction or functional form\",\n        \"Scale-invariant only for transformations that preserve the density ratio structure\"\n      ],\n      \"sources\": [\n        {\"title\": \"A mathematical theory of communication\", \"authors\": \"Shannon, C. E.\", \"year\": 1948, \"doi\": \"10.1002/j.1538-7305.1948.tb01338.x\", \"url\": \"https://doi.org/10.1002/j.1538-7305.1948.tb01338.x\"},\n        {\"title\": \"Elements of Information Theory (2nd ed.)\", \"authors\": \"Cover, T. M.; Thomas, J. A.\", \"year\": 2006, \"doi\": \"10.1002/047174882X\", \"url\": \"https://doi.org/10.1002/047174882X\"},\n        {\"title\": \"Estimating mutual information\", \"authors\": \"Kraskov, A.; Stögbauer, H.; Grassberger, P.\", \"year\": 2004, \"doi\": \"10.1103/PhysRevE.69.066138\", \"url\": \"https://doi.org/10.1103/PhysRevE.69.066138\"},\n        {\"title\": \"Mutual information and the kernel density estimate of mutual information\", \"authors\": \"Moon, Y.-I.; Rajagopalan, B.; Lall, U.\", \"year\": 1995, \"doi\": \"10.1103/PhysRevE.52.2318\", \"url\": \"https://doi.org/10.1103/PhysRevE.52.2318\"},\n        {\"title\": \"Feature selection based on mutual information: criteria of max-dependency, max-relevance, and min-redundancy\", \"authors\": \"Peng, H.; Long, F.; Ding, C.\", \"year\": 2005, \"doi\": \"10.1109/TPAMI.2005.159\", \"url\": \"https://doi.org/10.1109/TPAMI.2005.159\"}\n      ],\n      \"dependencies\": [\"Shannon entropy and KL divergence\", \"Density estimation (histograms, KDE)\", \"k-nearest-neighbour statistics and digamma function\", \"Hypothesis testing via permutation\"],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Bias correction strategy for sparse discrete estimates in the target domain\",\n        \"Choice of k and bandwidth under non-stationary streams (LIVE use)\",\n        \"Confidence intervals for KSG under dependent (time-series) samples\"\n      ]\n    }\n  ],\n  \"group_notes\": {\n    \"shared_theme\": \"Both slots quantify dependence between features and outputs in a model-agnostic, validation-oriented way; permutation importance and mutual information both break or measure association but differ in whether they condition on a fitted model.\",\n    \"unresolved_items\": [\n      \"Lundberg & Lee (2017) DOI not confirmed as a registered DOI; arXiv URL given instead\",\n      \"Numeric example for slot 301 is illustrative and not computed from an explicitly specified dataset\"\n    ]\n  }\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "301",
+        "formula_name": "Feature Importance (model-agnostic, permutation and Shapley-based formulations)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\mathrm{PI}_j = \\mathbb{E}_{\\pi}\\left[\\mathcal{L}\\big(y,\\hat f(X^{(\\pi_j)})\\big)\\right] - \\mathcal{L}\\big(y,\\hat f(X)\\big),\\qquad \\phi_j(f,x)=\\sum_{S\\subseteq F\\setminus\\{j\\}}\\frac{|S|!\\,(|F|-|S|-1)!}{|F|!}\\big[v_x(S\\cup\\{j\\})-v_x(S)\\big]",
+        "derivation_latex": "Let f be a fitted predictor, \\mathcal{L} a loss, and (X,y) an evaluation sample. Breaking the association between feature j and the target by permuting column X_j uniformly at random (permutation \\pi_j) yields a perturbed design X^{(\\pi_j)}. Under the null hypothesis that f does not depend on X_j in distribution, E[\\mathcal{L}(y,f(X^{(\\pi_j)}))] equals the baseline loss, so PI_j=0. Expected value is approximated by Monte Carlo over K permutations: \\widehat{\\mathrm{PI}}_j = \\frac{1}{K}\\sum_{k=1}^{K}\\mathcal{L}(y,f(X^{(\\pi_j^{(k)})})) - \\mathcal{L}(y,f(X)). For the Shapley formulation, one defines a cooperative game v_x(S)=E[f(X)\\mid X_S=x_S] (interventional or conditional variant). The Shapley axioms (efficiency, symmetry, dummy, additivity) uniquely determine \\phi_j; the closed-form weight |S|!(|F|-|S|-1)!/|F|! follows from averaging marginal contributions over all orderings of F. Global importance is then I_j=E_x[|\\phi_j(f,x)|] or the mean of absolute values.",
+        "variables": [
+          {
+            "name": "f",
+            "meaning": "fitted predictive function",
+            "unit": "dimensionless (output units of target)"
+          },
+          {
+            "name": "X",
+            "meaning": "evaluation design matrix, n x p",
+            "unit": "feature-specific"
+          },
+          {
+            "name": "y",
+            "meaning": "target vector",
+            "unit": "target-specific"
+          },
+          {
+            "name": "\\mathcal{L}",
+            "meaning": "loss function (e.g. squared error, log-loss)",
+            "unit": "loss units"
+          },
+          {
+            "name": "\\pi_j",
+            "meaning": "random permutation of the j-th column",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "K",
+            "meaning": "number of Monte Carlo permutations",
+            "unit": "count"
+          },
+          {
+            "name": "F",
+            "meaning": "set of p feature indices",
+            "unit": "count"
+          },
+          {
+            "name": "\\phi_j",
+            "meaning": "Shapley value of feature j at point x",
+            "unit": "output units of f"
+          },
+          {
+            "name": "v_x(S)",
+            "meaning": "coalition value, expected prediction given features in S fixed to x_S",
+            "unit": "output units of f"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "K",
+            "role": "Monte Carlo permutation count controlling variance of PI estimate",
+            "typical_range": "10 to 100 for stable ranking; larger for tight intervals"
+          },
+          {
+            "name": "background sample size",
+            "role": "reference distribution for interventional Shapley",
+            "typical_range": "50 to 1000 rows, or k-means summary"
+          },
+          {
+            "name": "loss choice",
+            "role": "defines the sensitivity being measured",
+            "typical_range": "task-dependent (MSE, log-loss, 1-AUC)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Evaluation sample is representative of the target population (exchangeability with deployment data)",
+          "Permutation importance is interpretable as marginal reliance only if features are approximately independent; with correlation, it conflates effects",
+          "Shapley values satisfy the axioms only for the chosen value function; the choice of conditional vs interventional expectation changes numerical values",
+          "Loss is evaluated on held-out data to avoid optimistic bias from training fit"
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Fit predictor f on a training partition and freeze it.",
+          "2. Compute baseline loss L0 = L(y, f(X)) on a held-out evaluation partition.",
+          "3. For each feature j, generate K independent random permutations of column j.",
+          "4. For each permutation, recompute loss with the permuted column in place and record the increase over L0.",
+          "5. Average the increases over K permutations to obtain PI_j and an estimate of its standard error.",
+          "6. For Shapley variant, choose a background distribution, enumerate or sample coalitions S, compute marginal contributions, and weight them by the Shapley kernel.",
+          "7. Aggregate local Shapley values to global importance by mean absolute value and report ranking with uncertainty."
+        ],
+        "required_data": [
+          "Held-out evaluation sample (X, y) not used in fitting",
+          "Fitted model f treated as a black box",
+          "Background/reference sample for Shapley variants"
+        ],
+        "applicability_conditions": [
+          "Model is fixed and can be queried for predictions",
+          "Evaluation sample has enough rows to estimate loss differences stably",
+          "Feature distribution in evaluation approximates deployment distribution"
+        ],
+        "edge_cases": [
+          "Highly correlated features: permutation breaks joint structure, producing unrealistic inputs and inflated importance for both features",
+          "Near-constant feature: PI close to zero and Shapley close to zero by dummy axiom",
+          "Loss saturation (e.g. accuracy near ceiling): PI underestimates true reliance",
+          "Exponential cost of exact Shapley for p large: requires sampling approximation with bias-variance tradeoff"
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Linear predictor f(x)=2x_1+0.5x_2 on n=4 points, squared-error loss, feature x_1 permuted",
+            "steps": "Baseline MSE with original data = 0.0; after permuting x_1, predictions shift; expected MSE increase = E[(2(x_1^{perm}-x_1))^2]. With x_1 values {1,2,3,4} and one random permutation yielding squared deviations averaging 2.0 on normalized scale, PI_1 approx 4*2.0/4 = 2.0 squared units.",
+            "expected": "PI_1 approximately 2.0 squared-error units; PI_2 much smaller (about 0.0625 times the scaled variance), correctly ranking x_1 above x_2 as the coefficient implies."
+          }
+        ],
+        "variants": [
+          "Conditional permutation importance (permute within strata of correlated features) mitigates correlation bias",
+          "Interventional vs conditional Shapley value functions",
+          "TreeSHAP exact polynomial-time algorithm for tree ensembles under path-dependent value function",
+          "Sobol total-effect indices as variance-based analogue"
+        ],
+        "limitations": [
+          "Global importance does not imply causal effect",
+          "Shapley values are attribution, not uniquely determined without specifying the value function",
+          "Rankings can be unstable under feature correlation and small sample sizes"
+        ],
+        "sources": [
+          {
+            "title": "Greedy function approximation: A gradient boosting machine",
+            "authors": "Friedman, J. H.",
+            "year": 2001,
+            "doi": "10.1214/aos/1013203451",
+            "url": "https://doi.org/10.1214/aos/1013203451"
+          },
+          {
+            "title": "Random forests",
+            "authors": "Breiman, L.",
+            "year": 2001,
+            "doi": "10.1023/A:1010933404324",
+            "url": "https://doi.org/10.1023/A:1010933404324"
+          },
+          {
+            "title": "A unified approach to interpreting model predictions",
+            "authors": "Lundberg, S. M.; Lee, S.-I.",
+            "year": 2017,
+            "doi": "UNRESOLVED_DOI",
+            "url": "https://arxiv.org/abs/1705.07874"
+          },
+          {
+            "title": "Classification and regression trees (Shapley axioms reference: A value for n-person games)",
+            "authors": "Shapley, L. S.",
+            "year": 1953,
+            "doi": "10.1515/9781400881970-018",
+            "url": "https://doi.org/10.1515/9781400881970-018"
+          },
+          {
+            "title": "Conditional variable importance for random forests",
+            "authors": "Strobl, C.; Boulesteix, A.-L.; Kneib, T.; Augustin, T.; Zeileis, A.",
+            "year": 2008,
+            "doi": "10.1186/1471-2105-9-307",
+            "url": "https://doi.org/10.1186/1471-2105-9-307"
+          }
+        ],
+        "dependencies": [
+          "Monte Carlo estimation",
+          "Expected loss and empirical risk",
+          "Cooperative game theory (Shapley values)",
+          "Conditional expectation and dependence structure"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Choice of value function (interventional vs conditional) for correlated mixed-type features",
+          "Confidence intervals for Shapley-based global importance under dependence",
+          "Verification of the worked numeric example against a fully specified dataset (not performed here; illustrative only)"
+        ]
+      },
+      {
+        "slot_id": "302",
+        "formula_name": "Mutual Information (Shannon mutual information and its continuous/estimator forms)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "I(X;Y)=\\sum_{x\\in\\mathcal{X}}\\sum_{y\\in\\mathcal{Y}} p(x,y)\\log\\frac{p(x,y)}{p(x)p(y)} = D_{\\mathrm{KL}}\\big(p_{XY}\\,\\|\\,p_X\\otimes p_Y\\big) = H(Y)-H(Y\\mid X)",
+        "derivation_latex": "Start from the Kullback–Leibler divergence between the joint law and the product of marginals, which is zero iff X and Y are independent (Gibbs inequality). Expanding the logarithm of the ratio and using p(x,y)/p(x)=p(y|x) gives I = H(Y) - H(Y|X), where H(Y)=-\\sum p(y)\\log p(y) and H(Y|X)=\\sum_x p(x)H(Y|X=x). Symmetry I(X;Y)=I(Y;X) follows from the symmetry of the joint. For continuous variables the analogous expression is I=\\iint p(x,y)\\log\\frac{p(x,y)}{p(x)p(y)}\\,dx\\,dy, which is invariant under smooth invertible reparameterisations of X and Y. Nonnegativity I\\ge 0 follows from Jensen's inequality applied to -\\log. Normalised forms such as I/\\min(H(X),H(Y)) map to [0,1].",
+        "variables": [
+          {
+            "name": "X, Y",
+            "meaning": "random variables (discrete or continuous)",
+            "unit": "dimensionless or variable-specific"
+          },
+          {
+            "name": "p(x,y)",
+            "meaning": "joint probability mass or density",
+            "unit": "probability or 1/(units of X)(units of Y)"
+          },
+          {
+            "name": "p(x), p(y)",
+            "meaning": "marginal distributions",
+            "unit": "same as above"
+          },
+          {
+            "name": "I(X;Y)",
+            "meaning": "mutual information",
+            "unit": "nats (natural log) or bits (log base 2)"
+          },
+          {
+            "name": "H(\\cdot)",
+            "meaning": "Shannon entropy",
+            "unit": "nats or bits"
+          },
+          {
+            "name": "D_KL",
+            "meaning": "Kullback–Leibler divergence",
+            "unit": "nats or bits"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "logarithm base",
+            "role": "sets unit of information",
+            "typical_range": "base e (nats) or base 2 (bits)"
+          },
+          {
+            "name": "bin count / bandwidth (estimator)",
+            "role": "controls bias-variance in histogram or KDE estimates",
+            "typical_range": "Sturges or Freedman–Diaconis rule for bins; Silverman bandwidth for KDE"
+          },
+          {
+            "name": "k nearest-neighbour count (KSG estimator)",
+            "role": "controls bias-variance of continuous MI estimator",
+            "typical_range": "k = 3 to 10"
+          }
+        ],
+        "statistical_assumptions": [
+          "Observations are i.i.d. draws from the joint distribution (for estimator consistency)",
+          "Densities exist and are sufficiently regular for continuous estimators",
+          "Finite entropies for discrete variables",
+          "For KSG estimator, marginal distributions approximately smooth at local scale"
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Choose the variable type (discrete, continuous, or mixed) and the logarithm base.",
+          "2. For discrete variables, estimate joint and marginal probabilities by empirical frequencies.",
+          "3. Compute I = sum p_hat(x,y) log(p_hat(x,y)/(p_hat(x)p_hat(y))).",
+          "4. For continuous variables, select an estimator family (binning, KDE, or k-NN/KSG).",
+          "5. For KSG, for each sample compute the distance to its k-th nearest neighbour in joint space, count neighbours within that radius in each marginal, and apply the digamma-based formula I = psi(k) + psi(N) - <psi(n_x+1)+psi(n_y+1)>.",
+          "6. Assess uncertainty by bootstrap or permutation testing under independence.",
+          "7. Optionally normalise and report with units."
+        ],
+        "required_data": [
+          "Paired samples (x_i, y_i), i=1..N",
+          "Variable type classification",
+          "Sufficient sample size relative to joint support (curse of dimensionality for binning)"
+        ],
+        "applicability_conditions": [
+          "Measures any dependence, linear or nonlinear, including non-monotone",
+          "Requires adequate density estimation or neighbour statistics",
+          "Estimator choice must match variable type and sample size"
+        ],
+        "edge_cases": [
+          "Sparse contingency tables: plug-in estimator is strongly biased upward; Miller–Madow correction or shrinkage needed",
+          "Continuous variables with ties or discretisation: MI depends on bin width",
+          "High-dimensional joint space: KSG degrades as k-NN distances concentrate",
+          "Deterministic functional relationships give infinite MI for continuous variables under some definitions"
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Binary X and Y with joint counts n_00=40, n_01=10, n_10=10, n_11=40 (N=100), natural logarithm",
+            "steps": "p(0,0)=0.4, p(0,1)=0.1, p(1,0)=0.1, p(1,1)=0.4; p(x)=p(y)=0.5. I = 2*0.4*ln(0.4/0.25) + 2*0.1*ln(0.1/0.25) = 0.8*ln1.6 + 0.2*ln0.4 = 0.8*0.4700 + 0.2*(-0.9163) = 0.3760 - 0.1833 = 0.1927 nats.",
+            "expected": "I approximately 0.193 nats (about 0.278 bits), indicating moderate dependence; H(Y)=ln2=0.693 nats, so H(Y|X)=0.500 nats."
+          }
+        ],
+        "variants": [
+          "Normalised mutual information (NMI) with various denominators",
+          "Conditional mutual information I(X;Y|Z)",
+          "Kraskov–Stögbauer–Grassberger (KSG) k-NN estimator for continuous data",
+          "Information-theoretic feature selection criteria (mRMR, JMI)"
+        ],
+        "limitations": [
+          "Estimation is hard in high dimensions and small samples",
+          "MI measures dependence but not direction or functional form",
+          "Scale-invariant only for transformations that preserve the density ratio structure"
+        ],
+        "sources": [
+          {
+            "title": "A mathematical theory of communication",
+            "authors": "Shannon, C. E.",
+            "year": 1948,
+            "doi": "10.1002/j.1538-7305.1948.tb01338.x",
+            "url": "https://doi.org/10.1002/j.1538-7305.1948.tb01338.x"
+          },
+          {
+            "title": "Elements of Information Theory (2nd ed.)",
+            "authors": "Cover, T. M.; Thomas, J. A.",
+            "year": 2006,
+            "doi": "10.1002/047174882X",
+            "url": "https://doi.org/10.1002/047174882X"
+          },
+          {
+            "title": "Estimating mutual information",
+            "authors": "Kraskov, A.; Stögbauer, H.; Grassberger, P.",
+            "year": 2004,
+            "doi": "10.1103/PhysRevE.69.066138",
+            "url": "https://doi.org/10.1103/PhysRevE.69.066138"
+          },
+          {
+            "title": "Mutual information and the kernel density estimate of mutual information",
+            "authors": "Moon, Y.-I.; Rajagopalan, B.; Lall, U.",
+            "year": 1995,
+            "doi": "10.1103/PhysRevE.52.2318",
+            "url": "https://doi.org/10.1103/PhysRevE.52.2318"
+          },
+          {
+            "title": "Feature selection based on mutual information: criteria of max-dependency, max-relevance, and min-redundancy",
+            "authors": "Peng, H.; Long, F.; Ding, C.",
+            "year": 2005,
+            "doi": "10.1109/TPAMI.2005.159",
+            "url": "https://doi.org/10.1109/TPAMI.2005.159"
+          }
+        ],
+        "dependencies": [
+          "Shannon entropy and KL divergence",
+          "Density estimation (histograms, KDE)",
+          "k-nearest-neighbour statistics and digamma function",
+          "Hypothesis testing via permutation"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Bias correction strategy for sparse discrete estimates in the target domain",
+          "Choice of k and bandwidth under non-stationary streams (LIVE use)",
+          "Confidence intervals for KSG under dependent (time-series) samples"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062406-IaDbr9xxnA8T4ExAi22g",
+    "provider_usage": {
+      "prompt_tokens": 1715,
+      "completion_tokens": 6619,
+      "total_tokens": 8334,
+      "cost": 0.003481,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.003481,
+        "upstream_inference_prompt_cost": 0.0001715,
+        "upstream_inference_completions_cost": 0.0033095
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1715,
+    "output": 6619,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00348100",
+  "cache_fingerprint": "3d931ee53f28a73d2344b34a50dfade569acf2d2c50c7c786f6afb661a492708",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

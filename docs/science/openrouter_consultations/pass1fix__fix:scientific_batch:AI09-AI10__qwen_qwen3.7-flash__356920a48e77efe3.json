@@ -1,0 +1,296 @@
+{
+  "consultation_id": "pass1fix__fix:scientific_batch:AI09-AI10__qwen_qwen3.7-flash__356920a48e77efe3",
+  "batch_id": "fix:scientific_batch:AI09-AI10",
+  "slot_ids": [
+    "AI09",
+    "AI10"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:32:54.171720+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:32:54.171720+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"SCIENTIFIC_COMPONENT\",\n  \"category\": \"Advanced Artificial Intelligence\",\n  \"batch_id\": \"fix:scientific_batch:AI09-AI10\",\n  \"batch_kind\": \"scientific_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"AI09\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Advanced Artificial Intelligence\",\n      \"name\": \"Transfer Learning\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"AI10\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Advanced Artificial Intelligence\",\n      \"name\": \"Meta-Learning\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"AI09\",\n      \"formula_name\": \"Fine-Tuning with Regularized Empirical Risk Minimization (Domain Adaptation Framework)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\mathcal{L}_{target}(\\\\theta) = \\\\frac{1}{n_T} \\\\sum_{i=1}^{n_T} \\\\ell(f_\\\\theta(x_i^T), y_i^T) + \\\\lambda \\\\Omega(\\\\theta, \\\\theta_S)\",\n      \"derivation_latex\": \"Transfer learning aims to improve generalization on a target domain $D_T$ by leveraging knowledge from a source domain $D_S$. Let $h \\\\in \\\\mathcal{H}$ be the hypothesis parameterized by $\\\\theta$. The standard ERM principle minimizes empirical risk on $D_T$: $R_T(h) = \\\\mathbb{E}_{(x,y) \\\\sim D_T}[\\\\ell(h(x), y)]$. However, when $n_T$ is small, variance is high. We incorporate prior knowledge from $D_S$ via a regularization term $\\\\Omega(\\\\theta, \\\\theta_S)$, where $\\\\theta_S$ are parameters optimized on $D_S$. This creates a biased estimator that reduces variance at the cost of potential bias if domains differ significantly. The hyperparameter $\\\\lambda$ controls the trade-off between fitting the target data and staying close to the source solution.\",\n      \"variables\": [\n        {\"name\": \"\\\\theta\", \"meaning\": \"Model parameters (weights/biases)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\theta_S\", \"meaning\": \"Pre-trained source model parameters\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\ell\", \"meaning\": \"Loss function (e.g., Cross-Entropy, MSE)\", \"unit\": \"loss units\"},\n        {\"name\": \"x_i^T, y_i^T\", \"meaning\": \"Target domain input-output pair\", \"unit\": \"data units\"},\n        {\"name\": \"n_T\", \"meaning\": \"Number of samples in target dataset\", \"unit\": \"count\"},\n        {\"name\": \"\\\\lambda\", \"meaning\": \"Regularization strength coefficient\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\lambda\", \"role\": \"Controls distance from source weights\", \"typical_range\": \"[1e-4, 1.0]\"},\n        {\"name\": \"\\\\alpha\", \"role\": \"Learning rate for fine-tuning\", \"typical_range\": \"[1e-5, 1e-2]\"},\n        {\"name\": \"\\\\Omega\", \"role\": \"Regularizer type (L2, KL-divergence)\", \"typical_range\": \"N/A\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Source and target distributions share some latent structure or feature space.\",\n        \"The loss landscape is convex or locally convex around the optimum.\",\n        \"Data is i.i.d. within each domain.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Train initial model $M_S$ on source dataset $D_S$ to obtain parameters $\\\\theta_S$.\",\n        \"2. Initialize target model parameters $\\\\theta_0 = \\\\theta_S$.\",\n        \"3. Define the regularized objective function combining target loss and distance metric.\",\n        \"4. Compute gradients of the total loss with respect to $\\\\theta$ using backpropagation.\",\n        \"5. Update $\\\\theta$ using an optimizer (e.g., SGD, Adam) with a reduced learning rate.\",\n        \"6. Iterate until convergence on target validation set.\"\n      ],\n      \"required_data\": [\n        \"Source domain labeled dataset $D_S$\",\n        \"Target domain labeled dataset $D_T$\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable when target data is scarce but source data is abundant.\",\n        \"Requires semantic similarity between source and target tasks.\"\n      ],\n      \"edge_cases\": [\n        \"Negative transfer: If domains are dissimilar, $\\\\theta_S$ may mislead optimization.\",\n        \"Overfitting: If $\\\\lambda$ is too low and $n_T$ is very small.\",\n        \"Catastrophic forgetting: Forgetting source knowledge entirely if $\\\\lambda=0$.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Image classification. Source: ImageNet ($n_S=1.2M$). Target: Medical X-rays ($n_T=500$). Loss: Cross-Entropy. Regularizer: L2 penalty on weight differences.\",\n          \"steps\": \"Let $\\\\theta_S$ be ResNet-50 weights. Target loss $L_T = -\\\\sum y \\\\log \\\\hat{y}$. Regularizer $\\\\Omega = ||\\\\theta - \\\\theta_S||_2^2$. Set $\\\\lambda = 0.01$. Gradient descent step: $\\\\theta_{t+1} = \\\\theta_t - \\\\alpha (\\\\nabla L_T + 2\\\\lambda(\\\\theta_t - \\\\theta_S))$.\",\n          \"expected\": \"Convergence to a local minimum closer to $\\\\theta_S$ than random initialization, improving accuracy over training from scratch.\"\n        }\n      ],\n      \"variants\": [\n        \"Feature Extraction: Freeze $\\\\theta_S$, only train classifier head.\",\n        \"Multi-task Learning: Joint optimization of source and target losses.\",\n        \"Domain Adversarial Training: Minimizing domain discriminator loss.\"\n      ],\n      \"limitations\": [\n        \"Does not explicitly model distribution shift.\",\n        \"Computationally expensive if retraining full network.\",\n        \"Sensitive to hyperparameter $\\\\lambda$.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"A Survey on Transfer Learning\",\n          \"authors\": [\"Pan, S. J.\", \"Yang, Q.\"],\n          \"year\": 2010,\n          \"doi\": \"10.1109/TKDE.2009.191\",\n          \"url\": \"https://ieeexplore.ieee.org/document/5278826\"\n        }\n      ],\n      \"dependencies\": [\n        \"Supervised Learning\",\n        \"Optimization Theory\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"How to automatically tune $\\\\lambda$ based on domain divergence metrics?\"\n      ]\n    },\n    {\n      \"slot_id\": \"AI10\",\n      \"formula_name\": \"Model-Agnostic Meta-Learning (MAML) Inner-Outer Loop Optimization\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\theta^* = \\\\arg\\\\min_{\\\\theta} \\\\sum_{T_i \\\\sim p(T)} \\\\left[ \\\\underbrace{\\\\mathcal{L}_i(f_{\\\\theta - \\\\alpha \\\\nabla_\\\\theta \\\\mathcal{L}_i(f_\\\\theta)})}_{\\\\text{Task Performance after Adaptation}} \\\\right]\",\n      \"derivation_latex\": \"Meta-learning seeks to learn an initialization $\\\\theta$ such that few gradient steps lead to good performance on new tasks $T_i$. Let $\\\\mathcal{L}_i(\\\\phi)$ be the loss on task $T_i$ with parameters $\\\\phi$. The adapted parameters for task $i$ are $\\\\theta'_i = \\\\theta - \\\\alpha \\\\nabla_\\\\theta \\\\mathcal{L}_i(\\\\theta)$, where $\\\\alpha$ is the inner-loop learning rate. The meta-objective is to minimize the loss of these adapted parameters on the same task (or a validation set): $\\\\mathcal{L}_i(\\\\theta'_i)$. By applying the chain rule, the gradient of the meta-loss w.r.t $\\\\theta$ involves second-order derivatives: $\\\\nabla_\\\\theta \\\\mathcal{L}_i(\\\\theta'_i) = \\\\nabla_\\\\theta \\\\mathcal{L}_i(\\\\theta - \\\\alpha \\\\nabla_\\\\theta \\\\mathcal{L}_i(\\\\theta))$. This encourages $\\\\theta$ to lie in a region of the parameter space where the loss surface is smooth and steeply descending towards the optimum for many tasks.\",\n      \"variables\": [\n        {\"name\": \"\\\\theta\", \"meaning\": \"Meta-initialization parameters\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\theta'_i\", \"meaning\": \"Adapted parameters for task $i$\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\alpha\", \"meaning\": \"Inner-loop learning rate\", \"unit\": \"learning rate units\"},\n        {\"name\": \"\\\\mathcal{L}_i\", \"meaning\": \"Loss function for task $T_i$\", \"unit\": \"loss units\"},\n        {\"name\": \"p(T)\", \"meaning\": \"Distribution over tasks\", \"unit\": \"probability density\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\alpha\", \"role\": \"Step size for adaptation\", \"typical_range\": \"[0.001, 0.1]\"},\n        {\"name\": \"k\", \"role\": \"Number of inner-loop gradient steps\", \"typical_range\": \"[1, 5]\"},\n        {\"name\": \"\\\\beta\", \"role\": \"Meta-learning rate\", \"typical_range\": \"[1e-4, 1e-2]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Tasks are sampled i.i.d. from a task distribution $p(T)$.\",\n        \"Gradient estimates are unbiased approximations of true gradients.\",\n        \"The loss functions are differentiable.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Sample a batch of tasks $\\\\{T_i\\\\}_{i=1}^m$ from $p(T)$.\",\n        \"2. For each task $T_i$, compute the inner-loop update: $\\\\theta'_i = \\\\theta - \\\\alpha \\\\nabla_\\\\theta \\\\mathcal{L}_i^{train}(f_\\\\theta)$.\",\n        \"3. Compute the outer-loop loss: $\\\\mathcal{L}_i^{val}(f_{\\\\theta'_i})$.\",\n        \"4. Compute the meta-gradient: $\\\\nabla_\\\\theta \\\\sum_i \\\\mathcal{L}_i^{val}(f_{\\\\theta'_i})$.\",\n        \"5. Update meta-parameters: $\\\\theta \\\\leftarrow \\\\theta - \\\\beta \\\\nabla_\\\\theta \\\\sum_i \\\\mathcal{L}_i^{val}(f_{\\\\theta'_i})$.\",\n        \"6. Repeat until convergence.\"\n      ],\n      \"required_data\": [\n        \"Set of tasks $\\\\{T_i\\\\}$, each with training and validation sets.\"\n      ],\n      \"applicability_conditions\": [\n        \"Suitable for few-shot learning scenarios.\",\n        \"Requires access to multiple related tasks during meta-training.\"\n      ],\n      \"edge_cases\": [\n        \"Vanishing/exploding gradients due to second-order terms.\",\n        \"Computational complexity scales quadratically with number of inner steps.\",\n        \"Instability if $\\\\alpha$ is too large relative to curvature.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Regression tasks. Each task $T_i$ is fitting a line $y = a_i x + b_i$ with different coefficients. $\\\\theta = [a_0, b_0]$.\",\n          \"steps\": \"Inner step: $\\\\theta' = \\\\theta - \\\\alpha \\\\nabla_\\\\theta MSE(\\\\theta)$. Outer step: Minimize MSE of $\\\\theta'$ on held-out points. If $\\\\theta$ is initialized near the 'sweet spot', one inner step brings it close to optimal $a_i, b_i$.\",\n          \"expected\": \"After meta-training, a single gradient step on a new line-fitting task yields a model with low error.\"\n        }\n      ],\n      \"variants\": [\n        \"First-order MAML (FOMAML): Ignore second-order derivatives.\",\n        \"Reptile: Approximation using simple averaging.\",\n        \"ANIL (Almost No Inner Loop): Only adapt output layer.\"\n      ],\n      \"limitations\": [\n        \"High computational cost per meta-update.\",\n        \"Memory intensive due to storing computation graphs for backprop-through-time.\",\n        \"Difficult to optimize jointly.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Model-Agnostic Meta-Learning for Fast Adaptation of Deep Networks\",\n          \"authors\": [\"Finn, C.\", \"Abbeel, P.\", \"Levine, S.\"],\n          \"year\": 2017,\n          \"doi\": \"10.48550/arXiv.1703.03400\",\n          \"url\": \"https://arxiv.org/abs/1703.03400\"\n        }\n      ],\n      \"dependencies\": [\n        \"Stochastic Gradient Descent\",\n        \"Automatic Differentiation\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Can meta-learning be applied to non-differentiable environments?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "AI09",
+        "formula_name": "Fine-Tuning with Regularized Empirical Risk Minimization (Domain Adaptation Framework)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\mathcal{L}_{target}(\\theta) = \\frac{1}{n_T} \\sum_{i=1}^{n_T} \\ell(f_\\theta(x_i^T), y_i^T) + \\lambda \\Omega(\\theta, \\theta_S)",
+        "derivation_latex": "Transfer learning aims to improve generalization on a target domain $D_T$ by leveraging knowledge from a source domain $D_S$. Let $h \\in \\mathcal{H}$ be the hypothesis parameterized by $\\theta$. The standard ERM principle minimizes empirical risk on $D_T$: $R_T(h) = \\mathbb{E}_{(x,y) \\sim D_T}[\\ell(h(x), y)]$. However, when $n_T$ is small, variance is high. We incorporate prior knowledge from $D_S$ via a regularization term $\\Omega(\\theta, \\theta_S)$, where $\\theta_S$ are parameters optimized on $D_S$. This creates a biased estimator that reduces variance at the cost of potential bias if domains differ significantly. The hyperparameter $\\lambda$ controls the trade-off between fitting the target data and staying close to the source solution.",
+        "variables": [
+          {
+            "name": "\\theta",
+            "meaning": "Model parameters (weights/biases)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\theta_S",
+            "meaning": "Pre-trained source model parameters",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\ell",
+            "meaning": "Loss function (e.g., Cross-Entropy, MSE)",
+            "unit": "loss units"
+          },
+          {
+            "name": "x_i^T, y_i^T",
+            "meaning": "Target domain input-output pair",
+            "unit": "data units"
+          },
+          {
+            "name": "n_T",
+            "meaning": "Number of samples in target dataset",
+            "unit": "count"
+          },
+          {
+            "name": "\\lambda",
+            "meaning": "Regularization strength coefficient",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\lambda",
+            "role": "Controls distance from source weights",
+            "typical_range": "[1e-4, 1.0]"
+          },
+          {
+            "name": "\\alpha",
+            "role": "Learning rate for fine-tuning",
+            "typical_range": "[1e-5, 1e-2]"
+          },
+          {
+            "name": "\\Omega",
+            "role": "Regularizer type (L2, KL-divergence)",
+            "typical_range": "N/A"
+          }
+        ],
+        "statistical_assumptions": [
+          "Source and target distributions share some latent structure or feature space.",
+          "The loss landscape is convex or locally convex around the optimum.",
+          "Data is i.i.d. within each domain."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Train initial model $M_S$ on source dataset $D_S$ to obtain parameters $\\theta_S$.",
+          "2. Initialize target model parameters $\\theta_0 = \\theta_S$.",
+          "3. Define the regularized objective function combining target loss and distance metric.",
+          "4. Compute gradients of the total loss with respect to $\\theta$ using backpropagation.",
+          "5. Update $\\theta$ using an optimizer (e.g., SGD, Adam) with a reduced learning rate.",
+          "6. Iterate until convergence on target validation set."
+        ],
+        "required_data": [
+          "Source domain labeled dataset $D_S$",
+          "Target domain labeled dataset $D_T$"
+        ],
+        "applicability_conditions": [
+          "Applicable when target data is scarce but source data is abundant.",
+          "Requires semantic similarity between source and target tasks."
+        ],
+        "edge_cases": [
+          "Negative transfer: If domains are dissimilar, $\\theta_S$ may mislead optimization.",
+          "Overfitting: If $\\lambda$ is too low and $n_T$ is very small.",
+          "Catastrophic forgetting: Forgetting source knowledge entirely if $\\lambda=0$."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Image classification. Source: ImageNet ($n_S=1.2M$). Target: Medical X-rays ($n_T=500$). Loss: Cross-Entropy. Regularizer: L2 penalty on weight differences.",
+            "steps": "Let $\\theta_S$ be ResNet-50 weights. Target loss $L_T = -\\sum y \\log \\hat{y}$. Regularizer $\\Omega = ||\\theta - \\theta_S||_2^2$. Set $\\lambda = 0.01$. Gradient descent step: $\\theta_{t+1} = \\theta_t - \\alpha (\\nabla L_T + 2\\lambda(\\theta_t - \\theta_S))$.",
+            "expected": "Convergence to a local minimum closer to $\\theta_S$ than random initialization, improving accuracy over training from scratch."
+          }
+        ],
+        "variants": [
+          "Feature Extraction: Freeze $\\theta_S$, only train classifier head.",
+          "Multi-task Learning: Joint optimization of source and target losses.",
+          "Domain Adversarial Training: Minimizing domain discriminator loss."
+        ],
+        "limitations": [
+          "Does not explicitly model distribution shift.",
+          "Computationally expensive if retraining full network.",
+          "Sensitive to hyperparameter $\\lambda$."
+        ],
+        "sources": [
+          {
+            "title": "A Survey on Transfer Learning",
+            "authors": [
+              "Pan, S. J.",
+              "Yang, Q."
+            ],
+            "year": 2010,
+            "doi": "10.1109/TKDE.2009.191",
+            "url": "https://ieeexplore.ieee.org/document/5278826"
+          }
+        ],
+        "dependencies": [
+          "Supervised Learning",
+          "Optimization Theory"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "How to automatically tune $\\lambda$ based on domain divergence metrics?"
+        ]
+      },
+      {
+        "slot_id": "AI10",
+        "formula_name": "Model-Agnostic Meta-Learning (MAML) Inner-Outer Loop Optimization",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\theta^* = \\arg\\min_{\\theta} \\sum_{T_i \\sim p(T)} \\left[ \\underbrace{\\mathcal{L}_i(f_{\\theta - \\alpha \\nabla_\\theta \\mathcal{L}_i(f_\\theta)})}_{\\text{Task Performance after Adaptation}} \\right]",
+        "derivation_latex": "Meta-learning seeks to learn an initialization $\\theta$ such that few gradient steps lead to good performance on new tasks $T_i$. Let $\\mathcal{L}_i(\\phi)$ be the loss on task $T_i$ with parameters $\\phi$. The adapted parameters for task $i$ are $\\theta'_i = \\theta - \\alpha \\nabla_\\theta \\mathcal{L}_i(\\theta)$, where $\\alpha$ is the inner-loop learning rate. The meta-objective is to minimize the loss of these adapted parameters on the same task (or a validation set): $\\mathcal{L}_i(\\theta'_i)$. By applying the chain rule, the gradient of the meta-loss w.r.t $\\theta$ involves second-order derivatives: $\\nabla_\\theta \\mathcal{L}_i(\\theta'_i) = \\nabla_\\theta \\mathcal{L}_i(\\theta - \\alpha \\nabla_\\theta \\mathcal{L}_i(\\theta))$. This encourages $\\theta$ to lie in a region of the parameter space where the loss surface is smooth and steeply descending towards the optimum for many tasks.",
+        "variables": [
+          {
+            "name": "\\theta",
+            "meaning": "Meta-initialization parameters",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\theta'_i",
+            "meaning": "Adapted parameters for task $i$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\alpha",
+            "meaning": "Inner-loop learning rate",
+            "unit": "learning rate units"
+          },
+          {
+            "name": "\\mathcal{L}_i",
+            "meaning": "Loss function for task $T_i$",
+            "unit": "loss units"
+          },
+          {
+            "name": "p(T)",
+            "meaning": "Distribution over tasks",
+            "unit": "probability density"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\alpha",
+            "role": "Step size for adaptation",
+            "typical_range": "[0.001, 0.1]"
+          },
+          {
+            "name": "k",
+            "role": "Number of inner-loop gradient steps",
+            "typical_range": "[1, 5]"
+          },
+          {
+            "name": "\\beta",
+            "role": "Meta-learning rate",
+            "typical_range": "[1e-4, 1e-2]"
+          }
+        ],
+        "statistical_assumptions": [
+          "Tasks are sampled i.i.d. from a task distribution $p(T)$.",
+          "Gradient estimates are unbiased approximations of true gradients.",
+          "The loss functions are differentiable."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Sample a batch of tasks $\\{T_i\\}_{i=1}^m$ from $p(T)$.",
+          "2. For each task $T_i$, compute the inner-loop update: $\\theta'_i = \\theta - \\alpha \\nabla_\\theta \\mathcal{L}_i^{train}(f_\\theta)$.",
+          "3. Compute the outer-loop loss: $\\mathcal{L}_i^{val}(f_{\\theta'_i})$.",
+          "4. Compute the meta-gradient: $\\nabla_\\theta \\sum_i \\mathcal{L}_i^{val}(f_{\\theta'_i})$.",
+          "5. Update meta-parameters: $\\theta \\leftarrow \\theta - \\beta \\nabla_\\theta \\sum_i \\mathcal{L}_i^{val}(f_{\\theta'_i})$.",
+          "6. Repeat until convergence."
+        ],
+        "required_data": [
+          "Set of tasks $\\{T_i\\}$, each with training and validation sets."
+        ],
+        "applicability_conditions": [
+          "Suitable for few-shot learning scenarios.",
+          "Requires access to multiple related tasks during meta-training."
+        ],
+        "edge_cases": [
+          "Vanishing/exploding gradients due to second-order terms.",
+          "Computational complexity scales quadratically with number of inner steps.",
+          "Instability if $\\alpha$ is too large relative to curvature."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Regression tasks. Each task $T_i$ is fitting a line $y = a_i x + b_i$ with different coefficients. $\\theta = [a_0, b_0]$.",
+            "steps": "Inner step: $\\theta' = \\theta - \\alpha \\nabla_\\theta MSE(\\theta)$. Outer step: Minimize MSE of $\\theta'$ on held-out points. If $\\theta$ is initialized near the 'sweet spot', one inner step brings it close to optimal $a_i, b_i$.",
+            "expected": "After meta-training, a single gradient step on a new line-fitting task yields a model with low error."
+          }
+        ],
+        "variants": [
+          "First-order MAML (FOMAML): Ignore second-order derivatives.",
+          "Reptile: Approximation using simple averaging.",
+          "ANIL (Almost No Inner Loop): Only adapt output layer."
+        ],
+        "limitations": [
+          "High computational cost per meta-update.",
+          "Memory intensive due to storing computation graphs for backprop-through-time.",
+          "Difficult to optimize jointly."
+        ],
+        "sources": [
+          {
+            "title": "Model-Agnostic Meta-Learning for Fast Adaptation of Deep Networks",
+            "authors": [
+              "Finn, C.",
+              "Abbeel, P.",
+              "Levine, S."
+            ],
+            "year": 2017,
+            "doi": "10.48550/arXiv.1703.03400",
+            "url": "https://arxiv.org/abs/1703.03400"
+          }
+        ],
+        "dependencies": [
+          "Stochastic Gradient Descent",
+          "Automatic Differentiation"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Can meta-learning be applied to non-differentiable environments?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059946-AIjzFOmLblUvbcJxgtDs",
+    "provider_usage": {
+      "prompt_tokens": 1134,
+      "completion_tokens": 2971,
+      "total_tokens": 4105,
+      "cost": 0.00042025,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00042025,
+        "upstream_inference_prompt_cost": 3.402e-05,
+        "upstream_inference_completions_cost": 0.00038623
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1134,
+    "output": 2971,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00042025",
+  "cache_fingerprint": "356920a48e77efe341b9364d8e313d7183e690452af1a00f33c86c4e6fe71f21",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

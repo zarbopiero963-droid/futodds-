@@ -1,0 +1,353 @@
+{
+  "consultation_id": "pass2__standard_batch:159-160__anthropic_claude-haiku-5.5__469d068c3db4e5b7",
+  "batch_id": "standard_batch:159-160",
+  "slot_ids": [
+    "159",
+    "160"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:02:25.121983+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:02:25.121983+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Machine Learning\",\n  \"batch_id\": \"standard_batch:159-160\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"159\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Machine Learning\",\n      \"name\": \"Gaussian Naive Bayes\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"160\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Machine Learning\",\n      \"name\": \"SGD Classifier\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"159\",\n      \"formula_name\": \"Gaussian Naive Bayes (GNB)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat{y}=\\\\arg\\\\max_{c\\\\in\\\\mathcal{C}}\\\\; \\\\log P(Y=c)+\\\\sum_{j=1}^{d}\\\\log \\\\mathcal{N}\\\\!\\\\left(x_j;\\\\,\\\\mu_{cj},\\\\,\\\\sigma_{cj}^{2}\\\\right),\\\\qquad \\\\mathcal{N}(x;\\\\mu,\\\\sigma^2)=\\\\frac{1}{\\\\sqrt{2\\\\pi\\\\sigma^2}}\\\\exp\\\\!\\\\left(-\\\\frac{(x-\\\\mu)^2}{2\\\\sigma^2}\\\\right)\",\n      \"derivation_latex\": \"By Bayes' theorem, P(Y=c\\\\mid x)\\\\propto P(Y=c)\\\\,p(x\\\\mid Y=c). The naive conditional-independence assumption p(x\\\\mid c)=\\\\prod_{j}p(x_j\\\\mid c) factorises the likelihood. Choosing p(x_j\\\\mid c)=\\\\mathcal{N}(\\\\mu_{cj},\\\\sigma_{cj}^2) and taking logs yields the discriminant g_c(x)=\\\\log\\\\pi_c-\\\\tfrac12\\\\sum_j\\\\left[\\\\log(2\\\\pi\\\\sigma_{cj}^2)+(x_j-\\\\mu_{cj})^2/\\\\sigma_{cj}^2\\\\right]. Maximum-likelihood estimates are \\\\hat\\\\pi_c=n_c/n, \\\\hat\\\\mu_{cj}=\\\\tfrac{1}{n_c}\\\\sum_{i:y_i=c}x_{ij}, \\\\hat\\\\sigma_{cj}^2=\\\\tfrac{1}{n_c}\\\\sum_{i:y_i=c}(x_{ij}-\\\\hat\\\\mu_{cj})^2 (often with a variance floor \\\\varepsilon added). Because the quadratic term is per-class, decision boundaries are quadratic in x when \\\\sigma_{cj} differ across classes, and linear when they are shared.\",\n      \"variables\": [\n        {\"name\": \"x\", \"meaning\": \"feature vector in R^d\", \"unit\": \"feature-dependent (dimensionless after standardisation)\"},\n        {\"name\": \"y\", \"meaning\": \"class label in C\", \"unit\": \"categorical\"},\n        {\"name\": \"\\\\pi_c\", \"meaning\": \"class prior P(Y=c)\", \"unit\": \"probability (dimensionless)\"},\n        {\"name\": \"\\\\mu_{cj}\", \"meaning\": \"mean of feature j in class c\", \"unit\": \"same as x_j\"},\n        {\"name\": \"\\\\sigma_{cj}^2\", \"meaning\": \"variance of feature j in class c\", \"unit\": \"(unit of x_j)^2\"},\n        {\"name\": \"n_c\", \"meaning\": \"number of training samples of class c\", \"unit\": \"count\"},\n        {\"name\": \"d\", \"meaning\": \"number of features\", \"unit\": \"count\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"var_smoothing (epsilon)\", \"role\": \"non-negative constant added to all variances for numerical stability, scaled by the largest feature variance in scikit-learn style implementations\", \"typical_range\": \"1e-12 to 1e-6 (relative)\"},\n        {\"name\": \"priors\", \"role\": \"class prior vector; default empirical n_c/n, or user-fixed uniform/Bayesian Dirichlet prior\", \"typical_range\": \"simplex in R^{|C|}\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Conditional independence of features given class (naive assumption).\",\n        \"Each class-conditional marginal is Gaussian (normality per feature per class).\",\n        \"i.i.d. training samples; stationarity of the class-conditional distributions.\",\n        \"Non-degenerate variances (sigma_cj^2 > 0).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Partition training data by class and compute empirical priors pi_c = n_c / n.\",\n        \"2. For each class c and feature j compute mu_cj and sigma_cj^2 by maximum likelihood.\",\n        \"3. Apply the variance floor sigma_cj^2 <- sigma_cj^2 + epsilon to avoid division by zero.\",\n        \"4. For a new x, evaluate the log-discriminant g_c(x) for every class.\",\n        \"5. Output argmax_c g_c(x); posterior probabilities follow from softmax of g_c(x).\"\n      ],\n      \"required_data\": [\"Labelled feature matrix X in R^{n x d}\", \"Label vector y of length n\"],\n      \"applicability_conditions\": [\n        \"Features approximately Gaussian within class, or transformed to be so.\",\n        \"Moderate or strong violation of independence is tolerable for ranking-based decisions but degrades probability calibration.\"\n      ],\n      \"edge_cases\": [\n        \"A class with n_c = 1 yields zero variance; the epsilon floor is mandatory.\",\n        \"Constant features produce singular variance; drop or regularise.\",\n        \"Heavy-tailed or discrete features violate Gaussianity; posteriors become overconfident.\",\n        \"Extremely high d with correlated features compounds the independence error multiplicatively.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Two classes, d=1, class A: x={1,2,3} (mu=2, sigma^2=2/3 ML), class B: x={5,6,7} (mu=6, sigma^2=2/3); equal priors 0.5; query x=3.\",\n          \"steps\": \"log N(3;2,2/3)= -0.5 log(2 pi *0.6667) - (1)^2/(2*0.6667) = -0.5*1.4 - 0.75 = -1.45. log N(3;6,2/3)= -0.7 - (9)/(1.3333) = -0.7-6.75 = -7.45. Discriminants add log 0.5 equally.\",\n          \"expected\": \"Class A wins by a margin of 6.0 nats; predicted class A with posterior ~ 0.9975.\"\n        }\n      ],\n      \"variants\": [\n        \"Multinomial and Bernoulli Naive Bayes for count and binary features.\",\n        \"Heteroscedastic (class-specific variance) versus homoscedastic (pooled variance) Gaussian NB, the latter giving linear decision boundaries.\",\n        \"Kernel density NB replacing the Gaussian with a nonparametric estimate.\"\n      ],\n      \"limitations\": [\n        \"Independence assumption is rarely true; probability outputs are often miscalibrated.\",\n        \"Gaussian marginal assumption may be poor for skewed or multimodal data.\",\n        \"Cannot model feature interactions directly.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Pattern Recognition and Machine Learning\", \"authors\": \"C. M. Bishop\", \"year\": 2006, \"doi\": \"\", \"url\": \"https://www.microsoft.com/en-us/research/publication/pattern-recognition-machine-learning/\"},\n        {\"title\": \"Idiot's Bayes: Not So Stupid After All?\", \"authors\": \"D. J. Hand and K. Yu\", \"year\": 2001, \"doi\": \"10.2307/3315487\", \"url\": \"https://doi.org/10.2307/3315487\"},\n        {\"title\": \"The Elements of Statistical Learning (2nd ed.)\", \"authors\": \"T. Hastie, R. Tibshirani, J. Friedman\", \"year\": 2009, \"doi\": \"10.1007/978-0-387-84858-7\", \"url\": \"https://doi.org/10.1007/978-0-387-84858-7\"}\n      ],\n      \"dependencies\": [\"Bayes' theorem\", \"Maximum likelihood estimation\", \"Normal distribution\", \"Log-sum-exp / softmax normalisation\"],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Quantifying calibration error of GNB posteriors under specific correlation structures.\",\n        \"Optimal epsilon scaling under finite-sample variance estimation.\"\n      ]\n    },\n    {\n      \"slot_id\": \"160\",\n      \"formula_name\": \"SGD Classifier (Stochastic Gradient Descent for linear classifiers)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\min_{w,b}\\\\;\\\\frac{1}{n}\\\\sum_{i=1}^{n}L\\\\!\\\\left(y_i,\\\\,w^{\\\\top}x_i+b\\\\right)+\\\\alpha\\\\,R(w),\\\\qquad w_{t+1}=w_t-\\\\eta_t\\\\left(\\\\nabla_w L(y_{i_t},w_t^{\\\\top}x_{i_t}+b_t)+\\\\alpha\\\\nabla R(w_t)\\\\right)\",\n      \"derivation_latex\": \"The empirical risk minimisation objective is approximated by sampling one (or a mini-batch of) index i_t uniformly at random. Since E[\\\\nabla_w L(y_{i_t},\\\\cdot)]=\\\\nabla_w \\\\frac{1}{n}\\\\sum_i L(\\\\cdot), the stochastic gradient is an unbiased estimator. Robbins–Monro conditions \\\\sum\\\\eta_t=\\\\infty, \\\\sum\\\\eta_t^2<\\\\infty guarantee almost-sure convergence for strongly convex objectives. Common losses: hinge L=\\\\max(0,1-y f), logistic L=\\\\log(1+e^{-yf}), modified Huber, squared hinge, with f=w^\\\\top x+b. Regularisers: L2 R=\\\\tfrac12\\\\|w\\\\|^2, L1 R=\\\\|w\\\\|_1 (handled via proximal/truncated gradient), elastic net mixture. The learning-rate schedule commonly used is eta_t = eta0/(1+alpha eta0 t) (optimal in Bottou's heuristic).\",\n      \"variables\": [\n        {\"name\": \"w\", \"meaning\": \"weight vector in R^d\", \"unit\": \"feature^-1 scaled by output\"},\n        {\"name\": \"b\", \"meaning\": \"intercept\", \"unit\": \"output units\"},\n        {\"name\": \"x_i, y_i\", \"meaning\": \"sample features and label in {-1,+1} (or multiclass via OvR)\", \"unit\": \"feature-dependent / dimensionless\"},\n        {\"name\": \"eta_t\", \"meaning\": \"step size at iteration t\", \"unit\": \"inverse curvature units\"},\n        {\"name\": \"alpha\", \"meaning\": \"regularisation strength\", \"unit\": \"dimensionless (per objective scaling)\"},\n        {\"name\": \"n\", \"meaning\": \"number of training samples\", \"unit\": \"count\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"loss\", \"role\": \"choice of convex surrogate loss\", \"typical_range\": \"hinge, log, squared_hinge, modified_huber\"},\n        {\"name\": \"penalty\", \"role\": \"L1, L2, elasticnet\", \"typical_range\": \"L2 with alpha in [1e-6, 1e-1]\"},\n        {\"name\": \"alpha\", \"role\": \"regularisation multiplier\", \"typical_range\": \"1e-6 to 1e-1 (log scale)\"},\n        {\"name\": \"eta0\", \"role\": \"initial learning rate\", \"typical_range\": \"1e-4 to 1e-1\"},\n        {\"name\": \"learning_rate schedule\", \"role\": \"constant, optimal (Bottou), inverse-scaling power t^{-power_t}\", \"typical_range\": \"power_t in [0.25, 1]\"},\n        {\"name\": \"max_iter / tol\", \"role\": \"epoch budget and early-stopping tolerance\", \"typical_range\": \"5–1000 epochs; tol 1e-4 to 1e-2\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Training samples are i.i.d. from a fixed distribution.\",\n        \"Loss is convex in (w,b) for guaranteed convergence; non-convex losses give only stationarity.\",\n        \"Feature scale roughly comparable (standardisation assumed).\",\n        \"Step-size schedule satisfies Robbins–Monro for asymptotic convergence.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Initialise w_0 = 0 (or small random), b_0 = 0, and set t = 0.\",\n        \"2. Sample i_t uniformly from {1,...,n} (or cycle through a shuffled permutation per epoch).\",\n        \"3. Compute margin z = y_{i_t}(w_t^T x_{i_t} + b_t) and loss derivative dL/dz.\",\n        \"4. Form stochastic gradient g = (dL/dz) y_{i_t} x_{i_t} + alpha * grad R(w_t).\",\n        \"5. Update w_{t+1} = w_t - eta_t g; update b_{t+1} = b_t - eta_t (dL/dz) y_{i_t}.\",\n        \"6. Apply proximal step for L1 penalty (soft-thresholding) if applicable.\",\n        \"7. Repeat until epoch budget or convergence tolerance on the averaged loss is reached.\"\n      ],\n      \"required_data\": [\"Feature matrix X in R^{n x d}\", \"Label vector y in {-1,+1}^n or multiclass labels\", \"Optional sample weights\"],\n      \"applicability_conditions\": [\n        \"Linear decision rule is adequate, or features are engineered to make it so.\",\n        \"Data large enough that full-batch gradients are expensive; SGD efficiency dominates.\",\n        \"Standardised features to keep effective curvature well-conditioned.\"\n      ],\n      \"edge_cases\": [\n        \"Unscaled features cause divergence or very slow convergence.\",\n        \"Non-separable data with tiny alpha yields growing weights; regularisation needed.\",\n        \"Constant learning rate does not converge to exact minimiser, only to a noise ball.\",\n        \"Multiclass uses one-vs-rest, so class imbalance affects each binary subproblem.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Hinge loss, L2 with alpha=0.1, eta0=0.1 constant, one sample x=(1,2), y=+1, w_0=0, b_0=0.\",\n          \"steps\": \"Margin z = y(w^T x + b)=0 < 1, so dL/dz = -1. Gradient g = (-1)(+1)(1,2) + 0.1*(0,0) = (-1,-2). Update w_1 = 0 - 0.1*(-1,-2) = (0.1, 0.2); b_1 = 0 - 0.1*(-1)(+1) = 0.1.\",\n          \"expected\": \"After one step w_1=(0.1,0.2), b_1=0.1; new margin on same sample = 0.1+0.4+0.1 = 0.6, still below 1, so next step continues to push toward margin.\"\n        }\n      ],\n      \"variants\": [\n        \"Averaged SGD (ASGD / Polyak–Ruppert averaging) for improved convergence rate.\",\n        \"Mini-batch SGD trading variance for vectorised throughput.\",\n        \"SVM (hinge) and logistic regression are special cases with fixed loss choices.\",\n        \"Proximal SGD and truncated-gradient SGD for sparsity-inducing penalties.\"\n      ],\n      \"limitations\": [\n        \"Sensitive to learning-rate and feature scaling choices.\",\n        \"Convergence to exact optimum requires decaying step sizes; practical noise floor otherwise.\",\n        \"Linear model capacity limits expressiveness without kernel or feature lifting.\",\n        \"Non-convex extensions lose global guarantees.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Large-Scale Machine Learning with Stochastic Gradient Descent\", \"authors\": \"L. Bottou\", \"year\": 2010, \"doi\": \"10.1007/978-3-7908-2604-3_16\", \"url\": \"https://doi.org/10.1007/978-3-7908-2604-3_16\"},\n        {\"title\": \"A Stochastic Approximation Method\", \"authors\": \"H. Robbins and S. Monro\", \"year\": 1951, \"doi\": \"10.1214/aoms/1177729586\", \"url\": \"https://doi.org/10.1214/aoms/1177729586\"},\n        {\"title\": \"Acceleration of Stochastic Approximation by Averaging\", \"authors\": \"B. T. Polyak and A. B. Juditsky\", \"year\": 1992, \"doi\": \"10.1137/0330046\", \"url\": \"https://doi.org/10.1137/0330046\"},\n        {\"title\": \"Optimization Methods for Large-Scale Machine Learning\", \"authors\": \"L. Bottou, F. E. Curtis, J. Nocedal\", \"year\": 2018, \"doi\": \"10.1137/16M1080173\", \"url\": \"https://doi.org/10.1137/16M1080173\"}\n      ],\n      \"dependencies\": [\"Gradient descent\", \"Robbins–Monro stochastic approximation\", \"Convex analysis\", \"Proximal operators (for L1)\"],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal step-size schedules under non-i.i.d. or drifting distributions.\",\n        \"Non-asymptotic bounds for the last iterate versus averaged iterate under strong convexity.\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "159",
+        "formula_name": "Gaussian Naive Bayes (GNB)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat{y}=\\arg\\max_{c\\in\\mathcal{C}}\\; \\log P(Y=c)+\\sum_{j=1}^{d}\\log \\mathcal{N}\\!\\left(x_j;\\,\\mu_{cj},\\,\\sigma_{cj}^{2}\\right),\\qquad \\mathcal{N}(x;\\mu,\\sigma^2)=\\frac{1}{\\sqrt{2\\pi\\sigma^2}}\\exp\\!\\left(-\\frac{(x-\\mu)^2}{2\\sigma^2}\\right)",
+        "derivation_latex": "By Bayes' theorem, P(Y=c\\mid x)\\propto P(Y=c)\\,p(x\\mid Y=c). The naive conditional-independence assumption p(x\\mid c)=\\prod_{j}p(x_j\\mid c) factorises the likelihood. Choosing p(x_j\\mid c)=\\mathcal{N}(\\mu_{cj},\\sigma_{cj}^2) and taking logs yields the discriminant g_c(x)=\\log\\pi_c-\\tfrac12\\sum_j\\left[\\log(2\\pi\\sigma_{cj}^2)+(x_j-\\mu_{cj})^2/\\sigma_{cj}^2\\right]. Maximum-likelihood estimates are \\hat\\pi_c=n_c/n, \\hat\\mu_{cj}=\\tfrac{1}{n_c}\\sum_{i:y_i=c}x_{ij}, \\hat\\sigma_{cj}^2=\\tfrac{1}{n_c}\\sum_{i:y_i=c}(x_{ij}-\\hat\\mu_{cj})^2 (often with a variance floor \\varepsilon added). Because the quadratic term is per-class, decision boundaries are quadratic in x when \\sigma_{cj} differ across classes, and linear when they are shared.",
+        "variables": [
+          {
+            "name": "x",
+            "meaning": "feature vector in R^d",
+            "unit": "feature-dependent (dimensionless after standardisation)"
+          },
+          {
+            "name": "y",
+            "meaning": "class label in C",
+            "unit": "categorical"
+          },
+          {
+            "name": "\\pi_c",
+            "meaning": "class prior P(Y=c)",
+            "unit": "probability (dimensionless)"
+          },
+          {
+            "name": "\\mu_{cj}",
+            "meaning": "mean of feature j in class c",
+            "unit": "same as x_j"
+          },
+          {
+            "name": "\\sigma_{cj}^2",
+            "meaning": "variance of feature j in class c",
+            "unit": "(unit of x_j)^2"
+          },
+          {
+            "name": "n_c",
+            "meaning": "number of training samples of class c",
+            "unit": "count"
+          },
+          {
+            "name": "d",
+            "meaning": "number of features",
+            "unit": "count"
+          }
+        ],
+        "statistical_assumptions": [
+          "Conditional independence of features given class (naive assumption).",
+          "Each class-conditional marginal is Gaussian (normality per feature per class).",
+          "i.i.d. training samples; stationarity of the class-conditional distributions.",
+          "Non-degenerate variances (sigma_cj^2 > 0)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Partition training data by class and compute empirical priors pi_c = n_c / n.",
+          "2. For each class c and feature j compute mu_cj and sigma_cj^2 by maximum likelihood.",
+          "3. Apply the variance floor sigma_cj^2 <- sigma_cj^2 + epsilon to avoid division by zero.",
+          "4. For a new x, evaluate the log-discriminant g_c(x) for every class.",
+          "5. Output argmax_c g_c(x); posterior probabilities follow from softmax of g_c(x)."
+        ],
+        "required_data": [
+          "Labelled feature matrix X in R^{n x d}",
+          "Label vector y of length n"
+        ],
+        "applicability_conditions": [
+          "Features approximately Gaussian within class, or transformed to be so.",
+          "Moderate or strong violation of independence is tolerable for ranking-based decisions but degrades probability calibration."
+        ],
+        "edge_cases": [
+          "A class with n_c = 1 yields zero variance; the epsilon floor is mandatory.",
+          "Constant features produce singular variance; drop or regularise.",
+          "Heavy-tailed or discrete features violate Gaussianity; posteriors become overconfident.",
+          "Extremely high d with correlated features compounds the independence error multiplicatively."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Two classes, d=1, class A: x={1,2,3} (mu=2, sigma^2=2/3 ML), class B: x={5,6,7} (mu=6, sigma^2=2/3); equal priors 0.5; query x=3.",
+            "steps": "log N(3;2,2/3)= -0.5 log(2 pi *0.6667) - (1)^2/(2*0.6667) = -0.5*1.4 - 0.75 = -1.45. log N(3;6,2/3)= -0.7 - (9)/(1.3333) = -0.7-6.75 = -7.45. Discriminants add log 0.5 equally.",
+            "expected": "Class A wins by a margin of 6.0 nats; predicted class A with posterior ~ 0.9975."
+          }
+        ],
+        "variants": [
+          "Multinomial and Bernoulli Naive Bayes for count and binary features.",
+          "Heteroscedastic (class-specific variance) versus homoscedastic (pooled variance) Gaussian NB, the latter giving linear decision boundaries.",
+          "Kernel density NB replacing the Gaussian with a nonparametric estimate."
+        ],
+        "limitations": [
+          "Independence assumption is rarely true; probability outputs are often miscalibrated.",
+          "Gaussian marginal assumption may be poor for skewed or multimodal data.",
+          "Cannot model feature interactions directly."
+        ],
+        "sources": [
+          "title",
+          "Pattern Recognition and Machine Learning",
+          "authors",
+          "C. M. Bishop",
+          "year",
+          "doi",
+          "",
+          "url",
+          "https://www.microsoft.com/en-us/research/publication/pattern-recognition-machine-learning/",
+          "title",
+          "Idiot's Bayes: Not So Stupid After All?",
+          "authors",
+          "D. J. Hand and K. Yu",
+          "year",
+          "doi",
+          "10.2307/3315487",
+          "url",
+          "https://doi.org/10.2307/3315487",
+          "title",
+          "The Elements of Statistical Learning (2nd ed.)",
+          "authors",
+          "T. Hastie, R. Tibshirani, J. Friedman",
+          "year",
+          "doi",
+          "10.1007/978-0-387-84858-7",
+          "url",
+          "https://doi.org/10.1007/978-0-387-84858-7"
+        ],
+        "dependencies": [
+          "Bayes' theorem",
+          "Maximum likelihood estimation",
+          "Normal distribution",
+          "Log-sum-exp / softmax normalisation"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Quantifying calibration error of GNB posteriors under specific correlation structures.",
+          "Optimal epsilon scaling under finite-sample variance estimation."
+        ]
+      },
+      {
+        "slot_id": "160",
+        "formula_name": "SGD Classifier (Stochastic Gradient Descent for linear classifiers)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\min_{w,b}\\;\\frac{1}{n}\\sum_{i=1}^{n}L\\!\\left(y_i,\\,w^{\\top}x_i+b\\right)+\\alpha\\,R(w),\\qquad w_{t+1}=w_t-\\eta_t\\left(\\nabla_w L(y_{i_t},w_t^{\\top}x_{i_t}+b_t)+\\alpha\\nabla R(w_t)\\right)",
+        "derivation_latex": "The empirical risk minimisation objective is approximated by sampling one (or a mini-batch of) index i_t uniformly at random. Since E[\\nabla_w L(y_{i_t},\\cdot)]=\\nabla_w \\frac{1}{n}\\sum_i L(\\cdot), the stochastic gradient is an unbiased estimator. Robbins–Monro conditions \\sum\\eta_t=\\infty, \\sum\\eta_t^2<\\infty guarantee almost-sure convergence for strongly convex objectives. Common losses: hinge L=\\max(0,1-y f), logistic L=\\log(1+e^{-yf}), modified Huber, squared hinge, with f=w^\\top x+b. Regularisers: L2 R=\\tfrac12\\|w\\|^2, L1 R=\\|w\\|_1 (handled via proximal/truncated gradient), elastic net mixture. The learning-rate schedule commonly used is eta_t = eta0/(1+alpha eta0 t) (optimal in Bottou's heuristic).",
+        "variables": [
+          {
+            "name": "w",
+            "meaning": "weight vector in R^d",
+            "unit": "feature^-1 scaled by output"
+          },
+          {
+            "name": "b",
+            "meaning": "intercept",
+            "unit": "output units"
+          },
+          {
+            "name": "x_i, y_i",
+            "meaning": "sample features and label in {-1,+1} (or multiclass via OvR)",
+            "unit": "feature-dependent / dimensionless"
+          },
+          {
+            "name": "eta_t",
+            "meaning": "step size at iteration t",
+            "unit": "inverse curvature units"
+          },
+          {
+            "name": "alpha",
+            "meaning": "regularisation strength",
+            "unit": "dimensionless (per objective scaling)"
+          },
+          {
+            "name": "n",
+            "meaning": "number of training samples",
+            "unit": "count"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "loss",
+            "role": "choice of convex surrogate loss",
+            "typical_range": "hinge, log, squared_hinge, modified_huber"
+          },
+          {
+            "name": "penalty",
+            "role": "L1, L2, elasticnet",
+            "typical_range": "L2 with alpha in [1e-6, 1e-1]"
+          },
+          {
+            "name": "alpha",
+            "role": "regularisation multiplier",
+            "typical_range": "1e-6 to 1e-1 (log scale)"
+          },
+          {
+            "name": "eta0",
+            "role": "initial learning rate",
+            "typical_range": "1e-4 to 1e-1"
+          },
+          {
+            "name": "learning_rate schedule",
+            "role": "constant, optimal (Bottou), inverse-scaling power t^{-power_t}",
+            "typical_range": "power_t in [0.25, 1]"
+          },
+          {
+            "name": "max_iter / tol",
+            "role": "epoch budget and early-stopping tolerance",
+            "typical_range": "5–1000 epochs; tol 1e-4 to 1e-2"
+          }
+        ],
+        "statistical_assumptions": [
+          "Training samples are i.i.d. from a fixed distribution.",
+          "Loss is convex in (w,b) for guaranteed convergence; non-convex losses give only stationarity.",
+          "Feature scale roughly comparable (standardisation assumed).",
+          "Step-size schedule satisfies Robbins–Monro for asymptotic convergence."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Initialise w_0 = 0 (or small random), b_0 = 0, and set t = 0.",
+          "2. Sample i_t uniformly from {1,...,n} (or cycle through a shuffled permutation per epoch).",
+          "3. Compute margin z = y_{i_t}(w_t^T x_{i_t} + b_t) and loss derivative dL/dz.",
+          "4. Form stochastic gradient g = (dL/dz) y_{i_t} x_{i_t} + alpha * grad R(w_t).",
+          "5. Update w_{t+1} = w_t - eta_t g; update b_{t+1} = b_t - eta_t (dL/dz) y_{i_t}.",
+          "6. Apply proximal step for L1 penalty (soft-thresholding) if applicable.",
+          "7. Repeat until epoch budget or convergence tolerance on the averaged loss is reached."
+        ],
+        "required_data": [
+          "Feature matrix X in R^{n x d}",
+          "Label vector y in {-1,+1}^n or multiclass labels",
+          "Optional sample weights"
+        ],
+        "applicability_conditions": [
+          "Linear decision rule is adequate, or features are engineered to make it so.",
+          "Data large enough that full-batch gradients are expensive; SGD efficiency dominates.",
+          "Standardised features to keep effective curvature well-conditioned."
+        ],
+        "edge_cases": [
+          "Unscaled features cause divergence or very slow convergence.",
+          "Non-separable data with tiny alpha yields growing weights; regularisation needed.",
+          "Constant learning rate does not converge to exact minimiser, only to a noise ball.",
+          "Multiclass uses one-vs-rest, so class imbalance affects each binary subproblem."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Hinge loss, L2 with alpha=0.1, eta0=0.1 constant, one sample x=(1,2), y=+1, w_0=0, b_0=0.",
+            "steps": "Margin z = y(w^T x + b)=0 < 1, so dL/dz = -1. Gradient g = (-1)(+1)(1,2) + 0.1*(0,0) = (-1,-2). Update w_1 = 0 - 0.1*(-1,-2) = (0.1, 0.2); b_1 = 0 - 0.1*(-1)(+1) = 0.1.",
+            "expected": "After one step w_1=(0.1,0.2), b_1=0.1; new margin on same sample = 0.1+0.4+0.1 = 0.6, still below 1, so next step continues to push toward margin."
+          }
+        ],
+        "variants": [
+          "Averaged SGD (ASGD / Polyak–Ruppert averaging) for improved convergence rate.",
+          "Mini-batch SGD trading variance for vectorised throughput.",
+          "SVM (hinge) and logistic regression are special cases with fixed loss choices.",
+          "Proximal SGD and truncated-gradient SGD for sparsity-inducing penalties."
+        ],
+        "limitations": [
+          "Sensitive to learning-rate and feature scaling choices.",
+          "Convergence to exact optimum requires decaying step sizes; practical noise floor otherwise.",
+          "Linear model capacity limits expressiveness without kernel or feature lifting.",
+          "Non-convex extensions lose global guarantees."
+        ],
+        "sources": [
+          {
+            "title": "Large-Scale Machine Learning with Stochastic Gradient Descent",
+            "authors": "L. Bottou",
+            "year": 2010,
+            "doi": "10.1007/978-3-7908-2604-3_16",
+            "url": "https://doi.org/10.1007/978-3-7908-2604-3_16"
+          },
+          {
+            "title": "A Stochastic Approximation Method",
+            "authors": "H. Robbins and S. Monro",
+            "year": 1951,
+            "doi": "10.1214/aoms/1177729586",
+            "url": "https://doi.org/10.1214/aoms/1177729586"
+          },
+          {
+            "title": "Acceleration of Stochastic Approximation by Averaging",
+            "authors": "B. T. Polyak and A. B. Juditsky",
+            "year": 1992,
+            "doi": "10.1137/0330046",
+            "url": "https://doi.org/10.1137/0330046"
+          },
+          {
+            "title": "Optimization Methods for Large-Scale Machine Learning",
+            "authors": "L. Bottou, F. E. Curtis, J. Nocedal",
+            "year": 2018,
+            "doi": "10.1137/16M1080173",
+            "url": "https://doi.org/10.1137/16M1080173"
+          }
+        ],
+        "dependencies": [
+          "Gradient descent",
+          "Robbins–Monro stochastic approximation",
+          "Convex analysis",
+          "Proximal operators (for L1)"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal step-size schedules under non-i.i.d. or drifting distributions.",
+          "Non-asymptotic bounds for the last iterate versus averaged iterate under strong convexity."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061721-w5HSGjg4AT3IIPiKMZ2g",
+    "provider_usage": {
+      "prompt_tokens": 1719,
+      "completion_tokens": 5938,
+      "total_tokens": 7657,
+      "cost": 0.0031409,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0031409,
+        "upstream_inference_prompt_cost": 0.0001719,
+        "upstream_inference_completions_cost": 0.002969
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1719,
+    "output": 5938,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00314090",
+  "cache_fingerprint": "469d068c3db4e5b7e7f860a760b376a2ed6d3727c67c6055f680663d40d285af",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

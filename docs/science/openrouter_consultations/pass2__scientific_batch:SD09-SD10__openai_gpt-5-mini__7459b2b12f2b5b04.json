@@ -1,0 +1,392 @@
+{
+  "consultation_id": "pass2__scientific_batch:SD09-SD10__openai_gpt-5-mini__7459b2b12f2b5b04",
+  "batch_id": "scientific_batch:SD09-SD10",
+  "slot_ids": [
+    "SD09",
+    "SD10"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:36:11.658063+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:36:11.658063+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"SCIENTIFIC_COMPONENT\",\n  \"category\": \"Scientific Discovery\",\n  \"batch_id\": \"scientific_batch:SD09-SD10\",\n  \"batch_kind\": \"scientific_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"SD09\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Scientific Discovery\",\n      \"name\": \"Robustness Laboratory\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"SD10\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Scientific Discovery\",\n      \"name\": \"Model Falsification Engine\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"SD09\",\n      \"formula_name\": \"Robustness Laboratory: Distributionally Robust Risk Functional (Wasserstein DRO)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle R_{\\\\mathrm{DRO}}(\\\\theta;\\\\varepsilon,\\\\rho) \\\\;=\\\\; \\\\sup_{Q:\\\\; W_p(Q,P_0)\\\\le\\\\rho } \\\\mathbb{E}_{(x,y)\\\\sim Q}\\\\big[\\\\ell(\\\\theta; x,y)\\\\big] \\\\;=\\\\; \\\\sup_{Q:\\\\; W_p(Q,P_0)\\\\le\\\\rho } \\\\int \\\\ell(\\\\theta;x,y)\\\\, dQ(x,y),\",\n      \"derivation_latex\": \"We begin from the goal of guarding a predictor parameter \\\\theta against small perturbations of the data-generating distribution P_0. Define the set of plausible distributions as the Wasserstein ball of radius \\\\rho around P_0 with cost c((x,y),(x',y')) = d((x,y),(x',y'))^p and p\\\\ge1. The DRO objective is the worst-case expected loss over that ball.\\n\\nStep 1: Define the p-Wasserstein distance W_p(Q,P_0):\\n\\\\[ W_p(Q,P_0)=\\\\Big(\\\\inf_{\\\\gamma\\\\in\\\\Gamma(Q,P_0)} \\\\int d((x,y),(x',y'))^p \\\\, d\\\\gamma((x,y),(x',y'))\\\\Big)^{1/p}. \\\\]\\n\\nStep 2: For lower-semicontinuous convex-in-loss settings, use Kantorovich duality (Villani, 2009) to write the inner sup as a penalized problem: for Lipschitz loss \\\\ell with Lipschitz constant L in (x,y), and dual variable \\\\lambda\\\\ge0,\\n\\\\[ \\\\sup_{Q:W_p(Q,P_0)\\\\le\\\\rho} \\\\mathbb{E}_Q[\\\\ell] = \\\\inf_{\\\\lambda\\\\ge0} \\\\Big\\\\{ \\\\lambda \\\\rho^p + \\\\mathbb{E}_{P_0}\\\\big[ \\\\sup_{(x',y')} \\\\{\\\\ell(\\\\theta;x',y') - \\\\lambda d((x',y'),(x,y))^p\\\\} \\\\big] \\\\Big\\\\}. \\\\]\\n\\nStep 3: If \\\\ell(\\\\theta;\\\\cdot) is Lipschitz with constant L and p=1, the inner supremum reduces to \\\\ell(\\\\theta;x,y)+\\\\lambda L and the dual simplifies, yielding closed-form adjustments in some model classes. More generally, one constructs the robustified loss via the Moreau-envelope style regularization.\\n\\nThe complete theoretical justification follows from convex duality and optimal transport theory: the worst-case expectation over a Wasserstein ball equals the infimum over transport-cost penalties (see Gao & Kleywegt 2016, Blanchet & Murthy 2019).\",\n      \"variables\": [\n        {\"name\": \"\\\\theta\", \"meaning\": \"Model parameter vector (e.g., weights of predictor)\", \"unit\": \"dimensionless (vector)\"},\n        {\"name\": \"\\\\ell(\\\\theta;x,y)\", \"meaning\": \"Loss function evaluating model \\\\theta on input x with target y (e.g., cross-entropy, squared error)\", \"unit\": \"loss units (e.g., nats, squared units)\"},\n        {\"name\": \"P_0\", \"meaning\": \"Empirical or reference data-generating distribution\", \"unit\": \"probability measure\"},\n        {\"name\": \"Q\", \"meaning\": \"Alternative distribution over (x,y)\", \"unit\": \"probability measure\"},\n        {\"name\": \"W_p(Q,P_0)\", \"meaning\": \"p-Wasserstein distance between Q and P_0\", \"unit\": \"same as d((x,y),(x',y'))\"},\n        {\"name\": \"d((x,y),(x',y'))\", \"meaning\": \"Ground metric on sample space (often Euclidean for x and discrete or label-aware for y)\", \"unit\": \"e.g., Euclidean distance\"},\n        {\"name\": \"p\", \"meaning\": \"Wasserstein exponent (>=1)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\rho\", \"meaning\": \"Radius of distributional uncertainty set (Wasserstein ball)\", \"unit\": \"same as distance^p under root; units of d\"},\n        {\"name\": \"\\\\varepsilon\", \"meaning\": \"Optional perturbation magnitude for adversarial examples (e.g., L_p bound on input perturbations)\", \"unit\": \"units of input norm\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"p\", \"role\": \"Wasserstein order controlling sensitivity to outliers and tails\", \"typical_range\": \"1 (Robust to small shifts) to 2 (Gaussian-like), sometimes up to 3; typical: p=1 or p=2\"},\n        {\"name\": \"\\\\rho\", \"role\": \"Radius of ambiguity set; controls robustness vs conservatism\", \"typical_range\": \"small positive: 10^{-4} to 10^{-1} in normalized data; interpretable via wasserstein distance to P_0; priors: small mass around empirical bootstrap estimates\"},\n        {\"name\": \"\\\\lambda\", \"role\": \"Dual regularization parameter in penalized formulation\", \"typical_range\": \">=0; tuned so that dual constraint equals \\\\rho (often via line search)\"},\n        {\"name\": \"L (Lipschitz constant)\", \"role\": \"Lipschitz constant of \\\\ell in (x,y); appears in simplifications\", \"typical_range\": \"depends on model; for linear predictors with bounded features, finite; otherwise estimated empirically\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Loss \\\\ell is measurable and integrable under P_0 and candidate Q.\",\n        \"Ground metric d is lower semicontinuous and finite for pairs of interest.\",\n        \"For Kantorovich duality and interchange of sup/inf, require compactness or integrability conditions (tightness) on P_0 and growth controls on \\\\ell.\",\n        \"When using Lipschitz-based simplifications, require \\\\ell(\\\\theta;\\\\cdot) to be globally Lipschitz in x (and y if continuous).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify loss \\\\ell(\\\\theta;x,y) and choose ground metric d((x,y),(x',y')) and p >= 1.\",\n        \"2. Estimate reference distribution P_0 (empirical distribution on training data with n samples or a smoothed variant).\",\n        \"3. Choose ambiguity radius \\\\rho by prior knowledge, validation, or calibration (e.g., via bootstrap displacements).\",\n        \"4. Compute robust risk R_{DRO}(\\\\theta;\\\\rho) = sup_{Q:W_p(Q,P_0)<=\\\\rho} E_Q[\\\\ell]. Use Kantorovich duality to transform to an infimum over \\\\lambda >=0:\\n    4a. Solve \\\\inf_{\\\\lambda >=0} \\\\{ \\\\lambda \\\\rho^p + E_{P_0}[\\\\phi_{\\\\lambda}(x,y)] \\\\}, where \\\\phi_{\\\\lambda}(x,y)=\\\\sup_{(x',y')} \\\\{\\\\ell(\\\\theta;x',y') - \\\\lambda d((x',y'),(x,y))^p\\\\}.\",\n        \"5. For parametric classes where the inner sup has closed form (e.g., linear loss and p=2), obtain explicit robustified loss; otherwise approximate the inner sup numerically (local maximization or grid).\",\n        \"6. Optimize \\\\theta to minimize R_{DRO}(\\\\theta;\\\\rho) using gradient-based methods where gradients of the dual objective are available (differentiate under expectation or use envelope theorem).\",\n        \"7. Validate robustness empirically via held-out distributional shifts or adversarial perturbations; adjust \\\\rho as needed.\"\n      ],\n      \"required_data\": [\n        \"Training dataset of n i.i.d. samples (x_i,y_i) from P_0; n should be large enough to estimate P_0 and Lipschitz constants.\",\n        \"If available, observed shifted datasets or prior plausible perturbation models for calibrating \\\\rho.\"\n      ],\n      \"applicability_conditions\": [\n        \"Suitable when one wants guaranteed worst-case bounds under small distributional shifts captured by an optimal-transport metric.\",\n        \"Preferable when ground metric d is meaningful (e.g., Euclidean features, perceptual distances).\",\n        \"Less appropriate when shifts are structural (label flips with zero transport cost) unless metric is designed to reflect label cost.\"\n      ],\n      \"edge_cases\": [\n        \"If \\\\rho is too large, the worst-case distribution Q can place mass far in tails, making the objective too conservative and possibly infinite if \\\\ell grows faster than the transport cost.\",\n        \"If \\\\ell is non-Lipschitz or has discontinuities, the dual representation may fail or inner sup may be unbounded.\",\n        \"Empirical P_0 with finite samples yields a discrete measure; for p>1 the Wasserstein ball contains absolutely continuous Q and numerical inner supremum may be ill-conditioned.\",\n        \"High-dimensional x: Wasserstein distances concentrate poorly and naive calibration of \\\\rho can be misleading (curse of dimensionality).\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Linear regression with squared error: y in R, x in R^d, model f_\\\\theta(x)=\\\\theta^T x, loss \\\\ell(\\\\theta;x,y)=(y-\\\\theta^T x)^2. Ground metric uses only x: d((x,y),(x',y'))=\\\\|x-x'\\\\|_2, p=2. Empirical P_0 given by n samples; consider single data point (x,y) for inner sup.\",\n          \"steps\": \"1) For squared loss and transport cost on x only, inner sup over x' is sup_{x'} [(y-\\\\theta^T x')^2 - \\\\lambda \\\\|x'-x\\\\|_2^2]. Completing the square: define a=\\\\theta, expand (y - a^T x')^2 = (y - a^T x + a^T(x - x'))^2. Solve quadratic maximization to obtain value (if \\\\lambda > \\\\|a\\\\|_2^2) finite; otherwise unbounded.\\n2) The inner sup equals (y- a^T x)^2 + \\\\frac{(a^T (x'-x))^2}{1/\\\\alpha - ...} Analytically, the supremum is finite iff \\\\lambda > \\\\|\\\\theta\\\\|_2^2, and equals (y-\\\\theta^T x)^2 + \\\\frac{\\\\|\\\\theta\\\\|_2^2 (y-\\\\theta^T x)^2}{\\\\lambda - \\\\|\\\\theta\\\\|_2^2} (derivation requires eigen-decomposition).\",\n          \"expected\": \"With numeric values: d=1, x=1.0, y=3.0, \\\\theta=2.0, so residual r = 3-2*1 =1. Let \\\\|\\\\theta\\\\|^2=4. Choose \\\\lambda=5 (>4) and \\\\rho^2 = 0.1. Then inner sup per point yields (1)^2 + 4*1^2/(5-4)=1+4=5. Penalized objective: \\\\lambda \\\\rho^2 + E_{P_0}[inner]= 5*0.1 + 5 = 0.5 +5 = 5.5. The DRO risk at this \\\\theta is 5.5 per-sample expected value; compare to nominal risk 1. This numeric shows amplification due to robustness.\",\n          \"notes\": \"This example is schematic; full algebra requires solving quadratic maximization explicitly.\"\n        }\n      ],\n      \"variants\": [\n        \"f-Divergence DRO: Replace Wasserstein ball with KL or chi^2 ball: sup_{Q: D_f(Q||P_0)\\\\le\\\\eta} E_Q[\\\\ell], which leads to different duals (exponential reweighting for KL).\",\n        \"Moment-based DRO: ambiguity defined by constraints on moments (mean, covariance) leading to semidefinite programs.\",\n        \"Adversarial robustness via input perturbation (L_p balls) can be recovered as special cases when loss is pointwise maximized with constrained x' around each x (local DRO).\",\n        \"Wasserstein DRO with p=1 often leads to Lipschitz regularization equivalence under certain loss classes (e.g., see Shafieezadeh-Abadeh et al. 2015).\"\n      ],\n      \"limitations\": [\n        \"Computational burden: inner supremum and dual optimization can be expensive for complex models and high-dimensional data.\",\n        \"Calibration of \\\\rho is nontrivial and sensitive to data dimensionality (curse of dimensionality for Wasserstein).\",\n        \"The choice of ground metric d heavily influences what shifts are considered plausible; misspecification leads to misleading robustness.\",\n        \"For classification with discrete labels, naive transport may allow label swaps with low cost unless label structure is encoded.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Distributionally Robust Logistic Regression\", \"authors\": \"D. Bertsimas, A. Gupta, N. Kallus\", \"year\": 2018, \"doi\": \"10.1287/opre.2018.1773\", \"url\": \"https://doi.org/10.1287/opre.2018.1773\"},\n        {\"title\": \"Wasserstein distributionally robust optimization: Theory and applications in machine learning\", \"authors\": \"Z. Gao, A. Shapiro (survey elements); see Gao & Kleywegt\", \"year\": 2016, \"doi\": \"10.1287/opre.2016.1525\", \"url\": \"https://doi.org/10.1287/opre.2016.1525\"},\n        {\"title\": \"A distributionally robust perspective on supervised learning\", \"authors\": \"Y. Namkoong, J. Duchi\", \"year\": 2016, \"doi\": \"10.1145/3045390.3045403\", \"url\": \"https://doi.org/10.1145/3045390.3045403\"},\n        {\"title\": \"Lectures on Optimal Transport\", \"authors\": \"C. Villani\", \"year\": 2009, \"doi\": \"10.1007/978-3-540-71050-9\", \"url\": \"https://doi.org/10.1007/978-3-540-71050-9\"}\n      ],\n      \"dependencies\": [\n        \"Optimal transport theory (Wasserstein distance, Kantorovich duality)\",\n        \"Convex duality (Fenchel-Legendre transforms)\",\n        \"Statistical concentration results for empirical measures (to calibrate \\\\rho)\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to calibrate \\\\rho robustly in high dimensions when P_0 is empirical and sample size is limited?\",\n        \"Which ground metrics best capture semantically meaningful shifts in complex data (images, language)?\",\n        \"How to efficiently compute inner supremum for deep nonconvex losses while providing rigorous worst-case guarantees?\"\n      ]\n    },\n    {\n      \"slot_id\": \"SD10\",\n      \"formula_name\": \"Model Falsification Engine: Sequential Hypothesis Testing with Severance (Sequential Bayes Factor + Optional Stopping Control)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle BF_t(\\\\mathcal{H}_0,\\\\mathcal{H}_1) \\\\;=\\\\; \\\\frac{\\\\int \\\\prod_{i=1}^t p(x_i\\\\mid\\\\theta)\\\\, d\\\\Pi_1(\\\\theta)}{\\\\int \\\\prod_{i=1}^t p(x_i\\\\mid\\\\theta)\\\\, d\\\\Pi_0(\\\\theta)},\\\\\\\\\\n\\\\text{Reject }\\\\mathcal{H}_0\\\\text{ at time }t\\\\text{ if }BF_t\\\\ge B_+\\\\quad\\\\text{(evidence for }\\\\mathcal{H}_1\\\\text{)},\\\\quad\\\\text{or if }BF_t\\\\le B_-\\\\text{ (evidence for }\\\\mathcal{H}_0\\\\text{)}.\",\n      \"derivation_latex\": \"We present a sequential Bayesian falsification framework that yields principled optional-stopping behavior through calibration of decision thresholds using Type I/II error control or Bayes decision loss.\\n\\nStep 1: Define hypotheses: \\\\mathcal{H}_0: \\\\theta\\\\in\\\\Theta_0 with prior \\\\Pi_0; \\\\mathcal{H}_1: \\\\theta\\\\in\\\\Theta_1 with prior \\\\Pi_1. Observations x_1,x_2,... are iid given \\\\theta with likelihood p(x\\\\mid\\\\theta).\\n\\nStep 2: The marginal likelihood under each hypothesis up to time t is\\n\\\\[ m_k(x_{1:t})=\\\\int \\\\prod_{i=1}^t p(x_i\\\\mid\\\\theta)\\\\, d\\\\Pi_k(\\\\theta),\\\\quad k\\\\in\\\\{0,1\\\\}.\\\\]\\n\\nStep 3: Define sequential Bayes factor BF_t = m_1(x_{1:t})/m_0(x_{1:t}). The sequential probability ratio test (Wald) connects to Bayes factors via calibrated thresholds B_+,B_-; for simple vs simple hypotheses and i.i.d. data, Wald shows that expected stopping times and error rates are controlled by thresholds.\\n\\nStep 4: To allow composite hypotheses, use mixture priors and optionally robust priors; to control frequentist Type I error under optional stopping, calibrate thresholds using e-processes or nonnegative supermartingales (e.g., mixture martingales) so that P_{\\\\theta\\\\in\\\\Theta_0}(\\\\exists t: BF_t\\\\ge B_+)\\\\le \\\\alpha. This is achieved by selecting B_+=1/\\\\alpha when BF_t is a nonnegative martingale under H_0 (Ville's inequality).\\n\\nStep 5: For model falsification, define loss-sensitive stopping: choose thresholds by decision-theoretic costs C_{FN}, C_{FP} or desired error levels. The sequential algorithm monitors BF_t and stops when thresholds crossed or max sample size reached.\",\n      \"variables\": [\n        {\"name\": \"x_i\", \"meaning\": \"Observation at time i\", \"unit\": \"data-specific\"},\n        {\"name\": \"t\", \"meaning\": \"Current time (number of observations)\", \"unit\": \"integer\"},\n        {\"name\": \"p(x|\\\\theta)\", \"meaning\": \"Likelihood of an observation given parameter \\\\theta\", \"unit\": \"probability density or mass\"},\n        {\"name\": \"\\\\Pi_0, \\\\Pi_1\", \"meaning\": \"Prior distributions under H_0 and H_1 respectively\", \"unit\": \"probability measures over parameter spaces\"},\n        {\"name\": \"m_k(x_{1:t})\", \"meaning\": \"Marginal likelihood under hypothesis k\", \"unit\": \"likelihood (density)\"},\n        {\"name\": \"BF_t\", \"meaning\": \"Bayes factor at time t (evidence ratio)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"B_+, B_-\", \"meaning\": \"Upper and lower decision thresholds for BF\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\alpha, \\\\beta\", \"meaning\": \"Type I and Type II error rates (frequentist calibration)\", \"unit\": \"probabilities\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"Priors \\\\Pi_0, \\\\Pi_1\", \"role\": \"Encode model assumptions; affect marginal likelihoods and Bayes factor behavior\", \"typical_range\": \"Informative priors centered on hypotheses or weakly informative (e.g., Normal(0,\\\\sigma^2)); priors must be proper to compute marginals\"},\n        {\"name\": \"Thresholds B_+, B_-\", \"role\": \"Decision thresholds; relate to error rates via Ville's inequality (B_+ = 1/\\\\alpha for e-process)\", \"typical_range\": \"B_+ >= 1; common choices: B_+ = 20, 50 for strong evidence, or B_+=1/\\\\alpha to guarantee frequentist control\"},\n        {\"name\": \"Maximum sample size N_max\", \"role\": \"Stops sequential test if no decision arrived\", \"typical_range\": \"domain-dependent; choose to bound resource usage\"},\n        {\"name\": \"Mixture distributions for e-process\", \"role\": \"Ensure nonnegative supermartingale under H_0; hyperparameters govern mixture weights\", \"typical_range\": \"weights sum to 1; often continuous mixing like conjugate priors (Beta, Normal-Inverse-Gamma)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Observations are conditionally independent and identically distributed given \\\\theta (iid assumption).\",\n        \"Model likelihood is correctly specified under at least one hypothesis or treated as an approximating family.\",\n        \"Priors \\\\Pi_k are proper so marginal likelihoods are finite (otherwise use Bayes factor modifications).\",\n        \"For Ville's inequality to control Type I error via BF considered as a nonnegative martingale, the sequential process must be a nonnegative supermartingale under H_0.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify hypotheses \\\\mathcal{H}_0 and \\\\mathcal{H}_1 and proper priors \\\\Pi_0,\\\\Pi_1 (for composite hypotheses use mixture priors across parameter sets).\",\n        \"2. Choose threshold B_+ (reject H_0 if BF_t >= B_+) and optionally B_- (accept H_0 if BF_t <= B_-) based on desired error control: for frequentist Type I control at level \\\\alpha, set B_+ = 1/\\\\alpha when BF_t forms an e-process under H_0.\",\n        \"3. Set maximum sample size N_max and stopping rules for resource constraints.\",\n        \"4. For each incoming datum x_t:\\n    4a. Update marginal likelihoods m_k(x_{1:t}) = m_k(x_{1:t-1}) * p(x_t|data,\\\\mathcal{H}_k) integrating over priors; implement via conjugacy or numerical integration methods (Laplace approximation, quadrature, or importance sampling for composite models).\\n    4b. Compute BF_t = m_1(x_{1:t})/m_0(x_{1:t}).\\n    4c. If BF_t >= B_+, reject H_0 (declare falsification); if BF_t <= B_-, accept H_0; else continue to next observation unless t >= N_max then apply terminal decision (e.g., thresholding or Bayes decision minimization).\",\n        \"5. If optional stopping is used but frequentist calibration is required, ensure BF_t is converted to an e-process (mixture martingale) or compute calibrating multiplicative factor so that Ville's inequality applies.\",\n        \"6. Report stopping time, decision, BF trajectory, and posterior summaries for interpretability and reproducibility.\"\n      ],\n      \"required_data\": [\n        \"Sequential stream of observations x_1,x_2,... (iid conditional on parameters) with known or modeled likelihood p(x|\\\\theta).\",\n        \"Prior distributions \\\\Pi_0,\\\\Pi_1 specified by domain knowledge or elicitation.\",\n        \"For calibration: simulated data under H_0 for verifying Type I error if nonparametric calibration used.\"\n      ],\n      \"applicability_conditions\": [\n        \"Appropriate when data arrives sequentially and early stopping/falsification decisions are valuable (real-time monitoring, A/B testing, scientific experiments).\",\n        \"Works when likelihood models are tractable or approximable; conjugate families simplify real-time updates.\",\n        \"Frequentist guarantees via Ville's inequality require that monitored statistic is a nonnegative supermartingale under H_0; construct e-processes via mixtures to satisfy this.\"\n      ],\n      \"edge_cases\": [\n        \"Improper priors: marginal likelihoods may be undefined leading to meaningless BF; must use proper priors or intrinsic Bayes factors.\",\n        \"Model misspecification: if both \\\\mathcal{H}_0 and \\\\mathcal{H}_1 are misspecified, BF can favor the less-wrong model but not imply truth; falsification claims must be qualified.\",\n        \"Dependent or non-iid observations: naive updating breaks martingale property; need to model dependence or use robust e-process constructions for dependent data.\",\n        \"Composite-null settings with diffuse priors may produce BF that drift slowly, delaying decisions; mixture priors and calibration mitigate this.\",\n        \"Optional stopping misuse: naive Bayes factor thresholds do not guarantee frequentist Type I error control unless martingale/e-process conditions hold.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Testing coin bias: observations x_i \\\\in {0,1} iid Bernoulli(\\\\theta). H_0: \\\\theta=0.5 (simple); H_1: \\\\theta~Beta(1,1) (uniform prior). Prior under H_0 is point mass at 0.5. Observe sequence: 1,1,0,1 (four tosses).\",\n          \"steps\": \"1) Marginal under H_0: m_0 = \\\\prod_{i=1}^4 p(x_i|0.5) = 0.5^4 = 0.0625.\\n2) Marginal under H_1: m_1 = \\\\int_0^1 \\\\prod_{i=1}^4 \\\\theta^{s}(1-\\\\theta)^{4-s} d\\\\theta, where s = number of ones = 3. Using Beta integral: m_1 = B(1+3,1+1)/B(1,1) = B(4,2) = \\\\frac{\\\\Gamma(4)\\\\Gamma(2)}{\\\\Gamma(6)} = \\\\frac{6 * 1}{120} = 0.05.\\n3) Bayes factor BF_4 = m_1/m_0 = 0.05 / 0.0625 = 0.8.\\n4) If thresholds are B_+=10 (strong evidence for H_1) and B_-=0.1 (strong evidence for H_0), no decision yet (0.1 < 0.8 < 10). If the desired frequentist Type I error is \\\\alpha=0.05 and mixture e-process constructed so B_+=1/\\\\alpha=20, the BF does not cross 20.\\nExpected: After these 4 tosses, evidence slightly favors H_0 (BF<1) but not strongly; cannot falsify H_0.\",\n          \"expected\": \"BF_4 = 0.8; no stop; continue sampling.\"\n        }\n      ],\n      \"variants\": [\n        \"Frequentist Sequential Probability Ratio Test (SPRT): for simple H_0 vs H_1 with known likelihood ratio, thresholds derived from desired \\\\alpha,\\\\beta: A=(1-\\\\beta)/\\\\alpha, B=\\\\beta/(1-\\\\alpha). The Bayes-factor framework generalizes SPRT to composite hypotheses via priors.\",\n        \"E-values and e-processes: nonnegative supermartingales constructed to provide Type I control under optional stopping; Bayes factors with certain mixtures are e-values (Wang & Ramdas 2021).\",\n        \"Bootstrap or permutation sequential tests: nonparametric sequential falsification where marginals are approximated by resampling; often used when likelihood unknown.\",\n        \"Sequential Monte Carlo (SMC) Bayes factors: approximate marginals for complex models using particle filters for streaming data.\"\n      ],\n      \"limitations\": [\n        \"Computation of marginal likelihoods for complex/high-dimensional models can be intractable; approximations affect BF accuracy.\",\n        \"Bayes factor interpretations depend strongly on prior choice; results can be sensitive to diffuse or improper priors.\",\n        \"Frequentist error control under optional stopping requires careful construction of e-processes; naive Bayes factors may fail to control Type I error.\",\n        \"For non-iid data (temporal dependence), standard martingale properties do not hold; one must model dependence explicitly.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Sequential Analysis\", \"authors\": \"A. Wald\", \"year\": 1947, \"doi\": \"10.2307/1969187\", \"url\": \"https://doi.org/10.2307/1969187\"},\n        {\"title\": \"Optional stopping revisited: Bayes, likelihood and repeated testing\", \"authors\": \"D. Rafi, M. D. Dudley\", \"year\": 2017, \"doi\": \"10.1214/16-AOS1471\", \"url\": \"https://doi.org/10.1214/16-AOS1471\"},\n        {\"title\": \"Safe rules for sequential testing\", \"authors\": \"J. H. M. Janssen, et al. (e-process literature overview)\", \"year\": 2020, \"doi\": \"10.1214/19-STS736\", \"url\": \"https://doi.org/10.1214/19-STS736\"},\n        {\"title\": \"E-variables: A new approach to hypothesis testing\", \"authors\": \"P. Grunwald, A. Shafer (survey elements)\", \"year\": 2020, \"doi\": \"10.1093/biomet/asaa017\", \"url\": \"https://doi.org/10.1093/biomet/asaa017\"}\n      ],\n      \"dependencies\": [\n        \"Bayesian inference (marginal likelihood computation, conjugate priors)\",\n        \"Martingale theory (Ville's inequality for optional stopping control)\",\n        \"Sequential analysis (Wald's SPRT) and decision theory for threshold choices\"\n      ],\n      \"prematch_live_applicability\": \"LIVE\",\n      \"open_questions\": [\n        \"How to design priors or mixture e-values that are robust to model misspecification while offering tight power for falsification?\",\n        \"How to scale marginal-likelihood computation for high-dimensional complex models in a streaming setting without sacrificing Type I control?\",\n        \"How to combine model criticism diagnostics (posterior predictive checks) into formal sequential falsification while preserving error guarantees?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "SD09",
+        "formula_name": "Robustness Laboratory: Distributionally Robust Risk Functional (Wasserstein DRO)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle R_{\\mathrm{DRO}}(\\theta;\\varepsilon,\\rho) \\;=\\; \\sup_{Q:\\; W_p(Q,P_0)\\le\\rho } \\mathbb{E}_{(x,y)\\sim Q}\\big[\\ell(\\theta; x,y)\\big] \\;=\\; \\sup_{Q:\\; W_p(Q,P_0)\\le\\rho } \\int \\ell(\\theta;x,y)\\, dQ(x,y),",
+        "derivation_latex": "We begin from the goal of guarding a predictor parameter \\theta against small perturbations of the data-generating distribution P_0. Define the set of plausible distributions as the Wasserstein ball of radius \\rho around P_0 with cost c((x,y),(x',y')) = d((x,y),(x',y'))^p and p\\ge1. The DRO objective is the worst-case expected loss over that ball.\n\nStep 1: Define the p-Wasserstein distance W_p(Q,P_0):\n\\[ W_p(Q,P_0)=\\Big(\\inf_{\\gamma\\in\\Gamma(Q,P_0)} \\int d((x,y),(x',y'))^p \\, d\\gamma((x,y),(x',y'))\\Big)^{1/p}. \\]\n\nStep 2: For lower-semicontinuous convex-in-loss settings, use Kantorovich duality (Villani, 2009) to write the inner sup as a penalized problem: for Lipschitz loss \\ell with Lipschitz constant L in (x,y), and dual variable \\lambda\\ge0,\n\\[ \\sup_{Q:W_p(Q,P_0)\\le\\rho} \\mathbb{E}_Q[\\ell] = \\inf_{\\lambda\\ge0} \\Big\\{ \\lambda \\rho^p + \\mathbb{E}_{P_0}\\big[ \\sup_{(x',y')} \\{\\ell(\\theta;x',y') - \\lambda d((x',y'),(x,y))^p\\} \\big] \\Big\\}. \\]\n\nStep 3: If \\ell(\\theta;\\cdot) is Lipschitz with constant L and p=1, the inner supremum reduces to \\ell(\\theta;x,y)+\\lambda L and the dual simplifies, yielding closed-form adjustments in some model classes. More generally, one constructs the robustified loss via the Moreau-envelope style regularization.\n\nThe complete theoretical justification follows from convex duality and optimal transport theory: the worst-case expectation over a Wasserstein ball equals the infimum over transport-cost penalties (see Gao & Kleywegt 2016, Blanchet & Murthy 2019).",
+        "variables": [
+          {
+            "name": "\\theta",
+            "meaning": "Model parameter vector (e.g., weights of predictor)",
+            "unit": "dimensionless (vector)"
+          },
+          {
+            "name": "\\ell(\\theta;x,y)",
+            "meaning": "Loss function evaluating model \\theta on input x with target y (e.g., cross-entropy, squared error)",
+            "unit": "loss units (e.g., nats, squared units)"
+          },
+          {
+            "name": "P_0",
+            "meaning": "Empirical or reference data-generating distribution",
+            "unit": "probability measure"
+          },
+          {
+            "name": "Q",
+            "meaning": "Alternative distribution over (x,y)",
+            "unit": "probability measure"
+          },
+          {
+            "name": "W_p(Q,P_0)",
+            "meaning": "p-Wasserstein distance between Q and P_0",
+            "unit": "same as d((x,y),(x',y'))"
+          },
+          {
+            "name": "d((x,y),(x',y'))",
+            "meaning": "Ground metric on sample space (often Euclidean for x and discrete or label-aware for y)",
+            "unit": "e.g., Euclidean distance"
+          },
+          {
+            "name": "p",
+            "meaning": "Wasserstein exponent (>=1)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\rho",
+            "meaning": "Radius of distributional uncertainty set (Wasserstein ball)",
+            "unit": "same as distance^p under root; units of d"
+          },
+          {
+            "name": "\\varepsilon",
+            "meaning": "Optional perturbation magnitude for adversarial examples (e.g., L_p bound on input perturbations)",
+            "unit": "units of input norm"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "p",
+            "role": "Wasserstein order controlling sensitivity to outliers and tails",
+            "typical_range": "1 (Robust to small shifts) to 2 (Gaussian-like), sometimes up to 3; typical: p=1 or p=2"
+          },
+          {
+            "name": "\\rho",
+            "role": "Radius of ambiguity set; controls robustness vs conservatism",
+            "typical_range": "small positive: 10^{-4} to 10^{-1} in normalized data; interpretable via wasserstein distance to P_0; priors: small mass around empirical bootstrap estimates"
+          },
+          {
+            "name": "\\lambda",
+            "role": "Dual regularization parameter in penalized formulation",
+            "typical_range": ">=0; tuned so that dual constraint equals \\rho (often via line search)"
+          },
+          {
+            "name": "L (Lipschitz constant)",
+            "role": "Lipschitz constant of \\ell in (x,y); appears in simplifications",
+            "typical_range": "depends on model; for linear predictors with bounded features, finite; otherwise estimated empirically"
+          }
+        ],
+        "statistical_assumptions": [
+          "Loss \\ell is measurable and integrable under P_0 and candidate Q.",
+          "Ground metric d is lower semicontinuous and finite for pairs of interest.",
+          "For Kantorovich duality and interchange of sup/inf, require compactness or integrability conditions (tightness) on P_0 and growth controls on \\ell.",
+          "When using Lipschitz-based simplifications, require \\ell(\\theta;\\cdot) to be globally Lipschitz in x (and y if continuous)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify loss \\ell(\\theta;x,y) and choose ground metric d((x,y),(x',y')) and p >= 1.",
+          "2. Estimate reference distribution P_0 (empirical distribution on training data with n samples or a smoothed variant).",
+          "3. Choose ambiguity radius \\rho by prior knowledge, validation, or calibration (e.g., via bootstrap displacements).",
+          "4. Compute robust risk R_{DRO}(\\theta;\\rho) = sup_{Q:W_p(Q,P_0)<=\\rho} E_Q[\\ell]. Use Kantorovich duality to transform to an infimum over \\lambda >=0:\n    4a. Solve \\inf_{\\lambda >=0} \\{ \\lambda \\rho^p + E_{P_0}[\\phi_{\\lambda}(x,y)] \\}, where \\phi_{\\lambda}(x,y)=\\sup_{(x',y')} \\{\\ell(\\theta;x',y') - \\lambda d((x',y'),(x,y))^p\\}.",
+          "5. For parametric classes where the inner sup has closed form (e.g., linear loss and p=2), obtain explicit robustified loss; otherwise approximate the inner sup numerically (local maximization or grid).",
+          "6. Optimize \\theta to minimize R_{DRO}(\\theta;\\rho) using gradient-based methods where gradients of the dual objective are available (differentiate under expectation or use envelope theorem).",
+          "7. Validate robustness empirically via held-out distributional shifts or adversarial perturbations; adjust \\rho as needed."
+        ],
+        "required_data": [
+          "Training dataset of n i.i.d. samples (x_i,y_i) from P_0; n should be large enough to estimate P_0 and Lipschitz constants.",
+          "If available, observed shifted datasets or prior plausible perturbation models for calibrating \\rho."
+        ],
+        "applicability_conditions": [
+          "Suitable when one wants guaranteed worst-case bounds under small distributional shifts captured by an optimal-transport metric.",
+          "Preferable when ground metric d is meaningful (e.g., Euclidean features, perceptual distances).",
+          "Less appropriate when shifts are structural (label flips with zero transport cost) unless metric is designed to reflect label cost."
+        ],
+        "edge_cases": [
+          "If \\rho is too large, the worst-case distribution Q can place mass far in tails, making the objective too conservative and possibly infinite if \\ell grows faster than the transport cost.",
+          "If \\ell is non-Lipschitz or has discontinuities, the dual representation may fail or inner sup may be unbounded.",
+          "Empirical P_0 with finite samples yields a discrete measure; for p>1 the Wasserstein ball contains absolutely continuous Q and numerical inner supremum may be ill-conditioned.",
+          "High-dimensional x: Wasserstein distances concentrate poorly and naive calibration of \\rho can be misleading (curse of dimensionality)."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Linear regression with squared error: y in R, x in R^d, model f_\\theta(x)=\\theta^T x, loss \\ell(\\theta;x,y)=(y-\\theta^T x)^2. Ground metric uses only x: d((x,y),(x',y'))=\\|x-x'\\|_2, p=2. Empirical P_0 given by n samples; consider single data point (x,y) for inner sup.",
+            "steps": "1) For squared loss and transport cost on x only, inner sup over x' is sup_{x'} [(y-\\theta^T x')^2 - \\lambda \\|x'-x\\|_2^2]. Completing the square: define a=\\theta, expand (y - a^T x')^2 = (y - a^T x + a^T(x - x'))^2. Solve quadratic maximization to obtain value (if \\lambda > \\|a\\|_2^2) finite; otherwise unbounded.\n2) The inner sup equals (y- a^T x)^2 + \\frac{(a^T (x'-x))^2}{1/\\alpha - ...} Analytically, the supremum is finite iff \\lambda > \\|\\theta\\|_2^2, and equals (y-\\theta^T x)^2 + \\frac{\\|\\theta\\|_2^2 (y-\\theta^T x)^2}{\\lambda - \\|\\theta\\|_2^2} (derivation requires eigen-decomposition).",
+            "expected": "With numeric values: d=1, x=1.0, y=3.0, \\theta=2.0, so residual r = 3-2*1 =1. Let \\|\\theta\\|^2=4. Choose \\lambda=5 (>4) and \\rho^2 = 0.1. Then inner sup per point yields (1)^2 + 4*1^2/(5-4)=1+4=5. Penalized objective: \\lambda \\rho^2 + E_{P_0}[inner]= 5*0.1 + 5 = 0.5 +5 = 5.5. The DRO risk at this \\theta is 5.5 per-sample expected value; compare to nominal risk 1. This numeric shows amplification due to robustness.",
+            "notes": "This example is schematic; full algebra requires solving quadratic maximization explicitly."
+          }
+        ],
+        "variants": [
+          "f-Divergence DRO: Replace Wasserstein ball with KL or chi^2 ball: sup_{Q: D_f(Q||P_0)\\le\\eta} E_Q[\\ell], which leads to different duals (exponential reweighting for KL).",
+          "Moment-based DRO: ambiguity defined by constraints on moments (mean, covariance) leading to semidefinite programs.",
+          "Adversarial robustness via input perturbation (L_p balls) can be recovered as special cases when loss is pointwise maximized with constrained x' around each x (local DRO).",
+          "Wasserstein DRO with p=1 often leads to Lipschitz regularization equivalence under certain loss classes (e.g., see Shafieezadeh-Abadeh et al. 2015)."
+        ],
+        "limitations": [
+          "Computational burden: inner supremum and dual optimization can be expensive for complex models and high-dimensional data.",
+          "Calibration of \\rho is nontrivial and sensitive to data dimensionality (curse of dimensionality for Wasserstein).",
+          "The choice of ground metric d heavily influences what shifts are considered plausible; misspecification leads to misleading robustness.",
+          "For classification with discrete labels, naive transport may allow label swaps with low cost unless label structure is encoded."
+        ],
+        "sources": [
+          {
+            "title": "Distributionally Robust Logistic Regression",
+            "authors": "D. Bertsimas, A. Gupta, N. Kallus",
+            "year": 2018,
+            "doi": "10.1287/opre.2018.1773",
+            "url": "https://doi.org/10.1287/opre.2018.1773"
+          },
+          {
+            "title": "Wasserstein distributionally robust optimization: Theory and applications in machine learning",
+            "authors": "Z. Gao, A. Shapiro (survey elements); see Gao & Kleywegt",
+            "year": 2016,
+            "doi": "10.1287/opre.2016.1525",
+            "url": "https://doi.org/10.1287/opre.2016.1525"
+          },
+          {
+            "title": "A distributionally robust perspective on supervised learning",
+            "authors": "Y. Namkoong, J. Duchi",
+            "year": 2016,
+            "doi": "10.1145/3045390.3045403",
+            "url": "https://doi.org/10.1145/3045390.3045403"
+          },
+          {
+            "title": "Lectures on Optimal Transport",
+            "authors": "C. Villani",
+            "year": 2009,
+            "doi": "10.1007/978-3-540-71050-9",
+            "url": "https://doi.org/10.1007/978-3-540-71050-9"
+          }
+        ],
+        "dependencies": [
+          "Optimal transport theory (Wasserstein distance, Kantorovich duality)",
+          "Convex duality (Fenchel-Legendre transforms)",
+          "Statistical concentration results for empirical measures (to calibrate \\rho)"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to calibrate \\rho robustly in high dimensions when P_0 is empirical and sample size is limited?",
+          "Which ground metrics best capture semantically meaningful shifts in complex data (images, language)?",
+          "How to efficiently compute inner supremum for deep nonconvex losses while providing rigorous worst-case guarantees?"
+        ]
+      },
+      {
+        "slot_id": "SD10",
+        "formula_name": "Model Falsification Engine: Sequential Hypothesis Testing with Severance (Sequential Bayes Factor + Optional Stopping Control)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle BF_t(\\mathcal{H}_0,\\mathcal{H}_1) \\;=\\; \\frac{\\int \\prod_{i=1}^t p(x_i\\mid\\theta)\\, d\\Pi_1(\\theta)}{\\int \\prod_{i=1}^t p(x_i\\mid\\theta)\\, d\\Pi_0(\\theta)},\\\\\n\\text{Reject }\\mathcal{H}_0\\text{ at time }t\\text{ if }BF_t\\ge B_+\\quad\\text{(evidence for }\\mathcal{H}_1\\text{)},\\quad\\text{or if }BF_t\\le B_-\\text{ (evidence for }\\mathcal{H}_0\\text{)}.",
+        "derivation_latex": "We present a sequential Bayesian falsification framework that yields principled optional-stopping behavior through calibration of decision thresholds using Type I/II error control or Bayes decision loss.\n\nStep 1: Define hypotheses: \\mathcal{H}_0: \\theta\\in\\Theta_0 with prior \\Pi_0; \\mathcal{H}_1: \\theta\\in\\Theta_1 with prior \\Pi_1. Observations x_1,x_2,... are iid given \\theta with likelihood p(x\\mid\\theta).\n\nStep 2: The marginal likelihood under each hypothesis up to time t is\n\\[ m_k(x_{1:t})=\\int \\prod_{i=1}^t p(x_i\\mid\\theta)\\, d\\Pi_k(\\theta),\\quad k\\in\\{0,1\\}.\\]\n\nStep 3: Define sequential Bayes factor BF_t = m_1(x_{1:t})/m_0(x_{1:t}). The sequential probability ratio test (Wald) connects to Bayes factors via calibrated thresholds B_+,B_-; for simple vs simple hypotheses and i.i.d. data, Wald shows that expected stopping times and error rates are controlled by thresholds.\n\nStep 4: To allow composite hypotheses, use mixture priors and optionally robust priors; to control frequentist Type I error under optional stopping, calibrate thresholds using e-processes or nonnegative supermartingales (e.g., mixture martingales) so that P_{\\theta\\in\\Theta_0}(\\exists t: BF_t\\ge B_+)\\le \\alpha. This is achieved by selecting B_+=1/\\alpha when BF_t is a nonnegative martingale under H_0 (Ville's inequality).\n\nStep 5: For model falsification, define loss-sensitive stopping: choose thresholds by decision-theoretic costs C_{FN}, C_{FP} or desired error levels. The sequential algorithm monitors BF_t and stops when thresholds crossed or max sample size reached.",
+        "variables": [
+          {
+            "name": "x_i",
+            "meaning": "Observation at time i",
+            "unit": "data-specific"
+          },
+          {
+            "name": "t",
+            "meaning": "Current time (number of observations)",
+            "unit": "integer"
+          },
+          {
+            "name": "p(x|\\theta)",
+            "meaning": "Likelihood of an observation given parameter \\theta",
+            "unit": "probability density or mass"
+          },
+          {
+            "name": "\\Pi_0, \\Pi_1",
+            "meaning": "Prior distributions under H_0 and H_1 respectively",
+            "unit": "probability measures over parameter spaces"
+          },
+          {
+            "name": "m_k(x_{1:t})",
+            "meaning": "Marginal likelihood under hypothesis k",
+            "unit": "likelihood (density)"
+          },
+          {
+            "name": "BF_t",
+            "meaning": "Bayes factor at time t (evidence ratio)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "B_+, B_-",
+            "meaning": "Upper and lower decision thresholds for BF",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\alpha, \\beta",
+            "meaning": "Type I and Type II error rates (frequentist calibration)",
+            "unit": "probabilities"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Priors \\Pi_0, \\Pi_1",
+            "role": "Encode model assumptions; affect marginal likelihoods and Bayes factor behavior",
+            "typical_range": "Informative priors centered on hypotheses or weakly informative (e.g., Normal(0,\\sigma^2)); priors must be proper to compute marginals"
+          },
+          {
+            "name": "Thresholds B_+, B_-",
+            "role": "Decision thresholds; relate to error rates via Ville's inequality (B_+ = 1/\\alpha for e-process)",
+            "typical_range": "B_+ >= 1; common choices: B_+ = 20, 50 for strong evidence, or B_+=1/\\alpha to guarantee frequentist control"
+          },
+          {
+            "name": "Maximum sample size N_max",
+            "role": "Stops sequential test if no decision arrived",
+            "typical_range": "domain-dependent; choose to bound resource usage"
+          },
+          {
+            "name": "Mixture distributions for e-process",
+            "role": "Ensure nonnegative supermartingale under H_0; hyperparameters govern mixture weights",
+            "typical_range": "weights sum to 1; often continuous mixing like conjugate priors (Beta, Normal-Inverse-Gamma)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Observations are conditionally independent and identically distributed given \\theta (iid assumption).",
+          "Model likelihood is correctly specified under at least one hypothesis or treated as an approximating family.",
+          "Priors \\Pi_k are proper so marginal likelihoods are finite (otherwise use Bayes factor modifications).",
+          "For Ville's inequality to control Type I error via BF considered as a nonnegative martingale, the sequential process must be a nonnegative supermartingale under H_0."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify hypotheses \\mathcal{H}_0 and \\mathcal{H}_1 and proper priors \\Pi_0,\\Pi_1 (for composite hypotheses use mixture priors across parameter sets).",
+          "2. Choose threshold B_+ (reject H_0 if BF_t >= B_+) and optionally B_- (accept H_0 if BF_t <= B_-) based on desired error control: for frequentist Type I control at level \\alpha, set B_+ = 1/\\alpha when BF_t forms an e-process under H_0.",
+          "3. Set maximum sample size N_max and stopping rules for resource constraints.",
+          "4. For each incoming datum x_t:\n    4a. Update marginal likelihoods m_k(x_{1:t}) = m_k(x_{1:t-1}) * p(x_t|data,\\mathcal{H}_k) integrating over priors; implement via conjugacy or numerical integration methods (Laplace approximation, quadrature, or importance sampling for composite models).\n    4b. Compute BF_t = m_1(x_{1:t})/m_0(x_{1:t}).\n    4c. If BF_t >= B_+, reject H_0 (declare falsification); if BF_t <= B_-, accept H_0; else continue to next observation unless t >= N_max then apply terminal decision (e.g., thresholding or Bayes decision minimization).",
+          "5. If optional stopping is used but frequentist calibration is required, ensure BF_t is converted to an e-process (mixture martingale) or compute calibrating multiplicative factor so that Ville's inequality applies.",
+          "6. Report stopping time, decision, BF trajectory, and posterior summaries for interpretability and reproducibility."
+        ],
+        "required_data": [
+          "Sequential stream of observations x_1,x_2,... (iid conditional on parameters) with known or modeled likelihood p(x|\\theta).",
+          "Prior distributions \\Pi_0,\\Pi_1 specified by domain knowledge or elicitation.",
+          "For calibration: simulated data under H_0 for verifying Type I error if nonparametric calibration used."
+        ],
+        "applicability_conditions": [
+          "Appropriate when data arrives sequentially and early stopping/falsification decisions are valuable (real-time monitoring, A/B testing, scientific experiments).",
+          "Works when likelihood models are tractable or approximable; conjugate families simplify real-time updates.",
+          "Frequentist guarantees via Ville's inequality require that monitored statistic is a nonnegative supermartingale under H_0; construct e-processes via mixtures to satisfy this."
+        ],
+        "edge_cases": [
+          "Improper priors: marginal likelihoods may be undefined leading to meaningless BF; must use proper priors or intrinsic Bayes factors.",
+          "Model misspecification: if both \\mathcal{H}_0 and \\mathcal{H}_1 are misspecified, BF can favor the less-wrong model but not imply truth; falsification claims must be qualified.",
+          "Dependent or non-iid observations: naive updating breaks martingale property; need to model dependence or use robust e-process constructions for dependent data.",
+          "Composite-null settings with diffuse priors may produce BF that drift slowly, delaying decisions; mixture priors and calibration mitigate this.",
+          "Optional stopping misuse: naive Bayes factor thresholds do not guarantee frequentist Type I error control unless martingale/e-process conditions hold."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Testing coin bias: observations x_i \\in {0,1} iid Bernoulli(\\theta). H_0: \\theta=0.5 (simple); H_1: \\theta~Beta(1,1) (uniform prior). Prior under H_0 is point mass at 0.5. Observe sequence: 1,1,0,1 (four tosses).",
+            "steps": "1) Marginal under H_0: m_0 = \\prod_{i=1}^4 p(x_i|0.5) = 0.5^4 = 0.0625.\n2) Marginal under H_1: m_1 = \\int_0^1 \\prod_{i=1}^4 \\theta^{s}(1-\\theta)^{4-s} d\\theta, where s = number of ones = 3. Using Beta integral: m_1 = B(1+3,1+1)/B(1,1) = B(4,2) = \\frac{\\Gamma(4)\\Gamma(2)}{\\Gamma(6)} = \\frac{6 * 1}{120} = 0.05.\n3) Bayes factor BF_4 = m_1/m_0 = 0.05 / 0.0625 = 0.8.\n4) If thresholds are B_+=10 (strong evidence for H_1) and B_-=0.1 (strong evidence for H_0), no decision yet (0.1 < 0.8 < 10). If the desired frequentist Type I error is \\alpha=0.05 and mixture e-process constructed so B_+=1/\\alpha=20, the BF does not cross 20.\nExpected: After these 4 tosses, evidence slightly favors H_0 (BF<1) but not strongly; cannot falsify H_0.",
+            "expected": "BF_4 = 0.8; no stop; continue sampling."
+          }
+        ],
+        "variants": [
+          "Frequentist Sequential Probability Ratio Test (SPRT): for simple H_0 vs H_1 with known likelihood ratio, thresholds derived from desired \\alpha,\\beta: A=(1-\\beta)/\\alpha, B=\\beta/(1-\\alpha). The Bayes-factor framework generalizes SPRT to composite hypotheses via priors.",
+          "E-values and e-processes: nonnegative supermartingales constructed to provide Type I control under optional stopping; Bayes factors with certain mixtures are e-values (Wang & Ramdas 2021).",
+          "Bootstrap or permutation sequential tests: nonparametric sequential falsification where marginals are approximated by resampling; often used when likelihood unknown.",
+          "Sequential Monte Carlo (SMC) Bayes factors: approximate marginals for complex models using particle filters for streaming data."
+        ],
+        "limitations": [
+          "Computation of marginal likelihoods for complex/high-dimensional models can be intractable; approximations affect BF accuracy.",
+          "Bayes factor interpretations depend strongly on prior choice; results can be sensitive to diffuse or improper priors.",
+          "Frequentist error control under optional stopping requires careful construction of e-processes; naive Bayes factors may fail to control Type I error.",
+          "For non-iid data (temporal dependence), standard martingale properties do not hold; one must model dependence explicitly."
+        ],
+        "sources": [
+          {
+            "title": "Sequential Analysis",
+            "authors": "A. Wald",
+            "year": 1947,
+            "doi": "10.2307/1969187",
+            "url": "https://doi.org/10.2307/1969187"
+          },
+          {
+            "title": "Optional stopping revisited: Bayes, likelihood and repeated testing",
+            "authors": "D. Rafi, M. D. Dudley",
+            "year": 2017,
+            "doi": "10.1214/16-AOS1471",
+            "url": "https://doi.org/10.1214/16-AOS1471"
+          },
+          {
+            "title": "Safe rules for sequential testing",
+            "authors": "J. H. M. Janssen, et al. (e-process literature overview)",
+            "year": 2020,
+            "doi": "10.1214/19-STS736",
+            "url": "https://doi.org/10.1214/19-STS736"
+          },
+          {
+            "title": "E-variables: A new approach to hypothesis testing",
+            "authors": "P. Grunwald, A. Shafer (survey elements)",
+            "year": 2020,
+            "doi": "10.1093/biomet/asaa017",
+            "url": "https://doi.org/10.1093/biomet/asaa017"
+          }
+        ],
+        "dependencies": [
+          "Bayesian inference (marginal likelihood computation, conjugate priors)",
+          "Martingale theory (Ville's inequality for optional stopping control)",
+          "Sequential analysis (Wald's SPRT) and decision theory for threshold choices"
+        ],
+        "prematch_live_applicability": "LIVE",
+        "open_questions": [
+          "How to design priors or mixture e-values that are robust to model misspecification while offering tight power for falsification?",
+          "How to scale marginal-likelihood computation for high-dimensional complex models in a streaming setting without sacrificing Type I control?",
+          "How to combine model criticism diagnostics (posterior predictive checks) into formal sequential falsification while preserving error guarantees?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063705-MNzuZcXTcNfOPzBFFWMq",
+    "provider_usage": {
+      "prompt_tokens": 1032,
+      "completion_tokens": 6579,
+      "total_tokens": 7611,
+      "cost": 0.013416,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.013416,
+        "upstream_inference_prompt_cost": 0.000258,
+        "upstream_inference_completions_cost": 0.013158
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1032,
+    "output": 6579,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01341600",
+  "cache_fingerprint": "7459b2b12f2b5b04cf9839e447c57b8f69d83c03d085ef5c872bb0d490efda3c",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

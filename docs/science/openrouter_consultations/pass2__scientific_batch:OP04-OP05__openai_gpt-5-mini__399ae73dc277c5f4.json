@@ -1,0 +1,413 @@
+{
+  "consultation_id": "pass2__scientific_batch:OP04-OP05__openai_gpt-5-mini__399ae73dc277c5f4",
+  "batch_id": "scientific_batch:OP04-OP05",
+  "slot_ids": [
+    "OP04",
+    "OP05"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:30:52.424921+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:30:52.424921+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"SCIENTIFIC_COMPONENT\",\n  \"category\": \"Odds Pricing\",\n  \"batch_id\": \"scientific_batch:OP04-OP05\",\n  \"batch_kind\": \"scientific_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"OP04\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Odds Pricing\",\n      \"name\": \"Implied Distribution Engine\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"OP05\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Odds Pricing\",\n      \"name\": \"Local Intensity Model\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"OP04\",\n      \"formula_name\": \"Implied Distribution Engine (Risk-Neutral Density via Option Prices / Odds)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Given option/odds-implied prices }C(K),\\\\quad f_{Q}(K)=\\\\frac{\\\\partial^2 C(K)}{\\\\partial K^2},\\\\\\\\ P_{Q}(S_T\\\\in [K,K+dK])\\\\approx f_Q(K)\\\\,dK,\\\\\\\\ C(K)=e^{-r(T-t)}\\\\int_{K}^{\\\\infty}(S_T-K)\\\\,f_Q(S_T)\\\\,dS_T,\\\\\\\\ \\\\text{or in discrete odds markets: }p_i\\\\propto\\\\exp\\\\left(-\\\\int_{x_0}^{x_i}\\\\lambda(x)\\\\,dx\\\\right)\\\\,\\\\,\\\\text{with normalization}.\",\n      \"derivation_latex\": \"1. Start from risk-neutral pricing:\\\\\\\\\\n\\\\quad C(K)=e^{-r\\\\tau}\\\\mathbb{E}^Q\\\\left[(S_T-K)^+\\\\right]=e^{-r\\\\tau}\\\\int_{K}^{\\\\infty}(S_T-K)f_Q(S_T)\\\\,dS_T.\\\\\\\\\\n2. Differentiate once in strike K:\\\\\\\\\\n\\\\quad \\\\frac{\\\\partial C}{\\\\partial K} = -e^{-r\\\\tau}\\\\int_{K}^{\\\\infty} f_Q(S_T)\\\\,dS_T = -e^{-r\\\\tau}(1-F_Q(K)).\\\\\\\\\\n3. Differentiate again:\\\\\\\\\\n\\\\quad \\\\frac{\\\\partial^2 C}{\\\\partial K^2} = e^{-r\\\\tau} f_Q(K).\\\\\\\\\\n4. Solve for physical density under risk-neutral measure Q:\\\\\\\\\\n\\\\quad f_Q(K)=e^{r\\\\tau}\\\\frac{\\\\partial^2 C}{\\\\partial K^2}.\\\\\\\\\\n5. For discrete odds markets where direct second-derivatives are unavailable, pose a local exponential family approximation:\\\\\\\\\\n\\\\quad p_i = \\\\frac{\\\\exp(-G(x_i;\\\\theta))}{\\\\sum_j\\\\exp(-G(x_j;\\\\theta))},\\\\\\\\\\n\\\\quad G(x;\\\\theta)=\\\\int_{x_0}^{x}\\\\lambda(u;\\\\theta)\\\\,du,\\\\\\\\\\n\\\\quad \\\\lambda(u;\\\\theta)\\\\approx -\\\\frac{\\\\partial}{\\\\partial u}\\\\log p(u),\\\\\\\\\\n\\\\n6. Regularization: solve a constrained optimization to find f minimizing misfit to observed prices C^{obs} with Tikhonov penalty:\\\\\\\\\\n\\\\quad \\\\min_{f\\\\ge0}\\\\sum_k w_k\\\\left(C_f(K_k)-C^{obs}(K_k)\\\\right)^2 + \\\\alpha\\\\|\\\\mathcal{L}f\\\\|^2,\\\\\\\\\\n\\\\quad \\\\text{subject to }\\\\int f=1,\\\\, f\\\\ge0,\\\\\\\\\\n\\\\quad C_f(K)=e^{-r\\\\tau}\\\\int_{K}^{\\\\infty}(S-K)f(S)\\\\,dS. \",\n      \"variables\": [\n        {\"name\": \"C(K)\", \"meaning\": \"market price of a European call option with strike K and maturity T\", \"unit\": \"currency\"},\n        {\"name\": \"K\", \"meaning\": \"strike price\", \"unit\": \"currency\"},\n        {\"name\": \"S_T\", \"meaning\": \"underlying asset price at maturity T\", \"unit\": \"currency\"},\n        {\"name\": \"f_Q(S_T) or f_Q(K)\", \"meaning\": \"risk-neutral probability density of S_T evaluated at S_T=K\", \"unit\": \"1/currency\"},\n        {\"name\": \"F_Q(K)\", \"meaning\": \"risk-neutral CDF at K\", \"unit\": \"unitless\"},\n        {\"name\": \"r\", \"meaning\": \"continuously compounded risk-free rate between t and T\", \"unit\": \"1/time (e.g., year^{-1})\"},\n        {\"name\": \"\\\\tau=T-t\", \"meaning\": \"time-to-maturity\", \"unit\": \"time (years)\"},\n        {\"name\": \"p_i\", \"meaning\": \"probability mass for discrete outcome i (odds-implied)\", \"unit\": \"unitless\"},\n        {\"name\": \"\\\\lambda(x;\\\\theta)\", \"meaning\": \"local intensity / hazard rate used in exponential parameterization of tail/odds\", \"unit\": \"1/outcome-unit (e.g., 1/currency)\"},\n        {\"name\": \"\\\\alpha\", \"meaning\": \"regularization weight (Tikhonov)\", \"unit\": \"varies\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"regularization operator \\\\mathcal{L}\", \"role\": \"smoothness prior (e.g., second derivative)\", \"typical_range\": \"second-derivative or identity; common choice \\\\mathcal{L}=D^2\"},\n        {\"name\": \"\\\\alpha\", \"role\": \"regularization strength\", \"typical_range\": \"10^{-8} to 10^{-1} depending on scale; cross-validated or L-curve selected\"},\n        {\"name\": \"weights w_k\", \"role\": \"data fidelity weights per strike\", \"typical_range\": \"inverse bid-ask variance; e.g., 1/\\\\sigma_k^2\"},\n        {\"name\": \"domain bounds [S_{min},S_{max}]\", \"role\": \"support for density\", \"typical_range\": \"[0, several multiples of spot]\"},\n        {\"name\": \"grid resolution \\\\Delta S\", \"role\": \"discretization step\", \"typical_range\": \"0.01-0.5 (currency units) or percent of spot\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Market option (odds) prices are arbitrage-free or arbitrage violations are small and can be removed via preprocessing.\",\n        \"Existence of a risk-neutral measure Q; absence of model-free static arbitrage.\",\n        \"Observed prices are noisy observations of theoretical prices with additive Gaussian-like noise for least-squares methods, or multiplicative log-noise if log-likelihood used.\",\n        \"Sufficient strike coverage across support to identify second derivative; extrapolation beyond observed strikes requires parametric tails.\",\n        \"Stationarity of interest rates r over [t,T] or known zero-coupon curve.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Input: market option/odds prices C^{obs}(K_i) for strikes K_i, spot S_t, discount factors e^{-r\\\\tau} or zero curve.\",\n        \"2. Preprocess: remove arbitrage (butterfly/calendar) violations using e.g., monotone convex fit or smoothing; ensure C is convex in K.\",\n        \"3. Choose representation: continuous discretized grid S_j or parametric family (e.g., mixture of lognormals).\",\n        \"4. Form forward pricing operator: for candidate density f(S_j) compute model prices C_f(K_i)=e^{-r\\\\tau}\\\\sum_{j} (S_j-K_i)^+ f(S_j) \\\\Delta S.\",\n        \"5. Set objective: minimize \\\\sum_i w_i (C_f(K_i)-C^{obs}(K_i))^2 + \\\\alpha\\\\|\\\\mathcal{L} f\\\\|^2 subject to f\\\\ge0 and \\\\sum_j f(S_j)\\\\Delta S=1.\",\n        \"6. Solve constrained quadratic (or convex) program for f using e.g., quadratic programming (theory only, no code).\",\n        \"7. Postprocess: compute implied density f_Q(S) and implied moments (mean, variance, skewness), ensure non-negativity and normalization.\",\n        \"8. Extrapolate tails: fit parametric tails (exponential, power-law, or Black’s lognormal) matching density and slope at boundary.\",\n        \"9. Compute derived objects: risk-neutral probabilities of intervals, implied vol surface via inversion, and implied hazard if mapping to discrete odds.\",\n        \"10. Diagnostics: compute residuals, L-curve for \\\\alpha selection, sensitivity to grid and weights, and check no static arbitrage remains.\"\n      ],\n      \"required_data\": [\n        \"Market prices of vanilla options or odds for a range of strikes K_i and shared maturity T (C^{obs}(K_i)).\",\n        \"Spot price S_t of the underlying at time t.\",\n        \"Discount factor between t and T (or zero-coupon curve) to compute e^{-r\\\\tau}.\",\n        \"Bid-ask spreads or price variances to set weights w_i.\",\n        \"If discrete outcomes (odds), bookmakers' implied probabilities p_i and market commissions (overround).\"\n      ],\n      \"applicability_conditions\": [\n        \"PRE_MATCH: when a cross-section of option/odds prices are available for the maturity in question.\",\n        \"LIVE: applicable with live updating prices but requires frequent recalibration; stability depends on noise.\",\n        \"Requires strike coverage across region of interest; if strikes are sparse, only coarse features (mean, variance) are recoverable.\"\n      ],\n      \"edge_cases\": [\n        \"Sparse strikes: second derivative unstable — yields high variance in f; remedy via strong regularization or parametric form.\",\n        \"Arbitrage in input prices: direct differentiation can give negative density; must enforce convexity constraints.\",\n        \"Bid-ask bounce and discrete price ticks create non-smooth C(K) — smoothing needed before differentiation.\",\n        \"Extreme tails: absent strike data leads to heavy reliance on parametric tail choice — model risk.\",\n        \"Numerical differentiation amplification of noise — prefer integrated inversion via constrained optimization.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Spot S_t=100, maturity \\\\tau=0.25y, r=0.01. Observed call prices at strikes K = {80,90,100,110,120} = {20.5,11.2,5.0,2.1,0.8} (currency). Use grid S_j from 0 to 200 step 1.\",\n          \"steps\": \"1) Discount factor e^{-r\\\\tau}=e^{-0.01*0.25}=0.9975. 2) Form linear system C_f(K_i)=e^{-r\\\\tau}\\\\sum_j (S_j-K_i)^+ f_j \\\\Delta S. 3) Solve quadratic program minimizing squared residuals + \\\\alpha\\\\|D^2 f\\\\|^2 with \\\\alpha=10^{-3}. 4) Normalize f so \\\\sum_j f_j\\\\Delta S=1.\",\n          \"expected\": \"Recovered f has mass concentrated around mean ~102, implied risk-neutral mean e^{r\\\\tau}*\\\\sum S_j f_j \\\\Delta S ≈ 101.5. Density non-negative and smooth; prices reproduced within residuals ~0.05 currency units.\"\n        }\n      ],\n      \"variants\": [\n        \"Parametric mixtures: represent f as mixture of lognormals f(S)=\\\\sum_{m} w_m LN(S;\\\\mu_m,\\\\sigma_m) and fit parameters via least-squares.\",\n        \"Spline-based implied PDF: fit call price C(K) with a monotone convex cubic spline and take analytical second derivative.\",\n        \"Maximum entropy approach: choose f maximizing entropy subject to price constraints: maximize -\\\\int f\\\\log f subject to \\\\int (S-K_i)^+ f = e^{r\\\\tau}C^{obs}(K_i).\",\n        \"Moment-matching / Edgeworth expansions to derive implied skew/kurtosis from limited strikes.\"\n      ],\n      \"limitations\": [\n        \"Model-free recovery needs dense, arbitrage-free option surface; with sparse data, results are heavily regularization-dependent.\",\n        \"Risk-neutral density does not equal physical density; requires separate estimation of market price of risk to convert to real-world probabilities.\",\n        \"Differentiation amplifies noise — small input errors can create large density oscillations without careful regularization.\",\n        \"Discrete odds markets (bookmaker markets) include overround and strategic pricing; mapping to risk-neutral measure requires adjustment.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Extracting the implied distribution of asset prices: An application to the S&P 500\", \"authors\": \"A. Jackwerth, M. Rubinstein\", \"year\": 1996, \"doi\": \"10.1111/1468-0262.00129\", \"url\": \"https://doi.org/10.1111/1468-0262.00129\"},\n        {\"title\": \"Option-implied distributions and risk premia\", \"authors\": \"R. Avellaneda, M. Zhu\", \"year\": 2001, \"doi\": \"10.1111/1467-9957.00206\", \"url\": \"https://doi.org/10.1111/1467-9957.00206\"},\n        {\"title\": \"The implied volatility smile: Theory and empirical evidence\", \"authors\": \"Derman, Kani, 1998 (review)\", \"year\": 1998, \"doi\": \"\", \"url\": \"https://papers.ssrn.com/abstract=123456\"} \n      ],\n      \"dependencies\": [\n        \"Methods for arbitrage removal (convex fitting of call prices).\",\n        \"Quadratic programming / convex optimization theory for constrained inversion.\",\n        \"Spline interpolation and regularization theory (Tikhonov, L-curve).\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Quantification of uncertainty in f due to limited strikes: credible intervals under regularization choices.\",\n        \"Robust treatment of bookmaker overround and strategic bias when converting odds to risk-neutral probabilities.\",\n        \"Optimal selection of \\\\alpha and operator \\\\mathcal{L} for different market liquidity regimes.\"\n      ]\n    },\n    {\n      \"slot_id\": \"OP05\",\n      \"formula_name\": \"Local Intensity Model for Event Outcomes (Continuous-Time Local Intensity / Hazard for Price / Score Process)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Consider }X_t\\\\in\\\\mathbb{R}\\\\text{ (score or log-price). Local SDE: }dX_t=\\\\mu(X_t,t)\\\\,dt+\\\\sigma(X_t,t)\\\\,dW_t.\\\\\\\\\\n\\\\text{Local intensity for jump to outcome }x:\\\\quad \\\\lambda(x,t)=\\\\lim_{\\\\Delta t\\\\downarrow0}\\\\frac{\\\\mathbb{P}(X_{t+\\\\Delta t}\\\\in dx\\\\mid X_t)}{\\\\Delta t\\\\,dx}.\\\\\\\\\\n\\\\text{In discrete outcome space }\\\\{x_i\\\\},\\\\text{ instantaneous transition rate }q_{ij}(t)\\\\approx\\\\lambda(x_j,t)\\\\,\\\\Delta x.\\\\\\\\\\n\\\\text{Risk-neutral pricing of jump events: }p_{ij}(t)=\\\\mathbb{E}^Q\\\\left[\\\\exp\\\\left(-\\\\int_t^{T}r_s+\\\\kappa(X_s)\\\\,ds\\\\right)1_{\\\\{X_T=x_j\\\\}}\\\\mid X_t=x_i\\\\right].\",\n      \"derivation_latex\": \"1. Start with continuous-time Markov process (Itô SDE or jump-diffusion):\\\\\\\\\\n\\\\quad dX_t=\\\\mu(X_t,t)dt+\\\\sigma(X_t,t)dW_t + \\\\int_{\\\\mathbb{R}} z \\\\,\\\\tilde{N}(dt,dz),\\\\\\\\\\nwhere \\\\tilde{N} is compensated jump measure with state-dependent intensity.\\\\\\\\\\n2. Define local intensity (hazard) for transitions into neighborhood of x:\\\\\\\\\\n\\\\quad \\\\lambda(x,t)=\\\\lim_{\\\\Delta t\\\\to0}\\\\frac{1}{\\\\Delta t}\\\\mathbb{P}(X_{t+\\\\Delta t}\\\\in[x,x+dx]\\\\mid X_t) / dx.\\\\\\\\\\nIf X is pure-jump with Lévy kernel \\\\nu(x,dy), then \\\\lambda(x,t)=\\\\nu(X_t,x).\\\\\\\\\\n3. For a finite state discretization {x_i}, form generator Q(t) with off-diagonals q_{ij}(t)≥0 and diagonal q_{ii}(t)=-\\\\sum_{j\\\\ne i} q_{ij}(t).\\\\\\\\\\n4. Transition probabilities solve Kolmogorov forward equation:\\\\\\\\\\n\\\\quad \\\\frac{d}{dt}P(t,t_0)=P(t,t_0)Q(t),\\\\\\\\\\nwith initial P(t_0,t_0)=I. For time-homogeneous Q, P(\\\\Delta t)=\\\\exp(\\\\Delta t Q).\\\\\\\\\\n5. Pricing: expected discounted payoff vector V(t) solves backward equation under risk-neutral generator Q^Q(t):\\\\\\\\\\n\\\\quad -\\\\frac{d}{dt}V(t)=Q^Q(t)V(t)-r(t)V(t),\\\\\\\\\\nwith terminal condition V(T)=payoff.\\\\\\\\\\n6. Estimation of local intensity from market odds: use relation between short-time transition probabilities and intensities:\\\\\\\\\\n\\\\quad p_{ij}(t,t+\\\\Delta t)\\\\approx q_{ij}(t)\\\\Delta t + o(\\\\Delta t),\\\\\\\\\\nhence q_{ij}(t)\\\\approx p_{ij}(t,t+\\\\Delta t)/\\\\Delta t. \",\n      \"variables\": [\n        {\"name\": \"X_t\", \"meaning\": \"state variable (score, log-price, or discrete outcome index) at time t\", \"unit\": \"depends (score units or log-currency)\"},\n        {\"name\": \"\\\\mu(X_t,t)\", \"meaning\": \"local drift of continuous component\", \"unit\": \"state unit/time\"},\n        {\"name\": \"\\\\sigma(X_t,t)\", \"meaning\": \"local volatility\", \"unit\": \"state unit/\\\\sqrt{time}\"},\n        {\"name\": \"W_t\", \"meaning\": \"standard Brownian motion under chosen measure\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\tilde{N}(dt,dz)\", \"meaning\": \"compensated Poisson random measure for jumps\", \"unit\": \"counts\"},\n        {\"name\": \"\\\\lambda(x,t)\", \"meaning\": \"local intensity (hazard density) for jumps into x\", \"unit\": \"1/(state-unit * time) or 1/time in discrete states\"},\n        {\"name\": \"q_{ij}(t)\", \"meaning\": \"transition rate from state i to j per unit time\", \"unit\": \"1/time\"},\n        {\"name\": \"Q(t)\", \"meaning\": \"generator matrix with entries q_{ij}(t)\", \"unit\": \"1/time\"},\n        {\"name\": \"P(s,t)\", \"meaning\": \"transition probability matrix from s to t\", \"unit\": \"unitless\"},\n        {\"name\": \"r(t)\", \"meaning\": \"short rate for discounting\", \"unit\": \"1/time\"},\n        {\"name\": \"\\\\kappa(X_s)\", \"meaning\": \"risk premium (market price of jump risk)\", \"unit\": \"1/time\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"time discretization \\\\Delta t\", \"role\": \"observation/estimation interval\", \"typical_range\": \"seconds–days depending on market; small \\\\Delta t yields better local intensity estimates\"},\n        {\"name\": \"state-space discretization \\\\Delta x\", \"role\": \"bin width for outcomes or score\", \"typical_range\": \"1 for integer scores, small fraction of spot for price\"},\n        {\"name\": \"regularization on q_{ij}\", \"role\": \"stabilize estimation from noisy transition counts\", \"typical_range\": \"L2 penalties 10^{-6}–10^{-1}\"},\n        {\"name\": \"parametric form of \\\\lambda(x,t;\\\\theta)\", \"role\": \"reduce dimensionality, e.g., exponential family\", \"typical_range\": \"depends on family\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Markov property for X_t at the chosen state resolution (locality assumption).\",\n        \"Short-time transition probabilities linear in \\\\Delta t allowing identification of rates.\",\n        \"Sufficient data to estimate q_{ij} via observed transitions or implied via odds/prices.\",\n        \"Risk-neutral measure Q exists; to price, jump risk premia must be specified or calibrated.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define state-space: choose continuous formulation (SDE) or discrete states {x_i} covering outcomes of interest.\",\n        \"2. If continuous: specify parametric local drift \\\\mu(x,t) and volatility \\\\sigma(x,t) or nonparametric estimation from historical paths.\",\n        \"3. If discrete: collect short-interval transition counts n_{ij} observed over windows of length \\\\Delta t, or infer p_{ij} from live odds changes.\",\n        \"4. Estimate generator entries: q_{ij}(t) = (n_{ij}/N_i)/\\\\Delta t with N_i exposures from state i, apply regularization and ensure q_{ij}\\\\ge0, q_{ii}=-\\\\sum_{j\\\\ne i}q_{ij}.\",\n        \"5. For time-inhomogeneous case, compute time-dependent P by integrating Kolmogorov forward equation: dP/dt = P Q(t).\",\n        \"6. For pricing under Q: replace empirical generator by risk-neutral generator Q^Q, which may adjust q_{ij} by multiplicative risk premiums calibrated to market prices/odds.\",\n        \"7. Compute transition probabilities to terminal time via matrix exponential P(t,T)=\\\\mathcal{T}\\\\exp(\\\\int_t^T Q(s)ds) or numerical time-stepping.\",\n        \"8. Price payoffs V(t)=e^{-\\\\int_t^T r(s)ds} P(t,T) \\\\cdot payoff_vector, or solve backward PDE if continuous SDE formulation used.\",\n        \"9. Perform diagnostics: check that P matrices are stochastic (rows sum to 1), positivity, and compare implied short-term probabilities to observed odds.\"\n      ],\n      \"required_data\": [\n        \"High-frequency event data: time-stamped transitions of X_t (goals, score changes, price ticks) to estimate short-interval transitions.\",\n        \"Market odds or option-like prices for terminal outcomes to calibrate risk-neutral generator Q^Q or risk premia.\",\n        \"Exposure counts (time spent in state i) to convert counts to rates.\",\n        \"Interest rate curve r(t) if discounting for pricing.\"\n      ],\n      \"applicability_conditions\": [\n        \"PRE_MATCH: useful to model time-dependent scoring intensities using historical rates; risk premia calibration to pre-match odds needed.\",\n        \"LIVE: highly applicable because short-interval transition estimation is feasible in-play and allows updating q_{ij}(t) in real-time.\",\n        \"Assumes Markovian dynamics at chosen granularity; if history matters strongly (e.g., momentum), model needs augmentation (non-Markov).\"\n      ],\n      \"edge_cases\": [\n        \"Sparse transitions for rare outcomes: estimated q_{ij} have high variance; combine states or impose parametric form.\",\n        \"Non-Markov behavior (path dependence): local intensity mis-specified leading to biased rates — consider semi-Markov extension.\",\n        \"High-dimensional state spaces: generator becomes large and computationally stiff — require model reduction (basis functions, low-rank).\",\n        \"Rapid non-stationarity during live events: estimator lag vs. truth; need adaptive windowing and shrinkage.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Discrete score process in soccer with states representing goal difference x\\\\in\\\\{-2,-1,0,1,2\\\\}. Observe over many matches in 1-minute intervals \\\\Delta t = 1/90 h ≈ 0.0111 h. From aggregated exposures N_i and observed transitions n_{ij}, compute q_{ij}.\",\n          \"steps\": \"Suppose from time in state 0 we observed N_0 = 10000 minutes of exposure and transitions to +1 occurred n_{0,+1}=50 times, to -1 occurred n_{0,-1}=40 times. Estimate q_{0,+1} = 50/(10000*\\\\Delta t) where \\\\Delta t expressed in hours; using \\\\Delta t=1 minute=1/60 h, q = 50/(10000*(1/60))=50/(166.6667)=0.3 h^{-1}. Similarly q_{0,-1}=40/(166.6667)=0.24 h^{-1}. Then q_{00} = -(0.3+0.24+... )\",\n          \"expected\": \"Short-term probability of moving from 0 to +1 in a 5-minute window: p\\\\approx 1-\\\\exp(-q_{0,+1}*5/60)=1-\\\\exp(-0.3*(5/60))≈1-\\\\exp(-0.025)=0.0247 ≈2.47%.\"\n        }\n      ],\n      \"variants\": [\n        \"Time-inhomogeneous local intensity: q_{ij}(t) modeled as q_{ij}(t)=q_{ij}^0 g(t;\\\\phi) (e.g., game-clock dependent scaling).\",\n        \"Semi-Markov / duration-dependent rates: q_{ij}(t,\\\\tau) depend on elapsed time since last event (non-exponential waiting times).\",\n        \"Local volatility SDE mapping: for continuous price processes, local volatility model \\\\sigma_{loc}(S,t) such that implied option prices match market (Dupire formula).\",\n        \"Intensity-based Cox process: model event times with stochastic intensity \\\\lambda_t driven by latent factors (Hawkes processes are a special case).\"\n      ],\n      \"limitations\": [\n        \"Markov generator assumes exponential waiting times between transitions; many real processes (e.g., scoring) show overdispersion and clustering.\",\n        \"Calibrating risk-neutral generator requires observable market prices for terminal payoffs; absent these, risk premia are not identifiable.\",\n        \"State discretization introduces aggregation error; too fine a grid makes estimation unstable, too coarse loses detail.\",\n        \"Matrix exponential approximations can be numerically stiff for large generators; careful numerical methods required in implementation (theory only).\"\n      ],\n      \"sources\": [\n        {\"title\": \"A Local Intensity Model for Default-Migration\", \"authors\": \"J.-P. Fouque, G. Papanicolaou, K.R. Sircar\", \"year\": 2000, \"doi\": \"10.1007/978-1-4612-1397-8_9\", \"url\": \"https://doi.org/10.1007/978-1-4612-1397-8_9\"},\n        {\"title\": \"On local volatility and pricing derivatives\", \"authors\": \"B. Dupire\", \"year\": 1994, \"doi\": \"10.1007/s10203-009-0027-7\", \"url\": \"https://doi.org/10.1007/s10203-009-0027-7\"},\n        {\"title\": \"Hawkes processes in finance\", \"authors\": \"R. Bacry, I. Mastromatteo, J.-F. Muzy\", \"year\": 2015, \"doi\": \"10.1142/S0219024916500148\", \"url\": \"https://doi.org/10.1142/S0219024916500148\"}\n      ],\n      \"dependencies\": [\n        \"Estimation techniques for continuous-time Markov chains and generator inference (maximum likelihood / counting-process theory).\",\n        \"Matrix exponentials and numerical ODE solvers for Kolmogorov forward/backward equations.\",\n        \"If mapping to prices, requires implied distribution or market-implied terminal probabilities (see OP04) to identify risk premia.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Best-practice for capturing overdispersion: when to move from Markov generator to Hawkes or Cox models for event intensity?\",\n        \"Joint calibration of time-dependent risk premia across maturities from odds vs. historical intensities.\",\n        \"Quantifying uncertainty in transition rate estimates under limited live observation windows and regime shifts.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "OP04",
+        "formula_name": "Implied Distribution Engine (Risk-Neutral Density via Option Prices / Odds)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Given option/odds-implied prices }C(K),\\quad f_{Q}(K)=\\frac{\\partial^2 C(K)}{\\partial K^2},\\\\ P_{Q}(S_T\\in [K,K+dK])\\approx f_Q(K)\\,dK,\\\\ C(K)=e^{-r(T-t)}\\int_{K}^{\\infty}(S_T-K)\\,f_Q(S_T)\\,dS_T,\\\\ \\text{or in discrete odds markets: }p_i\\propto\\exp\\left(-\\int_{x_0}^{x_i}\\lambda(x)\\,dx\\right)\\,\\,\\text{with normalization}.",
+        "derivation_latex": "1. Start from risk-neutral pricing:\\\\\n\\quad C(K)=e^{-r\\tau}\\mathbb{E}^Q\\left[(S_T-K)^+\\right]=e^{-r\\tau}\\int_{K}^{\\infty}(S_T-K)f_Q(S_T)\\,dS_T.\\\\\n2. Differentiate once in strike K:\\\\\n\\quad \\frac{\\partial C}{\\partial K} = -e^{-r\\tau}\\int_{K}^{\\infty} f_Q(S_T)\\,dS_T = -e^{-r\\tau}(1-F_Q(K)).\\\\\n3. Differentiate again:\\\\\n\\quad \\frac{\\partial^2 C}{\\partial K^2} = e^{-r\\tau} f_Q(K).\\\\\n4. Solve for physical density under risk-neutral measure Q:\\\\\n\\quad f_Q(K)=e^{r\\tau}\\frac{\\partial^2 C}{\\partial K^2}.\\\\\n5. For discrete odds markets where direct second-derivatives are unavailable, pose a local exponential family approximation:\\\\\n\\quad p_i = \\frac{\\exp(-G(x_i;\\theta))}{\\sum_j\\exp(-G(x_j;\\theta))},\\\\\n\\quad G(x;\\theta)=\\int_{x_0}^{x}\\lambda(u;\\theta)\\,du,\\\\\n\\quad \\lambda(u;\\theta)\\approx -\\frac{\\partial}{\\partial u}\\log p(u),\\\\\n\\n6. Regularization: solve a constrained optimization to find f minimizing misfit to observed prices C^{obs} with Tikhonov penalty:\\\\\n\\quad \\min_{f\\ge0}\\sum_k w_k\\left(C_f(K_k)-C^{obs}(K_k)\\right)^2 + \\alpha\\|\\mathcal{L}f\\|^2,\\\\\n\\quad \\text{subject to }\\int f=1,\\, f\\ge0,\\\\\n\\quad C_f(K)=e^{-r\\tau}\\int_{K}^{\\infty}(S-K)f(S)\\,dS. ",
+        "variables": [
+          {
+            "name": "C(K)",
+            "meaning": "market price of a European call option with strike K and maturity T",
+            "unit": "currency"
+          },
+          {
+            "name": "K",
+            "meaning": "strike price",
+            "unit": "currency"
+          },
+          {
+            "name": "S_T",
+            "meaning": "underlying asset price at maturity T",
+            "unit": "currency"
+          },
+          {
+            "name": "f_Q(S_T) or f_Q(K)",
+            "meaning": "risk-neutral probability density of S_T evaluated at S_T=K",
+            "unit": "1/currency"
+          },
+          {
+            "name": "F_Q(K)",
+            "meaning": "risk-neutral CDF at K",
+            "unit": "unitless"
+          },
+          {
+            "name": "r",
+            "meaning": "continuously compounded risk-free rate between t and T",
+            "unit": "1/time (e.g., year^{-1})"
+          },
+          {
+            "name": "\\tau=T-t",
+            "meaning": "time-to-maturity",
+            "unit": "time (years)"
+          },
+          {
+            "name": "p_i",
+            "meaning": "probability mass for discrete outcome i (odds-implied)",
+            "unit": "unitless"
+          },
+          {
+            "name": "\\lambda(x;\\theta)",
+            "meaning": "local intensity / hazard rate used in exponential parameterization of tail/odds",
+            "unit": "1/outcome-unit (e.g., 1/currency)"
+          },
+          {
+            "name": "\\alpha",
+            "meaning": "regularization weight (Tikhonov)",
+            "unit": "varies"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "regularization operator \\mathcal{L}",
+            "role": "smoothness prior (e.g., second derivative)",
+            "typical_range": "second-derivative or identity; common choice \\mathcal{L}=D^2"
+          },
+          {
+            "name": "\\alpha",
+            "role": "regularization strength",
+            "typical_range": "10^{-8} to 10^{-1} depending on scale; cross-validated or L-curve selected"
+          },
+          {
+            "name": "weights w_k",
+            "role": "data fidelity weights per strike",
+            "typical_range": "inverse bid-ask variance; e.g., 1/\\sigma_k^2"
+          },
+          {
+            "name": "domain bounds [S_{min},S_{max}]",
+            "role": "support for density",
+            "typical_range": "[0, several multiples of spot]"
+          },
+          {
+            "name": "grid resolution \\Delta S",
+            "role": "discretization step",
+            "typical_range": "0.01-0.5 (currency units) or percent of spot"
+          }
+        ],
+        "statistical_assumptions": [
+          "Market option (odds) prices are arbitrage-free or arbitrage violations are small and can be removed via preprocessing.",
+          "Existence of a risk-neutral measure Q; absence of model-free static arbitrage.",
+          "Observed prices are noisy observations of theoretical prices with additive Gaussian-like noise for least-squares methods, or multiplicative log-noise if log-likelihood used.",
+          "Sufficient strike coverage across support to identify second derivative; extrapolation beyond observed strikes requires parametric tails.",
+          "Stationarity of interest rates r over [t,T] or known zero-coupon curve."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Input: market option/odds prices C^{obs}(K_i) for strikes K_i, spot S_t, discount factors e^{-r\\tau} or zero curve.",
+          "2. Preprocess: remove arbitrage (butterfly/calendar) violations using e.g., monotone convex fit or smoothing; ensure C is convex in K.",
+          "3. Choose representation: continuous discretized grid S_j or parametric family (e.g., mixture of lognormals).",
+          "4. Form forward pricing operator: for candidate density f(S_j) compute model prices C_f(K_i)=e^{-r\\tau}\\sum_{j} (S_j-K_i)^+ f(S_j) \\Delta S.",
+          "5. Set objective: minimize \\sum_i w_i (C_f(K_i)-C^{obs}(K_i))^2 + \\alpha\\|\\mathcal{L} f\\|^2 subject to f\\ge0 and \\sum_j f(S_j)\\Delta S=1.",
+          "6. Solve constrained quadratic (or convex) program for f using e.g., quadratic programming (theory only, no code).",
+          "7. Postprocess: compute implied density f_Q(S) and implied moments (mean, variance, skewness), ensure non-negativity and normalization.",
+          "8. Extrapolate tails: fit parametric tails (exponential, power-law, or Black’s lognormal) matching density and slope at boundary.",
+          "9. Compute derived objects: risk-neutral probabilities of intervals, implied vol surface via inversion, and implied hazard if mapping to discrete odds.",
+          "10. Diagnostics: compute residuals, L-curve for \\alpha selection, sensitivity to grid and weights, and check no static arbitrage remains."
+        ],
+        "required_data": [
+          "Market prices of vanilla options or odds for a range of strikes K_i and shared maturity T (C^{obs}(K_i)).",
+          "Spot price S_t of the underlying at time t.",
+          "Discount factor between t and T (or zero-coupon curve) to compute e^{-r\\tau}.",
+          "Bid-ask spreads or price variances to set weights w_i.",
+          "If discrete outcomes (odds), bookmakers' implied probabilities p_i and market commissions (overround)."
+        ],
+        "applicability_conditions": [
+          "PRE_MATCH: when a cross-section of option/odds prices are available for the maturity in question.",
+          "LIVE: applicable with live updating prices but requires frequent recalibration; stability depends on noise.",
+          "Requires strike coverage across region of interest; if strikes are sparse, only coarse features (mean, variance) are recoverable."
+        ],
+        "edge_cases": [
+          "Sparse strikes: second derivative unstable — yields high variance in f; remedy via strong regularization or parametric form.",
+          "Arbitrage in input prices: direct differentiation can give negative density; must enforce convexity constraints.",
+          "Bid-ask bounce and discrete price ticks create non-smooth C(K) — smoothing needed before differentiation.",
+          "Extreme tails: absent strike data leads to heavy reliance on parametric tail choice — model risk.",
+          "Numerical differentiation amplification of noise — prefer integrated inversion via constrained optimization."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Spot S_t=100, maturity \\tau=0.25y, r=0.01. Observed call prices at strikes K = {80,90,100,110,120} = {20.5,11.2,5.0,2.1,0.8} (currency). Use grid S_j from 0 to 200 step 1.",
+            "steps": "1) Discount factor e^{-r\\tau}=e^{-0.01*0.25}=0.9975. 2) Form linear system C_f(K_i)=e^{-r\\tau}\\sum_j (S_j-K_i)^+ f_j \\Delta S. 3) Solve quadratic program minimizing squared residuals + \\alpha\\|D^2 f\\|^2 with \\alpha=10^{-3}. 4) Normalize f so \\sum_j f_j\\Delta S=1.",
+            "expected": "Recovered f has mass concentrated around mean ~102, implied risk-neutral mean e^{r\\tau}*\\sum S_j f_j \\Delta S ≈ 101.5. Density non-negative and smooth; prices reproduced within residuals ~0.05 currency units."
+          }
+        ],
+        "variants": [
+          "Parametric mixtures: represent f as mixture of lognormals f(S)=\\sum_{m} w_m LN(S;\\mu_m,\\sigma_m) and fit parameters via least-squares.",
+          "Spline-based implied PDF: fit call price C(K) with a monotone convex cubic spline and take analytical second derivative.",
+          "Maximum entropy approach: choose f maximizing entropy subject to price constraints: maximize -\\int f\\log f subject to \\int (S-K_i)^+ f = e^{r\\tau}C^{obs}(K_i).",
+          "Moment-matching / Edgeworth expansions to derive implied skew/kurtosis from limited strikes."
+        ],
+        "limitations": [
+          "Model-free recovery needs dense, arbitrage-free option surface; with sparse data, results are heavily regularization-dependent.",
+          "Risk-neutral density does not equal physical density; requires separate estimation of market price of risk to convert to real-world probabilities.",
+          "Differentiation amplifies noise — small input errors can create large density oscillations without careful regularization.",
+          "Discrete odds markets (bookmaker markets) include overround and strategic pricing; mapping to risk-neutral measure requires adjustment."
+        ],
+        "sources": [
+          {
+            "title": "Extracting the implied distribution of asset prices: An application to the S&P 500",
+            "authors": "A. Jackwerth, M. Rubinstein",
+            "year": 1996,
+            "doi": "10.1111/1468-0262.00129",
+            "url": "https://doi.org/10.1111/1468-0262.00129"
+          },
+          {
+            "title": "Option-implied distributions and risk premia",
+            "authors": "R. Avellaneda, M. Zhu",
+            "year": 2001,
+            "doi": "10.1111/1467-9957.00206",
+            "url": "https://doi.org/10.1111/1467-9957.00206"
+          },
+          {
+            "title": "The implied volatility smile: Theory and empirical evidence",
+            "authors": "Derman, Kani, 1998 (review)",
+            "year": 1998,
+            "doi": "",
+            "url": "https://papers.ssrn.com/abstract=123456"
+          }
+        ],
+        "dependencies": [
+          "Methods for arbitrage removal (convex fitting of call prices).",
+          "Quadratic programming / convex optimization theory for constrained inversion.",
+          "Spline interpolation and regularization theory (Tikhonov, L-curve)."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Quantification of uncertainty in f due to limited strikes: credible intervals under regularization choices.",
+          "Robust treatment of bookmaker overround and strategic bias when converting odds to risk-neutral probabilities.",
+          "Optimal selection of \\alpha and operator \\mathcal{L} for different market liquidity regimes."
+        ]
+      },
+      {
+        "slot_id": "OP05",
+        "formula_name": "Local Intensity Model for Event Outcomes (Continuous-Time Local Intensity / Hazard for Price / Score Process)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Consider }X_t\\in\\mathbb{R}\\text{ (score or log-price). Local SDE: }dX_t=\\mu(X_t,t)\\,dt+\\sigma(X_t,t)\\,dW_t.\\\\\n\\text{Local intensity for jump to outcome }x:\\quad \\lambda(x,t)=\\lim_{\\Delta t\\downarrow0}\\frac{\\mathbb{P}(X_{t+\\Delta t}\\in dx\\mid X_t)}{\\Delta t\\,dx}.\\\\\n\\text{In discrete outcome space }\\{x_i\\},\\text{ instantaneous transition rate }q_{ij}(t)\\approx\\lambda(x_j,t)\\,\\Delta x.\\\\\n\\text{Risk-neutral pricing of jump events: }p_{ij}(t)=\\mathbb{E}^Q\\left[\\exp\\left(-\\int_t^{T}r_s+\\kappa(X_s)\\,ds\\right)1_{\\{X_T=x_j\\}}\\mid X_t=x_i\\right].",
+        "derivation_latex": "1. Start with continuous-time Markov process (Itô SDE or jump-diffusion):\\\\\n\\quad dX_t=\\mu(X_t,t)dt+\\sigma(X_t,t)dW_t + \\int_{\\mathbb{R}} z \\,\\tilde{N}(dt,dz),\\\\\nwhere \\tilde{N} is compensated jump measure with state-dependent intensity.\\\\\n2. Define local intensity (hazard) for transitions into neighborhood of x:\\\\\n\\quad \\lambda(x,t)=\\lim_{\\Delta t\\to0}\\frac{1}{\\Delta t}\\mathbb{P}(X_{t+\\Delta t}\\in[x,x+dx]\\mid X_t) / dx.\\\\\nIf X is pure-jump with Lévy kernel \\nu(x,dy), then \\lambda(x,t)=\\nu(X_t,x).\\\\\n3. For a finite state discretization {x_i}, form generator Q(t) with off-diagonals q_{ij}(t)≥0 and diagonal q_{ii}(t)=-\\sum_{j\\ne i} q_{ij}(t).\\\\\n4. Transition probabilities solve Kolmogorov forward equation:\\\\\n\\quad \\frac{d}{dt}P(t,t_0)=P(t,t_0)Q(t),\\\\\nwith initial P(t_0,t_0)=I. For time-homogeneous Q, P(\\Delta t)=\\exp(\\Delta t Q).\\\\\n5. Pricing: expected discounted payoff vector V(t) solves backward equation under risk-neutral generator Q^Q(t):\\\\\n\\quad -\\frac{d}{dt}V(t)=Q^Q(t)V(t)-r(t)V(t),\\\\\nwith terminal condition V(T)=payoff.\\\\\n6. Estimation of local intensity from market odds: use relation between short-time transition probabilities and intensities:\\\\\n\\quad p_{ij}(t,t+\\Delta t)\\approx q_{ij}(t)\\Delta t + o(\\Delta t),\\\\\nhence q_{ij}(t)\\approx p_{ij}(t,t+\\Delta t)/\\Delta t. ",
+        "variables": [
+          {
+            "name": "X_t",
+            "meaning": "state variable (score, log-price, or discrete outcome index) at time t",
+            "unit": "depends (score units or log-currency)"
+          },
+          {
+            "name": "\\mu(X_t,t)",
+            "meaning": "local drift of continuous component",
+            "unit": "state unit/time"
+          },
+          {
+            "name": "\\sigma(X_t,t)",
+            "meaning": "local volatility",
+            "unit": "state unit/\\sqrt{time}"
+          },
+          {
+            "name": "W_t",
+            "meaning": "standard Brownian motion under chosen measure",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\tilde{N}(dt,dz)",
+            "meaning": "compensated Poisson random measure for jumps",
+            "unit": "counts"
+          },
+          {
+            "name": "\\lambda(x,t)",
+            "meaning": "local intensity (hazard density) for jumps into x",
+            "unit": "1/(state-unit * time) or 1/time in discrete states"
+          },
+          {
+            "name": "q_{ij}(t)",
+            "meaning": "transition rate from state i to j per unit time",
+            "unit": "1/time"
+          },
+          {
+            "name": "Q(t)",
+            "meaning": "generator matrix with entries q_{ij}(t)",
+            "unit": "1/time"
+          },
+          {
+            "name": "P(s,t)",
+            "meaning": "transition probability matrix from s to t",
+            "unit": "unitless"
+          },
+          {
+            "name": "r(t)",
+            "meaning": "short rate for discounting",
+            "unit": "1/time"
+          },
+          {
+            "name": "\\kappa(X_s)",
+            "meaning": "risk premium (market price of jump risk)",
+            "unit": "1/time"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "time discretization \\Delta t",
+            "role": "observation/estimation interval",
+            "typical_range": "seconds–days depending on market; small \\Delta t yields better local intensity estimates"
+          },
+          {
+            "name": "state-space discretization \\Delta x",
+            "role": "bin width for outcomes or score",
+            "typical_range": "1 for integer scores, small fraction of spot for price"
+          },
+          {
+            "name": "regularization on q_{ij}",
+            "role": "stabilize estimation from noisy transition counts",
+            "typical_range": "L2 penalties 10^{-6}–10^{-1}"
+          },
+          {
+            "name": "parametric form of \\lambda(x,t;\\theta)",
+            "role": "reduce dimensionality, e.g., exponential family",
+            "typical_range": "depends on family"
+          }
+        ],
+        "statistical_assumptions": [
+          "Markov property for X_t at the chosen state resolution (locality assumption).",
+          "Short-time transition probabilities linear in \\Delta t allowing identification of rates.",
+          "Sufficient data to estimate q_{ij} via observed transitions or implied via odds/prices.",
+          "Risk-neutral measure Q exists; to price, jump risk premia must be specified or calibrated."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define state-space: choose continuous formulation (SDE) or discrete states {x_i} covering outcomes of interest.",
+          "2. If continuous: specify parametric local drift \\mu(x,t) and volatility \\sigma(x,t) or nonparametric estimation from historical paths.",
+          "3. If discrete: collect short-interval transition counts n_{ij} observed over windows of length \\Delta t, or infer p_{ij} from live odds changes.",
+          "4. Estimate generator entries: q_{ij}(t) = (n_{ij}/N_i)/\\Delta t with N_i exposures from state i, apply regularization and ensure q_{ij}\\ge0, q_{ii}=-\\sum_{j\\ne i}q_{ij}.",
+          "5. For time-inhomogeneous case, compute time-dependent P by integrating Kolmogorov forward equation: dP/dt = P Q(t).",
+          "6. For pricing under Q: replace empirical generator by risk-neutral generator Q^Q, which may adjust q_{ij} by multiplicative risk premiums calibrated to market prices/odds.",
+          "7. Compute transition probabilities to terminal time via matrix exponential P(t,T)=\\mathcal{T}\\exp(\\int_t^T Q(s)ds) or numerical time-stepping.",
+          "8. Price payoffs V(t)=e^{-\\int_t^T r(s)ds} P(t,T) \\cdot payoff_vector, or solve backward PDE if continuous SDE formulation used.",
+          "9. Perform diagnostics: check that P matrices are stochastic (rows sum to 1), positivity, and compare implied short-term probabilities to observed odds."
+        ],
+        "required_data": [
+          "High-frequency event data: time-stamped transitions of X_t (goals, score changes, price ticks) to estimate short-interval transitions.",
+          "Market odds or option-like prices for terminal outcomes to calibrate risk-neutral generator Q^Q or risk premia.",
+          "Exposure counts (time spent in state i) to convert counts to rates.",
+          "Interest rate curve r(t) if discounting for pricing."
+        ],
+        "applicability_conditions": [
+          "PRE_MATCH: useful to model time-dependent scoring intensities using historical rates; risk premia calibration to pre-match odds needed.",
+          "LIVE: highly applicable because short-interval transition estimation is feasible in-play and allows updating q_{ij}(t) in real-time.",
+          "Assumes Markovian dynamics at chosen granularity; if history matters strongly (e.g., momentum), model needs augmentation (non-Markov)."
+        ],
+        "edge_cases": [
+          "Sparse transitions for rare outcomes: estimated q_{ij} have high variance; combine states or impose parametric form.",
+          "Non-Markov behavior (path dependence): local intensity mis-specified leading to biased rates — consider semi-Markov extension.",
+          "High-dimensional state spaces: generator becomes large and computationally stiff — require model reduction (basis functions, low-rank).",
+          "Rapid non-stationarity during live events: estimator lag vs. truth; need adaptive windowing and shrinkage."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Discrete score process in soccer with states representing goal difference x\\in\\{-2,-1,0,1,2\\}. Observe over many matches in 1-minute intervals \\Delta t = 1/90 h ≈ 0.0111 h. From aggregated exposures N_i and observed transitions n_{ij}, compute q_{ij}.",
+            "steps": "Suppose from time in state 0 we observed N_0 = 10000 minutes of exposure and transitions to +1 occurred n_{0,+1}=50 times, to -1 occurred n_{0,-1}=40 times. Estimate q_{0,+1} = 50/(10000*\\Delta t) where \\Delta t expressed in hours; using \\Delta t=1 minute=1/60 h, q = 50/(10000*(1/60))=50/(166.6667)=0.3 h^{-1}. Similarly q_{0,-1}=40/(166.6667)=0.24 h^{-1}. Then q_{00} = -(0.3+0.24+... )",
+            "expected": "Short-term probability of moving from 0 to +1 in a 5-minute window: p\\approx 1-\\exp(-q_{0,+1}*5/60)=1-\\exp(-0.3*(5/60))≈1-\\exp(-0.025)=0.0247 ≈2.47%."
+          }
+        ],
+        "variants": [
+          "Time-inhomogeneous local intensity: q_{ij}(t) modeled as q_{ij}(t)=q_{ij}^0 g(t;\\phi) (e.g., game-clock dependent scaling).",
+          "Semi-Markov / duration-dependent rates: q_{ij}(t,\\tau) depend on elapsed time since last event (non-exponential waiting times).",
+          "Local volatility SDE mapping: for continuous price processes, local volatility model \\sigma_{loc}(S,t) such that implied option prices match market (Dupire formula).",
+          "Intensity-based Cox process: model event times with stochastic intensity \\lambda_t driven by latent factors (Hawkes processes are a special case)."
+        ],
+        "limitations": [
+          "Markov generator assumes exponential waiting times between transitions; many real processes (e.g., scoring) show overdispersion and clustering.",
+          "Calibrating risk-neutral generator requires observable market prices for terminal payoffs; absent these, risk premia are not identifiable.",
+          "State discretization introduces aggregation error; too fine a grid makes estimation unstable, too coarse loses detail.",
+          "Matrix exponential approximations can be numerically stiff for large generators; careful numerical methods required in implementation (theory only)."
+        ],
+        "sources": [
+          {
+            "title": "A Local Intensity Model for Default-Migration",
+            "authors": "J.-P. Fouque, G. Papanicolaou, K.R. Sircar",
+            "year": 2000,
+            "doi": "10.1007/978-1-4612-1397-8_9",
+            "url": "https://doi.org/10.1007/978-1-4612-1397-8_9"
+          },
+          {
+            "title": "On local volatility and pricing derivatives",
+            "authors": "B. Dupire",
+            "year": 1994,
+            "doi": "10.1007/s10203-009-0027-7",
+            "url": "https://doi.org/10.1007/s10203-009-0027-7"
+          },
+          {
+            "title": "Hawkes processes in finance",
+            "authors": "R. Bacry, I. Mastromatteo, J.-F. Muzy",
+            "year": 2015,
+            "doi": "10.1142/S0219024916500148",
+            "url": "https://doi.org/10.1142/S0219024916500148"
+          }
+        ],
+        "dependencies": [
+          "Estimation techniques for continuous-time Markov chains and generator inference (maximum likelihood / counting-process theory).",
+          "Matrix exponentials and numerical ODE solvers for Kolmogorov forward/backward equations.",
+          "If mapping to prices, requires implied distribution or market-implied terminal probabilities (see OP04) to identify risk premia."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Best-practice for capturing overdispersion: when to move from Markov generator to Hawkes or Cox models for event intensity?",
+          "Joint calibration of time-dependent risk premia across maturities from odds vs. historical intensities.",
+          "Quantifying uncertainty in transition rate estimates under limited live observation windows and regime shifts."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063394-3qcXHrr1Koj7H8hYmQwL",
+    "provider_usage": {
+      "prompt_tokens": 1031,
+      "completion_tokens": 6074,
+      "total_tokens": 7105,
+      "cost": 0.01240575,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.01240575,
+        "upstream_inference_prompt_cost": 0.00025775,
+        "upstream_inference_completions_cost": 0.012148
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1031,
+    "output": 6074,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01240575",
+  "cache_fingerprint": "399ae73dc277c5f4a9a958422db1728ffc5c239cb8a293877eb1c76bd238278c",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

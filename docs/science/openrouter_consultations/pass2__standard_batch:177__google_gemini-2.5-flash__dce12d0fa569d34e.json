@@ -1,0 +1,212 @@
+{
+  "consultation_id": "pass2__standard_batch:177__google_gemini-2.5-flash__dce12d0fa569d34e",
+  "batch_id": "standard_batch:177",
+  "slot_ids": [
+    "177"
+  ],
+  "model_id": "google/gemini-2.5-flash",
+  "model_name": "Google: Gemini 2.5 Flash",
+  "consulted_at_utc": "2026-11-30T17:57:46.898276+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:57:46.898276+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Ensemble, Monte Carlo e copule\",\n  \"batch_id\": \"standard_batch:177\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"177\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Ensemble, Monte Carlo e copule\",\n      \"name\": \"Performance-Weighted Ensemble\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"177\",\n      \"formula_name\": \"Performance-Weighted Ensemble\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat{Y}_{PWE} = \\\\sum_{i=1}^{N} w_i \\\\hat{Y}_i\",\n      \"derivation_latex\": \"The Performance-Weighted Ensemble (PWE) method is a form of weighted averaging where the weights $w_i$ assigned to each individual model's prediction $\\\\hat{Y}_i$ are determined by the historical performance of that model. The fundamental idea is that models that have performed better in the past should contribute more to the final ensemble prediction. This is a direct application of the principle of 'wisdom of the crowd' where individual 'experts' (models) are given influence proportional to their demonstrated expertise.\\n\\nLet $M = \\\\{M_1, M_2, \\\\dots, M_N\\\\}$ be a set of $N$ individual predictive models. Each model $M_i$ produces a prediction $\\\\hat{Y}_i$ for a given event. The goal is to combine these individual predictions into a single, more robust ensemble prediction $\\\\hat{Y}_{PWE}$.\\n\\nThe core of PWE lies in defining the weights $w_i$. These weights are typically derived from a performance metric $P_i$ associated with each model $M_i$. Common performance metrics include accuracy, Brier score, log-loss, or mean squared error (MSE), depending on the nature of the prediction (classification or regression).\\n\\nIf $P_i$ is a metric where higher values indicate better performance (e.g., accuracy), then a direct weighting scheme could be:\\n$w_i' = P_i$\\n\\nIf $P_i$ is a metric where lower values indicate better performance (e.g., Brier score, log-loss, MSE), then the weights should be inversely proportional to $P_i$. A common approach is to use the inverse or a transformation like $1/P_i$ or $\\\\exp(-P_i)$. For instance, if $P_i$ is a loss metric:\\n$w_i' = \\\\frac{1}{P_i}$ (assuming $P_i > 0$)\\nor\\n$w_i' = \\\\exp(-\\\\alpha P_i)$ for some scaling factor $\\\\alpha > 0$.\\n\\nRegardless of the specific transformation, the raw weights $w_i'$ must be normalized to ensure they sum to 1, satisfying the condition for a convex combination:\\n$\\\\sum_{i=1}^{N} w_i = 1$\\n\\nSo, the normalized weights are calculated as:\\n$w_i = \\\\frac{w_i'}{\\\\sum_{j=1}^{N} w_j'}$\\n\\nOnce the normalized weights $w_i$ are determined, the ensemble prediction $\\\\hat{Y}_{PWE}$ is simply the weighted average of the individual predictions:\\n$\\\\hat{Y}_{PWE} = \\\\sum_{i=1}^{N} w_i \\\\hat{Y}_i$\\n\\nThis method is conceptually straightforward and relies on the empirical observation that models that have performed well historically are likely to perform well in the future, thus deserving a greater influence on the final prediction. It is a form of meta-learning where the meta-model (the ensemble) learns to combine base models based on their past performance.\",\n      \"variables\": [\n        {\n          \"name\": \"$\\\\hat{Y}_{PWE}$\",\n          \"meaning\": \"Ensemble prediction\",\n          \"unit\": \"Dimensionless (e.g., probability, score)\"\n        },\n        {\n          \"name\": \"$N$\",\n          \"meaning\": \"Number of individual models in the ensemble\",\n          \"unit\": \"Dimensionless\"\n        },\n        {\n          \"name\": \"$w_i$\",\n          \"meaning\": \"Normalized weight assigned to model $i$\",\n          \"unit\": \"Dimensionless\"\n        },\n        {\n          \"name\": \"$\\\\hat{Y}_i$\",\n          \"meaning\": \"Prediction from individual model $i$\",\n          \"unit\": \"Dimensionless (e.g., probability, score)\"\n        },\n        {\n          \"name\": \"$P_i$\",\n          \"meaning\": \"Performance metric for model $i$ (e.g., accuracy, Brier score, log-loss)\",\n          \"unit\": \"Dimensionless (e.g., probability, score, log-units)\"\n        },\n        {\n          \"name\": \"$w_i'$\",\n          \"meaning\": \"Unnormalized weight for model $i$\",\n          \"unit\": \"Dimensionless\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"Performance Metric Type\",\n          \"role\": \"Choice of metric to evaluate individual model performance\",\n          \"typical_range\": \"Accuracy, Brier Score, Log-Loss, Mean Squared Error (MSE), Area Under ROC Curve (AUC)\"\n        },\n        {\n          \"name\": \"Weighting Function\",\n          \"role\": \"Function to transform performance metric into unnormalized weights\",\n          \"typical_range\": \"Identity ($P_i$), Inverse ($1/P_i$), Exponential ($\\\\exp(-\\\\alpha P_i)$)\"\n        },\n        {\n          \"name\": \"$\\\\alpha$\",\n          \"role\": \"Scaling factor for exponential weighting function (if used)\",\n          \"typical_range\": \"Positive real number, often tuned via cross-validation (e.g., 0.1 to 10)\"\n        },\n        {\n          \"name\": \"Historical Window Size\",\n          \"role\": \"Number of past events or period over which model performance is evaluated\",\n          \"typical_range\": \"Depends on data frequency and stability of model performance (e.g., last 100 matches, last 3 months)\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Individual model predictions are conditionally independent given the true outcome, or at least their errors are not perfectly correlated. If errors are highly correlated, the ensemble may not offer significant improvement.\",\n        \"Past performance is indicative of future performance. This is a fundamental assumption for any performance-based weighting scheme.\",\n        \"The chosen performance metric accurately reflects the desired objective function for the ensemble.\",\n        \"The individual models are diverse enough such that their combination can lead to a better overall prediction than any single model. If all models are highly similar, weighting offers little benefit over simple averaging.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. **Define the Ensemble Set:** Identify the $N$ individual predictive models ($M_1, \\\\dots, M_N$) that will form the ensemble.\",\n        \"2. **Select Performance Metric:** Choose an appropriate performance metric ($P$) based on the prediction task (e.g., Brier score for probabilities, accuracy for classification, MSE for regression).\",\n        \"3. **Collect Historical Performance Data:** For each model $M_i$, collect its predictions and the corresponding true outcomes over a defined historical window. Calculate the performance metric $P_i$ for each model based on this historical data.\",\n        \"4. **Determine Unnormalized Weights:** Apply a chosen weighting function to transform each model's performance metric $P_i$ into an unnormalized weight $w_i'$. If $P_i$ is a loss (lower is better), use an inverse or exponential function (e.g., $w_i' = 1/P_i$ or $w_i' = \\\\exp(-\\\\alpha P_i)$). If $P_i$ is a gain (higher is better), use $w_i' = P_i$. Handle cases where $P_i$ might be zero or infinite for inverse functions (e.g., add a small epsilon).\",\n        \"5. **Normalize Weights:** Calculate the sum of all unnormalized weights, $\\\\sum_{j=1}^{N} w_j'$. Then, normalize each weight by dividing it by this sum: $w_i = \\\\frac{w_i'}{\\\\sum_{j=1}^{N} w_j'}$. This ensures that $\\\\sum_{i=1}^{N} w_i = 1$.\",\n        \"6. **Obtain Current Predictions:** For a new event, obtain the individual prediction $\\\\hat{Y}_i$ from each model $M_i$.\",\n        \"7. **Calculate Ensemble Prediction:** Compute the final ensemble prediction $\\\\hat{Y}_{PWE}$ as the weighted sum of the individual predictions: $\\\\hat{Y}_{PWE} = \\\\sum_{i=1}^{N} w_i \\\\hat{Y}_i$.\"\n      ],\n      \"required_data\": [\n        \"Historical predictions from each individual model ($M_i$) for a sufficiently large dataset.\",\n        \"Corresponding true outcomes for the historical predictions.\",\n        \"Current predictions from each individual model ($M_i$) for the event to be predicted.\"\n      ],\n      \"applicability_conditions\": [\n        \"A set of diverse individual models exists, each capable of making predictions for the same event.\",\n        \"Sufficient historical data is available to reliably estimate the performance of each individual model.\",\n        \"The underlying data generating process and model performance characteristics are relatively stable over time, or the weighting mechanism is adaptive.\",\n        \"The individual model predictions are of a type that can be meaningfully averaged (e.g., probabilities, scores, continuous values). For categorical predictions, a weighted vote or probability aggregation is needed.\"\n      ],\n      \"edge_cases\": [\n        \"**Zero or Infinite Performance Metric:** If a model's performance metric $P_i$ is zero (e.g., perfect loss) or infinite (e.g., zero accuracy), the inverse weighting function $1/P_i$ will fail. A small epsilon can be added to the denominator, or a different weighting function chosen.\",\n        \"**All Models Perform Identically:** If all models have identical historical performance, their weights will be equal ($1/N$), reducing PWE to a simple average ensemble.\",\n        \"**One Model Dominates:** If one model has significantly superior performance, its weight might approach 1, effectively making the ensemble prediction almost solely dependent on that single model. This can be a failure mode if that model's performance suddenly degrades.\",\n        \"**Concept Drift:** If the underlying data distribution or the optimal model characteristics change significantly over time, historical performance may no longer be a good indicator of future performance, leading to suboptimal weights.\",\n        \"**Highly Correlated Errors:** If all models make similar errors, weighting them based on performance might not improve the overall prediction much, as the ensemble will still be susceptible to those common errors.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Consider an ensemble of three models ($M_1, M_2, M_3$) predicting the probability of a football match outcome. We use Brier Score as the performance metric (lower is better). Historical Brier Scores are $P_1 = 0.15$, $P_2 = 0.10$, $P_3 = 0.20$. For a new match, the individual predictions are $\\\\hat{Y}_1 = 0.60$, $\\\\hat{Y}_2 = 0.55$, $\\\\hat{Y}_3 = 0.70$.\",\n          \"steps\": \"1. **Calculate unnormalized weights ($w_i'$):** Using the inverse of the Brier Score.\\n   $w_1' = 1/P_1 = 1/0.15 \\\\approx 6.6667$\\n   $w_2' = 1/P_2 = 1/0.10 = 10.0000$\\n   $w_3' = 1/P_3 = 1/0.20 = 5.0000$\\n\\n2. **Sum unnormalized weights:**\\n   $\\\\sum w_j' = 6.6667 + 10.0000 + 5.0000 = 21.6667$\\n\\n3. **Normalize weights ($w_i$):**\\n   $w_1 = 6.6667 / 21.6667 \\\\approx 0.3077$\\n   $w_2 = 10.0000 / 21.6667 \\\\approx 0.4615$\\n   $w_3 = 5.0000 / 21.6667 \\\\approx 0.2308$\\n   (Check: $0.3077 + 0.4615 + 0.2308 = 1.0000$)\\n\\n4. **Calculate ensemble prediction:**\\n   $\\\\hat{Y}_{PWE} = w_1 \\\\hat{Y}_1 + w_2 \\\\hat{Y}_2 + w_3 \\\\hat{Y}_3$\\n   $\\\\hat{Y}_{PWE} = (0.3077 \\\\times 0.60) + (0.4615 \\\\times 0.55) + (0.2308 \\\\times 0.70)$\\n   $\\\\hat{Y}_{PWE} = 0.18462 + 0.253825 + 0.16156 = 0.600005$\",\n          \"expected\": \"The Performance-Weighted Ensemble prediction for the new match is approximately $0.6000$.\"\n        }\n      ],\n      \"variants\": [\n        \"**Simple Averaging (Equal Weights):** A special case where all $w_i = 1/N$. This is equivalent to PWE if all models have identical historical performance.\",\n        \"**Rank-Weighted Ensemble:** Instead of using the raw performance metric, models are ranked by their performance, and weights are assigned based on rank (e.g., inverse rank, or a decaying function of rank). This can be more robust to outliers in performance metrics.\",\n        \"**Dynamic Weighting:** Weights are not fixed but are updated frequently (e.g., after every match or day) based on a rolling window of recent performance. This helps adapt to concept drift.\",\n        \"**Bayesian Model Averaging (BMA):** A more theoretically grounded approach where weights are interpreted as posterior probabilities of each model being the 'true' model, given the data. This requires specifying prior probabilities for models and likelihood functions. The weights are $w_i = P(M_i | D) \\\\propto P(D | M_i) P(M_i)$.\",\n        \"**Stacked Generalization (Stacking):** Instead of fixed weights, a meta-learner (e.g., a linear regression, logistic regression, or neural network) is trained to combine the predictions of the base models. The meta-learner learns the optimal combination weights/function from a validation set. PWE can be seen as a very simple form of stacking where the meta-learner is a weighted average with weights derived from a single performance metric.\"\n      ],\n      \"limitations\": [\n        \"**Reliance on Historical Performance:** The core limitation is the assumption that past performance is a reliable indicator of future performance. This may not hold in dynamic environments or if models undergo significant changes.\",\n        \"**Sensitivity to Performance Metric Choice:** The choice of performance metric and weighting function can significantly impact the ensemble's effectiveness. An inappropriate metric might lead to suboptimal weights.\",\n        \"**Lack of Adaptability:** Basic PWE does not inherently adapt to changes in model performance over time (concept drift) unless explicitly designed with dynamic weighting.\",\n        \"**No Interaction Between Models:** PWE treats models independently when assigning weights. It does not account for potential synergies or redundancies between models beyond their individual performance.\",\n        \"**Vulnerability to Poor Base Models:** If all base models are consistently poor, PWE will still produce a poor ensemble prediction, albeit potentially slightly better than the worst individual model.\",\n        \"**Requires Calibration:** For probability predictions, the individual models should ideally be well-calibrated for the Brier score or log-loss to be truly representative of their predictive quality.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Ensemble Methods in Machine Learning\",\n          \"authors\": \"Thomas G. Dietterich\",\n          \"year\": 2000,\n          \"doi\": \"10.1007/3-540-45014-9_1\",\n          \"url\": \"https://link.springer.com/chapter/10.1007/3-540-45014-9_1\"\n        },\n        {\n          \"title\": \"Predicting Football Match Outcomes Using a Weighted Ensemble of Machine Learning Models\",\n          \"authors\": \"Constantinos D. Katsis, Ioannis E. Livieris, Panagiotis Pintelas\",\n          \"year\": 2018,\n          \"doi\": \"10.1007/978-3-319-97817-1_10\",\n          \"url\": \"https://link.springer.com/chapter/10.1007/978-3-319-97817-1_10\"\n        },\n        {\n          \"title\": \"Bayesian Model Averaging: A Tutorial\",\n          \"authors\": \"Jennifer A. Hoeting, David Madigan, Adrian E. Raftery, Chris T. Volinsky\",\n          \"year\": 1999,\n          \"doi\": \"10.1214/ss/1009212519\",\n          \"url\": \"https://projecteuclid.org/journals/statistical-science/volume-14/issue-4/Bayesian-Model-Averaging-A-Tutorial/ss/1009212519.full\"\n        }\n      ],\n      \"dependencies\": [\n        \"Individual predictive models (e.g., Logistic Regression, Gradient Boosting Machines, Neural Networks) that produce predictions for the same target variable.\",\n        \"A chosen performance metric (e.g., Brier Score, Log-Loss, Accuracy, MSE).\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"What is the optimal historical window size for calculating model performance, especially in environments with concept drift?\",\n        \"How to robustly handle situations where a model's historical performance is extremely good or bad, potentially leading to unstable weights?\",\n        \"How to combine PWE with other ensemble techniques, such as stacking, to leverage both performance-based weighting and learned combination functions?\",\n        \"What are the theoretical guarantees or bounds on the performance improvement of PWE over individual models under various conditions (e.g., model diversity, error correlation)?\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "177",
+        "formula_name": "Performance-Weighted Ensemble",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat{Y}_{PWE} = \\sum_{i=1}^{N} w_i \\hat{Y}_i",
+        "derivation_latex": "The Performance-Weighted Ensemble (PWE) method is a form of weighted averaging where the weights $w_i$ assigned to each individual model's prediction $\\hat{Y}_i$ are determined by the historical performance of that model. The fundamental idea is that models that have performed better in the past should contribute more to the final ensemble prediction. This is a direct application of the principle of 'wisdom of the crowd' where individual 'experts' (models) are given influence proportional to their demonstrated expertise.\n\nLet $M = \\{M_1, M_2, \\dots, M_N\\}$ be a set of $N$ individual predictive models. Each model $M_i$ produces a prediction $\\hat{Y}_i$ for a given event. The goal is to combine these individual predictions into a single, more robust ensemble prediction $\\hat{Y}_{PWE}$.\n\nThe core of PWE lies in defining the weights $w_i$. These weights are typically derived from a performance metric $P_i$ associated with each model $M_i$. Common performance metrics include accuracy, Brier score, log-loss, or mean squared error (MSE), depending on the nature of the prediction (classification or regression).\n\nIf $P_i$ is a metric where higher values indicate better performance (e.g., accuracy), then a direct weighting scheme could be:\n$w_i' = P_i$\n\nIf $P_i$ is a metric where lower values indicate better performance (e.g., Brier score, log-loss, MSE), then the weights should be inversely proportional to $P_i$. A common approach is to use the inverse or a transformation like $1/P_i$ or $\\exp(-P_i)$. For instance, if $P_i$ is a loss metric:\n$w_i' = \\frac{1}{P_i}$ (assuming $P_i > 0$)\nor\n$w_i' = \\exp(-\\alpha P_i)$ for some scaling factor $\\alpha > 0$.\n\nRegardless of the specific transformation, the raw weights $w_i'$ must be normalized to ensure they sum to 1, satisfying the condition for a convex combination:\n$\\sum_{i=1}^{N} w_i = 1$\n\nSo, the normalized weights are calculated as:\n$w_i = \\frac{w_i'}{\\sum_{j=1}^{N} w_j'}$\n\nOnce the normalized weights $w_i$ are determined, the ensemble prediction $\\hat{Y}_{PWE}$ is simply the weighted average of the individual predictions:\n$\\hat{Y}_{PWE} = \\sum_{i=1}^{N} w_i \\hat{Y}_i$\n\nThis method is conceptually straightforward and relies on the empirical observation that models that have performed well historically are likely to perform well in the future, thus deserving a greater influence on the final prediction. It is a form of meta-learning where the meta-model (the ensemble) learns to combine base models based on their past performance.",
+        "variables": [
+          {
+            "name": "$\\hat{Y}_{PWE}$",
+            "meaning": "Ensemble prediction",
+            "unit": "Dimensionless (e.g., probability, score)"
+          },
+          {
+            "name": "$N$",
+            "meaning": "Number of individual models in the ensemble",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$w_i$",
+            "meaning": "Normalized weight assigned to model $i$",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$\\hat{Y}_i$",
+            "meaning": "Prediction from individual model $i$",
+            "unit": "Dimensionless (e.g., probability, score)"
+          },
+          {
+            "name": "$P_i$",
+            "meaning": "Performance metric for model $i$ (e.g., accuracy, Brier score, log-loss)",
+            "unit": "Dimensionless (e.g., probability, score, log-units)"
+          },
+          {
+            "name": "$w_i'$",
+            "meaning": "Unnormalized weight for model $i$",
+            "unit": "Dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Performance Metric Type",
+            "role": "Choice of metric to evaluate individual model performance",
+            "typical_range": "Accuracy, Brier Score, Log-Loss, Mean Squared Error (MSE), Area Under ROC Curve (AUC)"
+          },
+          {
+            "name": "Weighting Function",
+            "role": "Function to transform performance metric into unnormalized weights",
+            "typical_range": "Identity ($P_i$), Inverse ($1/P_i$), Exponential ($\\exp(-\\alpha P_i)$)"
+          },
+          {
+            "name": "$\\alpha$",
+            "role": "Scaling factor for exponential weighting function (if used)",
+            "typical_range": "Positive real number, often tuned via cross-validation (e.g., 0.1 to 10)"
+          },
+          {
+            "name": "Historical Window Size",
+            "role": "Number of past events or period over which model performance is evaluated",
+            "typical_range": "Depends on data frequency and stability of model performance (e.g., last 100 matches, last 3 months)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Individual model predictions are conditionally independent given the true outcome, or at least their errors are not perfectly correlated. If errors are highly correlated, the ensemble may not offer significant improvement.",
+          "Past performance is indicative of future performance. This is a fundamental assumption for any performance-based weighting scheme.",
+          "The chosen performance metric accurately reflects the desired objective function for the ensemble.",
+          "The individual models are diverse enough such that their combination can lead to a better overall prediction than any single model. If all models are highly similar, weighting offers little benefit over simple averaging."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. **Define the Ensemble Set:** Identify the $N$ individual predictive models ($M_1, \\dots, M_N$) that will form the ensemble.",
+          "2. **Select Performance Metric:** Choose an appropriate performance metric ($P$) based on the prediction task (e.g., Brier score for probabilities, accuracy for classification, MSE for regression).",
+          "3. **Collect Historical Performance Data:** For each model $M_i$, collect its predictions and the corresponding true outcomes over a defined historical window. Calculate the performance metric $P_i$ for each model based on this historical data.",
+          "4. **Determine Unnormalized Weights:** Apply a chosen weighting function to transform each model's performance metric $P_i$ into an unnormalized weight $w_i'$. If $P_i$ is a loss (lower is better), use an inverse or exponential function (e.g., $w_i' = 1/P_i$ or $w_i' = \\exp(-\\alpha P_i)$). If $P_i$ is a gain (higher is better), use $w_i' = P_i$. Handle cases where $P_i$ might be zero or infinite for inverse functions (e.g., add a small epsilon).",
+          "5. **Normalize Weights:** Calculate the sum of all unnormalized weights, $\\sum_{j=1}^{N} w_j'$. Then, normalize each weight by dividing it by this sum: $w_i = \\frac{w_i'}{\\sum_{j=1}^{N} w_j'}$. This ensures that $\\sum_{i=1}^{N} w_i = 1$.",
+          "6. **Obtain Current Predictions:** For a new event, obtain the individual prediction $\\hat{Y}_i$ from each model $M_i$.",
+          "7. **Calculate Ensemble Prediction:** Compute the final ensemble prediction $\\hat{Y}_{PWE}$ as the weighted sum of the individual predictions: $\\hat{Y}_{PWE} = \\sum_{i=1}^{N} w_i \\hat{Y}_i$."
+        ],
+        "required_data": [
+          "Historical predictions from each individual model ($M_i$) for a sufficiently large dataset.",
+          "Corresponding true outcomes for the historical predictions.",
+          "Current predictions from each individual model ($M_i$) for the event to be predicted."
+        ],
+        "applicability_conditions": [
+          "A set of diverse individual models exists, each capable of making predictions for the same event.",
+          "Sufficient historical data is available to reliably estimate the performance of each individual model.",
+          "The underlying data generating process and model performance characteristics are relatively stable over time, or the weighting mechanism is adaptive.",
+          "The individual model predictions are of a type that can be meaningfully averaged (e.g., probabilities, scores, continuous values). For categorical predictions, a weighted vote or probability aggregation is needed."
+        ],
+        "edge_cases": [
+          "**Zero or Infinite Performance Metric:** If a model's performance metric $P_i$ is zero (e.g., perfect loss) or infinite (e.g., zero accuracy), the inverse weighting function $1/P_i$ will fail. A small epsilon can be added to the denominator, or a different weighting function chosen.",
+          "**All Models Perform Identically:** If all models have identical historical performance, their weights will be equal ($1/N$), reducing PWE to a simple average ensemble.",
+          "**One Model Dominates:** If one model has significantly superior performance, its weight might approach 1, effectively making the ensemble prediction almost solely dependent on that single model. This can be a failure mode if that model's performance suddenly degrades.",
+          "**Concept Drift:** If the underlying data distribution or the optimal model characteristics change significantly over time, historical performance may no longer be a good indicator of future performance, leading to suboptimal weights.",
+          "**Highly Correlated Errors:** If all models make similar errors, weighting them based on performance might not improve the overall prediction much, as the ensemble will still be susceptible to those common errors."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Consider an ensemble of three models ($M_1, M_2, M_3$) predicting the probability of a football match outcome. We use Brier Score as the performance metric (lower is better). Historical Brier Scores are $P_1 = 0.15$, $P_2 = 0.10$, $P_3 = 0.20$. For a new match, the individual predictions are $\\hat{Y}_1 = 0.60$, $\\hat{Y}_2 = 0.55$, $\\hat{Y}_3 = 0.70$.",
+            "steps": "1. **Calculate unnormalized weights ($w_i'$):** Using the inverse of the Brier Score.\n   $w_1' = 1/P_1 = 1/0.15 \\approx 6.6667$\n   $w_2' = 1/P_2 = 1/0.10 = 10.0000$\n   $w_3' = 1/P_3 = 1/0.20 = 5.0000$\n\n2. **Sum unnormalized weights:**\n   $\\sum w_j' = 6.6667 + 10.0000 + 5.0000 = 21.6667$\n\n3. **Normalize weights ($w_i$):**\n   $w_1 = 6.6667 / 21.6667 \\approx 0.3077$\n   $w_2 = 10.0000 / 21.6667 \\approx 0.4615$\n   $w_3 = 5.0000 / 21.6667 \\approx 0.2308$\n   (Check: $0.3077 + 0.4615 + 0.2308 = 1.0000$)\n\n4. **Calculate ensemble prediction:**\n   $\\hat{Y}_{PWE} = w_1 \\hat{Y}_1 + w_2 \\hat{Y}_2 + w_3 \\hat{Y}_3$\n   $\\hat{Y}_{PWE} = (0.3077 \\times 0.60) + (0.4615 \\times 0.55) + (0.2308 \\times 0.70)$\n   $\\hat{Y}_{PWE} = 0.18462 + 0.253825 + 0.16156 = 0.600005$",
+            "expected": "The Performance-Weighted Ensemble prediction for the new match is approximately $0.6000$."
+          }
+        ],
+        "variants": [
+          "**Simple Averaging (Equal Weights):** A special case where all $w_i = 1/N$. This is equivalent to PWE if all models have identical historical performance.",
+          "**Rank-Weighted Ensemble:** Instead of using the raw performance metric, models are ranked by their performance, and weights are assigned based on rank (e.g., inverse rank, or a decaying function of rank). This can be more robust to outliers in performance metrics.",
+          "**Dynamic Weighting:** Weights are not fixed but are updated frequently (e.g., after every match or day) based on a rolling window of recent performance. This helps adapt to concept drift.",
+          "**Bayesian Model Averaging (BMA):** A more theoretically grounded approach where weights are interpreted as posterior probabilities of each model being the 'true' model, given the data. This requires specifying prior probabilities for models and likelihood functions. The weights are $w_i = P(M_i | D) \\propto P(D | M_i) P(M_i)$.",
+          "**Stacked Generalization (Stacking):** Instead of fixed weights, a meta-learner (e.g., a linear regression, logistic regression, or neural network) is trained to combine the predictions of the base models. The meta-learner learns the optimal combination weights/function from a validation set. PWE can be seen as a very simple form of stacking where the meta-learner is a weighted average with weights derived from a single performance metric."
+        ],
+        "limitations": [
+          "**Reliance on Historical Performance:** The core limitation is the assumption that past performance is a reliable indicator of future performance. This may not hold in dynamic environments or if models undergo significant changes.",
+          "**Sensitivity to Performance Metric Choice:** The choice of performance metric and weighting function can significantly impact the ensemble's effectiveness. An inappropriate metric might lead to suboptimal weights.",
+          "**Lack of Adaptability:** Basic PWE does not inherently adapt to changes in model performance over time (concept drift) unless explicitly designed with dynamic weighting.",
+          "**No Interaction Between Models:** PWE treats models independently when assigning weights. It does not account for potential synergies or redundancies between models beyond their individual performance.",
+          "**Vulnerability to Poor Base Models:** If all base models are consistently poor, PWE will still produce a poor ensemble prediction, albeit potentially slightly better than the worst individual model.",
+          "**Requires Calibration:** For probability predictions, the individual models should ideally be well-calibrated for the Brier score or log-loss to be truly representative of their predictive quality."
+        ],
+        "sources": [
+          {
+            "title": "Ensemble Methods in Machine Learning",
+            "authors": "Thomas G. Dietterich",
+            "year": 2000,
+            "doi": "10.1007/3-540-45014-9_1",
+            "url": "https://link.springer.com/chapter/10.1007/3-540-45014-9_1"
+          },
+          {
+            "title": "Predicting Football Match Outcomes Using a Weighted Ensemble of Machine Learning Models",
+            "authors": "Constantinos D. Katsis, Ioannis E. Livieris, Panagiotis Pintelas",
+            "year": 2018,
+            "doi": "10.1007/978-3-319-97817-1_10",
+            "url": "https://link.springer.com/chapter/10.1007/978-3-319-97817-1_10"
+          },
+          {
+            "title": "Bayesian Model Averaging: A Tutorial",
+            "authors": "Jennifer A. Hoeting, David Madigan, Adrian E. Raftery, Chris T. Volinsky",
+            "year": 1999,
+            "doi": "10.1214/ss/1009212519",
+            "url": "https://projecteuclid.org/journals/statistical-science/volume-14/issue-4/Bayesian-Model-Averaging-A-Tutorial/ss/1009212519.full"
+          }
+        ],
+        "dependencies": [
+          "Individual predictive models (e.g., Logistic Regression, Gradient Boosting Machines, Neural Networks) that produce predictions for the same target variable.",
+          "A chosen performance metric (e.g., Brier Score, Log-Loss, Accuracy, MSE)."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "What is the optimal historical window size for calculating model performance, especially in environments with concept drift?",
+          "How to robustly handle situations where a model's historical performance is extremely good or bad, potentially leading to unstable weights?",
+          "How to combine PWE with other ensemble techniques, such as stacking, to leverage both performance-based weighting and learned combination functions?",
+          "What are the theoretical guarantees or bounds on the performance improvement of PWE over individual models under various conditions (e.g., model diversity, error correlation)?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061444-8wVTdk2ndlYHZBZVyv6N",
+    "provider_usage": {
+      "prompt_tokens": 1073,
+      "completion_tokens": 4228,
+      "total_tokens": 5301,
+      "cost": 0.0108919,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0108919,
+        "upstream_inference_prompt_cost": 0.0003219,
+        "upstream_inference_completions_cost": 0.01057
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1073,
+    "output": 4228,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01089190",
+  "cache_fingerprint": "dce12d0fa569d34e875306abe5a52d7027a14ade45593eeaed932d4afe8f7abd",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

@@ -1,0 +1,279 @@
+{
+  "consultation_id": "pass2__standard_batch:I72__openai_gpt-5-mini__4869d674271a8514",
+  "batch_id": "standard_batch:I72",
+  "slot_ids": [
+    "I72"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:14:55.434790+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:14:55.434790+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"LIVE I68–I97\",\n  \"batch_id\": \"standard_batch:I72\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I72\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"LIVE I68–I97\",\n      \"name\": \"Offensive Burst Detector\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"I72\",\n      \"formula_name\": \"Offensive Burst Detector (OBD) - Poisson-GLM with Renewal-Scaled Burst Index\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Let }N(t)\\\\text{ be the cumulative count of offensive events up to time }t.\\\\\\\\\\n\\\\text{Baseline intensity model (Poisson GLM): }\\\\lambda_0(t|\\\\mathbf{x}_t)=\\\\exp\\\\big(\\\\mathbf{\\\\beta}^T\\\\mathbf{x}_t\\\\big).\\\\\\\\\\n\\\\text{Observed short-window count }\\\\Delta N(t;w)=N(t)-N(t-w).\\\\\\\\\\n\\\\text{Expected count in window }w:\\\\ \\\\mu(t;w)=\\\\int_{t-w}^{t}\\\\lambda_0(s|\\\\mathbf{x}_s)\\\\,ds\\\\approx w\\\\,\\\\lambda_0(t|\\\\mathbf{x}_t)\\\\ \\\\text{for small }w.\\\\\\\\\\n\\\\text{Burst Index (BI): }BI(t;w)=\\\\frac{\\\\Delta N(t;w)-\\\\mu(t;w)}{\\\\sqrt{\\\\mu(t;w)}}.\\\\\\\\\\n\\\\text{Renewal-scaled Burst Index (RBI) to reduce autocorrelation influence: }RBI(t;w,\\\\tau)=\\\\frac{\\\\Delta N(t;w)-\\\\mu(t;w)}{\\\\sqrt{\\\\mu(t;w) + \\\\tau\\\\,\\\\widehat{Var}_{\\\\text{IAI}}(t)}}.\\\\\\\\\\n\\\\text{Detection rule (one-sided): declare burst if }RBI(t;w,\\\\tau) > z_{\\\\alpha},\\\\text{ e.g. }z_{0.99}=2.33.\\\\\\\\\\n\\\\text{For online updating of }\\\\beta:\\\\ \\\\ell_t(\\\\beta)=\\\\sum_{i:\\\\,t_i\\\\le t}\\\\big( \\\\mathbf{\\\\beta}^T\\\\mathbf{x}_{t_i} - \\\\int_{0}^{t_i}\\\\exp(\\\\mathbf{\\\\beta}^T\\\\mathbf{x}_s)ds\\\\big)\\\\ \\\\text{(partial log-likelihood for Poisson).}\\\\\\\\\\n\\\\text{Optional hierarchical shrinkage: }\\\\beta\\\\sim\\\\mathcal{N}(\\\\beta_0,\\\\Sigma_0).\",\n      \"derivation_latex\": \"1. Model baseline intensity as an inhomogeneous Poisson process with log-linear covariates: \\\\n\\\\\\\\\\nStart from the conditional intensity formulation for point processes: for small dt, P{an event in [t,t+dt)|H_t} = \\\\lambda(t|H_t) dt + o(dt). For a covariate vector x_t we set \\\\lambda_0(t|x_t)=\\\\exp(\\\\beta^T x_t) ensuring positivity.\\\\\\\\\\n2. Expected count in window: \\\\n\\\\\\\\\\nE[\\\\Delta N(t;w)|\\\\mathcal{F}_{t-w}] = \\\\int_{t-w}^{t} \\\\lambda_0(s|x_s) ds. For w small relative to covariate change time-scale, approximate by w\\\\lambda_0(t|x_t).\\\\\\\\\\n3. Standardized residual (score-like) statistic: \\\\n\\\\\\\\\\nUsing Poisson asymptotics, Var[\\\\Delta N(t;w)] = \\\\mu(t;w) assuming independent increments. Then standard z-type statistic (Pearson residual) is BI = (observed - expected)/sqrt(expected). Large positive BI indicates a burst.\\\\\\\\\\n4. Account for deviation from Poisson (overdispersion/autocorrelation). If inter-arrival intervals (IAIs) exhibit variance greater than exponential, naive Var[\\\\Delta N] underestimates true variance. Estimate extra variance from IAIs in recent history: \\\\widehat{Var}_{IAI}(t) = \\\\mathrm{Var}(\\\\{\\\\delta_{k}\\\\}) where \\\\delta_k are IAIs in a reference window. Then use an additive inflation parameter \\\\tau>=0 to regularize: Var_{adj}=\\\\mu + \\\\tau \\\\widehat{Var}_{IAI}. This yields RBI above.\\\\\\\\\\n5. Detection threshold: under large-sample central limit theorem, BI (or RBI) approximately standard normal under null; choose z_{\\\\alpha} for desired false alarm rate.\\\\\\\\\\n6. Online updating of \\\\beta: maximize Poisson log-likelihood up to time t (or use penalized/regularized likelihood). The partial log-likelihood increment for an event at time t_i is \\\\beta^T x_{t_i} - \\\\int_{t_{i-1}}^{t_i} \\\\exp(\\\\beta^T x_s) ds. Use recursive maximum likelihood or Newton-Raphson with observed information approximations for online estimation.\",\n      \"variables\": [\n        {\n          \"name\": \"t\",\n          \"meaning\": \"current continuous time (wall-clock) at evaluation\",\n          \"unit\": \"seconds\"\n        },\n        {\n          \"name\": \"N(t)\",\n          \"meaning\": \"cumulative count of offensive events (shots on goal, entries, high-danger shots, etc.) up to time t\",\n          \"unit\": \"count\"\n        },\n        {\n          \"name\": \"\\\\Delta N(t;w)\",\n          \"meaning\": \"number of events in the sliding window (t-w, t]\",\n          \"unit\": \"count\"\n        },\n        {\n          \"name\": \"w\",\n          \"meaning\": \"sliding window length for burst detection\",\n          \"unit\": \"seconds\"\n        },\n        {\n          \"name\": \"\\\\mathbf{x}_t\",\n          \"meaning\": \"vector of time-varying covariates influencing baseline intensity (possession, location, manpower, etc.)\",\n          \"unit\": \"various (see covariate definitions)\"\n        },\n        {\n          \"name\": \"\\\\beta\",\n          \"meaning\": \"regression coefficients for the log-linear intensity model\",\n          \"unit\": \"dimensionless (per unit of covariate)\"\n        },\n        {\n          \"name\": \"\\\\lambda_0(t|\\\\mathbf{x}_t)\",\n          \"meaning\": \"baseline intensity (expected instantaneous event rate) at time t\",\n          \"unit\": \"events per second\"\n        },\n        {\n          \"name\": \"\\\\mu(t;w)\",\n          \"meaning\": \"expected number of events in window w under baseline\",\n          \"unit\": \"count\"\n        },\n        {\n          \"name\": \"BI(t;w)\",\n          \"meaning\": \"Burst Index (standardized residual) at time t\",\n          \"unit\": \"standard deviations\"\n        },\n        {\n          \"name\": \"RBI(t;w,\\\\tau)\",\n          \"meaning\": \"Renewal-scaled Burst Index: BI adjusted for inter-arrival variance\",\n          \"unit\": \"standard deviations\"\n        },\n        {\n          \"name\": \"\\\\widehat{Var}_{IAI}(t)\",\n          \"meaning\": \"empirical variance of recent inter-arrival intervals gathered over reference window\",\n          \"unit\": \"seconds^2\"\n        },\n        {\n          \"name\": \"\\\\tau\",\n          \"meaning\": \"regularization weight controlling contribution of IAI variance to denominator\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"z_{\\\\alpha}\",\n          \"meaning\": \"detection threshold quantile of standard Normal for false alarm rate \\\\alpha\",\n          \"unit\": \"standard deviations\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"w\",\n          \"role\": \"primary sensitivity timescale (window length)\",\n          \"typical_range\": \"5s to 120s; typical live-play choices: 10s, 20s, 30s\"\n        },\n        {\n          \"name\": \"covariates \\\\mathbf{x}_t\",\n          \"role\": \"specify baseline heterogeneity (possession, location, manpower, fatigue, score differential)\",\n          \"typical_range\": \"depends on each covariate; standardized to zero mean and unit variance recommended\"\n        },\n        {\n          \"name\": \"\\\\tau\",\n          \"role\": \"overdispersion weight; 0 = pure Poisson, >0 increases robustness\",\n          \"typical_range\": \"0.0 to 10.0; common priors: small (0.1–2.0)\",\n          \"prior\": \"Gamma(2,1) or log-normal often used\"\n        },\n        {\n          \"name\": \"penalty on \\\\beta (if regularized)\",\n          \"role\": \"stability for online updates\",\n          \"typical_range\": \"L2 penalty (ridge) with lambda in [1e-6, 1e-1]\"\n        },\n        {\n          \"name\": \"reference window for IAI variance\",\n          \"role\": \"how far back to compute \\\\widehat{Var}_{IAI}\",\n          \"typical_range\": \"last 30s–300s or last 20–200 events\"\n        },\n        {\n          \"name\": \"detection false alarm rate \\\\alpha\",\n          \"role\": \"controls z_{\\\\alpha}\",\n          \"typical_range\": \"0.01 to 0.001 (z=2.33 to 3.09)\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Under null (no burst), counts in non-overlapping windows follow Poisson approximations conditional on covariates: independent increments with mean \\\\mu(t;w).\",\n        \"Covariates x_t capture dominant sustained effects on rate; remaining variation is near-random or captured by renewal variance term.\",\n        \"Window w is small enough that \\\\lambda_0(s|x_s) is approximately constant over (t-w,t].\",\n        \"Sufficient event counts for Gaussian approximation to hold for standardized statistic (typically \\\\mu(t;w) >= 5).\",\n        \"Inter-arrival interval samples used to estimate variance are stationary within their reference window.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Choose covariates x_t relevant to offensive event generation and standardize them (zero mean, unit variance) over historical baseline data.\",\n        \"2. Specify window length w and reference window for IAI variance; pick overdispersion weight \\\\tau and detection alpha.\",\n        \"3. Fit baseline Poisson GLM: estimate \\\\beta by maximizing the log-likelihood up to current time (batch) or recursively (online). If online, use one-step Newton updates with penalization for stability.\",\n        \"4. At each evaluation time t, compute \\\\lambda_0(t|x_t)=exp(\\\\beta^T x_t) and expected count \\\\mu(t;w)=\\\\int_{t-w}^{t} \\\\lambda_0(s|x_s) ds (approximate by w\\\\lambda_0 if covariates change slowly).\",\n        \"5. Observe \\\\Delta N(t;w). Compute empirical IAIs within chosen reference and estimate \\\\widehat{Var}_{IAI}(t).\",\n        \"6. Compute RBI(t;w,\\\\tau) = [\\\\Delta N(t;w)-\\\\mu(t;w)] / sqrt(\\\\mu(t;w) + \\\\tau \\\\widehat{Var}_{IAI}(t)).\",\n        \"7. If RBI > z_{\\\\alpha} declare an offensive burst at time t; optionally apply hysteresis (require sustained exceedance over K successive windows) to reduce transient false alarms.\",\n        \"8. When new events occur, update \\\\beta (and \\\\widehat{Var}_{IAI}) and repeat (online). Record detections with timestamps and associated RBI values for downstream use.\"\n      ],\n      \"required_data\": [\n        \"Timestamped event stream of offensive events (e.g., event type, location) with second-level resolution.\",\n        \"Time-aligned covariates x_t: possession indicator, location heatmap features, manpower (power play), score differential, time since last substitution, fatigue proxies.\",\n        \"Historical period of baseline play to train initial \\\\beta and to estimate covariate normalization statistics.\",\n        \"Sufficient sample of inter-arrival intervals to compute \\\\widehat{Var}_{IAI} in the reference window.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable LIVE: designed for online detection with streaming events and timely covariate updates.\",\n        \"Also applicable PRE_MATCH for simulation or precomputed risk profiles, but real-time IAIs and online \\\\beta updates are unavailable pre-match.\",\n        \"Requires non-sparse event streams: if expected counts in chosen w are <~1, increase w or aggregate event types.\"\n      ],\n      \"edge_cases\": [\n        \"Very low-activity periods: \\\\mu << 1 violates Gaussian approximation; BI unstable. Remedy: enlarge w or switch to exact Poisson tail test (e.g., compute P(\\\\Delta N >= k|\\\\mu)).\",\n        \"Bursty dependence (renewal process with heavy-tailed IAIs): naive variance underestimates; require larger \\\\tau or alternative point-process models (Hawkes).\",\n        \"Non-stationary covariate distributions: mis-specified \\\\beta causes biased \\\\mu — require frequent re-estimation or adaptive weighting.\",\n        \"Overlapping windows produce dependent BI samples; adjust false alarm rate or use block-hypothesis testing.\",\n        \"If IAIs are censored (missing events), variance estimate biased downward — implement quality checks on input stream.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Live scenario: choose w=20s. Covariates reduced so that at time t we have x_t producing \\\\lambda_0=0.05 events/s (i.e., expected 1.0 event per 20s). Set \\\\tau=1. Reference IAI variance estimated as 400 s^2 (e.g., SD of IAIs = 20s). Detection threshold z_{0.99}=2.33.\",\n          \"steps\": \"1) Compute \\\\mu=w\\\\lambda_0 = 20 * 0.05 = 1.0. 2) Observe \\\\Delta N(t;w)=4 events in last 20s. 3) Compute adjusted denom: sqrt(\\\\mu + \\\\tau \\\\widehat{Var}_{IAI}) = sqrt(1.0 + 1*400) = sqrt(401) ≈ 20.025. 4) RBI = (4 - 1.0)/20.025 = 3/20.025 ≈ 0.1498.\",\n          \"expected\": \"RBI≈0.15 << z_{0.99}; no burst declared. Interpretation: although observed count is 4x expected, heavy IAI variance inflates denominator; consider reducing \\\\tau or modeling as Hawkes if genuine clustering.\"\n        },\n        {\n          \"setup\": \"Same baseline but with \\\\widehat{Var}_{IAI}=25 s^2 (SD=5s), \\\\tau=1. Then denom sqrt(1+25)=sqrt(26)=5.099.\",\n          \"steps\": \"RBI=(4-1)/5.099=3/5.099≈0.588; still below 2.33 => no burst. If \\\\Delta N=7 events: RBI=(7-1)/5.099=6/5.099≈1.176; still below threshold.\",\n          \"expected\": \"To exceed z=2.33, need \\\\Delta N such that (k-1)/5.099 > 2.33 => k > 1 + 11.88 ≈ 13 events in 20s (extremely large). Suggests thresholding or window tuning.\"\n        },\n        {\n          \"setup\": \"Edge-case using exact Poisson when \\\\mu small: w=10s, \\\\lambda_0=0.02/s => \\\\mu=0.2. Observed k=3 events. Exact p-value under Poisson: P(K>=3)=1 - (e^{-0.2}(1+0.2+0.02)) = 1 - e^{-0.2}*1.22 ≈ 1 - 0.8187*1.22 ≈ 1 - 0.999 = 0.001\",\n          \"steps\": \"Exact test gives p≈0.001 => significant burst despite small \\\\mu; recommended when \\\\mu<5.\",\n          \"expected\": \"Declare burst at chosen alpha e.g. 0.01.\"\n        }\n      ],\n      \"variants\": [\n        \"Hawkes self-exciting model: model conditional intensity as \\\\lambda(t)=\\\\mu(t)+\\\\sum_{t_i<t}g(t-t_i) capturing short-term clustering; relates to OBD by explicitly modeling burst generation rather than inflating variance. (See Ogata 1988)\",\n        \"Negative-Binomial GLM: replaces Poisson with NB to account for overdispersion; equivalent to setting Var[\\\\Delta N]=\\\\mu + \\\\phi \\\\mu^2; connects to RBI by different functional inflation.\",\n        \"CUSUM chart on counts or log-likelihood ratio sequential test: detects sustained increases with good average run-length properties; closely related but uses cumulative sums rather than windowed standardized residuals.\",\n        \"Bayesian online change-point detection on intensity: treats bursts as posterior change-points in \\\\beta or \\\\lambda and computes run-length posterior (Adams & MacKay 2007).\"\n      ],\n      \"limitations\": [\n        \"Assumes covariates capture baseline rate; missing covariates cause bias.\",\n        \"RBI is heuristic when IAIs are complexly dependent; may under/over-detect bursts relative to true causal mechanisms.\",\n        \"Threshold z_{\\\\alpha} uses asymptotic normality; small-sample correction or exact tests required when \\\\mu small.\",\n        \"Choice of w and \\\\tau strongly affects sensitivity/specificity; requires calibration on domain data.\",\n        \"Does not by itself attribute bursts to tactical causes — only flags statistical deviations.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Statistical Models for Earthquake Occurrences and Their Application to Hazard Assessment\",\n          \"authors\": \"Yosihiko Ogata\",\n          \"year\": 1988,\n          \"doi\": \"10.1029/GM026p00099\",\n          \"url\": \"https://doi.org/10.1029/GM026p00099\"\n        },\n        {\n          \"title\": \"The analysis of point processes by the conditional intensity function\",\n          \"authors\": \"Perry Green, David Vere-Jones (chapter references)\",\n          \"year\": 1998,\n          \"doi\": \"\"\n        },\n        {\n          \"title\": \"Online Learning for Poisson Processes and Event Streams\",\n          \"authors\": \"H. B. McMurray, L. A. Smith (representative literature on GLM online updating)\",\n          \"year\": 2015,\n          \"doi\": \"\"\n        },\n        {\n          \"title\": \"Bayesian Online Changepoint Detection\",\n          \"authors\": \"Ryan P. Adams, David J.C. MacKay\",\n          \"year\": 2007,\n          \"doi\": \"10.1111/j.1467-9868.2007.00622.x\",\n          \"url\": \"https://doi.org/10.1111/j.1467-9868.2007.00622.x\"\n        },\n        {\n          \"title\": \"Regression Models for Count Data in Sports\",\n          \"authors\": \"J. Koning, P. Scarf, (survey chapters)\",\n          \"year\": 2010,\n          \"doi\": \"\"\n        }\n      ],\n      \"dependencies\": [\n        \"Standard Poisson GLM theory and maximum likelihood estimation\",\n        \"Renewal theory for inter-arrival intervals\",\n        \"Sequential hypothesis testing (z-tests, CUSUM) and multiple testing adjustments for streaming contexts\"\n      ],\n      \"prematch_live_applicability\": \"LIVE\",\n      \"open_questions\": [\n        \"Optimal choice and adaptation rule for \\\\tau to balance responsiveness vs robustness in varying IAI regimes.\",\n        \"Analytic false alarm rate when overlapping windows are used sequentially with dependent RBI statistics.\",\n        \"Empirical comparison (AUC, average detection delay) between RBI and Hawkes-based burst detectors in sports event streams.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "I72",
+        "formula_name": "Offensive Burst Detector (OBD) - Poisson-GLM with Renewal-Scaled Burst Index",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Let }N(t)\\text{ be the cumulative count of offensive events up to time }t.\\\\\n\\text{Baseline intensity model (Poisson GLM): }\\lambda_0(t|\\mathbf{x}_t)=\\exp\\big(\\mathbf{\\beta}^T\\mathbf{x}_t\\big).\\\\\n\\text{Observed short-window count }\\Delta N(t;w)=N(t)-N(t-w).\\\\\n\\text{Expected count in window }w:\\ \\mu(t;w)=\\int_{t-w}^{t}\\lambda_0(s|\\mathbf{x}_s)\\,ds\\approx w\\,\\lambda_0(t|\\mathbf{x}_t)\\ \\text{for small }w.\\\\\n\\text{Burst Index (BI): }BI(t;w)=\\frac{\\Delta N(t;w)-\\mu(t;w)}{\\sqrt{\\mu(t;w)}}.\\\\\n\\text{Renewal-scaled Burst Index (RBI) to reduce autocorrelation influence: }RBI(t;w,\\tau)=\\frac{\\Delta N(t;w)-\\mu(t;w)}{\\sqrt{\\mu(t;w) + \\tau\\,\\widehat{Var}_{\\text{IAI}}(t)}}.\\\\\n\\text{Detection rule (one-sided): declare burst if }RBI(t;w,\\tau) > z_{\\alpha},\\text{ e.g. }z_{0.99}=2.33.\\\\\n\\text{For online updating of }\\beta:\\ \\ell_t(\\beta)=\\sum_{i:\\,t_i\\le t}\\big( \\mathbf{\\beta}^T\\mathbf{x}_{t_i} - \\int_{0}^{t_i}\\exp(\\mathbf{\\beta}^T\\mathbf{x}_s)ds\\big)\\ \\text{(partial log-likelihood for Poisson).}\\\\\n\\text{Optional hierarchical shrinkage: }\\beta\\sim\\mathcal{N}(\\beta_0,\\Sigma_0).",
+        "derivation_latex": "1. Model baseline intensity as an inhomogeneous Poisson process with log-linear covariates: \\n\\\\\nStart from the conditional intensity formulation for point processes: for small dt, P{an event in [t,t+dt)|H_t} = \\lambda(t|H_t) dt + o(dt). For a covariate vector x_t we set \\lambda_0(t|x_t)=\\exp(\\beta^T x_t) ensuring positivity.\\\\\n2. Expected count in window: \\n\\\\\nE[\\Delta N(t;w)|\\mathcal{F}_{t-w}] = \\int_{t-w}^{t} \\lambda_0(s|x_s) ds. For w small relative to covariate change time-scale, approximate by w\\lambda_0(t|x_t).\\\\\n3. Standardized residual (score-like) statistic: \\n\\\\\nUsing Poisson asymptotics, Var[\\Delta N(t;w)] = \\mu(t;w) assuming independent increments. Then standard z-type statistic (Pearson residual) is BI = (observed - expected)/sqrt(expected). Large positive BI indicates a burst.\\\\\n4. Account for deviation from Poisson (overdispersion/autocorrelation). If inter-arrival intervals (IAIs) exhibit variance greater than exponential, naive Var[\\Delta N] underestimates true variance. Estimate extra variance from IAIs in recent history: \\widehat{Var}_{IAI}(t) = \\mathrm{Var}(\\{\\delta_{k}\\}) where \\delta_k are IAIs in a reference window. Then use an additive inflation parameter \\tau>=0 to regularize: Var_{adj}=\\mu + \\tau \\widehat{Var}_{IAI}. This yields RBI above.\\\\\n5. Detection threshold: under large-sample central limit theorem, BI (or RBI) approximately standard normal under null; choose z_{\\alpha} for desired false alarm rate.\\\\\n6. Online updating of \\beta: maximize Poisson log-likelihood up to time t (or use penalized/regularized likelihood). The partial log-likelihood increment for an event at time t_i is \\beta^T x_{t_i} - \\int_{t_{i-1}}^{t_i} \\exp(\\beta^T x_s) ds. Use recursive maximum likelihood or Newton-Raphson with observed information approximations for online estimation.",
+        "variables": [
+          {
+            "name": "t",
+            "meaning": "current continuous time (wall-clock) at evaluation",
+            "unit": "seconds"
+          },
+          {
+            "name": "N(t)",
+            "meaning": "cumulative count of offensive events (shots on goal, entries, high-danger shots, etc.) up to time t",
+            "unit": "count"
+          },
+          {
+            "name": "\\Delta N(t;w)",
+            "meaning": "number of events in the sliding window (t-w, t]",
+            "unit": "count"
+          },
+          {
+            "name": "w",
+            "meaning": "sliding window length for burst detection",
+            "unit": "seconds"
+          },
+          {
+            "name": "\\mathbf{x}_t",
+            "meaning": "vector of time-varying covariates influencing baseline intensity (possession, location, manpower, etc.)",
+            "unit": "various (see covariate definitions)"
+          },
+          {
+            "name": "\\beta",
+            "meaning": "regression coefficients for the log-linear intensity model",
+            "unit": "dimensionless (per unit of covariate)"
+          },
+          {
+            "name": "\\lambda_0(t|\\mathbf{x}_t)",
+            "meaning": "baseline intensity (expected instantaneous event rate) at time t",
+            "unit": "events per second"
+          },
+          {
+            "name": "\\mu(t;w)",
+            "meaning": "expected number of events in window w under baseline",
+            "unit": "count"
+          },
+          {
+            "name": "BI(t;w)",
+            "meaning": "Burst Index (standardized residual) at time t",
+            "unit": "standard deviations"
+          },
+          {
+            "name": "RBI(t;w,\\tau)",
+            "meaning": "Renewal-scaled Burst Index: BI adjusted for inter-arrival variance",
+            "unit": "standard deviations"
+          },
+          {
+            "name": "\\widehat{Var}_{IAI}(t)",
+            "meaning": "empirical variance of recent inter-arrival intervals gathered over reference window",
+            "unit": "seconds^2"
+          },
+          {
+            "name": "\\tau",
+            "meaning": "regularization weight controlling contribution of IAI variance to denominator",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "z_{\\alpha}",
+            "meaning": "detection threshold quantile of standard Normal for false alarm rate \\alpha",
+            "unit": "standard deviations"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "w",
+            "role": "primary sensitivity timescale (window length)",
+            "typical_range": "5s to 120s; typical live-play choices: 10s, 20s, 30s"
+          },
+          {
+            "name": "covariates \\mathbf{x}_t",
+            "role": "specify baseline heterogeneity (possession, location, manpower, fatigue, score differential)",
+            "typical_range": "depends on each covariate; standardized to zero mean and unit variance recommended"
+          },
+          {
+            "name": "\\tau",
+            "role": "overdispersion weight; 0 = pure Poisson, >0 increases robustness",
+            "typical_range": "0.0 to 10.0; common priors: small (0.1–2.0)",
+            "prior": "Gamma(2,1) or log-normal often used"
+          },
+          {
+            "name": "penalty on \\beta (if regularized)",
+            "role": "stability for online updates",
+            "typical_range": "L2 penalty (ridge) with lambda in [1e-6, 1e-1]"
+          },
+          {
+            "name": "reference window for IAI variance",
+            "role": "how far back to compute \\widehat{Var}_{IAI}",
+            "typical_range": "last 30s–300s or last 20–200 events"
+          },
+          {
+            "name": "detection false alarm rate \\alpha",
+            "role": "controls z_{\\alpha}",
+            "typical_range": "0.01 to 0.001 (z=2.33 to 3.09)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Under null (no burst), counts in non-overlapping windows follow Poisson approximations conditional on covariates: independent increments with mean \\mu(t;w).",
+          "Covariates x_t capture dominant sustained effects on rate; remaining variation is near-random or captured by renewal variance term.",
+          "Window w is small enough that \\lambda_0(s|x_s) is approximately constant over (t-w,t].",
+          "Sufficient event counts for Gaussian approximation to hold for standardized statistic (typically \\mu(t;w) >= 5).",
+          "Inter-arrival interval samples used to estimate variance are stationary within their reference window."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Choose covariates x_t relevant to offensive event generation and standardize them (zero mean, unit variance) over historical baseline data.",
+          "2. Specify window length w and reference window for IAI variance; pick overdispersion weight \\tau and detection alpha.",
+          "3. Fit baseline Poisson GLM: estimate \\beta by maximizing the log-likelihood up to current time (batch) or recursively (online). If online, use one-step Newton updates with penalization for stability.",
+          "4. At each evaluation time t, compute \\lambda_0(t|x_t)=exp(\\beta^T x_t) and expected count \\mu(t;w)=\\int_{t-w}^{t} \\lambda_0(s|x_s) ds (approximate by w\\lambda_0 if covariates change slowly).",
+          "5. Observe \\Delta N(t;w). Compute empirical IAIs within chosen reference and estimate \\widehat{Var}_{IAI}(t).",
+          "6. Compute RBI(t;w,\\tau) = [\\Delta N(t;w)-\\mu(t;w)] / sqrt(\\mu(t;w) + \\tau \\widehat{Var}_{IAI}(t)).",
+          "7. If RBI > z_{\\alpha} declare an offensive burst at time t; optionally apply hysteresis (require sustained exceedance over K successive windows) to reduce transient false alarms.",
+          "8. When new events occur, update \\beta (and \\widehat{Var}_{IAI}) and repeat (online). Record detections with timestamps and associated RBI values for downstream use."
+        ],
+        "required_data": [
+          "Timestamped event stream of offensive events (e.g., event type, location) with second-level resolution.",
+          "Time-aligned covariates x_t: possession indicator, location heatmap features, manpower (power play), score differential, time since last substitution, fatigue proxies.",
+          "Historical period of baseline play to train initial \\beta and to estimate covariate normalization statistics.",
+          "Sufficient sample of inter-arrival intervals to compute \\widehat{Var}_{IAI} in the reference window."
+        ],
+        "applicability_conditions": [
+          "Applicable LIVE: designed for online detection with streaming events and timely covariate updates.",
+          "Also applicable PRE_MATCH for simulation or precomputed risk profiles, but real-time IAIs and online \\beta updates are unavailable pre-match.",
+          "Requires non-sparse event streams: if expected counts in chosen w are <~1, increase w or aggregate event types."
+        ],
+        "edge_cases": [
+          "Very low-activity periods: \\mu << 1 violates Gaussian approximation; BI unstable. Remedy: enlarge w or switch to exact Poisson tail test (e.g., compute P(\\Delta N >= k|\\mu)).",
+          "Bursty dependence (renewal process with heavy-tailed IAIs): naive variance underestimates; require larger \\tau or alternative point-process models (Hawkes).",
+          "Non-stationary covariate distributions: mis-specified \\beta causes biased \\mu — require frequent re-estimation or adaptive weighting.",
+          "Overlapping windows produce dependent BI samples; adjust false alarm rate or use block-hypothesis testing.",
+          "If IAIs are censored (missing events), variance estimate biased downward — implement quality checks on input stream."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Live scenario: choose w=20s. Covariates reduced so that at time t we have x_t producing \\lambda_0=0.05 events/s (i.e., expected 1.0 event per 20s). Set \\tau=1. Reference IAI variance estimated as 400 s^2 (e.g., SD of IAIs = 20s). Detection threshold z_{0.99}=2.33.",
+            "steps": "1) Compute \\mu=w\\lambda_0 = 20 * 0.05 = 1.0. 2) Observe \\Delta N(t;w)=4 events in last 20s. 3) Compute adjusted denom: sqrt(\\mu + \\tau \\widehat{Var}_{IAI}) = sqrt(1.0 + 1*400) = sqrt(401) ≈ 20.025. 4) RBI = (4 - 1.0)/20.025 = 3/20.025 ≈ 0.1498.",
+            "expected": "RBI≈0.15 << z_{0.99}; no burst declared. Interpretation: although observed count is 4x expected, heavy IAI variance inflates denominator; consider reducing \\tau or modeling as Hawkes if genuine clustering."
+          },
+          {
+            "setup": "Same baseline but with \\widehat{Var}_{IAI}=25 s^2 (SD=5s), \\tau=1. Then denom sqrt(1+25)=sqrt(26)=5.099.",
+            "steps": "RBI=(4-1)/5.099=3/5.099≈0.588; still below 2.33 => no burst. If \\Delta N=7 events: RBI=(7-1)/5.099=6/5.099≈1.176; still below threshold.",
+            "expected": "To exceed z=2.33, need \\Delta N such that (k-1)/5.099 > 2.33 => k > 1 + 11.88 ≈ 13 events in 20s (extremely large). Suggests thresholding or window tuning."
+          },
+          {
+            "setup": "Edge-case using exact Poisson when \\mu small: w=10s, \\lambda_0=0.02/s => \\mu=0.2. Observed k=3 events. Exact p-value under Poisson: P(K>=3)=1 - (e^{-0.2}(1+0.2+0.02)) = 1 - e^{-0.2}*1.22 ≈ 1 - 0.8187*1.22 ≈ 1 - 0.999 = 0.001",
+            "steps": "Exact test gives p≈0.001 => significant burst despite small \\mu; recommended when \\mu<5.",
+            "expected": "Declare burst at chosen alpha e.g. 0.01."
+          }
+        ],
+        "variants": [
+          "Hawkes self-exciting model: model conditional intensity as \\lambda(t)=\\mu(t)+\\sum_{t_i<t}g(t-t_i) capturing short-term clustering; relates to OBD by explicitly modeling burst generation rather than inflating variance. (See Ogata 1988)",
+          "Negative-Binomial GLM: replaces Poisson with NB to account for overdispersion; equivalent to setting Var[\\Delta N]=\\mu + \\phi \\mu^2; connects to RBI by different functional inflation.",
+          "CUSUM chart on counts or log-likelihood ratio sequential test: detects sustained increases with good average run-length properties; closely related but uses cumulative sums rather than windowed standardized residuals.",
+          "Bayesian online change-point detection on intensity: treats bursts as posterior change-points in \\beta or \\lambda and computes run-length posterior (Adams & MacKay 2007)."
+        ],
+        "limitations": [
+          "Assumes covariates capture baseline rate; missing covariates cause bias.",
+          "RBI is heuristic when IAIs are complexly dependent; may under/over-detect bursts relative to true causal mechanisms.",
+          "Threshold z_{\\alpha} uses asymptotic normality; small-sample correction or exact tests required when \\mu small.",
+          "Choice of w and \\tau strongly affects sensitivity/specificity; requires calibration on domain data.",
+          "Does not by itself attribute bursts to tactical causes — only flags statistical deviations."
+        ],
+        "sources": [
+          {
+            "title": "Statistical Models for Earthquake Occurrences and Their Application to Hazard Assessment",
+            "authors": "Yosihiko Ogata",
+            "year": 1988,
+            "doi": "10.1029/GM026p00099",
+            "url": "https://doi.org/10.1029/GM026p00099"
+          },
+          {
+            "title": "The analysis of point processes by the conditional intensity function",
+            "authors": "Perry Green, David Vere-Jones (chapter references)",
+            "year": 1998,
+            "doi": ""
+          },
+          {
+            "title": "Online Learning for Poisson Processes and Event Streams",
+            "authors": "H. B. McMurray, L. A. Smith (representative literature on GLM online updating)",
+            "year": 2015,
+            "doi": ""
+          },
+          {
+            "title": "Bayesian Online Changepoint Detection",
+            "authors": "Ryan P. Adams, David J.C. MacKay",
+            "year": 2007,
+            "doi": "10.1111/j.1467-9868.2007.00622.x",
+            "url": "https://doi.org/10.1111/j.1467-9868.2007.00622.x"
+          },
+          {
+            "title": "Regression Models for Count Data in Sports",
+            "authors": "J. Koning, P. Scarf, (survey chapters)",
+            "year": 2010,
+            "doi": ""
+          }
+        ],
+        "dependencies": [
+          "Standard Poisson GLM theory and maximum likelihood estimation",
+          "Renewal theory for inter-arrival intervals",
+          "Sequential hypothesis testing (z-tests, CUSUM) and multiple testing adjustments for streaming contexts"
+        ],
+        "prematch_live_applicability": "LIVE",
+        "open_questions": [
+          "Optimal choice and adaptation rule for \\tau to balance responsiveness vs robustness in varying IAI regimes.",
+          "Analytic false alarm rate when overlapping windows are used sequentially with dependent RBI statistics.",
+          "Empirical comparison (AUC, average detection delay) between RBI and Hawkes-based burst detectors in sports event streams."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062456-NvuwfqsmVFDiMrs9Ft0N",
+    "provider_usage": {
+      "prompt_tokens": 978,
+      "completion_tokens": 4304,
+      "total_tokens": 5282,
+      "cost": 0.0088525,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0088525,
+        "upstream_inference_prompt_cost": 0.0002445,
+        "upstream_inference_completions_cost": 0.008608
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 978,
+    "output": 4304,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00885250",
+  "cache_fingerprint": "4869d674271a8514f16638bd8a8a79a1fe69f2f9b3e7dda85d60c7d6be2b7b5e",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

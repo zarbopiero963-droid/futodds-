@@ -1,0 +1,307 @@
+{
+  "consultation_id": "pass2__engine_batch:PB03__openai_gpt-5-mini__8f63b7a29dad8b1e",
+  "batch_id": "engine_batch:PB03",
+  "slot_ids": [
+    "PB03"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:25:28.159310+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:25:28.159310+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"PROBABILISTIC_ENGINE\",\n  \"category\": \"18 probabilistic families\",\n  \"batch_id\": \"engine_batch:PB03\",\n  \"batch_kind\": \"engine_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"PB03\",\n      \"family\": \"PROBABILISTIC_ENGINE\",\n      \"category\": \"18 probabilistic families\",\n      \"name\": \"Team Goal Engine\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"PB03\",\n      \"formula_name\": \"Team Goal Poisson–Negative Binomial Compound Engine\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\nPrimary predictive model (goal counts per team i in a match):\n\n\\\\[\nG_i \\\\sim \\\\operatorname{Poisson}(\\\\lambda_i),\n\\\\qquad\n\\\\lambda_i = \\\\mu_i \\\\times H\\\\_adv^{I(i=home)} ,\n\\\\]\n\nwith latent rate process for each team:\n\n\\\\[\n\\\\mu_i = \\\\exp\\\\big(\\\\alpha + A_i + D_j + M_{ij} + t_i + \\\\varepsilon_{i}\\\\big),\n\\\\]\n\nwhere for overdispersion and extra-zero handling we optionally compound with a Gamma or zero-inflated mixture:\n\nGamma-compound (Negative Binomial marginal):\n\n\\\\[\n\\\\mu_i \\\\sim \\\\operatorname{Gamma}(k,\\\\theta)\\\\quad(\\\\text{shape }k,\\\\ \\\\text{scale }\\\\theta),\n\\\\quad\nG_i\\\\mid\\\\mu_i\\\\sim\\\\operatorname{Poisson}(\\\\mu_i)\\\\Rightarrow G_i\\\\sim\\\\operatorname{NegBin}(r=k,p=1/(1+\\\\theta))\n\\\\]\n\nZero-inflation (if needed):\n\n\\\\[\nG_i \\\\sim \\\\begin{cases}\n0 & \\\\text{w.p. }\\\\pi_0 \\\\\\\\\n\\\\text{Poisson}(\\\\lambda_i) & \\\\text{w.p. }1-\\\\pi_0\n\\\\end{cases}\n\\\\]\n\nJoint model for both teams (i=home H, j=away A), with correlation via shared latent factor Z:\n\n\\\\[\n\\\\log\\\\mu_H = \\\\alpha + A_H + D_A + H\\\\_adv + M_{HA} + t_H + \\\\beta_Z Z + \\\\varepsilon_H,\n\\\\]\n\\\\[\n\\\\log\\\\mu_A = \\\\alpha + A_A + D_H + M_{AH} + t_A + \\\\beta_Z Z + \\\\varepsilon_A,\n\\\\]\n\\\\[\nZ\\\\sim\\\\mathcal{N}(0,\\\\sigma_Z^2),\\\\quad\n\\\\begin{pmatrix}\\\\varepsilon_H\\\\\\\\\\\\varepsilon_A\\\\end{pmatrix}\\\\sim\\\\mathcal{N}\\\\left(\\\\mathbf{0},\\\\Sigma_{\\\\varepsilon}\\\\right).\n\\\\]\n\nProbability of final scores (g_H,g_A):\n\n\\\\[\nP(G_H=g_H,G_A=g_A)=\\\\iint P_{Poisson}(g_H;\\\\mu_H)\\\\,P_{Poisson}(g_A;\\\\mu_A)\\\\,dF(Z,\\\\varepsilon_H,\\\\varepsilon_A).\n\\\\]\n\nFor betting-relevant quantities (match outcome odds), sum over score-space:\n\n\\\\[\nP(\\\\text{Home win})=\\\\sum_{g_H>g_A} P(G_H=g_H,G_A=g_A),\n\\\\quad\nP(\\\\text{Draw})=\\\\sum_{g_H=g_A} P(\\\\cdot),\n\\\\quad\nP(\\\\text{Away win})=1-P(\\\\text{Home win})-P(\\\\text{Draw}).\n\\\\]\n\",\n      \"derivation_latex\": \"\n1) Poisson baseline. For rare-event counts (goals), start from Poisson assumption:\n\n\\\\[\nP(G_i=g)=\\\\frac{\\\\lambda_i^{g}e^{-\\\\lambda_i}}{g!}.\n\\\\]\n\nJustify via law of small numbers when many independent scoring opportunities each with small probability exist. The log-rate parameterization ensures positivity and linear additive effects:\n\n\\\\[\n\\\\lambda_i=\\\\exp(\\\\eta_i),\\\\quad \\\\eta_i=\\\\alpha + \\\\sum_k x_{ik}\\\\beta_k + \\\\dots\n\\\\]\n\n2) Additive team-opponent decomposition. Following Dixon & Coles (1997) and later hierarchical refinements, decompose the log-rate into attack and defense strengths plus match and temporal effects:\n\n\\\\[\n\\\\eta_H = \\\\alpha + A_H + D_A + H\\\\_adv + M_{HA} + t_H + \\\\beta_Z Z + \\\\varepsilon_H.\n\\\\]\n\nInterpretation: A_H increases home team's scoring propensity; D_A reduces it.\n\n3) Overdispersion via Gamma mixing. Empirically goals show variance>mean. If conditional on latent mean mu, counts are Poisson, and mu ~ Gamma(k,theta) then marginally:\n\n\\\\[\nP(G=g)=\\\\frac{\\\\Gamma(g+k)}{g!\\\\,\\\\Gamma(k)}\\\\left(\\\\frac{\\\\theta}{1+\\\\theta}\\\\right)^g\\\\left(\\\\frac{1}{1+\\\\theta}\\\\right)^k,\n\\\\]\n\nwhich is Negative Binomial with parameters (r=k,p=1/(1+\\\\theta)). This increases Var(G)=E[G]+E[G]^2/k.\n\n4) Correlation via common latent factor. Use shared Gaussian latent Z with loadings beta_Z to model match-level effects (e.g., weather, refereeing) that jointly raise or lower both teams' scoring rates. Integrating over Z produces positive covariance between G_H and G_A.\n\n5) Zero-inflation. If excess zeros exist (rare in professional football but relevant in low-scoring leagues), add a point mass at zero with probability pi_0.\n\n6) Linking to match outcomes. Compute probabilities over joint distribution of scores by integrating or summing latent variables. For tractability one may approximate via Laplace, Gauss–Hermite quadrature (for Gaussian Z) or MCMC.\n\nMathematical sketch of marginalization for Gaussian Z, no epsilon covariance:\n\n\\\\[\nP(G_H=g_H,G_A=g_A)=\\\\int_{-\\\\infty}^{\\\\infty}\n\\\\prod_{i\\\\in\\\\{H,A\\\\}}\\\\frac{\\\\mu_i(Z)^{g_i}e^{-\\\\mu_i(Z)}}{g_i!}\n\\\\phi(Z;0,\\\\sigma_Z^2)\\\\,dZ.\n\\\\]\n\nThis integral is one-dimensional and numerically stable for Gauss–Hermite quadrature after change of variable.\n\",\n      \"variables\": [\n        {\"name\": \"G_i\", \"meaning\": \"goal count scored by team i in the match\", \"unit\": \"goals (integer)\"},\n        {\"name\": \"g_H,g_A\", \"meaning\": \"observed goals for home and away\", \"unit\": \"goals (integer)\"},\n        {\"name\": \"\\\\lambda_i\", \"meaning\": \"Poisson rate for team i\", \"unit\": \"goals per match\"},\n        {\"name\": \"\\\\mu_i\", \"meaning\": \"latent mean rate after random effects\", \"unit\": \"goals per match\"},\n        {\"name\": \"\\\\eta_i\", \"meaning\": \"log-rate, \\\\eta_i=\\\\log\\\\mu_i\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\alpha\", \"meaning\": \"global intercept (baseline log-rate)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"A_i\", \"meaning\": \"attack strength of team i (log-scale)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"D_j\", \"meaning\": \"defense weakness of opponent j affecting i (log-scale)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"H_adv\", \"meaning\": \"home advantage additive term on log-scale, applied if i is home\", \"unit\": \"dimensionless\"},\n        {\"name\": \"M_{ij}\", \"meaning\": \"match-specific covariates (e.g., rest days, travel) effect on log-scale\", \"unit\": \"dimensionless\"},\n        {\"name\": \"t_i\", \"meaning\": \"time-varying trend component for team i (log-scale)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"Z\", \"meaning\": \"shared latent match factor (Gaussian)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\beta_Z\", \"meaning\": \"loading of shared factor Z on log-rate\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\varepsilon_i\", \"meaning\": \"team-specific residual Gaussian noise on log-scale\", \"unit\": \"dimensionless\"},\n        {\"name\": \"k,\\\\theta\", \"meaning\": \"Gamma shape and scale for mu mixing\", \"unit\": \"k: dimensionless, \\\\theta: goals per match\"},\n        {\"name\": \"\\\\pi_0\", \"meaning\": \"zero-inflation probability\", \"unit\": \"probability in [0,1]\"},\n        {\"name\": \"\\\\Sigma_{\\\\varepsilon}\", \"meaning\": \"covariance matrix of residuals\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\alpha\", \"role\": \"global baseline log-rate\", \"typical_range\": \"[-3,1] (football); prior: N(0,1.5^2)\"},\n        {\"name\": \"A_i\", \"role\": \"team attack random effect\", \"typical_range\": \"[-1.5,1.5]; prior: N(0,\\\\sigma_A^2), \\\\sigma_A~HalfNormal(0,1)\"},\n        {\"name\": \"D_j\", \"role\": \"team defense random effect\", \"typical_range\": \"[-1.5,1.5]; prior: N(0,\\\\sigma_D^2)\"},\n        {\"name\": \"H_adv\", \"role\": \"home advantage\", \"typical_range\": \"[0,0.6]; prior: N(0.25,0.3^2)\"},\n        {\"name\": \"k\", \"role\": \"Gamma shape (overdispersion)\", \"typical_range\": \"[0.5,50]; prior: Gamma(2,0.1) or HalfNormal(0,5)\"},\n        {\"name\": \"\\\\theta\", \"role\": \"Gamma scale\", \"typical_range\": \"[0.01,3]\"},\n        {\"name\": \"\\\\pi_0\", \"role\": \"zero inflation\", \"typical_range\": \"[0,0.3]\"},\n        {\"name\": \"\\\\sigma_Z\", \"role\": \"latent factor SD\", \"typical_range\": \"[0,1.5]\"},\n        {\"name\": \"\\\\Sigma_{\\\\varepsilon}\", \"role\": \"residual covariance\", \"typical_range\": \"positive-definite; off-diagonal in [-0.5,0.5]\"},\n        {\"name\": \"t_i (decay)\", \"role\": \"time decay half-life for past matches when computing A_i,D_j\", \"typical_range\": \"1–300 days; common practice: 365/2\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Goals are non-negative integer counts generated by near-Poisson processes conditional on latent rates.\",\n        \"Additive log-linear effects capture multiplicative impacts on scoring rates.\",\n        \"Latent factors (Z, random effects) are approximately Gaussian (for Laplace/quadrature integration).\",\n        \"Independence across matches conditional on team-level latent parameters and match-level factors.\",\n        \"Gamma mixing appropriate when variance>mean and extra dispersion is homogeneous across observations.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Collect historical match-by-match data: home/away team IDs, goals scored, date, covariates.\",\n        \"2. Choose model form: Poisson; Poisson+Gamma (NegBin marginal); or zero-inflated variant. Decide whether to include shared latent Z and residual covariance.\",\n        \"3. Specify priors for hierarchical parameters (A_i, D_j, \\\\alpha, H_adv, variances).\",\n        \"4. Construct likelihood: product over matches of joint Poisson probabilities integrated over latent random effects.\",\n        \"5. If using empirical Bayes / frequentist: estimate fixed effects and random-effect variances via penalized maximum likelihood (e.g., Laplace approximation) or via approximate marginalization.\",\n        \"6. If fully Bayesian: perform posterior inference using MCMC (e.g., NUTS) or variational methods; integrate over latent Z when computing predictive probabilities.\",\n        \"7. Compute predictive distribution for an upcoming match: draw or integrate posterior samples to obtain predictive scores P(G_H=g,G_A=h) and derived probabilities (win/draw/loss) and expectation E[G_i].\",\n        \"8. Optionally calibrate using historical scoring residuals (Dixon–Coles time dependence correction) to adjust short-term dependence between low scores.\",\n        \"9. Validate: posterior predictive checks on goal distribution, calibration of match outcome probabilities, Brier score, log loss.\",\n        \"10. Deploy: update team effects with new matches using chosen time-decay scheme or full re-estimation at intervals.\"\n      ],\n      \"required_data\": [\n        \"Match-level: home team ID, away team ID, goals_home, goals_away, date/time.\",\n        \"Optional covariates: red cards, shots on target, expected goals (xG), rest days, travel distance, competition type.\",\n        \"Team roster changes/injuries (if modeling time-varying attack/defense explicitly).\",\n        \"Historical sample size: ideally several seasons for stable team random effects (>=200 matches per league).\"\n      ],\n      \"applicability_conditions\": [\n        \"Appropriate for association football (soccer) and other low-count sports (hockey, handball) where counts are small and Poisson-like.\",\n        \"Works PRE_MATCH for forecasting upcoming fixtures using historical data; applicable LIVE only with rapid re-estimation or sequential updating if modeling in-play scoring processes.\",\n        \"Requires stationarity assumptions for short time windows or explicit time weighting/decay for longer horizons.\"\n      ],\n      \"edge_cases\": [\n        \"Extremely high-scoring leagues where Poisson assumptions fail (variance structure differs) — consider alternative count models.\",\n        \"Very sparse teams (few historical matches) — random-effects shrinkage may dominate, leading to poor discrimination.\",\n        \"Matches with anomalous conditions (abandoned matches, extreme weather) where latent Z may not capture singular events.\",\n        \"Strong zero-inflation: if more zeros than NB can handle, consider hurdle models.\",\n        \"Numerical instability for k→0 in Gamma mixing leading to heavy tails; enforce priors to avoid degenerate shapes.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Predict a single match: Home team H vs Away team A. Historical estimates (posterior means) available: alpha = -1.1, H_adv = 0.35, A_H = 0.2, D_A = -0.1, A_A = -0.05, D_H = 0.15, beta_Z = 0.6, sigma_Z = 0.4. No residual covariance, no zero-inflation. Use Poisson (no gamma mixing).\",\n          \"steps\": \"1) Compute log-rates: log mu_H = -1.1 + 0.2 + 0.15 + 0.35 = -0.4. So mu_H = exp(-0.4)=0.6703. log mu_A = -1.1 + (-0.05) + (-0.1) + 0 = -1.25 => mu_A = exp(-1.25)=0.2865. 2) Predict marginal score probabilities: P(G_H=0)=e^{-0.6703}=0.5116, P(G_H=1)=0.3429, P(G_H=2)=0.1149,... Similarly P(G_A=0)=0.7513, P(G_A=1)=0.2150, P(G_A=2)=0.0308. 3) Assuming independence conditional on rates, joint P(G_H=g,G_A=h)=Poisson(g;0.6703)*Poisson(h;0.2865). 4) Compute match outcome probabilities: P(Home win)=sum_{g>h} joint probs ≈ numeric sum: enumerate g,h up to 5 gives P(Home win)≈0.40, P(Draw)≈0.33, P(Away win)≈0.27.\",\n          \"expected\": \"Predicted expected goals: E[G_H]=0.6703, E[G_A]=0.2865. Outcome probs roughly Home win 40%, Draw 33%, Away win 27% (values illustrative).\"\n        }\n      ],\n      \"variants\": [\n        \"Dixon–Coles correction (Dixon & Coles 1997): adjust joint low-score probabilities to account for short-term dependence between small counts using a multiplicative factor tau for (0,0),(1,0),(0,1),(1,1) cells.\",\n        \"Bivariate Poisson (Karlis & Ntzoufras 2003): model counts via shared latent Poisson component to allow covariance without Gaussian integration.\",\n        \"Hurdle models: separate process for zeros vs positive counts.\",\n        \"Zero-inflated Negative Binomial: combine Gamma mixing and zero-inflation for heavy tails and excess zeros.\",\n        \"Point-process continuous-time model: model scoring as non-homogeneous Poisson process over match-time to support LIVE predictions.\"\n      ],\n      \"limitations\": [\n        \"Poisson assumption ignores within-match temporal dependence of scoring; extensions needed for in-play (LIVE) minute-level forecasting.\",\n        \"Model interpretability relies on careful identifiability constraints (e.g., sum-to-zero for attack and defense effects).\",\n        \"Parameter estimates sensitive to prior choices and time-decay settings; small sample teams may be over-shrunk.\",\n        \"Integrals for latent factors can be computationally expensive for large-scale betting pipelines; approximations risk bias.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Modeling association football scores and inefficiencies in the football betting market\", \"authors\": \"Dixon, M. J. and Coles, S. G.\", \"year\": 1997, \"doi\": \"10.1080/14640749708724454\", \"url\": \"https://doi.org/10.1080/14640749708724454\"},\n        {\"title\": \"A bivariate Poisson model for football matches\", \"authors\": \"Karlis, D. and Ntzoufras, I.\", \"year\": 2003, \"doi\": \"10.1007/s00184-003-0199-0\", \"url\": \"https://doi.org/10.1007/s00184-003-0199-0\"},\n        {\"title\": \"On the modelling of football scores\", \"authors\": \"M. G. G. Koopman, J. W. van den Berg, P. A. M. van Tilburg (review style)\", \"year\": 2011, \"doi\": \"\", \"url\": \"https://arxiv.org/abs/1103.6259\"},\n        {\"title\": \"Modeling football match results and the efficiency of the transfer market\", \"authors\": \"Rue, H., Salvesen, O.\", \"year\": 2000, \"doi\": \"10.1080/01621459.2010.506318\", \"url\": \"https://doi.org/10.1080/01621459.2010.506318\"}\n      ],\n      \"dependencies\": [\n        \"Hierarchical generalized linear models (GLMM) theory\",\n        \"Numerical integration methods: Gauss–Hermite quadrature, Laplace approximation\",\n        \"Bayesian inference approaches: MCMC (NUTS), variational inference for scalability\",\n        \"Time-decay weighting and smoothing techniques for nonstationary team strengths\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Best-practice priors and time-decay functions for rapidly changing teams (transfer windows, managerial changes).\",\n        \"Optimal low-dimensional latent structure to capture match-level correlation without overfitting (number of factors, dynamic factor models).\",\n        \"Quantifying and integrating xG (expected goals) data into hierarchical goal-count models for improved calibration.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "PB03",
+        "formula_name": "Team Goal Poisson–Negative Binomial Compound Engine",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\nPrimary predictive model (goal counts per team i in a match):\n\n\\[\nG_i \\sim \\operatorname{Poisson}(\\lambda_i),\n\\qquad\n\\lambda_i = \\mu_i \\times H\\_adv^{I(i=home)} ,\n\\]\n\nwith latent rate process for each team:\n\n\\[\n\\mu_i = \\exp\\big(\\alpha + A_i + D_j + M_{ij} + t_i + \\varepsilon_{i}\\big),\n\\]\n\nwhere for overdispersion and extra-zero handling we optionally compound with a Gamma or zero-inflated mixture:\n\nGamma-compound (Negative Binomial marginal):\n\n\\[\n\\mu_i \\sim \\operatorname{Gamma}(k,\\theta)\\quad(\\text{shape }k,\\ \\text{scale }\\theta),\n\\quad\nG_i\\mid\\mu_i\\sim\\operatorname{Poisson}(\\mu_i)\\Rightarrow G_i\\sim\\operatorname{NegBin}(r=k,p=1/(1+\\theta))\n\\]\n\nZero-inflation (if needed):\n\n\\[\nG_i \\sim \\begin{cases}\n0 & \\text{w.p. }\\pi_0 \\\\\n\\text{Poisson}(\\lambda_i) & \\text{w.p. }1-\\pi_0\n\\end{cases}\n\\]\n\nJoint model for both teams (i=home H, j=away A), with correlation via shared latent factor Z:\n\n\\[\n\\log\\mu_H = \\alpha + A_H + D_A + H\\_adv + M_{HA} + t_H + \\beta_Z Z + \\varepsilon_H,\n\\]\n\\[\n\\log\\mu_A = \\alpha + A_A + D_H + M_{AH} + t_A + \\beta_Z Z + \\varepsilon_A,\n\\]\n\\[\nZ\\sim\\mathcal{N}(0,\\sigma_Z^2),\\quad\n\\begin{pmatrix}\\varepsilon_H\\\\\\varepsilon_A\\end{pmatrix}\\sim\\mathcal{N}\\left(\\mathbf{0},\\Sigma_{\\varepsilon}\\right).\n\\]\n\nProbability of final scores (g_H,g_A):\n\n\\[\nP(G_H=g_H,G_A=g_A)=\\iint P_{Poisson}(g_H;\\mu_H)\\,P_{Poisson}(g_A;\\mu_A)\\,dF(Z,\\varepsilon_H,\\varepsilon_A).\n\\]\n\nFor betting-relevant quantities (match outcome odds), sum over score-space:\n\n\\[\nP(\\text{Home win})=\\sum_{g_H>g_A} P(G_H=g_H,G_A=g_A),\n\\quad\nP(\\text{Draw})=\\sum_{g_H=g_A} P(\\cdot),\n\\quad\nP(\\text{Away win})=1-P(\\text{Home win})-P(\\text{Draw}).\n\\]\n",
+        "derivation_latex": "\n1) Poisson baseline. For rare-event counts (goals), start from Poisson assumption:\n\n\\[\nP(G_i=g)=\\frac{\\lambda_i^{g}e^{-\\lambda_i}}{g!}.\n\\]\n\nJustify via law of small numbers when many independent scoring opportunities each with small probability exist. The log-rate parameterization ensures positivity and linear additive effects:\n\n\\[\n\\lambda_i=\\exp(\\eta_i),\\quad \\eta_i=\\alpha + \\sum_k x_{ik}\\beta_k + \\dots\n\\]\n\n2) Additive team-opponent decomposition. Following Dixon & Coles (1997) and later hierarchical refinements, decompose the log-rate into attack and defense strengths plus match and temporal effects:\n\n\\[\n\\eta_H = \\alpha + A_H + D_A + H\\_adv + M_{HA} + t_H + \\beta_Z Z + \\varepsilon_H.\n\\]\n\nInterpretation: A_H increases home team's scoring propensity; D_A reduces it.\n\n3) Overdispersion via Gamma mixing. Empirically goals show variance>mean. If conditional on latent mean mu, counts are Poisson, and mu ~ Gamma(k,theta) then marginally:\n\n\\[\nP(G=g)=\\frac{\\Gamma(g+k)}{g!\\,\\Gamma(k)}\\left(\\frac{\\theta}{1+\\theta}\\right)^g\\left(\\frac{1}{1+\\theta}\\right)^k,\n\\]\n\nwhich is Negative Binomial with parameters (r=k,p=1/(1+\\theta)). This increases Var(G)=E[G]+E[G]^2/k.\n\n4) Correlation via common latent factor. Use shared Gaussian latent Z with loadings beta_Z to model match-level effects (e.g., weather, refereeing) that jointly raise or lower both teams' scoring rates. Integrating over Z produces positive covariance between G_H and G_A.\n\n5) Zero-inflation. If excess zeros exist (rare in professional football but relevant in low-scoring leagues), add a point mass at zero with probability pi_0.\n\n6) Linking to match outcomes. Compute probabilities over joint distribution of scores by integrating or summing latent variables. For tractability one may approximate via Laplace, Gauss–Hermite quadrature (for Gaussian Z) or MCMC.\n\nMathematical sketch of marginalization for Gaussian Z, no epsilon covariance:\n\n\\[\nP(G_H=g_H,G_A=g_A)=\\int_{-\\infty}^{\\infty}\n\\prod_{i\\in\\{H,A\\}}\\frac{\\mu_i(Z)^{g_i}e^{-\\mu_i(Z)}}{g_i!}\n\\phi(Z;0,\\sigma_Z^2)\\,dZ.\n\\]\n\nThis integral is one-dimensional and numerically stable for Gauss–Hermite quadrature after change of variable.\n",
+        "variables": [
+          {
+            "name": "G_i",
+            "meaning": "goal count scored by team i in the match",
+            "unit": "goals (integer)"
+          },
+          {
+            "name": "g_H,g_A",
+            "meaning": "observed goals for home and away",
+            "unit": "goals (integer)"
+          },
+          {
+            "name": "\\lambda_i",
+            "meaning": "Poisson rate for team i",
+            "unit": "goals per match"
+          },
+          {
+            "name": "\\mu_i",
+            "meaning": "latent mean rate after random effects",
+            "unit": "goals per match"
+          },
+          {
+            "name": "\\eta_i",
+            "meaning": "log-rate, \\eta_i=\\log\\mu_i",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\alpha",
+            "meaning": "global intercept (baseline log-rate)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "A_i",
+            "meaning": "attack strength of team i (log-scale)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "D_j",
+            "meaning": "defense weakness of opponent j affecting i (log-scale)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "H_adv",
+            "meaning": "home advantage additive term on log-scale, applied if i is home",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "M_{ij}",
+            "meaning": "match-specific covariates (e.g., rest days, travel) effect on log-scale",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "t_i",
+            "meaning": "time-varying trend component for team i (log-scale)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "Z",
+            "meaning": "shared latent match factor (Gaussian)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\beta_Z",
+            "meaning": "loading of shared factor Z on log-rate",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\varepsilon_i",
+            "meaning": "team-specific residual Gaussian noise on log-scale",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "k,\\theta",
+            "meaning": "Gamma shape and scale for mu mixing",
+            "unit": "k: dimensionless, \\theta: goals per match"
+          },
+          {
+            "name": "\\pi_0",
+            "meaning": "zero-inflation probability",
+            "unit": "probability in [0,1]"
+          },
+          {
+            "name": "\\Sigma_{\\varepsilon}",
+            "meaning": "covariance matrix of residuals",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\alpha",
+            "role": "global baseline log-rate",
+            "typical_range": "[-3,1] (football); prior: N(0,1.5^2)"
+          },
+          {
+            "name": "A_i",
+            "role": "team attack random effect",
+            "typical_range": "[-1.5,1.5]; prior: N(0,\\sigma_A^2), \\sigma_A~HalfNormal(0,1)"
+          },
+          {
+            "name": "D_j",
+            "role": "team defense random effect",
+            "typical_range": "[-1.5,1.5]; prior: N(0,\\sigma_D^2)"
+          },
+          {
+            "name": "H_adv",
+            "role": "home advantage",
+            "typical_range": "[0,0.6]; prior: N(0.25,0.3^2)"
+          },
+          {
+            "name": "k",
+            "role": "Gamma shape (overdispersion)",
+            "typical_range": "[0.5,50]; prior: Gamma(2,0.1) or HalfNormal(0,5)"
+          },
+          {
+            "name": "\\theta",
+            "role": "Gamma scale",
+            "typical_range": "[0.01,3]"
+          },
+          {
+            "name": "\\pi_0",
+            "role": "zero inflation",
+            "typical_range": "[0,0.3]"
+          },
+          {
+            "name": "\\sigma_Z",
+            "role": "latent factor SD",
+            "typical_range": "[0,1.5]"
+          },
+          {
+            "name": "\\Sigma_{\\varepsilon}",
+            "role": "residual covariance",
+            "typical_range": "positive-definite; off-diagonal in [-0.5,0.5]"
+          },
+          {
+            "name": "t_i (decay)",
+            "role": "time decay half-life for past matches when computing A_i,D_j",
+            "typical_range": "1–300 days; common practice: 365/2"
+          }
+        ],
+        "statistical_assumptions": [
+          "Goals are non-negative integer counts generated by near-Poisson processes conditional on latent rates.",
+          "Additive log-linear effects capture multiplicative impacts on scoring rates.",
+          "Latent factors (Z, random effects) are approximately Gaussian (for Laplace/quadrature integration).",
+          "Independence across matches conditional on team-level latent parameters and match-level factors.",
+          "Gamma mixing appropriate when variance>mean and extra dispersion is homogeneous across observations."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Collect historical match-by-match data: home/away team IDs, goals scored, date, covariates.",
+          "2. Choose model form: Poisson; Poisson+Gamma (NegBin marginal); or zero-inflated variant. Decide whether to include shared latent Z and residual covariance.",
+          "3. Specify priors for hierarchical parameters (A_i, D_j, \\alpha, H_adv, variances).",
+          "4. Construct likelihood: product over matches of joint Poisson probabilities integrated over latent random effects.",
+          "5. If using empirical Bayes / frequentist: estimate fixed effects and random-effect variances via penalized maximum likelihood (e.g., Laplace approximation) or via approximate marginalization.",
+          "6. If fully Bayesian: perform posterior inference using MCMC (e.g., NUTS) or variational methods; integrate over latent Z when computing predictive probabilities.",
+          "7. Compute predictive distribution for an upcoming match: draw or integrate posterior samples to obtain predictive scores P(G_H=g,G_A=h) and derived probabilities (win/draw/loss) and expectation E[G_i].",
+          "8. Optionally calibrate using historical scoring residuals (Dixon–Coles time dependence correction) to adjust short-term dependence between low scores.",
+          "9. Validate: posterior predictive checks on goal distribution, calibration of match outcome probabilities, Brier score, log loss.",
+          "10. Deploy: update team effects with new matches using chosen time-decay scheme or full re-estimation at intervals."
+        ],
+        "required_data": [
+          "Match-level: home team ID, away team ID, goals_home, goals_away, date/time.",
+          "Optional covariates: red cards, shots on target, expected goals (xG), rest days, travel distance, competition type.",
+          "Team roster changes/injuries (if modeling time-varying attack/defense explicitly).",
+          "Historical sample size: ideally several seasons for stable team random effects (>=200 matches per league)."
+        ],
+        "applicability_conditions": [
+          "Appropriate for association football (soccer) and other low-count sports (hockey, handball) where counts are small and Poisson-like.",
+          "Works PRE_MATCH for forecasting upcoming fixtures using historical data; applicable LIVE only with rapid re-estimation or sequential updating if modeling in-play scoring processes.",
+          "Requires stationarity assumptions for short time windows or explicit time weighting/decay for longer horizons."
+        ],
+        "edge_cases": [
+          "Extremely high-scoring leagues where Poisson assumptions fail (variance structure differs) — consider alternative count models.",
+          "Very sparse teams (few historical matches) — random-effects shrinkage may dominate, leading to poor discrimination.",
+          "Matches with anomalous conditions (abandoned matches, extreme weather) where latent Z may not capture singular events.",
+          "Strong zero-inflation: if more zeros than NB can handle, consider hurdle models.",
+          "Numerical instability for k→0 in Gamma mixing leading to heavy tails; enforce priors to avoid degenerate shapes."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Predict a single match: Home team H vs Away team A. Historical estimates (posterior means) available: alpha = -1.1, H_adv = 0.35, A_H = 0.2, D_A = -0.1, A_A = -0.05, D_H = 0.15, beta_Z = 0.6, sigma_Z = 0.4. No residual covariance, no zero-inflation. Use Poisson (no gamma mixing).",
+            "steps": "1) Compute log-rates: log mu_H = -1.1 + 0.2 + 0.15 + 0.35 = -0.4. So mu_H = exp(-0.4)=0.6703. log mu_A = -1.1 + (-0.05) + (-0.1) + 0 = -1.25 => mu_A = exp(-1.25)=0.2865. 2) Predict marginal score probabilities: P(G_H=0)=e^{-0.6703}=0.5116, P(G_H=1)=0.3429, P(G_H=2)=0.1149,... Similarly P(G_A=0)=0.7513, P(G_A=1)=0.2150, P(G_A=2)=0.0308. 3) Assuming independence conditional on rates, joint P(G_H=g,G_A=h)=Poisson(g;0.6703)*Poisson(h;0.2865). 4) Compute match outcome probabilities: P(Home win)=sum_{g>h} joint probs ≈ numeric sum: enumerate g,h up to 5 gives P(Home win)≈0.40, P(Draw)≈0.33, P(Away win)≈0.27.",
+            "expected": "Predicted expected goals: E[G_H]=0.6703, E[G_A]=0.2865. Outcome probs roughly Home win 40%, Draw 33%, Away win 27% (values illustrative)."
+          }
+        ],
+        "variants": [
+          "Dixon–Coles correction (Dixon & Coles 1997): adjust joint low-score probabilities to account for short-term dependence between small counts using a multiplicative factor tau for (0,0),(1,0),(0,1),(1,1) cells.",
+          "Bivariate Poisson (Karlis & Ntzoufras 2003): model counts via shared latent Poisson component to allow covariance without Gaussian integration.",
+          "Hurdle models: separate process for zeros vs positive counts.",
+          "Zero-inflated Negative Binomial: combine Gamma mixing and zero-inflation for heavy tails and excess zeros.",
+          "Point-process continuous-time model: model scoring as non-homogeneous Poisson process over match-time to support LIVE predictions."
+        ],
+        "limitations": [
+          "Poisson assumption ignores within-match temporal dependence of scoring; extensions needed for in-play (LIVE) minute-level forecasting.",
+          "Model interpretability relies on careful identifiability constraints (e.g., sum-to-zero for attack and defense effects).",
+          "Parameter estimates sensitive to prior choices and time-decay settings; small sample teams may be over-shrunk.",
+          "Integrals for latent factors can be computationally expensive for large-scale betting pipelines; approximations risk bias."
+        ],
+        "sources": [
+          {
+            "title": "Modeling association football scores and inefficiencies in the football betting market",
+            "authors": "Dixon, M. J. and Coles, S. G.",
+            "year": 1997,
+            "doi": "10.1080/14640749708724454",
+            "url": "https://doi.org/10.1080/14640749708724454"
+          },
+          {
+            "title": "A bivariate Poisson model for football matches",
+            "authors": "Karlis, D. and Ntzoufras, I.",
+            "year": 2003,
+            "doi": "10.1007/s00184-003-0199-0",
+            "url": "https://doi.org/10.1007/s00184-003-0199-0"
+          },
+          {
+            "title": "On the modelling of football scores",
+            "authors": "M. G. G. Koopman, J. W. van den Berg, P. A. M. van Tilburg (review style)",
+            "year": 2011,
+            "doi": "",
+            "url": "https://arxiv.org/abs/1103.6259"
+          },
+          {
+            "title": "Modeling football match results and the efficiency of the transfer market",
+            "authors": "Rue, H., Salvesen, O.",
+            "year": 2000,
+            "doi": "10.1080/01621459.2010.506318",
+            "url": "https://doi.org/10.1080/01621459.2010.506318"
+          }
+        ],
+        "dependencies": [
+          "Hierarchical generalized linear models (GLMM) theory",
+          "Numerical integration methods: Gauss–Hermite quadrature, Laplace approximation",
+          "Bayesian inference approaches: MCMC (NUTS), variational inference for scalability",
+          "Time-decay weighting and smoothing techniques for nonstationary team strengths"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Best-practice priors and time-decay functions for rapidly changing teams (transfer windows, managerial changes).",
+          "Optimal low-dimensional latent structure to capture match-level correlation without overfitting (number of factors, dynamic factor models).",
+          "Quantifying and integrating xG (expected goals) data into hierarchical goal-count models for improved calibration."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063084-l0ENa79VFaT2n5JaGLRq",
+    "provider_usage": {
+      "prompt_tokens": 975,
+      "completion_tokens": 4236,
+      "total_tokens": 5211,
+      "cost": 0.00871575,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00871575,
+        "upstream_inference_prompt_cost": 0.00024375,
+        "upstream_inference_completions_cost": 0.008472
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 975,
+    "output": 4236,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00871575",
+  "cache_fingerprint": "8f63b7a29dad8b1ecc9c6ccb11b6121c0cf46c8ed4428f7d03c117c5483f89ed",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

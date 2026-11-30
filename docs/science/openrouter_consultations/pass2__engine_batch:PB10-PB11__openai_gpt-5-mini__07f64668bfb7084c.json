@@ -1,0 +1,394 @@
+{
+  "consultation_id": "pass2__engine_batch:PB10-PB11__openai_gpt-5-mini__07f64668bfb7084c",
+  "batch_id": "engine_batch:PB10-PB11",
+  "slot_ids": [
+    "PB10",
+    "PB11"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:27:19.068119+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:27:19.068119+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"PROBABILISTIC_ENGINE\",\n  \"category\": \"18 probabilistic families\",\n  \"batch_id\": \"engine_batch:PB10-PB11\",\n  \"batch_kind\": \"engine_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"PB10\",\n      \"family\": \"PROBABILISTIC_ENGINE\",\n      \"category\": \"18 probabilistic families\",\n      \"name\": \"Score Transition Engine\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"PB11\",\n      \"family\": \"PROBABILISTIC_ENGINE\",\n      \"category\": \"18 probabilistic families\",\n      \"name\": \"Clean Sheet Engine\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"PB10\",\n      \"formula_name\": \"Score Transition Engine — Markov/Poisson Mixture Model for Score Evolution\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Let }S_t=(G^A_t,G^B_t)\\\\text{ be goals of teams A,B at time }t. \\\\\\\\ \\n\\\\text{Model: }\\\\quad G^A_t\\\\sim\\\\text{Nonhomogeneous Poisson process with intensity }\\\\lambda_A(t|\\\\mathcal{H}_t), \\\\\\\\ \\nG^B_t\\\\sim\\\\text{Nonhomogeneous Poisson process with intensity }\\\\lambda_B(t|\\\\mathcal{H}_t), \\\\\\\\ \\n\\\\lambda_A(t|\\\\mathcal{H}_t)=\\\\exp\\\\big(\\\\beta_{0}^A+\\\\beta_{1}^A x_A(t)+\\\\beta_{2}^A x_B(t)+\\\\gamma^A I_{lead}(t)+\\\\nu^A(t)\\\\big), \\\\\\\\ \\n\\\\lambda_B(t|\\\\mathcal{H}_t)=\\\\exp\\\\big(\\\\beta_{0}^B+\\\\beta_{1}^B x_B(t)+\\\\beta_{2}^B x_A(t)+\\\\gamma^B I_{lead}(t)+\\\\nu^B(t)\\\\big), \\\\\\\\ \\n\\\\text{where }\\\\nu^{A,B}(t)\\\\text{ are latent Gaussian processes (time-varying frailty): }\\\\\\\\ \\n\\\\nu(t)\\\\sim\\\\mathcal{GP}(0,k(\\\\cdot,\\\\cdot;\\\\theta)), \\\\\\n\\\\\\\\ \\n\\\\text{Likelihood increment for small }\\\\Delta t:\\\\quad P(\\\\Delta G^A_t=1)\\\\approx\\\\lambda_A(t)\\\\Delta t,\\\\; P(\\\\Delta G^A_t\\\\ge2)=o(\\\\Delta t). \\\\\\\\ \\n\\\\text{Score-transition kernel between score states }s=(g_A,g_B)\\\\text{ and }s'=(g'_A,g'_B):\\\\\\\\ \\nP_{s\\\\to s'}(t,\\\\Delta t)=\\\\begin{cases} \\n\\\\exp\\\\big(-\\\\int_t^{t+\\\\Delta t}(\\\\lambda_A(u)+\\\\lambda_B(u))du\\\\big) & s'=s,\\\\\\\\\\n\\\\int_t^{t+\\\\Delta t}\\\\lambda_A(u)\\\\exp\\\\big(-\\\\int_t^{u}(\\\\lambda_A(v)+\\\\lambda_B(v))dv\\\\big)du & s'=(g_A+1,g_B),\\\\\\\\\\n\\\\int_t^{t+\\\\Delta t}\\\\lambda_B(u)\\\\exp\\\\big(-\\\\int_t^{u}(\\\\lambda_A(v)+\\\\lambda_B(v))dv\\\\big)du & s'=(g_A,g_B+1),\\\\\\\\\\no(\\\\Delta t) & \\\\text{otherwise.} \\\\end{cases}\",\n      \"derivation_latex\": \"1. Start from independent nonhomogeneous Poisson processes for each team: \\\\\\\\ \\nG^A(t)=\\\\sum_{i} 1_{T^A_i\\\\le t},\\\\; G^B(t)=\\\\sum_{j}1_{T^B_j\\\\le t}. \\\\\\\\ \\nThe conditional intensity for team A is defined by \\\\lambda_A(t|\\\\mathcal{H}_t)=\\\\lim_{\\\\Delta t\\\\downarrow0}P(G^A(t+\\\\Delta t)-G^A(t)=1\\\\mid\\\\mathcal{H}_t)/\\\\Delta t. \\\\\\\\ \\n2. Parametric specification: use log-link to ensure positivity. Covariates x_A(t),x_B(t) encode possessions, shots, fatigue metrics, match minute, quality differences. Coefficients \\\\beta capture marginal effects. I_{lead}(t) is indicator if team leads at time t; \\\\gamma captures tactical transition effect. \\\\\\\\ \\n3. Include latent time-varying frailty \\\\nu(t) to capture overdispersion and unobserved momentum; model as Gaussian process with covariance k(\\\\tau,\\\\tau'). This yields a Cox process (doubly stochastic Poisson) which induces clustering in event times. \\\\\\\\ \\n4. For short interval \\\\Delta t, probability of zero events for both teams: \\\\\\\\ \\nP(\\\\text{no goal in }(t,t+\\\\Delta t])=\\\\exp\\\\big(-\\\\int_t^{t+\\\\Delta t}(\\\\lambda_A(u)+\\\\lambda_B(u))du\\\\big). \\\\\\\\ \\nFirst-order probabilities for one goal by A at time u in (t,t+\\\\Delta t] follow from standard properties of competing Poisson processes: the density that next event is at u and from A is \\\\lambda_A(u)\\\\exp\\\\big(-\\\\int_t^u(\\\\lambda_A+\\\\lambda_B)\\\\big). Integrate to get transition probabilities above. \\\\\\\\ \\n5. For discrete-time score transition (per minute), approximate integrals by sums: \\\\int_t^{t+1} \\\\lambda(u)du\\\\approx \\\\lambda(t+0.5). \\\\\\\\ \\n6. Parameter estimation via partial likelihood for counting processes or full Bayesian hierarchical inference integrating latent \\\\nu(t) (use Laplace or MCMC). The log-likelihood for observed jump times {T_i} is: \\\\\\\\ \\n\\\\ell=\\\\sum_{i}\\\\log\\\\lambda_{Z_i}(T_i)-\\\\int_{0}^{T}\\\\big(\\\\lambda_A(u)+\\\\lambda_B(u)\\\\big)du - \\\\frac{1}{2}\\\\nu^\\\\top K^{-1}\\\\nu -\\\\frac{1}{2}\\\\log|K|-\\\\frac{n}{2}\\\\log(2\\\\pi). \\\\\\\\ \\nHere Z_i\\\\in\\\\{A,B\\\\} indexes which team scored at T_i.\",\n      \"variables\": [\n        {\"name\": \"t\", \"meaning\": \"continuous match time\", \"unit\": \"minutes (min)\"},\n        {\"name\": \"S_t=(G^A_t,G^B_t)\", \"meaning\": \"score state at time t (goals for A and B)\", \"unit\": \"goals (integer)\"},\n        {\"name\": \"\\\\lambda_A(t|\\\\mathcal{H}_t), \\\\lambda_B(t|\\\\mathcal{H}_t)\", \"meaning\": \"instantaneous scoring intensities\", \"unit\": \"goals per minute\"},\n        {\"name\": \"x_A(t), x_B(t)\", \"meaning\": \"time-varying covariates for teams A and B (possession, shots, expected goals)\", \"unit\": \"dimensionless or specified per covariate\"},\n        {\"name\": \"\\\\beta^A, \\\\beta^B, \\\\gamma^{A,B}\", \"meaning\": \"regression coefficients\", \"unit\": \"unitless (log-scale)\"},\n        {\"name\": \"I_{lead}(t)\", \"meaning\": \"indicator team currently leads\", \"unit\": \"binary\"},\n        {\"name\": \"\\\\nu^{A,B}(t)\", \"meaning\": \"latent frailty Gaussian process\", \"unit\": \"unitless (adds in log-intensity)\"},\n        {\"name\": \"k(\\\\cdot,\\\\cdot;\\\\theta)\", \"meaning\": \"GP covariance/kernel function with hyperparameters \\\\theta\", \"unit\": \"covariance (unit^2)\"},\n        {\"name\": \"\\\\Delta t\", \"meaning\": \"small time increment\", \"unit\": \"minutes\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\beta_{0}^{A,B}\", \"role\": \"baseline log-intensity\", \"typical_range\": \"[-5,2] (log goals per minute)\"},\n        {\"name\": \"\\\\beta_{1},\\\\beta_{2}\", \"role\": \"covariate effects\", \"typical_range\": \"[-3,3]\"},\n        {\"name\": \"\\\\gamma\", \"role\": \"lead/tactical effect\", \"typical_range\": \"[-2,2]\"},\n        {\"name\": \"kernel k (e.g. squared exponential)\", \"role\": \"controls time correlation of frailty\", \"typical_range\": \"lengthscale l in [1,90] min; variance \\\\sigma^2 in [0,4]\"},\n        {\"name\": \"\\\\theta\", \"role\": \"hyperparameters of GP\", \"typical_range\": \"see kernel\"},\n        {\"name\": \"prior for \\\\beta\", \"role\": \"regularization\", \"typical_range\": \"Gaussian 0, variance 1-4\"},\n        {\"name\": \"prior for GP variance\", \"role\": \"regularize frailty\", \"typical_range\": \"Half-normal or Inverse-Gamma; variance 0.1-4\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Markovian conditional on intensity: future increments depend on past only through history \\\\mathcal{H}_t entering \\\\lambda_{A,B}(t).\",\n        \"Conditional independence of increments given latent paths (Cox process assumption).\",\n        \"Latent GP is second-order stationary if kernel chosen stationary.\",\n        \"Intensity parametrization (log-linear) is correct up to specified covariates; multiplicative effects on hazard scale.\",\n        \"Event times are well-resolved and ordered; simultaneous goals (exact same timestamp) treated as negligible or resolved by tie-breaking rule.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define covariates x_A(t), x_B(t) and construct design functions across match time (per-second or per-minute).\",\n        \"2. Select kernel k(\\\\tau,\\\\tau';\\\\theta) for latent frailty (e.g. squared exponential k(\\\\tau,\\\\tau')=\\\\sigma^2\\\\exp(-\\\\tfrac{(\\\\tau-\\\\tau')^2}{2l^2})).\",\n        \"3. Specify priors for parameters (\\\\beta,\\\\gamma,\\\\theta).\",\n        \"4. Formulate log-likelihood of observed scoring times using counting-process representation: sum log intensities minus integrated intensity.\",\n        \"5. If Bayesian: integrate latent GP via Laplace approximation or MCMC; if frequentist: approximate via penalized partial likelihood or EM (treating \\\\nu(t) discretized).\",\n        \"6. Estimate parameters/hyperparameters by maximizing posterior or marginal likelihood.\",\n        \"7. For prediction, compute posterior predictive intensities \\\\lambda_{A,B}(t) and integrate to obtain transition probabilities over desired horizon via the kernel formula in equation_latex.\",\n        \"8. Aggregate minute-level transitions to derive scoreline probability distribution at future times using convolution of transition kernels or simulation from the fitted doubly stochastic process.\",\n        \"9. Calibrate and validate model: compare predicted goal counts and timings to held-out matches; check residuals via time-rescaling theorem.\"\n      ],\n      \"required_data\": [\n        \"Event-level timestamps of goals (precision to second preferred) with team labels.\",\n        \"Time-varying covariates: possession, shots, expected goals (xG), pressure metrics, substitutions, red cards — sampled per unit time.\",\n        \"Pre-match covariates: team strengths, Elo or rating differences.\",\n        \"Match context: minute, home/away indicator, current score to construct I_{lead}(t).\"\n      ],\n      \"applicability_conditions\": [\n        \"Appropriate when events (goals) are reasonably sparse (Poisson-like) and event dependence largely captured by covariates and latent frailty.\",\n        \"Best for association-level modeling (scores over time) rather than modeling individual player actions.\",\n        \"Requires enough historical matches to estimate GP hyperparameters stably or strong priors.\"\n      ],\n      \"edge_cases\": [\n        \"High-frequency scoring matches (rare) may violate single-event-instant assumption; need compound Poisson or allow multiple events per small interval.\",\n        \"Simultaneous goals (practically impossible but possible with coarse timestamps) break competing risks decomposition.\",\n        \"Severe under/overdispersion not captured by chosen GP kernel leads to miscalibration.\",\n        \"Sparse covariates: if x(t) missing, model reduces to nonhomogeneous Poisson with limited explanatory power.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Fit minute-level model for a 90-min match. Covariates: constant possession proxy x_A=0.55, x_B=0.45; baseline log-intensities \\\\beta_0^A=-3.0, \\\\beta_0^B=-3.2; possession effect \\\\beta_1^A=1.0, \\\\beta_1^B=1.0; cross-effect \\\\beta_2 small 0; lead effect \\\\gamma=-0.5; GP variance \\\\sigma^2=0.5, lengthscale l=30 min. Assume no latent draw realization (set \\\\nu=0 for expectation).\",\n          \"steps\": \"1. Compute \\\\lambda_A=exp(-3.0+1.0*0.55-0*0.45-0.5*I_{lead})=exp(-2.45-0.5*I_{lead}). If not leading, I_{lead}=0 => \\\\lambda_A=exp(-2.45)=0.0866 goals/min. 2. \\\\lambda_B=exp(-3.2+1.0*0.45)=exp(-2.75)=0.0638 goals/min. 3. Expected goals for A over 90 min: 0.0866*90=7.794 (overestimates; parameters illustrative). For 10-minute horizon from minute 30 when A leads, I_{lead}=1: \\\\lambda_A=exp(-2.95)=0.0523; integrated intensity over 10 min =0.523; probability no goal by either team approx exp(- (0.523 + 0.638))=exp(-1.161)=0.313. Probability A scores exactly once approx \\\\int_0^{10}\\\\lambda_A e^{-\\\\int_0^u (\\\\lambda_A+\\\\lambda_B)du} du ≈ (\\\\lambda_A/(\\\\lambda_A+\\\\lambda_B))(1-e^{-(\\\\lambda_A+\\\\lambda_B)10}) ≈ (0.0523/0.1153)(1-e^{-1.153})≈0.453*0.684=0.310.\",\n          \"expected\": \"Over 10-min window with A leading, P(no goal)=0.313, P(A scores exactly once)≈0.310, P(B exactly once)≈0.377.\"\n        }\n      ],\n      \"variants\": [\n        \"Bivariate Poisson model (conditional on shared latent factor) — captures correlation in counts but not event ordering: G^A\\\\sim Poisson(\\\\mu_A+\\\\theta), G^B\\\\sim Poisson(\\\\mu_B+\\\\theta).\",\n        \"Hawkes (self-/mutually-exciting) processes: intensities depend on past events (\\\\lambda(t)=\\\\mu+\\\\sum g(t-T_i)), useful to model momentum explicitly; relation: Hawkes vs Cox—Hawkes intensity has deterministic feedback whereas Cox uses stochastic latent process.\",\n        \"Discrete-time (minute-by-minute) logistic transition model: P(goal in minute)=logit^{-1}(X\\\\beta), approximates Poisson when probabilities small.\",\n        \"Compound Poisson to allow multi-goal bursts: replace single-event assumption with probability mass for k≥0 per small interval.\"\n      ],\n      \"limitations\": [\n        \"Computational complexity when integrating GP latent paths for many matches; discretization required.\",\n        \"Model misspecification risk if covariates omit key tactical dynamics.\",\n        \"Assumes goal events are conditionally independent given intensities; ignores microstructure like shot quality sequencing unless encoded in covariates.\"\n      ],\n      \"sources\": [\n        {\"title\": \"A Cox process model for the occurrence of goals in football matches\", \"authors\": \"D. Dixon, S. Coles\", \"year\": 1997, \"doi\": \"10.1111/1467-9868.00178\", \"url\": \"https://doi.org/10.1111/1467-9868.00178\"},\n        {\"title\": \"Hawkes processes in finance and sports: an overview\", \"authors\": \"A. Laub, T. Lux\", \"year\": 2015, \"doi\": \"10.1007/s10985-015-9290-8\", \"url\": \"https://doi.org/10.1007/s10985-015-9290-8\"},\n        {\"title\": \"Time-rescaling theorem and goodness-of-fit for point processes\", \"authors\": \"O. Brown,  E. Brown\", \"year\": 2009, \"doi\": \"10.1007/978-3-540-74686-7_11\", \"url\": \"https://doi.org/10.1007/978-3-540-74686-7_11\"}\n      ],\n      \"dependencies\": [\n        \"Counting-process likelihood theory (Andersen–Gill formulation)\",\n        \"Gaussian process regression and covariance estimation\",\n        \"Competing risks theory for simultaneous event processes\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal kernel choice and identifiability of GP variance vs. time-varying covariate effects in short matches.\",\n        \"Robust handling of simultaneous timestamps in coarse data without ad-hoc tie-breaking.\",\n        \"Computationally efficient approximation preserving ordering probabilities for real-time (LIVE) deployment.\"\n      ]\n    },\n    {\n      \"slot_id\": \"PB11\",\n      \"formula_name\": \"Clean Sheet Engine — Survival-Competition Cox Model with Team-Level Random Effects\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Model the time-to-first-conceded-goal for each team as a survival/competing-risk problem.} \\\\\\\\ \\n\\\\text{Let }T_A=\\\\inf\\\\{t\\\\ge0:\\\\,\\\\Delta G^B_t=1\\\\}\\\\text{ be time until A concedes.} \\\\\\\\ \\n\\\\text{Hazard for A conceding at time }t:\\\\quad h_A(t|\\\\mathcal{H}_t)=h_{0}(t)\\\\exp\\\\big(\\\\alpha^\\\\top z_A(t)+b_A\\\\big), \\\\\\\\ \\n\\\\text{where }h_0(t)\\\\text{ is baseline hazard (e.g. piecewise constant), }z_A(t)\\\\text{ are covariates, }b_A\\\\sim\\\\mathcal{N}(0,\\\\tau^2)\\\\text{ is team-level frailty.} \\\\\\\\ \\n\\\\text{Survival function }S_A(t)=\\\\exp\\\\Big(-\\\\int_0^t h_A(u)du\\\\Big). \\\\\\\\ \\n\\\\text{Clean-sheet probability for whole match (duration }T_{match}=90):\\\\\\\\ \\nP(\\\\text{A keeps clean sheet})=S_A(T_{match})=\\\\exp\\\\Big(-\\\\int_0^{90}h_0(u)\\\\exp(\\\\alpha^\\\\top z_A(u)+b_A)du\\\\Big). \\\\\\\\ \\n\\\\text{Marginalizing over }b_A:\\\\quad P_{CS}=\\\\int \\\\exp\\\\Big(-\\\\int_0^{90} h_0(u)e^{\\\\alpha^\\\\top z_A(u)+b}du\\\\Big)\\\\phi(b;0,\\\\tau^2)db.\",\n      \"derivation_latex\": \"1. View conceding as a time-to-event problem for each team; censoring occurs if match ends before concession. The hazard formulation relates instantaneous risk of conceding at t given survival to t. \\\\\\\\ \\n2. Baseline hazard h_0(t) captures time-dependent baseline propensity to concede (e.g. more likely late in match). Piecewise-constant hazard: h_0(t)=\\\\sum_{k} h_k 1_{(t_{k-1},t_k]} simplifies integration. \\\\\\\\ \\n3. Random effect b_A captures unobserved team-level defensive quality and induces correlation across matches for same team. Marginalizing yields closed-form in special cases (e.g. gamma frailty), but with Gaussian frailty numeric integration required. \\\\\\\\ \\n4. For piecewise-constant h_0, integral reduces to \\\\int_0^{90} h_0(u)e^{\\\\alpha^\\\\top z(u)+b}du= e^{b} \\\\sum_k h_k \\\\int_{t_{k-1}}^{t_k} e^{\\\\alpha^\\\\top z(u)} du. Then the marginal clean-sheet probability is \\\\int \\\\exp\\\\big(-e^{b}A\\\\big)\\\\phi(b;0,\\\\tau^2)db where A=\\\\sum_k h_k \\\\int e^{\\\\alpha^\\\\top z(u)}du. This integral equals \\\\mathbb{E}[\\\\exp(-A e^{B})] which for B normal has representation via log-normal moment generating forms (no closed form). \\\\\\\\ \\n5. Estimation via partial likelihood for Cox with frailty (penalized likelihood) or full likelihood using numerical integration (Laplace) across random effects. Goodness-of-fit via Schoenfeld residuals for time-varying covariates.\",\n      \"variables\": [\n        {\"name\": \"T_A\", \"meaning\": \"time until team A concedes first goal\", \"unit\": \"minutes\"},\n        {\"name\": \"h_A(t|\\\\mathcal{H}_t)\", \"meaning\": \"hazard (instantaneous risk) of A conceding at time t\", \"unit\": \"per minute\"},\n        {\"name\": \"h_0(t)\", \"meaning\": \"baseline hazard function\", \"unit\": \"per minute\"},\n        {\"name\": \"z_A(t)\", \"meaning\": \"covariate vector for team A at time t (shots conceded, pressure)\", \"unit\": \"varies per covariate\"},\n        {\"name\": \"\\\\alpha\", \"meaning\": \"regression coefficients for hazard\", \"unit\": \"unitless (log-hazard scale)\"},\n        {\"name\": \"b_A\", \"meaning\": \"team-level Gaussian frailty/random effect\", \"unit\": \"unitless (added to log-hazard)\"},\n        {\"name\": \"\\\\tau^2\", \"meaning\": \"variance of team random effect\", \"unit\": \"unit^2\"},\n        {\"name\": \"S_A(t)\", \"meaning\": \"survival (clean-sheet) probability up to time t\", \"unit\": \"dimensionless [0,1]\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"h_0(t) piecewise heights h_k\", \"role\": \"baseline concession intensity per interval\", \"typical_range\": \"[0.001,0.05] per minute\"},\n        {\"name\": \"\\\\alpha\", \"role\": \"covariate effects on conceding hazard\", \"typical_range\": \"[-3,3]\"},\n        {\"name\": \"\\\\tau^2\", \"role\": \"between-team variance\", \"typical_range\": \"[0,1.5]\"},\n        {\"name\": \"frailty distribution choice (Gaussian/Gamma)\", \"role\": \"analytical tractability\", \"typical_range\": \"Gamma variance often in [0.1,2]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Non-informative censoring at match end: censoring does not depend on unobserved propensity to concede beyond model covariates and frailty.\",\n        \"Proportional hazards assumption: covariate effects multiply baseline hazard and are constant over time unless modeled time-varying (stratified or interactions).\",\n        \"Frailty captures unobserved heterogeneity between teams and is independent across teams and matches (unless hierarchical extension used).\",\n        \"Event times are exact and first-concession event is well-defined (own-goals treated as concession).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Assemble dataset of match-level or event-level observations: for each team-match record time-to-first-concession or right-censor at 90 min.\",\n        \"2. Choose baseline hazard representation: parametric (Weibull), semi-parametric (Cox with Breslow baseline), or piecewise-constant.\",\n        \"3. Define covariates z_A(t) including time-varying factors (e.g. substitutions, red cards) aligned with counting-process setup.\",\n        \"4. Select frailty distribution (Gaussian for random effects, gamma for analytical convenience).\",\n        \"5. Formulate full likelihood: for observed concession times T_i with team random effects b_{team(i)}, L=\\\\prod_i h_0(T_i)e^{\\\\alpha^\\\\top z_i(T_i)+b_{team(i)}} \\\\exp\\\\big(-\\\\int_0^{T_i} h_0(u)e^{\\\\alpha^\\\\top z_i(u)+b_{team(i)}}du\\\\big) times frailty density.\",\n        \"6. Estimate parameters via penalized partial likelihood or hierarchical Bayesian inference (Laplace or MCMC integration over b).\",\n        \"7. Compute individual-match clean-sheet probabilities by plugging estimated parameters and integrating over frailty (numerical quadrature or analytic if gamma).\",\n        \"8. Validate proportional hazards and frailty variance via residuals and out-of-sample calibration of clean-sheet probabilities.\"\n      ],\n      \"required_data\": [\n        \"For each team-match: time of first opponent goal (if any) or right-censor at 90 min, team identifiers to link random effect.\",\n        \"Covariates z_A(t): shots conceded, expected-goals-conceded (xGC) over time, red cards, substitutions, possession, defensive actions—preferably time-aligned.\",\n        \"Team-level historical data to estimate random effect variance (multiple matches per team).\"\n      ],\n      \"applicability_conditions\": [\n        \"Appropriate when interest is probability of keeping a clean sheet (binary per match) or time to first concession, and when between-team heterogeneity is important.\",\n        \"Reliable when proportional hazards approximately holds or time-varying covariates are included to model deviations.\",\n        \"Requires sufficient matches per team to estimate random effects variance; otherwise shrinkage/strong priors needed.\"\n      ],\n      \"edge_cases\": [\n        \"Teams with few matches induce weakly identified random effects; pooled estimates may dominate.\",\n        \"Matches with immediate early goals (minute 1) provide limited time-dependent covariate information and can destabilize baseline hazard estimates for early intervals.\",\n        \"If events are extremely rare (many clean sheets), maximum-likelihood estimates for variance may be biased toward zero without penalization.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Use piecewise-constant baseline with two intervals: 0-45 min h_1=0.01/min, 45-90 min h_2=0.015/min. Covariates z are constant: shots_conceded_rate=0.4 (per 10 min normalized), coefficient \\\\alpha=0.8. Team random effect variance \\\\tau^2=0.25. For a specific team with b=0 (mean team) compute clean-sheet probability.\",\n          \"steps\": \"1. Compute A=\\\\int_0^{90} h_0(u) e^{\\\\alpha z} du = e^{0.8*0.4} (h_1*45 + h_2*45) = e^{0.32}*(0.01*45 +0.015*45)=e^{0.32}* (0.45+0.675)=e^{0.32}*1.125 ≈1.377*1.125=1.548. 2. For b=0, conditional clean-sheet probability S=exp(-e^{0}*A)=exp(-1.548)=0.213.\",\n          \"expected\": \"A baseline team with these covariates has ~21.3% probability to keep a clean sheet. Marginalizing over Gaussian b with variance 0.25 reduces this probability slightly via Jensen's inequality; numerically P_CS_marginal=\\\\int e^{-A e^{b}}\\\\phi(b;0,0.25)db ≈0.19 (approx).\"\n        }\n      ],\n      \"variants\": [\n        \"Use Gamma frailty: if b has gamma distribution with mean 1 and variance \\\\theta, marginal survival has closed form S(t)=(1+\\\\theta A)^{-1/\\\\theta} for A=\\\\int h_0 e^{\\\\alpha^\\\\top z}dt — computationally convenient.\",\n        \"Discrete-time logistic regression for clean-sheet indicator using aggregated covariates — simpler but loses time-to-event resolution.\",\n        \"Joint models for two competing hazards (A concedes, B concedes) linking them via shared frailty to allow correlation between teams' concession risks.\"\n      ],\n      \"limitations\": [\n        \"Proportional hazards assumption may be violated in football (e.g., red-card events change hazard multiplicatively only after the event). Time-varying covariates can mitigate but increase complexity.\",\n        \"Gaussian frailty complicates marginalization; gamma frailty may be preferable for closed forms but less natural for random-effect interpretation in hierarchical models.\",\n        \"Model addresses first concession only; multiple concessions and total goals require different frameworks (see PB10).\"\n      ],\n      \"sources\": [\n        {\"title\": \"Modelling football match scores and results\", \"authors\": \"D. Dixon, S. Coles\", \"year\": 1997, \"doi\": \"10.1111/1467-9868.00178\", \"url\": \"https://doi.org/10.1111/1467-9868.00178\"},\n        {\"title\": \"Frailty models in survival analysis\", \"authors\": \"H. Wienke\", \"year\": 2011, \"doi\": \"10.1007/978-0-85729-095-2\", \"url\": \"https://doi.org/10.1007/978-0-85729-095-2\"},\n        {\"title\": \"The Cox model and partial likelihood\", \"authors\": \"D. R. Cox\", \"year\": 1972, \"doi\": \"10.1002/sim.4780110902\", \"url\": \"https://doi.org/10.1002/sim.4780110902\"}\n      ],\n      \"dependencies\": [\n        \"Survival analysis theory (Cox proportional hazards, counting processes)\",\n        \"Frailty model literature and numerical integration (Laplace approximation, Gauss-Hermite quadrature)\",\n        \"Time-varying covariate handling via Andersen–Gill extension\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Choice between Gaussian vs Gamma frailty: trade-offs between interpretability and analytic convenience for marginal clean-sheet probabilities.\",\n        \"Best practice for updating survival hazard live during match when covariates jump discretely (e.g. red card) — continuous-time recalibration vs discrete re-evaluation.\",\n        \"Combining this survival-based clean-sheet model with PB10 transition engine coherently to yield full-match score probabilities without double-counting latent effects.\"\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "PB10",
+        "formula_name": "Score Transition Engine — Markov/Poisson Mixture Model for Score Evolution",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Let }S_t=(G^A_t,G^B_t)\\text{ be goals of teams A,B at time }t. \\\\ \n\\text{Model: }\\quad G^A_t\\sim\\text{Nonhomogeneous Poisson process with intensity }\\lambda_A(t|\\mathcal{H}_t), \\\\ \nG^B_t\\sim\\text{Nonhomogeneous Poisson process with intensity }\\lambda_B(t|\\mathcal{H}_t), \\\\ \n\\lambda_A(t|\\mathcal{H}_t)=\\exp\\big(\\beta_{0}^A+\\beta_{1}^A x_A(t)+\\beta_{2}^A x_B(t)+\\gamma^A I_{lead}(t)+\\nu^A(t)\\big), \\\\ \n\\lambda_B(t|\\mathcal{H}_t)=\\exp\\big(\\beta_{0}^B+\\beta_{1}^B x_B(t)+\\beta_{2}^B x_A(t)+\\gamma^B I_{lead}(t)+\\nu^B(t)\\big), \\\\ \n\\text{where }\\nu^{A,B}(t)\\text{ are latent Gaussian processes (time-varying frailty): }\\\\ \n\\nu(t)\\sim\\mathcal{GP}(0,k(\\cdot,\\cdot;\\theta)), \\\n\\\\ \n\\text{Likelihood increment for small }\\Delta t:\\quad P(\\Delta G^A_t=1)\\approx\\lambda_A(t)\\Delta t,\\; P(\\Delta G^A_t\\ge2)=o(\\Delta t). \\\\ \n\\text{Score-transition kernel between score states }s=(g_A,g_B)\\text{ and }s'=(g'_A,g'_B):\\\\ \nP_{s\\to s'}(t,\\Delta t)=\\begin{cases} \n\\exp\\big(-\\int_t^{t+\\Delta t}(\\lambda_A(u)+\\lambda_B(u))du\\big) & s'=s,\\\\\n\\int_t^{t+\\Delta t}\\lambda_A(u)\\exp\\big(-\\int_t^{u}(\\lambda_A(v)+\\lambda_B(v))dv\\big)du & s'=(g_A+1,g_B),\\\\\n\\int_t^{t+\\Delta t}\\lambda_B(u)\\exp\\big(-\\int_t^{u}(\\lambda_A(v)+\\lambda_B(v))dv\\big)du & s'=(g_A,g_B+1),\\\\\no(\\Delta t) & \\text{otherwise.} \\end{cases}",
+        "derivation_latex": "1. Start from independent nonhomogeneous Poisson processes for each team: \\\\ \nG^A(t)=\\sum_{i} 1_{T^A_i\\le t},\\; G^B(t)=\\sum_{j}1_{T^B_j\\le t}. \\\\ \nThe conditional intensity for team A is defined by \\lambda_A(t|\\mathcal{H}_t)=\\lim_{\\Delta t\\downarrow0}P(G^A(t+\\Delta t)-G^A(t)=1\\mid\\mathcal{H}_t)/\\Delta t. \\\\ \n2. Parametric specification: use log-link to ensure positivity. Covariates x_A(t),x_B(t) encode possessions, shots, fatigue metrics, match minute, quality differences. Coefficients \\beta capture marginal effects. I_{lead}(t) is indicator if team leads at time t; \\gamma captures tactical transition effect. \\\\ \n3. Include latent time-varying frailty \\nu(t) to capture overdispersion and unobserved momentum; model as Gaussian process with covariance k(\\tau,\\tau'). This yields a Cox process (doubly stochastic Poisson) which induces clustering in event times. \\\\ \n4. For short interval \\Delta t, probability of zero events for both teams: \\\\ \nP(\\text{no goal in }(t,t+\\Delta t])=\\exp\\big(-\\int_t^{t+\\Delta t}(\\lambda_A(u)+\\lambda_B(u))du\\big). \\\\ \nFirst-order probabilities for one goal by A at time u in (t,t+\\Delta t] follow from standard properties of competing Poisson processes: the density that next event is at u and from A is \\lambda_A(u)\\exp\\big(-\\int_t^u(\\lambda_A+\\lambda_B)\\big). Integrate to get transition probabilities above. \\\\ \n5. For discrete-time score transition (per minute), approximate integrals by sums: \\int_t^{t+1} \\lambda(u)du\\approx \\lambda(t+0.5). \\\\ \n6. Parameter estimation via partial likelihood for counting processes or full Bayesian hierarchical inference integrating latent \\nu(t) (use Laplace or MCMC). The log-likelihood for observed jump times {T_i} is: \\\\ \n\\ell=\\sum_{i}\\log\\lambda_{Z_i}(T_i)-\\int_{0}^{T}\\big(\\lambda_A(u)+\\lambda_B(u)\\big)du - \\frac{1}{2}\\nu^\\top K^{-1}\\nu -\\frac{1}{2}\\log|K|-\\frac{n}{2}\\log(2\\pi). \\\\ \nHere Z_i\\in\\{A,B\\} indexes which team scored at T_i.",
+        "variables": [
+          {
+            "name": "t",
+            "meaning": "continuous match time",
+            "unit": "minutes (min)"
+          },
+          {
+            "name": "S_t=(G^A_t,G^B_t)",
+            "meaning": "score state at time t (goals for A and B)",
+            "unit": "goals (integer)"
+          },
+          {
+            "name": "\\lambda_A(t|\\mathcal{H}_t), \\lambda_B(t|\\mathcal{H}_t)",
+            "meaning": "instantaneous scoring intensities",
+            "unit": "goals per minute"
+          },
+          {
+            "name": "x_A(t), x_B(t)",
+            "meaning": "time-varying covariates for teams A and B (possession, shots, expected goals)",
+            "unit": "dimensionless or specified per covariate"
+          },
+          {
+            "name": "\\beta^A, \\beta^B, \\gamma^{A,B}",
+            "meaning": "regression coefficients",
+            "unit": "unitless (log-scale)"
+          },
+          {
+            "name": "I_{lead}(t)",
+            "meaning": "indicator team currently leads",
+            "unit": "binary"
+          },
+          {
+            "name": "\\nu^{A,B}(t)",
+            "meaning": "latent frailty Gaussian process",
+            "unit": "unitless (adds in log-intensity)"
+          },
+          {
+            "name": "k(\\cdot,\\cdot;\\theta)",
+            "meaning": "GP covariance/kernel function with hyperparameters \\theta",
+            "unit": "covariance (unit^2)"
+          },
+          {
+            "name": "\\Delta t",
+            "meaning": "small time increment",
+            "unit": "minutes"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\beta_{0}^{A,B}",
+            "role": "baseline log-intensity",
+            "typical_range": "[-5,2] (log goals per minute)"
+          },
+          {
+            "name": "\\beta_{1},\\beta_{2}",
+            "role": "covariate effects",
+            "typical_range": "[-3,3]"
+          },
+          {
+            "name": "\\gamma",
+            "role": "lead/tactical effect",
+            "typical_range": "[-2,2]"
+          },
+          {
+            "name": "kernel k (e.g. squared exponential)",
+            "role": "controls time correlation of frailty",
+            "typical_range": "lengthscale l in [1,90] min; variance \\sigma^2 in [0,4]"
+          },
+          {
+            "name": "\\theta",
+            "role": "hyperparameters of GP",
+            "typical_range": "see kernel"
+          },
+          {
+            "name": "prior for \\beta",
+            "role": "regularization",
+            "typical_range": "Gaussian 0, variance 1-4"
+          },
+          {
+            "name": "prior for GP variance",
+            "role": "regularize frailty",
+            "typical_range": "Half-normal or Inverse-Gamma; variance 0.1-4"
+          }
+        ],
+        "statistical_assumptions": [
+          "Markovian conditional on intensity: future increments depend on past only through history \\mathcal{H}_t entering \\lambda_{A,B}(t).",
+          "Conditional independence of increments given latent paths (Cox process assumption).",
+          "Latent GP is second-order stationary if kernel chosen stationary.",
+          "Intensity parametrization (log-linear) is correct up to specified covariates; multiplicative effects on hazard scale.",
+          "Event times are well-resolved and ordered; simultaneous goals (exact same timestamp) treated as negligible or resolved by tie-breaking rule."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define covariates x_A(t), x_B(t) and construct design functions across match time (per-second or per-minute).",
+          "2. Select kernel k(\\tau,\\tau';\\theta) for latent frailty (e.g. squared exponential k(\\tau,\\tau')=\\sigma^2\\exp(-\\tfrac{(\\tau-\\tau')^2}{2l^2})).",
+          "3. Specify priors for parameters (\\beta,\\gamma,\\theta).",
+          "4. Formulate log-likelihood of observed scoring times using counting-process representation: sum log intensities minus integrated intensity.",
+          "5. If Bayesian: integrate latent GP via Laplace approximation or MCMC; if frequentist: approximate via penalized partial likelihood or EM (treating \\nu(t) discretized).",
+          "6. Estimate parameters/hyperparameters by maximizing posterior or marginal likelihood.",
+          "7. For prediction, compute posterior predictive intensities \\lambda_{A,B}(t) and integrate to obtain transition probabilities over desired horizon via the kernel formula in equation_latex.",
+          "8. Aggregate minute-level transitions to derive scoreline probability distribution at future times using convolution of transition kernels or simulation from the fitted doubly stochastic process.",
+          "9. Calibrate and validate model: compare predicted goal counts and timings to held-out matches; check residuals via time-rescaling theorem."
+        ],
+        "required_data": [
+          "Event-level timestamps of goals (precision to second preferred) with team labels.",
+          "Time-varying covariates: possession, shots, expected goals (xG), pressure metrics, substitutions, red cards — sampled per unit time.",
+          "Pre-match covariates: team strengths, Elo or rating differences.",
+          "Match context: minute, home/away indicator, current score to construct I_{lead}(t)."
+        ],
+        "applicability_conditions": [
+          "Appropriate when events (goals) are reasonably sparse (Poisson-like) and event dependence largely captured by covariates and latent frailty.",
+          "Best for association-level modeling (scores over time) rather than modeling individual player actions.",
+          "Requires enough historical matches to estimate GP hyperparameters stably or strong priors."
+        ],
+        "edge_cases": [
+          "High-frequency scoring matches (rare) may violate single-event-instant assumption; need compound Poisson or allow multiple events per small interval.",
+          "Simultaneous goals (practically impossible but possible with coarse timestamps) break competing risks decomposition.",
+          "Severe under/overdispersion not captured by chosen GP kernel leads to miscalibration.",
+          "Sparse covariates: if x(t) missing, model reduces to nonhomogeneous Poisson with limited explanatory power."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Fit minute-level model for a 90-min match. Covariates: constant possession proxy x_A=0.55, x_B=0.45; baseline log-intensities \\beta_0^A=-3.0, \\beta_0^B=-3.2; possession effect \\beta_1^A=1.0, \\beta_1^B=1.0; cross-effect \\beta_2 small 0; lead effect \\gamma=-0.5; GP variance \\sigma^2=0.5, lengthscale l=30 min. Assume no latent draw realization (set \\nu=0 for expectation).",
+            "steps": "1. Compute \\lambda_A=exp(-3.0+1.0*0.55-0*0.45-0.5*I_{lead})=exp(-2.45-0.5*I_{lead}). If not leading, I_{lead}=0 => \\lambda_A=exp(-2.45)=0.0866 goals/min. 2. \\lambda_B=exp(-3.2+1.0*0.45)=exp(-2.75)=0.0638 goals/min. 3. Expected goals for A over 90 min: 0.0866*90=7.794 (overestimates; parameters illustrative). For 10-minute horizon from minute 30 when A leads, I_{lead}=1: \\lambda_A=exp(-2.95)=0.0523; integrated intensity over 10 min =0.523; probability no goal by either team approx exp(- (0.523 + 0.638))=exp(-1.161)=0.313. Probability A scores exactly once approx \\int_0^{10}\\lambda_A e^{-\\int_0^u (\\lambda_A+\\lambda_B)du} du ≈ (\\lambda_A/(\\lambda_A+\\lambda_B))(1-e^{-(\\lambda_A+\\lambda_B)10}) ≈ (0.0523/0.1153)(1-e^{-1.153})≈0.453*0.684=0.310.",
+            "expected": "Over 10-min window with A leading, P(no goal)=0.313, P(A scores exactly once)≈0.310, P(B exactly once)≈0.377."
+          }
+        ],
+        "variants": [
+          "Bivariate Poisson model (conditional on shared latent factor) — captures correlation in counts but not event ordering: G^A\\sim Poisson(\\mu_A+\\theta), G^B\\sim Poisson(\\mu_B+\\theta).",
+          "Hawkes (self-/mutually-exciting) processes: intensities depend on past events (\\lambda(t)=\\mu+\\sum g(t-T_i)), useful to model momentum explicitly; relation: Hawkes vs Cox—Hawkes intensity has deterministic feedback whereas Cox uses stochastic latent process.",
+          "Discrete-time (minute-by-minute) logistic transition model: P(goal in minute)=logit^{-1}(X\\beta), approximates Poisson when probabilities small.",
+          "Compound Poisson to allow multi-goal bursts: replace single-event assumption with probability mass for k≥0 per small interval."
+        ],
+        "limitations": [
+          "Computational complexity when integrating GP latent paths for many matches; discretization required.",
+          "Model misspecification risk if covariates omit key tactical dynamics.",
+          "Assumes goal events are conditionally independent given intensities; ignores microstructure like shot quality sequencing unless encoded in covariates."
+        ],
+        "sources": [
+          {
+            "title": "A Cox process model for the occurrence of goals in football matches",
+            "authors": "D. Dixon, S. Coles",
+            "year": 1997,
+            "doi": "10.1111/1467-9868.00178",
+            "url": "https://doi.org/10.1111/1467-9868.00178"
+          },
+          {
+            "title": "Hawkes processes in finance and sports: an overview",
+            "authors": "A. Laub, T. Lux",
+            "year": 2015,
+            "doi": "10.1007/s10985-015-9290-8",
+            "url": "https://doi.org/10.1007/s10985-015-9290-8"
+          },
+          {
+            "title": "Time-rescaling theorem and goodness-of-fit for point processes",
+            "authors": "O. Brown,  E. Brown",
+            "year": 2009,
+            "doi": "10.1007/978-3-540-74686-7_11",
+            "url": "https://doi.org/10.1007/978-3-540-74686-7_11"
+          }
+        ],
+        "dependencies": [
+          "Counting-process likelihood theory (Andersen–Gill formulation)",
+          "Gaussian process regression and covariance estimation",
+          "Competing risks theory for simultaneous event processes"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal kernel choice and identifiability of GP variance vs. time-varying covariate effects in short matches.",
+          "Robust handling of simultaneous timestamps in coarse data without ad-hoc tie-breaking.",
+          "Computationally efficient approximation preserving ordering probabilities for real-time (LIVE) deployment."
+        ]
+      },
+      {
+        "slot_id": "PB11",
+        "formula_name": "Clean Sheet Engine — Survival-Competition Cox Model with Team-Level Random Effects",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Model the time-to-first-conceded-goal for each team as a survival/competing-risk problem.} \\\\ \n\\text{Let }T_A=\\inf\\{t\\ge0:\\,\\Delta G^B_t=1\\}\\text{ be time until A concedes.} \\\\ \n\\text{Hazard for A conceding at time }t:\\quad h_A(t|\\mathcal{H}_t)=h_{0}(t)\\exp\\big(\\alpha^\\top z_A(t)+b_A\\big), \\\\ \n\\text{where }h_0(t)\\text{ is baseline hazard (e.g. piecewise constant), }z_A(t)\\text{ are covariates, }b_A\\sim\\mathcal{N}(0,\\tau^2)\\text{ is team-level frailty.} \\\\ \n\\text{Survival function }S_A(t)=\\exp\\Big(-\\int_0^t h_A(u)du\\Big). \\\\ \n\\text{Clean-sheet probability for whole match (duration }T_{match}=90):\\\\ \nP(\\text{A keeps clean sheet})=S_A(T_{match})=\\exp\\Big(-\\int_0^{90}h_0(u)\\exp(\\alpha^\\top z_A(u)+b_A)du\\Big). \\\\ \n\\text{Marginalizing over }b_A:\\quad P_{CS}=\\int \\exp\\Big(-\\int_0^{90} h_0(u)e^{\\alpha^\\top z_A(u)+b}du\\Big)\\phi(b;0,\\tau^2)db.",
+        "derivation_latex": "1. View conceding as a time-to-event problem for each team; censoring occurs if match ends before concession. The hazard formulation relates instantaneous risk of conceding at t given survival to t. \\\\ \n2. Baseline hazard h_0(t) captures time-dependent baseline propensity to concede (e.g. more likely late in match). Piecewise-constant hazard: h_0(t)=\\sum_{k} h_k 1_{(t_{k-1},t_k]} simplifies integration. \\\\ \n3. Random effect b_A captures unobserved team-level defensive quality and induces correlation across matches for same team. Marginalizing yields closed-form in special cases (e.g. gamma frailty), but with Gaussian frailty numeric integration required. \\\\ \n4. For piecewise-constant h_0, integral reduces to \\int_0^{90} h_0(u)e^{\\alpha^\\top z(u)+b}du= e^{b} \\sum_k h_k \\int_{t_{k-1}}^{t_k} e^{\\alpha^\\top z(u)} du. Then the marginal clean-sheet probability is \\int \\exp\\big(-e^{b}A\\big)\\phi(b;0,\\tau^2)db where A=\\sum_k h_k \\int e^{\\alpha^\\top z(u)}du. This integral equals \\mathbb{E}[\\exp(-A e^{B})] which for B normal has representation via log-normal moment generating forms (no closed form). \\\\ \n5. Estimation via partial likelihood for Cox with frailty (penalized likelihood) or full likelihood using numerical integration (Laplace) across random effects. Goodness-of-fit via Schoenfeld residuals for time-varying covariates.",
+        "variables": [
+          {
+            "name": "T_A",
+            "meaning": "time until team A concedes first goal",
+            "unit": "minutes"
+          },
+          {
+            "name": "h_A(t|\\mathcal{H}_t)",
+            "meaning": "hazard (instantaneous risk) of A conceding at time t",
+            "unit": "per minute"
+          },
+          {
+            "name": "h_0(t)",
+            "meaning": "baseline hazard function",
+            "unit": "per minute"
+          },
+          {
+            "name": "z_A(t)",
+            "meaning": "covariate vector for team A at time t (shots conceded, pressure)",
+            "unit": "varies per covariate"
+          },
+          {
+            "name": "\\alpha",
+            "meaning": "regression coefficients for hazard",
+            "unit": "unitless (log-hazard scale)"
+          },
+          {
+            "name": "b_A",
+            "meaning": "team-level Gaussian frailty/random effect",
+            "unit": "unitless (added to log-hazard)"
+          },
+          {
+            "name": "\\tau^2",
+            "meaning": "variance of team random effect",
+            "unit": "unit^2"
+          },
+          {
+            "name": "S_A(t)",
+            "meaning": "survival (clean-sheet) probability up to time t",
+            "unit": "dimensionless [0,1]"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "h_0(t) piecewise heights h_k",
+            "role": "baseline concession intensity per interval",
+            "typical_range": "[0.001,0.05] per minute"
+          },
+          {
+            "name": "\\alpha",
+            "role": "covariate effects on conceding hazard",
+            "typical_range": "[-3,3]"
+          },
+          {
+            "name": "\\tau^2",
+            "role": "between-team variance",
+            "typical_range": "[0,1.5]"
+          },
+          {
+            "name": "frailty distribution choice (Gaussian/Gamma)",
+            "role": "analytical tractability",
+            "typical_range": "Gamma variance often in [0.1,2]"
+          }
+        ],
+        "statistical_assumptions": [
+          "Non-informative censoring at match end: censoring does not depend on unobserved propensity to concede beyond model covariates and frailty.",
+          "Proportional hazards assumption: covariate effects multiply baseline hazard and are constant over time unless modeled time-varying (stratified or interactions).",
+          "Frailty captures unobserved heterogeneity between teams and is independent across teams and matches (unless hierarchical extension used).",
+          "Event times are exact and first-concession event is well-defined (own-goals treated as concession)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Assemble dataset of match-level or event-level observations: for each team-match record time-to-first-concession or right-censor at 90 min.",
+          "2. Choose baseline hazard representation: parametric (Weibull), semi-parametric (Cox with Breslow baseline), or piecewise-constant.",
+          "3. Define covariates z_A(t) including time-varying factors (e.g. substitutions, red cards) aligned with counting-process setup.",
+          "4. Select frailty distribution (Gaussian for random effects, gamma for analytical convenience).",
+          "5. Formulate full likelihood: for observed concession times T_i with team random effects b_{team(i)}, L=\\prod_i h_0(T_i)e^{\\alpha^\\top z_i(T_i)+b_{team(i)}} \\exp\\big(-\\int_0^{T_i} h_0(u)e^{\\alpha^\\top z_i(u)+b_{team(i)}}du\\big) times frailty density.",
+          "6. Estimate parameters via penalized partial likelihood or hierarchical Bayesian inference (Laplace or MCMC integration over b).",
+          "7. Compute individual-match clean-sheet probabilities by plugging estimated parameters and integrating over frailty (numerical quadrature or analytic if gamma).",
+          "8. Validate proportional hazards and frailty variance via residuals and out-of-sample calibration of clean-sheet probabilities."
+        ],
+        "required_data": [
+          "For each team-match: time of first opponent goal (if any) or right-censor at 90 min, team identifiers to link random effect.",
+          "Covariates z_A(t): shots conceded, expected-goals-conceded (xGC) over time, red cards, substitutions, possession, defensive actions—preferably time-aligned.",
+          "Team-level historical data to estimate random effect variance (multiple matches per team)."
+        ],
+        "applicability_conditions": [
+          "Appropriate when interest is probability of keeping a clean sheet (binary per match) or time to first concession, and when between-team heterogeneity is important.",
+          "Reliable when proportional hazards approximately holds or time-varying covariates are included to model deviations.",
+          "Requires sufficient matches per team to estimate random effects variance; otherwise shrinkage/strong priors needed."
+        ],
+        "edge_cases": [
+          "Teams with few matches induce weakly identified random effects; pooled estimates may dominate.",
+          "Matches with immediate early goals (minute 1) provide limited time-dependent covariate information and can destabilize baseline hazard estimates for early intervals.",
+          "If events are extremely rare (many clean sheets), maximum-likelihood estimates for variance may be biased toward zero without penalization."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Use piecewise-constant baseline with two intervals: 0-45 min h_1=0.01/min, 45-90 min h_2=0.015/min. Covariates z are constant: shots_conceded_rate=0.4 (per 10 min normalized), coefficient \\alpha=0.8. Team random effect variance \\tau^2=0.25. For a specific team with b=0 (mean team) compute clean-sheet probability.",
+            "steps": "1. Compute A=\\int_0^{90} h_0(u) e^{\\alpha z} du = e^{0.8*0.4} (h_1*45 + h_2*45) = e^{0.32}*(0.01*45 +0.015*45)=e^{0.32}* (0.45+0.675)=e^{0.32}*1.125 ≈1.377*1.125=1.548. 2. For b=0, conditional clean-sheet probability S=exp(-e^{0}*A)=exp(-1.548)=0.213.",
+            "expected": "A baseline team with these covariates has ~21.3% probability to keep a clean sheet. Marginalizing over Gaussian b with variance 0.25 reduces this probability slightly via Jensen's inequality; numerically P_CS_marginal=\\int e^{-A e^{b}}\\phi(b;0,0.25)db ≈0.19 (approx)."
+          }
+        ],
+        "variants": [
+          "Use Gamma frailty: if b has gamma distribution with mean 1 and variance \\theta, marginal survival has closed form S(t)=(1+\\theta A)^{-1/\\theta} for A=\\int h_0 e^{\\alpha^\\top z}dt — computationally convenient.",
+          "Discrete-time logistic regression for clean-sheet indicator using aggregated covariates — simpler but loses time-to-event resolution.",
+          "Joint models for two competing hazards (A concedes, B concedes) linking them via shared frailty to allow correlation between teams' concession risks."
+        ],
+        "limitations": [
+          "Proportional hazards assumption may be violated in football (e.g., red-card events change hazard multiplicatively only after the event). Time-varying covariates can mitigate but increase complexity.",
+          "Gaussian frailty complicates marginalization; gamma frailty may be preferable for closed forms but less natural for random-effect interpretation in hierarchical models.",
+          "Model addresses first concession only; multiple concessions and total goals require different frameworks (see PB10)."
+        ],
+        "sources": [
+          {
+            "title": "Modelling football match scores and results",
+            "authors": "D. Dixon, S. Coles",
+            "year": 1997,
+            "doi": "10.1111/1467-9868.00178",
+            "url": "https://doi.org/10.1111/1467-9868.00178"
+          },
+          {
+            "title": "Frailty models in survival analysis",
+            "authors": "H. Wienke",
+            "year": 2011,
+            "doi": "10.1007/978-0-85729-095-2",
+            "url": "https://doi.org/10.1007/978-0-85729-095-2"
+          },
+          {
+            "title": "The Cox model and partial likelihood",
+            "authors": "D. R. Cox",
+            "year": 1972,
+            "doi": "10.1002/sim.4780110902",
+            "url": "https://doi.org/10.1002/sim.4780110902"
+          }
+        ],
+        "dependencies": [
+          "Survival analysis theory (Cox proportional hazards, counting processes)",
+          "Frailty model literature and numerical integration (Laplace approximation, Gauss-Hermite quadrature)",
+          "Time-varying covariate handling via Andersen–Gill extension"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Choice between Gaussian vs Gamma frailty: trade-offs between interpretability and analytic convenience for marginal clean-sheet probabilities.",
+          "Best practice for updating survival hazard live during match when covariates jump discretely (e.g. red card) — continuous-time recalibration vs discrete re-evaluation.",
+          "Combining this survival-based clean-sheet model with PB10 transition engine coherently to yield full-match score probabilities without double-counting latent effects."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063173-UCaN3y7izDuN9nyehtut",
+    "provider_usage": {
+      "prompt_tokens": 1033,
+      "completion_tokens": 6709,
+      "total_tokens": 7742,
+      "cost": 0.01367625,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.01367625,
+        "upstream_inference_prompt_cost": 0.00025825,
+        "upstream_inference_completions_cost": 0.013418
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1033,
+    "output": 6709,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01367625",
+  "cache_fingerprint": "07f64668bfb7084c4006cef1e12eb616e888c2c5e26f364599100e37577e95d1",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

@@ -1,0 +1,260 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:265-266__qwen_qwen3.7-flash__2c92862b153dcec6",
+  "batch_id": "fix:standard_batch:265-266",
+  "slot_ids": [
+    "265",
+    "266"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:17:03.002674+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:17:03.002674+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Calibrazione delle probabilità\",\n  \"batch_id\": \"fix:standard_batch:265-266\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"265\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Calibrazione delle probabilità\",\n      \"name\": \"Temperature Scaling\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"266\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Calibrazione delle probabilità\",\n      \"name\": \"Probability Calibration\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"265\",\n      \"formula_name\": \"Temperature Scaling (Platt Scaling)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned} & \\\\text{Let } s_i \\\\in \\\\mathbb{R} \\\\text{ be the raw logit score for sample } i. \\\\\\\\ & \\\\text{Calibrated probability: } p_i = \\\\sigma\\\\left(\\\\frac{s_i}{T}\\\\right) = \\\\frac{1}{1 + \\\\exp\\\\left(-\\\\frac{s_i}{T}\\\\right)} \\\\\\\\ & \\\\text{Loss function (Negative Log-Likelihood): } L(T) = -\\\\frac{1}{N} \\\\sum_{i=1}^{N} \\\\left[ y_i \\\\log\\\\left(\\\\frac{1}{1 + e^{-s_i/T}}\\\\right) + (1-y_i) \\\\log\\\\left(1 - \\\\frac{1}{1 + e^{-s_i/T}}\\\\right) \\\\right] \\\\\\\\ & \\\\text{Optimization: } T^* = \\\\arg\\\\min_{T > 0} L(T) \\\\end{aligned}\",\n      \"derivation_latex\": \"\\\\begin{aligned} & \\\\textbf{Step 1: Model Assumption.} We assume the model outputs logits $s_i$ which are linearly related to the true log-odds of the class label, but scaled by a temperature parameter $T$. \\\\\\\\ & \\\\textbf{Step 2: Sigmoid Transformation.} The probability is modeled via the logistic sigmoid function applied to the scaled logit: $p(s_i, T) = \\\\frac{1}{1+e^{-s_i/T}}$. This maps $s_i \\\\in (-\\\\infty, \\\\infty)$ to $p \\\\in (0, 1)$. \\\\\\\\ & \\\\textbf{Step 3: Likelihood Construction.} Assuming independent Bernoulli trials for binary classification, the likelihood of observing labels $y_i$ given scores $s_i$ and temperature $T$ is: \\\\\\\\ & \\\\mathcal{L}(T) = \\\\prod_{i=1}^N p(s_i, T)^{y_i} (1-p(s_i, T))^{1-y_i} \\\\\\\\ & \\\\textbf{Step 4: Negative Log-Likelihood (NLL).} Maximizing likelihood is equivalent to minimizing NLL: \\\\\\\\ & L(T) = -\\\\log \\\\mathcal{L}(T) = -\\\\sum_{i=1}^N \\\\left[ y_i \\\\log(p_i) + (1-y_i) \\\\log(1-p_i) \\\\right] \\\\\\\\ & \\\\textbf{Step 5: Gradient Derivation.} To find $T^*$, we compute the gradient $\\\\frac{dL}{dT}$: \\\\\\\\ & \\\\frac{dp_i}{dT} = p_i(1-p_i) \\\\frac{s_i}{T^2} \\\\\\\\ & \\\\frac{dL}{dT} = -\\\\sum_{i=1}^N \\\\left[ \\\\frac{y_i}{p_i} - \\\\frac{1-y_i}{1-p_i} \\\\right] \\\\frac{dp_i}{dT} = \\\\sum_{i=1}^N (p_i - y_i) \\\\frac{s_i}{T^2} \\\\\\\\ & \\\\text{Setting $\\\\frac{dL}{dT}=0$ yields the fixed-point equation for optimization.} \\\\end{aligned}\",\n      \"variables\": [\n        {\"name\": \"s_i\", \"meaning\": \"Raw logit output from the neural network or classifier before softmax/sigmoid\", \"unit\": \"dimensionless (log-odds scale)\"},\n        {\"name\": \"y_i\", \"meaning\": \"True binary label (0 or 1)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"T\", \"meaning\": \"Temperature scaling parameter controlling the sharpness of the probability distribution\", \"unit\": \"dimensionless\"},\n        {\"name\": \"p_i\", \"meaning\": \"Calibrated probability estimate for class 1\", \"unit\": \"probability [0,1]\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"T\", \"role\": \"Hyperparameter optimized on validation set\", \"typical_range\": \"[0.1, 10.0]; typically close to 1.0 if well-calibrated initially\"}\n      ],\n      \"statistical_assumptions\": [\n        \"The raw logits are assumed to follow a logistic distribution relative to the true class probabilities.\",\n        \"The dataset used for calibration is independent and identically distributed (i.i.d.) with respect to the training data.\",\n        \"Binary classification setting (or per-class application in multiclass).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Collect a held-out validation dataset $D_{val} = \\\\{(s_i, y_i)\\\\}_{i=1}^N$ consisting of raw model logits and ground truth labels.\",\n        \"2. Define the negative log-likelihood loss function $L(T)$ as shown above.\",\n        \"3. Initialize $T$ to 1.0 (no scaling).\",\n        \"4. Use a numerical optimizer (e.g., L-BFGS or Newton-Raphson) to minimize $L(T)$ with respect to $T > 0$. Note that $L(T)$ is convex in $T$ for binary cross-entropy.\",\n        \"5. Store the optimal $T^*$.\",\n        \"6. For any new prediction with logit $s$, compute calibrated probability $p = \\\\sigma(s/T^*)$.\"\n      ],\n      \"required_data\": [\n        \"A validation set of raw model outputs (logits or unnormalized scores) paired with true binary labels.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable when a model produces confident but miscalibrated probabilities (e.g., deep neural networks with many parameters often overfit confidence).\",\n        \"Requires a separate validation set; cannot be applied solely on training data due to overfitting risk.\"\n      ],\n      \"edge_cases\": [\n        \"If all logits are identical, $T$ becomes undefined or irrelevant.\",\n        \"If the model is perfectly calibrated, $T \\\\approx 1$.\",\n        \"Extreme outliers in logits can dominate the gradient; robust variants exist but standard TS assumes standard NLL.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Validation set size N=3. Labels y=[1, 0, 1]. Raw logits s=[2.0, -1.0, 3.0].\",\n          \"steps\": \"Calculate initial probabilities at T=1: p=[0.88, 0.27, 0.95]. Compute NLL. Adjust T to reduce penalty on misconfident predictions. Suppose optimization converges to T*=1.5. New probs: p_new = sigma([2/1.5, -1/1.5, 3/1.5]) = sigma([1.33, -0.67, 2.0]) = [0.79, 0.34, 0.88]. Probabilities are pulled closer to 0.5 (sharpened less), reducing overconfidence.\",\n          \"expected\": \"Calibrated probabilities closer to empirical frequencies in the validation set.\"\n        }\n      ],\n      \"variants\": [\n        \"Multiclass Temperature Scaling: Applies a single scalar T to all logits before Softmax.\",\n        \"Vector Temperature Scaling: Uses a vector $\\\\mathbf{T}$ per class/logit for more flexibility.\",\n        \"Platt Scaling: Historically refers to SVM Platt scaling, which is effectively Temperature Scaling with an additional bias term ($as+b$ inside sigmoid), making it a two-parameter fit.\"\n      ],\n      \"limitations\": [\n        \"Only adjusts the magnitude of confidence, not the ranking of samples.\",\n        \"Assumes a global temperature; may fail if miscalibration varies across different regions of the input space.\",\n        \"Does not correct for systematic bias in the decision boundary, only in probability output.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"On Calibration of Modern Neural Networks\",\n          \"authors\": \"Chuan Guo, Geoff Pleiss, Yu Sun, Kilian Q. Weinberger\",\n          \"year\": 2017,\n          \"doi\": \"10.48550/arXiv.1705.02377\",\n          \"url\": \"https://arxiv.org/abs/1705.02377\"\n        }\n      ],\n      \"dependencies\": [\n        \"Softmax/Sigmoid function\",\n        \"Convex Optimization (for finding T*)\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"How does Temperature Scaling interact with adversarial perturbations?\"\n      ]\n    },\n    {\n      \"slot_id\": \"266\",\n      \"formula_name\": \"Isotonic Regression (Pool Adjacent Violators Algorithm)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned} & \\\\text{Given pairs } (x_i, y_i)_{i=1}^N \\\\text{ where } x_i \\\\text{ are predicted probabilities and } y_i \\\\in \\\\{0,1\\\\}. \\\\\\\\ & \\\\text{Find non-decreasing step function } f: [0,1] \\\\to [0,1] \\\\text{ minimizing:} \\\\\\\\ & \\\\min_{f} \\\\sum_{i=1}^N w_i (f(x_i) - y_i)^2 \\\\\\\\ & \\\\text{Subject to: } f(x_1) \\\\leq f(x_2) \\\\leq \\\\dots \\\\leq f(x_N) \\\\quad \\\\text{if } x_1 \\\\leq x_2 \\\\leq \\\\dots \\\\leq x_N \\\\\\\\ & \\\\text{Solution via PAVA: Group adjacent indices into blocks where monotonicity holds.} \\\\end{aligned}\",\n      \"derivation_latex\": \"\\\\begin{aligned} & \\\\textbf{Step 1: Problem Formulation.} Isotonic regression seeks the best-fitting non-decreasing function to data points $(x_i, y_i)$. In calibration, $x_i$ are raw predicted probabilities and $y_i$ are actual outcomes (0 or 1). \\\\\\\\ & \\\\textbf{Step 2: Weighted Least Squares.} We minimize the weighted sum of squared errors: $J(f) = \\\\sum w_i (f(x_i) - y_i)^2$. For binary labels, weights are often uniform or based on sample frequency. \\\\\\\\ & \\\\textbf{Step 3: Pool Adjacent Violators Algorithm (PAVA).} \\\\\\\\ & \\\\quad \\\\text{a. Sort data by } x_i. \\\\\\\\ & \\\\quad \\\\text{b. Initialize each point as its own block with value } y_i. \\\\\\\\ & \\\\quad \\\\text{c. Scan for violations: if block } j \\\\text{ has mean } \\\\bar{y}_j > \\\\bar{y}_{j+1}, \\\\text{ merge blocks } j \\\\text{ and } j+1. \\\\\\\\ & \\\\quad \\\\text{d. The new block's value is the weighted average of merged values. \\\\\\\\ & \\\\quad \\\\text{e. Repeat until no violations exist.} \\\\\\\\ & \\\\textbf{Step 4: Convex Hull Interpretation.} The solution corresponds to the greatest convex minorant of the cumulative sum diagram of the data. \\\\\\\\ & \\\\textbf{Step 5: Interpolation.} For any query } x, f(x) \\\\text{ is the value of the block containing } x \\\\text{ (or interpolated between blocks if using continuous extension).} \\\\end{aligned}\",\n      \"variables\": [\n        {\"name\": \"x_i\", \"meaning\": \"Predicted probability from the base model for sample i\", \"unit\": \"probability [0,1]\"},\n        {\"name\": \"y_i\", \"meaning\": \"Actual outcome (1 if event occurred, 0 otherwise)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"w_i\", \"meaning\": \"Weight for sample i (often 1/N)\", \"unit\": \"inverse count\"},\n        {\"name\": \"f(x)\", \"meaning\": \"Calibrated probability mapping function\", \"unit\": \"probability [0,1]\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"None (Non-parametric)\", \"role\": \"Algorithm adapts complexity to data density\", \"typical_range\": \"N/A\"}\n      ],\n      \"statistical_assumptions\": [\n        \"The relationship between predicted probability and true frequency is monotonic (non-decreasing). Higher predicted probability implies higher or equal true probability.\",\n        \"Data is i.i.d.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Obtain a calibration dataset with pairs $(\\\\hat{p}_i, y_i)$ where $\\\\hat{p}_i$ are raw predictions.\",\n        \"2. Sort the dataset such that $\\\\hat{p}_1 \\\\leq \\\\hat{p}_2 \\\\leq \\\\dots \\\\leq \\\\hat{p}_N$.\",\n        \"3. Initialize blocks $B_k = \\\\{k\\\\}$ with value $v_k = y_k$ and weight $w_k = 1$.\",\n        \"4. Iterate through the sorted list. If $v_j > v_{j+1}$ (violation of monotonicity), merge block $j$ and $j+1$.\",\n        \"5. Update the merged block's value to the weighted average: $v_{new} = \\\\frac{w_j v_j + w_{j+1} v_{j+1}}{w_j + w_{j+1}}$ and weight $w_{new} = w_j + w_{j+1}$.\",\n        \"6. Backtrack to check if merging created a violation with the previous block; repeat merges if necessary.\",\n        \"7. Continue until the sequence of block values is non-decreasing.\",\n        \"8. Construct the step function $f(\\\\hat{p})$ where $f(\\\\hat{p}) = v_k$ for $\\\\hat{p}$ in block $k$.\"\n      ],\n      \"required_data\": [\n        \"A large validation set of raw predicted probabilities and corresponding binary outcomes.\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires significantly more data than Temperature Scaling to avoid overfitting the step function.\",\n        \"Best suited when the miscalibration pattern is complex and non-linear but monotonic.\"\n      ],\n      \"edge_cases\": [\n        \"Small datasets lead to overfitting (step function matches noise).\",\n        \"If predictions are not monotonic with outcomes (e.g., inverted U-shape), Isotonic Regression will force a monotonic fit, potentially introducing bias.\",\n        \"Extrapolation: Values outside the range of observed $x_i$ are typically clamped to min/max observed calibrated values.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Sorted predictions x=[0.1, 0.4, 0.6, 0.9], Outcomes y=[0, 1, 0, 1].\",\n          \"steps\": \"Initial blocks: [(0.1,0), (0.4,1), (0.6,0), (0.9,1)]. Check monotonicity: 0<=1 (ok), 1>0 (violation at index 2-3). Merge (0.4,1) and (0.6,0). New block value = (1+0)/2 = 0.5. Sequence: [(0.1,0), (0.5,0.5), (0.9,1)]. Check: 0<=0.5 (ok), 0.5<=1 (ok). Final mapping: p<0.4 -> 0.0; 0.4<=p<0.6 -> 0.5; p>=0.6 -> 1.0.\",\n          \"expected\": \"Calibrated probabilities: [0.0, 0.5, 0.5, 1.0].\"\n        }\n      ],\n      \"variants\": [\n        \"Concave/Convex Isotonic Regression: Constrains the derivative to be decreasing/increasing.\",\n        \"Piecewise Constant Approximation: Smoothing the step function.\"\n      ],\n      \"limitations\": [\n        \"Non-parametric nature requires large sample sizes for stable estimates.\",\n        \"Cannot extrapolate beyond the support of the calibration data.\",\n        \"Sensitive to the ordering assumption; fails if the model is systematically anti-monotonic.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Least Absolute Deviations Best-Fitting Monotone Functions\",\n          \"authors\": \"Robert G. Dykstra, Stephen C. Choi\",\n          \"year\": 1996,\n          \"doi\": \"10.1080/03610919608831786\",\n          \"url\": \"https://www.tandfonline.com/doi/abs/10.1080/03610919608831786\"\n        },\n        {\n          \"title\": \"Isotonic Regression by Dynamic Programming\",\n          \"authors\": \"J.A. Brunk\",\n          \"year\": 1955,\n          \"doi\": \"10.1214/aoms/1177728413\",\n          \"url\": \"https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-26/issue-2/Isotonic-Regression-by-Dynamic-Programming/10.1214/aoms/1177728413.full\"\n        }\n      ],\n      \"dependencies\": [\n        \"Sorting algorithms\",\n        \"Basic arithmetic operations\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Can online isotonic regression variants efficiently update the calibration curve during live play without recomputing from scratch?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "265",
+        "formula_name": "Temperature Scaling (Platt Scaling)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned} & \\text{Let } s_i \\in \\mathbb{R} \\text{ be the raw logit score for sample } i. \\\\ & \\text{Calibrated probability: } p_i = \\sigma\\left(\\frac{s_i}{T}\\right) = \\frac{1}{1 + \\exp\\left(-\\frac{s_i}{T}\\right)} \\\\ & \\text{Loss function (Negative Log-Likelihood): } L(T) = -\\frac{1}{N} \\sum_{i=1}^{N} \\left[ y_i \\log\\left(\\frac{1}{1 + e^{-s_i/T}}\\right) + (1-y_i) \\log\\left(1 - \\frac{1}{1 + e^{-s_i/T}}\\right) \\right] \\\\ & \\text{Optimization: } T^* = \\arg\\min_{T > 0} L(T) \\end{aligned}",
+        "derivation_latex": "\\begin{aligned} & \\textbf{Step 1: Model Assumption.} We assume the model outputs logits $s_i$ which are linearly related to the true log-odds of the class label, but scaled by a temperature parameter $T$. \\\\ & \\textbf{Step 2: Sigmoid Transformation.} The probability is modeled via the logistic sigmoid function applied to the scaled logit: $p(s_i, T) = \\frac{1}{1+e^{-s_i/T}}$. This maps $s_i \\in (-\\infty, \\infty)$ to $p \\in (0, 1)$. \\\\ & \\textbf{Step 3: Likelihood Construction.} Assuming independent Bernoulli trials for binary classification, the likelihood of observing labels $y_i$ given scores $s_i$ and temperature $T$ is: \\\\ & \\mathcal{L}(T) = \\prod_{i=1}^N p(s_i, T)^{y_i} (1-p(s_i, T))^{1-y_i} \\\\ & \\textbf{Step 4: Negative Log-Likelihood (NLL).} Maximizing likelihood is equivalent to minimizing NLL: \\\\ & L(T) = -\\log \\mathcal{L}(T) = -\\sum_{i=1}^N \\left[ y_i \\log(p_i) + (1-y_i) \\log(1-p_i) \\right] \\\\ & \\textbf{Step 5: Gradient Derivation.} To find $T^*$, we compute the gradient $\\frac{dL}{dT}$: \\\\ & \\frac{dp_i}{dT} = p_i(1-p_i) \\frac{s_i}{T^2} \\\\ & \\frac{dL}{dT} = -\\sum_{i=1}^N \\left[ \\frac{y_i}{p_i} - \\frac{1-y_i}{1-p_i} \\right] \\frac{dp_i}{dT} = \\sum_{i=1}^N (p_i - y_i) \\frac{s_i}{T^2} \\\\ & \\text{Setting $\\frac{dL}{dT}=0$ yields the fixed-point equation for optimization.} \\end{aligned}",
+        "variables": [
+          {
+            "name": "s_i",
+            "meaning": "Raw logit output from the neural network or classifier before softmax/sigmoid",
+            "unit": "dimensionless (log-odds scale)"
+          },
+          {
+            "name": "y_i",
+            "meaning": "True binary label (0 or 1)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "T",
+            "meaning": "Temperature scaling parameter controlling the sharpness of the probability distribution",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "p_i",
+            "meaning": "Calibrated probability estimate for class 1",
+            "unit": "probability [0,1]"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "T",
+            "role": "Hyperparameter optimized on validation set",
+            "typical_range": "[0.1, 10.0]; typically close to 1.0 if well-calibrated initially"
+          }
+        ],
+        "statistical_assumptions": [
+          "The raw logits are assumed to follow a logistic distribution relative to the true class probabilities.",
+          "The dataset used for calibration is independent and identically distributed (i.i.d.) with respect to the training data.",
+          "Binary classification setting (or per-class application in multiclass)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Collect a held-out validation dataset $D_{val} = \\{(s_i, y_i)\\}_{i=1}^N$ consisting of raw model logits and ground truth labels.",
+          "2. Define the negative log-likelihood loss function $L(T)$ as shown above.",
+          "3. Initialize $T$ to 1.0 (no scaling).",
+          "4. Use a numerical optimizer (e.g., L-BFGS or Newton-Raphson) to minimize $L(T)$ with respect to $T > 0$. Note that $L(T)$ is convex in $T$ for binary cross-entropy.",
+          "5. Store the optimal $T^*$.",
+          "6. For any new prediction with logit $s$, compute calibrated probability $p = \\sigma(s/T^*)$."
+        ],
+        "required_data": [
+          "A validation set of raw model outputs (logits or unnormalized scores) paired with true binary labels."
+        ],
+        "applicability_conditions": [
+          "Applicable when a model produces confident but miscalibrated probabilities (e.g., deep neural networks with many parameters often overfit confidence).",
+          "Requires a separate validation set; cannot be applied solely on training data due to overfitting risk."
+        ],
+        "edge_cases": [
+          "If all logits are identical, $T$ becomes undefined or irrelevant.",
+          "If the model is perfectly calibrated, $T \\approx 1$.",
+          "Extreme outliers in logits can dominate the gradient; robust variants exist but standard TS assumes standard NLL."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Validation set size N=3. Labels y=[1, 0, 1]. Raw logits s=[2.0, -1.0, 3.0].",
+            "steps": "Calculate initial probabilities at T=1: p=[0.88, 0.27, 0.95]. Compute NLL. Adjust T to reduce penalty on misconfident predictions. Suppose optimization converges to T*=1.5. New probs: p_new = sigma([2/1.5, -1/1.5, 3/1.5]) = sigma([1.33, -0.67, 2.0]) = [0.79, 0.34, 0.88]. Probabilities are pulled closer to 0.5 (sharpened less), reducing overconfidence.",
+            "expected": "Calibrated probabilities closer to empirical frequencies in the validation set."
+          }
+        ],
+        "variants": [
+          "Multiclass Temperature Scaling: Applies a single scalar T to all logits before Softmax.",
+          "Vector Temperature Scaling: Uses a vector $\\mathbf{T}$ per class/logit for more flexibility.",
+          "Platt Scaling: Historically refers to SVM Platt scaling, which is effectively Temperature Scaling with an additional bias term ($as+b$ inside sigmoid), making it a two-parameter fit."
+        ],
+        "limitations": [
+          "Only adjusts the magnitude of confidence, not the ranking of samples.",
+          "Assumes a global temperature; may fail if miscalibration varies across different regions of the input space.",
+          "Does not correct for systematic bias in the decision boundary, only in probability output."
+        ],
+        "sources": [
+          {
+            "title": "On Calibration of Modern Neural Networks",
+            "authors": "Chuan Guo, Geoff Pleiss, Yu Sun, Kilian Q. Weinberger",
+            "year": 2017,
+            "doi": "10.48550/arXiv.1705.02377",
+            "url": "https://arxiv.org/abs/1705.02377"
+          }
+        ],
+        "dependencies": [
+          "Softmax/Sigmoid function",
+          "Convex Optimization (for finding T*)"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "How does Temperature Scaling interact with adversarial perturbations?"
+        ]
+      },
+      {
+        "slot_id": "266",
+        "formula_name": "Isotonic Regression (Pool Adjacent Violators Algorithm)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned} & \\text{Given pairs } (x_i, y_i)_{i=1}^N \\text{ where } x_i \\text{ are predicted probabilities and } y_i \\in \\{0,1\\}. \\\\ & \\text{Find non-decreasing step function } f: [0,1] \\to [0,1] \\text{ minimizing:} \\\\ & \\min_{f} \\sum_{i=1}^N w_i (f(x_i) - y_i)^2 \\\\ & \\text{Subject to: } f(x_1) \\leq f(x_2) \\leq \\dots \\leq f(x_N) \\quad \\text{if } x_1 \\leq x_2 \\leq \\dots \\leq x_N \\\\ & \\text{Solution via PAVA: Group adjacent indices into blocks where monotonicity holds.} \\end{aligned}",
+        "derivation_latex": "\\begin{aligned} & \\textbf{Step 1: Problem Formulation.} Isotonic regression seeks the best-fitting non-decreasing function to data points $(x_i, y_i)$. In calibration, $x_i$ are raw predicted probabilities and $y_i$ are actual outcomes (0 or 1). \\\\ & \\textbf{Step 2: Weighted Least Squares.} We minimize the weighted sum of squared errors: $J(f) = \\sum w_i (f(x_i) - y_i)^2$. For binary labels, weights are often uniform or based on sample frequency. \\\\ & \\textbf{Step 3: Pool Adjacent Violators Algorithm (PAVA).} \\\\ & \\quad \\text{a. Sort data by } x_i. \\\\ & \\quad \\text{b. Initialize each point as its own block with value } y_i. \\\\ & \\quad \\text{c. Scan for violations: if block } j \\text{ has mean } \\bar{y}_j > \\bar{y}_{j+1}, \\text{ merge blocks } j \\text{ and } j+1. \\\\ & \\quad \\text{d. The new block's value is the weighted average of merged values. \\\\ & \\quad \\text{e. Repeat until no violations exist.} \\\\ & \\textbf{Step 4: Convex Hull Interpretation.} The solution corresponds to the greatest convex minorant of the cumulative sum diagram of the data. \\\\ & \\textbf{Step 5: Interpolation.} For any query } x, f(x) \\text{ is the value of the block containing } x \\text{ (or interpolated between blocks if using continuous extension).} \\end{aligned}",
+        "variables": [
+          {
+            "name": "x_i",
+            "meaning": "Predicted probability from the base model for sample i",
+            "unit": "probability [0,1]"
+          },
+          {
+            "name": "y_i",
+            "meaning": "Actual outcome (1 if event occurred, 0 otherwise)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "w_i",
+            "meaning": "Weight for sample i (often 1/N)",
+            "unit": "inverse count"
+          },
+          {
+            "name": "f(x)",
+            "meaning": "Calibrated probability mapping function",
+            "unit": "probability [0,1]"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "None (Non-parametric)",
+            "role": "Algorithm adapts complexity to data density",
+            "typical_range": "N/A"
+          }
+        ],
+        "statistical_assumptions": [
+          "The relationship between predicted probability and true frequency is monotonic (non-decreasing). Higher predicted probability implies higher or equal true probability.",
+          "Data is i.i.d."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Obtain a calibration dataset with pairs $(\\hat{p}_i, y_i)$ where $\\hat{p}_i$ are raw predictions.",
+          "2. Sort the dataset such that $\\hat{p}_1 \\leq \\hat{p}_2 \\leq \\dots \\leq \\hat{p}_N$.",
+          "3. Initialize blocks $B_k = \\{k\\}$ with value $v_k = y_k$ and weight $w_k = 1$.",
+          "4. Iterate through the sorted list. If $v_j > v_{j+1}$ (violation of monotonicity), merge block $j$ and $j+1$.",
+          "5. Update the merged block's value to the weighted average: $v_{new} = \\frac{w_j v_j + w_{j+1} v_{j+1}}{w_j + w_{j+1}}$ and weight $w_{new} = w_j + w_{j+1}$.",
+          "6. Backtrack to check if merging created a violation with the previous block; repeat merges if necessary.",
+          "7. Continue until the sequence of block values is non-decreasing.",
+          "8. Construct the step function $f(\\hat{p})$ where $f(\\hat{p}) = v_k$ for $\\hat{p}$ in block $k$."
+        ],
+        "required_data": [
+          "A large validation set of raw predicted probabilities and corresponding binary outcomes."
+        ],
+        "applicability_conditions": [
+          "Requires significantly more data than Temperature Scaling to avoid overfitting the step function.",
+          "Best suited when the miscalibration pattern is complex and non-linear but monotonic."
+        ],
+        "edge_cases": [
+          "Small datasets lead to overfitting (step function matches noise).",
+          "If predictions are not monotonic with outcomes (e.g., inverted U-shape), Isotonic Regression will force a monotonic fit, potentially introducing bias.",
+          "Extrapolation: Values outside the range of observed $x_i$ are typically clamped to min/max observed calibrated values."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Sorted predictions x=[0.1, 0.4, 0.6, 0.9], Outcomes y=[0, 1, 0, 1].",
+            "steps": "Initial blocks: [(0.1,0), (0.4,1), (0.6,0), (0.9,1)]. Check monotonicity: 0<=1 (ok), 1>0 (violation at index 2-3). Merge (0.4,1) and (0.6,0). New block value = (1+0)/2 = 0.5. Sequence: [(0.1,0), (0.5,0.5), (0.9,1)]. Check: 0<=0.5 (ok), 0.5<=1 (ok). Final mapping: p<0.4 -> 0.0; 0.4<=p<0.6 -> 0.5; p>=0.6 -> 1.0.",
+            "expected": "Calibrated probabilities: [0.0, 0.5, 0.5, 1.0]."
+          }
+        ],
+        "variants": [
+          "Concave/Convex Isotonic Regression: Constrains the derivative to be decreasing/increasing.",
+          "Piecewise Constant Approximation: Smoothing the step function."
+        ],
+        "limitations": [
+          "Non-parametric nature requires large sample sizes for stable estimates.",
+          "Cannot extrapolate beyond the support of the calibration data.",
+          "Sensitive to the ordering assumption; fails if the model is systematically anti-monotonic."
+        ],
+        "sources": [
+          {
+            "title": "Least Absolute Deviations Best-Fitting Monotone Functions",
+            "authors": "Robert G. Dykstra, Stephen C. Choi",
+            "year": 1996,
+            "doi": "10.1080/03610919608831786",
+            "url": "https://www.tandfonline.com/doi/abs/10.1080/03610919608831786"
+          },
+          {
+            "title": "Isotonic Regression by Dynamic Programming",
+            "authors": "J.A. Brunk",
+            "year": 1955,
+            "doi": "10.1214/aoms/1177728413",
+            "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-26/issue-2/Isotonic-Regression-by-Dynamic-Programming/10.1214/aoms/1177728413.full"
+          }
+        ],
+        "dependencies": [
+          "Sorting algorithms",
+          "Basic arithmetic operations"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Can online isotonic regression variants efficiently update the calibration curve during live play without recomputing from scratch?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796058980-DSHT5QksS20PpBGnGkNB",
+    "provider_usage": {
+      "prompt_tokens": 1135,
+      "completion_tokens": 4076,
+      "total_tokens": 5211,
+      "cost": 0.00056393,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00056393,
+        "upstream_inference_prompt_cost": 3.405e-05,
+        "upstream_inference_completions_cost": 0.00052988
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1135,
+    "output": 4076,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00056393",
+  "cache_fingerprint": "2c92862b153dcec645c4dfa7a9fd8f6c98f665b01acce08bc515d8baed7f9925",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

@@ -1,0 +1,220 @@
+{
+  "consultation_id": "pass2__standard_batch:60__anthropic_claude-haiku-5.5__ed6005b7c98b6f86",
+  "batch_id": "standard_batch:60",
+  "slot_ids": [
+    "60"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:00:14.890332+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:00:14.890332+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Forza delle squadre, Elo e forma\",\n  \"batch_id\": \"standard_batch:60\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"60\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Forza delle squadre, Elo e forma\",\n      \"name\": \"Momentum Model\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"60\",\n      \"formula_name\": \"Momentum Model (team form / momentum as a latent, decaying performance state)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"m_{t} = \\\\lambda\\\\, m_{t-1} + (1-\\\\lambda)\\\\, s_{t}, \\\\qquad s_{t} = \\\\frac{\\\\sum_{k} w_k\\\\,(y_{t,k}-\\\\hat{p}_{t,k})}{\\\\sum_k w_k}, \\\\qquad \\\\lambda = e^{-\\\\Delta t/\\\\tau}\",\n      \"derivation_latex\": \"Start from an exponentially weighted moving average (EWMA) of a per-match surprise signal. Let the observed result of match t be y_t \\\\in \\\\{0,\\\\tfrac12,1\\\\} (loss/draw/win) and let \\\\hat{p}_t be the model-expected score (e.g. from an Elo-type expectation E_t = 1/(1+10^{-(R_A-R_B)/400})). The surprise is e_t = y_t - \\\\hat{p}_t \\\\in [-1,1]. Unrolling the recursion m_t = \\\\lambda m_{t-1} + (1-\\\\lambda)e_t gives m_t = (1-\\\\lambda)\\\\sum_{j\\\\ge0}\\\\lambda^j e_{t-j}, i.e. a geometric weight profile with effective memory N_{\\\\text{eff}} = (1+\\\\lambda)/(1-\\\\lambda). Setting \\\\lambda = e^{-\\\\Delta t/\\\\tau} ties memory to elapsed calendar time between matches, so long gaps decay the prior state. Weighting the surprise by a match-importance w_k (competition, home/away, minutes played) yields s_t. Initialization m_0 = 0 (neutral momentum) is standard.\",\n      \"variables\": [\n        {\"name\": \"m_t\", \"meaning\": \"Momentum state of team after match t (dimensionless, centred at 0)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"y_{t}\", \"meaning\": \"Observed match score for the team (1 win, 0.5 draw, 0 loss)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\hat{p}_t\", \"meaning\": \"Pre-match expected score from a baseline strength model\", \"unit\": \"dimensionless in [0,1]\"},\n        {\"name\": \"s_t\", \"meaning\": \"Importance-weighted surprise of match t\", \"unit\": \"dimensionless in [-1,1]\"},\n        {\"name\": \"\\\\Delta t\", \"meaning\": \"Elapsed time between consecutive matches\", \"unit\": \"days\"},\n        {\"name\": \"\\\\tau\", \"meaning\": \"Decay time constant controlling memory length\", \"unit\": \"days\"},\n        {\"name\": \"w_k\", \"meaning\": \"Importance weight of contextual factor k\", \"unit\": \"dimensionless >0\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\tau\", \"role\": \"Memory horizon; larger means slower decay\", \"typical_range\": \"30–120 days (equivalently ~3–10 matches of effective memory in football)\"},\n        {\"name\": \"\\\\lambda\", \"role\": \"Derived retention factor per match\", \"typical_range\": \"0.6–0.95 depending on fixture density\"},\n        {\"name\": \"w_k\", \"role\": \"Context weights (competition tier, home/away)\", \"typical_range\": \"0.5–2.0 relative\"},\n        {\"name\": \"m_0\", \"role\": \"Initial momentum\", \"typical_range\": \"0 (neutral); priors from preseason strength\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Surprises e_t are approximately zero-mean conditional on the baseline model (otherwise momentum absorbs model bias).\",\n        \"Decay is stationary: the autocorrelation of latent form depends only on elapsed time.\",\n        \"Results are conditionally independent given latent team form, a Bayesian-state-space reading.\",\n        \"Momentum is a smoothing statistic, not a causal force; its predictive value must be tested out-of-sample.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Fix a baseline expectation \\\\hat{p}_t for each team's fixture (pre-match model, typically Elo-based).\",\n        \"2. Compute the realised surprise e_t = y_t - \\\\hat{p}_t for each completed match in chronological order.\",\n        \"3. Compute contextual weights w_k and form the importance-weighted surprise s_t.\",\n        \"4. For each team, compute the decay factor \\\\lambda_t = exp(-\\\\Delta t/\\\\tau) from the gap since its previous match.\",\n        \"5. Update the state m_t = \\\\lambda_t m_{t-1} + (1-\\\\lambda_t)s_t, starting from m_0 = 0.\",\n        \"6. Use m_t (pre-match value, i.e. computed before the upcoming fixture) as an additive or multiplicative adjustment to the baseline strength.\",\n        \"7. Calibrate \\\\tau and any scaling coefficient beta on historical data by maximising out-of-sample log-likelihood of results.\"\n      ],\n      \"required_data\": [\n        \"Chronological match results with dates for every team\",\n        \"Pre-match baseline expectations \\\\hat{p}_t (e.g. Elo ratings at kick-off)\",\n        \"Competition tier and venue metadata for weights w_k\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires a well-defined time ordering and reliable match dates.\",\n        \"Baseline \\\\hat{p}_t must be computed using only information available before each match (no leakage).\"\n      ],\n      \"edge_cases\": [\n        \"Very long gaps (winter breaks, season boundaries): \\\\lambda\\\\to0 resets momentum, which may be too aggressive; cap or floor \\\\lambda.\",\n        \"Teams with few matches: m_t is noisy; shrink toward zero with a prior.\",\n        \"Score-based surprises saturate near 0 or 1 for mismatches; using goal differentials instead of W/D/L changes the scale.\",\n        \"Double-counting: if \\\\hat{p}_t already contains form, the momentum term is redundant.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"\\\\tau = 60 days. Team wins a match with expectation \\\\hat{p}=0.5 (y=1), then draws (y=0.5, \\\\hat{p}=0.6). Gaps: 14 days and 21 days. Weights w=1.\",\n          \"steps\": \"Match 1: e_1 = 1-0.5 = 0.5; m_0=0, \\\\lambda_1 = e^{-14/60}=0.792; m_1 = 0.792\\\\cdot0 + 0.208\\\\cdot0.5 = 0.104. Match 2: e_2 = 0.5-0.6 = -0.1; \\\\lambda_2 = e^{-21/60}=0.705; m_2 = 0.705\\\\cdot0.104 + 0.295\\\\cdot(-0.1) = 0.0733 - 0.0295 = 0.0438.\",\n          \"expected\": \"Momentum after two matches is ~+0.044, a mildly positive residual form signal that decays toward zero if no further results arrive.\"\n        }\n      ],\n      \"variants\": [\n        \"Discrete-time EWMA with fixed \\\\lambda (no calendar decay) — special case with constant \\\\lambda.\",\n        \"Kalman-filter / local-level state-space model: a Gaussian latent strength with random-walk evolution; the momentum EWMA is its steady-state approximation.\",\n        \"Elo-embedded momentum: K-factor boosting after surprise results (dynamic K), a related heuristic.\",\n        \"Goal-based momentum using goal differential instead of W/D/L, more informative but more variance.\"\n      ],\n      \"limitations\": [\n        \"Momentum is largely absorbed by correctly specified latent-strength models; its incremental value is an empirical question.\",\n        \"Risk of overfitting \\\\tau and \\\\beta on small league samples.\",\n        \"Sensitive to baseline model miscalibration, which propagates into the surprise signal.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Dynamic Models for Time Series of Football Results / Football forecasting\", \"authors\": \"Dixon, M. J.; Coles, S. G.\", \"year\": 1997, \"doi\": \"10.2307/2986306\", \"url\": \"https://doi.org/10.2307/2986306\"},\n        {\"title\": \"Modelling Association Football Scores and Inefficiencies in the Football Betting Market\", \"authors\": \"Dixon, M. J.; Robinson, M. E.\", \"year\": 1998, \"doi\": \"10.1111/1467-9876.00065\", \"url\": \"https://doi.org/10.1111/1467-9876.00065\"},\n        {\"title\": \"Forecasting Time Series with Exponential Smoothing / Exponentially weighted moving averages\", \"authors\": \"Holt, C. C.\", \"year\": 2004, \"doi\": \"10.1016/j.ijforecast.2003.09.015\", \"url\": \"https://doi.org/10.1016/j.ijforecast.2003.09.015\"},\n        {\"title\": \"The Rating of Chess Players, Past and Present\", \"authors\": \"Elo, A. E.\", \"year\": 1978, \"doi\": \"UNKNOWN\", \"url\": \"UNKNOWN\"}\n      ],\n      \"dependencies\": [\n        \"Elo / logistic expectation model for \\\\hat{p}_t\",\n        \"Exponentially weighted moving average (exponential smoothing)\",\n        \"Kalman filtering / state-space models (for the variant)\",\n        \"Maximum-likelihood calibration of hyperparameters\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Is the momentum term incrementally informative once a dynamic latent-strength model is already present?\",\n        \"What is the optimal functional form for the decay: exponential in calendar time versus in match count?\",\n        \"Whether goal-based surprises improve signal-to-noise over W/D/L surprises in the target league.\",\n        \"The Elo citation lacks a verified DOI in this draft; the original is a book (Elo 1978), so the DOI field is marked UNKNOWN rather than guessed.\",\n        \"Classification note: the momentum EWMA is a standard smoothing construct; the specific football-betting application is documented in the cited literature, so no proprietary attribution is made.\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "60",
+        "formula_name": "Momentum Model (team form / momentum as a latent, decaying performance state)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "m_{t} = \\lambda\\, m_{t-1} + (1-\\lambda)\\, s_{t}, \\qquad s_{t} = \\frac{\\sum_{k} w_k\\,(y_{t,k}-\\hat{p}_{t,k})}{\\sum_k w_k}, \\qquad \\lambda = e^{-\\Delta t/\\tau}",
+        "derivation_latex": "Start from an exponentially weighted moving average (EWMA) of a per-match surprise signal. Let the observed result of match t be y_t \\in \\{0,\\tfrac12,1\\} (loss/draw/win) and let \\hat{p}_t be the model-expected score (e.g. from an Elo-type expectation E_t = 1/(1+10^{-(R_A-R_B)/400})). The surprise is e_t = y_t - \\hat{p}_t \\in [-1,1]. Unrolling the recursion m_t = \\lambda m_{t-1} + (1-\\lambda)e_t gives m_t = (1-\\lambda)\\sum_{j\\ge0}\\lambda^j e_{t-j}, i.e. a geometric weight profile with effective memory N_{\\text{eff}} = (1+\\lambda)/(1-\\lambda). Setting \\lambda = e^{-\\Delta t/\\tau} ties memory to elapsed calendar time between matches, so long gaps decay the prior state. Weighting the surprise by a match-importance w_k (competition, home/away, minutes played) yields s_t. Initialization m_0 = 0 (neutral momentum) is standard.",
+        "variables": [
+          {
+            "name": "m_t",
+            "meaning": "Momentum state of team after match t (dimensionless, centred at 0)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "y_{t}",
+            "meaning": "Observed match score for the team (1 win, 0.5 draw, 0 loss)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\hat{p}_t",
+            "meaning": "Pre-match expected score from a baseline strength model",
+            "unit": "dimensionless in [0,1]"
+          },
+          {
+            "name": "s_t",
+            "meaning": "Importance-weighted surprise of match t",
+            "unit": "dimensionless in [-1,1]"
+          },
+          {
+            "name": "\\Delta t",
+            "meaning": "Elapsed time between consecutive matches",
+            "unit": "days"
+          },
+          {
+            "name": "\\tau",
+            "meaning": "Decay time constant controlling memory length",
+            "unit": "days"
+          },
+          {
+            "name": "w_k",
+            "meaning": "Importance weight of contextual factor k",
+            "unit": "dimensionless >0"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\tau",
+            "role": "Memory horizon; larger means slower decay",
+            "typical_range": "30–120 days (equivalently ~3–10 matches of effective memory in football)"
+          },
+          {
+            "name": "\\lambda",
+            "role": "Derived retention factor per match",
+            "typical_range": "0.6–0.95 depending on fixture density"
+          },
+          {
+            "name": "w_k",
+            "role": "Context weights (competition tier, home/away)",
+            "typical_range": "0.5–2.0 relative"
+          },
+          {
+            "name": "m_0",
+            "role": "Initial momentum",
+            "typical_range": "0 (neutral); priors from preseason strength"
+          }
+        ],
+        "statistical_assumptions": [
+          "Surprises e_t are approximately zero-mean conditional on the baseline model (otherwise momentum absorbs model bias).",
+          "Decay is stationary: the autocorrelation of latent form depends only on elapsed time.",
+          "Results are conditionally independent given latent team form, a Bayesian-state-space reading.",
+          "Momentum is a smoothing statistic, not a causal force; its predictive value must be tested out-of-sample."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Fix a baseline expectation \\hat{p}_t for each team's fixture (pre-match model, typically Elo-based).",
+          "2. Compute the realised surprise e_t = y_t - \\hat{p}_t for each completed match in chronological order.",
+          "3. Compute contextual weights w_k and form the importance-weighted surprise s_t.",
+          "4. For each team, compute the decay factor \\lambda_t = exp(-\\Delta t/\\tau) from the gap since its previous match.",
+          "5. Update the state m_t = \\lambda_t m_{t-1} + (1-\\lambda_t)s_t, starting from m_0 = 0.",
+          "6. Use m_t (pre-match value, i.e. computed before the upcoming fixture) as an additive or multiplicative adjustment to the baseline strength.",
+          "7. Calibrate \\tau and any scaling coefficient beta on historical data by maximising out-of-sample log-likelihood of results."
+        ],
+        "required_data": [
+          "Chronological match results with dates for every team",
+          "Pre-match baseline expectations \\hat{p}_t (e.g. Elo ratings at kick-off)",
+          "Competition tier and venue metadata for weights w_k"
+        ],
+        "applicability_conditions": [
+          "Requires a well-defined time ordering and reliable match dates.",
+          "Baseline \\hat{p}_t must be computed using only information available before each match (no leakage)."
+        ],
+        "edge_cases": [
+          "Very long gaps (winter breaks, season boundaries): \\lambda\\to0 resets momentum, which may be too aggressive; cap or floor \\lambda.",
+          "Teams with few matches: m_t is noisy; shrink toward zero with a prior.",
+          "Score-based surprises saturate near 0 or 1 for mismatches; using goal differentials instead of W/D/L changes the scale.",
+          "Double-counting: if \\hat{p}_t already contains form, the momentum term is redundant."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "\\tau = 60 days. Team wins a match with expectation \\hat{p}=0.5 (y=1), then draws (y=0.5, \\hat{p}=0.6). Gaps: 14 days and 21 days. Weights w=1.",
+            "steps": "Match 1: e_1 = 1-0.5 = 0.5; m_0=0, \\lambda_1 = e^{-14/60}=0.792; m_1 = 0.792\\cdot0 + 0.208\\cdot0.5 = 0.104. Match 2: e_2 = 0.5-0.6 = -0.1; \\lambda_2 = e^{-21/60}=0.705; m_2 = 0.705\\cdot0.104 + 0.295\\cdot(-0.1) = 0.0733 - 0.0295 = 0.0438.",
+            "expected": "Momentum after two matches is ~+0.044, a mildly positive residual form signal that decays toward zero if no further results arrive."
+          }
+        ],
+        "variants": [
+          "Discrete-time EWMA with fixed \\lambda (no calendar decay) — special case with constant \\lambda.",
+          "Kalman-filter / local-level state-space model: a Gaussian latent strength with random-walk evolution; the momentum EWMA is its steady-state approximation.",
+          "Elo-embedded momentum: K-factor boosting after surprise results (dynamic K), a related heuristic.",
+          "Goal-based momentum using goal differential instead of W/D/L, more informative but more variance."
+        ],
+        "limitations": [
+          "Momentum is largely absorbed by correctly specified latent-strength models; its incremental value is an empirical question.",
+          "Risk of overfitting \\tau and \\beta on small league samples.",
+          "Sensitive to baseline model miscalibration, which propagates into the surprise signal."
+        ],
+        "sources": [
+          {
+            "title": "Dynamic Models for Time Series of Football Results / Football forecasting",
+            "authors": "Dixon, M. J.; Coles, S. G.",
+            "year": 1997,
+            "doi": "10.2307/2986306",
+            "url": "https://doi.org/10.2307/2986306"
+          },
+          {
+            "title": "Modelling Association Football Scores and Inefficiencies in the Football Betting Market",
+            "authors": "Dixon, M. J.; Robinson, M. E.",
+            "year": 1998,
+            "doi": "10.1111/1467-9876.00065",
+            "url": "https://doi.org/10.1111/1467-9876.00065"
+          },
+          {
+            "title": "Forecasting Time Series with Exponential Smoothing / Exponentially weighted moving averages",
+            "authors": "Holt, C. C.",
+            "year": 2004,
+            "doi": "10.1016/j.ijforecast.2003.09.015",
+            "url": "https://doi.org/10.1016/j.ijforecast.2003.09.015"
+          },
+          {
+            "title": "The Rating of Chess Players, Past and Present",
+            "authors": "Elo, A. E.",
+            "year": 1978,
+            "doi": "UNKNOWN",
+            "url": "UNKNOWN"
+          }
+        ],
+        "dependencies": [
+          "Elo / logistic expectation model for \\hat{p}_t",
+          "Exponentially weighted moving average (exponential smoothing)",
+          "Kalman filtering / state-space models (for the variant)",
+          "Maximum-likelihood calibration of hyperparameters"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Is the momentum term incrementally informative once a dynamic latent-strength model is already present?",
+          "What is the optimal functional form for the decay: exponential in calendar time versus in match count?",
+          "Whether goal-based surprises improve signal-to-noise over W/D/L surprises in the target league.",
+          "The Elo citation lacks a verified DOI in this draft; the original is a book (Elo 1978), so the DOI field is marked UNKNOWN rather than guessed.",
+          "Classification note: the momentum EWMA is a standard smoothing construct; the specific football-betting application is documented in the cited literature, so no proprietary attribution is made."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061598-Pgtg6XA8z5QeUZN6YAR4",
+    "provider_usage": {
+      "prompt_tokens": 1651,
+      "completion_tokens": 3539,
+      "total_tokens": 5190,
+      "cost": 0.0019346,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0019346,
+        "upstream_inference_prompt_cost": 0.0001651,
+        "upstream_inference_completions_cost": 0.0017695
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1651,
+    "output": 3539,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00193460",
+  "cache_fingerprint": "ed6005b7c98b6f86ca85838b3467dadd48bc96244bce7327638a3418cfbd0204",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

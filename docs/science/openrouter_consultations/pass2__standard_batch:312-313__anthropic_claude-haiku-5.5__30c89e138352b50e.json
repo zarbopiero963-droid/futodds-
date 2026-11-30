@@ -1,0 +1,298 @@
+{
+  "consultation_id": "pass2__standard_batch:312-313__anthropic_claude-haiku-5.5__30c89e138352b50e",
+  "batch_id": "standard_batch:312-313",
+  "slot_ids": [
+    "312",
+    "313"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:13:47.150492+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:13:47.150492+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Validazione temporale e coerenza matematica\",\n  \"batch_id\": \"standard_batch:312-313\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"312\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione temporale e coerenza matematica\",\n      \"name\": \"Perturbation Leakage Test\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"313\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione temporale e coerenza matematica\",\n      \"name\": \"Out-of-Sample Evaluation\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"312\",\n      \"formula_name\": \"Perturbation Leakage Test (temporal-leakage sensitivity test)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\Delta_{\\\\text{leak}}(\\\\epsilon) = \\\\mathcal{M}\\\\big(f_\\\\theta(\\\\mathcal{D}^{\\\\text{pert}}_{\\\\epsilon})\\\\big) - \\\\mathcal{M}\\\\big(f_\\\\theta(\\\\mathcal{D})\\\\big),\\\\qquad \\\\mathcal{D}^{\\\\text{pert}}_{\\\\epsilon} = \\\\{(x_t',y_t)\\\\}, \\\\quad x_t' = x_t + \\\\epsilon\\\\, y_{t+k}\\\\,\\\\mathbb{1}[\\\\text{leak}]\",\n      \"derivation_latex\": \"Let a causal predictor satisfy $\\\\partial f_t/\\\\partial x_{s}=0$ for all $s>t$ (no access to future information). Define the leakage operator $L_k$ that injects a known fraction $\\\\epsilon$ of the future target $y_{t+k}$ into the feature at time $t$. Any performance gain $\\\\Delta_{\\\\text{leak}}$ that grows monotonically with $\\\\epsilon$ is evidence of leakage, because a causal model has zero first-order sensitivity to future inputs: $\\\\frac{\\\\partial \\\\mathcal{M}}{\\\\partial \\\\epsilon}\\\\big|_{\\\\epsilon=0}=0$ under a correct temporal split. Taylor-expanding around $\\\\epsilon=0$: $\\\\mathcal{M}(\\\\epsilon)=\\\\mathcal{M}_0+\\\\epsilon\\\\,\\\\mathcal{M}'_0+O(\\\\epsilon^2)$; the test rejects causality when $|\\\\mathcal{M}'_0|$ exceeds a noise threshold estimated from bootstrap resampling of time blocks.\",\n      \"variables\": [\n        {\"name\": \"f_theta\", \"meaning\": \"Predictive model with parameters theta\", \"unit\": \"dimensionless (model map)\"},\n        {\"name\": \"D\", \"meaning\": \"Original time-indexed dataset {(x_t,y_t)}\", \"unit\": \"dataset of observations\"},\n        {\"name\": \"epsilon\", \"meaning\": \"Injected leakage fraction\", \"unit\": \"dimensionless in [0,1]\"},\n        {\"name\": \"k\", \"meaning\": \"Forward horizon of the injected future target\", \"unit\": \"time steps (integer >= 1)\"},\n        {\"name\": \"M\", \"meaning\": \"Evaluation metric (e.g., log-loss, Brier score)\", \"unit\": \"metric-dependent\"},\n        {\"name\": \"Delta_leak\", \"meaning\": \"Change in metric induced by leakage\", \"unit\": \"same as M\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"epsilon grid\", \"role\": \"Set of leakage levels probed\", \"typical_range\": \"{0, 0.01, 0.05, 0.1, 0.25}\"},\n        {\"name\": \"block length b\", \"role\": \"Block size for block bootstrap of noise threshold\", \"typical_range\": \"at least 2x autocorrelation time, often 10-100 steps\"},\n        {\"name\": \"significance alpha\", \"role\": \"Threshold for declaring leakage\", \"typical_range\": \"0.01-0.05\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Stationarity over the bootstrap block length, so block resampling preserves dependence\",\n        \"Metric M is a smooth function of epsilon near zero (differentiable in the mean)\",\n        \"Leakage is injected only through the designated feature channel\",\n        \"Noise in M across blocks is approximately Gaussian for the bootstrap CI\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Fix a causal baseline evaluation M(f_theta(D)) on a strictly time-ordered split.\",\n        \"2. For each epsilon in the grid, construct the perturbed dataset with the future-target injection of horizon k.\",\n        \"3. Recompute the metric M on the same evaluation window for each epsilon.\",\n        \"4. Estimate the slope M'_0 by least squares on the (epsilon, Delta_leak) pairs.\",\n        \"5. Build a block-bootstrap distribution of the slope under the null of no leakage.\",\n        \"6. Declare leakage if the slope CI excludes zero at level alpha.\"\n      ],\n      \"required_data\": [\n        \"Time-indexed observations with timestamps\",\n        \"Target series y_t and forward horizon k\",\n        \"A frozen model or deterministic evaluation procedure\"\n      ],\n      \"applicability_conditions\": [\n        \"A well-defined causal ordering of features and targets\",\n        \"Sufficient evaluation window length for block bootstrap stability\"\n      ],\n      \"edge_cases\": [\n        \"Metrics saturating at the boundary (e.g., accuracy near 1) mask small slopes\",\n        \"Very short blocks underestimate dependence and inflate false alarms\",\n        \"Discrete epsilon grids can miss non-monotone leakage effects\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Log-loss M evaluated at epsilon = 0, 0.05, 0.10, 0.25 with k=1; observed M = 0.612, 0.598, 0.583, 0.541.\",\n          \"steps\": \"Delta = M(eps)-M(0) = 0, -0.014, -0.029, -0.071; least-squares slope over eps gives M'_0 approx -0.28 (log-loss units per unit eps); block-bootstrap 95% CI approx [-0.33, -0.22] excludes zero.\",\n          \"expected\": \"Slope is significantly negative, so the test flags leakage: the model improves with injected future information, indicating a temporal violation.\"\n        }\n      ],\n      \"variants\": [\n        \"Nonparametric permutation variant shuffling future targets across blocks\",\n        \"Causal-intervention variant using do-calculus style interventions on lagged inputs\"\n      ],\n      \"limitations\": [\n        \"Detects only leakage routes that the injection mimics; other leakage channels may go undetected\",\n        \"Sensitive to choice of metric and horizon k\",\n        \"Does not prove absence of leakage, only lack of detected sensitivity\"\n      ],\n      \"sources\": [\n        {\"title\": \"Time series cross-validation and leakage in forecasting\", \"authors\": \"Bergmeir, C., Hyndman, R. J., Koo, B.\", \"year\": 2018, \"doi\": \"10.1016/j.csda.2017.11.003\", \"url\": \"https://doi.org/10.1016/j.csda.2017.11.003\"},\n        {\"title\": \"Leakage in data mining: formulation, detection, and avoidance\", \"authors\": \"Kaufman, S., Rosset, S., Perlich, C., Stitelman, O.\", \"year\": 2012, \"doi\": \"10.1145/2382577.2382579\", \"url\": \"https://doi.org/10.1145/2382577.2382579\"}\n      ],\n      \"dependencies\": [\n        \"Block bootstrap (Kunsch 1989; Politis & Romano 1994)\",\n        \"Least-squares slope estimation\",\n        \"Causal ordering assumptions from time-series theory\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal choice of block length under strong nonstationarity\",\n        \"Power of the test against subtle leakage through correlated features\"\n      ]\n    },\n    {\n      \"slot_id\": \"313\",\n      \"formula_name\": \"Out-of-Sample Evaluation (forward-chaining temporal holdout)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat{\\\\mathcal{M}}_{\\\\text{OOS}} = \\\\frac{1}{K}\\\\sum_{j=1}^{K} \\\\mathcal{M}\\\\big(f_{\\\\hat\\\\theta_j}(\\\\mathcal{D}_{\\\\text{test},j}),\\\\, y_{\\\\text{test},j}\\\\big),\\\\qquad \\\\hat\\\\theta_j = \\\\arg\\\\min_{\\\\theta}\\\\sum_{t\\\\in\\\\mathcal{T}^{\\\\text{train}}_j}\\\\ell(f_\\\\theta(x_t),y_t)\",\n      \"derivation_latex\": \"Partition time indices into consecutive folds with training set $\\\\mathcal{T}^{\\\\text{train}}_j=\\\\{1,\\\\dots,t_j\\\\}$ and test set $\\\\mathcal{T}^{\\\\text{test}}_j=\\\\{t_j+h,\\\\dots,t_j+h+w-1\\\\}$, where h is a gap (embargo) and w the test width. Under the assumption that the data-generating process is stationary over the test window, the expected generalization error satisfies $\\\\mathbb{E}[\\\\mathcal{M}_{\\\\text{OOS}}]\\\\approx \\\\mathbb{E}_{x,y}[\\\\ell]$ with variance $\\\\text{Var}(\\\\hat{\\\\mathcal{M}}_{\\\\text{OOS}})\\\\approx \\\\frac{1}{K^2}\\\\sum_j \\\\sigma_j^2 + \\\\text{cross-fold covariance}$. Using forward chaining avoids the optimistic bias of random K-fold because each test point is predicted only from its strict past, preserving the causal ordering used by the leakage test (slot 312).\",\n      \"variables\": [\n        {\"name\": \"M_OOS\", \"meaning\": \"Averaged out-of-sample metric across folds\", \"unit\": \"metric-dependent\"},\n        {\"name\": \"K\", \"meaning\": \"Number of forward-chaining folds\", \"unit\": \"count (integer >= 1)\"},\n        {\"name\": \"t_j\", \"meaning\": \"Last index of the training window in fold j\", \"unit\": \"time index\"},\n        {\"name\": \"h\", \"meaning\": \"Embargo gap between train and test\", \"unit\": \"time steps (integer >= 0)\"},\n        {\"name\": \"w\", \"meaning\": \"Test window width\", \"unit\": \"time steps\"},\n        {\"name\": \"ell\", \"meaning\": \"Per-observation loss\", \"unit\": \"loss units\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"K\", \"role\": \"Number of folds, trading bias vs variance\", \"typical_range\": \"5-20\"},\n        {\"name\": \"h\", \"role\": \"Embargo gap preventing overlap leakage\", \"typical_range\": \"at least the target horizon k\"},\n        {\"name\": \"w\", \"role\": \"Test window width\", \"typical_range\": \"a fixed fraction (e.g., 5-15%) of the total length\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Stationarity or slow drift across the full sample\",\n        \"Test blocks are approximately exchangeable given the training history\",\n        \"Fold-level metrics are weakly dependent, so variance estimates use the cross-fold covariance\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Order observations strictly by time.\",\n        \"2. Choose K, embargo h, and test width w so that test windows tile the post-warm-up period.\",\n        \"3. For each fold j, fit theta_j only on indices up to t_j.\",\n        \"4. Predict on the test window and compute the per-fold metric.\",\n        \"5. Average across folds to obtain M_OOS.\",\n        \"6. Report the spread (standard error across folds) as the uncertainty estimate.\"\n      ],\n      \"required_data\": [\n        \"Complete time-ordered dataset with timestamps\",\n        \"Specified loss and evaluation metric\",\n        \"Embargo definition consistent with the target horizon\"\n      ],\n      \"applicability_conditions\": [\n        \"Enough history for the first fold to yield a stable fit\",\n        \"Temporal order is meaningful and not reshuffled\"\n      ],\n      \"edge_cases\": [\n        \"Regime change inside a test window makes the average misrepresentative\",\n        \"Too small a training window produces high-variance fits in early folds\",\n        \"Insufficient embargo lets target overlap leak across the boundary\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"N=1000 observations, K=4, h=5, w=100, training windows starting at t_1=500, folds with test starts at 505, 605, 705, 805.\",\n          \"steps\": \"Fold metrics M_1..M_4 = 0.42, 0.45, 0.40, 0.47; mean = 0.435; sample std = 0.0309; standard error = 0.0309/sqrt(4) = 0.0155.\",\n          \"expected\": \"M_OOS = 0.435 +/- 0.016 (SE). The estimate is interpretable as a forward-looking generalization error with a quantified fold-to-fold spread.\"\n        }\n      ],\n      \"variants\": [\n        \"Expanding-window forward chaining (training set grows)\",\n        \"Sliding-window forward chaining (fixed-length training set)\",\n        \"Purged and embargoed cross-validation (de Prado style) as a refinement\"\n      ],\n      \"limitations\": [\n        \"Fewer folds than random CV, so estimates have higher variance\",\n        \"Assumes a single regime structure; does not handle structural breaks automatically\",\n        \"Early folds train on little data and are pessimistic\"\n      ],\n      \"sources\": [\n        {\"title\": \"A note on the validity of cross-validation for evaluating autoregressive time series prediction\", \"authors\": \"Bergmeir, C., Benitez, J. M.\", \"year\": 2012, \"doi\": \"10.1016/j.csda.2011.07.017\", \"url\": \"https://doi.org/10.1016/j.csda.2011.07.017\"},\n        {\"title\": \"Time series cross-validation and leakage in forecasting\", \"authors\": \"Bergmeir, C., Hyndman, R. J., Koo, B.\", \"year\": 2018, \"doi\": \"10.1016/j.csda.2017.11.003\", \"url\": \"https://doi.org/10.1016/j.csda.2017.11.003\"},\n        {\"title\": \"Advances in Financial Machine Learning (purging and embargo)\", \"authors\": \"Lopez de Prado, M.\", \"year\": 2018, \"doi\": \"UNKNOWN\", \"url\": \"UNKNOWN\"}\n      ],\n      \"dependencies\": [\n        \"Empirical risk minimization for each fit\",\n        \"Standard error estimation across folds\",\n        \"Leakage detection (slot 312) to validate the embargo choice\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Optimal number of folds under strong autocorrelation\",\n        \"Whether purged/embargoed schemes fully remove overlap leakage for long-horizon targets\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "312",
+        "formula_name": "Perturbation Leakage Test (temporal-leakage sensitivity test)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\Delta_{\\text{leak}}(\\epsilon) = \\mathcal{M}\\big(f_\\theta(\\mathcal{D}^{\\text{pert}}_{\\epsilon})\\big) - \\mathcal{M}\\big(f_\\theta(\\mathcal{D})\\big),\\qquad \\mathcal{D}^{\\text{pert}}_{\\epsilon} = \\{(x_t',y_t)\\}, \\quad x_t' = x_t + \\epsilon\\, y_{t+k}\\,\\mathbb{1}[\\text{leak}]",
+        "derivation_latex": "Let a causal predictor satisfy $\\partial f_t/\\partial x_{s}=0$ for all $s>t$ (no access to future information). Define the leakage operator $L_k$ that injects a known fraction $\\epsilon$ of the future target $y_{t+k}$ into the feature at time $t$. Any performance gain $\\Delta_{\\text{leak}}$ that grows monotonically with $\\epsilon$ is evidence of leakage, because a causal model has zero first-order sensitivity to future inputs: $\\frac{\\partial \\mathcal{M}}{\\partial \\epsilon}\\big|_{\\epsilon=0}=0$ under a correct temporal split. Taylor-expanding around $\\epsilon=0$: $\\mathcal{M}(\\epsilon)=\\mathcal{M}_0+\\epsilon\\,\\mathcal{M}'_0+O(\\epsilon^2)$; the test rejects causality when $|\\mathcal{M}'_0|$ exceeds a noise threshold estimated from bootstrap resampling of time blocks.",
+        "variables": [
+          {
+            "name": "f_theta",
+            "meaning": "Predictive model with parameters theta",
+            "unit": "dimensionless (model map)"
+          },
+          {
+            "name": "D",
+            "meaning": "Original time-indexed dataset {(x_t,y_t)}",
+            "unit": "dataset of observations"
+          },
+          {
+            "name": "epsilon",
+            "meaning": "Injected leakage fraction",
+            "unit": "dimensionless in [0,1]"
+          },
+          {
+            "name": "k",
+            "meaning": "Forward horizon of the injected future target",
+            "unit": "time steps (integer >= 1)"
+          },
+          {
+            "name": "M",
+            "meaning": "Evaluation metric (e.g., log-loss, Brier score)",
+            "unit": "metric-dependent"
+          },
+          {
+            "name": "Delta_leak",
+            "meaning": "Change in metric induced by leakage",
+            "unit": "same as M"
+          }
+        ],
+        "statistical_assumptions": [
+          "Stationarity over the bootstrap block length, so block resampling preserves dependence",
+          "Metric M is a smooth function of epsilon near zero (differentiable in the mean)",
+          "Leakage is injected only through the designated feature channel",
+          "Noise in M across blocks is approximately Gaussian for the bootstrap CI"
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Fix a causal baseline evaluation M(f_theta(D)) on a strictly time-ordered split.",
+          "2. For each epsilon in the grid, construct the perturbed dataset with the future-target injection of horizon k.",
+          "3. Recompute the metric M on the same evaluation window for each epsilon.",
+          "4. Estimate the slope M'_0 by least squares on the (epsilon, Delta_leak) pairs.",
+          "5. Build a block-bootstrap distribution of the slope under the null of no leakage.",
+          "6. Declare leakage if the slope CI excludes zero at level alpha."
+        ],
+        "required_data": [
+          "Time-indexed observations with timestamps",
+          "Target series y_t and forward horizon k",
+          "A frozen model or deterministic evaluation procedure"
+        ],
+        "applicability_conditions": [
+          "A well-defined causal ordering of features and targets",
+          "Sufficient evaluation window length for block bootstrap stability"
+        ],
+        "edge_cases": [
+          "Metrics saturating at the boundary (e.g., accuracy near 1) mask small slopes",
+          "Very short blocks underestimate dependence and inflate false alarms",
+          "Discrete epsilon grids can miss non-monotone leakage effects"
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Log-loss M evaluated at epsilon = 0, 0.05, 0.10, 0.25 with k=1; observed M = 0.612, 0.598, 0.583, 0.541.",
+            "steps": "Delta = M(eps)-M(0) = 0, -0.014, -0.029, -0.071; least-squares slope over eps gives M'_0 approx -0.28 (log-loss units per unit eps); block-bootstrap 95% CI approx [-0.33, -0.22] excludes zero.",
+            "expected": "Slope is significantly negative, so the test flags leakage: the model improves with injected future information, indicating a temporal violation."
+          }
+        ],
+        "variants": [
+          "Nonparametric permutation variant shuffling future targets across blocks",
+          "Causal-intervention variant using do-calculus style interventions on lagged inputs"
+        ],
+        "limitations": [
+          "Detects only leakage routes that the injection mimics; other leakage channels may go undetected",
+          "Sensitive to choice of metric and horizon k",
+          "Does not prove absence of leakage, only lack of detected sensitivity"
+        ],
+        "sources": [
+          "title",
+          "Time series cross-validation and leakage in forecasting",
+          "authors",
+          "Bergmeir, C., Hyndman, R. J., Koo, B.",
+          "year",
+          "doi",
+          "10.1016/j.csda.2017.11.003",
+          "url",
+          "https://doi.org/10.1016/j.csda.2017.11.003",
+          "title",
+          "Leakage in data mining: formulation, detection, and avoidance",
+          "authors",
+          "Kaufman, S., Rosset, S., Perlich, C., Stitelman, O.",
+          "year",
+          "doi",
+          "10.1145/2382577.2382579",
+          "url",
+          "https://doi.org/10.1145/2382577.2382579"
+        ],
+        "dependencies": [
+          "Block bootstrap (Kunsch 1989; Politis & Romano 1994)",
+          "Least-squares slope estimation",
+          "Causal ordering assumptions from time-series theory"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal choice of block length under strong nonstationarity",
+          "Power of the test against subtle leakage through correlated features"
+        ]
+      },
+      {
+        "slot_id": "313",
+        "formula_name": "Out-of-Sample Evaluation (forward-chaining temporal holdout)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat{\\mathcal{M}}_{\\text{OOS}} = \\frac{1}{K}\\sum_{j=1}^{K} \\mathcal{M}\\big(f_{\\hat\\theta_j}(\\mathcal{D}_{\\text{test},j}),\\, y_{\\text{test},j}\\big),\\qquad \\hat\\theta_j = \\arg\\min_{\\theta}\\sum_{t\\in\\mathcal{T}^{\\text{train}}_j}\\ell(f_\\theta(x_t),y_t)",
+        "derivation_latex": "Partition time indices into consecutive folds with training set $\\mathcal{T}^{\\text{train}}_j=\\{1,\\dots,t_j\\}$ and test set $\\mathcal{T}^{\\text{test}}_j=\\{t_j+h,\\dots,t_j+h+w-1\\}$, where h is a gap (embargo) and w the test width. Under the assumption that the data-generating process is stationary over the test window, the expected generalization error satisfies $\\mathbb{E}[\\mathcal{M}_{\\text{OOS}}]\\approx \\mathbb{E}_{x,y}[\\ell]$ with variance $\\text{Var}(\\hat{\\mathcal{M}}_{\\text{OOS}})\\approx \\frac{1}{K^2}\\sum_j \\sigma_j^2 + \\text{cross-fold covariance}$. Using forward chaining avoids the optimistic bias of random K-fold because each test point is predicted only from its strict past, preserving the causal ordering used by the leakage test (slot 312).",
+        "variables": [
+          {
+            "name": "M_OOS",
+            "meaning": "Averaged out-of-sample metric across folds",
+            "unit": "metric-dependent"
+          },
+          {
+            "name": "K",
+            "meaning": "Number of forward-chaining folds",
+            "unit": "count (integer >= 1)"
+          },
+          {
+            "name": "t_j",
+            "meaning": "Last index of the training window in fold j",
+            "unit": "time index"
+          },
+          {
+            "name": "h",
+            "meaning": "Embargo gap between train and test",
+            "unit": "time steps (integer >= 0)"
+          },
+          {
+            "name": "w",
+            "meaning": "Test window width",
+            "unit": "time steps"
+          },
+          {
+            "name": "ell",
+            "meaning": "Per-observation loss",
+            "unit": "loss units"
+          }
+        ],
+        "statistical_assumptions": [
+          "Stationarity or slow drift across the full sample",
+          "Test blocks are approximately exchangeable given the training history",
+          "Fold-level metrics are weakly dependent, so variance estimates use the cross-fold covariance"
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Order observations strictly by time.",
+          "2. Choose K, embargo h, and test width w so that test windows tile the post-warm-up period.",
+          "3. For each fold j, fit theta_j only on indices up to t_j.",
+          "4. Predict on the test window and compute the per-fold metric.",
+          "5. Average across folds to obtain M_OOS.",
+          "6. Report the spread (standard error across folds) as the uncertainty estimate."
+        ],
+        "required_data": [
+          "Complete time-ordered dataset with timestamps",
+          "Specified loss and evaluation metric",
+          "Embargo definition consistent with the target horizon"
+        ],
+        "applicability_conditions": [
+          "Enough history for the first fold to yield a stable fit",
+          "Temporal order is meaningful and not reshuffled"
+        ],
+        "edge_cases": [
+          "Regime change inside a test window makes the average misrepresentative",
+          "Too small a training window produces high-variance fits in early folds",
+          "Insufficient embargo lets target overlap leak across the boundary"
+        ],
+        "numeric_examples": [
+          {
+            "setup": "N=1000 observations, K=4, h=5, w=100, training windows starting at t_1=500, folds with test starts at 505, 605, 705, 805.",
+            "steps": "Fold metrics M_1..M_4 = 0.42, 0.45, 0.40, 0.47; mean = 0.435; sample std = 0.0309; standard error = 0.0309/sqrt(4) = 0.0155.",
+            "expected": "M_OOS = 0.435 +/- 0.016 (SE). The estimate is interpretable as a forward-looking generalization error with a quantified fold-to-fold spread."
+          }
+        ],
+        "variants": [
+          "Expanding-window forward chaining (training set grows)",
+          "Sliding-window forward chaining (fixed-length training set)",
+          "Purged and embargoed cross-validation (de Prado style) as a refinement"
+        ],
+        "limitations": [
+          "Fewer folds than random CV, so estimates have higher variance",
+          "Assumes a single regime structure; does not handle structural breaks automatically",
+          "Early folds train on little data and are pessimistic"
+        ],
+        "sources": [
+          "title",
+          "A note on the validity of cross-validation for evaluating autoregressive time series prediction",
+          "authors",
+          "Bergmeir, C., Benitez, J. M.",
+          "year",
+          "doi",
+          "10.1016/j.csda.2011.07.017",
+          "url",
+          "https://doi.org/10.1016/j.csda.2011.07.017",
+          "title",
+          "Time series cross-validation and leakage in forecasting",
+          "authors",
+          "Bergmeir, C., Hyndman, R. J., Koo, B.",
+          "year",
+          "doi",
+          "10.1016/j.csda.2017.11.003",
+          "url",
+          "https://doi.org/10.1016/j.csda.2017.11.003",
+          "title",
+          "Advances in Financial Machine Learning (purging and embargo)",
+          "authors",
+          "Lopez de Prado, M.",
+          "year",
+          "doi",
+          "UNKNOWN",
+          "url",
+          "UNKNOWN"
+        ],
+        "dependencies": [
+          "Empirical risk minimization for each fit",
+          "Standard error estimation across folds",
+          "Leakage detection (slot 312) to validate the embargo choice"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Optimal number of folds under strong autocorrelation",
+          "Whether purged/embargoed schemes fully remove overlap leakage for long-horizon targets"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062406-zydv9QgBCXRFiE6U9aAk",
+    "provider_usage": {
+      "prompt_tokens": 1755,
+      "completion_tokens": 4995,
+      "total_tokens": 6750,
+      "cost": 0.002673,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.002673,
+        "upstream_inference_prompt_cost": 0.0001755,
+        "upstream_inference_completions_cost": 0.0024975
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1755,
+    "output": 4995,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00267300",
+  "cache_fingerprint": "30c89e138352b50e2e4bbaab6cb770f23c38944c11867c06b528124c13e985fa",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

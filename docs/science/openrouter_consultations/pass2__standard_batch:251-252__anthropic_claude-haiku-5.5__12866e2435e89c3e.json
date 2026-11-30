@@ -1,0 +1,355 @@
+{
+  "consultation_id": "pass2__standard_batch:251-252__anthropic_claude-haiku-5.5__12866e2435e89c3e",
+  "batch_id": "standard_batch:251-252",
+  "slot_ids": [
+    "251",
+    "252"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:09:02.132293+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:09:02.132293+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Money Management e matematica del rischio\",\n  \"batch_id\": \"standard_batch:251-252\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"251\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Money Management e matematica del rischio\",\n      \"name\": \"Kelly Criterion\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"252\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Money Management e matematica del rischio\",\n      \"name\": \"Fractional Kelly\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"251\",\n      \"formula_name\": \"Kelly Criterion (discrete binary-outcome form and continuous log-growth form)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"f^{*} = \\\\arg\\\\max_{f\\\\in[0,1]} \\\\; \\\\mathbb{E}\\\\!\\\\left[\\\\ln\\\\!\\\\left(1 + f\\\\,R\\\\right)\\\\right], \\\\qquad \\\\text{binary case: } f^{*} = \\\\frac{bp - q}{b} = p - \\\\frac{q}{b}, \\\\quad q = 1-p\",\n      \"derivation_latex\": \"Let wealth W_0 > 0 be staked fraction f of wealth on a bet paying net odds b (win returns b per unit staked) with win probability p, loss probability q = 1-p. Terminal wealth after n i.i.d. bets: W_n = W_0 \\\\prod_{i=1}^{n}(1+f R_i), with R_i = b in a win and R_i = -1 in a loss. Growth rate per bet: G(f) = \\\\frac{1}{n}\\\\ln(W_n/W_0) = \\\\frac{1}{n}\\\\sum_i \\\\ln(1+fR_i) \\\\to \\\\mathbb{E}[\\\\ln(1+fR)] by the strong law of large numbers. Then G(f) = p\\\\ln(1+fb) + q\\\\ln(1-f). Differentiate: G'(f) = \\\\frac{pb}{1+fb} - \\\\frac{q}{1-f} = 0 \\\\Rightarrow pb(1-f) = q(1+fb) \\\\Rightarrow pb - q = f b(p+q) = fb. Hence f^{*} = (bp-q)/b. Concavity: G''(f) = -\\\\frac{p b^2}{(1+fb)^2} - \\\\frac{q}{(1-f)^2} < 0, so the stationary point is the unique global maximum on the admissible interval. The maximal growth rate is G^{*} = p\\\\ln(1+f^{*}b) + q\\\\ln(1-f^{*}). For continuous return distributions the same log-utility principle gives f^{*} solving \\\\mathbb{E}[R/(1+fR)] = 0, with first-order approximation f^{*} \\\\approx \\\\mu/\\\\sigma^2 for small returns (mean \\\\mu, variance \\\\sigma^2).\",\n      \"variables\": [\n        {\"name\": \"f\", \"meaning\": \"fraction of current bankroll staked\", \"unit\": \"dimensionless in [0,1]\"},\n        {\"name\": \"f^{*}\", \"meaning\": \"growth-optimal Kelly fraction\", \"unit\": \"dimensionless\"},\n        {\"name\": \"p\", \"meaning\": \"probability of winning the bet\", \"unit\": \"dimensionless in (0,1)\"},\n        {\"name\": \"q\", \"meaning\": \"probability of losing, q = 1-p\", \"unit\": \"dimensionless\"},\n        {\"name\": \"b\", \"meaning\": \"net fractional payout per unit staked (decimal odds minus 1)\", \"unit\": \"dimensionless (ratio)\"},\n        {\"name\": \"R\", \"meaning\": \"random net return per unit staked\", \"unit\": \"dimensionless\"},\n        {\"name\": \"W_0, W_n\", \"meaning\": \"initial and terminal bankroll\", \"unit\": \"monetary units\"},\n        {\"name\": \"G(f)\", \"meaning\": \"expected log-growth rate per bet\", \"unit\": \"nats per bet\"},\n        {\"name\": \"\\\\mu, \\\\sigma^2\", \"meaning\": \"mean and variance of continuous per-bet return\", \"unit\": \"dimensionless; dimensionless squared\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"p\", \"role\": \"true win probability; must be estimated, its error dominates Kelly risk\", \"typical_range\": \"model-dependent; calibrated probabilities in sports betting typically 0.3-0.7\"},\n        {\"name\": \"b\", \"role\": \"payout ratio implied by odds\", \"typical_range\": \"decimal odds 1.2-10 gives b 0.2-9\"},\n        {\"name\": \"f_max\", \"role\": \"practical upper bound on stake (exposure/liquidity cap)\", \"typical_range\": \"0.01-0.25 of bankroll\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Bets are independent and identically distributed given p and b (or follow a known stochastic process with conditional independence).\",\n        \"p and b are known exactly; in practice, plug-in estimates are used, which biases f upward under estimation error.\",\n        \"Bankroll is fully reinvestable and the bettor may stake any fraction in [0,1) without ruin constraints beyond the log-utility itself.\",\n        \"Log-utility is the objective; the Kelly rule is asymptotically optimal in growth-rate sense (Breiman, 1961; Thorp, 1997).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify the probability model: estimate or posit p and the payout ratio b for the bet.\",\n        \"2. Verify the edge condition bp - q > 0; if not, the optimal stake is zero.\",\n        \"3. Compute f^{*} = (bp - q)/b for binary bets, or solve E[R/(1+fR)] = 0 for general returns.\",\n        \"4. Clip the result to [0, f_max] to enforce exposure constraints.\",\n        \"5. Compute expected growth G^{*} as a diagnostic of the attained log-growth rate.\",\n        \"6. Propagate uncertainty in p (e.g., Bayesian posterior) by integrating the growth function over the parameter posterior before maximising.\"\n      ],\n      \"required_data\": [\n        \"Calibrated probability estimate p for each event (with uncertainty).\",\n        \"Odds or payout structure yielding b.\",\n        \"Current bankroll W_0 and any exposure caps.\"\n      ],\n      \"applicability_conditions\": [\n        \"Positive expected edge bp > q.\",\n        \"Independent or approximately independent outcomes; correlated bets require a joint Kelly optimisation over the covariance structure.\",\n        \"Bet size small relative to market liquidity (no price impact).\"\n      ],\n      \"edge_cases\": [\n        \"p = 1/(1+b) (fair odds): f^{*} = 0.\",\n        \"Error in p causing apparent edge where none exists leads to strictly positive f and eventual ruin in expectation.\",\n        \"b -> 0 gives f^{*} -> -infinity in formula; interpret as no bet.\",\n        \"Single-bet loss of entire stake (f = 1) makes ln(1-f) undefined; f must be strictly below 1.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"p = 0.55, decimal odds 2.00 so b = 1.00, q = 0.45\",\n          \"steps\": \"f^{*} = (1.00*0.55 - 0.45)/1.00 = 0.10. G^{*} = 0.55 ln(1.10) + 0.45 ln(0.90) = 0.55(0.09531) + 0.45(-0.10536) = 0.05242 - 0.04741 = 0.00501 nats per bet.\",\n          \"expected\": \"Stake 10% of bankroll; expected log-growth about 0.50% per bet.\"\n        },\n        {\n          \"setup\": \"Same bet but p estimated as 0.60 when true p is 0.55 (overconfidence)\",\n          \"steps\": \"f = (0.60-0.40)/1 = 0.20; evaluated growth at true p: 0.55 ln(1.20) + 0.45 ln(0.80) = 0.55(0.18232) + 0.45(-0.22314) = 0.10028 - 0.10041 = -0.00013 nats.\",\n          \"expected\": \"Overbetting by estimation error yields approximately zero or negative growth despite a true positive edge.\"\n        }\n      ],\n      \"variants\": [\n        \"Continuous-return Kelly: f^{*} solves E[R/(1+fR)] = 0; Gaussian approximation f^{*} = mu/sigma^2.\",\n        \"Fractional Kelly (slot 252): f = lambda f^{*}, lambda in (0,1).\",\n        \"Multi-asset Kelly: f^{*} = Sigma^{-1} mu under Gaussian approximation.\",\n        \"Growth-optimal portfolio theory (Long, 1990) is the continuous-time analogue.\"\n      ],\n      \"limitations\": [\n        \"Full-Kelly is highly volatile; drawdowns of 50% or more are common with substantial probability.\",\n        \"Sensitive to parameter estimation error; the rule assumes known p.\",\n        \"Ignores utility curvature beyond log and non-stationarity of edge.\",\n        \"Assumes divisibility and no minimum/maximum bet constraints.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Optimal Gambling Systems for Favorable Games\", \"authors\": \"Breiman, L.\", \"year\": 1961, \"doi\": \"\", \"url\": \"https://projecteuclid.org/\"},\n        {\"title\": \"A New Interpretation of Information Rate\", \"authors\": \"Kelly, J. L.\", \"year\": 1956, \"doi\": \"10.1002/j.1538-7305.1956.tb03809.x\", \"url\": \"https://doi.org/10.1002/j.1538-7305.1956.tb03809.x\"},\n        {\"title\": \"The Kelly Capital Growth Investment Criterion: Theory and Practice\", \"authors\": \"MacLean, L. C., Thorp, E. O., Ziemba, W. T. (eds.)\", \"year\": 2011, \"doi\": \"10.1142/9789814293501\", \"url\": \"https://doi.org/10.1142/9789814293501\"},\n        {\"title\": \"The Kelly Criterion in Blackjack, Sports Betting and the Stock Market\", \"authors\": \"Thorp, E. O.\", \"year\": 1997, \"doi\": \"\", \"url\": \"\"}\n      ],\n      \"dependencies\": [\n        \"Law of large numbers and ergodic growth theory\",\n        \"Expected utility theory with logarithmic utility\",\n        \"Bayesian estimation of p (posterior integration)\",\n        \"Covariance and mean-variance optimisation for multi-asset extensions\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal Kelly under joint uncertainty in p and b (Bayesian Kelly, parameter-uncertainty penalties).\",\n        \"Correlated simultaneous bets within a single match require covariance-aware staking.\"\n      ]\n    },\n    {\n      \"slot_id\": \"252\",\n      \"formula_name\": \"Fractional Kelly\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"f_{\\\\lambda} = \\\\lambda\\\\, f^{*}, \\\\qquad \\\\lambda \\\\in (0,1], \\\\qquad G(\\\\lambda f^{*}) = \\\\lambda\\\\,(2-\\\\lambda)\\\\,G^{*} \\\\text{ (second-order approximation)}\",\n      \"derivation_latex\": \"Expand G(f) around f^{*}: G(f) = G^{*} + \\\\tfrac12 G''(f^{*})(f-f^{*})^2 + O((f-f^{*})^3), since G'(f^{*}) = 0. Set f = \\\\lambda f^{*}: G(\\\\lambda f^{*}) \\\\approx G^{*} - \\\\tfrac12 |G''(f^{*})|(1-\\\\lambda)^2 (f^{*})^2. Define the Fisher-type curvature c = |G''(f^{*})|(f^{*})^2 / (2G^{*}). Then G(\\\\lambda f^{*})/G^{*} \\\\approx 1 - c(1-\\\\lambda)^2. For binary bets, the exact expression G(\\\\lambda f^{*}) = p\\\\ln(1+\\\\lambda f^{*}b) + q\\\\ln(1-\\\\lambda f^{*}) is retained and evaluated directly. Variance of log-wealth scales as \\\\lambda^2 times the Kelly value, so the standard deviation of growth is reduced by factor \\\\lambda. Halving the stake (\\\\lambda = 0.5) retains about 75% of the growth rate for the quadratic approximation when c \\\\approx 1, while cutting variance by 75%.\",\n      \"variables\": [\n        {\"name\": \"\\\\lambda\", \"meaning\": \"fractional multiplier on the Kelly stake\", \"unit\": \"dimensionless in (0,1]\"},\n        {\"name\": \"f_{\\\\lambda}\", \"meaning\": \"fractional Kelly stake\", \"unit\": \"dimensionless\"},\n        {\"name\": \"f^{*}\", \"meaning\": \"full Kelly stake\", \"unit\": \"dimensionless\"},\n        {\"name\": \"G(f)\", \"meaning\": \"expected log-growth rate per bet\", \"unit\": \"nats per bet\"},\n        {\"name\": \"c\", \"meaning\": \"normalised curvature of the growth function at the optimum\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\sigma_{\\\\ln W}\", \"meaning\": \"standard deviation of log-wealth per bet\", \"unit\": \"nats\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\lambda\", \"role\": \"risk-aversion/estimation-error discount\", \"typical_range\": \"0.25-0.5 in practice; 0.5 (half-Kelly) common default\"},\n        {\"name\": \"c\", \"role\": \"curvature ratio governing growth loss\", \"typical_range\": \"order 0.5-2 for typical binary edges\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Same i.i.d. and known-parameter assumptions as full Kelly, with the additional view that estimation error motivates shrinkage of the stake.\",\n        \"Quadratic approximation of G valid for |f - f^{*}| small relative to f^{*}, i.e. moderate lambda.\",\n        \"Log-wealth variance is approximately proportional to f^2 for small stakes.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Compute the full Kelly fraction f^{*} from slot 251.\",\n        \"2. Choose lambda according to the desired trade-off between growth and drawdown risk, or from a prior on estimation error of p.\",\n        \"3. Set f_{lambda} = lambda f^{*} and clip to any exposure cap.\",\n        \"4. Evaluate the retained growth ratio G(lambda f^{*})/G^{*} and the variance reduction factor lambda^2 as diagnostics.\",\n        \"5. Optionally, choose lambda by minimising expected loss under a posterior over p (Bayesian shrinkage).\"\n      ],\n      \"required_data\": [\n        \"Full Kelly fraction f^{*}, or the inputs p and b to compute it.\",\n        \"A specification of uncertainty in p (variance of posterior) to motivate lambda.\"\n      ],\n      \"applicability_conditions\": [\n        \"Positive edge so that f^{*} > 0.\",\n        \"Target of reduced drawdown or robustness to estimation error is acceptable at a cost of lower expected log-growth.\"\n      ],\n      \"edge_cases\": [\n        \"lambda = 1 recovers full Kelly; lambda -> 0 gives negligible growth and negligible risk.\",\n        \"If f^{*} is zero or negative, any positive lambda still yields zero or negative stake: no bet.\",\n        \"Interaction with exposure caps: a cap below lambda f^{*} binds and the effective fraction is no longer lambda times Kelly.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Using slot 251 example: f^{*} = 0.10, G^{*} = 0.00501 nats, p = 0.55, b = 1.00\",\n          \"steps\": \"Half-Kelly lambda = 0.5: f = 0.05. G(0.05) = 0.55 ln(1.05) + 0.45 ln(0.95) = 0.55(0.04879) + 0.45(-0.05129) = 0.02683 - 0.02308 = 0.00375 nats. Ratio G/G^{*} = 0.00375/0.00501 = 0.749.\",\n          \"expected\": \"Half-Kelly retains about 75% of full-Kelly log-growth while halving stake; variance of log-wealth reduced by roughly 75%.\"\n        },\n        {\n          \"setup\": \"Quarter-Kelly lambda = 0.25 on same bet\",\n          \"steps\": \"f = 0.025. G(0.025) = 0.55 ln(1.025) + 0.45 ln(0.975) = 0.55(0.024693) + 0.45(-0.025318) = 0.013581 - 0.011393 = 0.002188 nats. Ratio = 0.437.\",\n          \"expected\": \"Quarter-Kelly retains about 44% of growth with substantially smaller drawdown exposure.\"\n        }\n      ],\n      \"variants\": [\n        \"Fixed-fraction-of-Kelly (this slot).\",\n        \"Shrinkage Kelly: f = f^{*} times posterior-based shrinkage factor from estimation-error variance.\",\n        \"Drawdown-constrained Kelly: choose lambda so that the probability of wealth falling below a threshold does not exceed a target.\",\n        \"Full Kelly (lambda = 1) as limiting case.\"\n      ],\n      \"limitations\": [\n        \"Fractional Kelly is not growth-optimal; it sacrifices expected log-growth for lower variance.\",\n        \"The choice of lambda is heuristic unless tied to an explicit loss function or posterior.\",\n        \"The second-order approximation degrades for large deviations from f^{*}.\"\n      ],\n      \"sources\": [\n        {\"title\": \"The Kelly Capital Growth Investment Criterion: Theory and Practice\", \"authors\": \"MacLean, L. C., Thorp, E. O., Ziemba, W. T. (eds.)\", \"year\": 2011, \"doi\": \"10.1142/9789814293501\", \"url\": \"https://doi.org/10.1142/9789814293501\"},\n        {\"title\": \"Optimal Gambling Systems for Favorable Games\", \"authors\": \"Breiman, L.\", \"year\": 1961, \"doi\": \"\", \"url\": \"https://projecteuclid.org/\"},\n        {\"title\": \"Fortune's Formula: The Untold Story of the Scientific Betting System That Beat the Casinos and Wall Street\", \"authors\": \"Poundstone, W.\", \"year\": 2005, \"doi\": \"\", \"url\": \"\"}\n      ],\n      \"dependencies\": [\n        \"Kelly criterion (slot 251)\",\n        \"Taylor expansion and curvature analysis of G(f)\",\n        \"Bayesian shrinkage and posterior variance of p\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Principled, data-independent choice of lambda tied to the posterior variance of p.\",\n        \"Joint fractional staking for correlated simultaneous positions.\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "251",
+        "formula_name": "Kelly Criterion (discrete binary-outcome form and continuous log-growth form)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "f^{*} = \\arg\\max_{f\\in[0,1]} \\; \\mathbb{E}\\!\\left[\\ln\\!\\left(1 + f\\,R\\right)\\right], \\qquad \\text{binary case: } f^{*} = \\frac{bp - q}{b} = p - \\frac{q}{b}, \\quad q = 1-p",
+        "derivation_latex": "Let wealth W_0 > 0 be staked fraction f of wealth on a bet paying net odds b (win returns b per unit staked) with win probability p, loss probability q = 1-p. Terminal wealth after n i.i.d. bets: W_n = W_0 \\prod_{i=1}^{n}(1+f R_i), with R_i = b in a win and R_i = -1 in a loss. Growth rate per bet: G(f) = \\frac{1}{n}\\ln(W_n/W_0) = \\frac{1}{n}\\sum_i \\ln(1+fR_i) \\to \\mathbb{E}[\\ln(1+fR)] by the strong law of large numbers. Then G(f) = p\\ln(1+fb) + q\\ln(1-f). Differentiate: G'(f) = \\frac{pb}{1+fb} - \\frac{q}{1-f} = 0 \\Rightarrow pb(1-f) = q(1+fb) \\Rightarrow pb - q = f b(p+q) = fb. Hence f^{*} = (bp-q)/b. Concavity: G''(f) = -\\frac{p b^2}{(1+fb)^2} - \\frac{q}{(1-f)^2} < 0, so the stationary point is the unique global maximum on the admissible interval. The maximal growth rate is G^{*} = p\\ln(1+f^{*}b) + q\\ln(1-f^{*}). For continuous return distributions the same log-utility principle gives f^{*} solving \\mathbb{E}[R/(1+fR)] = 0, with first-order approximation f^{*} \\approx \\mu/\\sigma^2 for small returns (mean \\mu, variance \\sigma^2).",
+        "variables": [
+          {
+            "name": "f",
+            "meaning": "fraction of current bankroll staked",
+            "unit": "dimensionless in [0,1]"
+          },
+          {
+            "name": "f^{*}",
+            "meaning": "growth-optimal Kelly fraction",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "p",
+            "meaning": "probability of winning the bet",
+            "unit": "dimensionless in (0,1)"
+          },
+          {
+            "name": "q",
+            "meaning": "probability of losing, q = 1-p",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "b",
+            "meaning": "net fractional payout per unit staked (decimal odds minus 1)",
+            "unit": "dimensionless (ratio)"
+          },
+          {
+            "name": "R",
+            "meaning": "random net return per unit staked",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "W_0, W_n",
+            "meaning": "initial and terminal bankroll",
+            "unit": "monetary units"
+          },
+          {
+            "name": "G(f)",
+            "meaning": "expected log-growth rate per bet",
+            "unit": "nats per bet"
+          },
+          {
+            "name": "\\mu, \\sigma^2",
+            "meaning": "mean and variance of continuous per-bet return",
+            "unit": "dimensionless; dimensionless squared"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "p",
+            "role": "true win probability; must be estimated, its error dominates Kelly risk",
+            "typical_range": "model-dependent; calibrated probabilities in sports betting typically 0.3-0.7"
+          },
+          {
+            "name": "b",
+            "role": "payout ratio implied by odds",
+            "typical_range": "decimal odds 1.2-10 gives b 0.2-9"
+          },
+          {
+            "name": "f_max",
+            "role": "practical upper bound on stake (exposure/liquidity cap)",
+            "typical_range": "0.01-0.25 of bankroll"
+          }
+        ],
+        "statistical_assumptions": [
+          "Bets are independent and identically distributed given p and b (or follow a known stochastic process with conditional independence).",
+          "p and b are known exactly; in practice, plug-in estimates are used, which biases f upward under estimation error.",
+          "Bankroll is fully reinvestable and the bettor may stake any fraction in [0,1) without ruin constraints beyond the log-utility itself.",
+          "Log-utility is the objective; the Kelly rule is asymptotically optimal in growth-rate sense (Breiman, 1961; Thorp, 1997)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify the probability model: estimate or posit p and the payout ratio b for the bet.",
+          "2. Verify the edge condition bp - q > 0; if not, the optimal stake is zero.",
+          "3. Compute f^{*} = (bp - q)/b for binary bets, or solve E[R/(1+fR)] = 0 for general returns.",
+          "4. Clip the result to [0, f_max] to enforce exposure constraints.",
+          "5. Compute expected growth G^{*} as a diagnostic of the attained log-growth rate.",
+          "6. Propagate uncertainty in p (e.g., Bayesian posterior) by integrating the growth function over the parameter posterior before maximising."
+        ],
+        "required_data": [
+          "Calibrated probability estimate p for each event (with uncertainty).",
+          "Odds or payout structure yielding b.",
+          "Current bankroll W_0 and any exposure caps."
+        ],
+        "applicability_conditions": [
+          "Positive expected edge bp > q.",
+          "Independent or approximately independent outcomes; correlated bets require a joint Kelly optimisation over the covariance structure.",
+          "Bet size small relative to market liquidity (no price impact)."
+        ],
+        "edge_cases": [
+          "p = 1/(1+b) (fair odds): f^{*} = 0.",
+          "Error in p causing apparent edge where none exists leads to strictly positive f and eventual ruin in expectation.",
+          "b -> 0 gives f^{*} -> -infinity in formula; interpret as no bet.",
+          "Single-bet loss of entire stake (f = 1) makes ln(1-f) undefined; f must be strictly below 1."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "p = 0.55, decimal odds 2.00 so b = 1.00, q = 0.45",
+            "steps": "f^{*} = (1.00*0.55 - 0.45)/1.00 = 0.10. G^{*} = 0.55 ln(1.10) + 0.45 ln(0.90) = 0.55(0.09531) + 0.45(-0.10536) = 0.05242 - 0.04741 = 0.00501 nats per bet.",
+            "expected": "Stake 10% of bankroll; expected log-growth about 0.50% per bet."
+          },
+          {
+            "setup": "Same bet but p estimated as 0.60 when true p is 0.55 (overconfidence)",
+            "steps": "f = (0.60-0.40)/1 = 0.20; evaluated growth at true p: 0.55 ln(1.20) + 0.45 ln(0.80) = 0.55(0.18232) + 0.45(-0.22314) = 0.10028 - 0.10041 = -0.00013 nats.",
+            "expected": "Overbetting by estimation error yields approximately zero or negative growth despite a true positive edge."
+          }
+        ],
+        "variants": [
+          "Continuous-return Kelly: f^{*} solves E[R/(1+fR)] = 0; Gaussian approximation f^{*} = mu/sigma^2.",
+          "Fractional Kelly (slot 252): f = lambda f^{*}, lambda in (0,1).",
+          "Multi-asset Kelly: f^{*} = Sigma^{-1} mu under Gaussian approximation.",
+          "Growth-optimal portfolio theory (Long, 1990) is the continuous-time analogue."
+        ],
+        "limitations": [
+          "Full-Kelly is highly volatile; drawdowns of 50% or more are common with substantial probability.",
+          "Sensitive to parameter estimation error; the rule assumes known p.",
+          "Ignores utility curvature beyond log and non-stationarity of edge.",
+          "Assumes divisibility and no minimum/maximum bet constraints."
+        ],
+        "sources": [
+          {
+            "title": "Optimal Gambling Systems for Favorable Games",
+            "authors": "Breiman, L.",
+            "year": 1961,
+            "doi": "",
+            "url": "https://projecteuclid.org/"
+          },
+          {
+            "title": "A New Interpretation of Information Rate",
+            "authors": "Kelly, J. L.",
+            "year": 1956,
+            "doi": "10.1002/j.1538-7305.1956.tb03809.x",
+            "url": "https://doi.org/10.1002/j.1538-7305.1956.tb03809.x"
+          },
+          {
+            "title": "The Kelly Capital Growth Investment Criterion: Theory and Practice",
+            "authors": "MacLean, L. C., Thorp, E. O., Ziemba, W. T. (eds.)",
+            "year": 2011,
+            "doi": "10.1142/9789814293501",
+            "url": "https://doi.org/10.1142/9789814293501"
+          },
+          {
+            "title": "The Kelly Criterion in Blackjack, Sports Betting and the Stock Market",
+            "authors": "Thorp, E. O.",
+            "year": 1997,
+            "doi": "",
+            "url": ""
+          }
+        ],
+        "dependencies": [
+          "Law of large numbers and ergodic growth theory",
+          "Expected utility theory with logarithmic utility",
+          "Bayesian estimation of p (posterior integration)",
+          "Covariance and mean-variance optimisation for multi-asset extensions"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal Kelly under joint uncertainty in p and b (Bayesian Kelly, parameter-uncertainty penalties).",
+          "Correlated simultaneous bets within a single match require covariance-aware staking."
+        ]
+      },
+      {
+        "slot_id": "252",
+        "formula_name": "Fractional Kelly",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "f_{\\lambda} = \\lambda\\, f^{*}, \\qquad \\lambda \\in (0,1], \\qquad G(\\lambda f^{*}) = \\lambda\\,(2-\\lambda)\\,G^{*} \\text{ (second-order approximation)}",
+        "derivation_latex": "Expand G(f) around f^{*}: G(f) = G^{*} + \\tfrac12 G''(f^{*})(f-f^{*})^2 + O((f-f^{*})^3), since G'(f^{*}) = 0. Set f = \\lambda f^{*}: G(\\lambda f^{*}) \\approx G^{*} - \\tfrac12 |G''(f^{*})|(1-\\lambda)^2 (f^{*})^2. Define the Fisher-type curvature c = |G''(f^{*})|(f^{*})^2 / (2G^{*}). Then G(\\lambda f^{*})/G^{*} \\approx 1 - c(1-\\lambda)^2. For binary bets, the exact expression G(\\lambda f^{*}) = p\\ln(1+\\lambda f^{*}b) + q\\ln(1-\\lambda f^{*}) is retained and evaluated directly. Variance of log-wealth scales as \\lambda^2 times the Kelly value, so the standard deviation of growth is reduced by factor \\lambda. Halving the stake (\\lambda = 0.5) retains about 75% of the growth rate for the quadratic approximation when c \\approx 1, while cutting variance by 75%.",
+        "variables": [
+          {
+            "name": "\\lambda",
+            "meaning": "fractional multiplier on the Kelly stake",
+            "unit": "dimensionless in (0,1]"
+          },
+          {
+            "name": "f_{\\lambda}",
+            "meaning": "fractional Kelly stake",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "f^{*}",
+            "meaning": "full Kelly stake",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "G(f)",
+            "meaning": "expected log-growth rate per bet",
+            "unit": "nats per bet"
+          },
+          {
+            "name": "c",
+            "meaning": "normalised curvature of the growth function at the optimum",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\sigma_{\\ln W}",
+            "meaning": "standard deviation of log-wealth per bet",
+            "unit": "nats"
+          }
+        ],
+        "statistical_assumptions": [
+          "Same i.i.d. and known-parameter assumptions as full Kelly, with the additional view that estimation error motivates shrinkage of the stake.",
+          "Quadratic approximation of G valid for |f - f^{*}| small relative to f^{*}, i.e. moderate lambda.",
+          "Log-wealth variance is approximately proportional to f^2 for small stakes."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Compute the full Kelly fraction f^{*} from slot 251.",
+          "2. Choose lambda according to the desired trade-off between growth and drawdown risk, or from a prior on estimation error of p.",
+          "3. Set f_{lambda} = lambda f^{*} and clip to any exposure cap.",
+          "4. Evaluate the retained growth ratio G(lambda f^{*})/G^{*} and the variance reduction factor lambda^2 as diagnostics.",
+          "5. Optionally, choose lambda by minimising expected loss under a posterior over p (Bayesian shrinkage)."
+        ],
+        "required_data": [
+          "Full Kelly fraction f^{*}, or the inputs p and b to compute it.",
+          "A specification of uncertainty in p (variance of posterior) to motivate lambda."
+        ],
+        "applicability_conditions": [
+          "Positive edge so that f^{*} > 0.",
+          "Target of reduced drawdown or robustness to estimation error is acceptable at a cost of lower expected log-growth."
+        ],
+        "edge_cases": [
+          "lambda = 1 recovers full Kelly; lambda -> 0 gives negligible growth and negligible risk.",
+          "If f^{*} is zero or negative, any positive lambda still yields zero or negative stake: no bet.",
+          "Interaction with exposure caps: a cap below lambda f^{*} binds and the effective fraction is no longer lambda times Kelly."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Using slot 251 example: f^{*} = 0.10, G^{*} = 0.00501 nats, p = 0.55, b = 1.00",
+            "steps": "Half-Kelly lambda = 0.5: f = 0.05. G(0.05) = 0.55 ln(1.05) + 0.45 ln(0.95) = 0.55(0.04879) + 0.45(-0.05129) = 0.02683 - 0.02308 = 0.00375 nats. Ratio G/G^{*} = 0.00375/0.00501 = 0.749.",
+            "expected": "Half-Kelly retains about 75% of full-Kelly log-growth while halving stake; variance of log-wealth reduced by roughly 75%."
+          },
+          {
+            "setup": "Quarter-Kelly lambda = 0.25 on same bet",
+            "steps": "f = 0.025. G(0.025) = 0.55 ln(1.025) + 0.45 ln(0.975) = 0.55(0.024693) + 0.45(-0.025318) = 0.013581 - 0.011393 = 0.002188 nats. Ratio = 0.437.",
+            "expected": "Quarter-Kelly retains about 44% of growth with substantially smaller drawdown exposure."
+          }
+        ],
+        "variants": [
+          "Fixed-fraction-of-Kelly (this slot).",
+          "Shrinkage Kelly: f = f^{*} times posterior-based shrinkage factor from estimation-error variance.",
+          "Drawdown-constrained Kelly: choose lambda so that the probability of wealth falling below a threshold does not exceed a target.",
+          "Full Kelly (lambda = 1) as limiting case."
+        ],
+        "limitations": [
+          "Fractional Kelly is not growth-optimal; it sacrifices expected log-growth for lower variance.",
+          "The choice of lambda is heuristic unless tied to an explicit loss function or posterior.",
+          "The second-order approximation degrades for large deviations from f^{*}."
+        ],
+        "sources": [
+          "title",
+          "The Kelly Capital Growth Investment Criterion: Theory and Practice",
+          "authors",
+          "MacLean, L. C., Thorp, E. O., Ziemba, W. T. (eds.)",
+          "year",
+          "doi",
+          "10.1142/9789814293501",
+          "url",
+          "https://doi.org/10.1142/9789814293501",
+          "title",
+          "Optimal Gambling Systems for Favorable Games",
+          "authors",
+          "Breiman, L.",
+          "year",
+          "doi",
+          "",
+          "url",
+          "https://projecteuclid.org/",
+          "title",
+          "Fortune's Formula: The Untold Story of the Scientific Betting System That Beat the Casinos and Wall Street",
+          "authors",
+          "Poundstone, W.",
+          "year",
+          "doi",
+          "",
+          "url",
+          ""
+        ],
+        "dependencies": [
+          "Kelly criterion (slot 251)",
+          "Taylor expansion and curvature analysis of G(f)",
+          "Bayesian shrinkage and posterior variance of p"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Principled, data-independent choice of lambda tied to the posterior variance of p.",
+          "Joint fractional staking for correlated simultaneous positions."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062116-GxZ5To2VXsX1aPWIXYN7",
+    "provider_usage": {
+      "prompt_tokens": 1736,
+      "completion_tokens": 6425,
+      "total_tokens": 8161,
+      "cost": 0.0033861,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0033861,
+        "upstream_inference_prompt_cost": 0.0001736,
+        "upstream_inference_completions_cost": 0.0032125
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1736,
+    "output": 6425,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00338610",
+  "cache_fingerprint": "12866e2435e89c3ee565a1f9b4d9e0097653453c56d402d7b586a64a2ad930b1",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

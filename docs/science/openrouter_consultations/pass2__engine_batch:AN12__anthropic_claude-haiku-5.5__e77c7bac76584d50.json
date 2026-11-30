@@ -1,0 +1,211 @@
+{
+  "consultation_id": "pass2__engine_batch:AN12__anthropic_claude-haiku-5.5__e77c7bac76584d50",
+  "batch_id": "engine_batch:AN12",
+  "slot_ids": [
+    "AN12"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:24:44.279593+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:24:44.279593+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"PROBABILISTIC_ENGINE\",\n  \"category\": \"12 advanced analytical systems\",\n  \"batch_id\": \"engine_batch:AN12\",\n  \"batch_kind\": \"engine_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"AN12\",\n      \"family\": \"PROBABILISTIC_ENGINE\",\n      \"category\": \"12 advanced analytical systems\",\n      \"name\": \"Counterfactual Engine\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"AN12\",\n      \"formula_name\": \"Counterfactual Engine (structural-causal counterfactual estimation)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Abduction: } P(U \\\\mid E=e) \\\\quad\\\\text{Action: } do(X=x') \\\\quad\\\\text{Prediction: } P(Y_{x'} \\\\mid E=e) = \\\\int P(Y \\\\mid do(X=x'), U=u)\\\\, P(u \\\\mid E=e)\\\\, du\",\n      \"derivation_latex\": \"Let a structural causal model (SCM) be \\\\mathcal{M}=\\\\langle U,V,F,P(U)\\\\rangle with endogenous variables V, exogenous noise U, and structural functions v_i = f_i(\\\\mathrm{pa}_i, u_i). Pearl's three-rung ladder defines counterfactuals as Y_{x'}(u) = Y_{\\\\mathcal{M}_{x'}}(u), where \\\\mathcal{M}_{x'} is the submodel obtained by replacing f_X with the constant x'. Step 1 (Abduction): condition on observed evidence E=e to obtain the posterior P(U\\\\mid E=e) = P(E\\\\mid U)P(U)/P(E). Step 2 (Action): perform surgery do(X=x') producing \\\\mathcal{M}_{x'}. Step 3 (Prediction): push the posterior over U through the modified model: P(Y_{x'}=y\\\\mid E=e)=\\\\sum_u \\\\mathbf{1}[Y_{x'}(u)=y]\\\\,P(u\\\\mid e). Under additive noise f_i(\\\\mathrm{pa}_i,u_i)=g_i(\\\\mathrm{pa}_i)+u_i the abduction step reduces to recovering u_i = v_i - g_i(\\\\mathrm{pa}_i) exactly, making counterfactuals deterministic given the evidence. Identifiability of counterfactual quantities requires the SCM to be fully specified (the twin-network construction of Balke and Pearl provides bounds when only interventional data exist).\",\n      \"variables\": [\n        {\"name\": \"U\", \"meaning\": \"exogenous (latent) noise variables\", \"unit\": \"dimensionless / domain-specific\"},\n        {\"name\": \"V\", \"meaning\": \"endogenous observed variables\", \"unit\": \"domain-specific\"},\n        {\"name\": \"F\", \"meaning\": \"set of structural equations\", \"unit\": \"functional mapping\"},\n        {\"name\": \"e\", \"meaning\": \"observed evidence (factual world)\", \"unit\": \"domain-specific\"},\n        {\"name\": \"x'\", \"meaning\": \"counterfactual intervention value\", \"unit\": \"same as X\"},\n        {\"name\": \"Y_{x'}\", \"meaning\": \"potential outcome of Y under do(X=x')\", \"unit\": \"same as Y\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"Noise prior P(U)\", \"role\": \"encodes beliefs over exogenous variables\", \"typical_range\": \"parametric families (Gaussian, categorical); often uninformative\"},\n        {\"name\": \"Functional form class\", \"role\": \"linear vs nonlinear, additive vs non-additive noise\", \"typical_range\": \"identifiable under additive noise models; non-additive requires monotonicity\"},\n        {\"name\": \"Posterior sampling budget\", \"role\": \"Monte Carlo draws when abduction is non-invertible\", \"typical_range\": \"10^3–10^5 samples\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Causal sufficiency or explicit specification of latent confounders\",\n        \"Structural equations are correctly specified (no model misspecification)\",\n        \"Exogenous noises are independent across variables (Markov compatibility)\",\n        \"Consistency and modularity: intervention affects only the targeted mechanism\",\n        \"For additive noise, invertibility of g_i given parents\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify the SCM: graph G, functions F, prior P(U).\",\n        \"2. Abduction: compute posterior P(U | E=e) by inverting observed endogenous values to exogenous noise (exact in additive-noise models, MCMC or variational inference otherwise).\",\n        \"3. Action: replace the structural equation for X by the constant x', yielding the submodel M_{x'}.\",\n        \"4. Prediction: propagate each posterior sample u through M_{x'} to obtain Y_{x'}(u).\",\n        \"5. Aggregate: estimate P(Y_{x'} | E=e) as the empirical or analytic distribution over the propagated samples.\",\n        \"6. Report counterfactual quantities such as the probability of necessity PN = P(Y_{x'}=0 | X=1, Y=1) with its uncertainty.\"\n      ],\n      \"required_data\": [\n        \"Causal graph (DAG) or structural hypotheses\",\n        \"Observed factual evidence e for the unit of interest\",\n        \"Functional-form specification or data to fit it (interventional or observational)\",\n        \"Noise distributions or priors\"\n      ],\n      \"applicability_conditions\": [\n        \"Full SCM identifiability for point counterfactuals (otherwise report bounds)\",\n        \"Unit-level evidence available; purely population-level data yields only bounds\",\n        \"Causal assumptions justified by domain knowledge, not by the data alone\"\n      ],\n      \"edge_cases\": [\n        \"Non-invertible structural functions: abduction yields a set, not a point, of noise values\",\n        \"Deterministic relationships (zero noise) produce degenerate posteriors\",\n        \"Model misspecification silently biases all counterfactuals\",\n        \"Positivity/overlap violations when x' is outside support of observed data\",\n        \"Multiple solutions of the abduction equation produce multimodal posteriors\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Linear SCM: X = U_X, Y = 2X + U_Y, with U_X ~ N(0,1), U_Y ~ N(0,1). Observed evidence: X=1, Y=3.5.\",\n          \"steps\": \"Abduction: U_X = 1, U_Y = 3.5 - 2(1) = 1.5. Action: set X=0. Prediction: Y_0 = 0 + 1.5 = 1.5.\",\n          \"expected\": \"Counterfactual outcome Y_{X=0} = 1.5 deterministically; the factual-to-counterfactual difference is 2.0 = 2 × (1 − 0).\"\n        }\n      ],\n      \"variants\": [\n        \"Twin-network counterfactuals (Balke & Pearl) for bounding when SCM is partially specified\",\n        \"Probabilities of necessity and sufficiency (PN, PS, PNS)\",\n        \"Nonparametric counterfactual estimation via structural causal models with latent confounders\",\n        \"Counterfactual fairness formulations (Kusner et al.)\"\n      ],\n      \"limitations\": [\n        \"Counterfactuals are not empirically testable without strong assumptions\",\n        \"Results are highly sensitive to the assumed functional form and noise model\",\n        \"Computational cost grows with dimension of U when abduction requires sampling\"\n      ],\n      \"sources\": [\n        {\"title\": \"Causality: Models, Reasoning, and Inference (2nd ed.)\", \"authors\": \"Pearl, J.\", \"year\": 2009, \"doi\": \"10.1017/CBO9780511803161\", \"url\": \"https://doi.org/10.1017/CBO9780511803161\"},\n        {\"title\": \"Counterfactual Reasoning Revisited / Probabilities of causation: bounds and identification\", \"authors\": \"Tian, J.; Pearl, J.\", \"year\": 2000, \"doi\": \"10.1016/S0004-3702(00)00035-0\", \"url\": \"https://doi.org/10.1016/S0004-3702(00)00035-0\"},\n        {\"title\": \"Counterfactual Fairness\", \"authors\": \"Kusner, M.J.; Loftus, J.; Russell, C.; Silva, R.\", \"year\": 2017, \"doi\": \"10.48550/arXiv.1703.06856\", \"url\": \"https://arxiv.org/abs/1703.06856\"},\n        {\"title\": \"Elements of Causal Inference\", \"authors\": \"Peters, J.; Janzing, D.; Schölkopf, B.\", \"year\": 2017, \"doi\": \"10.7551/mitpress/10113.001.0001\", \"url\": \"https://doi.org/10.7551/mitpress/10113.001.0001\"}\n      ],\n      \"dependencies\": [\n        \"Structural causal modelling and do-calculus\",\n        \"Bayesian inference / Markov chain Monte Carlo for abduction\",\n        \"Causal discovery (when the graph is not given)\",\n        \"Probability theory of potential outcomes (Rubin causal model)\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Robustness of counterfactual conclusions under graph misspecification remains an active research area\",\n        \"Scalable abduction for high-dimensional non-invertible models lacks general guarantees\",\n        \"Interpretation of unit-level counterfactuals as ground truth is philosophically contested and not experimentally verifiable\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "AN12",
+        "formula_name": "Counterfactual Engine (structural-causal counterfactual estimation)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Abduction: } P(U \\mid E=e) \\quad\\text{Action: } do(X=x') \\quad\\text{Prediction: } P(Y_{x'} \\mid E=e) = \\int P(Y \\mid do(X=x'), U=u)\\, P(u \\mid E=e)\\, du",
+        "derivation_latex": "Let a structural causal model (SCM) be \\mathcal{M}=\\langle U,V,F,P(U)\\rangle with endogenous variables V, exogenous noise U, and structural functions v_i = f_i(\\mathrm{pa}_i, u_i). Pearl's three-rung ladder defines counterfactuals as Y_{x'}(u) = Y_{\\mathcal{M}_{x'}}(u), where \\mathcal{M}_{x'} is the submodel obtained by replacing f_X with the constant x'. Step 1 (Abduction): condition on observed evidence E=e to obtain the posterior P(U\\mid E=e) = P(E\\mid U)P(U)/P(E). Step 2 (Action): perform surgery do(X=x') producing \\mathcal{M}_{x'}. Step 3 (Prediction): push the posterior over U through the modified model: P(Y_{x'}=y\\mid E=e)=\\sum_u \\mathbf{1}[Y_{x'}(u)=y]\\,P(u\\mid e). Under additive noise f_i(\\mathrm{pa}_i,u_i)=g_i(\\mathrm{pa}_i)+u_i the abduction step reduces to recovering u_i = v_i - g_i(\\mathrm{pa}_i) exactly, making counterfactuals deterministic given the evidence. Identifiability of counterfactual quantities requires the SCM to be fully specified (the twin-network construction of Balke and Pearl provides bounds when only interventional data exist).",
+        "variables": [
+          {
+            "name": "U",
+            "meaning": "exogenous (latent) noise variables",
+            "unit": "dimensionless / domain-specific"
+          },
+          {
+            "name": "V",
+            "meaning": "endogenous observed variables",
+            "unit": "domain-specific"
+          },
+          {
+            "name": "F",
+            "meaning": "set of structural equations",
+            "unit": "functional mapping"
+          },
+          {
+            "name": "e",
+            "meaning": "observed evidence (factual world)",
+            "unit": "domain-specific"
+          },
+          {
+            "name": "x'",
+            "meaning": "counterfactual intervention value",
+            "unit": "same as X"
+          },
+          {
+            "name": "Y_{x'}",
+            "meaning": "potential outcome of Y under do(X=x')",
+            "unit": "same as Y"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Noise prior P(U)",
+            "role": "encodes beliefs over exogenous variables",
+            "typical_range": "parametric families (Gaussian, categorical); often uninformative"
+          },
+          {
+            "name": "Functional form class",
+            "role": "linear vs nonlinear, additive vs non-additive noise",
+            "typical_range": "identifiable under additive noise models; non-additive requires monotonicity"
+          },
+          {
+            "name": "Posterior sampling budget",
+            "role": "Monte Carlo draws when abduction is non-invertible",
+            "typical_range": "10^3–10^5 samples"
+          }
+        ],
+        "statistical_assumptions": [
+          "Causal sufficiency or explicit specification of latent confounders",
+          "Structural equations are correctly specified (no model misspecification)",
+          "Exogenous noises are independent across variables (Markov compatibility)",
+          "Consistency and modularity: intervention affects only the targeted mechanism",
+          "For additive noise, invertibility of g_i given parents"
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify the SCM: graph G, functions F, prior P(U).",
+          "2. Abduction: compute posterior P(U | E=e) by inverting observed endogenous values to exogenous noise (exact in additive-noise models, MCMC or variational inference otherwise).",
+          "3. Action: replace the structural equation for X by the constant x', yielding the submodel M_{x'}.",
+          "4. Prediction: propagate each posterior sample u through M_{x'} to obtain Y_{x'}(u).",
+          "5. Aggregate: estimate P(Y_{x'} | E=e) as the empirical or analytic distribution over the propagated samples.",
+          "6. Report counterfactual quantities such as the probability of necessity PN = P(Y_{x'}=0 | X=1, Y=1) with its uncertainty."
+        ],
+        "required_data": [
+          "Causal graph (DAG) or structural hypotheses",
+          "Observed factual evidence e for the unit of interest",
+          "Functional-form specification or data to fit it (interventional or observational)",
+          "Noise distributions or priors"
+        ],
+        "applicability_conditions": [
+          "Full SCM identifiability for point counterfactuals (otherwise report bounds)",
+          "Unit-level evidence available; purely population-level data yields only bounds",
+          "Causal assumptions justified by domain knowledge, not by the data alone"
+        ],
+        "edge_cases": [
+          "Non-invertible structural functions: abduction yields a set, not a point, of noise values",
+          "Deterministic relationships (zero noise) produce degenerate posteriors",
+          "Model misspecification silently biases all counterfactuals",
+          "Positivity/overlap violations when x' is outside support of observed data",
+          "Multiple solutions of the abduction equation produce multimodal posteriors"
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Linear SCM: X = U_X, Y = 2X + U_Y, with U_X ~ N(0,1), U_Y ~ N(0,1). Observed evidence: X=1, Y=3.5.",
+            "steps": "Abduction: U_X = 1, U_Y = 3.5 - 2(1) = 1.5. Action: set X=0. Prediction: Y_0 = 0 + 1.5 = 1.5.",
+            "expected": "Counterfactual outcome Y_{X=0} = 1.5 deterministically; the factual-to-counterfactual difference is 2.0 = 2 × (1 − 0)."
+          }
+        ],
+        "variants": [
+          "Twin-network counterfactuals (Balke & Pearl) for bounding when SCM is partially specified",
+          "Probabilities of necessity and sufficiency (PN, PS, PNS)",
+          "Nonparametric counterfactual estimation via structural causal models with latent confounders",
+          "Counterfactual fairness formulations (Kusner et al.)"
+        ],
+        "limitations": [
+          "Counterfactuals are not empirically testable without strong assumptions",
+          "Results are highly sensitive to the assumed functional form and noise model",
+          "Computational cost grows with dimension of U when abduction requires sampling"
+        ],
+        "sources": [
+          {
+            "title": "Causality: Models, Reasoning, and Inference (2nd ed.)",
+            "authors": "Pearl, J.",
+            "year": 2009,
+            "doi": "10.1017/CBO9780511803161",
+            "url": "https://doi.org/10.1017/CBO9780511803161"
+          },
+          {
+            "title": "Counterfactual Reasoning Revisited / Probabilities of causation: bounds and identification",
+            "authors": "Tian, J.; Pearl, J.",
+            "year": 2000,
+            "doi": "10.1016/S0004-3702(00)00035-0",
+            "url": "https://doi.org/10.1016/S0004-3702(00)00035-0"
+          },
+          {
+            "title": "Counterfactual Fairness",
+            "authors": "Kusner, M.J.; Loftus, J.; Russell, C.; Silva, R.",
+            "year": 2017,
+            "doi": "10.48550/arXiv.1703.06856",
+            "url": "https://arxiv.org/abs/1703.06856"
+          },
+          {
+            "title": "Elements of Causal Inference",
+            "authors": "Peters, J.; Janzing, D.; Schölkopf, B.",
+            "year": 2017,
+            "doi": "10.7551/mitpress/10113.001.0001",
+            "url": "https://doi.org/10.7551/mitpress/10113.001.0001"
+          }
+        ],
+        "dependencies": [
+          "Structural causal modelling and do-calculus",
+          "Bayesian inference / Markov chain Monte Carlo for abduction",
+          "Causal discovery (when the graph is not given)",
+          "Probability theory of potential outcomes (Rubin causal model)"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Robustness of counterfactual conclusions under graph misspecification remains an active research area",
+          "Scalable abduction for high-dimensional non-invertible models lacks general guarantees",
+          "Interpretation of unit-level counterfactuals as ground truth is philosophically contested and not experimentally verifiable"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063071-dl7X2Xn6hNNb6wK2sUrt",
+    "provider_usage": {
+      "prompt_tokens": 1658,
+      "completion_tokens": 3148,
+      "total_tokens": 4806,
+      "cost": 0.0017398,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0017398,
+        "upstream_inference_prompt_cost": 0.0001658,
+        "upstream_inference_completions_cost": 0.001574
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1658,
+    "output": 3148,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00173980",
+  "cache_fingerprint": "e77c7bac76584d50d97aa40968422227c6daf10cdaf5e04727fb9850300ea0ce",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

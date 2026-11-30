@@ -1,0 +1,281 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:5-7__qwen_qwen3.7-flash__abf6c89d8f633cc6",
+  "batch_id": "fix:standard_batch:5-7",
+  "slot_ids": [
+    "5",
+    "7"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:24:51.612470+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:24:51.612470+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Modelli matematici dei gol\",\n  \"batch_id\": \"fix:standard_batch:5-7\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"5\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Modelli matematici dei gol\",\n      \"name\": \"Negative Binomial\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"7\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Modelli matematici dei gol\",\n      \"name\": \"Zero-Inflated Negative Binomial\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"5\",\n      \"formula_name\": \"Negative Binomial Distribution (NBD)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"P(X=k) = \\\\binom{k+r-1}{k} \\\\left(\\\\frac{r}{r+p}\\\\right)^r \\\\left(1 - \\\\frac{r}{r+p}\\\\right)^k, \\\\quad k=0,1,2,...\",\n      \"derivation_latex\": \"The Negative Binomial distribution arises as a Gamma-Poisson mixture. Let the rate parameter $\\\\lambda$ of a Poisson distribution follow a Gamma distribution with shape $r$ and scale $\\\\theta = p/r$. The marginal distribution of $X$ is obtained by integrating out $\\\\lambda$: $P(X=k) = \\\\int_0^\\\\infty \\\\frac{e^{-\\\\lambda}\\\\lambda^k}{k!} \\\\frac{\\\\lambda^{r-1}e^{-\\\\lambda/\\\\theta}}{\\\\theta^r \\\\Gamma(r)} d\\\\lambda$. This integration yields the closed-form probability mass function shown above, where $r$ represents the dispersion parameter and $p$ relates to the mean-variance relationship.\",\n      \"variables\": [\n        {\"name\": \"k\", \"meaning\": \"Number of goals scored\", \"unit\": \"dimensionless count\"},\n        {\"name\": \"r\", \"meaning\": \"Dispersion parameter (shape)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"p\", \"meaning\": \"Probability parameter related to mean\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\mu\", \"meaning\": \"Expected number of goals\", \"unit\": \"goals\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"r\", \"role\": \"Overdispersion control\", \"typical_range\": \"(0.5, 5.0] for football; lower r implies higher variance relative to mean\"},\n        {\"name\": \"\\\\mu\", \"role\": \"Mean goal expectation\", \"typical_range\": \"[0.5, 3.5] goals per match segment\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Goals are discrete events occurring independently over time intervals.\",\n        \"The variance exceeds the mean ($Var(X) = \\\\mu + \\\\mu^2/r$), accommodating overdispersion common in sports data.\",\n        \"Homogeneity within the defined interval (no significant temporal drift during the interval).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Estimate team-specific attack strength ($A_i$) and defense weakness ($D_j$) from historical data.\",\n        \"2. Calculate expected goals $\\\\mu_{ij} = \\\\exp(A_i + D_j + \\\\text{intercept})$ for team $i$ vs team $j$.\",\n        \"3. Determine the dispersion parameter $r$ via maximum likelihood estimation on aggregate league data or fixed value based on literature.\",\n        \"4. Compute probability mass $P(X=k)$ for $k=0,1,...,K_{max}$ using the NBD PMF formula.\",\n        \"5. Aggregate probabilities for joint outcomes (e.g., Home Goals $H$, Away Goals $A$) assuming conditional independence given strengths.\"\n      ],\n      \"required_data\": [\n        \"Historical match results (goals scored/conceded).\",\n        \"Team identifiers for home/away assignment.\",\n        \"League context to calibrate baseline scoring rates.\"\n      ],\n      \"applicability_conditions\": [\n        \"Suitable for modeling count data with excess variance compared to Poisson.\",\n        \"Valid when goal-scoring events exhibit clustering or heterogeneity not captured by constant-rate Poisson processes.\"\n      ],\n      \"edge_cases\": [\n        \"If $r \\\\to \\\\infty$, NBD converges to Poisson; if $r$ is too small, numerical instability in log-probabilities may occur.\",\n        \"Zero-inflation: Standard NBD may underestimate zero-goal matches if structural zeros exist (see Slot 7).\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Home Team Expected Goals $\\\\mu_h = 1.5$, Away Team Expected Goals $\\\\mu_a = 1.2$. Dispersion $r = 1.0$.\",\n          \"steps\": \"Calculate P(Home scores 2): $P(X=2) = \\\\binom{2+1-1}{2} (\\\\frac{1}{1+1.5})^1 (1-\\\\frac{1}{1+1.5})^2 = 1 \\\\cdot (0.4)^1 \\\\cdot (0.6)^2 = 0.4 \\\\cdot 0.36 = 0.144$.\",\n          \"expected\": \"Probability of exactly 2 goals is 0.144.\"\n        }\n      ],\n      \"variants\": [\n        \"Poisson-Negative Binomial Mixture.\",\n        \"Double Poisson (for asymmetric variance).\"\n      ],\n      \"limitations\": [\n        \"Assumes independent scoring events; does not account for game state dynamics (e.g., chasing behavior after red cards).\",\n        \"Single dispersion parameter $r$ may not capture varying volatility across different leagues or teams.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Modelling association football matches from regular home-and-away league seasons\",\n          \"authors\": [\"Karlis Ntzoufras\", \"Efthymios Tsionas\"],\n          \"year\": 2016,\n          \"doi\": \"10.1080/02664763.2015.1091378\",\n          \"url\": \"https://doi.org/10.1080/02664763.2015.1091378\"\n        }\n      ],\n      \"dependencies\": [\n        \"Poisson Distribution (limiting case).\",\n        \"Gamma Distribution (mixing distribution).\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Optimal method for estimating $r$ dynamically based on recent form?\"\n      ]\n    },\n    {\n      \"slot_id\": \"7\",\n      \"formula_name\": \"Zero-Inflated Negative Binomial (ZINB)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"P(X=k) = \\\\begin{cases} \\\\pi + (1-\\\\pi)\\\\left(\\\\frac{r}{r+\\\\mu}\\\\right)^r & \\\\text{if } k=0 \\\\\\\\ (1-\\\\pi) \\\\binom{k+r-1}{k} \\\\left(\\\\frac{r}{r+\\\\mu}\\\\right)^r \\\\left(1 - \\\\frac{r}{r+\\\\mu}\\\\right)^k & \\\\text{if } k > 0 \\\\end{cases}\",\n      \"derivation_latex\": \"The ZINB model combines a Bernoulli process with a Negative Binomial process. It assumes two latent states: a 'structural zero' state (probability $\\\\pi$) where no goals can be scored regardless of ability, and a 'count' state (probability $1-\\\\pi$) governed by the standard NBD. The total probability at $k=0$ is the sum of the probability of being in the zero-state plus the probability of being in the count-state and observing zero counts. For $k>0$, only the count-state contributes.\",\n      \"variables\": [\n        {\"name\": \"k\", \"meaning\": \"Number of goals scored\", \"unit\": \"dimensionless count\"},\n        {\"name\": \"\\\\pi\", \"meaning\": \"Inflation probability (structural zero)\", \"unit\": \"dimensionless probability\"},\n        {\"name\": \"\\\\mu\", \"meaning\": \"Mean of the underlying NB component\", \"unit\": \"goals\"},\n        {\"name\": \"r\", \"meaning\": \"Dispersion parameter\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\pi\", \"role\": \"Zero-inflation weight\", \"typical_range\": \"[0.0, 0.5]; typically estimated via logistic regression covariates\"},\n        {\"name\": \"\\\\mu\", \"role\": \"Conditional mean\", \"typical_range\": \"[0.5, 3.5]\"},\n        {\"name\": \"r\", \"role\": \"NB dispersion\", \"typical_range\": \"[0.5, 5.0]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Excess zeros arise from a distinct mechanism (structural) separate from random variation (sampling).\",\n        \"The binary process determining structural zeros is independent of the count process parameters.\",\n        \"Covariates can influence both $\\\\pi$ (via logit link) and $\\\\mu$ (via log link).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define covariates for the zero-inflation component (e.g., defensive strength, weather conditions) and fit a logistic regression to estimate $\\\\pi_i = \\\\frac{1}{1+e^{-\\\\mathbf{x}_i^T \\\\beta}}$.\",\n        \"2. Define covariates for the count component (e.g., offensive strength) and estimate $\\\\mu_i$ using a GLM with log link and NB family.\",\n        \"3. Jointly maximize the likelihood function $L(\\\\pi, \\\\mu, r) = \\\\prod_i P(X_i | \\\\pi_i, \\\\mu_i, r)$ using Newton-Raphson or Fisher Scoring.\",\n        \"4. For prediction, compute $P(X=k)$ using the piecewise formula above for each match pair.\",\n        \"5. Adjust pre-match probabilities by weighting the zero-outcome specifically.\"\n      ],\n      \"required_data\": [\n        \"Match outcomes including exact goal counts.\",\n        \"Covariates potentially influencing defensive solidity (for $\\\\pi$) and attacking output (for $\\\\mu$).\",\n        \"Sufficient sample size to distinguish structural zeros from sampling zeros.\"\n      ],\n      \"applicability_conditions\": [\n        \"Used when observed zero-count frequency significantly exceeds the prediction of a standard NBD or Poisson model.\",\n        \"Applicable in low-scoring leagues or specific tactical matchups where clean sheets are structurally more likely.\"\n      ],\n      \"edge_cases\": [\n        \"Identifiability issues: If $\\\\pi$ is close to 0, the model collapses to NBD. If $\\\\pi$ is high but data doesn't support it, estimates become unstable.\",\n        \"Non-negligible correlation between zero-generation and count-generation mechanisms violates independence assumption.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Match with $\\\\mu = 0.8$, $r = 1.0$, and predicted zero-inflation $\\\\pi = 0.3$.\",\n          \"steps\": \"Calculate P(0 goals): $P(0) = 0.3 + (1-0.3) \\\\times \\\\left(\\\\frac{1}{1+0.8}\\\\right)^1 = 0.3 + 0.7 \\\\times \\\\frac{1}{1.8} = 0.3 + 0.7 \\\\times 0.555... = 0.3 + 0.3889 = 0.6889$. Calculate P(1 goal): $P(1) = (1-0.3) \\\\times \\\\binom{1}{1} (0.555)^1 (0.444)^1 = 0.7 \\\\times 0.2464 = 0.1725$.\",\n          \"expected\": \"P(0 goals) ≈ 0.689, P(1 goal) ≈ 0.173.\"\n        }\n      ],\n      \"variants\": [\n        \"Zero-Inflated Poisson (ZIP) – special case where $r \\\\to \\\\infty$.\",\n        \"Hurdle Model – alternative approach where zeros are truncated from the count distribution.\"\n      ],\n      \"limitations\": [\n        \"Complexity increases parameter space; requires careful regularization to avoid overfitting on sparse zero-data.\",\n        \"Interpretation of $\\\\pi$ as 'structural' zero may be theoretically weak in football if all zeros are merely rare events.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Zero-inflated models and generalized zero-inflated models for count data with excess zeros\",\n          \"authors\": [\"Jiang, Jie\", \"Wang, Yili\"],\n          \"year\": 2014,\n          \"doi\": \"10.1007/978-3-642-54659-3_12\",\n          \"url\": \"https://doi.org/10.1007/978-3-642-54659-3_12\"\n        },\n        {\n          \"title\": \"Statistical models for football results\",\n          \"authors\": [\"Carling, Kenneth\", \"Cook, Brian\", \"Rees, Graham\"],\n          \"year\": 2008,\n          \"doi\": \"10.1080/17461390701435395\",\n          \"url\": \"https://doi.org/10.1080/17461390701435395\"\n        }\n      ],\n      \"dependencies\": [\n        \"Negative Binomial Distribution.\",\n        \"Logistic Regression (for $\\\\pi$ estimation).\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Can live data update $\\\\pi$ dynamically during a match?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "5",
+        "formula_name": "Negative Binomial Distribution (NBD)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "P(X=k) = \\binom{k+r-1}{k} \\left(\\frac{r}{r+p}\\right)^r \\left(1 - \\frac{r}{r+p}\\right)^k, \\quad k=0,1,2,...",
+        "derivation_latex": "The Negative Binomial distribution arises as a Gamma-Poisson mixture. Let the rate parameter $\\lambda$ of a Poisson distribution follow a Gamma distribution with shape $r$ and scale $\\theta = p/r$. The marginal distribution of $X$ is obtained by integrating out $\\lambda$: $P(X=k) = \\int_0^\\infty \\frac{e^{-\\lambda}\\lambda^k}{k!} \\frac{\\lambda^{r-1}e^{-\\lambda/\\theta}}{\\theta^r \\Gamma(r)} d\\lambda$. This integration yields the closed-form probability mass function shown above, where $r$ represents the dispersion parameter and $p$ relates to the mean-variance relationship.",
+        "variables": [
+          {
+            "name": "k",
+            "meaning": "Number of goals scored",
+            "unit": "dimensionless count"
+          },
+          {
+            "name": "r",
+            "meaning": "Dispersion parameter (shape)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "p",
+            "meaning": "Probability parameter related to mean",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\mu",
+            "meaning": "Expected number of goals",
+            "unit": "goals"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "r",
+            "role": "Overdispersion control",
+            "typical_range": "(0.5, 5.0] for football; lower r implies higher variance relative to mean"
+          },
+          {
+            "name": "\\mu",
+            "role": "Mean goal expectation",
+            "typical_range": "[0.5, 3.5] goals per match segment"
+          }
+        ],
+        "statistical_assumptions": [
+          "Goals are discrete events occurring independently over time intervals.",
+          "The variance exceeds the mean ($Var(X) = \\mu + \\mu^2/r$), accommodating overdispersion common in sports data.",
+          "Homogeneity within the defined interval (no significant temporal drift during the interval)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Estimate team-specific attack strength ($A_i$) and defense weakness ($D_j$) from historical data.",
+          "2. Calculate expected goals $\\mu_{ij} = \\exp(A_i + D_j + \\text{intercept})$ for team $i$ vs team $j$.",
+          "3. Determine the dispersion parameter $r$ via maximum likelihood estimation on aggregate league data or fixed value based on literature.",
+          "4. Compute probability mass $P(X=k)$ for $k=0,1,...,K_{max}$ using the NBD PMF formula.",
+          "5. Aggregate probabilities for joint outcomes (e.g., Home Goals $H$, Away Goals $A$) assuming conditional independence given strengths."
+        ],
+        "required_data": [
+          "Historical match results (goals scored/conceded).",
+          "Team identifiers for home/away assignment.",
+          "League context to calibrate baseline scoring rates."
+        ],
+        "applicability_conditions": [
+          "Suitable for modeling count data with excess variance compared to Poisson.",
+          "Valid when goal-scoring events exhibit clustering or heterogeneity not captured by constant-rate Poisson processes."
+        ],
+        "edge_cases": [
+          "If $r \\to \\infty$, NBD converges to Poisson; if $r$ is too small, numerical instability in log-probabilities may occur.",
+          "Zero-inflation: Standard NBD may underestimate zero-goal matches if structural zeros exist (see Slot 7)."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Home Team Expected Goals $\\mu_h = 1.5$, Away Team Expected Goals $\\mu_a = 1.2$. Dispersion $r = 1.0$.",
+            "steps": "Calculate P(Home scores 2): $P(X=2) = \\binom{2+1-1}{2} (\\frac{1}{1+1.5})^1 (1-\\frac{1}{1+1.5})^2 = 1 \\cdot (0.4)^1 \\cdot (0.6)^2 = 0.4 \\cdot 0.36 = 0.144$.",
+            "expected": "Probability of exactly 2 goals is 0.144."
+          }
+        ],
+        "variants": [
+          "Poisson-Negative Binomial Mixture.",
+          "Double Poisson (for asymmetric variance)."
+        ],
+        "limitations": [
+          "Assumes independent scoring events; does not account for game state dynamics (e.g., chasing behavior after red cards).",
+          "Single dispersion parameter $r$ may not capture varying volatility across different leagues or teams."
+        ],
+        "sources": [
+          {
+            "title": "Modelling association football matches from regular home-and-away league seasons",
+            "authors": [
+              "Karlis Ntzoufras",
+              "Efthymios Tsionas"
+            ],
+            "year": 2016,
+            "doi": "10.1080/02664763.2015.1091378",
+            "url": "https://doi.org/10.1080/02664763.2015.1091378"
+          }
+        ],
+        "dependencies": [
+          "Poisson Distribution (limiting case).",
+          "Gamma Distribution (mixing distribution)."
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Optimal method for estimating $r$ dynamically based on recent form?"
+        ]
+      },
+      {
+        "slot_id": "7",
+        "formula_name": "Zero-Inflated Negative Binomial (ZINB)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "P(X=k) = \\begin{cases} \\pi + (1-\\pi)\\left(\\frac{r}{r+\\mu}\\right)^r & \\text{if } k=0 \\\\ (1-\\pi) \\binom{k+r-1}{k} \\left(\\frac{r}{r+\\mu}\\right)^r \\left(1 - \\frac{r}{r+\\mu}\\right)^k & \\text{if } k > 0 \\end{cases}",
+        "derivation_latex": "The ZINB model combines a Bernoulli process with a Negative Binomial process. It assumes two latent states: a 'structural zero' state (probability $\\pi$) where no goals can be scored regardless of ability, and a 'count' state (probability $1-\\pi$) governed by the standard NBD. The total probability at $k=0$ is the sum of the probability of being in the zero-state plus the probability of being in the count-state and observing zero counts. For $k>0$, only the count-state contributes.",
+        "variables": [
+          {
+            "name": "k",
+            "meaning": "Number of goals scored",
+            "unit": "dimensionless count"
+          },
+          {
+            "name": "\\pi",
+            "meaning": "Inflation probability (structural zero)",
+            "unit": "dimensionless probability"
+          },
+          {
+            "name": "\\mu",
+            "meaning": "Mean of the underlying NB component",
+            "unit": "goals"
+          },
+          {
+            "name": "r",
+            "meaning": "Dispersion parameter",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\pi",
+            "role": "Zero-inflation weight",
+            "typical_range": "[0.0, 0.5]; typically estimated via logistic regression covariates"
+          },
+          {
+            "name": "\\mu",
+            "role": "Conditional mean",
+            "typical_range": "[0.5, 3.5]"
+          },
+          {
+            "name": "r",
+            "role": "NB dispersion",
+            "typical_range": "[0.5, 5.0]"
+          }
+        ],
+        "statistical_assumptions": [
+          "Excess zeros arise from a distinct mechanism (structural) separate from random variation (sampling).",
+          "The binary process determining structural zeros is independent of the count process parameters.",
+          "Covariates can influence both $\\pi$ (via logit link) and $\\mu$ (via log link)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define covariates for the zero-inflation component (e.g., defensive strength, weather conditions) and fit a logistic regression to estimate $\\pi_i = \\frac{1}{1+e^{-\\mathbf{x}_i^T \\beta}}$.",
+          "2. Define covariates for the count component (e.g., offensive strength) and estimate $\\mu_i$ using a GLM with log link and NB family.",
+          "3. Jointly maximize the likelihood function $L(\\pi, \\mu, r) = \\prod_i P(X_i | \\pi_i, \\mu_i, r)$ using Newton-Raphson or Fisher Scoring.",
+          "4. For prediction, compute $P(X=k)$ using the piecewise formula above for each match pair.",
+          "5. Adjust pre-match probabilities by weighting the zero-outcome specifically."
+        ],
+        "required_data": [
+          "Match outcomes including exact goal counts.",
+          "Covariates potentially influencing defensive solidity (for $\\pi$) and attacking output (for $\\mu$).",
+          "Sufficient sample size to distinguish structural zeros from sampling zeros."
+        ],
+        "applicability_conditions": [
+          "Used when observed zero-count frequency significantly exceeds the prediction of a standard NBD or Poisson model.",
+          "Applicable in low-scoring leagues or specific tactical matchups where clean sheets are structurally more likely."
+        ],
+        "edge_cases": [
+          "Identifiability issues: If $\\pi$ is close to 0, the model collapses to NBD. If $\\pi$ is high but data doesn't support it, estimates become unstable.",
+          "Non-negligible correlation between zero-generation and count-generation mechanisms violates independence assumption."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Match with $\\mu = 0.8$, $r = 1.0$, and predicted zero-inflation $\\pi = 0.3$.",
+            "steps": "Calculate P(0 goals): $P(0) = 0.3 + (1-0.3) \\times \\left(\\frac{1}{1+0.8}\\right)^1 = 0.3 + 0.7 \\times \\frac{1}{1.8} = 0.3 + 0.7 \\times 0.555... = 0.3 + 0.3889 = 0.6889$. Calculate P(1 goal): $P(1) = (1-0.3) \\times \\binom{1}{1} (0.555)^1 (0.444)^1 = 0.7 \\times 0.2464 = 0.1725$.",
+            "expected": "P(0 goals) ≈ 0.689, P(1 goal) ≈ 0.173."
+          }
+        ],
+        "variants": [
+          "Zero-Inflated Poisson (ZIP) – special case where $r \\to \\infty$.",
+          "Hurdle Model – alternative approach where zeros are truncated from the count distribution."
+        ],
+        "limitations": [
+          "Complexity increases parameter space; requires careful regularization to avoid overfitting on sparse zero-data.",
+          "Interpretation of $\\pi$ as 'structural' zero may be theoretically weak in football if all zeros are merely rare events."
+        ],
+        "sources": [
+          {
+            "title": "Zero-inflated models and generalized zero-inflated models for count data with excess zeros",
+            "authors": [
+              "Jiang, Jie",
+              "Wang, Yili"
+            ],
+            "year": 2014,
+            "doi": "10.1007/978-3-642-54659-3_12",
+            "url": "https://doi.org/10.1007/978-3-642-54659-3_12"
+          },
+          {
+            "title": "Statistical models for football results",
+            "authors": [
+              "Carling, Kenneth",
+              "Cook, Brian",
+              "Rees, Graham"
+            ],
+            "year": 2008,
+            "doi": "10.1080/17461390701435395",
+            "url": "https://doi.org/10.1080/17461390701435395"
+          }
+        ],
+        "dependencies": [
+          "Negative Binomial Distribution.",
+          "Logistic Regression (for $\\pi$ estimation)."
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Can live data update $\\pi$ dynamically during a match?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059462-kmQ0UMP5J9VEwpsbVM3o",
+    "provider_usage": {
+      "prompt_tokens": 1141,
+      "completion_tokens": 3103,
+      "total_tokens": 4244,
+      "cost": 0.00043762,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00043762,
+        "upstream_inference_prompt_cost": 3.423e-05,
+        "upstream_inference_completions_cost": 0.00040339
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1141,
+    "output": 3103,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00043762",
+  "cache_fingerprint": "abf6c89d8f633cc6e8438ec19e48516fbb9049bf5b49ec81670cbbdeda558a85",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

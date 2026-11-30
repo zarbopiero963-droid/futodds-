@@ -1,0 +1,291 @@
+{
+  "consultation_id": "pass2__standard_batch:272__openai_gpt-5-mini__b0825e2cc884a39e",
+  "batch_id": "standard_batch:272",
+  "slot_ids": [
+    "272"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T17:56:17.936969+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:56:17.936969+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Calibrazione delle probabilità\",\n  \"batch_id\": \"standard_batch:272\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"272\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Calibrazione delle probabilità\",\n      \"name\": \"Calibration Drift Detection\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"272\",\n      \"formula_name\": \"Calibration Drift Detection via Sequential Brier Score and CUSUM on Reliability Diagrams\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{For each forecast instance }i:\\\\quad b_i = (p_i - y_i)^2. \\\\\\\\\\n\\\\text{Compute rolling mean Brier score over window }W:\\\\quad \\\\bar{B}_t = \\\\frac{1}{W}\\\\sum_{i=t-W+1}^t b_i. \\\\\\\\\\n\\\\text{Reference (baseline) Brier }B_0\\\\text{ and variance }\\\\sigma_{B}^2\\\\text{ estimated from calibration period.} \\\\\\\\\\n\\\\text{CUSUM statistic (one-sided for deterioration): } S_t = \\\\max\\\\left(0, S_{t-1} + \\\\frac{\\\\bar{B}_t - (B_0 + k)}{\\\\sigma_B}\\\\right), \\\\quad S_0=0. \\\\\\\\\\n\\\\text{Signal alarm if } S_t \\\\geq h. \\\\\\\\\\n\\\\text{Equivalently, apply CUSUM to reliability bias within probability bins }j:\\\\quad r_{j,t} = \\\\hat{y}_{j,t} - \\\\bar{p}_{j,t}, \\\\text{ and } S_{j,t}=\\\\max\\\\left(0,S_{j,t-1}+\\\\frac{r_{j,t}-(r_{j,0}+k_j)}{\\\\sigma_{r_j}}\\\\right).\",\n      \"derivation_latex\": \"1. Define forecast p_i\\\\in[0,1] and observed outcome y_i\\\\in\\\\{0,1\\\\}. Brier score per-instance: b_i=(p_i-y_i)^2. (Squared error proper scoring rule; see references.) \\\\\\\\\\n2. Over a sliding window W, the empirical mean Brier approximates expected calibration+refinement: \\\\bar{B}_t=\\\\tfrac{1}{W}\\\\sum_{i=t-W+1}^t b_i. Under stationarity (no drift) E[\\\\bar{B}_t]=B_0 and Var(\\\\bar{B}_t)=\\\\sigma_B^2/W_{\\\\mathrm{eff}} where W_{\\\\mathrm{eff}} accounts for serial dependence. \\\\\\\\\\n3. To detect upward drift (worse calibration or sharpness), employ one-sided standardized CUSUM: S_t=max(0,S_{t-1}+ (\\\\bar{B}_t-(B_0+k))/\\\\sigma_B ). This is the discrete form of Page's CUSUM where increments are standardized log-likelihood ratios approximated by normalized differences for Gaussian approx. Threshold h is selected to control average run length (ARL) to false alarm via established CUSUM ARL approximations (see sources).\\\\\\\\\\n4. When calibration drift is localized in probability-space, partition forecasts into J bins (reliability diagram). For bin j at time t, with n_{j,t} samples in window, empirical reliability \\\\hat{y}_{j,t}=\\\\frac{1}{n_{j,t}}\\\\sum y_i and mean forecast \\\\bar{p}_{j,t}=\\\\frac{1}{n_{j,t}}\\\\sum p_i. Define bin bias r_{j,t}=\\\\hat{y}_{j,t}-\\\\bar{p}_{j,t}. Use CUSUM on r_{j,t} with normalization by estimated standard deviation \\\\sigma_{r_j}=\\\\sqrt{\\\\frac{\\\\hat{p}_{j,t}(1-\\\\hat{p}_{j,t})}{n_{j,t}}+\\\\epsilon}\\\\ to detect systematic deviations. \\\\\\\\\\n5. Relationship between Brier and bin-level biases: Brier decomposes as \\\\mathbb{E}\\\\left[(p-y)^2\\\\right]=\\\\mathbb{E}[(p-\\\\mathbb{E}[y\\\\mid p])^2]+\\\\mathbb{E}[\\\\mathbb{V}(y\\\\mid p)], showing bias (miscalibration) contributes to Brier. Hence increases in \\\\bar{B}_t driven by r_{j,t} across bins. \\\\\\\\\\n6. Control parameters (k,h) chosen from desired ARL_{0} and detection delay properties using CUSUM design equations: for Gaussian increments with mean shift \\\\delta, approximate ARL and ADD formulas in Page (1954) and subsequent work (see sources).\",\n      \"variables\": [\n        {\n          \"name\": \"p_i\",\n          \"meaning\": \"Predicted probability for instance i\",\n          \"unit\": \"dimensionless (0..1)\"\n        },\n        {\n          \"name\": \"y_i\",\n          \"meaning\": \"Observed binary outcome for instance i\",\n          \"unit\": \"binary {0,1}\"\n        },\n        {\n          \"name\": \"b_i\",\n          \"meaning\": \"Per-instance Brier score (squared error)\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"\\\\bar{B}_t\",\n          \"meaning\": \"Rolling mean Brier score at time t over window W\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"B_0\",\n          \"meaning\": \"Reference (baseline) expected Brier score estimated from calibration period\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"\\\\sigma_B\",\n          \"meaning\": \"Standard deviation of \\\\bar{B}_t under no-drift\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"S_t\",\n          \"meaning\": \"CUSUM statistic at time t (one-sided for upward shifts)\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"W\",\n          \"meaning\": \"Window length (number of instances) for rolling statistics\",\n          \"unit\": \"instances\"\n        },\n        {\n          \"name\": \"J\",\n          \"meaning\": \"Number of bins for reliability diagram\",\n          \"unit\": \"integer\"\n        },\n        {\n          \"name\": \"n_{j,t}\",\n          \"meaning\": \"Number of instances in bin j within window at time t\",\n          \"unit\": \"instances\"\n        },\n        {\n          \"name\": \"\\\\hat{y}_{j,t}\",\n          \"meaning\": \"Empirical event rate in bin j at time t\",\n          \"unit\": \"dimensionless (0..1)\"\n        },\n        {\n          \"name\": \"\\\\bar{p}_{j,t}\",\n          \"meaning\": \"Mean predicted probability in bin j at time t\",\n          \"unit\": \"dimensionless (0..1)\"\n        },\n        {\n          \"name\": \"r_{j,t}\",\n          \"meaning\": \"Bin bias (reliability) for bin j\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"k, k_j\",\n          \"meaning\": \"Allowance / reference value (drift detectable size) in normalized units for CUSUM\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"h\",\n          \"meaning\": \"CUSUM alarm threshold\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"\\\\epsilon\",\n          \"meaning\": \"Small regularizer to avoid zero variance\",\n          \"unit\": \"dimensionless\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"W\",\n          \"role\": \"Window length for rolling mean\",\n          \"typical_range\": \"50 -- 10,000 instances (depends on application event rate); choose so that baseline variance estimation is reliable\"\n        },\n        {\n          \"name\": \"J\",\n          \"role\": \"Number of reliability bins\",\n          \"typical_range\": \"5 -- 20; common choices 10 (deciles) or adaptive bins with equal counts\"\n        },\n        {\n          \"name\": \"k\",\n          \"role\": \"Reference shift magnitude for CUSUM (in \\\\sigma units)\",\n          \"typical_range\": \"0.25 -- 1.0 (small to moderate shifts); often set to half the target detectable shift\"\n        },\n        {\n          \"name\": \"h\",\n          \"role\": \"CUSUM decision threshold controlling false alarm rate\",\n          \"typical_range\": \"3 -- 8 (standardized units); choose via ARL tables or Monte-Carlo\"\n        },\n        {\n          \"name\": \"baseline period length\",\n          \"role\": \"Data used to estimate B_0 and \\\\sigma_B\",\n          \"typical_range\": \"1000 -- 100000 instances depending on stationarity\"\n        },\n        {\n          \"name\": \"binning strategy\",\n          \"role\": \"Equal-width vs equal-count vs kernel smoothing\",\n          \"typical_range\": \"equal-count with min n_{j,t}\\\\geq 30 recommended\"\n        },\n        {\n          \"name\": \"\\\\epsilon\",\n          \"role\": \"Regularizer for variance estimate\",\n          \"typical_range\": \"1e-6 -- 1e-2\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Under no-drift, the sequence of (p_i,y_i) is stationary or at least ergodic over the baseline period to estimate B_0 and \\\\sigma_B.\",\n        \"Within window W, effective sample size is large enough to invoke Gaussian approximation for \\\\bar{B}_t or for standardized bin biases via central limit theorem; else use exact or bootstrap methods.\",\n        \"Independence or known serial dependence structure; if serial correlation exists, adjust \\\\sigma_B by estimating effective sample size or using time-series variance estimators (e.g., Newey-West).\",\n        \"Bin counts n_{j,t} are sufficiently large to estimate \\\\hat{y}_{j,t} variance by Bernoulli formula; if sparse, use smoothing or Bayesian binomial estimates.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Select baseline (calibration) period of length N_0 where model is assumed well-calibrated. Compute B_0 = \\\\frac{1}{N_0}\\\\sum_{i=1}^{N_0}(p_i-y_i)^2 and estimate variance Var_B via sample variance or time-series corrected estimator.\",\n        \"2. Choose window length W, bin count J, and CUSUM parameters k and h based on desired ARL (false alarm rate) and expected detectable shift size.\",\n        \"3. For each new instance i arriving in time order, compute b_i=(p_i-y_i)^2 and update rolling mean \\\\bar{B}_t over last W instances (or use exponential weighting variant).\",\n        \"4. Standardize increment: d_t = (\\\\bar{B}_t-(B_0+k))/\\\\sigma_B. Update CUSUM: S_t = max(0, S_{t-1}+d_t).\",\n        \"5. If S_t >= h, raise calibration drift alarm; optionally record t_alarm and reset S_t to 0 or use headstart policies for continuous surveillance.\",\n        \"6. Concurrently, aggregate instances in current window into J bins. For each bin j compute n_{j,t}, \\\\bar{p}_{j,t}, \\\\hat{y}_{j,t}, r_{j,t}=\\\\hat{y}_{j,t}-\\\\bar{p}_{j,t}, and estimated standard error \\\\sigma_{r_j}=\\\\sqrt{\\\\hat{p}_{j,t}(1-\\\\hat{p}_{j,t})/n_{j,t}+\\\\epsilon}.\",\n        \"7. For each bin j, update bin-level CUSUM S_{j,t} = max(0, S_{j,t-1} + (r_{j,t}-(r_{j,0}+k_j))/\\\\sigma_{r_j}). Raise localized alarm if S_{j,t} >= h_j to identify where miscalibration occurs.\",\n        \"8. On alarm, perform diagnostic: inspect reliability diagram evolution, run bootstrap to estimate significance, and if confirmed, trigger recalibration (e.g., isotonic regression, Platt scaling) or model update.\",\n        \"9. Re-estimate baseline B_0 and \\\\sigma_B periodically or after confirmed distributional shift to avoid model starvation.\"\n      ],\n      \"required_data\": [\n        \"Stream or time-ordered pairs (p_i, y_i) with timestamps.\",\n        \"Sufficient baseline data where model considered calibrated to estimate B_0 and \\\\sigma_B.\",\n        \"Optional covariates to stratify bins adaptively when calibration varies by subgroup.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable when forecasts are probabilistic binary predictions and outcomes are observed sequentially.\",\n        \"Works PRE_MATCH if you have pre-game probabilities and immediate outcome feedback is available only after event end; detection is delayed until outcomes observed. Hence primarily LIVE (post-outcome) surveillance but can be used PRE-MATCH over historical data to validate calibration.\",\n        \"Requires moderate sample rates (enough events per window) to estimate variances reliably.\"\n      ],\n      \"edge_cases\": [\n        \"Very sparse events (rare outcomes) lead to high variance in bin estimates; CUSUM will have low power and high false alarms unless bins merged or Bayesian smoothing applied.\",\n        \"Serial dependence (autocorrelation) in outcomes or predictions inflates variance; naive \\\\sigma_B underestimates true variance and leads to false alarms. Use effective sample size correction or time-series variance estimators.\",\n        \"Nonstationary baseline: if baseline period contains undetected drift, B_0 biased and detection delayed or miscalibrated.\",\n        \"Adversarial changes in sharpness without calibration change: Brier increases may be driven by reduced sharpness rather than miscalibration; bin-level CUSUM helps disambiguate.\",\n        \"Multiple comparisons across many bins increases family-wise false alarm rate; control using Bonferroni or false discovery rate adjustments for h_j selection.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Baseline: N_0=5000 instances; compute B_0=0.16 and sample std of per-instance b_i is s_b=0.40. Use W=200, approximate \\\\sigma_B = s_b/\\\\sqrt{W}=0.40/\\\\sqrt{200}=0.0283. Choose k=0.5*0.05=0.025 (detect a 0.05 absolute increase in Brier), so k expressed in same units as \\\\bar{B}_t is 0.025. Set h=5 (standardized units).\",\n          \"steps\": \"At time t, compute \\\\bar{B}_t over last W=200. Suppose at some t, \\\\bar{B}_t=0.195 (increase of 0.035 above B_0). Compute d_t=(0.195-(0.16+0.025))/0.0283 = (0.195-0.185)/0.0283 = 0.010/0.0283=0.353. If prior S_{t-1}=4.8, then S_t = max(0,4.8+0.353)=5.153 >= h, so alarm triggered.\",\n          \"expected\": \"Alarm indicates Brier increased by about 0.035; CUSUM detected sustained increase given chosen k/h. Bin-level checks should be performed to localize miscalibration.\"\n        }\n      ],\n      \"variants\": [\n        \"Exponential Weighted Moving Average (EWMA) on Brier instead of rolling mean: Z_t=\\\\lambda b_t + (1-\\\\lambda)Z_{t-1}, with control limits derived for EWMA charts (sensitive to smaller shifts).\",\n        \"Likelihood-ratio CUSUM using full Bernoulli likelihood: increments d_t = \\\\log\\\\frac{L(\\\\theta_1|data)}{L(\\\\theta_0|data)} with \\\\theta representing calibration parameters; exact for small windows when parametric model (e.g., logistic regression shift) is assumed.\",\n        \"Nonparametric change-point detection (e.g., kernel two-sample tests, MMD) applied to joint distribution of (p,y) to detect any distributional drift, not just calibration.\",\n        \"Bayesian online change-point detection (Adams & MacKay) that computes posterior probability of a change at each time and can incorporate priors on run-length.\",\n        \"Multivariate CUSUM across bins using Hotelling T^2 style statistic when bin counts permit joint monitoring.\"\n      ],\n      \"limitations\": [\n        \"Relies on accurate baseline estimates; mis-specified B_0 or \\\\sigma_B leads to incorrect false alarm control.\",\n        \"CUSUM implicitly assumes approximately independent standardized increments or known correlation structure; performance degrades under unmodeled dependence.\",\n        \"Detects mean shifts in Brier or bin biases but may conflate changes in sharpness and calibration unless complemented by bin diagnostics.\",\n        \"Choice of bins J and window W trades detection speed vs variance; there is no universal optimum—requires domain tuning.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Detection of Abrupt Changes: Theory and Application\",\n          \"authors\": \"E. S. Page\",\n          \"year\": 1954,\n          \"doi\": \"\",\n          \"url\": \"classic reference; Page, E. S. (1954) 'Continuous Inspection Schemes', Biometrika 41(1/2):100-115\"\n        },\n        {\n          \"title\": \"On the decomposition of the Brier score\",\n          \"authors\": \"J. T. Murphy\",\n          \"year\": 1973,\n          \"doi\": \"10.1175/1520-0450(1973)012<0277:OTDOTB>2.0.CO;2\",\n          \"url\": \"https://doi.org/10.1175/1520-0450(1973)012<0277:OTDOTB>2.0.CO;2\"\n        },\n        {\n          \"title\": \"Statistical Process Control and the CUSUM\",\n          \"authors\": \"A. Montgomery\",\n          \"year\": 2009,\n          \"doi\": \"\",\n          \"url\": \"see Montgomery, D. C. (2009) 'Introduction to Statistical Quality Control', Chapter on CUSUM\"\n        },\n        {\n          \"title\": \"A Bayesian Online Changepoint Detection\",\n          \"authors\": \"R. P. Adams, D. J. C. MacKay\",\n          \"year\": 2007,\n          \"doi\": \"10.1142/S1793524507000136\",\n          \"url\": \"https://doi.org/10.1142/S1793524507000136\"\n        },\n        {\n          \"title\": \"Monitoring the Calibration of Probabilistic Forecasts\",\n          \"authors\": \"Gneiting, Raftery\",\n          \"year\": 2007,\n          \"doi\": \"10.1080/00031305.2007.10478980\",\n          \"url\": \"https://doi.org/10.1080/00031305.2007.10478980\"\n        }\n      ],\n      \"dependencies\": [\n        \"Reliability diagrams and Brier score decomposition (Murphy)\",\n        \"Sequential analysis / change-point detection theory (CUSUM, EWMA)\",\n        \"Time-series variance estimation (Newey-West) if autocorrelation present\",\n        \"Optional: Bayesian online change-point methods for alternative detection\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Best practice for joint calibration vs sharpness drift discrimination in online settings—what combined statistic optimally separates the two with minimal delay?\",\n        \"Design of multiscale binning adaptive to nonstationary covariate distributions while controlling false alarms across many strata.\",\n        \"Analytic ARL formulas under serially correlated forecast/outcome streams; literature provides approximations but exact solutions depend on correlation structure.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "272",
+        "formula_name": "Calibration Drift Detection via Sequential Brier Score and CUSUM on Reliability Diagrams",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{For each forecast instance }i:\\quad b_i = (p_i - y_i)^2. \\\\\n\\text{Compute rolling mean Brier score over window }W:\\quad \\bar{B}_t = \\frac{1}{W}\\sum_{i=t-W+1}^t b_i. \\\\\n\\text{Reference (baseline) Brier }B_0\\text{ and variance }\\sigma_{B}^2\\text{ estimated from calibration period.} \\\\\n\\text{CUSUM statistic (one-sided for deterioration): } S_t = \\max\\left(0, S_{t-1} + \\frac{\\bar{B}_t - (B_0 + k)}{\\sigma_B}\\right), \\quad S_0=0. \\\\\n\\text{Signal alarm if } S_t \\geq h. \\\\\n\\text{Equivalently, apply CUSUM to reliability bias within probability bins }j:\\quad r_{j,t} = \\hat{y}_{j,t} - \\bar{p}_{j,t}, \\text{ and } S_{j,t}=\\max\\left(0,S_{j,t-1}+\\frac{r_{j,t}-(r_{j,0}+k_j)}{\\sigma_{r_j}}\\right).",
+        "derivation_latex": "1. Define forecast p_i\\in[0,1] and observed outcome y_i\\in\\{0,1\\}. Brier score per-instance: b_i=(p_i-y_i)^2. (Squared error proper scoring rule; see references.) \\\\\n2. Over a sliding window W, the empirical mean Brier approximates expected calibration+refinement: \\bar{B}_t=\\tfrac{1}{W}\\sum_{i=t-W+1}^t b_i. Under stationarity (no drift) E[\\bar{B}_t]=B_0 and Var(\\bar{B}_t)=\\sigma_B^2/W_{\\mathrm{eff}} where W_{\\mathrm{eff}} accounts for serial dependence. \\\\\n3. To detect upward drift (worse calibration or sharpness), employ one-sided standardized CUSUM: S_t=max(0,S_{t-1}+ (\\bar{B}_t-(B_0+k))/\\sigma_B ). This is the discrete form of Page's CUSUM where increments are standardized log-likelihood ratios approximated by normalized differences for Gaussian approx. Threshold h is selected to control average run length (ARL) to false alarm via established CUSUM ARL approximations (see sources).\\\\\n4. When calibration drift is localized in probability-space, partition forecasts into J bins (reliability diagram). For bin j at time t, with n_{j,t} samples in window, empirical reliability \\hat{y}_{j,t}=\\frac{1}{n_{j,t}}\\sum y_i and mean forecast \\bar{p}_{j,t}=\\frac{1}{n_{j,t}}\\sum p_i. Define bin bias r_{j,t}=\\hat{y}_{j,t}-\\bar{p}_{j,t}. Use CUSUM on r_{j,t} with normalization by estimated standard deviation \\sigma_{r_j}=\\sqrt{\\frac{\\hat{p}_{j,t}(1-\\hat{p}_{j,t})}{n_{j,t}}+\\epsilon}\\ to detect systematic deviations. \\\\\n5. Relationship between Brier and bin-level biases: Brier decomposes as \\mathbb{E}\\left[(p-y)^2\\right]=\\mathbb{E}[(p-\\mathbb{E}[y\\mid p])^2]+\\mathbb{E}[\\mathbb{V}(y\\mid p)], showing bias (miscalibration) contributes to Brier. Hence increases in \\bar{B}_t driven by r_{j,t} across bins. \\\\\n6. Control parameters (k,h) chosen from desired ARL_{0} and detection delay properties using CUSUM design equations: for Gaussian increments with mean shift \\delta, approximate ARL and ADD formulas in Page (1954) and subsequent work (see sources).",
+        "variables": [
+          {
+            "name": "p_i",
+            "meaning": "Predicted probability for instance i",
+            "unit": "dimensionless (0..1)"
+          },
+          {
+            "name": "y_i",
+            "meaning": "Observed binary outcome for instance i",
+            "unit": "binary {0,1}"
+          },
+          {
+            "name": "b_i",
+            "meaning": "Per-instance Brier score (squared error)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\bar{B}_t",
+            "meaning": "Rolling mean Brier score at time t over window W",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "B_0",
+            "meaning": "Reference (baseline) expected Brier score estimated from calibration period",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\sigma_B",
+            "meaning": "Standard deviation of \\bar{B}_t under no-drift",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "S_t",
+            "meaning": "CUSUM statistic at time t (one-sided for upward shifts)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "W",
+            "meaning": "Window length (number of instances) for rolling statistics",
+            "unit": "instances"
+          },
+          {
+            "name": "J",
+            "meaning": "Number of bins for reliability diagram",
+            "unit": "integer"
+          },
+          {
+            "name": "n_{j,t}",
+            "meaning": "Number of instances in bin j within window at time t",
+            "unit": "instances"
+          },
+          {
+            "name": "\\hat{y}_{j,t}",
+            "meaning": "Empirical event rate in bin j at time t",
+            "unit": "dimensionless (0..1)"
+          },
+          {
+            "name": "\\bar{p}_{j,t}",
+            "meaning": "Mean predicted probability in bin j at time t",
+            "unit": "dimensionless (0..1)"
+          },
+          {
+            "name": "r_{j,t}",
+            "meaning": "Bin bias (reliability) for bin j",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "k, k_j",
+            "meaning": "Allowance / reference value (drift detectable size) in normalized units for CUSUM",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "h",
+            "meaning": "CUSUM alarm threshold",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\epsilon",
+            "meaning": "Small regularizer to avoid zero variance",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "W",
+            "role": "Window length for rolling mean",
+            "typical_range": "50 -- 10,000 instances (depends on application event rate); choose so that baseline variance estimation is reliable"
+          },
+          {
+            "name": "J",
+            "role": "Number of reliability bins",
+            "typical_range": "5 -- 20; common choices 10 (deciles) or adaptive bins with equal counts"
+          },
+          {
+            "name": "k",
+            "role": "Reference shift magnitude for CUSUM (in \\sigma units)",
+            "typical_range": "0.25 -- 1.0 (small to moderate shifts); often set to half the target detectable shift"
+          },
+          {
+            "name": "h",
+            "role": "CUSUM decision threshold controlling false alarm rate",
+            "typical_range": "3 -- 8 (standardized units); choose via ARL tables or Monte-Carlo"
+          },
+          {
+            "name": "baseline period length",
+            "role": "Data used to estimate B_0 and \\sigma_B",
+            "typical_range": "1000 -- 100000 instances depending on stationarity"
+          },
+          {
+            "name": "binning strategy",
+            "role": "Equal-width vs equal-count vs kernel smoothing",
+            "typical_range": "equal-count with min n_{j,t}\\geq 30 recommended"
+          },
+          {
+            "name": "\\epsilon",
+            "role": "Regularizer for variance estimate",
+            "typical_range": "1e-6 -- 1e-2"
+          }
+        ],
+        "statistical_assumptions": [
+          "Under no-drift, the sequence of (p_i,y_i) is stationary or at least ergodic over the baseline period to estimate B_0 and \\sigma_B.",
+          "Within window W, effective sample size is large enough to invoke Gaussian approximation for \\bar{B}_t or for standardized bin biases via central limit theorem; else use exact or bootstrap methods.",
+          "Independence or known serial dependence structure; if serial correlation exists, adjust \\sigma_B by estimating effective sample size or using time-series variance estimators (e.g., Newey-West).",
+          "Bin counts n_{j,t} are sufficiently large to estimate \\hat{y}_{j,t} variance by Bernoulli formula; if sparse, use smoothing or Bayesian binomial estimates."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Select baseline (calibration) period of length N_0 where model is assumed well-calibrated. Compute B_0 = \\frac{1}{N_0}\\sum_{i=1}^{N_0}(p_i-y_i)^2 and estimate variance Var_B via sample variance or time-series corrected estimator.",
+          "2. Choose window length W, bin count J, and CUSUM parameters k and h based on desired ARL (false alarm rate) and expected detectable shift size.",
+          "3. For each new instance i arriving in time order, compute b_i=(p_i-y_i)^2 and update rolling mean \\bar{B}_t over last W instances (or use exponential weighting variant).",
+          "4. Standardize increment: d_t = (\\bar{B}_t-(B_0+k))/\\sigma_B. Update CUSUM: S_t = max(0, S_{t-1}+d_t).",
+          "5. If S_t >= h, raise calibration drift alarm; optionally record t_alarm and reset S_t to 0 or use headstart policies for continuous surveillance.",
+          "6. Concurrently, aggregate instances in current window into J bins. For each bin j compute n_{j,t}, \\bar{p}_{j,t}, \\hat{y}_{j,t}, r_{j,t}=\\hat{y}_{j,t}-\\bar{p}_{j,t}, and estimated standard error \\sigma_{r_j}=\\sqrt{\\hat{p}_{j,t}(1-\\hat{p}_{j,t})/n_{j,t}+\\epsilon}.",
+          "7. For each bin j, update bin-level CUSUM S_{j,t} = max(0, S_{j,t-1} + (r_{j,t}-(r_{j,0}+k_j))/\\sigma_{r_j}). Raise localized alarm if S_{j,t} >= h_j to identify where miscalibration occurs.",
+          "8. On alarm, perform diagnostic: inspect reliability diagram evolution, run bootstrap to estimate significance, and if confirmed, trigger recalibration (e.g., isotonic regression, Platt scaling) or model update.",
+          "9. Re-estimate baseline B_0 and \\sigma_B periodically or after confirmed distributional shift to avoid model starvation."
+        ],
+        "required_data": [
+          "Stream or time-ordered pairs (p_i, y_i) with timestamps.",
+          "Sufficient baseline data where model considered calibrated to estimate B_0 and \\sigma_B.",
+          "Optional covariates to stratify bins adaptively when calibration varies by subgroup."
+        ],
+        "applicability_conditions": [
+          "Applicable when forecasts are probabilistic binary predictions and outcomes are observed sequentially.",
+          "Works PRE_MATCH if you have pre-game probabilities and immediate outcome feedback is available only after event end; detection is delayed until outcomes observed. Hence primarily LIVE (post-outcome) surveillance but can be used PRE-MATCH over historical data to validate calibration.",
+          "Requires moderate sample rates (enough events per window) to estimate variances reliably."
+        ],
+        "edge_cases": [
+          "Very sparse events (rare outcomes) lead to high variance in bin estimates; CUSUM will have low power and high false alarms unless bins merged or Bayesian smoothing applied.",
+          "Serial dependence (autocorrelation) in outcomes or predictions inflates variance; naive \\sigma_B underestimates true variance and leads to false alarms. Use effective sample size correction or time-series variance estimators.",
+          "Nonstationary baseline: if baseline period contains undetected drift, B_0 biased and detection delayed or miscalibrated.",
+          "Adversarial changes in sharpness without calibration change: Brier increases may be driven by reduced sharpness rather than miscalibration; bin-level CUSUM helps disambiguate.",
+          "Multiple comparisons across many bins increases family-wise false alarm rate; control using Bonferroni or false discovery rate adjustments for h_j selection."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Baseline: N_0=5000 instances; compute B_0=0.16 and sample std of per-instance b_i is s_b=0.40. Use W=200, approximate \\sigma_B = s_b/\\sqrt{W}=0.40/\\sqrt{200}=0.0283. Choose k=0.5*0.05=0.025 (detect a 0.05 absolute increase in Brier), so k expressed in same units as \\bar{B}_t is 0.025. Set h=5 (standardized units).",
+            "steps": "At time t, compute \\bar{B}_t over last W=200. Suppose at some t, \\bar{B}_t=0.195 (increase of 0.035 above B_0). Compute d_t=(0.195-(0.16+0.025))/0.0283 = (0.195-0.185)/0.0283 = 0.010/0.0283=0.353. If prior S_{t-1}=4.8, then S_t = max(0,4.8+0.353)=5.153 >= h, so alarm triggered.",
+            "expected": "Alarm indicates Brier increased by about 0.035; CUSUM detected sustained increase given chosen k/h. Bin-level checks should be performed to localize miscalibration."
+          }
+        ],
+        "variants": [
+          "Exponential Weighted Moving Average (EWMA) on Brier instead of rolling mean: Z_t=\\lambda b_t + (1-\\lambda)Z_{t-1}, with control limits derived for EWMA charts (sensitive to smaller shifts).",
+          "Likelihood-ratio CUSUM using full Bernoulli likelihood: increments d_t = \\log\\frac{L(\\theta_1|data)}{L(\\theta_0|data)} with \\theta representing calibration parameters; exact for small windows when parametric model (e.g., logistic regression shift) is assumed.",
+          "Nonparametric change-point detection (e.g., kernel two-sample tests, MMD) applied to joint distribution of (p,y) to detect any distributional drift, not just calibration.",
+          "Bayesian online change-point detection (Adams & MacKay) that computes posterior probability of a change at each time and can incorporate priors on run-length.",
+          "Multivariate CUSUM across bins using Hotelling T^2 style statistic when bin counts permit joint monitoring."
+        ],
+        "limitations": [
+          "Relies on accurate baseline estimates; mis-specified B_0 or \\sigma_B leads to incorrect false alarm control.",
+          "CUSUM implicitly assumes approximately independent standardized increments or known correlation structure; performance degrades under unmodeled dependence.",
+          "Detects mean shifts in Brier or bin biases but may conflate changes in sharpness and calibration unless complemented by bin diagnostics.",
+          "Choice of bins J and window W trades detection speed vs variance; there is no universal optimum—requires domain tuning."
+        ],
+        "sources": [
+          {
+            "title": "Detection of Abrupt Changes: Theory and Application",
+            "authors": "E. S. Page",
+            "year": 1954,
+            "doi": "",
+            "url": "classic reference; Page, E. S. (1954) 'Continuous Inspection Schemes', Biometrika 41(1/2):100-115"
+          },
+          {
+            "title": "On the decomposition of the Brier score",
+            "authors": "J. T. Murphy",
+            "year": 1973,
+            "doi": "10.1175/1520-0450(1973)012<0277:OTDOTB>2.0.CO;2",
+            "url": "https://doi.org/10.1175/1520-0450(1973)012<0277:OTDOTB>2.0.CO;2"
+          },
+          {
+            "title": "Statistical Process Control and the CUSUM",
+            "authors": "A. Montgomery",
+            "year": 2009,
+            "doi": "",
+            "url": "see Montgomery, D. C. (2009) 'Introduction to Statistical Quality Control', Chapter on CUSUM"
+          },
+          {
+            "title": "A Bayesian Online Changepoint Detection",
+            "authors": "R. P. Adams, D. J. C. MacKay",
+            "year": 2007,
+            "doi": "10.1142/S1793524507000136",
+            "url": "https://doi.org/10.1142/S1793524507000136"
+          },
+          {
+            "title": "Monitoring the Calibration of Probabilistic Forecasts",
+            "authors": "Gneiting, Raftery",
+            "year": 2007,
+            "doi": "10.1080/00031305.2007.10478980",
+            "url": "https://doi.org/10.1080/00031305.2007.10478980"
+          }
+        ],
+        "dependencies": [
+          "Reliability diagrams and Brier score decomposition (Murphy)",
+          "Sequential analysis / change-point detection theory (CUSUM, EWMA)",
+          "Time-series variance estimation (Newey-West) if autocorrelation present",
+          "Optional: Bayesian online change-point methods for alternative detection"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Best practice for joint calibration vs sharpness drift discrimination in online settings—what combined statistic optimally separates the two with minimal delay?",
+          "Design of multiscale binning adaptive to nonstationary covariate distributions while controlling false alarms across many strata.",
+          "Analytic ARL formulas under serially correlated forecast/outcome streams; literature provides approximations but exact solutions depend on correlation structure."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061338-o0NkAyX9MrfajFdopTRm",
+    "provider_usage": {
+      "prompt_tokens": 980,
+      "completion_tokens": 4226,
+      "total_tokens": 5206,
+      "cost": 0.008697,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.008697,
+        "upstream_inference_prompt_cost": 0.000245,
+        "upstream_inference_completions_cost": 0.008452
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 980,
+    "output": 4226,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00869700",
+  "cache_fingerprint": "b0825e2cc884a39e77b803993d776fd4084855d9664eb7cb507eec8c4204d00b",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

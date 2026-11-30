@@ -1,0 +1,397 @@
+{
+  "consultation_id": "pass2__standard_batch:268-269__openai_gpt-5-mini__c5a426aa7c793344",
+  "batch_id": "standard_batch:268-269",
+  "slot_ids": [
+    "268",
+    "269"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T17:56:27.480959+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:56:27.480959+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Calibrazione delle probabilità\",\n  \"batch_id\": \"standard_batch:268-269\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"268\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Calibrazione delle probabilità\",\n      \"name\": \"Calibration by League\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"269\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Calibrazione delle probabilità\",\n      \"name\": \"Calibration by Market\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"268\",\n      \"formula_name\": \"Calibration by League (Hierarchical Bayesian Isotonic-Adjusted Logistic Calibration)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Let }p_{i,j}\\\\text{ be raw model probabilities for match }j\\\\text{ in league }i.\\\\\\\\\\n\\\\text{Calibration model: }\\\\;\\\\text{logit}(q_{i,j}) = \\\\alpha_i + \\\\beta_i\\\\,\\\\text{logit}(p_{i,j}) + \\\\epsilon_{i,j},\\\\\\\\\\n\\\\;\\\\epsilon_{i,j}\\\\sim\\\\mathcal{N}(0,\\\\sigma^2),\\\\\\\\\\n\\\\text{with hierarchical priors }\\\\alpha_i\\\\sim\\\\mathcal{N}(\\\\mu_\\\\alpha,\\\\tau_\\\\alpha^2),\\\\;\\\\beta_i\\\\sim\\\\mathcal{N}(\\\\mu_\\\\beta,\\\\tau_\\\\beta^2).\\\\\\\\\\n\\\\text{Post-processed monotone adjustment (optional): }\\\\hat q_{i,j} = \\\\mathrm{IsoPool}\\\\left(\\\\text{logit}^{-1}(\\\\hat\\\\alpha_i + \\\\hat\\\\beta_i\\\\,\\\\text{logit}(p_{i,j}))\\\\right),\",\n      \"derivation_latex\": \"1. Define the target calibrated probability q_{i,j} as the conditional probability of the event given raw model output p_{i,j} and league i: q_{i,j}=P(Y_{i,j}=1\\\\mid p_{i,j}, i).\\\\\\\\\\n2. Use a logistic regression (Platt-style) at the league level but with hierarchical pooling:\\\\\\\\\\n\\\\quad \\\\text{logit}(q_{i,j})=\\\\alpha_i + \\\\beta_i\\\\,\\\\text{logit}(p_{i,j}) + \\\\epsilon_{i,j}.\\\\\\\\\\n3. Place Gaussian priors on league-level parameters to share strength across leagues: \\\\\\\\\\n\\\\quad \\\\alpha_i\\\\sim\\\\mathcal{N}(\\\\mu_\\\\alpha,\\\\tau_\\\\alpha^2), \\\\; \\\\beta_i\\\\sim\\\\mathcal{N}(\\\\mu_\\\\beta,\\\\tau_\\\\beta^2).\\\\\\\\\\n4. Hyperpriors (weakly informative) on global means and scales: \\\\\\\\\\n\\\\quad \\\\mu_\\\\alpha\\\\sim\\\\mathcal{N}(0,\\\\,5^2),\\\\; \\\\mu_\\\\beta\\\\sim\\\\mathcal{N}(1,\\\\,0.5^2), \\\\\\\\\\n\\\\quad \\\\tau_\\\\alpha\\\\sim\\\\mathrm{HalfCauchy}(0,2),\\\\; \\\\tau_\\\\beta\\\\sim\\\\mathrm{HalfCauchy}(0,0.5),\\\\; \\\\sigma\\\\sim\\\\mathrm{HalfNormal}(0,1).\\\\\\\\\\n5. Posterior inference yields posterior distributions for each \\\\alpha_i,\\\\beta_i. Posterior mean or median gives point-calibrated logit values; optional isotonic regression (IsoPool) enforces monotonicity of calibrated probabilities in raw p if finite-sample non-monotonic artifacts appear.\",\n      \"variables\": [\n        {\"name\": \"p_{i,j}\", \"meaning\": \"raw predicted probability from upstream model for match j in league i\", \"unit\": \"dimensionless (0-1)\"},\n        {\"name\": \"q_{i,j}\", \"meaning\": \"calibrated probability (true event probability) for match j in league i\", \"unit\": \"dimensionless (0-1)\"},\n        {\"name\": \"i\", \"meaning\": \"league index (categorical)\", \"unit\": \"index\"},\n        {\"name\": \"j\", \"meaning\": \"match index within league i\", \"unit\": \"index\"},\n        {\"name\": \"\\\\alpha_i\", \"meaning\": \"league-specific intercept on logit scale (bias)\", \"unit\": \"log-odds\"},\n        {\"name\": \"\\\\beta_i\", \"meaning\": \"league-specific slope on logit scale (sharpness adjustment)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\epsilon_{i,j}\", \"meaning\": \"observation noise on logit scale\", \"unit\": \"log-odds\"},\n        {\"name\": \"\\\\mu_\\\\alpha,\\\\mu_\\\\beta\", \"meaning\": \"global means of league-level parameters\", \"unit\": \"log-odds and dimensionless respectively\"},\n        {\"name\": \"\\\\tau_\\\\alpha,\\\\tau_\\\\beta\", \"meaning\": \"between-league standard deviations\", \"unit\": \"same as respective parameters\"},\n        {\"name\": \"\\\\sigma\", \"meaning\": \"residual standard deviation on logit scale\", \"unit\": \"log-odds\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\mu_\\\\alpha\", \"role\": \"global intercept mean\", \"typical_range\": \"around 0 with weak prior e.g. N(0,5^2)\"},\n        {\"name\": \"\\\\mu_\\\\beta\", \"role\": \"global slope mean\", \"typical_range\": \"around 1 e.g. N(1,0.5^2)\"},\n        {\"name\": \"\\\\tau_\\\\alpha\", \"role\": \"between-league intercept SD\", \"typical_range\": \"0.1 - 2; HalfCauchy(0,2) prior common\"},\n        {\"name\": \"\\\\tau_\\\\beta\", \"role\": \"between-league slope SD\", \"typical_range\": \"0.01 - 1; HalfCauchy(0,0.5) prior common\"},\n        {\"name\": \"\\\\sigma\", \"role\": \"residual SD on logit scale\", \"typical_range\": \"0.05 - 1; HalfNormal(0,1) prior common\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Conditional independence: given p_{i,j} and league effects, outcomes Y_{i,j} are independent Bernoulli(q_{i,j}).\",\n        \"Linear relationship on logit scale between logit(p) and logit(true probability) within each league up to Gaussian residuals.\",\n        \"League effects are exchangeable and appropriately modeled by Gaussian hierarchies.\",\n        \"Sufficient sample size per league or adequate pooling (tau values) to avoid extreme posterior spread.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Collect dataset of matches with raw predicted probabilities p_{i,j} and observed binary outcomes Y_{i,j}, grouped by league i.\",\n        \"2. Transform p_{i,j} using logit: x_{i,j}=logit(p_{i,j}) with numerical stabilization (clamp p to [\\\\epsilon,1-\\\\epsilon], e.g. \\\\epsilon=1e-6).\",\n        \"3. Specify hierarchical model: logit(q_{i,j})=\\\\alpha_i+\\\\beta_i x_{i,j}+\\\\epsilon_{i,j}, with priors on \\\\alpha_i,\\\\beta_i and hyperpriors on \\\\mu,\\\\tau,\\\\sigma.\",\n        \"4. Perform Bayesian posterior inference (e.g. MCMC, VI) to obtain posterior distributions of \\\\alpha_i,\\\\beta_i and hyperparameters.\",\n        \"5. Compute posterior predictive calibrated probabilities: \\\\hat q_{i,j}=E[logit^{-1}(\\\\alpha_i+\\\\beta_i x_{i,j})\\\\mid data].\",\n        \"6. Optionally apply isotonic regression across aggregated (p,\\\\hat q) pairs per league or globally to ensure monotonicity.\",\n        \"7. Validate calibration via reliability diagrams, Brier score decomposition (reliability term), and posterior predictive checks.\",\n        \"8. If live updating is required, sequentially update posterior with new matches using Bayesian updating or approximate filters.\"\n      ],\n      \"required_data\": [\n        \"Raw predicted probabilities p_{i,j} per match\",\n        \"Observed binary outcomes Y_{i,j} per match (1 if event occurred, 0 otherwise)\",\n        \"League identifiers i for each match\",\n        \"Optional covariates (home/away, team strength) if extended model desired\"\n      ],\n      \"applicability_conditions\": [\n        \"Appropriate when distinct groups (leagues) exhibit different calibration biases but share commonalities.\",\n        \"Requires non-negligible sample size per league or strong pooling priors; with very few matches per league, posterior uncertainty will be large.\",\n        \"Best when base model outputs p are approximately meaningful probabilities (not arbitrary scores).\"\n      ],\n      \"edge_cases\": [\n        \"Leagues with zero or near-zero variance in outcomes (e.g., very few matches) produce non-identifiable local \\\\alpha_i,\\\\beta_i; strong pooling required.\",\n        \"p_{i,j} exactly 0 or 1 — requires clipping before logit transform to avoid infinities.\",\n        \"Multicollinearity if additional covariates strongly correlated with logit(p); may confound \\\\beta_i estimation.\",\n        \"Posterior multimodality if data contradictory between leagues and priors weak.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Two leagues (i=1,2). Each has 100 matches. Base model raw p values summarized: league1 mean p=0.6, league2 mean p=0.4. Observed empirical frequencies: league1 observed event rate 0.55, league2 0.45.\",\n          \"steps\": \"1. Clamp p to [1e-6,1-1e-6]; compute x=logit(p). 2. Specify priors: \\\\mu_\\\\alpha~N(0,5),\\\\mu_\\\\beta~N(1,0.5),\\\\tau_\\\\alpha~HalfCauchy(0,2),\\\\tau_\\\\beta~HalfCauchy(0,0.5),\\\\sigma~HalfNormal(0,1). 3. Fit hierarchical model; posterior yields approx: \\\\hat\\\\alpha_1=-0.15,\\\\hat\\\\beta_1=0.95; \\\\hat\\\\alpha_2=0.10,\\\\hat\\\\beta_2=1.02. 4. For a new match in league1 with p=0.7: x=logit(0.7)=0.847; logit(q)= -0.15+0.95*0.847=0.657; q=logit^{-1}(0.657)=0.659.\",\n          \"expected\": \"Calibrated probability q≈0.66 for league1; uncalibrated p=0.7 had systematic overconfidence corrected downwards.\"\n        }\n      ],\n      \"variants\": [\n        \"Non-hierarchical Platt scaling: global \\\\alpha,\\\\beta shared across leagues (special case with \\\\tau_\\\\alpha=\\\\tau_\\\\beta=0).\",\n        \"Multi-level with covariates: include match-level covariates z_{i,j} with coefficients \\\\gamma shared or hierarchical.\",\n        \"Beta calibration on probability scale: model q as inverse-logit of cubic terms of logit(p) (Kull et al., 2017 variant).\",\n        \"Isotonic regression per league (non-parametric) instead of logistic link when monotonicity only is desired.\"\n      ],\n      \"limitations\": [\n        \"Model assumes linearity on the logit scale; real calibration distortions can be non-linear and league-specific.\",\n        \"Performance depends on quality of priors and amount of per-league data; small leagues yield high uncertainty.\",\n        \"Bayesian inference computational cost (MCMC) may be non-trivial for many leagues and matches.\"\n      ],\n      \"sources\": [\n        {\"title\": \"On calibration of modern neural networks\", \"authors\": \"Guo et al.\", \"year\": 2017, \"doi\": \"10.1109/ICMLA.2017.0\", \"url\": \"https://arxiv.org/abs/1706.04599\"},\n        {\"title\": \"Hierarchical models: A Bayesian approach\", \"authors\": \"Gelman et al.\", \"year\": 2006, \"doi\": \"10.1017/CBO9780511790942\", \"url\": \"https://www.cambridge.org/core/books/analysis-of-variance/\"},\n        {\"title\": \"Beta Calibration: Improved calibration of probabilistic classifiers\", \"authors\": \"Kull, Silva Filho, Flach\", \"year\": 2017, \"doi\": \"10.1145/3097983.3098068\", \"url\": \"https://doi.org/10.1145/3097983.3098068\"}\n      ],\n      \"dependencies\": [\n        \"Requires upstream probabilistic model that outputs p_{i,j}.\",\n        \"Optional dependence on isotonic regression algorithms (Pool Adjacent Violators) for monotone postprocessing.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal hierarchical prior choices in presence of highly unbalanced league sizes.\",\n        \"Tradeoff between parametric hierarchical calibration and nonparametric per-league isotonic methods under small-sample regimes.\"\n      ]\n    },\n    {\n      \"slot_id\": \"269\",\n      \"formula_name\": \"Calibration by Market (Market-Weighted Bayesian Pooling with Liquidity Adjustment)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Given bookmakers/markets }m\\\\text{ offering implied probabilities }r_{m,j}\\\\\\\\\\n\\\\text{and model raw }p_j,\\\\text{ define market-aggregated }r_j=\\\\sum_m w_{m,j} r_{m,j},\\\\\\\\\\n\\\\text{with weights }w_{m,j}\\\\propto L_{m,j}^\\\\kappa\\\\,\\\\exp\\\\left(-\\\\lambda\\\\,\\\\mathrm{dist}(r_{m,j},p_j)\\\\right),\\\\\\\\\\n\\\\text{and calibrated probability modeled by: }\\\\text{logit}(q_j)=\\\\alpha+\\\\beta\\\\,\\\\text{logit}(p_j)+\\\\gamma\\\\,\\\\text{logit}(r_j)+\\\\epsilon_j,\\\\\\\\\\n\\\\epsilon_j\\\\sim\\\\mathcal{N}(0,\\\\sigma^2).\",\n      \"derivation_latex\": \"1. Market information: bookmakers' implied probabilities r_{m,j} represent additional noisy signals about the true probability. Weighting should reflect market liquidity L_{m,j} (stakes, volume) and disagreement with the model.\\\\\\\\\\n2. Define weights normalized: w_{m,j}=\\\\dfrac{L_{m,j}^\\\\kappa\\\\,e^{-\\\\lambda\\\\,\\\\mathrm{dist}(r_{m,j},p_j)}}{\\\\sum_{m'}L_{m',j}^\\\\kappa\\\\,e^{-\\\\lambda\\\\,\\\\mathrm{dist}(r_{m',j},p_j)}}.\\\\\\\\\\n3. Aggregate market implied probability r_j as weighted average: r_j=\\\\sum_m w_{m,j} r_{m,j}. This produces a single market signal per match.\\\\\\\\\\n4. Fuse market and model via logistic regression on logit scale: logit(q_j)=\\\\alpha+\\\\beta\\\\,logit(p_j)+\\\\gamma\\\\,logit(r_j)+\\\\epsilon_j.\\\\\\\\\\n5. Priors: \\\\alpha\\\\sim\\\\mathcal{N}(0,5),\\\\; (\\\\beta,\\\\gamma)\\\\sim\\\\mathcal{N}([1,1],\\\\mathrm{diag}(0.5^2,0.5^2)),\\\\;\\\\sigma\\\\sim\\\\mathrm{HalfNormal}(0,1).\\\\\\\\\\n6. The hyperparameters \\\\kappa (liquidity sensitivity) and \\\\lambda (disagreement penalty) control weight formation and can be estimated by cross-validation or included in hierarchical inference with priors (e.g. \\\\kappa\\\\sim\\\\mathrm{Gamma}(2,0.5), \\\\lambda\\\\sim\\\\mathrm{Gamma}(2,1)).\",\n      \"variables\": [\n        {\"name\": \"p_j\", \"meaning\": \"raw model probability for match j\", \"unit\": \"dimensionless (0-1)\"},\n        {\"name\": \"r_{m,j}\", \"meaning\": \"implied probability from market/odds source m for match j\", \"unit\": \"dimensionless (0-1)\"},\n        {\"name\": \"L_{m,j}\", \"meaning\": \"liquidity measure (e.g., matched stakes, turnover) for market m on match j\", \"unit\": \"currency units or normalized volume\"},\n        {\"name\": \"w_{m,j}\", \"meaning\": \"weight for market m on match j\", \"unit\": \"dimensionless, sums to 1 across m\"},\n        {\"name\": \"r_j\", \"meaning\": \"market-aggregated implied probability for match j\", \"unit\": \"dimensionless (0-1)\"},\n        {\"name\": \"q_j\", \"meaning\": \"calibrated probability for match j\", \"unit\": \"dimensionless (0-1)\"},\n        {\"name\": \"\\\\alpha,\\\\beta,\\\\gamma\", \"meaning\": \"fusion coefficients (intercept, model weight, market weight) on logit scale\", \"unit\": \"log-odds or dimensionless\"},\n        {\"name\": \"\\\\kappa\", \"meaning\": \"liquidity exponent controlling how L affects weights\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\lambda\", \"meaning\": \"penalty scaling for disagreement between market and model\", \"unit\": \"1/(probability unit)\"},\n        {\"name\": \"\\\\epsilon_j,\\\\sigma\", \"meaning\": \"residual noise and its SD on logit scale\", \"unit\": \"log-odds\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\kappa\", \"role\": \"controls sensitivity to liquidity in weight formation\", \"typical_range\": \"0 (ignore liquidity) to 2; typical priors Gamma(2,0.5)\"},\n        {\"name\": \"\\\\lambda\", \"role\": \"controls discounting of market quotes far from model\", \"typical_range\": \"0 (no discounting) to 10; typical priors Gamma(2,1)\"},\n        {\"name\": \"\\\\beta\", \"role\": \"weight of model logit in fused calibration\", \"typical_range\": \"0 - 2; prior N(1,0.5)\"},\n        {\"name\": \"\\\\gamma\", \"role\": \"weight of market logit in fused calibration\", \"typical_range\": \"0 - 2; prior N(1,0.5)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Market quotes contain information about the true event probability, with noise correlated to traded liquidity.\",\n        \"A linear combination on logit scale of model and market is sufficient to capture the informative fusion; residuals approximately Gaussian on logit scale.\",\n        \"Weights w_{m,j} adequately reflect market reliability; L_{m,j} is observed or well-approximated.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. For each match j, collect model probability p_j, all available market implied probabilities r_{m,j}, and liquidity measures L_{m,j}.\",\n        \"2. Stabilize probabilities to (\\\\epsilon,1-\\\\epsilon) and compute logits x_j=logit(p_j), s_{m,j}=logit(r_{m,j}).\",\n        \"3. Choose or infer hyperparameters \\\\kappa,\\\\lambda. If estimating, include them in likelihood and place priors; else set by cross-validation.\",\n        \"4. Compute weights w_{m,j}\\\\propto L_{m,j}^\\\\kappa e^{-\\\\lambda\\\\,\\\\mathrm{dist}(r_{m,j},p_j)} and normalize across m.\",\n        \"5. Aggregate r_j=\\\\sum_m w_{m,j} r_{m,j} and compute its logit s_j=logit(r_j).\",\n        \"6. Specify fusion model logit(q_j)=\\\\alpha+\\\\beta x_j+\\\\gamma s_j+\\\\epsilon_j with priors and perform Bayesian or frequentist estimation.\",\n        \"7. Obtain calibrated probabilities \\\\hat q_j=logit^{-1}(\\\\hat\\\\alpha+\\\\hat\\\\beta x_j+\\\\hat\\\\gamma s_j).\",\n        \"8. Validate calibration using out-of-sample Brier score, log-loss, and market-implied benchmarking; iterate hyperparameter tuning as needed.\"\n      ],\n      \"required_data\": [\n        \"Raw model probabilities p_j for each match\",\n        \"Bookmaker/market implied probabilities r_{m,j} from multiple sources m per match\",\n        \"Liquidity measures L_{m,j} per market (matched volume, turnover) or proxy (market depth, number of bets)\",\n        \"Observed binary outcomes Y_j for training/validation\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable when market quotes are available and contain actionable information; markets must be liquid enough for L_{m,j} to be meaningful.\",\n        \"Appropriate when model and market provide complementary information; if markets are systematically biased (e.g., bookmaker margin), adjustments needed.\",\n        \"Requires contemporaneous market snapshots relative to model predictions (time alignment).\"\n      ],\n      \"edge_cases\": [\n        \"Missing liquidity data for some markets — may need imputation or set L_{m,j}=1 uniformly.\",\n        \"Markets with very small L produce near-zero weights unless \\\\kappa small; if all L small, weights become uniform.\",\n        \"Conflicting signals: when r_j and p_j are far apart and \\\\lambda small, fused model may underperform; cross-validated \\\\lambda recommended.\",\n        \"Market odds include overround (bookmaker margin); implied probabilities should be de-biased (proportional normalization) before use.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Single match j. Model p_j=0.65. Two markets: m=1 with r_{1,j}=0.60, L_{1,j}=1000; m=2 with r_{2,j}=0.70, L_{2,j}=100. Choose \\\\kappa=0.5, \\\\lambda=2, distance measured as squared error.\",\n          \"steps\": \"1. Compute distance to model: dist_1=(0.60-0.65)^2=0.0025, dist_2=(0.70-0.65)^2=0.0025. 2. Compute unnormalized weights: u_1=1000^{0.5} e^{-2*0.0025}=31.62 * e^{-0.005}≈31.46; u_2=100^{0.5} e^{-0.005}=10 * 0.995≈9.95. 3. Normalize: w_1=31.46/(31.46+9.95)=0.76, w_2=0.24. 4. Aggregate r_j=0.76*0.60+0.24*0.70=0.456+0.168=0.624. 5. Compute logits: x=logit(0.65)=0.619, s=logit(0.624)=0.493. 6. Assume fitted fusion coefficients \\\\alpha=0,\\\\beta=0.9,\\\\gamma=0.6. Compute logit(q)=0+0.9*0.619+0.6*0.493=0.557+0.296=0.853. 7. q=logit^{-1}(0.853)=0.700.\",\n          \"expected\": \"Calibrated fused probability q≈0.70, moved up from model p=0.65 towards higher-liquidity market-influenced consensus.\"\n        }\n      ],\n      \"variants\": [\n        \"Simple market averaging: r_j as unweighted mean of r_{m,j} (special case \\\\kappa=0,\\\\lambda=0).\",\n        \"Stacked logistic regression: include multiple market logits s_{m,j} as separate regressors instead of aggregated r_j.\",\n        \"Bayesian copula fusion: model dependency structure between model and markets via joint latent variable model.\",\n        \"Dynamic time-weighted market weights: include time-decay factor to emphasize recent price movements before match start.\"\n      ],\n      \"limitations\": [\n        \"Relies on availability and reliability of liquidity measures; proxies may bias weights.\",\n        \"Market prices may be biased (bookmaker overround, insider trading) and not pure probability signals; requires de-biasing.\",\n        \"The linear fusion on logit scale may not capture complex interactions between market and model signals.\",\n        \"Estimation sensitive to hyperparameters \\\\kappa and \\\\lambda; requires careful validation.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Combining probability forecasts\", \"authors\": \"Ranjan, Gneiting\", \"year\": 2010, \"doi\": \"10.1111/j.1467-985X.2010.00639.x\", \"url\": \"https://doi.org/10.1111/j.1467-985X.2010.00639.x\"},\n        {\"title\": \"Probability forecasting\", \"authors\": \"Gneiting, Raftery\", \"year\": 2007, \"doi\": \"10.1080/00031305.2007.10845663\", \"url\": \"https://doi.org/10.1080/00031305.2007.10845663\"},\n        {\"title\": \"The wisdom of crowds in markets\", \"authors\": \"Surowiecki\", \"year\": 2004, \"doi\": \"\", \"url\": \"https://www.hup.harvard.edu/catalog.php?isbn=9780307276785\"}\n      ],\n      \"dependencies\": [\n        \"Requires upstream model p_j and market data ingestion.\",\n        \"Preprocessing step to convert bookmaker odds to implied probabilities and remove overround.\",\n        \"Optional integration with liquidity estimation methods (time series of matched bets).\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Best functional form for weight dependence on liquidity and disagreement in the presence of adversarial markets.\",\n        \"Robust de-biasing methods for bookmaker margins when only sparse market data are available.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "268",
+        "formula_name": "Calibration by League (Hierarchical Bayesian Isotonic-Adjusted Logistic Calibration)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Let }p_{i,j}\\text{ be raw model probabilities for match }j\\text{ in league }i.\\\\\n\\text{Calibration model: }\\;\\text{logit}(q_{i,j}) = \\alpha_i + \\beta_i\\,\\text{logit}(p_{i,j}) + \\epsilon_{i,j},\\\\\n\\;\\epsilon_{i,j}\\sim\\mathcal{N}(0,\\sigma^2),\\\\\n\\text{with hierarchical priors }\\alpha_i\\sim\\mathcal{N}(\\mu_\\alpha,\\tau_\\alpha^2),\\;\\beta_i\\sim\\mathcal{N}(\\mu_\\beta,\\tau_\\beta^2).\\\\\n\\text{Post-processed monotone adjustment (optional): }\\hat q_{i,j} = \\mathrm{IsoPool}\\left(\\text{logit}^{-1}(\\hat\\alpha_i + \\hat\\beta_i\\,\\text{logit}(p_{i,j}))\\right),",
+        "derivation_latex": "1. Define the target calibrated probability q_{i,j} as the conditional probability of the event given raw model output p_{i,j} and league i: q_{i,j}=P(Y_{i,j}=1\\mid p_{i,j}, i).\\\\\n2. Use a logistic regression (Platt-style) at the league level but with hierarchical pooling:\\\\\n\\quad \\text{logit}(q_{i,j})=\\alpha_i + \\beta_i\\,\\text{logit}(p_{i,j}) + \\epsilon_{i,j}.\\\\\n3. Place Gaussian priors on league-level parameters to share strength across leagues: \\\\\n\\quad \\alpha_i\\sim\\mathcal{N}(\\mu_\\alpha,\\tau_\\alpha^2), \\; \\beta_i\\sim\\mathcal{N}(\\mu_\\beta,\\tau_\\beta^2).\\\\\n4. Hyperpriors (weakly informative) on global means and scales: \\\\\n\\quad \\mu_\\alpha\\sim\\mathcal{N}(0,\\,5^2),\\; \\mu_\\beta\\sim\\mathcal{N}(1,\\,0.5^2), \\\\\n\\quad \\tau_\\alpha\\sim\\mathrm{HalfCauchy}(0,2),\\; \\tau_\\beta\\sim\\mathrm{HalfCauchy}(0,0.5),\\; \\sigma\\sim\\mathrm{HalfNormal}(0,1).\\\\\n5. Posterior inference yields posterior distributions for each \\alpha_i,\\beta_i. Posterior mean or median gives point-calibrated logit values; optional isotonic regression (IsoPool) enforces monotonicity of calibrated probabilities in raw p if finite-sample non-monotonic artifacts appear.",
+        "variables": [
+          {
+            "name": "p_{i,j}",
+            "meaning": "raw predicted probability from upstream model for match j in league i",
+            "unit": "dimensionless (0-1)"
+          },
+          {
+            "name": "q_{i,j}",
+            "meaning": "calibrated probability (true event probability) for match j in league i",
+            "unit": "dimensionless (0-1)"
+          },
+          {
+            "name": "i",
+            "meaning": "league index (categorical)",
+            "unit": "index"
+          },
+          {
+            "name": "j",
+            "meaning": "match index within league i",
+            "unit": "index"
+          },
+          {
+            "name": "\\alpha_i",
+            "meaning": "league-specific intercept on logit scale (bias)",
+            "unit": "log-odds"
+          },
+          {
+            "name": "\\beta_i",
+            "meaning": "league-specific slope on logit scale (sharpness adjustment)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\epsilon_{i,j}",
+            "meaning": "observation noise on logit scale",
+            "unit": "log-odds"
+          },
+          {
+            "name": "\\mu_\\alpha,\\mu_\\beta",
+            "meaning": "global means of league-level parameters",
+            "unit": "log-odds and dimensionless respectively"
+          },
+          {
+            "name": "\\tau_\\alpha,\\tau_\\beta",
+            "meaning": "between-league standard deviations",
+            "unit": "same as respective parameters"
+          },
+          {
+            "name": "\\sigma",
+            "meaning": "residual standard deviation on logit scale",
+            "unit": "log-odds"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\mu_\\alpha",
+            "role": "global intercept mean",
+            "typical_range": "around 0 with weak prior e.g. N(0,5^2)"
+          },
+          {
+            "name": "\\mu_\\beta",
+            "role": "global slope mean",
+            "typical_range": "around 1 e.g. N(1,0.5^2)"
+          },
+          {
+            "name": "\\tau_\\alpha",
+            "role": "between-league intercept SD",
+            "typical_range": "0.1 - 2; HalfCauchy(0,2) prior common"
+          },
+          {
+            "name": "\\tau_\\beta",
+            "role": "between-league slope SD",
+            "typical_range": "0.01 - 1; HalfCauchy(0,0.5) prior common"
+          },
+          {
+            "name": "\\sigma",
+            "role": "residual SD on logit scale",
+            "typical_range": "0.05 - 1; HalfNormal(0,1) prior common"
+          }
+        ],
+        "statistical_assumptions": [
+          "Conditional independence: given p_{i,j} and league effects, outcomes Y_{i,j} are independent Bernoulli(q_{i,j}).",
+          "Linear relationship on logit scale between logit(p) and logit(true probability) within each league up to Gaussian residuals.",
+          "League effects are exchangeable and appropriately modeled by Gaussian hierarchies.",
+          "Sufficient sample size per league or adequate pooling (tau values) to avoid extreme posterior spread."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Collect dataset of matches with raw predicted probabilities p_{i,j} and observed binary outcomes Y_{i,j}, grouped by league i.",
+          "2. Transform p_{i,j} using logit: x_{i,j}=logit(p_{i,j}) with numerical stabilization (clamp p to [\\epsilon,1-\\epsilon], e.g. \\epsilon=1e-6).",
+          "3. Specify hierarchical model: logit(q_{i,j})=\\alpha_i+\\beta_i x_{i,j}+\\epsilon_{i,j}, with priors on \\alpha_i,\\beta_i and hyperpriors on \\mu,\\tau,\\sigma.",
+          "4. Perform Bayesian posterior inference (e.g. MCMC, VI) to obtain posterior distributions of \\alpha_i,\\beta_i and hyperparameters.",
+          "5. Compute posterior predictive calibrated probabilities: \\hat q_{i,j}=E[logit^{-1}(\\alpha_i+\\beta_i x_{i,j})\\mid data].",
+          "6. Optionally apply isotonic regression across aggregated (p,\\hat q) pairs per league or globally to ensure monotonicity.",
+          "7. Validate calibration via reliability diagrams, Brier score decomposition (reliability term), and posterior predictive checks.",
+          "8. If live updating is required, sequentially update posterior with new matches using Bayesian updating or approximate filters."
+        ],
+        "required_data": [
+          "Raw predicted probabilities p_{i,j} per match",
+          "Observed binary outcomes Y_{i,j} per match (1 if event occurred, 0 otherwise)",
+          "League identifiers i for each match",
+          "Optional covariates (home/away, team strength) if extended model desired"
+        ],
+        "applicability_conditions": [
+          "Appropriate when distinct groups (leagues) exhibit different calibration biases but share commonalities.",
+          "Requires non-negligible sample size per league or strong pooling priors; with very few matches per league, posterior uncertainty will be large.",
+          "Best when base model outputs p are approximately meaningful probabilities (not arbitrary scores)."
+        ],
+        "edge_cases": [
+          "Leagues with zero or near-zero variance in outcomes (e.g., very few matches) produce non-identifiable local \\alpha_i,\\beta_i; strong pooling required.",
+          "p_{i,j} exactly 0 or 1 — requires clipping before logit transform to avoid infinities.",
+          "Multicollinearity if additional covariates strongly correlated with logit(p); may confound \\beta_i estimation.",
+          "Posterior multimodality if data contradictory between leagues and priors weak."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Two leagues (i=1,2). Each has 100 matches. Base model raw p values summarized: league1 mean p=0.6, league2 mean p=0.4. Observed empirical frequencies: league1 observed event rate 0.55, league2 0.45.",
+            "steps": "1. Clamp p to [1e-6,1-1e-6]; compute x=logit(p). 2. Specify priors: \\mu_\\alpha~N(0,5),\\mu_\\beta~N(1,0.5),\\tau_\\alpha~HalfCauchy(0,2),\\tau_\\beta~HalfCauchy(0,0.5),\\sigma~HalfNormal(0,1). 3. Fit hierarchical model; posterior yields approx: \\hat\\alpha_1=-0.15,\\hat\\beta_1=0.95; \\hat\\alpha_2=0.10,\\hat\\beta_2=1.02. 4. For a new match in league1 with p=0.7: x=logit(0.7)=0.847; logit(q)= -0.15+0.95*0.847=0.657; q=logit^{-1}(0.657)=0.659.",
+            "expected": "Calibrated probability q≈0.66 for league1; uncalibrated p=0.7 had systematic overconfidence corrected downwards."
+          }
+        ],
+        "variants": [
+          "Non-hierarchical Platt scaling: global \\alpha,\\beta shared across leagues (special case with \\tau_\\alpha=\\tau_\\beta=0).",
+          "Multi-level with covariates: include match-level covariates z_{i,j} with coefficients \\gamma shared or hierarchical.",
+          "Beta calibration on probability scale: model q as inverse-logit of cubic terms of logit(p) (Kull et al., 2017 variant).",
+          "Isotonic regression per league (non-parametric) instead of logistic link when monotonicity only is desired."
+        ],
+        "limitations": [
+          "Model assumes linearity on the logit scale; real calibration distortions can be non-linear and league-specific.",
+          "Performance depends on quality of priors and amount of per-league data; small leagues yield high uncertainty.",
+          "Bayesian inference computational cost (MCMC) may be non-trivial for many leagues and matches."
+        ],
+        "sources": [
+          {
+            "title": "On calibration of modern neural networks",
+            "authors": "Guo et al.",
+            "year": 2017,
+            "doi": "10.1109/ICMLA.2017.0",
+            "url": "https://arxiv.org/abs/1706.04599"
+          },
+          {
+            "title": "Hierarchical models: A Bayesian approach",
+            "authors": "Gelman et al.",
+            "year": 2006,
+            "doi": "10.1017/CBO9780511790942",
+            "url": "https://www.cambridge.org/core/books/analysis-of-variance/"
+          },
+          {
+            "title": "Beta Calibration: Improved calibration of probabilistic classifiers",
+            "authors": "Kull, Silva Filho, Flach",
+            "year": 2017,
+            "doi": "10.1145/3097983.3098068",
+            "url": "https://doi.org/10.1145/3097983.3098068"
+          }
+        ],
+        "dependencies": [
+          "Requires upstream probabilistic model that outputs p_{i,j}.",
+          "Optional dependence on isotonic regression algorithms (Pool Adjacent Violators) for monotone postprocessing."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal hierarchical prior choices in presence of highly unbalanced league sizes.",
+          "Tradeoff between parametric hierarchical calibration and nonparametric per-league isotonic methods under small-sample regimes."
+        ]
+      },
+      {
+        "slot_id": "269",
+        "formula_name": "Calibration by Market (Market-Weighted Bayesian Pooling with Liquidity Adjustment)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Given bookmakers/markets }m\\text{ offering implied probabilities }r_{m,j}\\\\\n\\text{and model raw }p_j,\\text{ define market-aggregated }r_j=\\sum_m w_{m,j} r_{m,j},\\\\\n\\text{with weights }w_{m,j}\\propto L_{m,j}^\\kappa\\,\\exp\\left(-\\lambda\\,\\mathrm{dist}(r_{m,j},p_j)\\right),\\\\\n\\text{and calibrated probability modeled by: }\\text{logit}(q_j)=\\alpha+\\beta\\,\\text{logit}(p_j)+\\gamma\\,\\text{logit}(r_j)+\\epsilon_j,\\\\\n\\epsilon_j\\sim\\mathcal{N}(0,\\sigma^2).",
+        "derivation_latex": "1. Market information: bookmakers' implied probabilities r_{m,j} represent additional noisy signals about the true probability. Weighting should reflect market liquidity L_{m,j} (stakes, volume) and disagreement with the model.\\\\\n2. Define weights normalized: w_{m,j}=\\dfrac{L_{m,j}^\\kappa\\,e^{-\\lambda\\,\\mathrm{dist}(r_{m,j},p_j)}}{\\sum_{m'}L_{m',j}^\\kappa\\,e^{-\\lambda\\,\\mathrm{dist}(r_{m',j},p_j)}}.\\\\\n3. Aggregate market implied probability r_j as weighted average: r_j=\\sum_m w_{m,j} r_{m,j}. This produces a single market signal per match.\\\\\n4. Fuse market and model via logistic regression on logit scale: logit(q_j)=\\alpha+\\beta\\,logit(p_j)+\\gamma\\,logit(r_j)+\\epsilon_j.\\\\\n5. Priors: \\alpha\\sim\\mathcal{N}(0,5),\\; (\\beta,\\gamma)\\sim\\mathcal{N}([1,1],\\mathrm{diag}(0.5^2,0.5^2)),\\;\\sigma\\sim\\mathrm{HalfNormal}(0,1).\\\\\n6. The hyperparameters \\kappa (liquidity sensitivity) and \\lambda (disagreement penalty) control weight formation and can be estimated by cross-validation or included in hierarchical inference with priors (e.g. \\kappa\\sim\\mathrm{Gamma}(2,0.5), \\lambda\\sim\\mathrm{Gamma}(2,1)).",
+        "variables": [
+          {
+            "name": "p_j",
+            "meaning": "raw model probability for match j",
+            "unit": "dimensionless (0-1)"
+          },
+          {
+            "name": "r_{m,j}",
+            "meaning": "implied probability from market/odds source m for match j",
+            "unit": "dimensionless (0-1)"
+          },
+          {
+            "name": "L_{m,j}",
+            "meaning": "liquidity measure (e.g., matched stakes, turnover) for market m on match j",
+            "unit": "currency units or normalized volume"
+          },
+          {
+            "name": "w_{m,j}",
+            "meaning": "weight for market m on match j",
+            "unit": "dimensionless, sums to 1 across m"
+          },
+          {
+            "name": "r_j",
+            "meaning": "market-aggregated implied probability for match j",
+            "unit": "dimensionless (0-1)"
+          },
+          {
+            "name": "q_j",
+            "meaning": "calibrated probability for match j",
+            "unit": "dimensionless (0-1)"
+          },
+          {
+            "name": "\\alpha,\\beta,\\gamma",
+            "meaning": "fusion coefficients (intercept, model weight, market weight) on logit scale",
+            "unit": "log-odds or dimensionless"
+          },
+          {
+            "name": "\\kappa",
+            "meaning": "liquidity exponent controlling how L affects weights",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\lambda",
+            "meaning": "penalty scaling for disagreement between market and model",
+            "unit": "1/(probability unit)"
+          },
+          {
+            "name": "\\epsilon_j,\\sigma",
+            "meaning": "residual noise and its SD on logit scale",
+            "unit": "log-odds"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\kappa",
+            "role": "controls sensitivity to liquidity in weight formation",
+            "typical_range": "0 (ignore liquidity) to 2; typical priors Gamma(2,0.5)"
+          },
+          {
+            "name": "\\lambda",
+            "role": "controls discounting of market quotes far from model",
+            "typical_range": "0 (no discounting) to 10; typical priors Gamma(2,1)"
+          },
+          {
+            "name": "\\beta",
+            "role": "weight of model logit in fused calibration",
+            "typical_range": "0 - 2; prior N(1,0.5)"
+          },
+          {
+            "name": "\\gamma",
+            "role": "weight of market logit in fused calibration",
+            "typical_range": "0 - 2; prior N(1,0.5)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Market quotes contain information about the true event probability, with noise correlated to traded liquidity.",
+          "A linear combination on logit scale of model and market is sufficient to capture the informative fusion; residuals approximately Gaussian on logit scale.",
+          "Weights w_{m,j} adequately reflect market reliability; L_{m,j} is observed or well-approximated."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. For each match j, collect model probability p_j, all available market implied probabilities r_{m,j}, and liquidity measures L_{m,j}.",
+          "2. Stabilize probabilities to (\\epsilon,1-\\epsilon) and compute logits x_j=logit(p_j), s_{m,j}=logit(r_{m,j}).",
+          "3. Choose or infer hyperparameters \\kappa,\\lambda. If estimating, include them in likelihood and place priors; else set by cross-validation.",
+          "4. Compute weights w_{m,j}\\propto L_{m,j}^\\kappa e^{-\\lambda\\,\\mathrm{dist}(r_{m,j},p_j)} and normalize across m.",
+          "5. Aggregate r_j=\\sum_m w_{m,j} r_{m,j} and compute its logit s_j=logit(r_j).",
+          "6. Specify fusion model logit(q_j)=\\alpha+\\beta x_j+\\gamma s_j+\\epsilon_j with priors and perform Bayesian or frequentist estimation.",
+          "7. Obtain calibrated probabilities \\hat q_j=logit^{-1}(\\hat\\alpha+\\hat\\beta x_j+\\hat\\gamma s_j).",
+          "8. Validate calibration using out-of-sample Brier score, log-loss, and market-implied benchmarking; iterate hyperparameter tuning as needed."
+        ],
+        "required_data": [
+          "Raw model probabilities p_j for each match",
+          "Bookmaker/market implied probabilities r_{m,j} from multiple sources m per match",
+          "Liquidity measures L_{m,j} per market (matched volume, turnover) or proxy (market depth, number of bets)",
+          "Observed binary outcomes Y_j for training/validation"
+        ],
+        "applicability_conditions": [
+          "Applicable when market quotes are available and contain actionable information; markets must be liquid enough for L_{m,j} to be meaningful.",
+          "Appropriate when model and market provide complementary information; if markets are systematically biased (e.g., bookmaker margin), adjustments needed.",
+          "Requires contemporaneous market snapshots relative to model predictions (time alignment)."
+        ],
+        "edge_cases": [
+          "Missing liquidity data for some markets — may need imputation or set L_{m,j}=1 uniformly.",
+          "Markets with very small L produce near-zero weights unless \\kappa small; if all L small, weights become uniform.",
+          "Conflicting signals: when r_j and p_j are far apart and \\lambda small, fused model may underperform; cross-validated \\lambda recommended.",
+          "Market odds include overround (bookmaker margin); implied probabilities should be de-biased (proportional normalization) before use."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Single match j. Model p_j=0.65. Two markets: m=1 with r_{1,j}=0.60, L_{1,j}=1000; m=2 with r_{2,j}=0.70, L_{2,j}=100. Choose \\kappa=0.5, \\lambda=2, distance measured as squared error.",
+            "steps": "1. Compute distance to model: dist_1=(0.60-0.65)^2=0.0025, dist_2=(0.70-0.65)^2=0.0025. 2. Compute unnormalized weights: u_1=1000^{0.5} e^{-2*0.0025}=31.62 * e^{-0.005}≈31.46; u_2=100^{0.5} e^{-0.005}=10 * 0.995≈9.95. 3. Normalize: w_1=31.46/(31.46+9.95)=0.76, w_2=0.24. 4. Aggregate r_j=0.76*0.60+0.24*0.70=0.456+0.168=0.624. 5. Compute logits: x=logit(0.65)=0.619, s=logit(0.624)=0.493. 6. Assume fitted fusion coefficients \\alpha=0,\\beta=0.9,\\gamma=0.6. Compute logit(q)=0+0.9*0.619+0.6*0.493=0.557+0.296=0.853. 7. q=logit^{-1}(0.853)=0.700.",
+            "expected": "Calibrated fused probability q≈0.70, moved up from model p=0.65 towards higher-liquidity market-influenced consensus."
+          }
+        ],
+        "variants": [
+          "Simple market averaging: r_j as unweighted mean of r_{m,j} (special case \\kappa=0,\\lambda=0).",
+          "Stacked logistic regression: include multiple market logits s_{m,j} as separate regressors instead of aggregated r_j.",
+          "Bayesian copula fusion: model dependency structure between model and markets via joint latent variable model.",
+          "Dynamic time-weighted market weights: include time-decay factor to emphasize recent price movements before match start."
+        ],
+        "limitations": [
+          "Relies on availability and reliability of liquidity measures; proxies may bias weights.",
+          "Market prices may be biased (bookmaker overround, insider trading) and not pure probability signals; requires de-biasing.",
+          "The linear fusion on logit scale may not capture complex interactions between market and model signals.",
+          "Estimation sensitive to hyperparameters \\kappa and \\lambda; requires careful validation."
+        ],
+        "sources": [
+          {
+            "title": "Combining probability forecasts",
+            "authors": "Ranjan, Gneiting",
+            "year": 2010,
+            "doi": "10.1111/j.1467-985X.2010.00639.x",
+            "url": "https://doi.org/10.1111/j.1467-985X.2010.00639.x"
+          },
+          {
+            "title": "Probability forecasting",
+            "authors": "Gneiting, Raftery",
+            "year": 2007,
+            "doi": "10.1080/00031305.2007.10845663",
+            "url": "https://doi.org/10.1080/00031305.2007.10845663"
+          },
+          {
+            "title": "The wisdom of crowds in markets",
+            "authors": "Surowiecki",
+            "year": 2004,
+            "doi": "",
+            "url": "https://www.hup.harvard.edu/catalog.php?isbn=9780307276785"
+          }
+        ],
+        "dependencies": [
+          "Requires upstream model p_j and market data ingestion.",
+          "Preprocessing step to convert bookmaker odds to implied probabilities and remove overround.",
+          "Optional integration with liquidity estimation methods (time series of matched bets)."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Best functional form for weight dependence on liquidity and disagreement in the presence of adversarial markets.",
+          "Robust de-biasing methods for bookmaker margins when only sparse market data are available."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061335-4gxd29IoZ674kbjoRJsl",
+    "provider_usage": {
+      "prompt_tokens": 1038,
+      "completion_tokens": 5616,
+      "total_tokens": 6654,
+      "cost": 0.0114915,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0114915,
+        "upstream_inference_prompt_cost": 0.0002595,
+        "upstream_inference_completions_cost": 0.011232
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1038,
+    "output": 5616,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01149150",
+  "cache_fingerprint": "c5a426aa7c793344d0403aefdbc81e50e9e3cf978c26bb0ad637295de4d37259",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

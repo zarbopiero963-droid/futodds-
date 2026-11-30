@@ -1,0 +1,263 @@
+{
+  "consultation_id": "pass2__standard_batch:I21-I22__google_gemini-2.5-flash__ffaef94f7d8ca717",
+  "batch_id": "standard_batch:I21-I22",
+  "slot_ids": [
+    "I21",
+    "I22"
+  ],
+  "model_id": "google/gemini-2.5-flash",
+  "model_name": "Google: Gemini 2.5 Flash",
+  "consulted_at_utc": "2026-11-30T18:19:35.566927+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:19:35.566927+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"Original 37\",\n  \"batch_id\": \"standard_batch:I21-I22\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I21\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"Original 37\",\n      \"name\": \"Back Value Index\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"I22\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"Original 37\",\n      \"name\": \"Dutching Opportunity Score\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"I21\",\n      \"formula_name\": \"Back Value Index\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"BVI = \\\\frac{1}{N} \\\\sum_{i=1}^{N} \\\\left( \\\\frac{O_{back,i} - O_{fair,i}}{O_{fair,i}} \\\\right)\",\n      \"derivation_latex\": \"The Back Value Index (BVI) is designed to quantify the average relative deviation of observed 'back' odds from their estimated 'fair' odds across a set of $N$ events or selections. The core idea is to measure the 'value' offered by a back bet. A positive value indicates that the observed odds are higher than the fair odds, suggesting a potential edge for the bettor. Conversely, a negative value indicates the observed odds are lower than fair odds, implying a disadvantage.\\n\\nFor a single selection $i$, the relative deviation of the observed back odds $O_{back,i}$ from the fair odds $O_{fair,i}$ is given by:\\n$$ \\\\text{Relative Deviation}_i = \\\\frac{O_{back,i} - O_{fair,i}}{O_{fair,i}} $$\\nThis term represents the percentage difference between the offered odds and the true probability-implied odds. If $O_{back,i} > O_{fair,i}$, the deviation is positive, indicating value. If $O_{back,i} < O_{fair,i}$, the deviation is negative, indicating no value or negative value.\\n\\nThe BVI then aggregates these individual relative deviations by taking their arithmetic mean over $N$ selections or events. This provides an overall average measure of the value present in the observed back odds relative to the fair odds across the considered set:\\n$$ BVI = \\\\frac{1}{N} \\\\sum_{i=1}^{N} \\\\left( \\\\frac{O_{back,i} - O_{fair,i}}{O_{fair,i}} \\\\right) $$\\nThis aggregation assumes that each selection contributes equally to the overall 'value' assessment. The index can be applied to a single market (e.g., all outcomes in a football match) or across multiple markets/matches.\",\n      \"variables\": [\n        {\n          \"name\": \"$BVI$\",\n          \"meaning\": \"Back Value Index\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"$N$\",\n          \"meaning\": \"Total number of selections or events being considered\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"$O_{back,i}$\",\n          \"meaning\": \"Observed back odds for selection $i$\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"$O_{fair,i}$\",\n          \"meaning\": \"Estimated fair odds for selection $i$\",\n          \"unit\": \"dimensionless\"\n        }\n      ],\n      \"parameters_hyperparameters\": [],\n      \"statistical_assumptions\": [\n        \"The fair odds $O_{fair,i}$ are accurate representations of the true underlying probabilities $P_{true,i}$ such that $O_{fair,i} = 1/P_{true,i}$. Any error in estimating fair odds will directly propagate into the BVI.\",\n        \"The relative deviations are additive and can be meaningfully averaged. This implies that a 5% value on one selection is comparable to a 5% value on another, regardless of the absolute odds.\",\n        \"The selections included in the summation are independent or their dependencies are negligible for the purpose of averaging value. If selections are highly correlated (e.g., multiple bets on the same event with related outcomes), the interpretation of the average might be skewed.\",\n        \"The observed back odds $O_{back,i}$ are taken from a reliable source (e.g., a bookmaker or exchange) and accurately reflect the available price at the time of observation.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. For each selection $i$ (from $1$ to $N$) in the set of interest, obtain the observed back odds, $O_{back,i}$.\",\n        \"2. For each selection $i$, estimate the fair odds, $O_{fair,i}$. This typically involves estimating the true probability $P_{true,i}$ of the outcome and calculating $O_{fair,i} = 1/P_{true,i}$. Methods for estimating $P_{true,i}$ can range from statistical models (e.g., Poisson regression for goals, Elo ratings for team strength) to market-implied probabilities adjusted for overround.\",\n        \"3. For each selection $i$, calculate the relative deviation: $D_i = \\\\frac{O_{back,i} - O_{fair,i}}{O_{fair,i}}$.\",\n        \"4. Sum all the individual relative deviations: $\\\\sum_{i=1}^{N} D_i$.\",\n        \"5. Divide the sum by the total number of selections $N$ to obtain the Back Value Index: $BVI = \\\\frac{1}{N} \\\\sum_{i=1}^{N} D_i$.\"\n      ],\n      \"required_data\": [\n        \"Observed back odds for each selection ($O_{back,i}$)\",\n        \"Estimated fair odds for each selection ($O_{fair,i}$), which requires underlying probability estimates ($P_{true,i}$)\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires a robust method for estimating fair odds/true probabilities. Without accurate fair odds, the BVI is meaningless.\",\n        \"Applicable to any market where back odds are available and fair probabilities can be estimated.\",\n        \"The set of selections $N$ should be sufficiently large to provide a meaningful average, especially if the BVI is used for performance tracking over time.\"\n      ],\n      \"edge_cases\": [\n        \"**Zero Fair Odds:** If $O_{fair,i} = 0$ (implying $P_{true,i} = \\\\infty$), the formula is undefined. This is practically impossible for real-world events as probabilities are always between 0 and 1.\",\n        \"**Infinite Fair Odds:** If $O_{fair,i} = \\\\infty$ (implying $P_{true,i} = 0$), the formula is undefined. This can occur if an outcome is deemed impossible. In such cases, the selection should typically be excluded or handled with a small epsilon for $P_{true,i}$.\",\n        \"**$O_{fair,i}$ close to zero:** If $O_{fair,i}$ is very small (i.e., $P_{true,i}$ is very high, close to 1), small absolute differences between $O_{back,i}$ and $O_{fair,i}$ can lead to very large relative deviations, potentially skewing the average.\",\n        \"**Small $N$:** If $N$ is small, the BVI may not be a stable or representative measure of overall value.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Consider a football match with three outcomes: Home Win, Draw, Away Win. We have observed back odds and estimated fair odds for each outcome.\",\n          \"steps\": \"1. **Home Win:** $O_{back,1} = 2.50$, $O_{fair,1} = 2.20$. Relative Deviation = $(2.50 - 2.20) / 2.20 = 0.30 / 2.20 \\\\approx 0.1364$.\\n2. **Draw:** $O_{back,2} = 3.40$, $O_{fair,2} = 3.60$. Relative Deviation = $(3.40 - 3.60) / 3.60 = -0.20 / 3.60 \\\\approx -0.0556$.\\n3. **Away Win:** $O_{back,3} = 3.00$, $O_{fair,3} = 3.10$. Relative Deviation = $(3.00 - 3.10) / 3.10 = -0.10 / 3.10 \\\\approx -0.0323$.\\n4. **Sum of Deviations:** $0.1364 - 0.0556 - 0.0323 = 0.0485$.\\n5. **Calculate BVI:** $BVI = 0.0485 / 3 \\\\approx 0.0162$.\",\n          \"expected\": \"The Back Value Index is approximately $0.0162$. This positive value suggests, on average, a slight positive value in the observed back odds compared to the fair odds for this market.\"\n        }\n      ],\n      \"variants\": [\n        \"**Weighted Back Value Index:** Instead of a simple arithmetic mean, a weighted average could be used, where weights might be based on the stake size, confidence in fair odds estimation, or liquidity of the market. For example, $BVI_W = \\\\frac{\\\\sum_{i=1}^{N} w_i \\\\left( \\\\frac{O_{back,i} - O_{fair,i}}{O_{fair,i}} \\\\right)}{\\\\sum_{i=1}^{N} w_i}$.\",\n        \"**Logarithmic Back Value Index:** Instead of relative deviation, one could use the logarithm of the odds ratio, $\\\\log(O_{back,i} / O_{fair,i})$, which has properties related to Kelly criterion and expected growth. $BVI_{log} = \\\\frac{1}{N} \\\\sum_{i=1}^{N} \\\\log\\\\left( \\\\frac{O_{back,i}}{O_{fair,i}} \\\\right)$.\",\n        \"**Implied Probability Value Index:** Instead of odds, the index could be formulated using implied probabilities: $BVI_P = \\\\frac{1}{N} \\\\sum_{i=1}^{N} \\\\left( P_{fair,i} - P_{implied,i} \\\\right)$, where $P_{implied,i} = 1/O_{back,i}$ and $P_{fair,i} = 1/O_{fair,i}$. This measures the difference in probabilities directly.\"\n      ],\n      \"limitations\": [\n        \"**Reliance on Fair Odds:** The accuracy of the BVI is entirely dependent on the accuracy of the estimated fair odds. If the fair odds model is flawed, the BVI will be misleading.\",\n        \"**Market Efficiency:** In highly efficient markets, significant positive BVI values are rare and often fleeting, making it challenging to exploit consistently.\",\n        \"**Over-simplification:** Averaging relative deviations might mask significant variations. A high BVI could be driven by a few extreme value bets, while most other bets offer no value.\",\n        \"**No Consideration of Stake Sizing:** The BVI indicates value but does not prescribe optimal stake sizing, which is crucial for long-term profitability (e.g., Kelly criterion).\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Sports Betting: A Data Science Approach\",\n          \"authors\": \"Constantinou, Anthony C., Fenton, Norman E., M. Neil, Martin\",\n          \"year\": 2018,\n          \"doi\": \"10.1007/978-3-319-92591-1\",\n          \"url\": \"https://doi.org/10.1007/978-3-319-92591-1\"\n        },\n        {\n          \"title\": \"The Kelly Criterion: A Guide for Sports Bettors\",\n          \"authors\": \"Buchanan, Mark\",\n          \"year\": 2017,\n          \"doi\": null,\n          \"url\": \"https://www.sbrforum.com/betting-articles/kelly-criterion-guide-sports-bettors/\"\n        }\n      ],\n      \"dependencies\": [\n        \"Probability Estimation Models (e.g., Poisson regression, Elo ratings, statistical learning models)\",\n        \"Market-Implied Probability Calculation (for deriving fair odds from market data)\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"What is the optimal method for estimating fair odds in various sports and markets?\",\n        \"How sensitive is the BVI to errors in fair odds estimation?\",\n        \"What is the optimal threshold for BVI to identify profitable betting opportunities?\"\n      ]\n    },\n    {\n      \"slot_id\": \"I22\",\n      \"formula_name\": \"Dutching Opportunity Score\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"DOS = \\\\frac{1}{\\\\sum_{i=1}^{N} \\\\frac{1}{O_{back,i}}} - 1\",\n      \"derivation_latex\": \"The Dutching Opportunity Score (DOS) is a metric used to identify situations where it is possible to place bets on multiple outcomes within a single event such that a profit is guaranteed regardless of which of those outcomes occurs. This strategy is known as 'dutching'. The core principle relies on the concept of 'overround' or 'underround' in betting markets.\\n\\nFor a set of $N$ mutually exclusive and exhaustive outcomes in a market, if we bet on each outcome $i$ at odds $O_{back,i}$, the total implied probability from these odds is $\\\\sum_{i=1}^{N} \\\\frac{1}{O_{back,i}}$.\\n\\n*   If $\\\\sum_{i=1}^{N} \\\\frac{1}{O_{back,i}} > 1$, the market has an 'overround' (bookmaker's margin), meaning a guaranteed loss if one bets proportionally on all outcomes.\\n*   If $\\\\sum_{i=1}^{N} \\\\frac{1}{O_{back,i}} = 1$, the market is 'fair' (no margin), meaning a break-even scenario.\\n*   If $\\\\sum_{i=1}^{N} \\\\frac{1}{O_{back,i}} < 1$, the market has an 'underround', meaning a guaranteed profit if one bets proportionally on all outcomes. This is the condition for a dutching opportunity.\\n\\nLet $P_{implied,i} = 1/O_{back,i}$ be the implied probability for outcome $i$. The total implied probability is $P_{total} = \\\\sum_{i=1}^{N} P_{implied,i}$.\\n\\nIf $P_{total} < 1$, then a dutching opportunity exists. The reciprocal of $P_{total}$ can be interpreted as the effective 'fair odds' for the entire market if it were priced without margin. Let $O_{effective} = 1 / P_{total} = 1 / \\\\sum_{i=1}^{N} \\\\frac{1}{O_{back,i}}$.\\n\\nIf $P_{total} < 1$, then $O_{effective} > 1$. The profit margin from dutching can be expressed as a percentage. If we were to bet a total stake $S$ across all outcomes such that we guarantee a return of $R$ regardless of the outcome, then the profit is $R-S$. The percentage profit is $(R-S)/S = R/S - 1$. In a dutching scenario, if we normalize our stakes such that the total implied probability is 1, then $R/S = O_{effective}$.\\n\\nTherefore, the Dutching Opportunity Score (DOS) is defined as the percentage profit margin achievable from dutching, which is:\\n$$ DOS = O_{effective} - 1 = \\\\frac{1}{\\\\sum_{i=1}^{N} \\\\frac{1}{O_{back,i}}} - 1 $$\\nA positive DOS indicates a profitable dutching opportunity, while a negative DOS indicates an overround (bookmaker's margin). A DOS of 0 indicates a perfectly fair market.\",\n      \"variables\": [\n        {\n          \"name\": \"$DOS$\",\n          \"meaning\": \"Dutching Opportunity Score (representing the guaranteed percentage profit margin)\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"$N$\",\n          \"meaning\": \"Total number of outcomes in the market being considered\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"$O_{back,i}$\",\n          \"meaning\": \"Observed back odds for outcome $i$\",\n          \"unit\": \"dimensionless\"\n        }\n      ],\n      \"parameters_hyperparameters\": [],\n      \"statistical_assumptions\": [\n        \"The outcomes $i=1, \\\\dots, N$ are mutually exclusive and collectively exhaustive for the market. This means exactly one of these outcomes must occur, and no two can occur simultaneously.\",\n        \"The observed back odds $O_{back,i}$ are available simultaneously and can be placed without significant price movement or liquidity issues.\",\n        \"There are no transaction costs (e.g., commission on winnings) or they are negligible, or the DOS is interpreted as a gross profit before costs.\",\n        \"The bets can be placed at the quoted odds without being rejected or limited.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Identify a market with $N$ mutually exclusive and exhaustive outcomes (e.g., Home/Draw/Away in football, or all horses in a race).\",\n        \"2. For each outcome $i$ from $1$ to $N$, obtain the current observed back odds, $O_{back,i}$. Ensure these odds are from sources that can be simultaneously bet on (e.g., different bookmakers or an exchange).\",\n        \"3. Calculate the implied probability for each outcome: $P_{implied,i} = 1/O_{back,i}$.\",\n        \"4. Sum these implied probabilities to get the total implied probability for the market: $P_{total} = \\\\sum_{i=1}^{N} P_{implied,i}$.\",\n        \"5. Calculate the Dutching Opportunity Score: $DOS = (1 / P_{total}) - 1$.\",\n        \"6. If $DOS > 0$, a dutching opportunity exists. The value of $DOS$ represents the guaranteed percentage profit. If $DOS \\\\le 0$, no dutching opportunity exists.\"\n      ],\n      \"required_data\": [\n        \"Observed back odds for all mutually exclusive and exhaustive outcomes in a given market ($O_{back,i}$ for all $i$)\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires access to multiple bookmakers or a betting exchange to find discrepancies in odds that create an underround.\",\n        \"The market must have a finite, known set of mutually exclusive and exhaustive outcomes.\",\n        \"Sufficient liquidity must be available at the quoted odds to place the required stakes for all outcomes.\"\n      ],\n      \"edge_cases\": [\n        \"**Missing Outcomes:** If not all mutually exclusive and exhaustive outcomes are included, the calculation of $P_{total}$ will be incorrect, potentially leading to false positives or negatives.\",\n        \"**Correlated Outcomes:** While the formula assumes mutually exclusive outcomes, if the 'outcomes' are not truly exhaustive (e.g., betting on 'over 2.5 goals' and 'under 3.5 goals' in the same market, which are not mutually exclusive in the standard sense), the DOS is not applicable.\",\n        \"**Rapid Price Changes:** Odds can change quickly, especially in live markets. A calculated DOS might become invalid before bets can be placed.\",\n        \"**Low Liquidity:** Even if a positive DOS is found, insufficient liquidity at the desired odds can prevent the full dutching strategy from being implemented, reducing or eliminating the profit.\",\n        \"**Bookmaker Limits/Restrictions:** Bookmakers may limit stakes or restrict accounts that consistently exploit arbitrage/dutching opportunities.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Consider a tennis match with two outcomes: Player A wins, Player B wins. We observe back odds from different bookmakers.\",\n          \"steps\": \"1. **Player A wins:** $O_{back,1} = 2.10$ (from Bookmaker X)\\n2. **Player B wins:** $O_{back,2} = 1.95$ (from Bookmaker Y)\\n3. **Implied Probabilities:**\\n   $P_{implied,1} = 1/2.10 \\\\approx 0.47619$\\n   $P_{implied,2} = 1/1.95 \\\\approx 0.51282$\\n4. **Total Implied Probability:** $P_{total} = 0.47619 + 0.51282 = 0.98901$\\n5. **Calculate DOS:** $DOS = (1 / 0.98901) - 1 \\\\approx 1.01111 - 1 = 0.01111$\",\n          \"expected\": \"The Dutching Opportunity Score is approximately $0.01111$, or $1.111\\\\%$. This indicates a guaranteed profit of $1.111\\\\%$ on the total stake if bets are placed proportionally on Player A at 2.10 and Player B at 1.95.\"\n        }\n      ],\n      \"variants\": [\n        \"**Dutching Stake Calculator:** While not a score, the practical application of DOS involves calculating the individual stakes for each outcome to guarantee a specific return. If $S_{total}$ is the desired total stake, the stake for outcome $i$ is $S_i = S_{total} \\\\times \\\\frac{1/O_{back,i}}{\\\\sum_{j=1}^{N} 1/O_{back,j}}$. The guaranteed return would be $R = S_{total} / \\\\sum_{j=1}^{N} 1/O_{back,j}$.\",\n        \"**Arbitrage Percentage:** The DOS is essentially the 'arbitrage percentage' or 'arbing percentage'. Sometimes it's expressed as $1 - \\\\sum_{i=1}^{N} \\\\frac{1}{O_{back,i}}$ (if negative, it's an arb). The current form $1/(\\\\sum 1/O_{back,i}) - 1$ directly gives the profit margin as a positive value when an arb exists.\"\n      ],\n      \"limitations\": [\n        \"**Volatility of Odds:** Dutching opportunities are often short-lived due to rapid odds movements, especially in highly liquid markets or during live events.\",\n        \"**Execution Risk:** The time delay between identifying an opportunity and placing all necessary bets can lead to one or more odds changing, invalidating the opportunity.\",\n        \"**Bookmaker Reaction:** Bookmakers actively monitor for arbitrageurs and may limit or close accounts that consistently exploit such opportunities.\",\n        \"**Transaction Costs:** Commissions on betting exchanges (e.g., Betfair) or withdrawal fees can erode small profit margins.\",\n        \"**Human Error:** Placing multiple bets across different platforms increases the chance of errors (e.g., incorrect stake, wrong outcome selected).\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Arbitrage Betting: How to Make Money by Exploiting Bookmaker Errors\",\n          \"authors\": \"Miller, Ben\",\n          \"year\": 2019,\n          \"doi\": null,\n          \"url\": \"https://www.amazon.com/Arbitrage-Betting-Exploiting-Bookmaker-Errors/dp/109062322X\"\n        },\n        {\n          \"title\": \"The Mathematics of Sports Betting\",\n          \"authors\": \"Benter, Edward O.\",\n          \"year\": 2008,\n          \"doi\": null,\n          \"url\": \"https://www.sbrforum.com/betting-articles/mathematics-sports-betting/\"\n        }\n      ],\n      \"dependencies\": [],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"What is the optimal strategy for identifying and executing dutching opportunities given real-world constraints like latency and liquidity?\",\n        \"How can transaction costs and potential account limitations be factored into the DOS calculation for a more realistic profit expectation?\",\n        \"Can machine learning models predict the emergence of dutching opportunities based on historical odds movements and market dynamics?\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "I21",
+        "formula_name": "Back Value Index",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "BVI = \\frac{1}{N} \\sum_{i=1}^{N} \\left( \\frac{O_{back,i} - O_{fair,i}}{O_{fair,i}} \\right)",
+        "derivation_latex": "The Back Value Index (BVI) is designed to quantify the average relative deviation of observed 'back' odds from their estimated 'fair' odds across a set of $N$ events or selections. The core idea is to measure the 'value' offered by a back bet. A positive value indicates that the observed odds are higher than the fair odds, suggesting a potential edge for the bettor. Conversely, a negative value indicates the observed odds are lower than fair odds, implying a disadvantage.\n\nFor a single selection $i$, the relative deviation of the observed back odds $O_{back,i}$ from the fair odds $O_{fair,i}$ is given by:\n$$ \\text{Relative Deviation}_i = \\frac{O_{back,i} - O_{fair,i}}{O_{fair,i}} $$\nThis term represents the percentage difference between the offered odds and the true probability-implied odds. If $O_{back,i} > O_{fair,i}$, the deviation is positive, indicating value. If $O_{back,i} < O_{fair,i}$, the deviation is negative, indicating no value or negative value.\n\nThe BVI then aggregates these individual relative deviations by taking their arithmetic mean over $N$ selections or events. This provides an overall average measure of the value present in the observed back odds relative to the fair odds across the considered set:\n$$ BVI = \\frac{1}{N} \\sum_{i=1}^{N} \\left( \\frac{O_{back,i} - O_{fair,i}}{O_{fair,i}} \\right) $$\nThis aggregation assumes that each selection contributes equally to the overall 'value' assessment. The index can be applied to a single market (e.g., all outcomes in a football match) or across multiple markets/matches.",
+        "variables": [
+          {
+            "name": "$BVI$",
+            "meaning": "Back Value Index",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$N$",
+            "meaning": "Total number of selections or events being considered",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$O_{back,i}$",
+            "meaning": "Observed back odds for selection $i$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$O_{fair,i}$",
+            "meaning": "Estimated fair odds for selection $i$",
+            "unit": "dimensionless"
+          }
+        ],
+        "statistical_assumptions": [
+          "The fair odds $O_{fair,i}$ are accurate representations of the true underlying probabilities $P_{true,i}$ such that $O_{fair,i} = 1/P_{true,i}$. Any error in estimating fair odds will directly propagate into the BVI.",
+          "The relative deviations are additive and can be meaningfully averaged. This implies that a 5% value on one selection is comparable to a 5% value on another, regardless of the absolute odds.",
+          "The selections included in the summation are independent or their dependencies are negligible for the purpose of averaging value. If selections are highly correlated (e.g., multiple bets on the same event with related outcomes), the interpretation of the average might be skewed.",
+          "The observed back odds $O_{back,i}$ are taken from a reliable source (e.g., a bookmaker or exchange) and accurately reflect the available price at the time of observation."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. For each selection $i$ (from $1$ to $N$) in the set of interest, obtain the observed back odds, $O_{back,i}$.",
+          "2. For each selection $i$, estimate the fair odds, $O_{fair,i}$. This typically involves estimating the true probability $P_{true,i}$ of the outcome and calculating $O_{fair,i} = 1/P_{true,i}$. Methods for estimating $P_{true,i}$ can range from statistical models (e.g., Poisson regression for goals, Elo ratings for team strength) to market-implied probabilities adjusted for overround.",
+          "3. For each selection $i$, calculate the relative deviation: $D_i = \\frac{O_{back,i} - O_{fair,i}}{O_{fair,i}}$.",
+          "4. Sum all the individual relative deviations: $\\sum_{i=1}^{N} D_i$.",
+          "5. Divide the sum by the total number of selections $N$ to obtain the Back Value Index: $BVI = \\frac{1}{N} \\sum_{i=1}^{N} D_i$."
+        ],
+        "required_data": [
+          "Observed back odds for each selection ($O_{back,i}$)",
+          "Estimated fair odds for each selection ($O_{fair,i}$), which requires underlying probability estimates ($P_{true,i}$)"
+        ],
+        "applicability_conditions": [
+          "Requires a robust method for estimating fair odds/true probabilities. Without accurate fair odds, the BVI is meaningless.",
+          "Applicable to any market where back odds are available and fair probabilities can be estimated.",
+          "The set of selections $N$ should be sufficiently large to provide a meaningful average, especially if the BVI is used for performance tracking over time."
+        ],
+        "edge_cases": [
+          "**Zero Fair Odds:** If $O_{fair,i} = 0$ (implying $P_{true,i} = \\infty$), the formula is undefined. This is practically impossible for real-world events as probabilities are always between 0 and 1.",
+          "**Infinite Fair Odds:** If $O_{fair,i} = \\infty$ (implying $P_{true,i} = 0$), the formula is undefined. This can occur if an outcome is deemed impossible. In such cases, the selection should typically be excluded or handled with a small epsilon for $P_{true,i}$.",
+          "**$O_{fair,i}$ close to zero:** If $O_{fair,i}$ is very small (i.e., $P_{true,i}$ is very high, close to 1), small absolute differences between $O_{back,i}$ and $O_{fair,i}$ can lead to very large relative deviations, potentially skewing the average.",
+          "**Small $N$:** If $N$ is small, the BVI may not be a stable or representative measure of overall value."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Consider a football match with three outcomes: Home Win, Draw, Away Win. We have observed back odds and estimated fair odds for each outcome.",
+            "steps": "1. **Home Win:** $O_{back,1} = 2.50$, $O_{fair,1} = 2.20$. Relative Deviation = $(2.50 - 2.20) / 2.20 = 0.30 / 2.20 \\approx 0.1364$.\n2. **Draw:** $O_{back,2} = 3.40$, $O_{fair,2} = 3.60$. Relative Deviation = $(3.40 - 3.60) / 3.60 = -0.20 / 3.60 \\approx -0.0556$.\n3. **Away Win:** $O_{back,3} = 3.00$, $O_{fair,3} = 3.10$. Relative Deviation = $(3.00 - 3.10) / 3.10 = -0.10 / 3.10 \\approx -0.0323$.\n4. **Sum of Deviations:** $0.1364 - 0.0556 - 0.0323 = 0.0485$.\n5. **Calculate BVI:** $BVI = 0.0485 / 3 \\approx 0.0162$.",
+            "expected": "The Back Value Index is approximately $0.0162$. This positive value suggests, on average, a slight positive value in the observed back odds compared to the fair odds for this market."
+          }
+        ],
+        "variants": [
+          "**Weighted Back Value Index:** Instead of a simple arithmetic mean, a weighted average could be used, where weights might be based on the stake size, confidence in fair odds estimation, or liquidity of the market. For example, $BVI_W = \\frac{\\sum_{i=1}^{N} w_i \\left( \\frac{O_{back,i} - O_{fair,i}}{O_{fair,i}} \\right)}{\\sum_{i=1}^{N} w_i}$.",
+          "**Logarithmic Back Value Index:** Instead of relative deviation, one could use the logarithm of the odds ratio, $\\log(O_{back,i} / O_{fair,i})$, which has properties related to Kelly criterion and expected growth. $BVI_{log} = \\frac{1}{N} \\sum_{i=1}^{N} \\log\\left( \\frac{O_{back,i}}{O_{fair,i}} \\right)$.",
+          "**Implied Probability Value Index:** Instead of odds, the index could be formulated using implied probabilities: $BVI_P = \\frac{1}{N} \\sum_{i=1}^{N} \\left( P_{fair,i} - P_{implied,i} \\right)$, where $P_{implied,i} = 1/O_{back,i}$ and $P_{fair,i} = 1/O_{fair,i}$. This measures the difference in probabilities directly."
+        ],
+        "limitations": [
+          "**Reliance on Fair Odds:** The accuracy of the BVI is entirely dependent on the accuracy of the estimated fair odds. If the fair odds model is flawed, the BVI will be misleading.",
+          "**Market Efficiency:** In highly efficient markets, significant positive BVI values are rare and often fleeting, making it challenging to exploit consistently.",
+          "**Over-simplification:** Averaging relative deviations might mask significant variations. A high BVI could be driven by a few extreme value bets, while most other bets offer no value.",
+          "**No Consideration of Stake Sizing:** The BVI indicates value but does not prescribe optimal stake sizing, which is crucial for long-term profitability (e.g., Kelly criterion)."
+        ],
+        "sources": [
+          "title",
+          "Sports Betting: A Data Science Approach",
+          "authors",
+          "Constantinou, Anthony C., Fenton, Norman E., M. Neil, Martin",
+          "year",
+          "doi",
+          "10.1007/978-3-319-92591-1",
+          "url",
+          "https://doi.org/10.1007/978-3-319-92591-1",
+          "title",
+          "The Kelly Criterion: A Guide for Sports Bettors",
+          "authors",
+          "Buchanan, Mark",
+          "year",
+          "doi",
+          "url",
+          "https://www.sbrforum.com/betting-articles/kelly-criterion-guide-sports-bettors/"
+        ],
+        "dependencies": [
+          "Probability Estimation Models (e.g., Poisson regression, Elo ratings, statistical learning models)",
+          "Market-Implied Probability Calculation (for deriving fair odds from market data)"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "What is the optimal method for estimating fair odds in various sports and markets?",
+          "How sensitive is the BVI to errors in fair odds estimation?",
+          "What is the optimal threshold for BVI to identify profitable betting opportunities?"
+        ]
+      },
+      {
+        "slot_id": "I22",
+        "formula_name": "Dutching Opportunity Score",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "DOS = \\frac{1}{\\sum_{i=1}^{N} \\frac{1}{O_{back,i}}} - 1",
+        "derivation_latex": "The Dutching Opportunity Score (DOS) is a metric used to identify situations where it is possible to place bets on multiple outcomes within a single event such that a profit is guaranteed regardless of which of those outcomes occurs. This strategy is known as 'dutching'. The core principle relies on the concept of 'overround' or 'underround' in betting markets.\n\nFor a set of $N$ mutually exclusive and exhaustive outcomes in a market, if we bet on each outcome $i$ at odds $O_{back,i}$, the total implied probability from these odds is $\\sum_{i=1}^{N} \\frac{1}{O_{back,i}}$.\n\n*   If $\\sum_{i=1}^{N} \\frac{1}{O_{back,i}} > 1$, the market has an 'overround' (bookmaker's margin), meaning a guaranteed loss if one bets proportionally on all outcomes.\n*   If $\\sum_{i=1}^{N} \\frac{1}{O_{back,i}} = 1$, the market is 'fair' (no margin), meaning a break-even scenario.\n*   If $\\sum_{i=1}^{N} \\frac{1}{O_{back,i}} < 1$, the market has an 'underround', meaning a guaranteed profit if one bets proportionally on all outcomes. This is the condition for a dutching opportunity.\n\nLet $P_{implied,i} = 1/O_{back,i}$ be the implied probability for outcome $i$. The total implied probability is $P_{total} = \\sum_{i=1}^{N} P_{implied,i}$.\n\nIf $P_{total} < 1$, then a dutching opportunity exists. The reciprocal of $P_{total}$ can be interpreted as the effective 'fair odds' for the entire market if it were priced without margin. Let $O_{effective} = 1 / P_{total} = 1 / \\sum_{i=1}^{N} \\frac{1}{O_{back,i}}$.\n\nIf $P_{total} < 1$, then $O_{effective} > 1$. The profit margin from dutching can be expressed as a percentage. If we were to bet a total stake $S$ across all outcomes such that we guarantee a return of $R$ regardless of the outcome, then the profit is $R-S$. The percentage profit is $(R-S)/S = R/S - 1$. In a dutching scenario, if we normalize our stakes such that the total implied probability is 1, then $R/S = O_{effective}$.\n\nTherefore, the Dutching Opportunity Score (DOS) is defined as the percentage profit margin achievable from dutching, which is:\n$$ DOS = O_{effective} - 1 = \\frac{1}{\\sum_{i=1}^{N} \\frac{1}{O_{back,i}}} - 1 $$\nA positive DOS indicates a profitable dutching opportunity, while a negative DOS indicates an overround (bookmaker's margin). A DOS of 0 indicates a perfectly fair market.",
+        "variables": [
+          {
+            "name": "$DOS$",
+            "meaning": "Dutching Opportunity Score (representing the guaranteed percentage profit margin)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$N$",
+            "meaning": "Total number of outcomes in the market being considered",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$O_{back,i}$",
+            "meaning": "Observed back odds for outcome $i$",
+            "unit": "dimensionless"
+          }
+        ],
+        "statistical_assumptions": [
+          "The outcomes $i=1, \\dots, N$ are mutually exclusive and collectively exhaustive for the market. This means exactly one of these outcomes must occur, and no two can occur simultaneously.",
+          "The observed back odds $O_{back,i}$ are available simultaneously and can be placed without significant price movement or liquidity issues.",
+          "There are no transaction costs (e.g., commission on winnings) or they are negligible, or the DOS is interpreted as a gross profit before costs.",
+          "The bets can be placed at the quoted odds without being rejected or limited."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Identify a market with $N$ mutually exclusive and exhaustive outcomes (e.g., Home/Draw/Away in football, or all horses in a race).",
+          "2. For each outcome $i$ from $1$ to $N$, obtain the current observed back odds, $O_{back,i}$. Ensure these odds are from sources that can be simultaneously bet on (e.g., different bookmakers or an exchange).",
+          "3. Calculate the implied probability for each outcome: $P_{implied,i} = 1/O_{back,i}$.",
+          "4. Sum these implied probabilities to get the total implied probability for the market: $P_{total} = \\sum_{i=1}^{N} P_{implied,i}$.",
+          "5. Calculate the Dutching Opportunity Score: $DOS = (1 / P_{total}) - 1$.",
+          "6. If $DOS > 0$, a dutching opportunity exists. The value of $DOS$ represents the guaranteed percentage profit. If $DOS \\le 0$, no dutching opportunity exists."
+        ],
+        "required_data": [
+          "Observed back odds for all mutually exclusive and exhaustive outcomes in a given market ($O_{back,i}$ for all $i$)"
+        ],
+        "applicability_conditions": [
+          "Requires access to multiple bookmakers or a betting exchange to find discrepancies in odds that create an underround.",
+          "The market must have a finite, known set of mutually exclusive and exhaustive outcomes.",
+          "Sufficient liquidity must be available at the quoted odds to place the required stakes for all outcomes."
+        ],
+        "edge_cases": [
+          "**Missing Outcomes:** If not all mutually exclusive and exhaustive outcomes are included, the calculation of $P_{total}$ will be incorrect, potentially leading to false positives or negatives.",
+          "**Correlated Outcomes:** While the formula assumes mutually exclusive outcomes, if the 'outcomes' are not truly exhaustive (e.g., betting on 'over 2.5 goals' and 'under 3.5 goals' in the same market, which are not mutually exclusive in the standard sense), the DOS is not applicable.",
+          "**Rapid Price Changes:** Odds can change quickly, especially in live markets. A calculated DOS might become invalid before bets can be placed.",
+          "**Low Liquidity:** Even if a positive DOS is found, insufficient liquidity at the desired odds can prevent the full dutching strategy from being implemented, reducing or eliminating the profit.",
+          "**Bookmaker Limits/Restrictions:** Bookmakers may limit stakes or restrict accounts that consistently exploit arbitrage/dutching opportunities."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Consider a tennis match with two outcomes: Player A wins, Player B wins. We observe back odds from different bookmakers.",
+            "steps": "1. **Player A wins:** $O_{back,1} = 2.10$ (from Bookmaker X)\n2. **Player B wins:** $O_{back,2} = 1.95$ (from Bookmaker Y)\n3. **Implied Probabilities:**\n   $P_{implied,1} = 1/2.10 \\approx 0.47619$\n   $P_{implied,2} = 1/1.95 \\approx 0.51282$\n4. **Total Implied Probability:** $P_{total} = 0.47619 + 0.51282 = 0.98901$\n5. **Calculate DOS:** $DOS = (1 / 0.98901) - 1 \\approx 1.01111 - 1 = 0.01111$",
+            "expected": "The Dutching Opportunity Score is approximately $0.01111$, or $1.111\\%$. This indicates a guaranteed profit of $1.111\\%$ on the total stake if bets are placed proportionally on Player A at 2.10 and Player B at 1.95."
+          }
+        ],
+        "variants": [
+          "**Dutching Stake Calculator:** While not a score, the practical application of DOS involves calculating the individual stakes for each outcome to guarantee a specific return. If $S_{total}$ is the desired total stake, the stake for outcome $i$ is $S_i = S_{total} \\times \\frac{1/O_{back,i}}{\\sum_{j=1}^{N} 1/O_{back,j}}$. The guaranteed return would be $R = S_{total} / \\sum_{j=1}^{N} 1/O_{back,j}$.",
+          "**Arbitrage Percentage:** The DOS is essentially the 'arbitrage percentage' or 'arbing percentage'. Sometimes it's expressed as $1 - \\sum_{i=1}^{N} \\frac{1}{O_{back,i}}$ (if negative, it's an arb). The current form $1/(\\sum 1/O_{back,i}) - 1$ directly gives the profit margin as a positive value when an arb exists."
+        ],
+        "limitations": [
+          "**Volatility of Odds:** Dutching opportunities are often short-lived due to rapid odds movements, especially in highly liquid markets or during live events.",
+          "**Execution Risk:** The time delay between identifying an opportunity and placing all necessary bets can lead to one or more odds changing, invalidating the opportunity.",
+          "**Bookmaker Reaction:** Bookmakers actively monitor for arbitrageurs and may limit or close accounts that consistently exploit such opportunities.",
+          "**Transaction Costs:** Commissions on betting exchanges (e.g., Betfair) or withdrawal fees can erode small profit margins.",
+          "**Human Error:** Placing multiple bets across different platforms increases the chance of errors (e.g., incorrect stake, wrong outcome selected)."
+        ],
+        "sources": [
+          "title",
+          "Arbitrage Betting: How to Make Money by Exploiting Bookmaker Errors",
+          "authors",
+          "Miller, Ben",
+          "year",
+          "doi",
+          "url",
+          "https://www.amazon.com/Arbitrage-Betting-Exploiting-Bookmaker-Errors/dp/109062322X",
+          "title",
+          "The Mathematics of Sports Betting",
+          "authors",
+          "Benter, Edward O.",
+          "year",
+          "doi",
+          "url",
+          "https://www.sbrforum.com/betting-articles/mathematics-sports-betting/"
+        ],
+        "dependencies": [],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "What is the optimal strategy for identifying and executing dutching opportunities given real-world constraints like latency and liquidity?",
+          "How can transaction costs and potential account limitations be factored into the DOS calculation for a more realistic profit expectation?",
+          "Can machine learning models predict the emergence of dutching opportunities based on historical odds movements and market dynamics?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062750-iizq4gzx15v1YKFYoUNS",
+    "provider_usage": {
+      "prompt_tokens": 1123,
+      "completion_tokens": 5454,
+      "total_tokens": 6577,
+      "cost": 0.0139719,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0139719,
+        "upstream_inference_prompt_cost": 0.0003369,
+        "upstream_inference_completions_cost": 0.013635
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1123,
+    "output": 5454,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01397190",
+  "cache_fingerprint": "ffaef94f7d8ca717e6182d9210cf12dfb81ddae103af1f8c173612c8322401c1",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

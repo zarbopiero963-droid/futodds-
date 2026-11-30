@@ -1,0 +1,262 @@
+{
+  "consultation_id": "pass2__standard_batch:171__openai_gpt-5-mini__5a23f09cbce4e97d",
+  "batch_id": "standard_batch:171",
+  "slot_ids": [
+    "171"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T17:57:20.342820+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:57:20.342820+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Ensemble, Monte Carlo e copule\",\n  \"batch_id\": \"standard_batch:171\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"171\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Ensemble, Monte Carlo e copule\",\n      \"name\": \"Ensemble Stacking\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"171\",\n      \"formula_name\": \"Ensemble Stacking (Stacked Generalization) — probabilistic stacking with linear meta-learner and full-variance propagation\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Given base model probabilistic predictions }\\\\hat{p}_{i}^{(m)}=\\\\Pr(Y_i=1\\\\mid X_i, M_m),\\\\quad m=1\\\\dots M,\\\\\\\\\\n\\\\text{the stacking meta-model (logistic meta-learner) is:}\\\\\\\\\\n\\\\Pr(Y_i=1\\\\mid X_i) = \\\\sigma\\\\Big(\\\\beta_0 + \\\\sum_{m=1}^M \\\\beta_m \\\\cdot z_{i}^{(m)}\\\\Big),\\\\\\\\\\n\\\\text{with }z_{i}^{(m)} = \\\\log\\\\frac{\\\\hat{p}_{i}^{(m)}+\\\\epsilon}{1-\\\\hat{p}_{i}^{(m)}+\\\\epsilon} \\\\quad(\\\\text{log-odds transform, }\\\\epsilon>0),\\\\\\\\\\n\\\\text{or in vector form }\\\\mathbf{z}_i = (1, z_i^{(1)},\\\\dots,z_i^{(M)})^\\\\top,\\\\\\\\\\n\\\\Pr(Y_i=1\\\\mid X_i)=\\\\sigma(\\\\mathbf{\\\\beta}^\\\\top \\\\mathbf{z}_i),\\\\\\\\\\n\\\\text{where }\\\\sigma(t)=(1+e^{-t})^{-1}.\\\\\\\\\\n\\\\text{If base predictions are distributions with covariance }\\\\Sigma_i,\\\\text{ we can propagate uncertainty via a probit latent variable }u_i:\\\\\\\\\\nu_i \\\\sim \\\\mathcal{N}(\\\\mu_i,\\\\sigma_u^2),\\\\\\\\\\n\\\\mu_i = \\\\beta_0 + \\\\sum_{m=1}^M \\\\beta_m z_i^{(m)},\\\\\\\\\\nY_i = 1\\\\;\\\\text{iff }u_i>0,\\\\\\\\\\n\\\\Pr(Y_i=1)=1-\\\\Phi\\\\Big(\\\\frac{-\\\\mu_i}{\\\\sqrt{1+\\\\beta^\\\\top \\\\Sigma_i \\\\beta}}\\\\Big),\\\\\\\\\\n\\\\text{(approximation using linear delta or full Gaussian integral).}\",\n      \"derivation_latex\": \"1) Rationale: stacking fits a meta-learner to base-model predictions, treating base outputs as features. For binary outcomes and probabilistic base outputs, use log-odds to map (0,1)\\\\rightarrow\\\\mathbb{R}.\\\\\\\\\\n2) Start with base predictions for instance i: \\\\hat{p}_i^{(m)}. Apply logit transform: z_i^{(m)}=logit(\\\\hat{p}_i^{(m)})=\\\\log(\\\\hat{p}_i^{(m)}/(1-\\\\hat{p}_i^{(m)})). Small \\\\epsilon added to avoid infinities.\\\\\\\\\\n3) Meta-learner (generalized linear model with logistic link): P(Y_i=1|z_i)=\\\\sigma(\\\\beta_0+\\\\sum_m\\\\beta_m z_i^{(m)}). This follows from maximum likelihood under Bernoulli observations: maximize L(\\\\beta)=\\\\prod_i \\\\sigma(\\\\beta^\\\\top z_i)^{y_i}(1-\\\\sigma(\\\\beta^\\\\top z_i))^{1-y_i}.\\\\\\\\\\n4) If base models provide uncertainty (e.g. predictive means and covariances across models: vector \\\\hat{\\\\mathbf{p}}_i with covariance S_i in probability space), we linearize the logit via first-order Taylor: z\\\\approx g(\\\\hat{p}) where g is elementwise logit. Jacobian J_i is diagonal with entries 1/(p(1-p)). Propagate covariance: \\\\Sigma_i = J_i S_i J_i^\\\\top.\\\\\\\\\\n5) Incorporate \\\\Sigma_i into the meta-predictive distribution by treating the linear predictor as random: \\\\eta_i = \\\\beta^\\\\top \\\\mathbf{z}_i, with Var(\\\\eta_i)=\\\\beta^\\\\top \\\\Sigma_i \\\\beta. For probit or latent Gaussian representation, Y_i=1 iff u_i>0 with u_i\\\\sim\\\\mathcal{N}(\\\\eta_i,1). Marginalizing over \\\\eta_i gives u_i\\\\sim\\\\mathcal{N}(\\\\beta^\\\\top \\\\bar{z}_i,\\\\;1+\\\\beta^\\\\top \\\\Sigma_i \\\\beta) so Pr(Y_i=1)=1-\\\\Phi\\\\left(\\\\frac{-\\\\beta^\\\\top \\\\bar{z}_i}{\\\\sqrt{1+\\\\beta^\\\\top \\\\Sigma_i \\\\beta}}\\\\right).\\\\\\\\\\n6) For logistic link, similar approximation via logistic-normal integral: E[\\\\sigma(\\\\eta)] with \\\\eta\\\\sim\\\\mathcal{N}(m,s^2) approximated by \\\\sigma\\\\left(\\\\frac{m}{\\\\sqrt{1+\\\\pi s^2/8}}\\\\right) (MacKay/Jaakkola approximation), giving Pr(Y=1)\\\\approx\\\\sigma\\\\left(\\\\frac{\\\\beta^\\\\top \\\\bar{z}_i}{\\\\sqrt{1+\\\\pi\\\\beta^\\\\top \\\\Sigma_i \\\\beta/8}}\\\\right).\",\n      \"variables\": [\n        {\"name\":\"Y_i\",\"meaning\":\"binary target for instance i (1/0)\",\"unit\":\"dimensionless\"},\n        {\"name\":\"X_i\",\"meaning\":\"raw features for instance i\",\"unit\":\"context-dependent\"},\n        {\"name\":\"M_m\",\"meaning\":\"m-th base model\",\"unit\":\"identifier\"},\n        {\"name\":\"\\\\hat{p}_{i}^{(m)}\",\"meaning\":\"probabilistic prediction P(Y=1) from model m for i\",\"unit\":\"probability in [0,1]\"},\n        {\"name\":\"z_i^{(m)}\",\"meaning\":\"log-odds (logit) of \\\\hat{p}_i^{(m)}\",\"unit\":\"real number\"},\n        {\"name\":\"\\\\mathbf{z}_i\",\"meaning\":\"stacked meta-features (1 and M log-odds)\",\"unit\":\"\\\\mathbb{R}^{M+1}\"},\n        {\"name\":\"\\\\beta=(\\\\beta_0,\\\\beta_1,...,\\\\beta_M)\",\"meaning\":\"meta-learner coefficients\",\"unit\":\"real-valued weights\"},\n        {\"name\":\"\\\\sigma_u^2\",\"meaning\":\"latent observation variance in probit formulation (usually 1)\",\"unit\":\"variance (dimensionless)\"},\n        {\"name\":\"\\\\Sigma_i\",\"meaning\":\"covariance matrix of transformed base features z for instance i\",\"unit\":\"(real)^2\"},\n        {\"name\":\"\\\\epsilon\",\"meaning\":\"small constant to regularize probabilities away from 0 or 1\",\"unit\":\"probability (e.g. 1e-6)\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\":\"M\",\"role\":\"number of base models\",\"typical_range\":\"2-200 (usually <50)\"},\n        {\"name\":\"\\\\epsilon\",\"role\":\"clipping to avoid logit infinities\",\"typical_range\":\"1e-12 to 1e-3, default 1e-6\"},\n        {\"name\":\"regularization (L2) \\\\lambda\",\"role\":\"penalize large \\\\beta to prevent overfitting\",\"typical_range\":\"1e-6 to 10; prior: Gaussian(0,\\\\tau^2) with \\\\tau^2=1/\\\\lambda\"},\n        {\"name\":\"prior on \\\\beta (Bayesian stacking)\",\"role\":\"encodes prior beliefs\",\"typical_range\":\"Gaussian(0,1) to Gaussian(0,10) depending on scale\"},\n        {\"name\":\"model weighting constraints\",\"role\":\"nonnegativity or sum-to-one on weights for calibration\",\"typical_range\":\"nonnegativity enforced or no constraint\"},\n        {\"name\":\"meta-learner family\",\"role\":\"logistic, linear regression, ridge, Bayesian GLM, neural net (nonlinear)\",\"typical_range\":\"choice; logistic or probit common for binary\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Base model predictions provide sufficient signal about Y given X; stacking is consistent when meta-learner can represent optimal combination.\",\n        \"Independence across training examples i (IID) or exchangeability for likelihood-based inference.\",\n        \"When propagating variance, the Gaussian approximation for transformed features (via delta method) is reasonable; i.e., base prediction uncertainty is small/moderate so Taylor linearization holds.\",\n        \"Meta-features (log-odds) are measured without severe bias; extreme probabilities must be regularized.\",\n        \"No perfect multicollinearity among meta-features unless regularization or prior used.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Collect out-of-sample base-model probabilistic predictions \\\\hat{p}_i^{(m)} for each training instance i using cross-validation or nested holdouts to avoid information leak.\",\n        \"2. Clip probabilities: \\\\hat{p}_{i}^{(m)} \\\\leftarrow \\\\min(1-\\\\epsilon,\\\\max(\\\\epsilon,\\\\hat{p}_{i}^{(m)})).\",\n        \"3. Transform to meta-features z_i^{(m)}=logit(\\\\hat{p}_i^{(m)}). Form design vector \\\\mathbf{z}_i=(1,z_i^{(1)},...,z_i^{(M)})^\\\\top.\",\n        \"4. If available, compute covariance S_i of base probabilities across models (or bootstrap predictive draws) and transform to \\\\Sigma_i via Jacobian J_i: \\\\Sigma_i=J_i S_i J_i^\\\\top.\",\n        \"5. Choose meta-learner (e.g., logistic regression). Specify loss (negative log-likelihood) and regularization/prior.\",\n        \"6. Fit meta-learner by maximizing penalized likelihood (or posterior) using training data {(\\\\mathbf{z}_i,y_i)}. If using uncertainty, incorporate heteroskedastic variance using probit marginalization or logistic-normal approximation.\",\n        \"7. Validate fitted stacking on held-out data or via nested CV; tune regularization \\\\lambda by cross-validation.\",\n        \"8. For new instance, obtain base predictions \\\\hat{p}^{(m)}_*, clip and logit-transform to get \\\\mathbf{z}_*, then compute final probability \\\\Pr(Y_*=1)=\\\\sigma(\\\\beta^\\\\top \\\\mathbf{z}_*) or the uncertainty-propagated form if \\\\Sigma_* available.\",\n        \"9. Report calibration diagnostics (Brier score, reliability diagram) and ensemble weight stability.\"\n      ],\n      \"required_data\": [\n        \"Out-of-sample probabilistic predictions from each base model for training instances (via k-fold CV, leave-one-out, or nested CV).\",\n        \"Corresponding true labels y_i.\",\n        \"Optional: predictive draws or variances from base models per instance for uncertainty propagation.\",\n        \"Optional: features X_i if meta-learner uses original features in addition to base predictions (cross-features).\"\n      ],\n      \"applicability_conditions\": [\n        \"Binary classification with probabilistic base outputs is canonical; extension to multiclass uses vector logits or one-vs-rest stacking.\",\n        \"Works PRE_MATCH for static predictions (train-time stacking). LIVE applicability requires online or incremental retraining and streaming out-of-sample predictions.\",\n        \"Requires that base models are not trained on the labels used for meta-learner without proper out-of-sample splitting; otherwise stack will overfit.\"\n      ],\n      \"edge_cases\": [\n        \"Perfect predictions (\\\\hat{p}=0 or 1): logit infinite — must clip via \\\\epsilon.\",\n        \"Highly collinear base predictions: meta-learner coefficients unstable; use regularization or dimensionality reduction (PCA on z).\",\n        \"Small training set relative to M: risk of overfitting; use stronger priors or restrict number of models.\",\n        \"Base-model uncertainty non-Gaussian or heavy-tailed: delta-method approximation for \\\\Sigma_i may be poor.\",\n        \"Dependent errors across instances (time series): IID assumption violated — require time-aware CV or hierarchical stacking.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"M=3 base models. For instance i, base predicted probabilities: p^{(1)}=0.7, p^{(2)}=0.6, p^{(3)}=0.1. Clip with \\\\epsilon=1e-6 (no change). Use logistic meta-learner with fitted \\\\beta = (\\\\beta_0= -0.2, \\\\beta_1=0.8, \\\\beta_2=0.3, \\\\beta_3=-0.5).\",\n          \"steps\": \"1) Compute logit transforms: z^{(1)}=logit(0.7)=\\\\log(0.7/0.3)=0.8473; z^{(2)}=logit(0.6)=0.4055; z^{(3)}=logit(0.1)=\\\\log(0.1/0.9)=-2.1972. 2) Linear predictor: \\\\eta=\\\\beta_0+\\\\sum\\\\beta_m z^{(m)} = -0.2 + 0.8*0.8473 + 0.3*0.4055 + (-0.5)*(-2.1972). Compute terms: 0.8*0.8473=0.6778; 0.3*0.4055=0.1216; -0.5*-2.1972=1.0986. Sum: -0.2 + 0.6778 + 0.1216 + 1.0986 = 1.6979. 3) Final probability: sigmoid(1.6979)=1/(1+e^{-1.6979})=0.845. \",\n          \"expected\": \"Final stacked probability ≈ 0.845 (i.e., 84.5% predicted probability of Y=1).\"\n        },\n        {\n          \"setup\":\"Variance propagation example: assume transformed meta-features vector \\\\bar{z}=(1,0.8473,0.4055,-2.1972)^\\\\top and covariance for the three logits (excluding intercept) \\\\Sigma_i = diag(0.02^2,0.03^2,0.05^2). Use same \\\\beta vector (excluding intercept variance).\",\n          \"steps\":\"Compute Var(\\\\eta)=\\\\beta_1^2*0.02^2 + \\\\beta_2^2*0.03^2 + \\\\beta_3^2*0.05^2 = 0.8^2*0.0004 + 0.3^2*0.0009 + (-0.5)^2*0.0025 = 0.000256 + 0.000081 + 0.000625 = 0.000962. Using probit marginalization approx: Pr(Y=1)≈1-Φ(-μ/√(1+Var(η))) where μ=1.6979. Denominator √(1+0.000962)=1.00048. So argument= -1.6979/1.00048 = -1.6971. 1-Φ(-1.6971)=Φ(1.6971)=0.955. Expected stacked probability ≈0.955 (note probit vs logistic differences).\",\n          \"expected\":\"Shows how incorporating uncertainty can change calibration; choice of link matters.\"\n        }\n      ],\n      \"variants\": [\n        \"Linear stacking (no logit transform): y predicted by linear regression on \\\\hat{p}^{(m)}; appropriate for continuous targets or Brier-optimal stacking (minimize squared error).\",\n        \"Constrained stacking: weights constrained to be nonnegative and sum to one (convex combination). Equivalent to isotonic log-likelihood with simplex constraint; improves calibration and interpretability (Breiman 1996 style).\",\n        \"Bayesian model stacking (Yao et al., 2018): stacking of predictive distributions using leave-one-out predictive densities and optimization under Kullback–Leibler objective; weights assigned to full predictive distributions instead of point probabilities.\",\n        \"Super learner (van der Laan et al., 2007): stacking within cross-validated risk minimization framework, theoretical oracle properties.\",\n        \"Stacking with nonlinear meta-learner: use tree-based or neural net meta-learner to capture interactions among base predictions.\"\n      ],\n      \"limitations\": [\n        \"Stacking cannot create information not present in base models; if all base models are biased in same way, stacking cannot correct systematic bias without side information.\",\n        \"Dependent base models and data leakage (training base models on same labels used for meta-learner without appropriate CV) cause severe overfitting.\",\n        \"Accuracy depends on quality of out-of-sample predictions; poor CV strategies will bias weights.\",\n        \"Variance propagation approximations (delta method, logistic-normal approximations) can be inaccurate for probabilities near 0 or 1 or for heavy-tailed predictive distributions.\"\n      ],\n      \"sources\": [\n        {\"title\":\"Stacked generalization\",\"authors\":\"Wolpert, D. H.\",\"year\":1992,\"doi\":\"10.1016/S0893-6080(05)80023-1\",\"url\":\"https://doi.org/10.1016/S0893-6080(05)80023-1\"},\n        {\"title\":\"Stacking for Bayesian model averaging\",\"authors\":\"Yao, Y., Vehtari, A., Simpson, D., Gelman, A.\",\"year\":2018,\"doi\":\"10.1080/01621459.2018.1448828\",\"url\":\"https://doi.org/10.1080/01621459.2018.1448828\"},\n        {\"title\":\"The Super Learner\",\"authors\":\"van der Laan, M. J., Polley, E. C., Hubbard, A. E.\",\"year\":2007,\"doi\":\"10.1080/01621459.2007.12901672\",\"url\":\"https://doi.org/10.1080/01621459.2007.12901672\"},\n        {\"title\":\"On the Laplace approximation and logistic-normal integrals (approx.)\",\"authors\":\"MacKay, D. J. C.\",\"year\":1992,\"doi\":\"10.1016/B978-0-08-043728-6.50011-7\",\"url\":\"https://doi.org/10.1016/B978-0-08-043728-6.50011-7\"},\n        {\"title\":\"Breiman on stacking and model averaging\",\"authors\":\"Breiman, L.\",\"year\":1996,\"doi\":\"10.1023/A:1018054314350\",\"url\":\"https://doi.org/10.1023/A:1018054314350\"}\n      ],\n      \"dependencies\": [\n        \"Cross-validation or honest out-of-sample predictions to construct meta-features.\",\n        \"Standard generalized linear model theory for fitting logistic/probit meta-learners.\",\n        \"Methods to estimate predictive variances (bootstrap, Bayesian posterior predictive draws, or analytical predictive variance from probabilistic models).\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Quantifying optimality gap between logistic stacking and full predictive distribution stacking (Bayesian stacking) under model misspecification.\",\n        \"Rigorous finite-sample corrections for delta-method propagation of uncertainty in extreme-probability regimes.\",\n        \"Best practices for combining dependent probabilistic forecasts from models sharing training data (how to estimate inter-model covariance reliably).\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "171",
+        "formula_name": "Ensemble Stacking (Stacked Generalization) — probabilistic stacking with linear meta-learner and full-variance propagation",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Given base model probabilistic predictions }\\hat{p}_{i}^{(m)}=\\Pr(Y_i=1\\mid X_i, M_m),\\quad m=1\\dots M,\\\\\n\\text{the stacking meta-model (logistic meta-learner) is:}\\\\\n\\Pr(Y_i=1\\mid X_i) = \\sigma\\Big(\\beta_0 + \\sum_{m=1}^M \\beta_m \\cdot z_{i}^{(m)}\\Big),\\\\\n\\text{with }z_{i}^{(m)} = \\log\\frac{\\hat{p}_{i}^{(m)}+\\epsilon}{1-\\hat{p}_{i}^{(m)}+\\epsilon} \\quad(\\text{log-odds transform, }\\epsilon>0),\\\\\n\\text{or in vector form }\\mathbf{z}_i = (1, z_i^{(1)},\\dots,z_i^{(M)})^\\top,\\\\\n\\Pr(Y_i=1\\mid X_i)=\\sigma(\\mathbf{\\beta}^\\top \\mathbf{z}_i),\\\\\n\\text{where }\\sigma(t)=(1+e^{-t})^{-1}.\\\\\n\\text{If base predictions are distributions with covariance }\\Sigma_i,\\text{ we can propagate uncertainty via a probit latent variable }u_i:\\\\\nu_i \\sim \\mathcal{N}(\\mu_i,\\sigma_u^2),\\\\\n\\mu_i = \\beta_0 + \\sum_{m=1}^M \\beta_m z_i^{(m)},\\\\\nY_i = 1\\;\\text{iff }u_i>0,\\\\\n\\Pr(Y_i=1)=1-\\Phi\\Big(\\frac{-\\mu_i}{\\sqrt{1+\\beta^\\top \\Sigma_i \\beta}}\\Big),\\\\\n\\text{(approximation using linear delta or full Gaussian integral).}",
+        "derivation_latex": "1) Rationale: stacking fits a meta-learner to base-model predictions, treating base outputs as features. For binary outcomes and probabilistic base outputs, use log-odds to map (0,1)\\rightarrow\\mathbb{R}.\\\\\n2) Start with base predictions for instance i: \\hat{p}_i^{(m)}. Apply logit transform: z_i^{(m)}=logit(\\hat{p}_i^{(m)})=\\log(\\hat{p}_i^{(m)}/(1-\\hat{p}_i^{(m)})). Small \\epsilon added to avoid infinities.\\\\\n3) Meta-learner (generalized linear model with logistic link): P(Y_i=1|z_i)=\\sigma(\\beta_0+\\sum_m\\beta_m z_i^{(m)}). This follows from maximum likelihood under Bernoulli observations: maximize L(\\beta)=\\prod_i \\sigma(\\beta^\\top z_i)^{y_i}(1-\\sigma(\\beta^\\top z_i))^{1-y_i}.\\\\\n4) If base models provide uncertainty (e.g. predictive means and covariances across models: vector \\hat{\\mathbf{p}}_i with covariance S_i in probability space), we linearize the logit via first-order Taylor: z\\approx g(\\hat{p}) where g is elementwise logit. Jacobian J_i is diagonal with entries 1/(p(1-p)). Propagate covariance: \\Sigma_i = J_i S_i J_i^\\top.\\\\\n5) Incorporate \\Sigma_i into the meta-predictive distribution by treating the linear predictor as random: \\eta_i = \\beta^\\top \\mathbf{z}_i, with Var(\\eta_i)=\\beta^\\top \\Sigma_i \\beta. For probit or latent Gaussian representation, Y_i=1 iff u_i>0 with u_i\\sim\\mathcal{N}(\\eta_i,1). Marginalizing over \\eta_i gives u_i\\sim\\mathcal{N}(\\beta^\\top \\bar{z}_i,\\;1+\\beta^\\top \\Sigma_i \\beta) so Pr(Y_i=1)=1-\\Phi\\left(\\frac{-\\beta^\\top \\bar{z}_i}{\\sqrt{1+\\beta^\\top \\Sigma_i \\beta}}\\right).\\\\\n6) For logistic link, similar approximation via logistic-normal integral: E[\\sigma(\\eta)] with \\eta\\sim\\mathcal{N}(m,s^2) approximated by \\sigma\\left(\\frac{m}{\\sqrt{1+\\pi s^2/8}}\\right) (MacKay/Jaakkola approximation), giving Pr(Y=1)\\approx\\sigma\\left(\\frac{\\beta^\\top \\bar{z}_i}{\\sqrt{1+\\pi\\beta^\\top \\Sigma_i \\beta/8}}\\right).",
+        "variables": [
+          {
+            "name": "Y_i",
+            "meaning": "binary target for instance i (1/0)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "X_i",
+            "meaning": "raw features for instance i",
+            "unit": "context-dependent"
+          },
+          {
+            "name": "M_m",
+            "meaning": "m-th base model",
+            "unit": "identifier"
+          },
+          {
+            "name": "\\hat{p}_{i}^{(m)}",
+            "meaning": "probabilistic prediction P(Y=1) from model m for i",
+            "unit": "probability in [0,1]"
+          },
+          {
+            "name": "z_i^{(m)}",
+            "meaning": "log-odds (logit) of \\hat{p}_i^{(m)}",
+            "unit": "real number"
+          },
+          {
+            "name": "\\mathbf{z}_i",
+            "meaning": "stacked meta-features (1 and M log-odds)",
+            "unit": "\\mathbb{R}^{M+1}"
+          },
+          {
+            "name": "\\beta=(\\beta_0,\\beta_1,...,\\beta_M)",
+            "meaning": "meta-learner coefficients",
+            "unit": "real-valued weights"
+          },
+          {
+            "name": "\\sigma_u^2",
+            "meaning": "latent observation variance in probit formulation (usually 1)",
+            "unit": "variance (dimensionless)"
+          },
+          {
+            "name": "\\Sigma_i",
+            "meaning": "covariance matrix of transformed base features z for instance i",
+            "unit": "(real)^2"
+          },
+          {
+            "name": "\\epsilon",
+            "meaning": "small constant to regularize probabilities away from 0 or 1",
+            "unit": "probability (e.g. 1e-6)"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "M",
+            "role": "number of base models",
+            "typical_range": "2-200 (usually <50)"
+          },
+          {
+            "name": "\\epsilon",
+            "role": "clipping to avoid logit infinities",
+            "typical_range": "1e-12 to 1e-3, default 1e-6"
+          },
+          {
+            "name": "regularization (L2) \\lambda",
+            "role": "penalize large \\beta to prevent overfitting",
+            "typical_range": "1e-6 to 10; prior: Gaussian(0,\\tau^2) with \\tau^2=1/\\lambda"
+          },
+          {
+            "name": "prior on \\beta (Bayesian stacking)",
+            "role": "encodes prior beliefs",
+            "typical_range": "Gaussian(0,1) to Gaussian(0,10) depending on scale"
+          },
+          {
+            "name": "model weighting constraints",
+            "role": "nonnegativity or sum-to-one on weights for calibration",
+            "typical_range": "nonnegativity enforced or no constraint"
+          },
+          {
+            "name": "meta-learner family",
+            "role": "logistic, linear regression, ridge, Bayesian GLM, neural net (nonlinear)",
+            "typical_range": "choice; logistic or probit common for binary"
+          }
+        ],
+        "statistical_assumptions": [
+          "Base model predictions provide sufficient signal about Y given X; stacking is consistent when meta-learner can represent optimal combination.",
+          "Independence across training examples i (IID) or exchangeability for likelihood-based inference.",
+          "When propagating variance, the Gaussian approximation for transformed features (via delta method) is reasonable; i.e., base prediction uncertainty is small/moderate so Taylor linearization holds.",
+          "Meta-features (log-odds) are measured without severe bias; extreme probabilities must be regularized.",
+          "No perfect multicollinearity among meta-features unless regularization or prior used."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Collect out-of-sample base-model probabilistic predictions \\hat{p}_i^{(m)} for each training instance i using cross-validation or nested holdouts to avoid information leak.",
+          "2. Clip probabilities: \\hat{p}_{i}^{(m)} \\leftarrow \\min(1-\\epsilon,\\max(\\epsilon,\\hat{p}_{i}^{(m)})).",
+          "3. Transform to meta-features z_i^{(m)}=logit(\\hat{p}_i^{(m)}). Form design vector \\mathbf{z}_i=(1,z_i^{(1)},...,z_i^{(M)})^\\top.",
+          "4. If available, compute covariance S_i of base probabilities across models (or bootstrap predictive draws) and transform to \\Sigma_i via Jacobian J_i: \\Sigma_i=J_i S_i J_i^\\top.",
+          "5. Choose meta-learner (e.g., logistic regression). Specify loss (negative log-likelihood) and regularization/prior.",
+          "6. Fit meta-learner by maximizing penalized likelihood (or posterior) using training data {(\\mathbf{z}_i,y_i)}. If using uncertainty, incorporate heteroskedastic variance using probit marginalization or logistic-normal approximation.",
+          "7. Validate fitted stacking on held-out data or via nested CV; tune regularization \\lambda by cross-validation.",
+          "8. For new instance, obtain base predictions \\hat{p}^{(m)}_*, clip and logit-transform to get \\mathbf{z}_*, then compute final probability \\Pr(Y_*=1)=\\sigma(\\beta^\\top \\mathbf{z}_*) or the uncertainty-propagated form if \\Sigma_* available.",
+          "9. Report calibration diagnostics (Brier score, reliability diagram) and ensemble weight stability."
+        ],
+        "required_data": [
+          "Out-of-sample probabilistic predictions from each base model for training instances (via k-fold CV, leave-one-out, or nested CV).",
+          "Corresponding true labels y_i.",
+          "Optional: predictive draws or variances from base models per instance for uncertainty propagation.",
+          "Optional: features X_i if meta-learner uses original features in addition to base predictions (cross-features)."
+        ],
+        "applicability_conditions": [
+          "Binary classification with probabilistic base outputs is canonical; extension to multiclass uses vector logits or one-vs-rest stacking.",
+          "Works PRE_MATCH for static predictions (train-time stacking). LIVE applicability requires online or incremental retraining and streaming out-of-sample predictions.",
+          "Requires that base models are not trained on the labels used for meta-learner without proper out-of-sample splitting; otherwise stack will overfit."
+        ],
+        "edge_cases": [
+          "Perfect predictions (\\hat{p}=0 or 1): logit infinite — must clip via \\epsilon.",
+          "Highly collinear base predictions: meta-learner coefficients unstable; use regularization or dimensionality reduction (PCA on z).",
+          "Small training set relative to M: risk of overfitting; use stronger priors or restrict number of models.",
+          "Base-model uncertainty non-Gaussian or heavy-tailed: delta-method approximation for \\Sigma_i may be poor.",
+          "Dependent errors across instances (time series): IID assumption violated — require time-aware CV or hierarchical stacking."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "M=3 base models. For instance i, base predicted probabilities: p^{(1)}=0.7, p^{(2)}=0.6, p^{(3)}=0.1. Clip with \\epsilon=1e-6 (no change). Use logistic meta-learner with fitted \\beta = (\\beta_0= -0.2, \\beta_1=0.8, \\beta_2=0.3, \\beta_3=-0.5).",
+            "steps": "1) Compute logit transforms: z^{(1)}=logit(0.7)=\\log(0.7/0.3)=0.8473; z^{(2)}=logit(0.6)=0.4055; z^{(3)}=logit(0.1)=\\log(0.1/0.9)=-2.1972. 2) Linear predictor: \\eta=\\beta_0+\\sum\\beta_m z^{(m)} = -0.2 + 0.8*0.8473 + 0.3*0.4055 + (-0.5)*(-2.1972). Compute terms: 0.8*0.8473=0.6778; 0.3*0.4055=0.1216; -0.5*-2.1972=1.0986. Sum: -0.2 + 0.6778 + 0.1216 + 1.0986 = 1.6979. 3) Final probability: sigmoid(1.6979)=1/(1+e^{-1.6979})=0.845. ",
+            "expected": "Final stacked probability ≈ 0.845 (i.e., 84.5% predicted probability of Y=1)."
+          },
+          {
+            "setup": "Variance propagation example: assume transformed meta-features vector \\bar{z}=(1,0.8473,0.4055,-2.1972)^\\top and covariance for the three logits (excluding intercept) \\Sigma_i = diag(0.02^2,0.03^2,0.05^2). Use same \\beta vector (excluding intercept variance).",
+            "steps": "Compute Var(\\eta)=\\beta_1^2*0.02^2 + \\beta_2^2*0.03^2 + \\beta_3^2*0.05^2 = 0.8^2*0.0004 + 0.3^2*0.0009 + (-0.5)^2*0.0025 = 0.000256 + 0.000081 + 0.000625 = 0.000962. Using probit marginalization approx: Pr(Y=1)≈1-Φ(-μ/√(1+Var(η))) where μ=1.6979. Denominator √(1+0.000962)=1.00048. So argument= -1.6979/1.00048 = -1.6971. 1-Φ(-1.6971)=Φ(1.6971)=0.955. Expected stacked probability ≈0.955 (note probit vs logistic differences).",
+            "expected": "Shows how incorporating uncertainty can change calibration; choice of link matters."
+          }
+        ],
+        "variants": [
+          "Linear stacking (no logit transform): y predicted by linear regression on \\hat{p}^{(m)}; appropriate for continuous targets or Brier-optimal stacking (minimize squared error).",
+          "Constrained stacking: weights constrained to be nonnegative and sum to one (convex combination). Equivalent to isotonic log-likelihood with simplex constraint; improves calibration and interpretability (Breiman 1996 style).",
+          "Bayesian model stacking (Yao et al., 2018): stacking of predictive distributions using leave-one-out predictive densities and optimization under Kullback–Leibler objective; weights assigned to full predictive distributions instead of point probabilities.",
+          "Super learner (van der Laan et al., 2007): stacking within cross-validated risk minimization framework, theoretical oracle properties.",
+          "Stacking with nonlinear meta-learner: use tree-based or neural net meta-learner to capture interactions among base predictions."
+        ],
+        "limitations": [
+          "Stacking cannot create information not present in base models; if all base models are biased in same way, stacking cannot correct systematic bias without side information.",
+          "Dependent base models and data leakage (training base models on same labels used for meta-learner without appropriate CV) cause severe overfitting.",
+          "Accuracy depends on quality of out-of-sample predictions; poor CV strategies will bias weights.",
+          "Variance propagation approximations (delta method, logistic-normal approximations) can be inaccurate for probabilities near 0 or 1 or for heavy-tailed predictive distributions."
+        ],
+        "sources": [
+          {
+            "title": "Stacked generalization",
+            "authors": "Wolpert, D. H.",
+            "year": 1992,
+            "doi": "10.1016/S0893-6080(05)80023-1",
+            "url": "https://doi.org/10.1016/S0893-6080(05)80023-1"
+          },
+          {
+            "title": "Stacking for Bayesian model averaging",
+            "authors": "Yao, Y., Vehtari, A., Simpson, D., Gelman, A.",
+            "year": 2018,
+            "doi": "10.1080/01621459.2018.1448828",
+            "url": "https://doi.org/10.1080/01621459.2018.1448828"
+          },
+          {
+            "title": "The Super Learner",
+            "authors": "van der Laan, M. J., Polley, E. C., Hubbard, A. E.",
+            "year": 2007,
+            "doi": "10.1080/01621459.2007.12901672",
+            "url": "https://doi.org/10.1080/01621459.2007.12901672"
+          },
+          {
+            "title": "On the Laplace approximation and logistic-normal integrals (approx.)",
+            "authors": "MacKay, D. J. C.",
+            "year": 1992,
+            "doi": "10.1016/B978-0-08-043728-6.50011-7",
+            "url": "https://doi.org/10.1016/B978-0-08-043728-6.50011-7"
+          },
+          {
+            "title": "Breiman on stacking and model averaging",
+            "authors": "Breiman, L.",
+            "year": 1996,
+            "doi": "10.1023/A:1018054314350",
+            "url": "https://doi.org/10.1023/A:1018054314350"
+          }
+        ],
+        "dependencies": [
+          "Cross-validation or honest out-of-sample predictions to construct meta-features.",
+          "Standard generalized linear model theory for fitting logistic/probit meta-learners.",
+          "Methods to estimate predictive variances (bootstrap, Bayesian posterior predictive draws, or analytical predictive variance from probabilistic models)."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Quantifying optimality gap between logistic stacking and full predictive distribution stacking (Bayesian stacking) under model misspecification.",
+          "Rigorous finite-sample corrections for delta-method propagation of uncertainty in extreme-probability regimes.",
+          "Best practices for combining dependent probabilistic forecasts from models sharing training data (how to estimate inter-model covariance reliably)."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061395-X3UhoGIrJxR9uvr7V91Q",
+    "provider_usage": {
+      "prompt_tokens": 985,
+      "completion_tokens": 4259,
+      "total_tokens": 5244,
+      "cost": 0.00876425,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00876425,
+        "upstream_inference_prompt_cost": 0.00024625,
+        "upstream_inference_completions_cost": 0.008518
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 985,
+    "output": 4259,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00876425",
+  "cache_fingerprint": "5a23f09cbce4e97dc125384ed1bfcbb5cdbdbe323b48e666343977d8d314e528",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

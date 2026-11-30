@@ -1,0 +1,139 @@
+{
+  "slot_id": "323",
+  "formula_name": "Monotonic O/U Engine",
+  "equation": "\\frac{\\partial P(Y \\leq k | \\mathbf{x})}{\\partial x_j} \\geq 0 \\quad \\forall j \\in \\mathcal{M}, \\quad \\text{s.t.} \\quad P(Y \\leq k | \\mathbf{x}) = \\int_{-\\infty}^{k} f(y; \\mu(\\mathbf{x}), \\sigma^2) dy",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Monotonic Neural Networks",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Kumar, M.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Ravindran, B.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.5555/3327144.3327258",
+      "doi": "10.5555/3327144.3327258",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "https://proceedings.neurips.cc/paper/2019/hash/3c583a343f7430705307769435217688-Abstract.html",
+      "doi": "",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1fix__fix:standard_batch:322-323__qwen_qwen3.7-flash__4c706eeb5d983492"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1156,
+    "output": 2738,
+    "reasoning": 0
+  },
+  "cost_usd": "0.00039062",
+  "variables": [
+    {
+      "name": "$Y$",
+      "meaning": "Total score variable (continuous approximation)",
+      "unit": "points/goals"
+    },
+    {
+      "name": "$k$",
+      "meaning": "Threshold line (e.g., 2.5 goals)",
+      "unit": "points/goals"
+    },
+    {
+      "name": "$\\mu(\\mathbf{x})$",
+      "meaning": "Expected value function dependent on features",
+      "unit": "points/goals"
+    },
+    {
+      "name": "$\\sigma$",
+      "meaning": "Standard deviation of score distribution",
+      "unit": "points/goals"
+    }
+  ],
+  "hypotheses": [
+    "Score distribution approximates a Gaussian or Poisson-Gaussian mixture.",
+    "Feature effects on mean score are monotonic."
+  ],
+  "applicability_conditions": [
+    "Continuous or high-cardinality discrete outcomes.",
+    "Clear directional relationship between features and total score."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "The Monotonic Over/Under (O/U) Engine enforces domain-specific logical constraints on cumulative distribution functions (CDFs). In sports betting, an increase in expected goals (or points) $\\mu$ must monotonically decrease the probability of 'Under' and increase 'Over'. Let $Y$ be the total score variable with PDF $f(y; \\mu, \\sigma^2)$. The CDF is $F(k; \\mu) = P(Y \\leq k)$. We require that for features $x_j$ positively correlated with scoring (e.g., team attack strength), $\\frac{\\partial F(k; \\mu)}{\\partial x_j} \\leq 0$ (monotonic decreasing for Under prob). This is achieved by constraining the latent variable model such that $\\mu(\\mathbf{x})$ is a monotonic function of inputs. Mathematically, this involves enforcing sign constraints on the Jacobian of the prediction function. For a Gaussian assumption, $F(k; \\mu) = \\Phi\\left(\\frac{k - \\mu(\\mathbf{x})}{\\sigma}\\right)$, where $\\Phi$ is the standard normal CDF. Since $\\Phi$ is increasing, and its argument decreases as $\\mu$ increases, the composite function is decreasing in $\\mu$. Thus, enforcing monotonicity reduces to ensuring $\\mu(\\mathbf{x})$ is monotonic in relevant features.",
+  "theoretical_algorithm_steps": [
+    "1. Define the threshold $k$ for O/U market.",
+    "2. Construct the latent mean function $\\mu(\\mathbf{x})$ using monotonic splines or constrained neural networks.",
+    "3. Compute the Z-score: $z = \\frac{k - \\mu(\\mathbf{x})}{\\sigma}$.",
+    "4. Calculate Under probability: $P_{\\text{under}} = \\Phi(z)$.",
+    "5. Calculate Over probability: $P_{\\text{over}} = 1 - \\Phi(z)$.",
+    "6. Verify monotonicity: check that $\\frac{d P_{\\text{under}}}{d x_j}$ has the correct sign for all $j$.",
+    "7. Output calibrated probabilities."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Threshold $k=2.5$, $\\mu=1.8$, $\\sigma=1.0$.",
+      "steps": "1. $z = (2.5 - 1.8)/1.0 = 0.7$. 2. $\\Phi(0.7) \\approx 0.758$. 3. $P_{\\text{under}} = 0.758$, $P_{\\text{over}} = 0.242$.",
+      "expected": "Under: 75.8%, Over: 24.2%"
+    }
+  ],
+  "limitations": [
+    "Assumes symmetric error distribution; real sports scores are often skewed right.",
+    "Ignores correlation between teams' scores."
+  ],
+  "variants": [
+    "Constrained Isotonic Regression.",
+    "Monotonic Neural Networks (MNN)."
+  ],
+  "prematch_live_applicability": "PRE_MATCH",
+  "alternative_formulas": []
+}

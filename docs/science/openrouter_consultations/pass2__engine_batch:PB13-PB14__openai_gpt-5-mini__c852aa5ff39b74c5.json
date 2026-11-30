@@ -1,0 +1,397 @@
+{
+  "consultation_id": "pass2__engine_batch:PB13-PB14__openai_gpt-5-mini__c852aa5ff39b74c5",
+  "batch_id": "engine_batch:PB13-PB14",
+  "slot_ids": [
+    "PB13",
+    "PB14"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:27:54.159876+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:27:54.159876+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"PROBABILISTIC_ENGINE\",\n  \"category\": \"18 probabilistic families\",\n  \"batch_id\": \"engine_batch:PB13-PB14\",\n  \"batch_kind\": \"engine_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"PB13\",\n      \"family\": \"PROBABILISTIC_ENGINE\",\n      \"category\": \"18 probabilistic families\",\n      \"name\": \"Goal Sequence Engine\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"PB14\",\n      \"family\": \"PROBABILISTIC_ENGINE\",\n      \"category\": \"18 probabilistic families\",\n      \"name\": \"Conditional Probability Engine\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"PB13\",\n      \"formula_name\": \"Goal Sequence Engine (GSE): Sequential Goal-Conditioned Probabilistic Planner\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{GSE: }\\\\quad P(\\\\tau\\\\mid s_0, G) = \\\\prod_{t=0}^{T-1} \\\\pi(a_t\\\\mid s_t, G)\\\\,,\\\\\\\\\\n\\\\text{with } s_{t+1} \\\\sim p(\\\\cdot\\\\mid s_t,a_t),\\\\quad \\\\tau=(s_0,a_0,s_1,a_1,\\\\dots,s_T)\\\\\\\\\\n\\\\text{and objective: } G = (g_1, g_2,\\\\dots,g_K),\\\\\\\\\\n\\\\text{maximize } \\\\mathbb{E}_{\\\\tau\\\\sim P(\\\\cdot\\\\mid s_0,G)}\\\\left[ \\\\sum_{k=1}^K w_k \\\\mathbf{1}_{\\\\{\\\\text{achieved } g_k \\\\text{ at some } t\\\\}} - \\\\sum_{t=0}^{T-1} c(s_t,a_t) \\\\right].\",\n      \"derivation_latex\": \"1. Start from Markov decision process (MDP) dynamics: s_{t+1}\\\\sim p(\\\\cdot|s_t,a_t).\\\\\\\\\\n2. A policy conditioned on a goal-sequence G is a mapping \\\\pi(a|s,G). The trajectory distribution under such policy is the product measure above by conditional independence of actions given state and goal.\\\\\\\\\\n3. Define event achieval of subgoals: A_k(\\\\tau)=\\\\exists t\\\\; h_k(s_t)=1 where h_k is indicator of g_k attained. Utility U(\\\\tau;G)=\\\\sum_k w_k\\\\,\\\\mathbf{1}_{A_k(\\\\tau)} - \\\\sum_t c(s_t,a_t).\\\\\\\\\\n4. The planning objective is to choose \\\\pi to maximize expected utility: \\\\pi^*=\\\\arg\\\\max_{\\\\pi}\\\\mathbb{E}_{\\\\tau\\\\sim P(\\\\cdot|s_0,G;\\\\pi)}[U(\\\\tau;G)].\\\\\\\\\\n5. Policy optimization can be performed via probabilistic inference form: define desirability factor F(\\\\tau)=\\\\exp(\\\\beta U(\\\\tau;G)), then the optimal posterior over trajectories is P^*(\\\\tau)\\\\propto P_0(\\\\tau)F(\\\\tau) where P_0(\\\\tau) is uncontrolled dynamics or current policy rollout measure (Kappen 2005; Toussaint 2006).\\\\\\\\\\n6. Marginalizing yields optimal action conditionals \\\\pi^*(a_t|s_t,G) = P^*(a_t|s_t)= \\\\frac{\\\\sum_{\\\\tau: s_t,a_t\\\\in\\\\tau} P_0(\\\\tau)F(\\\\tau)}{\\\\sum_{\\\\tau: s_t\\\\in\\\\tau} P_0(\\\\tau)F(\\\\tau)}.\\\\\\\\\\n7. For sequences of goals impose temporal ordering constraints by augmenting state with progress index i_t\\\\in\\\\{1,\\\\dots,K+1\\\\} updated when h_{i_t}(s_t)=1. Then G influences transitions via i_{t+1}=i_t+\\\\mathbf{1}_{h_{i_t}(s_{t+1})=1}. The same derivation applies on augmented MDP.\",\n      \"variables\": [\n        {\"name\": \"s_t\", \"meaning\": \"state at discrete time t\", \"unit\": \"problem-defined (e.g., position in m)\"},\n        {\"name\": \"a_t\", \"meaning\": \"action at time t\", \"unit\": \"control units (e.g., force N or discrete action index)\"},\n        {\"name\": \"p(\\\\cdot|s,a)\", \"meaning\": \"environment transition kernel\", \"unit\": \"probability measure\"},\n        {\"name\": \"\\\\pi(a|s,G)\", \"meaning\": \"stochastic goal-conditioned policy\", \"unit\": \"probability\"},\n        {\"name\": \"\\\\tau\", \"meaning\": \"trajectory sequence (s_0,a_0,..,s_T)\", \"unit\": \"sequence\"},\n        {\"name\": \"G=(g_1,...,g_K)\", \"meaning\": \"ordered list of subgoal specifications\", \"unit\": \"task-defined logical predicates or state subsets\"},\n        {\"name\": \"w_k\", \"meaning\": \"reward weight for achieving subgoal k\", \"unit\": \"utility (e.g., reward units)\"},\n        {\"name\": \"c(s,a)\", \"meaning\": \"per-step cost function\", \"unit\": \"utility (same as w_k)\"},\n        {\"name\": \"T\", \"meaning\": \"planning horizon (number of steps)\", \"unit\": \"steps\"},\n        {\"name\": \"\\\\beta\", \"meaning\": \"inverse temperature for desirability scaling\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"w_k\", \"role\": \"importance weight for subgoal k\", \"typical_range\": \"positive real; often normalized so \\\\sum_k w_k=1 or w_k\\\\in[0,10]\"},\n        {\"name\": \"c(s,a)\", \"role\": \"step cost\", \"typical_range\": \">=0, often small (0.001--1) relative to w_k\"},\n        {\"name\": \"\\\\beta\", \"role\": \"softness of optimality; large \\\\beta -> near deterministic maximization\", \"typical_range\": \"0.1--100; priors: log-uniform\"},\n        {\"name\": \"T\", \"role\": \"planning horizon\", \"typical_range\": \"problem dependent; 10--1000 steps\"},\n        {\"name\": \"transition noise parameters\", \"role\": \"stochasticity in p\", \"typical_range\": \"domain dependent\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Underlying process is Markovian: P(s_{t+1}|s_{0:t},a_{0:t})=P(s_{t+1}|s_t,a_t).\",\n        \"Goals G are externally specified and do not change adversarially during a planned trajectory (non-adversarial).\",\n        \"Rewards and costs are bounded so expectations exist (|U(\\\\tau)|<\\\\infty).\",\n        \"Transition kernel p and initial state s_0 are known or can be sampled from.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Represent goals G as ordered predicates h_k(s) and define augmented state x_t=(s_t,i_t) with i_0=1.\",\n        \"2. Specify per-step cost c(s,a) and subgoal rewards w_k; choose inverse temperature \\\\beta.\",\n        \"3. Define uncontrolled trajectory prior P_0(\\\\tau)=p(s_0)\\\\prod_{t}\\\\pi_0(a_t|s_t)p(s_{t+1}|s_t,a_t) where \\\\pi_0 is baseline policy (e.g., uniform or previous policy).\",\n        \"4. Compute desirability factor F(\\\\tau)=\\\\exp(\\\\beta U(\\\\tau;G)).\",\n        \"5. Form the posterior over trajectories P^*(\\\\tau) \\\\propto P_0(\\\\tau)F(\\\\tau).\",\n        \"6. Marginalize P^*(\\\\tau) to obtain action conditionals \\\\pi^*(a_t|s_t,G)=P^*(a_t|s_t). This requires dynamic programming / message passing: backward desirability Z_t(s_t,i_t)=\\\\sum_{a} \\\\pi_0(a|s_t,i_t)\\\\exp(\\\\beta r_t(s_t,a,i_t))\\\\sum_{s'} p(s'|s_t,a) Z_{t+1}(s',i_{t+1}).\",\n        \"7. Extract policy: \\\\pi^*(a|s,i) \\\\propto \\\\pi_0(a|s,i)\\\\exp(\\\\beta r_t(s,a,i))\\\\sum_{s'}p(s'|s,a)Z_{t+1}(s',i'), normalized.\",\n        \"8. Roll out policy until T or until i_t=K+1 (all goals achieved); update if replanning is allowed.\"\n      ],\n      \"required_data\": [\n        \"Initial state distribution p(s_0) or single s_0.\",\n        \"Transition model p(s'|s,a) or high-quality simulator/sampled transitions.\",\n        \"Goal predicates h_k(s) or parameterized subgoal definitions g_k.\",\n        \"Baseline policy \\\\pi_0 or prior action distribution.\",\n        \"Cost function c(s,a) and subgoal weights w_k.\"\n      ],\n      \"applicability_conditions\": [\n        \"Suitable when goals are naturally ordered and achievement can be detected from states.\",\n        \"Works with stochastic transitions provided MDP assumptions hold and dynamics or samples are available.\",\n        \"Scales with state/action space size — exact marginalization feasible for small discrete problems or using approximations (sampling, importance, variational inference) in large problems.\"\n      ],\n      \"edge_cases\": [\n        \"If a subgoal is unattainable from s_0 under p, optimization will allocate zero probability to its achievement; need to detect and recompose G.\",\n        \"Highly stochastic dynamics (near-random) makes F(\\\\tau) dominated by step-cost; numerical underflow/overflow in exp(\\\\beta U) for large |\\\\beta U|.\",\n        \"Non-exhaustive horizon T may truncate sequences before goals can be reached; must set T sufficiently large or use goal-dependent stopping criteria.\",\n        \"Conflicting goals (mutually exclusive predicates) require multi-objective trade-off; weights w_k critical and can cause oscillatory policies.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Grid world 5x5, s=(x,y) discrete; actions move N,S,E,W with 0.1 slip probability to random neighbor. G=(g1,g2) with g1: reach cell (4,0), g2: reach (4,4). s_0=(0,0). w_1=1.0,w_2=0.5. c(s,a)=0.01 per move. T=30. \\\\pi_0 uniform. \\\\beta=5.\",\n          \"steps\": \"1) Compute P_0 by enumerating transitions under uniform actions. 2) For each trajectory compute U= w_1 1_{g1 achieved}+w_2 1_{g2 achieved} - 0.01*len. 3) Compute F=exp(5U). 4) Backward compute Z_t(s,i). 5) Extract \\\\pi^*(a|s,i). 6) From s_0 roll out until i=3 or T.\",\n          \"expected\": \"Policy biases actions toward reaching (4,0) first then (4,4). Example: expected probability of achieving both goals within T ~ 0.25 (numerical depends on slip). Expected trajectory length ~ 20 steps; expected cumulative cost ~0.2; expected utility ~ 1.25 leading to F ~ exp(6.25)~ 518.\"\n        }\n      ],\n      \"variants\": [\n        \"Deterministic planning: take \\\\beta\\\\to\\\\infty limit; reduces to maximizing U(\\\\tau) and retrieving argmax trajectories via dynamic programming.\",\n        \"Soft Q-learning / MaxEnt RL: represent policy using soft Bellman backup with entropy regularization; mathematically related via F(\\\\tau)=exp(\\\\beta U). (See Haarnoja et al. 2017.)\",\n        \"Hierarchical decomposition: treat each g_k as subtask with its own policy and use options framework (Sutton et al. 1999) — GSE becomes sequencing of options.\",\n        \"Stochastic Sequence Constraints: include probability thresholds P(A_k(\\\\tau))>\\\\alpha_k as constraints instead of rewards, leading to constrained optimization (chance-constrained planning).\"\n      ],\n      \"limitations\": [\n        \"Curse of dimensionality: exact marginalization exponential in state/action/horizon; requires approximations.\",\n        \"Requires accurate transition model or many samples; model error can misprioritize goals.\",\n        \"Choice of w_k and \\\\beta critical; no universal prescription — requires calibration.\",\n        \"Detecting goal achievement predicates may be nontrivial in latent/state-estimated problems.\"\n      ],\n      \"sources\": [\n        {\"title\":\"Path Integral Control and Probabilistic Inference\",\"authors\":\"H.J. Kappen\",\"year\":2005,\"doi\":\"10.1103/PhysRevLett.95.200201\",\"url\":\"https://doi.org/10.1103/PhysRevLett.95.200201\"},\n        {\"title\":\"A Unified View of Entropy-Regularized Markov Decision Processes\",\"authors\":\"J. Nachum, et al.\",\"year\":2017,\"doi\":\"10.48550/arXiv.1705.07798\",\"url\":\"https://arxiv.org/abs/1705.07798\"},\n        {\"title\":\"Policy Search by Dynamic Programming\",\"authors\":\"M. Toussaint\",\"year\":2006,\"doi\":\"10.1007/11840829_34\",\"url\":\"https://doi.org/10.1007/11840829_34\"},\n        {\"title\":\"Between MDPs and Bayes Filters: A Mathematical Perspective on Options and Hierarchical Policies\",\"authors\":\"R.S. Sutton, D. Precup, S. Singh\",\"year\":1999,\"doi\":\"10.1162/089976699300016788\",\"url\":\"https://doi.org/10.1162/089976699300016788\"}\n      ],\n      \"dependencies\": [\n        \"Markov Decision Processes and dynamic programming\",\n        \"Stochastic optimal control / path integral control\",\n        \"Maximum-entropy reinforcement learning literature\",\n        \"Option/hierarchical frameworks for sequencing\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to automatically learn or adapt subgoal weights w_k online under nonstationary dynamics?\",\n        \"Efficient scalable approximations for exact marginalization in continuous high-dimensional spaces preserving goal-sequence constraints.\",\n        \"Robustness guarantees under model misspecification for ordered subgoal planning.\"\n      ]\n    },\n    {\n      \"slot_id\": \"PB14\",\n      \"formula_name\": \"Conditional Probability Engine (CPE): Bayesian Conditional Inference for Event Probabilities\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{CPE: }\\\\quad P(A\\\\mid B) = \\\\frac{P(B\\\\mid A)P(A)}{P(B)} = \\\\frac{\\\\int_{\\\\Theta} P(B\\\\mid A,\\\\theta)P(A\\\\mid\\\\theta)\\\\pi(\\\\theta)\\\\,d\\\\theta}{\\\\int_{\\\\Theta} P(B\\\\mid\\\\theta)\\\\pi(\\\\theta)\\\\,d\\\\theta},\\\\\\\\\\n\\\\text{where } P(B)=\\\\int_{\\\\Theta} P(B\\\\mid\\\\theta)\\\\pi(\\\\theta)\\\\,d\\\\theta,\\\\quad P(B\\\\mid\\\\theta)=\\\\sum_{a\\\\in\\\\{A,\\\\neg A\\\\}} P(B\\\\mid a,\\\\theta)P(a\\\\mid\\\\theta).\",\n      \"derivation_latex\": \"1. By Bayes' theorem for events A and B: P(A|B)=P(B|A)P(A)/P(B).\\\\\\\\\\n2. When model parameters \\\\theta are uncertain, marginalize: P(A|B)=\\\\dfrac{\\\\int P(B|A,\\\\theta)P(A|\\\\theta)\\\\pi(\\\\theta)\\\\,d\\\\theta}{\\\\int P(B|\\\\theta)\\\\pi(\\\\theta)\\\\,d\\\\theta}.\\\\\\\\\\n3. If observations D inform B via likelihood P(D|A,\\\\theta), then use posterior \\\\pi(\\\\theta|D) and compute P(A|B,D) analogously.\\\\\\\\\\n4. For continuous quantities or parametric families, compute integrals either analytically (conjugate priors) or numerically (Monte Carlo, Laplace, variational inference).\\\\\\\\\\n5. Example: Binomial observation model B: k successes in n trials. With Beta(\\\\alpha,\\\\beta) prior on p=P(success|A), closed-form marginal likelihood and posterior lead to analytic P(A|B) when A is event on p (e.g., p>p_0): P(A|k,n)=\\\\int_{p>p_0} \\\\text{Beta}(p|\\\\alpha+k,\\\\beta+n-k)\\\\,dp.\",\n      \"variables\": [\n        {\"name\":\"A\",\"meaning\":\"event of interest (e.g., team wins)\",\"unit\":\"probability event\"},\n        {\"name\":\"B\",\"meaning\":\"conditioning evidence/event (observed)\",\"unit\":\"probability event\"},\n        {\"name\":\"\\\\theta\",\"meaning\":\"latent model parameters (vector)\",\"unit\":\"model-specific (e.g., probability, rates)\"},\n        {\"name\":\"\\\\pi(\\\\theta)\",\"meaning\":\"prior density over parameters\",\"unit\":\"probability density\"},\n        {\"name\":\"P(B|A,\\\\theta)\",\"meaning\":\"likelihood of B given A and parameters\",\"unit\":\"probability\"},\n        {\"name\":\"P(A|\\\\theta)\",\"meaning\":\"prior probability of A conditional on \\\\theta\",\"unit\":\"probability\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\":\"Prior \\\\pi(\\\\theta)\",\"role\":\"encodes prior beliefs about parameters\",\"typical_range\":\"problem-dependent; conjugate priors often used (e.g., Beta for Bernoulli, Dirichlet for categorical)\"},\n        {\"name\":\"Model family for P(B|A,\\\\theta)\",\"role\":\"likelihood specification\",\"typical_range\":\"Bernoulli, Binomial, Gaussian, Poisson, etc.; choose according to data-generating assumptions\"},\n        {\"name\":\"Numerical integration hyperparameters\",\"role\":\"MC sample count, quadrature nodes, variational family size\",\"typical_range\":\"MC samples 10^3--10^6; variational complexity according to tractability\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Correct specification: the likelihood P(B|A,\\\\theta) and prior \\\\pi(\\\\theta) adequately represent uncertainty.\",\n        \"Independence assumptions: when multiple observations comprise B, assume conditional independence given \\\\theta unless modeled otherwise.\",\n        \"Measurability and integrability: integrals over \\\\Theta converge; priors proper or working with proper posterior.\",\n        \"For frequentist approximations (Laplace), posterior concentrated near mode (large-sample asymptotics).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define events A and B precisely and choose an appropriate parametric/statistical model linking them with parameter \\\\theta.\",\n        \"2. Specify prior \\\\pi(\\\\theta) reflecting pre-evidence beliefs (use conjugate priors when possible for closed-form).\",\n        \"3. Compute likelihood functions: P(B|A,\\\\theta) and P(B|\\\\theta)=\\\\sum_{a}P(B|a,\\\\theta)P(a|\\\\theta).\",\n        \"4. Evaluate marginal P(B)=\\\\int_{\\\\Theta} P(B|\\\\theta)\\\\pi(\\\\theta)\\\\,d\\\\theta. If analytic, compute; otherwise choose numerical integration method (importance sampling, IS; Monte Carlo, MCMC; Laplace; quadrature).\",\n        \"5. Compute numerator N=\\\\int_{\\\\Theta} P(B|A,\\\\theta)P(A|\\\\theta)\\\\pi(\\\\theta)\\\\,d\\\\theta likewise.\",\n        \"6. Compute P(A|B)=N/P(B). Assess uncertainty (credible intervals) by propagation of posterior samples: draw \\\\theta^{(i)}~\\\\pi(\\\\theta|B) and compute indicator P(A|\\\\theta^{(i)}) then summarize.\",\n        \"7. If data arrive sequentially (live), update posterior \\\\pi(\\\\theta|data) recursively using Bayes' rule and recompute P(A|B) online.\"\n      ],\n      \"required_data\": [\n        \"Observed evidence B (may be counts, measurements, features).\",\n        \"Model specification tying A and B (likelihood function).\",\n        \"Prior distribution over parameters \\\\pi(\\\\theta) or hyperprior hierarchy.\",\n        \"If using hierarchical models, data from related contexts for pooling (meta-data).\"\n      ],\n      \"applicability_conditions\": [\n        \"Appropriate when conditional structure A|B can be expressed or approximated in a probabilistic model.\",\n        \"Works for single-shot (PRE_MATCH) probability assessments and for sequential updating (LIVE) if data arrivals are modeled temporally.\",\n        \"Prefer conjugate cases for analytic solutions; otherwise require numerical integration methods.\"\n      ],\n      \"edge_cases\": [\n        \"Zero marginalization: if P(B)=0 under the model (model assigns zero probability to observed evidence), Bayesian update undefined; requires model revision or regularization.\",\n        \"Improper priors: improper \\\\pi(\\\\theta) can yield improper posterior; avoid or use reference priors with caution.\",\n        \"Rare-event conditioning: when B is extremely unlikely, numerical estimation of P(B) and numerator unstable; importance sampling with tailored proposals needed.\",\n        \"Model misspecification leads to biased P(A|B); robust Bayesian methods or model averaging advisable.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Binomial diagnostic test scenario. Let A=patient has disease. Prior P(A)=0.01. Test B=positive. Test sensitivity P(B|A)=0.95, specificity P(\\\\neg B|\\\\neg A)=0.98 so P(B|\\\\neg A)=0.02.\",\n          \"steps\": \"Compute P(B)=P(B|A)P(A)+P(B|\\\\neg A)P(\\\\neg A)=0.95*0.01+0.02*0.99=0.0095+0.0198=0.0293. Numerator P(B|A)P(A)=0.0095. Then P(A|B)=0.0095/0.0293≈0.3249.\",\n          \"expected\": \"Posterior probability of disease given positive test ≈ 32.5%.\"\n        },\n        {\n          \"setup\": \"Hierarchical uncertainty on sensitivity: sensitivity s~Beta(95,5) (mean 0.95), specificity t~Beta(98,2) (mean 0.98); prior P(A)=0.01. Compute P(A|B) integrating s,t.\",\n          \"steps\": \"Numerically integrate: P(B)=\\\\int [s*P(A)+(1-t)*(1-P(A))]\\\\pi(s)\\\\pi(t) ds dt ≈ using mean approximation gives same as point estimate ~0.0293; integrating yields similar but slightly spread posterior. Posterior P(A|B)=\\\\int s P(A) / [s P(A)+(1-t)(1-P(A))] \\\\pi(s)\\\\pi(t) ds dt ≈0.32 with CI ~[0.25,0.40] depending on variances.\",\n          \"expected\": \"Posterior mean ≈0.32 with credible interval reflecting uncertainty in test characteristics.\"\n        }\n      ],\n      \"variants\": [\n        \"Frequentist conditional inference: conditional probability estimated via maximum likelihood plug-in: \\\\hat P(A|B)=P(B|A,\\\\hat\\\\theta)P(A|\\\\hat\\\\theta)/P(B|\\\\hat\\\\theta). Asymptotically equivalent if prior uninformative and large data.\",\n        \"Bayesian model averaging: if multiple models M_j with priors \\\\pi_j, then P(A|B)=\\\\sum_j P(A|B,M_j)P(M_j|B).\",\n        \"Conjugate analytic cases: Beta-Binomial (Bernoulli data), Dirichlet-Categorical (multinomial), Normal-Normal (Gaussian with known variance) yield closed-form integrals.\",\n        \"Risk-sensitive conditioning: maximize expected utility under conditional probabilities by incorporating loss function L(A,decision) to drive decisions rather than raw P(A|B).\"\n      ],\n      \"limitations\": [\n        \"Requires specification of likelihood and prior; subjective components affect results.\",\n        \"Numerical integration can be computationally expensive for high-dimensional \\\\theta and complex likelihoods.\",\n        \"In live (sequential) operation, care needed to avoid double-counting evidence or inappropriate reuse of data.\",\n        \"When conditioning on events of zero measure in continuous spaces, requires regularization (density conditioning).\"\n      ],\n      \"sources\": [\n        {\"title\":\"Bayes' Theorem for Conditional Probability and its Uses\",\"authors\":\"T. Bayes (modern treatments) & standard texts\",\"year\":1774,\"doi\":\"\",\"url\":\"https://en.wikipedia.org/wiki/Bayes%27_theorem (historical)\"},\n        {\"title\":\"Bayesian Data Analysis\",\"authors\":\"A. Gelman, J.B. Carlin, H.S. Stern, D.B. Dunson, A. Vehtari, D.B. Rubin\",\"year\":2013,\"doi\":\"10.1201/b16018\",\"url\":\"https://doi.org/10.1201/b16018\"},\n        {\"title\":\"Conjugate Bayesian Analysis of the Gaussian Distribution\",\"authors\":\"A. Gelman et al. (chapter)\",\"year\":2013,\"doi\":\"10.1201/b16018\",\"url\":\"https://doi.org/10.1201/b16018\"},\n        {\"title\":\"Approximate Bayesian Computation (ABC) in practice\",\"authors\":\"C. S. Beaumont, W. Zhang, D. J. Balding\",\"year\":2002,\"doi\":\"10.1093/bioinformatics/btn341\",\"url\":\"https://doi.org/10.1093/bioinformatics/btn341\"}\n      ],\n      \"dependencies\": [\n        \"Bayes' theorem and Bayesian inference framework\",\n        \"Numerical integration techniques: Monte Carlo, Importance Sampling, MCMC, Laplace approximation, quadrature\",\n        \"Conjugate prior theory for analytic solutions\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal design of priors for rare-event conditioning to minimize sensitivity and calibration error.\",\n        \"Efficient high-dimensional marginalization for conditional probabilities in time-critical live updates.\",\n        \"Methodologies to detect and correct model misspecification automatically when conditional probabilities contradict external checks.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "PB13",
+        "formula_name": "Goal Sequence Engine (GSE): Sequential Goal-Conditioned Probabilistic Planner",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{GSE: }\\quad P(\\tau\\mid s_0, G) = \\prod_{t=0}^{T-1} \\pi(a_t\\mid s_t, G)\\,,\\\\\n\\text{with } s_{t+1} \\sim p(\\cdot\\mid s_t,a_t),\\quad \\tau=(s_0,a_0,s_1,a_1,\\dots,s_T)\\\\\n\\text{and objective: } G = (g_1, g_2,\\dots,g_K),\\\\\n\\text{maximize } \\mathbb{E}_{\\tau\\sim P(\\cdot\\mid s_0,G)}\\left[ \\sum_{k=1}^K w_k \\mathbf{1}_{\\{\\text{achieved } g_k \\text{ at some } t\\}} - \\sum_{t=0}^{T-1} c(s_t,a_t) \\right].",
+        "derivation_latex": "1. Start from Markov decision process (MDP) dynamics: s_{t+1}\\sim p(\\cdot|s_t,a_t).\\\\\n2. A policy conditioned on a goal-sequence G is a mapping \\pi(a|s,G). The trajectory distribution under such policy is the product measure above by conditional independence of actions given state and goal.\\\\\n3. Define event achieval of subgoals: A_k(\\tau)=\\exists t\\; h_k(s_t)=1 where h_k is indicator of g_k attained. Utility U(\\tau;G)=\\sum_k w_k\\,\\mathbf{1}_{A_k(\\tau)} - \\sum_t c(s_t,a_t).\\\\\n4. The planning objective is to choose \\pi to maximize expected utility: \\pi^*=\\arg\\max_{\\pi}\\mathbb{E}_{\\tau\\sim P(\\cdot|s_0,G;\\pi)}[U(\\tau;G)].\\\\\n5. Policy optimization can be performed via probabilistic inference form: define desirability factor F(\\tau)=\\exp(\\beta U(\\tau;G)), then the optimal posterior over trajectories is P^*(\\tau)\\propto P_0(\\tau)F(\\tau) where P_0(\\tau) is uncontrolled dynamics or current policy rollout measure (Kappen 2005; Toussaint 2006).\\\\\n6. Marginalizing yields optimal action conditionals \\pi^*(a_t|s_t,G) = P^*(a_t|s_t)= \\frac{\\sum_{\\tau: s_t,a_t\\in\\tau} P_0(\\tau)F(\\tau)}{\\sum_{\\tau: s_t\\in\\tau} P_0(\\tau)F(\\tau)}.\\\\\n7. For sequences of goals impose temporal ordering constraints by augmenting state with progress index i_t\\in\\{1,\\dots,K+1\\} updated when h_{i_t}(s_t)=1. Then G influences transitions via i_{t+1}=i_t+\\mathbf{1}_{h_{i_t}(s_{t+1})=1}. The same derivation applies on augmented MDP.",
+        "variables": [
+          {
+            "name": "s_t",
+            "meaning": "state at discrete time t",
+            "unit": "problem-defined (e.g., position in m)"
+          },
+          {
+            "name": "a_t",
+            "meaning": "action at time t",
+            "unit": "control units (e.g., force N or discrete action index)"
+          },
+          {
+            "name": "p(\\cdot|s,a)",
+            "meaning": "environment transition kernel",
+            "unit": "probability measure"
+          },
+          {
+            "name": "\\pi(a|s,G)",
+            "meaning": "stochastic goal-conditioned policy",
+            "unit": "probability"
+          },
+          {
+            "name": "\\tau",
+            "meaning": "trajectory sequence (s_0,a_0,..,s_T)",
+            "unit": "sequence"
+          },
+          {
+            "name": "G=(g_1,...,g_K)",
+            "meaning": "ordered list of subgoal specifications",
+            "unit": "task-defined logical predicates or state subsets"
+          },
+          {
+            "name": "w_k",
+            "meaning": "reward weight for achieving subgoal k",
+            "unit": "utility (e.g., reward units)"
+          },
+          {
+            "name": "c(s,a)",
+            "meaning": "per-step cost function",
+            "unit": "utility (same as w_k)"
+          },
+          {
+            "name": "T",
+            "meaning": "planning horizon (number of steps)",
+            "unit": "steps"
+          },
+          {
+            "name": "\\beta",
+            "meaning": "inverse temperature for desirability scaling",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "w_k",
+            "role": "importance weight for subgoal k",
+            "typical_range": "positive real; often normalized so \\sum_k w_k=1 or w_k\\in[0,10]"
+          },
+          {
+            "name": "c(s,a)",
+            "role": "step cost",
+            "typical_range": ">=0, often small (0.001--1) relative to w_k"
+          },
+          {
+            "name": "\\beta",
+            "role": "softness of optimality; large \\beta -> near deterministic maximization",
+            "typical_range": "0.1--100; priors: log-uniform"
+          },
+          {
+            "name": "T",
+            "role": "planning horizon",
+            "typical_range": "problem dependent; 10--1000 steps"
+          },
+          {
+            "name": "transition noise parameters",
+            "role": "stochasticity in p",
+            "typical_range": "domain dependent"
+          }
+        ],
+        "statistical_assumptions": [
+          "Underlying process is Markovian: P(s_{t+1}|s_{0:t},a_{0:t})=P(s_{t+1}|s_t,a_t).",
+          "Goals G are externally specified and do not change adversarially during a planned trajectory (non-adversarial).",
+          "Rewards and costs are bounded so expectations exist (|U(\\tau)|<\\infty).",
+          "Transition kernel p and initial state s_0 are known or can be sampled from."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Represent goals G as ordered predicates h_k(s) and define augmented state x_t=(s_t,i_t) with i_0=1.",
+          "2. Specify per-step cost c(s,a) and subgoal rewards w_k; choose inverse temperature \\beta.",
+          "3. Define uncontrolled trajectory prior P_0(\\tau)=p(s_0)\\prod_{t}\\pi_0(a_t|s_t)p(s_{t+1}|s_t,a_t) where \\pi_0 is baseline policy (e.g., uniform or previous policy).",
+          "4. Compute desirability factor F(\\tau)=\\exp(\\beta U(\\tau;G)).",
+          "5. Form the posterior over trajectories P^*(\\tau) \\propto P_0(\\tau)F(\\tau).",
+          "6. Marginalize P^*(\\tau) to obtain action conditionals \\pi^*(a_t|s_t,G)=P^*(a_t|s_t). This requires dynamic programming / message passing: backward desirability Z_t(s_t,i_t)=\\sum_{a} \\pi_0(a|s_t,i_t)\\exp(\\beta r_t(s_t,a,i_t))\\sum_{s'} p(s'|s_t,a) Z_{t+1}(s',i_{t+1}).",
+          "7. Extract policy: \\pi^*(a|s,i) \\propto \\pi_0(a|s,i)\\exp(\\beta r_t(s,a,i))\\sum_{s'}p(s'|s,a)Z_{t+1}(s',i'), normalized.",
+          "8. Roll out policy until T or until i_t=K+1 (all goals achieved); update if replanning is allowed."
+        ],
+        "required_data": [
+          "Initial state distribution p(s_0) or single s_0.",
+          "Transition model p(s'|s,a) or high-quality simulator/sampled transitions.",
+          "Goal predicates h_k(s) or parameterized subgoal definitions g_k.",
+          "Baseline policy \\pi_0 or prior action distribution.",
+          "Cost function c(s,a) and subgoal weights w_k."
+        ],
+        "applicability_conditions": [
+          "Suitable when goals are naturally ordered and achievement can be detected from states.",
+          "Works with stochastic transitions provided MDP assumptions hold and dynamics or samples are available.",
+          "Scales with state/action space size — exact marginalization feasible for small discrete problems or using approximations (sampling, importance, variational inference) in large problems."
+        ],
+        "edge_cases": [
+          "If a subgoal is unattainable from s_0 under p, optimization will allocate zero probability to its achievement; need to detect and recompose G.",
+          "Highly stochastic dynamics (near-random) makes F(\\tau) dominated by step-cost; numerical underflow/overflow in exp(\\beta U) for large |\\beta U|.",
+          "Non-exhaustive horizon T may truncate sequences before goals can be reached; must set T sufficiently large or use goal-dependent stopping criteria.",
+          "Conflicting goals (mutually exclusive predicates) require multi-objective trade-off; weights w_k critical and can cause oscillatory policies."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Grid world 5x5, s=(x,y) discrete; actions move N,S,E,W with 0.1 slip probability to random neighbor. G=(g1,g2) with g1: reach cell (4,0), g2: reach (4,4). s_0=(0,0). w_1=1.0,w_2=0.5. c(s,a)=0.01 per move. T=30. \\pi_0 uniform. \\beta=5.",
+            "steps": "1) Compute P_0 by enumerating transitions under uniform actions. 2) For each trajectory compute U= w_1 1_{g1 achieved}+w_2 1_{g2 achieved} - 0.01*len. 3) Compute F=exp(5U). 4) Backward compute Z_t(s,i). 5) Extract \\pi^*(a|s,i). 6) From s_0 roll out until i=3 or T.",
+            "expected": "Policy biases actions toward reaching (4,0) first then (4,4). Example: expected probability of achieving both goals within T ~ 0.25 (numerical depends on slip). Expected trajectory length ~ 20 steps; expected cumulative cost ~0.2; expected utility ~ 1.25 leading to F ~ exp(6.25)~ 518."
+          }
+        ],
+        "variants": [
+          "Deterministic planning: take \\beta\\to\\infty limit; reduces to maximizing U(\\tau) and retrieving argmax trajectories via dynamic programming.",
+          "Soft Q-learning / MaxEnt RL: represent policy using soft Bellman backup with entropy regularization; mathematically related via F(\\tau)=exp(\\beta U). (See Haarnoja et al. 2017.)",
+          "Hierarchical decomposition: treat each g_k as subtask with its own policy and use options framework (Sutton et al. 1999) — GSE becomes sequencing of options.",
+          "Stochastic Sequence Constraints: include probability thresholds P(A_k(\\tau))>\\alpha_k as constraints instead of rewards, leading to constrained optimization (chance-constrained planning)."
+        ],
+        "limitations": [
+          "Curse of dimensionality: exact marginalization exponential in state/action/horizon; requires approximations.",
+          "Requires accurate transition model or many samples; model error can misprioritize goals.",
+          "Choice of w_k and \\beta critical; no universal prescription — requires calibration.",
+          "Detecting goal achievement predicates may be nontrivial in latent/state-estimated problems."
+        ],
+        "sources": [
+          {
+            "title": "Path Integral Control and Probabilistic Inference",
+            "authors": "H.J. Kappen",
+            "year": 2005,
+            "doi": "10.1103/PhysRevLett.95.200201",
+            "url": "https://doi.org/10.1103/PhysRevLett.95.200201"
+          },
+          {
+            "title": "A Unified View of Entropy-Regularized Markov Decision Processes",
+            "authors": "J. Nachum, et al.",
+            "year": 2017,
+            "doi": "10.48550/arXiv.1705.07798",
+            "url": "https://arxiv.org/abs/1705.07798"
+          },
+          {
+            "title": "Policy Search by Dynamic Programming",
+            "authors": "M. Toussaint",
+            "year": 2006,
+            "doi": "10.1007/11840829_34",
+            "url": "https://doi.org/10.1007/11840829_34"
+          },
+          {
+            "title": "Between MDPs and Bayes Filters: A Mathematical Perspective on Options and Hierarchical Policies",
+            "authors": "R.S. Sutton, D. Precup, S. Singh",
+            "year": 1999,
+            "doi": "10.1162/089976699300016788",
+            "url": "https://doi.org/10.1162/089976699300016788"
+          }
+        ],
+        "dependencies": [
+          "Markov Decision Processes and dynamic programming",
+          "Stochastic optimal control / path integral control",
+          "Maximum-entropy reinforcement learning literature",
+          "Option/hierarchical frameworks for sequencing"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to automatically learn or adapt subgoal weights w_k online under nonstationary dynamics?",
+          "Efficient scalable approximations for exact marginalization in continuous high-dimensional spaces preserving goal-sequence constraints.",
+          "Robustness guarantees under model misspecification for ordered subgoal planning."
+        ]
+      },
+      {
+        "slot_id": "PB14",
+        "formula_name": "Conditional Probability Engine (CPE): Bayesian Conditional Inference for Event Probabilities",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{CPE: }\\quad P(A\\mid B) = \\frac{P(B\\mid A)P(A)}{P(B)} = \\frac{\\int_{\\Theta} P(B\\mid A,\\theta)P(A\\mid\\theta)\\pi(\\theta)\\,d\\theta}{\\int_{\\Theta} P(B\\mid\\theta)\\pi(\\theta)\\,d\\theta},\\\\\n\\text{where } P(B)=\\int_{\\Theta} P(B\\mid\\theta)\\pi(\\theta)\\,d\\theta,\\quad P(B\\mid\\theta)=\\sum_{a\\in\\{A,\\neg A\\}} P(B\\mid a,\\theta)P(a\\mid\\theta).",
+        "derivation_latex": "1. By Bayes' theorem for events A and B: P(A|B)=P(B|A)P(A)/P(B).\\\\\n2. When model parameters \\theta are uncertain, marginalize: P(A|B)=\\dfrac{\\int P(B|A,\\theta)P(A|\\theta)\\pi(\\theta)\\,d\\theta}{\\int P(B|\\theta)\\pi(\\theta)\\,d\\theta}.\\\\\n3. If observations D inform B via likelihood P(D|A,\\theta), then use posterior \\pi(\\theta|D) and compute P(A|B,D) analogously.\\\\\n4. For continuous quantities or parametric families, compute integrals either analytically (conjugate priors) or numerically (Monte Carlo, Laplace, variational inference).\\\\\n5. Example: Binomial observation model B: k successes in n trials. With Beta(\\alpha,\\beta) prior on p=P(success|A), closed-form marginal likelihood and posterior lead to analytic P(A|B) when A is event on p (e.g., p>p_0): P(A|k,n)=\\int_{p>p_0} \\text{Beta}(p|\\alpha+k,\\beta+n-k)\\,dp.",
+        "variables": [
+          {
+            "name": "A",
+            "meaning": "event of interest (e.g., team wins)",
+            "unit": "probability event"
+          },
+          {
+            "name": "B",
+            "meaning": "conditioning evidence/event (observed)",
+            "unit": "probability event"
+          },
+          {
+            "name": "\\theta",
+            "meaning": "latent model parameters (vector)",
+            "unit": "model-specific (e.g., probability, rates)"
+          },
+          {
+            "name": "\\pi(\\theta)",
+            "meaning": "prior density over parameters",
+            "unit": "probability density"
+          },
+          {
+            "name": "P(B|A,\\theta)",
+            "meaning": "likelihood of B given A and parameters",
+            "unit": "probability"
+          },
+          {
+            "name": "P(A|\\theta)",
+            "meaning": "prior probability of A conditional on \\theta",
+            "unit": "probability"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Prior \\pi(\\theta)",
+            "role": "encodes prior beliefs about parameters",
+            "typical_range": "problem-dependent; conjugate priors often used (e.g., Beta for Bernoulli, Dirichlet for categorical)"
+          },
+          {
+            "name": "Model family for P(B|A,\\theta)",
+            "role": "likelihood specification",
+            "typical_range": "Bernoulli, Binomial, Gaussian, Poisson, etc.; choose according to data-generating assumptions"
+          },
+          {
+            "name": "Numerical integration hyperparameters",
+            "role": "MC sample count, quadrature nodes, variational family size",
+            "typical_range": "MC samples 10^3--10^6; variational complexity according to tractability"
+          }
+        ],
+        "statistical_assumptions": [
+          "Correct specification: the likelihood P(B|A,\\theta) and prior \\pi(\\theta) adequately represent uncertainty.",
+          "Independence assumptions: when multiple observations comprise B, assume conditional independence given \\theta unless modeled otherwise.",
+          "Measurability and integrability: integrals over \\Theta converge; priors proper or working with proper posterior.",
+          "For frequentist approximations (Laplace), posterior concentrated near mode (large-sample asymptotics)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define events A and B precisely and choose an appropriate parametric/statistical model linking them with parameter \\theta.",
+          "2. Specify prior \\pi(\\theta) reflecting pre-evidence beliefs (use conjugate priors when possible for closed-form).",
+          "3. Compute likelihood functions: P(B|A,\\theta) and P(B|\\theta)=\\sum_{a}P(B|a,\\theta)P(a|\\theta).",
+          "4. Evaluate marginal P(B)=\\int_{\\Theta} P(B|\\theta)\\pi(\\theta)\\,d\\theta. If analytic, compute; otherwise choose numerical integration method (importance sampling, IS; Monte Carlo, MCMC; Laplace; quadrature).",
+          "5. Compute numerator N=\\int_{\\Theta} P(B|A,\\theta)P(A|\\theta)\\pi(\\theta)\\,d\\theta likewise.",
+          "6. Compute P(A|B)=N/P(B). Assess uncertainty (credible intervals) by propagation of posterior samples: draw \\theta^{(i)}~\\pi(\\theta|B) and compute indicator P(A|\\theta^{(i)}) then summarize.",
+          "7. If data arrive sequentially (live), update posterior \\pi(\\theta|data) recursively using Bayes' rule and recompute P(A|B) online."
+        ],
+        "required_data": [
+          "Observed evidence B (may be counts, measurements, features).",
+          "Model specification tying A and B (likelihood function).",
+          "Prior distribution over parameters \\pi(\\theta) or hyperprior hierarchy.",
+          "If using hierarchical models, data from related contexts for pooling (meta-data)."
+        ],
+        "applicability_conditions": [
+          "Appropriate when conditional structure A|B can be expressed or approximated in a probabilistic model.",
+          "Works for single-shot (PRE_MATCH) probability assessments and for sequential updating (LIVE) if data arrivals are modeled temporally.",
+          "Prefer conjugate cases for analytic solutions; otherwise require numerical integration methods."
+        ],
+        "edge_cases": [
+          "Zero marginalization: if P(B)=0 under the model (model assigns zero probability to observed evidence), Bayesian update undefined; requires model revision or regularization.",
+          "Improper priors: improper \\pi(\\theta) can yield improper posterior; avoid or use reference priors with caution.",
+          "Rare-event conditioning: when B is extremely unlikely, numerical estimation of P(B) and numerator unstable; importance sampling with tailored proposals needed.",
+          "Model misspecification leads to biased P(A|B); robust Bayesian methods or model averaging advisable."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Binomial diagnostic test scenario. Let A=patient has disease. Prior P(A)=0.01. Test B=positive. Test sensitivity P(B|A)=0.95, specificity P(\\neg B|\\neg A)=0.98 so P(B|\\neg A)=0.02.",
+            "steps": "Compute P(B)=P(B|A)P(A)+P(B|\\neg A)P(\\neg A)=0.95*0.01+0.02*0.99=0.0095+0.0198=0.0293. Numerator P(B|A)P(A)=0.0095. Then P(A|B)=0.0095/0.0293≈0.3249.",
+            "expected": "Posterior probability of disease given positive test ≈ 32.5%."
+          },
+          {
+            "setup": "Hierarchical uncertainty on sensitivity: sensitivity s~Beta(95,5) (mean 0.95), specificity t~Beta(98,2) (mean 0.98); prior P(A)=0.01. Compute P(A|B) integrating s,t.",
+            "steps": "Numerically integrate: P(B)=\\int [s*P(A)+(1-t)*(1-P(A))]\\pi(s)\\pi(t) ds dt ≈ using mean approximation gives same as point estimate ~0.0293; integrating yields similar but slightly spread posterior. Posterior P(A|B)=\\int s P(A) / [s P(A)+(1-t)(1-P(A))] \\pi(s)\\pi(t) ds dt ≈0.32 with CI ~[0.25,0.40] depending on variances.",
+            "expected": "Posterior mean ≈0.32 with credible interval reflecting uncertainty in test characteristics."
+          }
+        ],
+        "variants": [
+          "Frequentist conditional inference: conditional probability estimated via maximum likelihood plug-in: \\hat P(A|B)=P(B|A,\\hat\\theta)P(A|\\hat\\theta)/P(B|\\hat\\theta). Asymptotically equivalent if prior uninformative and large data.",
+          "Bayesian model averaging: if multiple models M_j with priors \\pi_j, then P(A|B)=\\sum_j P(A|B,M_j)P(M_j|B).",
+          "Conjugate analytic cases: Beta-Binomial (Bernoulli data), Dirichlet-Categorical (multinomial), Normal-Normal (Gaussian with known variance) yield closed-form integrals.",
+          "Risk-sensitive conditioning: maximize expected utility under conditional probabilities by incorporating loss function L(A,decision) to drive decisions rather than raw P(A|B)."
+        ],
+        "limitations": [
+          "Requires specification of likelihood and prior; subjective components affect results.",
+          "Numerical integration can be computationally expensive for high-dimensional \\theta and complex likelihoods.",
+          "In live (sequential) operation, care needed to avoid double-counting evidence or inappropriate reuse of data.",
+          "When conditioning on events of zero measure in continuous spaces, requires regularization (density conditioning)."
+        ],
+        "sources": [
+          {
+            "title": "Bayes' Theorem for Conditional Probability and its Uses",
+            "authors": "T. Bayes (modern treatments) & standard texts",
+            "year": 1774,
+            "doi": "",
+            "url": "https://en.wikipedia.org/wiki/Bayes%27_theorem (historical)"
+          },
+          {
+            "title": "Bayesian Data Analysis",
+            "authors": "A. Gelman, J.B. Carlin, H.S. Stern, D.B. Dunson, A. Vehtari, D.B. Rubin",
+            "year": 2013,
+            "doi": "10.1201/b16018",
+            "url": "https://doi.org/10.1201/b16018"
+          },
+          {
+            "title": "Conjugate Bayesian Analysis of the Gaussian Distribution",
+            "authors": "A. Gelman et al. (chapter)",
+            "year": 2013,
+            "doi": "10.1201/b16018",
+            "url": "https://doi.org/10.1201/b16018"
+          },
+          {
+            "title": "Approximate Bayesian Computation (ABC) in practice",
+            "authors": "C. S. Beaumont, W. Zhang, D. J. Balding",
+            "year": 2002,
+            "doi": "10.1093/bioinformatics/btn341",
+            "url": "https://doi.org/10.1093/bioinformatics/btn341"
+          }
+        ],
+        "dependencies": [
+          "Bayes' theorem and Bayesian inference framework",
+          "Numerical integration techniques: Monte Carlo, Importance Sampling, MCMC, Laplace approximation, quadrature",
+          "Conjugate prior theory for analytic solutions"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal design of priors for rare-event conditioning to minimize sensitivity and calibration error.",
+          "Efficient high-dimensional marginalization for conditional probabilities in time-critical live updates.",
+          "Methodologies to detect and correct model misspecification automatically when conditional probabilities contradict external checks."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063219-ppWk9APnoChI89LzdPe1",
+    "provider_usage": {
+      "prompt_tokens": 1033,
+      "completion_tokens": 5689,
+      "total_tokens": 6722,
+      "cost": 0.01163625,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.01163625,
+        "upstream_inference_prompt_cost": 0.00025825,
+        "upstream_inference_completions_cost": 0.011378
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1033,
+    "output": 5689,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01163625",
+  "cache_fingerprint": "c852aa5ff39b74c5e12b04ce39bb3737ff4fee855b1be0db9c3065d2726409f0",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

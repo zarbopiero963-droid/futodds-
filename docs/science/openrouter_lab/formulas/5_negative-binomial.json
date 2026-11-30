@@ -1,0 +1,133 @@
+{
+  "slot_id": "5",
+  "formula_name": "Negative Binomial Distribution (NBD)",
+  "equation": "P(X=k) = \\binom{k+r-1}{k} \\left(\\frac{r}{r+p}\\right)^r \\left(1 - \\frac{r}{r+p}\\right)^k, \\quad k=0,1,2,...",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Modelling association football matches from regular home-and-away league seasons",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Karlis Ntzoufras",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Efthymios Tsionas",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1080/02664763.2015.1091378",
+      "doi": "10.1080/02664763.2015.1091378",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1fix__fix:standard_batch:5-7__qwen_qwen3.7-flash__abf6c89d8f633cc6"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1141,
+    "output": 3103,
+    "reasoning": 0
+  },
+  "cost_usd": "0.00043762",
+  "variables": [
+    {
+      "name": "k",
+      "meaning": "Number of goals scored",
+      "unit": "dimensionless count"
+    },
+    {
+      "name": "r",
+      "meaning": "Dispersion parameter (shape)",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "p",
+      "meaning": "Probability parameter related to mean",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "\\mu",
+      "meaning": "Expected number of goals",
+      "unit": "goals"
+    }
+  ],
+  "hypotheses": [
+    "Goals are discrete events occurring independently over time intervals.",
+    "The variance exceeds the mean ($Var(X) = \\mu + \\mu^2/r$), accommodating overdispersion common in sports data.",
+    "Homogeneity within the defined interval (no significant temporal drift during the interval)."
+  ],
+  "applicability_conditions": [
+    "Suitable for modeling count data with excess variance compared to Poisson.",
+    "Valid when goal-scoring events exhibit clustering or heterogeneity not captured by constant-rate Poisson processes."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "The Negative Binomial distribution arises as a Gamma-Poisson mixture. Let the rate parameter $\\lambda$ of a Poisson distribution follow a Gamma distribution with shape $r$ and scale $\\theta = p/r$. The marginal distribution of $X$ is obtained by integrating out $\\lambda$: $P(X=k) = \\int_0^\\infty \\frac{e^{-\\lambda}\\lambda^k}{k!} \\frac{\\lambda^{r-1}e^{-\\lambda/\\theta}}{\\theta^r \\Gamma(r)} d\\lambda$. This integration yields the closed-form probability mass function shown above, where $r$ represents the dispersion parameter and $p$ relates to the mean-variance relationship.",
+  "theoretical_algorithm_steps": [
+    "1. Estimate team-specific attack strength ($A_i$) and defense weakness ($D_j$) from historical data.",
+    "2. Calculate expected goals $\\mu_{ij} = \\exp(A_i + D_j + \\text{intercept})$ for team $i$ vs team $j$.",
+    "3. Determine the dispersion parameter $r$ via maximum likelihood estimation on aggregate league data or fixed value based on literature.",
+    "4. Compute probability mass $P(X=k)$ for $k=0,1,...,K_{max}$ using the NBD PMF formula.",
+    "5. Aggregate probabilities for joint outcomes (e.g., Home Goals $H$, Away Goals $A$) assuming conditional independence given strengths."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Home Team Expected Goals $\\mu_h = 1.5$, Away Team Expected Goals $\\mu_a = 1.2$. Dispersion $r = 1.0$.",
+      "steps": "Calculate P(Home scores 2): $P(X=2) = \\binom{2+1-1}{2} (\\frac{1}{1+1.5})^1 (1-\\frac{1}{1+1.5})^2 = 1 \\cdot (0.4)^1 \\cdot (0.6)^2 = 0.4 \\cdot 0.36 = 0.144$.",
+      "expected": "Probability of exactly 2 goals is 0.144."
+    }
+  ],
+  "limitations": [
+    "Assumes independent scoring events; does not account for game state dynamics (e.g., chasing behavior after red cards).",
+    "Single dispersion parameter $r$ may not capture varying volatility across different leagues or teams."
+  ],
+  "variants": [
+    "Poisson-Negative Binomial Mixture.",
+    "Double Poisson (for asymmetric variance)."
+  ],
+  "prematch_live_applicability": "PRE_MATCH",
+  "alternative_formulas": []
+}

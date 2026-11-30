@@ -1,0 +1,304 @@
+{
+  "consultation_id": "pass2__standard_batch:174-175__google_gemini-2.5-flash__39f0d8d50fb5423b",
+  "batch_id": "standard_batch:174-175",
+  "slot_ids": [
+    "174",
+    "175"
+  ],
+  "model_id": "google/gemini-2.5-flash",
+  "model_name": "Google: Gemini 2.5 Flash",
+  "consulted_at_utc": "2026-11-30T17:57:58.881882+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:57:58.881882+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Ensemble, Monte Carlo e copule\",\n  \"batch_id\": \"standard_batch:174-175\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"174\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Ensemble, Monte Carlo e copule\",\n      \"name\": \"Dynamic Ensemble Weights\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"175\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Ensemble, Monte Carlo e copule\",\n      \"name\": \"League-Specific Ensemble\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"174\",\n      \"formula_name\": \"Dynamic Ensemble Weights\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned} w_i(t) &= \\\\frac{\\\\exp(\\\\eta_i(t))}{\\\\sum_{j=1}^N \\\\exp(\\\\eta_j(t))} \\\\\\\\ \\\\eta_i(t) &= \\\\eta_i(t-1) + \\\\alpha \\\\cdot L_i(t-1) \\\\end{aligned}\",\n      \"derivation_latex\": \"The concept of dynamic ensemble weights is rooted in adaptive learning and online optimization, where the contribution of individual models to an ensemble is adjusted over time based on their recent performance. This approach aims to give more weight to models that have performed well recently and less weight to those that have performed poorly, thereby adapting to concept drift or changing data distributions.\\n\\nLet $N$ be the number of individual models in the ensemble. At any given time $t$, we want to assign a weight $w_i(t)$ to each model $i \\\\in \\\\{1, \\\\dots, N\\\\}$ such that $\\\\sum_{i=1}^N w_i(t) = 1$ and $w_i(t) \\\\ge 0$. A common way to ensure these properties while allowing for dynamic adjustment based on a score is to use a softmax function.\\n\\nFirst, we define an 'influence score' or 'performance metric' $\\\\eta_i(t)$ for each model $i$ at time $t$. This score should reflect the model's recent utility. A simple adaptive rule for $\\\\eta_i(t)$ is to update it based on the previous score and the model's performance (or loss) at the previous time step. If $L_i(t-1)$ represents the loss of model $i$ at time $t-1$, then a common update rule is:\\n$$ \\\\eta_i(t) = \\\\eta_i(t-1) + \\\\alpha \\\\cdot L_i(t-1) $$\\nHere, $\\\\alpha$ is a learning rate. Note that if $L_i(t-1)$ is a loss (a value to be minimized), then a negative sign or a transformation might be needed to ensure that lower loss leads to higher $\\\\eta_i(t)$. For instance, if $L_i(t-1)$ is a positive loss, we might use $\\\\eta_i(t) = \\\\eta_i(t-1) - \\\\alpha \\\\cdot L_i(t-1)$ to increase the score for models with lower loss. Alternatively, if $L_i(t-1)$ is a 'reward' or 'accuracy' (a value to be maximized), the positive sign is appropriate. Assuming $L_i(t-1)$ is a measure of 'goodness' (e.g., inverse loss or accuracy), the positive sign is used.\\n\\nOnce we have the $\\\\eta_i(t)$ scores, we normalize them into weights using the softmax function:\\n$$ w_i(t) = \\\\frac{\\\\exp(\\\\eta_i(t))}{\\\\sum_{j=1}^N \\\\exp(\\\\eta_j(t))} $$\\nThis ensures that the weights are non-negative and sum to one, and that models with higher $\\\\eta_i(t)$ values receive proportionally higher weights. The exponential function amplifies differences in $\\\\eta_i(t)$, making the ensemble more sensitive to performance changes.\\n\\nThis method is a form of online learning or adaptive boosting, where the 'weak learners' (individual models) are combined with weights that evolve based on their observed performance on sequential data. The underlying principle is to leverage the collective intelligence of multiple models while dynamically adjusting their influence to maintain optimal performance in non-stationary environments.\",\n      \"variables\": [\n        {\n          \"name\": \"$w_i(t)$\",\n          \"meaning\": \"Weight of model $i$ at time $t$\",\n          \"unit\": \"Dimensionless\"\n        },\n        {\n          \"name\": \"$\\\\eta_i(t)$\",\n          \"meaning\": \"Influence score (or log-weight) of model $i$ at time $t$\",\n          \"unit\": \"Dimensionless\"\n        },\n        {\n          \"name\": \"$L_i(t-1)$\",\n          \"meaning\": \"Performance metric (e.g., accuracy, inverse loss, or negative loss) of model $i$ at time $t-1$\",\n          \"unit\": \"Dimensionless (e.g., accuracy percentage) or unit of loss (e.g., squared error)\"\n        },\n        {\n          \"name\": \"$N$\",\n          \"meaning\": \"Total number of individual models in the ensemble\",\n          \"unit\": \"Dimensionless\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"$\\\\alpha$\",\n          \"role\": \"Learning rate for updating influence scores\",\n          \"typical_range\": \"$[0.01, 0.5]$\"\n        },\n        {\n          \"name\": \"Initial $\\\\eta_i(0)$\",\n          \"role\": \"Initial influence score for each model\",\n          \"typical_range\": \"Often initialized to 0 for all models, or to reflect prior beliefs about model performance.\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"The performance of individual models is measurable and can be quantified by $L_i(t-1)$.\",\n        \"Past performance is indicative of future performance, at least in the short term, allowing for adaptive weighting.\",\n        \"The underlying data distribution may be non-stationary, necessitating dynamic adaptation.\",\n        \"Individual model errors are not perfectly correlated, allowing the ensemble to benefit from diversity.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Initialize the influence scores $\\\\eta_i(0)$ for all $N$ models (e.g., $\\\\eta_i(0) = 0$ for all $i$).\",\n        \"2. For each time step $t = 1, 2, \\\\dots$:\",\n        \"3. Obtain predictions from all $N$ individual models for the current data point(s) at time $t$.\",\n        \"4. Evaluate the performance $L_i(t-1)$ of each model $i$ based on the data available at time $t-1$ (or the most recently observed data). This $L_i(t-1)$ should be a measure of 'goodness' (e.g., accuracy, or negative loss).\",\n        \"5. Update the influence score for each model $i$ using the rule: $\\\\eta_i(t) = \\\\eta_i(t-1) + \\\\alpha \\\\cdot L_i(t-1)$.\",\n        \"6. Calculate the dynamic weights $w_i(t)$ for each model $i$ using the softmax function: $w_i(t) = \\\\frac{\\\\exp(\\\\eta_i(t))}{\\\\sum_{j=1}^N \\\\exp(\\\\eta_j(t))}$.\",\n        \"7. Combine the predictions of the individual models using these dynamic weights to form the ensemble prediction: $P_{ensemble}(t) = \\\\sum_{i=1}^N w_i(t) \\\\cdot P_i(t)$, where $P_i(t)$ is the prediction of model $i$ at time $t$.\",\n        \"8. Proceed to the next time step.\"\n      ],\n      \"required_data\": [\n        \"Predictions from each individual model ($P_i(t)$).\",\n        \"Ground truth labels or outcomes for evaluating model performance ($L_i(t-1)$).\",\n        \"Historical performance data for each model to update weights.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable in scenarios where model performance can be evaluated sequentially over time.\",\n        \"Requires a mechanism to measure the 'goodness' or 'loss' of individual models.\",\n        \"Assumes that there is some temporal correlation in model performance, allowing past performance to inform future weights.\"\n      ],\n      \"edge_cases\": [\n        \"**All models perform equally poorly/well:** If all $L_i(t-1)$ are identical, weights will remain equal (if initialized equally) or converge to equal weights, potentially losing the 'dynamic' advantage.\",\n        \"**Numerical instability:** If $\\\\eta_i(t)$ values become very large or very small, $\\\\exp(\\\\eta_i(t))$ can lead to overflow or underflow. This can be mitigated by normalizing $\\\\eta_i(t)$ by subtracting the maximum $\\\\eta_j(t)$ before exponentiation: $w_i(t) = \\\\frac{\\\\exp(\\\\eta_i(t) - \\\\max_j \\\\eta_j(t))}{\\\\sum_{j=1}^N \\\\exp(\\\\eta_j(t) - \\\\max_j \\\\eta_j(t))}$.\",\n        \"**Sudden concept drift:** If the underlying data distribution changes abruptly, the learning rate $\\\\alpha$ might be too slow to adapt, leading to suboptimal weights for a period.\",\n        \"**Noisy performance metrics:** If $L_i(t-1)$ is very noisy, the weights might fluctuate erratically, leading to an unstable ensemble.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Consider an ensemble of $N=3$ models. Initial influence scores $\\\\eta_1(0) = \\\\eta_2(0) = \\\\eta_3(0) = 0$. Learning rate $\\\\alpha = 0.1$. $L_i(t-1)$ represents accuracy (a 'goodness' metric).\",\n          \"steps\": \"At $t=1$, assume observed accuracies for the previous period ($t-1$) are: $L_1(0) = 0.7$, $L_2(0) = 0.8$, $L_3(0) = 0.6$.\\n\\n1. Update $\\\\eta$ scores:\\n   $\\\\eta_1(1) = \\\\eta_1(0) + \\\\alpha \\\\cdot L_1(0) = 0 + 0.1 \\\\cdot 0.7 = 0.07$\\n   $\\\\eta_2(1) = \\\\eta_2(0) + \\\\alpha \\\\cdot L_2(0) = 0 + 0.1 \\\\cdot 0.8 = 0.08$\\n   $\\\\eta_3(1) = \\\\eta_3(0) + \\\\alpha \\\\cdot L_3(0) = 0 + 0.1 \\\\cdot 0.6 = 0.06$\\n\\n2. Calculate $\\\\exp(\\\\eta)$ values:\\n   $\\\\exp(\\\\eta_1(1)) = \\\\exp(0.07) \\\\approx 1.0725$\\n   $\\\\exp(\\\\eta_2(1)) = \\\\exp(0.08) \\\\approx 1.0833$\\n   $\\\\exp(\\\\eta_3(1)) = \\\\exp(0.06) \\\\approx 1.0618$\\n\\n3. Calculate sum of $\\\\exp(\\\\eta)$:\\n   $\\\\sum \\\\exp(\\\\eta_j(1)) = 1.0725 + 1.0833 + 1.0618 = 3.2176$\\n\\n4. Calculate weights:\\n   $w_1(1) = 1.0725 / 3.2176 \\\\approx 0.3333$\\n   $w_2(1) = 1.0833 / 3.2176 \\\\approx 0.3367$\\n   $w_3(1) = 1.0618 / 3.2176 \\\\approx 0.3300$\\n\\nNotice that $w_2(1)$ is slightly higher due to its better performance $L_2(0)$.\\n\\nNow, for $t=2$, assume observed accuracies for the previous period ($t=1$) are: $L_1(1) = 0.75$, $L_2(1) = 0.7$, $L_3(1) = 0.85$.\\n\\n1. Update $\\\\eta$ scores:\\n   $\\\\eta_1(2) = \\\\eta_1(1) + \\\\alpha \\\\cdot L_1(1) = 0.07 + 0.1 \\\\cdot 0.75 = 0.07 + 0.075 = 0.145$\\n   $\\\\eta_2(2) = \\\\eta_2(1) + \\\\alpha \\\\cdot L_2(1) = 0.08 + 0.1 \\\\cdot 0.7 = 0.08 + 0.07 = 0.15$\\n   $\\\\eta_3(2) = \\\\eta_3(1) + \\\\alpha \\\\cdot L_3(1) = 0.06 + 0.1 \\\\cdot 0.85 = 0.06 + 0.085 = 0.145$\\n\\n2. Calculate $\\\\exp(\\\\eta)$ values:\\n   $\\\\exp(\\\\eta_1(2)) = \\\\exp(0.145) \\\\approx 1.1560$\\n   $\\\\exp(\\\\eta_2(2)) = \\\\exp(0.15) \\\\approx 1.1618$\\n   $\\\\exp(\\\\eta_3(2)) = \\\\exp(0.145) \\\\approx 1.1560$\\n\\n3. Calculate sum of $\\\\exp(\\\\eta)$:\\n   $\\\\sum \\\\exp(\\\\eta_j(2)) = 1.1560 + 1.1618 + 1.1560 = 3.4738$\\n\\n4. Calculate weights:\\n   $w_1(2) = 1.1560 / 3.4738 \\\\approx 0.3327$\\n   $w_2(2) = 1.1618 / 3.4738 \\\\approx 0.3344$\\n   $w_3(2) = 1.1560 / 3.4738 \\\\approx 0.3327$\",\n          \"expected\": \"At $t=1$, weights are $w_1(1) \\\\approx 0.3333$, $w_2(1) \\\\approx 0.3367$, $w_3(1) \\\\approx 0.3300$. At $t=2$, weights are $w_1(2) \\\\approx 0.3327$, $w_2(2) \\\\approx 0.3344$, $w_3(2) \\\\approx 0.3327$. Model 2 initially had the highest weight, but its relative performance dropped at $t=1$, causing its weight to decrease slightly relative to the others at $t=2$, while model 3's weight increased due to its improved performance.\"\n        }\n      ],\n      \"variants\": [\n        \"**Exponentially Weighted Moving Average (EWMA) for performance:** Instead of using only $L_i(t-1)$, one could use an EWMA of past losses/accuracies to make the $L_i(t-1)$ term more robust to noise. $L_i^{EWMA}(t-1) = \\\\lambda L_i(t-1) + (1-\\\\lambda) L_i^{EWMA}(t-2)$.\",\n        \"**Reinforcement Learning (RL) based weighting:** The weight update can be framed as an RL problem where the ensemble's overall performance is the reward, and the agent learns a policy to set weights. This can involve more complex update rules, such as those derived from policy gradient methods.\",\n        \"**Contextual weighting:** Weights could also depend on the characteristics of the current input data, not just past performance. This involves training a meta-model to predict weights based on input features.\",\n        \"**Online Bagging/Boosting variants:** Methods like Online Bagging or Online Boosting inherently adjust the sampling distribution or weights of instances based on model performance, which indirectly influences the effective weights of models in the ensemble.\"\n      ],\n      \"limitations\": [\n        \"**Sensitivity to $\\\\alpha$:** The learning rate $\\\\alpha$ is a critical hyperparameter. Too high, and weights become unstable; too low, and adaptation is too slow.\",\n        \"**Requires continuous performance evaluation:** This method necessitates a stream of ground truth data to evaluate model performance and update weights, which might not always be available in real-time.\",\n        \"**Risk of overfitting to recent noise:** If $L_i(t-1)$ is highly variable or noisy, the dynamic weights might overfit to these fluctuations, leading to suboptimal long-term performance.\",\n        \"**Computational overhead:** Calculating and updating weights at each time step adds computational cost, especially for large ensembles.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Online Learning with Expert Advice\",\n          \"authors\": \"Nicolo Cesa-Bianchi, Gabor Lugosi\",\n          \"year\": 2006,\n          \"doi\": \"10.1017/CBO9780511613221\",\n          \"url\": \"https://doi.org/10.1017/CBO9780511613221\"\n        },\n        {\n          \"title\": \"Weighted Majority Algorithm\",\n          \"authors\": \"Nick Littlestone, Manfred K. Warmuth\",\n          \"year\": 1994,\n          \"doi\": \"10.1007/BF01262900\",\n          \"url\": \"https://doi.org/10.1007/BF01262900\"\n        }\n      ],\n      \"dependencies\": [\n        \"Individual predictive models (e.g., classification, regression models).\",\n        \"A performance metric or loss function suitable for evaluating individual models.\"\n      ],\n      \"prematch_live_applicability\": \"LIVE\",\n      \"open_questions\": [\n        \"How to optimally set the learning rate $\\\\alpha$ in a fully automated fashion, possibly adapting it over time?\",\n        \"What is the optimal look-back window or decay factor for $L_i(t-1)$ to balance responsiveness and stability?\",\n        \"How to handle situations where some models temporarily fail or produce highly erroneous predictions?\"\n      ]\n    },\n    {\n      \"slot_id\": \"175\",\n      \"formula_name\": \"League-Specific Ensemble\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned} P_{\\\\text{ensemble}, k}(y|x) &= \\\\sum_{i=1}^{N_k} w_{i,k} \\\\cdot P_{i,k}(y|x) \\\\\\\\ \\\\text{where } \\\\sum_{i=1}^{N_k} w_{i,k} &= 1 \\\\text{ for each league } k \\\\end{aligned}\",\n      \"derivation_latex\": \"The concept of a League-Specific Ensemble arises from the observation that predictive models often exhibit varying performance across different domains or sub-populations within a larger dataset. In sports analytics, different football leagues (e.g., Premier League, La Liga, Serie A) can have distinct characteristics: varying levels of competitiveness, typical goal counts, home advantage effects, refereeing styles, and tactical approaches. A model that performs well in one league might not generalize optimally to another.\\n\\nA League-Specific Ensemble addresses this by creating or tuning an ensemble specifically for each league. Instead of a single set of global weights or a single ensemble structure applied universally, each league $k$ has its own dedicated ensemble. This means that for a given league $k$, we select a subset of available models (or all models) and assign weights $w_{i,k}$ to each model $i$ within that league's ensemble. The weights $w_{i,k}$ are optimized to maximize predictive performance specifically for league $k$.\\n\\nLet $N_k$ be the number of individual models considered for ensemble in league $k$. For a given input $x$ (e.g., match features) and a target outcome $y$ (e.g., match result), the ensemble prediction for league $k$ is a weighted average of the individual model predictions for that league:\\n$$ P_{\\\\text{ensemble}, k}(y|x) = \\\\sum_{i=1}^{N_k} w_{i,k} \\\\cdot P_{i,k}(y|x) $$\\nwhere $P_{i,k}(y|x)$ is the prediction of model $i$ for outcome $y$ given features $x$, specifically when applied to data from league $k$. The weights $w_{i,k}$ must satisfy the conditions of being non-negative and summing to one for each league $k$: $\\\\sum_{i=1}^{N_k} w_{i,k} = 1$ and $w_{i,k} \\\\ge 0$.\\n\\nThe derivation of the specific weights $w_{i,k}$ typically involves an optimization process. This could be a simple historical performance-based weighting (e.g., inverse of past loss on league $k$ data), or more sophisticated methods like stacking/super-learning where a meta-learner is trained on the predictions of base models, using only data from league $k$ to determine the optimal combination weights. The core idea is that the 'best' combination of models (and their respective influences) is not universal but context-dependent, specifically on the league in this case.\",\n      \"variables\": [\n        {\n          \"name\": \"$P_{\\\\text{ensemble}, k}(y|x)$\",\n          \"meaning\": \"Ensemble's predicted probability (or value) for outcome $y$ given features $x$, specific to league $k$\",\n          \"unit\": \"Dimensionless (probability) or unit of predicted value\"\n        },\n        {\n          \"name\": \"$w_{i,k}$\",\n          \"meaning\": \"Weight of individual model $i$ within the ensemble for league $k$\",\n          \"unit\": \"Dimensionless\"\n        },\n        {\n          \"name\": \"$P_{i,k}(y|x)$\",\n          \"meaning\": \"Individual model $i$'s predicted probability (or value) for outcome $y$ given features $x$, when applied to league $k$\",\n          \"unit\": \"Dimensionless (probability) or unit of predicted value\"\n        },\n        {\n          \"name\": \"$N_k$\",\n          \"meaning\": \"Number of individual models in the ensemble for league $k$\",\n          \"unit\": \"Dimensionless\"\n        },\n        {\n          \"name\": \"$x$\",\n          \"meaning\": \"Input features for a given match (e.g., team strengths, home advantage)\",\n          \"unit\": \"Varies by feature\"\n        },\n        {\n          \"name\": \"$y$\",\n          \"meaning\": \"Target outcome (e.g., Home Win, Draw, Away Win)\",\n          \"unit\": \"Categorical or continuous\"\n        },\n        {\n          \"name\": \"$k$\",\n          \"meaning\": \"Index representing a specific football league\",\n          \"unit\": \"Dimensionless\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"Weighting scheme for $w_{i,k}$\",\n          \"role\": \"Method used to determine the weights (e.g., inverse loss, stacking, simple average)\",\n          \"typical_range\": \"Varies based on the chosen scheme. For stacking, this involves training a meta-learner.\"\n        },\n        {\n          \"name\": \"Set of individual models for each league\",\n          \"role\": \"The specific base models included in the ensemble for league $k$. Can be the same set for all leagues or a curated subset.\",\n          \"typical_range\": \"Typically 3-10 diverse models.\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Data generating processes (DGPs) for different leagues are sufficiently distinct to warrant league-specific model combinations.\",\n        \"Individual models have varying strengths and weaknesses across different leagues.\",\n        \"Sufficient historical data is available for each league to reliably estimate league-specific weights.\",\n        \"The individual models $P_{i,k}(y|x)$ are well-calibrated or can be calibrated, especially if combining probabilities.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Identify the distinct leagues ($k=1, \\\\dots, M$) for which predictions are required.\",\n        \"2. For each league $k$ independently:\",\n        \"3. Select a set of $N_k$ individual base models that will form the ensemble for that league. This set can be universal across leagues or customized.\",\n        \"4. Collect historical match data specifically for league $k$.\",\n        \"5. Train or evaluate each of the $N_k$ individual models on the historical data of league $k$. This step might involve re-training models on league-specific data or simply evaluating pre-trained global models on league-specific test sets.\",\n        \"6. Determine the optimal weights $w_{i,k}$ for each model $i$ in league $k$'s ensemble. This can be done by:\",\n        \"   a. **Performance-based weighting:** Assigning weights inversely proportional to past prediction error (e.g., Brier score, log loss) on league $k$ data.\",\n        \"   b. **Stacking/Super-learning:** Training a meta-learner (e.g., logistic regression, neural network) on the predictions of the $N_k$ base models, using only league $k$ data, to learn the optimal combination weights.\",\n        \"   c. **Simple averaging:** If no specific performance differences are observed or desired, set $w_{i,k} = 1/N_k$.\",\n        \"7. Store the determined weights $w_{i,k}$ for each league $k$.\",\n        \"8. When making a new prediction for a match in league $k'$:\",\n        \"9. Obtain predictions $P_{i,k'}(y|x)$ from each individual model $i$ for the given match.\",\n        \"10. Combine these predictions using the pre-determined league-specific weights: $P_{\\\\text{ensemble}, k'}(y|x) = \\\\sum_{i=1}^{N_{k'}} w_{i,k'} \\\\cdot P_{i,k'}(y|x)$.\",\n        \"11. Output the league-specific ensemble prediction.\"\n      ],\n      \"required_data\": [\n        \"Historical match data, clearly partitioned by league, including features and outcomes.\",\n        \"Predictions from individual base models for all matches, also partitioned by league.\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires a clear categorical distinction (e.g., 'league') that defines sub-populations.\",\n        \"Sufficient data must exist within each category to allow for meaningful estimation of category-specific weights.\",\n        \"The assumption that different categories (leagues) have distinct characteristics that impact model performance.\"\n      ],\n      \"edge_cases\": [\n        \"**New or obscure leagues:** For leagues with very little historical data, estimating reliable $w_{i,k}$ is challenging. A fallback to global weights or a hierarchical approach (e.g., borrowing strength from similar leagues) might be necessary.\",\n        \"**Highly correlated models within a league:** If all models perform very similarly within a specific league, the benefits of ensemble weighting might be minimal, and simple averaging could suffice.\",\n        \"**Concept drift within a league:** If a league's characteristics change significantly over time (e.g., new financial rules, major team changes), static league-specific weights might become suboptimal. This could necessitate dynamic weighting within each league (combining this method with Slot 174).\",\n        \"**Model availability:** Some individual models might not be applicable or perform well in all leagues, requiring careful selection of $N_k$ for each league.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Consider two leagues, League A and League B. We have two individual models, Model 1 and Model 2. We want to predict the probability of a Home Win (HW).\",\n          \"steps\": \"For League A:\\n   - Historical evaluation on League A data shows Model 1 has a Brier score of 0.15, and Model 2 has a Brier score of 0.10.\\n   - Using inverse Brier score for weighting (normalized): $w_{1,A} \\\\propto 1/0.15 \\\\approx 6.67$, $w_{2,A} \\\\propto 1/0.10 = 10$.\\n   - Normalized weights: $w_{1,A} = 6.67 / (6.67+10) \\\\approx 0.40$, $w_{2,A} = 10 / (6.67+10) \\\\approx 0.60$.\\n   - For a new match in League A, Model 1 predicts HW probability $P_{1,A}(HW|x) = 0.55$, Model 2 predicts $P_{2,A}(HW|x) = 0.60$.\\n   - Ensemble prediction for League A: $P_{\\\\text{ensemble}, A}(HW|x) = 0.40 \\\\cdot 0.55 + 0.60 \\\\cdot 0.60 = 0.22 + 0.36 = 0.58$.\\n\\nFor League B:\\n   - Historical evaluation on League B data shows Model 1 has a Brier score of 0.12, and Model 2 has a Brier score of 0.18.\\n   - Using inverse Brier score for weighting (normalized): $w_{1,B} \\\\propto 1/0.12 \\\\approx 8.33$, $w_{2,B} \\\\propto 1/0.18 \\\\approx 5.56$.\\n   - Normalized weights: $w_{1,B} = 8.33 / (8.33+5.56) \\\\approx 0.60$, $w_{2,B} = 5.56 / (8.33+5.56) \\\\approx 0.40$.\\n   - For a new match in League B, Model 1 predicts HW probability $P_{1,B}(HW|x) = 0.65$, Model 2 predicts $P_{2,B}(HW|x) = 0.70$.\\n   - Ensemble prediction for League B: $P_{\\\\text{ensemble}, B}(HW|x) = 0.60 \\\\cdot 0.65 + 0.40 \\\\cdot 0.70 = 0.39 + 0.28 = 0.67$.\",\n          \"expected\": \"For League A, the ensemble prediction for Home Win is 0.58, with Model 2 having a higher weight (0.60). For League B, the ensemble prediction for Home Win is 0.67, with Model 1 having a higher weight (0.60). This demonstrates how weights are specific to each league based on historical performance.\"\n        }\n      ],\n      \"variants\": [\n        \"**Hierarchical Ensembles:** Instead of strictly separate ensembles, a hierarchical approach could be used where global weights are adjusted by league-specific offsets or scaling factors, especially useful for leagues with sparse data.\",\n        \"**Meta-Learning for Weight Generation:** A meta-learner could be trained to predict the optimal weights $w_{i,k}$ for a given league $k$ based on high-level characteristics of that league (e.g., average goals, competitiveness index).\",\n        \"**Feature-based Ensembles (Contextual Ensembles):** Generalizing beyond 'league', the ensemble weights could be made dependent on any set of contextual features of the match, not just the league identifier. This is a more granular form of specialization.\",\n        \"**Dynamic League-Specific Ensembles:** Combining this concept with dynamic weighting (Slot 174), where weights $w_{i,k}(t)$ evolve over time within each league based on recent performance within that specific league.\"\n      ],\n      \"limitations\": [\n        \"**Data sparsity for small leagues:** Leagues with limited historical data make it difficult to reliably estimate league-specific weights, potentially leading to overfitting or unstable weights.\",\n        \"**Increased complexity:** Managing and maintaining separate ensembles or weight sets for numerous leagues adds significant complexity to the modeling pipeline.\",\n        \"**Redundancy if leagues are similar:** If the characteristics and model performances across certain leagues are very similar, creating separate ensembles might offer little benefit over a single, more general ensemble.\",\n        \"**Requires clear league identification:** The method relies on accurate and consistent identification of the league for each match.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Ensemble Methods: Foundations and Algorithms\",\n          \"authors\": \"Zhi-Hua Zhou\",\n          \"year\": 2012,\n          \"doi\": \"10.1201/b12207\",\n          \"url\": \"https://doi.org/10.1201/b12207\"\n        },\n        {\n          \"title\": \"Super Learner\",\n          \"authors\": \"Mark J. van der Laan, Eric C. Polley, Alan E. Hubbard\",\n          \"year\": 2007,\n          \"doi\": \"10.2202/1544-6115.1203\",\n          \"url\": \"https://doi.org/10.2202/1544-6115.1203\"\n        }\n      ],\n      \"dependencies\": [\n        \"Multiple individual predictive models (base learners).\",\n        \"A method for evaluating model performance (e.g., Brier score, log loss).\",\n        \"An optimization algorithm if using stacking or more complex weight determination.\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"How to effectively group or cluster leagues that are statistically similar to mitigate data sparsity issues for smaller leagues?\",\n        \"What is the optimal strategy for selecting the base models for each league's ensemble?\",\n        \"How to combine league-specific ensembles with dynamic weighting for optimal performance in non-stationary league environments?\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "174",
+        "formula_name": "Dynamic Ensemble Weights",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned} w_i(t) &= \\frac{\\exp(\\eta_i(t))}{\\sum_{j=1}^N \\exp(\\eta_j(t))} \\\\ \\eta_i(t) &= \\eta_i(t-1) + \\alpha \\cdot L_i(t-1) \\end{aligned}",
+        "derivation_latex": "The concept of dynamic ensemble weights is rooted in adaptive learning and online optimization, where the contribution of individual models to an ensemble is adjusted over time based on their recent performance. This approach aims to give more weight to models that have performed well recently and less weight to those that have performed poorly, thereby adapting to concept drift or changing data distributions.\n\nLet $N$ be the number of individual models in the ensemble. At any given time $t$, we want to assign a weight $w_i(t)$ to each model $i \\in \\{1, \\dots, N\\}$ such that $\\sum_{i=1}^N w_i(t) = 1$ and $w_i(t) \\ge 0$. A common way to ensure these properties while allowing for dynamic adjustment based on a score is to use a softmax function.\n\nFirst, we define an 'influence score' or 'performance metric' $\\eta_i(t)$ for each model $i$ at time $t$. This score should reflect the model's recent utility. A simple adaptive rule for $\\eta_i(t)$ is to update it based on the previous score and the model's performance (or loss) at the previous time step. If $L_i(t-1)$ represents the loss of model $i$ at time $t-1$, then a common update rule is:\n$$ \\eta_i(t) = \\eta_i(t-1) + \\alpha \\cdot L_i(t-1) $$\nHere, $\\alpha$ is a learning rate. Note that if $L_i(t-1)$ is a loss (a value to be minimized), then a negative sign or a transformation might be needed to ensure that lower loss leads to higher $\\eta_i(t)$. For instance, if $L_i(t-1)$ is a positive loss, we might use $\\eta_i(t) = \\eta_i(t-1) - \\alpha \\cdot L_i(t-1)$ to increase the score for models with lower loss. Alternatively, if $L_i(t-1)$ is a 'reward' or 'accuracy' (a value to be maximized), the positive sign is appropriate. Assuming $L_i(t-1)$ is a measure of 'goodness' (e.g., inverse loss or accuracy), the positive sign is used.\n\nOnce we have the $\\eta_i(t)$ scores, we normalize them into weights using the softmax function:\n$$ w_i(t) = \\frac{\\exp(\\eta_i(t))}{\\sum_{j=1}^N \\exp(\\eta_j(t))} $$\nThis ensures that the weights are non-negative and sum to one, and that models with higher $\\eta_i(t)$ values receive proportionally higher weights. The exponential function amplifies differences in $\\eta_i(t)$, making the ensemble more sensitive to performance changes.\n\nThis method is a form of online learning or adaptive boosting, where the 'weak learners' (individual models) are combined with weights that evolve based on their observed performance on sequential data. The underlying principle is to leverage the collective intelligence of multiple models while dynamically adjusting their influence to maintain optimal performance in non-stationary environments.",
+        "variables": [
+          {
+            "name": "$w_i(t)$",
+            "meaning": "Weight of model $i$ at time $t$",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$\\eta_i(t)$",
+            "meaning": "Influence score (or log-weight) of model $i$ at time $t$",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$L_i(t-1)$",
+            "meaning": "Performance metric (e.g., accuracy, inverse loss, or negative loss) of model $i$ at time $t-1$",
+            "unit": "Dimensionless (e.g., accuracy percentage) or unit of loss (e.g., squared error)"
+          },
+          {
+            "name": "$N$",
+            "meaning": "Total number of individual models in the ensemble",
+            "unit": "Dimensionless"
+          }
+        ],
+        "statistical_assumptions": [
+          "The performance of individual models is measurable and can be quantified by $L_i(t-1)$.",
+          "Past performance is indicative of future performance, at least in the short term, allowing for adaptive weighting.",
+          "The underlying data distribution may be non-stationary, necessitating dynamic adaptation.",
+          "Individual model errors are not perfectly correlated, allowing the ensemble to benefit from diversity."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Initialize the influence scores $\\eta_i(0)$ for all $N$ models (e.g., $\\eta_i(0) = 0$ for all $i$).",
+          "2. For each time step $t = 1, 2, \\dots$:",
+          "3. Obtain predictions from all $N$ individual models for the current data point(s) at time $t$.",
+          "4. Evaluate the performance $L_i(t-1)$ of each model $i$ based on the data available at time $t-1$ (or the most recently observed data). This $L_i(t-1)$ should be a measure of 'goodness' (e.g., accuracy, or negative loss).",
+          "5. Update the influence score for each model $i$ using the rule: $\\eta_i(t) = \\eta_i(t-1) + \\alpha \\cdot L_i(t-1)$.",
+          "6. Calculate the dynamic weights $w_i(t)$ for each model $i$ using the softmax function: $w_i(t) = \\frac{\\exp(\\eta_i(t))}{\\sum_{j=1}^N \\exp(\\eta_j(t))}$.",
+          "7. Combine the predictions of the individual models using these dynamic weights to form the ensemble prediction: $P_{ensemble}(t) = \\sum_{i=1}^N w_i(t) \\cdot P_i(t)$, where $P_i(t)$ is the prediction of model $i$ at time $t$.",
+          "8. Proceed to the next time step."
+        ],
+        "required_data": [
+          "Predictions from each individual model ($P_i(t)$).",
+          "Ground truth labels or outcomes for evaluating model performance ($L_i(t-1)$).",
+          "Historical performance data for each model to update weights."
+        ],
+        "applicability_conditions": [
+          "Applicable in scenarios where model performance can be evaluated sequentially over time.",
+          "Requires a mechanism to measure the 'goodness' or 'loss' of individual models.",
+          "Assumes that there is some temporal correlation in model performance, allowing past performance to inform future weights."
+        ],
+        "edge_cases": [
+          "**All models perform equally poorly/well:** If all $L_i(t-1)$ are identical, weights will remain equal (if initialized equally) or converge to equal weights, potentially losing the 'dynamic' advantage.",
+          "**Numerical instability:** If $\\eta_i(t)$ values become very large or very small, $\\exp(\\eta_i(t))$ can lead to overflow or underflow. This can be mitigated by normalizing $\\eta_i(t)$ by subtracting the maximum $\\eta_j(t)$ before exponentiation: $w_i(t) = \\frac{\\exp(\\eta_i(t) - \\max_j \\eta_j(t))}{\\sum_{j=1}^N \\exp(\\eta_j(t) - \\max_j \\eta_j(t))}$.",
+          "**Sudden concept drift:** If the underlying data distribution changes abruptly, the learning rate $\\alpha$ might be too slow to adapt, leading to suboptimal weights for a period.",
+          "**Noisy performance metrics:** If $L_i(t-1)$ is very noisy, the weights might fluctuate erratically, leading to an unstable ensemble."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Consider an ensemble of $N=3$ models. Initial influence scores $\\eta_1(0) = \\eta_2(0) = \\eta_3(0) = 0$. Learning rate $\\alpha = 0.1$. $L_i(t-1)$ represents accuracy (a 'goodness' metric).",
+            "steps": "At $t=1$, assume observed accuracies for the previous period ($t-1$) are: $L_1(0) = 0.7$, $L_2(0) = 0.8$, $L_3(0) = 0.6$.\n\n1. Update $\\eta$ scores:\n   $\\eta_1(1) = \\eta_1(0) + \\alpha \\cdot L_1(0) = 0 + 0.1 \\cdot 0.7 = 0.07$\n   $\\eta_2(1) = \\eta_2(0) + \\alpha \\cdot L_2(0) = 0 + 0.1 \\cdot 0.8 = 0.08$\n   $\\eta_3(1) = \\eta_3(0) + \\alpha \\cdot L_3(0) = 0 + 0.1 \\cdot 0.6 = 0.06$\n\n2. Calculate $\\exp(\\eta)$ values:\n   $\\exp(\\eta_1(1)) = \\exp(0.07) \\approx 1.0725$\n   $\\exp(\\eta_2(1)) = \\exp(0.08) \\approx 1.0833$\n   $\\exp(\\eta_3(1)) = \\exp(0.06) \\approx 1.0618$\n\n3. Calculate sum of $\\exp(\\eta)$:\n   $\\sum \\exp(\\eta_j(1)) = 1.0725 + 1.0833 + 1.0618 = 3.2176$\n\n4. Calculate weights:\n   $w_1(1) = 1.0725 / 3.2176 \\approx 0.3333$\n   $w_2(1) = 1.0833 / 3.2176 \\approx 0.3367$\n   $w_3(1) = 1.0618 / 3.2176 \\approx 0.3300$\n\nNotice that $w_2(1)$ is slightly higher due to its better performance $L_2(0)$.\n\nNow, for $t=2$, assume observed accuracies for the previous period ($t=1$) are: $L_1(1) = 0.75$, $L_2(1) = 0.7$, $L_3(1) = 0.85$.\n\n1. Update $\\eta$ scores:\n   $\\eta_1(2) = \\eta_1(1) + \\alpha \\cdot L_1(1) = 0.07 + 0.1 \\cdot 0.75 = 0.07 + 0.075 = 0.145$\n   $\\eta_2(2) = \\eta_2(1) + \\alpha \\cdot L_2(1) = 0.08 + 0.1 \\cdot 0.7 = 0.08 + 0.07 = 0.15$\n   $\\eta_3(2) = \\eta_3(1) + \\alpha \\cdot L_3(1) = 0.06 + 0.1 \\cdot 0.85 = 0.06 + 0.085 = 0.145$\n\n2. Calculate $\\exp(\\eta)$ values:\n   $\\exp(\\eta_1(2)) = \\exp(0.145) \\approx 1.1560$\n   $\\exp(\\eta_2(2)) = \\exp(0.15) \\approx 1.1618$\n   $\\exp(\\eta_3(2)) = \\exp(0.145) \\approx 1.1560$\n\n3. Calculate sum of $\\exp(\\eta)$:\n   $\\sum \\exp(\\eta_j(2)) = 1.1560 + 1.1618 + 1.1560 = 3.4738$\n\n4. Calculate weights:\n   $w_1(2) = 1.1560 / 3.4738 \\approx 0.3327$\n   $w_2(2) = 1.1618 / 3.4738 \\approx 0.3344$\n   $w_3(2) = 1.1560 / 3.4738 \\approx 0.3327$",
+            "expected": "At $t=1$, weights are $w_1(1) \\approx 0.3333$, $w_2(1) \\approx 0.3367$, $w_3(1) \\approx 0.3300$. At $t=2$, weights are $w_1(2) \\approx 0.3327$, $w_2(2) \\approx 0.3344$, $w_3(2) \\approx 0.3327$. Model 2 initially had the highest weight, but its relative performance dropped at $t=1$, causing its weight to decrease slightly relative to the others at $t=2$, while model 3's weight increased due to its improved performance."
+          }
+        ],
+        "variants": [
+          "**Exponentially Weighted Moving Average (EWMA) for performance:** Instead of using only $L_i(t-1)$, one could use an EWMA of past losses/accuracies to make the $L_i(t-1)$ term more robust to noise. $L_i^{EWMA}(t-1) = \\lambda L_i(t-1) + (1-\\lambda) L_i^{EWMA}(t-2)$.",
+          "**Reinforcement Learning (RL) based weighting:** The weight update can be framed as an RL problem where the ensemble's overall performance is the reward, and the agent learns a policy to set weights. This can involve more complex update rules, such as those derived from policy gradient methods.",
+          "**Contextual weighting:** Weights could also depend on the characteristics of the current input data, not just past performance. This involves training a meta-model to predict weights based on input features.",
+          "**Online Bagging/Boosting variants:** Methods like Online Bagging or Online Boosting inherently adjust the sampling distribution or weights of instances based on model performance, which indirectly influences the effective weights of models in the ensemble."
+        ],
+        "limitations": [
+          "**Sensitivity to $\\alpha$:** The learning rate $\\alpha$ is a critical hyperparameter. Too high, and weights become unstable; too low, and adaptation is too slow.",
+          "**Requires continuous performance evaluation:** This method necessitates a stream of ground truth data to evaluate model performance and update weights, which might not always be available in real-time.",
+          "**Risk of overfitting to recent noise:** If $L_i(t-1)$ is highly variable or noisy, the dynamic weights might overfit to these fluctuations, leading to suboptimal long-term performance.",
+          "**Computational overhead:** Calculating and updating weights at each time step adds computational cost, especially for large ensembles."
+        ],
+        "sources": [
+          "title",
+          "Online Learning with Expert Advice",
+          "authors",
+          "Nicolo Cesa-Bianchi, Gabor Lugosi",
+          "year",
+          "doi",
+          "10.1017/CBO9780511613221",
+          "url",
+          "https://doi.org/10.1017/CBO9780511613221",
+          "title",
+          "Weighted Majority Algorithm",
+          "authors",
+          "Nick Littlestone, Manfred K. Warmuth",
+          "year",
+          "doi",
+          "10.1007/BF01262900",
+          "url",
+          "https://doi.org/10.1007/BF01262900"
+        ],
+        "dependencies": [
+          "Individual predictive models (e.g., classification, regression models).",
+          "A performance metric or loss function suitable for evaluating individual models."
+        ],
+        "prematch_live_applicability": "LIVE",
+        "open_questions": [
+          "How to optimally set the learning rate $\\alpha$ in a fully automated fashion, possibly adapting it over time?",
+          "What is the optimal look-back window or decay factor for $L_i(t-1)$ to balance responsiveness and stability?",
+          "How to handle situations where some models temporarily fail or produce highly erroneous predictions?"
+        ]
+      },
+      {
+        "slot_id": "175",
+        "formula_name": "League-Specific Ensemble",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned} P_{\\text{ensemble}, k}(y|x) &= \\sum_{i=1}^{N_k} w_{i,k} \\cdot P_{i,k}(y|x) \\\\ \\text{where } \\sum_{i=1}^{N_k} w_{i,k} &= 1 \\text{ for each league } k \\end{aligned}",
+        "derivation_latex": "The concept of a League-Specific Ensemble arises from the observation that predictive models often exhibit varying performance across different domains or sub-populations within a larger dataset. In sports analytics, different football leagues (e.g., Premier League, La Liga, Serie A) can have distinct characteristics: varying levels of competitiveness, typical goal counts, home advantage effects, refereeing styles, and tactical approaches. A model that performs well in one league might not generalize optimally to another.\n\nA League-Specific Ensemble addresses this by creating or tuning an ensemble specifically for each league. Instead of a single set of global weights or a single ensemble structure applied universally, each league $k$ has its own dedicated ensemble. This means that for a given league $k$, we select a subset of available models (or all models) and assign weights $w_{i,k}$ to each model $i$ within that league's ensemble. The weights $w_{i,k}$ are optimized to maximize predictive performance specifically for league $k$.\n\nLet $N_k$ be the number of individual models considered for ensemble in league $k$. For a given input $x$ (e.g., match features) and a target outcome $y$ (e.g., match result), the ensemble prediction for league $k$ is a weighted average of the individual model predictions for that league:\n$$ P_{\\text{ensemble}, k}(y|x) = \\sum_{i=1}^{N_k} w_{i,k} \\cdot P_{i,k}(y|x) $$\nwhere $P_{i,k}(y|x)$ is the prediction of model $i$ for outcome $y$ given features $x$, specifically when applied to data from league $k$. The weights $w_{i,k}$ must satisfy the conditions of being non-negative and summing to one for each league $k$: $\\sum_{i=1}^{N_k} w_{i,k} = 1$ and $w_{i,k} \\ge 0$.\n\nThe derivation of the specific weights $w_{i,k}$ typically involves an optimization process. This could be a simple historical performance-based weighting (e.g., inverse of past loss on league $k$ data), or more sophisticated methods like stacking/super-learning where a meta-learner is trained on the predictions of base models, using only data from league $k$ to determine the optimal combination weights. The core idea is that the 'best' combination of models (and their respective influences) is not universal but context-dependent, specifically on the league in this case.",
+        "variables": [
+          {
+            "name": "$P_{\\text{ensemble}, k}(y|x)$",
+            "meaning": "Ensemble's predicted probability (or value) for outcome $y$ given features $x$, specific to league $k$",
+            "unit": "Dimensionless (probability) or unit of predicted value"
+          },
+          {
+            "name": "$w_{i,k}$",
+            "meaning": "Weight of individual model $i$ within the ensemble for league $k$",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$P_{i,k}(y|x)$",
+            "meaning": "Individual model $i$'s predicted probability (or value) for outcome $y$ given features $x$, when applied to league $k$",
+            "unit": "Dimensionless (probability) or unit of predicted value"
+          },
+          {
+            "name": "$N_k$",
+            "meaning": "Number of individual models in the ensemble for league $k$",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$x$",
+            "meaning": "Input features for a given match (e.g., team strengths, home advantage)",
+            "unit": "Varies by feature"
+          },
+          {
+            "name": "$y$",
+            "meaning": "Target outcome (e.g., Home Win, Draw, Away Win)",
+            "unit": "Categorical or continuous"
+          },
+          {
+            "name": "$k$",
+            "meaning": "Index representing a specific football league",
+            "unit": "Dimensionless"
+          }
+        ],
+        "statistical_assumptions": [
+          "Data generating processes (DGPs) for different leagues are sufficiently distinct to warrant league-specific model combinations.",
+          "Individual models have varying strengths and weaknesses across different leagues.",
+          "Sufficient historical data is available for each league to reliably estimate league-specific weights.",
+          "The individual models $P_{i,k}(y|x)$ are well-calibrated or can be calibrated, especially if combining probabilities."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Identify the distinct leagues ($k=1, \\dots, M$) for which predictions are required.",
+          "2. For each league $k$ independently:",
+          "3. Select a set of $N_k$ individual base models that will form the ensemble for that league. This set can be universal across leagues or customized.",
+          "4. Collect historical match data specifically for league $k$.",
+          "5. Train or evaluate each of the $N_k$ individual models on the historical data of league $k$. This step might involve re-training models on league-specific data or simply evaluating pre-trained global models on league-specific test sets.",
+          "6. Determine the optimal weights $w_{i,k}$ for each model $i$ in league $k$'s ensemble. This can be done by:",
+          "   a. **Performance-based weighting:** Assigning weights inversely proportional to past prediction error (e.g., Brier score, log loss) on league $k$ data.",
+          "   b. **Stacking/Super-learning:** Training a meta-learner (e.g., logistic regression, neural network) on the predictions of the $N_k$ base models, using only league $k$ data, to learn the optimal combination weights.",
+          "   c. **Simple averaging:** If no specific performance differences are observed or desired, set $w_{i,k} = 1/N_k$.",
+          "7. Store the determined weights $w_{i,k}$ for each league $k$.",
+          "8. When making a new prediction for a match in league $k'$:",
+          "9. Obtain predictions $P_{i,k'}(y|x)$ from each individual model $i$ for the given match.",
+          "10. Combine these predictions using the pre-determined league-specific weights: $P_{\\text{ensemble}, k'}(y|x) = \\sum_{i=1}^{N_{k'}} w_{i,k'} \\cdot P_{i,k'}(y|x)$.",
+          "11. Output the league-specific ensemble prediction."
+        ],
+        "required_data": [
+          "Historical match data, clearly partitioned by league, including features and outcomes.",
+          "Predictions from individual base models for all matches, also partitioned by league."
+        ],
+        "applicability_conditions": [
+          "Requires a clear categorical distinction (e.g., 'league') that defines sub-populations.",
+          "Sufficient data must exist within each category to allow for meaningful estimation of category-specific weights.",
+          "The assumption that different categories (leagues) have distinct characteristics that impact model performance."
+        ],
+        "edge_cases": [
+          "**New or obscure leagues:** For leagues with very little historical data, estimating reliable $w_{i,k}$ is challenging. A fallback to global weights or a hierarchical approach (e.g., borrowing strength from similar leagues) might be necessary.",
+          "**Highly correlated models within a league:** If all models perform very similarly within a specific league, the benefits of ensemble weighting might be minimal, and simple averaging could suffice.",
+          "**Concept drift within a league:** If a league's characteristics change significantly over time (e.g., new financial rules, major team changes), static league-specific weights might become suboptimal. This could necessitate dynamic weighting within each league (combining this method with Slot 174).",
+          "**Model availability:** Some individual models might not be applicable or perform well in all leagues, requiring careful selection of $N_k$ for each league."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Consider two leagues, League A and League B. We have two individual models, Model 1 and Model 2. We want to predict the probability of a Home Win (HW).",
+            "steps": "For League A:\n   - Historical evaluation on League A data shows Model 1 has a Brier score of 0.15, and Model 2 has a Brier score of 0.10.\n   - Using inverse Brier score for weighting (normalized): $w_{1,A} \\propto 1/0.15 \\approx 6.67$, $w_{2,A} \\propto 1/0.10 = 10$.\n   - Normalized weights: $w_{1,A} = 6.67 / (6.67+10) \\approx 0.40$, $w_{2,A} = 10 / (6.67+10) \\approx 0.60$.\n   - For a new match in League A, Model 1 predicts HW probability $P_{1,A}(HW|x) = 0.55$, Model 2 predicts $P_{2,A}(HW|x) = 0.60$.\n   - Ensemble prediction for League A: $P_{\\text{ensemble}, A}(HW|x) = 0.40 \\cdot 0.55 + 0.60 \\cdot 0.60 = 0.22 + 0.36 = 0.58$.\n\nFor League B:\n   - Historical evaluation on League B data shows Model 1 has a Brier score of 0.12, and Model 2 has a Brier score of 0.18.\n   - Using inverse Brier score for weighting (normalized): $w_{1,B} \\propto 1/0.12 \\approx 8.33$, $w_{2,B} \\propto 1/0.18 \\approx 5.56$.\n   - Normalized weights: $w_{1,B} = 8.33 / (8.33+5.56) \\approx 0.60$, $w_{2,B} = 5.56 / (8.33+5.56) \\approx 0.40$.\n   - For a new match in League B, Model 1 predicts HW probability $P_{1,B}(HW|x) = 0.65$, Model 2 predicts $P_{2,B}(HW|x) = 0.70$.\n   - Ensemble prediction for League B: $P_{\\text{ensemble}, B}(HW|x) = 0.60 \\cdot 0.65 + 0.40 \\cdot 0.70 = 0.39 + 0.28 = 0.67$.",
+            "expected": "For League A, the ensemble prediction for Home Win is 0.58, with Model 2 having a higher weight (0.60). For League B, the ensemble prediction for Home Win is 0.67, with Model 1 having a higher weight (0.60). This demonstrates how weights are specific to each league based on historical performance."
+          }
+        ],
+        "variants": [
+          "**Hierarchical Ensembles:** Instead of strictly separate ensembles, a hierarchical approach could be used where global weights are adjusted by league-specific offsets or scaling factors, especially useful for leagues with sparse data.",
+          "**Meta-Learning for Weight Generation:** A meta-learner could be trained to predict the optimal weights $w_{i,k}$ for a given league $k$ based on high-level characteristics of that league (e.g., average goals, competitiveness index).",
+          "**Feature-based Ensembles (Contextual Ensembles):** Generalizing beyond 'league', the ensemble weights could be made dependent on any set of contextual features of the match, not just the league identifier. This is a more granular form of specialization.",
+          "**Dynamic League-Specific Ensembles:** Combining this concept with dynamic weighting (Slot 174), where weights $w_{i,k}(t)$ evolve over time within each league based on recent performance within that specific league."
+        ],
+        "limitations": [
+          "**Data sparsity for small leagues:** Leagues with limited historical data make it difficult to reliably estimate league-specific weights, potentially leading to overfitting or unstable weights.",
+          "**Increased complexity:** Managing and maintaining separate ensembles or weight sets for numerous leagues adds significant complexity to the modeling pipeline.",
+          "**Redundancy if leagues are similar:** If the characteristics and model performances across certain leagues are very similar, creating separate ensembles might offer little benefit over a single, more general ensemble.",
+          "**Requires clear league identification:** The method relies on accurate and consistent identification of the league for each match."
+        ],
+        "sources": [
+          "title",
+          "Ensemble Methods: Foundations and Algorithms",
+          "authors",
+          "Zhi-Hua Zhou",
+          "year",
+          "doi",
+          "10.1201/b12207",
+          "url",
+          "https://doi.org/10.1201/b12207",
+          "title",
+          "Super Learner",
+          "authors",
+          "Mark J. van der Laan, Eric C. Polley, Alan E. Hubbard",
+          "year",
+          "doi",
+          "10.2202/1544-6115.1203",
+          "url",
+          "https://doi.org/10.2202/1544-6115.1203"
+        ],
+        "dependencies": [
+          "Multiple individual predictive models (base learners).",
+          "A method for evaluating model performance (e.g., Brier score, log loss).",
+          "An optimization algorithm if using stacking or more complex weight determination."
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "How to effectively group or cluster leagues that are statistically similar to mitigate data sparsity issues for smaller leagues?",
+          "What is the optimal strategy for selecting the base models for each league's ensemble?",
+          "How to combine league-specific ensembles with dynamic weighting for optimal performance in non-stationary league environments?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061440-8sIZ7hqua7bqKb19XFpR",
+    "provider_usage": {
+      "prompt_tokens": 1144,
+      "completion_tokens": 7787,
+      "total_tokens": 8931,
+      "cost": 0.0198107,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0198107,
+        "upstream_inference_prompt_cost": 0.0003432,
+        "upstream_inference_completions_cost": 0.0194675
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1144,
+    "output": 7787,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01981070",
+  "cache_fingerprint": "39f0d8d50fb5423b57873a0cd74362a65c2b4d124d0fa03cd7561cc5ef0e222c",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

@@ -1,0 +1,329 @@
+{
+  "consultation_id": "pass2__standard_batch:58-59__anthropic_claude-haiku-5.5__f3ef5d7a806aee85",
+  "batch_id": "standard_batch:58-59",
+  "slot_ids": [
+    "58",
+    "59"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:00:20.536562+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:00:20.536562+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Forza delle squadre, Elo e forma\",\n  \"batch_id\": \"standard_batch:58-59\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"58\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Forza delle squadre, Elo e forma\",\n      \"name\": \"Weighted H2H\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"59\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Forza delle squadre, Elo e forma\",\n      \"name\": \"Goal Momentum\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"58\",\n      \"formula_name\": \"Weighted Head-to-Head (Weighted H2H)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat{\\\\mu}^{H2H}_{i,j} = \\\\frac{\\\\sum_{k=1}^{K} w_k\\\\, g_{i,j,k}}{\\\\sum_{k=1}^{K} w_k}, \\\\qquad w_k = \\\\exp\\\\!\\\\left(-\\\\lambda\\\\,(t^{\\\\ast}-t_k)\\\\right)\\\\cdot \\\\omega_{c(k)}\",\n      \"derivation_latex\": \"Let the historical meetings between teams i and j be indexed k=1..K with ages \\\\Delta t_k = t^{\\\\ast}-t_k (in years) relative to forecast date t^{\\\\ast}, and goal differential g_{i,j,k}=G^{i}_k-G^{j}_k. A kernel-weighted estimator is the Nadaraya-Watson form applied to the time axis: \\\\hat{\\\\mu}=\\\\sum_k K_h(\\\\Delta t_k)g_k/\\\\sum_k K_h(\\\\Delta t_k), with exponential kernel K_\\\\lambda(\\\\Delta t)=e^{-\\\\lambda\\\\Delta t}. Multiplying by a competition-class weight \\\\omega_{c(k)} (e.g. domestic cup vs league, neutral vs home) adjusts for heterogeneous stakes. The estimator is consistent for the local mean under stationarity; bias increases with \\\\lambda small (oversmoothing) and variance increases with \\\\lambda large (few effective observations). The effective sample size is n_{eff}=(\\\\sum w_k)^2/\\\\sum w_k^2, used to form a shrinkage toward the prior mean via \\\\tilde{\\\\mu}=\\\\frac{n_{eff}\\\\hat{\\\\mu}+\\\\kappa\\\\mu_0}{n_{eff}+\\\\kappa}.\",\n      \"variables\": [\n        {\"name\": \"\\\\hat{\\\\mu}^{H2H}_{i,j}\", \"meaning\": \"Weighted expected goal differential of team i versus j\", \"unit\": \"goals\"},\n        {\"name\": \"g_{i,j,k}\", \"meaning\": \"Goal differential in the k-th historical meeting\", \"unit\": \"goals\"},\n        {\"name\": \"t^{\\\\ast}\", \"meaning\": \"Forecast reference date\", \"unit\": \"years (or match-day index)\"},\n        {\"name\": \"t_k\", \"meaning\": \"Date of k-th meeting\", \"unit\": \"years\"},\n        {\"name\": \"\\\\lambda\", \"meaning\": \"Time-decay rate\", \"unit\": \"1/year\"},\n        {\"name\": \"\\\\omega_{c(k)}\", \"meaning\": \"Competition/venue importance weight\", \"unit\": \"dimensionless\"},\n        {\"name\": \"n_{eff}\", \"meaning\": \"Effective number of meetings\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\kappa\", \"meaning\": \"Shrinkage pseudo-count\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\mu_0\", \"meaning\": \"Prior expected goal differential (e.g. Elo-implied)\", \"unit\": \"goals\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\lambda\", \"role\": \"controls recency decay half-life t_{1/2}=\\\\ln 2/\\\\lambda\", \"typical_range\": \"0.1–1.0 per year (half-life ~0.7–7 years)\"},\n        {\"name\": \"\\\\omega_c\", \"role\": \"competition importance\", \"typical_range\": \"0.5–1.5 relative to league = 1\"},\n        {\"name\": \"\\\\kappa\", \"role\": \"shrinkage strength toward prior\", \"typical_range\": \"3–20 effective matches\"},\n        {\"name\": \"K_{max}\", \"role\": \"maximum number of meetings considered\", \"typical_range\": \"5–15\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Goal differentials are approximately exchangeable conditional on the time-varying team strength.\",\n        \"Historical meetings are conditionally independent given latent strengths (may be violated by shared form/injuries).\",\n        \"Weights reflect recency and competition only; the kernel is correctly specified (exponential decay).\",\n        \"Local stationarity of the pairwise matchup effect over the lookback window.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Collect all meetings between i and j up to t^{\\\\ast}, retaining at most K_{max} most recent.\",\n        \"2. For each meeting compute age \\\\Delta t_k and goal differential g_{i,j,k}.\",\n        \"3. Assign competition weight \\\\omega_{c(k)} from a fixed lookup table.\",\n        \"4. Compute raw weights w_k=e^{-\\\\lambda\\\\Delta t_k}\\\\omega_{c(k)}.\",\n        \"5. Compute the weighted mean \\\\hat{\\\\mu}^{H2H}_{i,j}.\",\n        \"6. Compute n_{eff} from the weights.\",\n        \"7. Shrink toward the prior \\\\mu_0 with pseudo-count \\\\kappa to obtain \\\\tilde{\\\\mu}.\",\n        \"8. Return \\\\tilde{\\\\mu} and n_{eff} as a reliability indicator.\"\n      ],\n      \"required_data\": [\n        \"Historical match results with dates, venues and competition identifiers\",\n        \"Goal totals for both teams per meeting\",\n        \"A prior strength estimate \\\\mu_0 (e.g. rating-difference-implied goals)\"\n      ],\n      \"applicability_conditions\": [\n        \"At least a few meetings exist; otherwise the estimator collapses to the prior.\",\n        \"Team identities are stable (no major squad reconstitution across the window).\"\n      ],\n      \"edge_cases\": [\n        \"Zero prior meetings: \\\\tilde{\\\\mu}=\\\\mu_0 exactly.\",\n        \"Very recent single meeting dominating weights: n_{eff}≈1, high variance.\",\n        \"Changes in ownership/manager invalidate stationarity; the window should be truncated.\",\n        \"Tied weights with opposing results produce near-zero estimates that mask true asymmetry.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Three meetings: (t_k, g_k, \\\\omega) = (2 yr ago, +1, 1.0), (4 yr ago, +2, 1.0), (6 yr ago, -1, 1.2). \\\\lambda=0.3, \\\\kappa=5, \\\\mu_0=0.4.\",\n          \"steps\": \"w_1=e^{-0.6}=0.549; w_2=e^{-1.2}=0.301; w_3=e^{-1.8}×1.2=0.198×1.2=0.238. \\\\sum w=1.088. \\\\sum wg = 0.549(1)+0.301(2)+0.238(-1)=0.549+0.602-0.238=0.913. \\\\hat{\\\\mu}=0.913/1.088=0.839. n_{eff}=(1.088)^2/(0.301+0.091+0.057)=1.184/0.449≈2.64. \\\\tilde{\\\\mu}=(2.64·0.839+5·0.4)/(2.64+5)=(2.215+2.0)/7.64=0.552.\",\n          \"expected\": \"Shrunk weighted H2H ≈ +0.55 goals, with n_{eff}≈2.6 indicating low reliability.\"\n        }\n      ],\n      \"variants\": [\n        \"Gaussian kernel K(\\\\Delta t)=\\\\exp(-\\\\Delta t^2/2h^2) instead of exponential.\",\n        \"Bayesian hierarchical version treating the matchup effect as a random effect with variance \\\\sigma^2_{ij}.\",\n        \"Win/draw/loss weighted variant replacing g with ordinal outcome scores.\"\n      ],\n      \"limitations\": [\n        \"Small samples are intrinsically noisy; shrinkage is heuristic unless \\\\kappa is estimated.\",\n        \"Ignores that team strength changes; mixes matchup effect with strength drift.\",\n        \"Parameters \\\\lambda, \\\\omega are chosen by convention rather than theory.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Bayesian Data Analysis (3rd ed.)\", \"authors\": \"Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A., Rubin, D. B.\", \"year\": 2013, \"doi\": \"10.1201/b16018\", \"url\": \"https://doi.org/10.1201/b16018\"},\n        {\"title\": \"Kernel smoothing (Nadaraya-Watson estimator), in Wand & Jones 'Kernel Smoothing'\", \"authors\": \"Wand, M. P., Jones, M. C.\", \"year\": 1995, \"doi\": \"10.1201/b14876\", \"url\": \"https://doi.org/10.1201/b14876\"},\n        {\"title\": \"Dixon and Coles model for football scores\", \"authors\": \"Dixon, M. J., Coles, S. G.\", \"year\": 1997, \"doi\": \"10.1111/1467-9876.00065\", \"url\": \"https://doi.org/10.1111/1467-9876.00065\"}\n      ],\n      \"dependencies\": [\"Nadaraya-Watson kernel regression\", \"Effective sample size theory\", \"Empirical Bayes shrinkage\", \"Time-decay weighting (Dixon-Coles)\"],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Optimal \\\\lambda and \\\\kappa calibrated from out-of-sample scoring rules.\",\n        \"Whether matchup-specific effects exist beyond what team strength explains.\"\n      ]\n    },\n    {\n      \"slot_id\": \"59\",\n      \"formula_name\": \"Goal Momentum\",\n      \"formula_class\": \"INTERPRETATION_ONLY\",\n      \"equation_latex\": \"M_i(t) = \\\\sum_{s<t} e^{-\\\\lambda (t-s)}\\\\,\\\\big(G^{for}_{i,s}-\\\\alpha\\\\,G^{against}_{i,s}\\\\big), \\\\qquad \\\\tilde{M}_i = \\\\frac{M_i(t)}{\\\\sum_{s<t} e^{-\\\\lambda(t-s)}}\",\n      \"derivation_latex\": \"Momentum is interpreted here as an exponentially weighted running balance of goal flow, a standard exponential-smoothing (EWMA) construction applied to the signed goal-rate process. Writing x_s=G^{for}_s-\\\\alpha G^{against}_s, the recursion M(t)=e^{-\\\\lambda\\\\Delta}M(t-\\\\Delta)+x_t follows directly from the geometric kernel. Normalisation by the kernel mass yields a dimensionless average comparable across teams with different match counts. The construction is mathematically equivalent to an EWMA of a signal with asymmetric weight \\\\alpha; it is not a validated forecasting formula in the cited literature for football. Its predictive value is an open empirical question.\",\n      \"variables\": [\n        {\"name\": \"M_i(t)\", \"meaning\": \"Unnormalised goal momentum of team i at time t\", \"unit\": \"goals\"},\n        {\"name\": \"\\\\tilde{M}_i\", \"meaning\": \"Normalised momentum (weighted average goal balance)\", \"unit\": \"goals per match\"},\n        {\"name\": \"G^{for}_{i,s}, G^{against}_{i,s}\", \"meaning\": \"Goals scored / conceded by team i in match s\", \"unit\": \"goals\"},\n        {\"name\": \"\\\\alpha\", \"meaning\": \"Asymmetry weight on conceded goals\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\lambda\", \"meaning\": \"Decay rate of momentum\", \"unit\": \"1/match or 1/day\"},\n        {\"name\": \"t, s\", \"meaning\": \"Current time and match timestamps\", \"unit\": \"matches or days\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\lambda\", \"role\": \"memory length of momentum\", \"typical_range\": \"0.05–0.3 per match (half-life ~2–14 matches)\"},\n        {\"name\": \"\\\\alpha\", \"role\": \"relative penalty of conceded goals\", \"typical_range\": \"0.8–1.2\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Goal flow is a stationary signal over the EWMA memory horizon.\",\n        \"Momentum is treated as a deterministic smoother; no latent-state inference is performed.\",\n        \"Serial dependence between matches is modelled only through the exponential kernel.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Order the team's matches chronologically up to time t.\",\n        \"2. For each match compute x_s=G^{for}_s-\\\\alpha G^{against}_s.\",\n        \"3. Compute M_i(t)=\\\\sum e^{-\\\\lambda(t-s)}x_s via the recursion.\",\n        \"4. Compute kernel mass K=\\\\sum e^{-\\\\lambda(t-s)} and normalise to \\\\tilde{M}_i.\",\n        \"5. Report \\\\tilde{M}_i with the number of matches used.\"\n      ],\n      \"required_data\": [\"Chronological goals scored and conceded per team per match\"],\n      \"applicability_conditions\": [\"At least several recent matches with goal data.\"],\n      \"edge_cases\": [\n        \"No prior matches: momentum undefined, must return null.\",\n        \"Very large \\\\lambda makes M depend only on the last match.\",\n        \"Score outliers (e.g. 7-0 results) inflate momentum unless capped.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Last three matches (most recent first): (3,1), (0,2), (2,2). \\\\alpha=1, \\\\lambda=0.2 per match.\",\n          \"steps\": \"x=(2,-2,0); weights e^{-0.2·0}=1, e^{-0.2}=0.819, e^{-0.4}=0.670. M=2(1)+(-2)(0.819)+0=2-1.638=0.362. K=1+0.819+0.670=2.489. \\\\tilde{M}=0.362/2.489=0.145.\",\n          \"expected\": \"Normalised momentum ≈ +0.15 goals per match, a weak positive trend.\"\n        }\n      ],\n      \"variants\": [\n        \"Separate EWMA of goals for and against, combined by difference.\",\n        \"Poisson-rate momentum using the Dixon-Coles time-decayed attack/defence parameters.\"\n      ],\n      \"limitations\": [\n        \"No established predictive validity in the peer-reviewed literature was located; treat as descriptive.\",\n        \"Confounded with opposition strength; does not adjust for schedule difficulty.\",\n        \"\\\\alpha and \\\\lambda are arbitrary without calibration.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Forecasting with exponential smoothing: the state space approach\", \"authors\": \"Hyndman, R. J., Koehler, A. B., Ord, J. K., Snyder, R. D.\", \"year\": 2008, \"doi\": \"10.1007/978-3-540-71918-2\", \"url\": \"https://doi.org/10.1007/978-3-540-71918-2\"},\n        {\"title\": \"Dixon and Coles model for football scores\", \"authors\": \"Dixon, M. J., Coles, S. G.\", \"year\": 1997, \"doi\": \"10.1111/1467-9876.00065\", \"url\": \"https://doi.org/10.1111/1467-9876.00065\"}\n      ],\n      \"dependencies\": [\"Exponential smoothing (EWMA)\", \"Time-decay weighting\", \"Schedule-adjusted strength models\"],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Whether momentum carries predictive information beyond team strength estimates.\",\n        \"Appropriate \\\\alpha and whether it should be asymmetric by venue.\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "58",
+        "formula_name": "Weighted Head-to-Head (Weighted H2H)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat{\\mu}^{H2H}_{i,j} = \\frac{\\sum_{k=1}^{K} w_k\\, g_{i,j,k}}{\\sum_{k=1}^{K} w_k}, \\qquad w_k = \\exp\\!\\left(-\\lambda\\,(t^{\\ast}-t_k)\\right)\\cdot \\omega_{c(k)}",
+        "derivation_latex": "Let the historical meetings between teams i and j be indexed k=1..K with ages \\Delta t_k = t^{\\ast}-t_k (in years) relative to forecast date t^{\\ast}, and goal differential g_{i,j,k}=G^{i}_k-G^{j}_k. A kernel-weighted estimator is the Nadaraya-Watson form applied to the time axis: \\hat{\\mu}=\\sum_k K_h(\\Delta t_k)g_k/\\sum_k K_h(\\Delta t_k), with exponential kernel K_\\lambda(\\Delta t)=e^{-\\lambda\\Delta t}. Multiplying by a competition-class weight \\omega_{c(k)} (e.g. domestic cup vs league, neutral vs home) adjusts for heterogeneous stakes. The estimator is consistent for the local mean under stationarity; bias increases with \\lambda small (oversmoothing) and variance increases with \\lambda large (few effective observations). The effective sample size is n_{eff}=(\\sum w_k)^2/\\sum w_k^2, used to form a shrinkage toward the prior mean via \\tilde{\\mu}=\\frac{n_{eff}\\hat{\\mu}+\\kappa\\mu_0}{n_{eff}+\\kappa}.",
+        "variables": [
+          {
+            "name": "\\hat{\\mu}^{H2H}_{i,j}",
+            "meaning": "Weighted expected goal differential of team i versus j",
+            "unit": "goals"
+          },
+          {
+            "name": "g_{i,j,k}",
+            "meaning": "Goal differential in the k-th historical meeting",
+            "unit": "goals"
+          },
+          {
+            "name": "t^{\\ast}",
+            "meaning": "Forecast reference date",
+            "unit": "years (or match-day index)"
+          },
+          {
+            "name": "t_k",
+            "meaning": "Date of k-th meeting",
+            "unit": "years"
+          },
+          {
+            "name": "\\lambda",
+            "meaning": "Time-decay rate",
+            "unit": "1/year"
+          },
+          {
+            "name": "\\omega_{c(k)}",
+            "meaning": "Competition/venue importance weight",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "n_{eff}",
+            "meaning": "Effective number of meetings",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\kappa",
+            "meaning": "Shrinkage pseudo-count",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\mu_0",
+            "meaning": "Prior expected goal differential (e.g. Elo-implied)",
+            "unit": "goals"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\lambda",
+            "role": "controls recency decay half-life t_{1/2}=\\ln 2/\\lambda",
+            "typical_range": "0.1–1.0 per year (half-life ~0.7–7 years)"
+          },
+          {
+            "name": "\\omega_c",
+            "role": "competition importance",
+            "typical_range": "0.5–1.5 relative to league = 1"
+          },
+          {
+            "name": "\\kappa",
+            "role": "shrinkage strength toward prior",
+            "typical_range": "3–20 effective matches"
+          },
+          {
+            "name": "K_{max}",
+            "role": "maximum number of meetings considered",
+            "typical_range": "5–15"
+          }
+        ],
+        "statistical_assumptions": [
+          "Goal differentials are approximately exchangeable conditional on the time-varying team strength.",
+          "Historical meetings are conditionally independent given latent strengths (may be violated by shared form/injuries).",
+          "Weights reflect recency and competition only; the kernel is correctly specified (exponential decay).",
+          "Local stationarity of the pairwise matchup effect over the lookback window."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Collect all meetings between i and j up to t^{\\ast}, retaining at most K_{max} most recent.",
+          "2. For each meeting compute age \\Delta t_k and goal differential g_{i,j,k}.",
+          "3. Assign competition weight \\omega_{c(k)} from a fixed lookup table.",
+          "4. Compute raw weights w_k=e^{-\\lambda\\Delta t_k}\\omega_{c(k)}.",
+          "5. Compute the weighted mean \\hat{\\mu}^{H2H}_{i,j}.",
+          "6. Compute n_{eff} from the weights.",
+          "7. Shrink toward the prior \\mu_0 with pseudo-count \\kappa to obtain \\tilde{\\mu}.",
+          "8. Return \\tilde{\\mu} and n_{eff} as a reliability indicator."
+        ],
+        "required_data": [
+          "Historical match results with dates, venues and competition identifiers",
+          "Goal totals for both teams per meeting",
+          "A prior strength estimate \\mu_0 (e.g. rating-difference-implied goals)"
+        ],
+        "applicability_conditions": [
+          "At least a few meetings exist; otherwise the estimator collapses to the prior.",
+          "Team identities are stable (no major squad reconstitution across the window)."
+        ],
+        "edge_cases": [
+          "Zero prior meetings: \\tilde{\\mu}=\\mu_0 exactly.",
+          "Very recent single meeting dominating weights: n_{eff}≈1, high variance.",
+          "Changes in ownership/manager invalidate stationarity; the window should be truncated.",
+          "Tied weights with opposing results produce near-zero estimates that mask true asymmetry."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Three meetings: (t_k, g_k, \\omega) = (2 yr ago, +1, 1.0), (4 yr ago, +2, 1.0), (6 yr ago, -1, 1.2). \\lambda=0.3, \\kappa=5, \\mu_0=0.4.",
+            "steps": "w_1=e^{-0.6}=0.549; w_2=e^{-1.2}=0.301; w_3=e^{-1.8}×1.2=0.198×1.2=0.238. \\sum w=1.088. \\sum wg = 0.549(1)+0.301(2)+0.238(-1)=0.549+0.602-0.238=0.913. \\hat{\\mu}=0.913/1.088=0.839. n_{eff}=(1.088)^2/(0.301+0.091+0.057)=1.184/0.449≈2.64. \\tilde{\\mu}=(2.64·0.839+5·0.4)/(2.64+5)=(2.215+2.0)/7.64=0.552.",
+            "expected": "Shrunk weighted H2H ≈ +0.55 goals, with n_{eff}≈2.6 indicating low reliability."
+          }
+        ],
+        "variants": [
+          "Gaussian kernel K(\\Delta t)=\\exp(-\\Delta t^2/2h^2) instead of exponential.",
+          "Bayesian hierarchical version treating the matchup effect as a random effect with variance \\sigma^2_{ij}.",
+          "Win/draw/loss weighted variant replacing g with ordinal outcome scores."
+        ],
+        "limitations": [
+          "Small samples are intrinsically noisy; shrinkage is heuristic unless \\kappa is estimated.",
+          "Ignores that team strength changes; mixes matchup effect with strength drift.",
+          "Parameters \\lambda, \\omega are chosen by convention rather than theory."
+        ],
+        "sources": [
+          {
+            "title": "Bayesian Data Analysis (3rd ed.)",
+            "authors": "Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A., Rubin, D. B.",
+            "year": 2013,
+            "doi": "10.1201/b16018",
+            "url": "https://doi.org/10.1201/b16018"
+          },
+          {
+            "title": "Kernel smoothing (Nadaraya-Watson estimator), in Wand & Jones 'Kernel Smoothing'",
+            "authors": "Wand, M. P., Jones, M. C.",
+            "year": 1995,
+            "doi": "10.1201/b14876",
+            "url": "https://doi.org/10.1201/b14876"
+          },
+          {
+            "title": "Dixon and Coles model for football scores",
+            "authors": "Dixon, M. J., Coles, S. G.",
+            "year": 1997,
+            "doi": "10.1111/1467-9876.00065",
+            "url": "https://doi.org/10.1111/1467-9876.00065"
+          }
+        ],
+        "dependencies": [
+          "Nadaraya-Watson kernel regression",
+          "Effective sample size theory",
+          "Empirical Bayes shrinkage",
+          "Time-decay weighting (Dixon-Coles)"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Optimal \\lambda and \\kappa calibrated from out-of-sample scoring rules.",
+          "Whether matchup-specific effects exist beyond what team strength explains."
+        ]
+      },
+      {
+        "slot_id": "59",
+        "formula_name": "Goal Momentum",
+        "formula_class": "INTERPRETATION_ONLY",
+        "equation_latex": "M_i(t) = \\sum_{s<t} e^{-\\lambda (t-s)}\\,\\big(G^{for}_{i,s}-\\alpha\\,G^{against}_{i,s}\\big), \\qquad \\tilde{M}_i = \\frac{M_i(t)}{\\sum_{s<t} e^{-\\lambda(t-s)}}",
+        "derivation_latex": "Momentum is interpreted here as an exponentially weighted running balance of goal flow, a standard exponential-smoothing (EWMA) construction applied to the signed goal-rate process. Writing x_s=G^{for}_s-\\alpha G^{against}_s, the recursion M(t)=e^{-\\lambda\\Delta}M(t-\\Delta)+x_t follows directly from the geometric kernel. Normalisation by the kernel mass yields a dimensionless average comparable across teams with different match counts. The construction is mathematically equivalent to an EWMA of a signal with asymmetric weight \\alpha; it is not a validated forecasting formula in the cited literature for football. Its predictive value is an open empirical question.",
+        "variables": [
+          {
+            "name": "M_i(t)",
+            "meaning": "Unnormalised goal momentum of team i at time t",
+            "unit": "goals"
+          },
+          {
+            "name": "\\tilde{M}_i",
+            "meaning": "Normalised momentum (weighted average goal balance)",
+            "unit": "goals per match"
+          },
+          {
+            "name": "G^{for}_{i,s}, G^{against}_{i,s}",
+            "meaning": "Goals scored / conceded by team i in match s",
+            "unit": "goals"
+          },
+          {
+            "name": "\\alpha",
+            "meaning": "Asymmetry weight on conceded goals",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\lambda",
+            "meaning": "Decay rate of momentum",
+            "unit": "1/match or 1/day"
+          },
+          {
+            "name": "t, s",
+            "meaning": "Current time and match timestamps",
+            "unit": "matches or days"
+          }
+        ],
+        "statistical_assumptions": [
+          "Goal flow is a stationary signal over the EWMA memory horizon.",
+          "Momentum is treated as a deterministic smoother; no latent-state inference is performed.",
+          "Serial dependence between matches is modelled only through the exponential kernel."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Order the team's matches chronologically up to time t.",
+          "2. For each match compute x_s=G^{for}_s-\\alpha G^{against}_s.",
+          "3. Compute M_i(t)=\\sum e^{-\\lambda(t-s)}x_s via the recursion.",
+          "4. Compute kernel mass K=\\sum e^{-\\lambda(t-s)} and normalise to \\tilde{M}_i.",
+          "5. Report \\tilde{M}_i with the number of matches used."
+        ],
+        "required_data": [
+          "Chronological goals scored and conceded per team per match"
+        ],
+        "applicability_conditions": [
+          "At least several recent matches with goal data."
+        ],
+        "edge_cases": [
+          "No prior matches: momentum undefined, must return null.",
+          "Very large \\lambda makes M depend only on the last match.",
+          "Score outliers (e.g. 7-0 results) inflate momentum unless capped."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Last three matches (most recent first): (3,1), (0,2), (2,2). \\alpha=1, \\lambda=0.2 per match.",
+            "steps": "x=(2,-2,0); weights e^{-0.2·0}=1, e^{-0.2}=0.819, e^{-0.4}=0.670. M=2(1)+(-2)(0.819)+0=2-1.638=0.362. K=1+0.819+0.670=2.489. \\tilde{M}=0.362/2.489=0.145.",
+            "expected": "Normalised momentum ≈ +0.15 goals per match, a weak positive trend."
+          }
+        ],
+        "variants": [
+          "Separate EWMA of goals for and against, combined by difference.",
+          "Poisson-rate momentum using the Dixon-Coles time-decayed attack/defence parameters."
+        ],
+        "limitations": [
+          "No established predictive validity in the peer-reviewed literature was located; treat as descriptive.",
+          "Confounded with opposition strength; does not adjust for schedule difficulty.",
+          "\\alpha and \\lambda are arbitrary without calibration."
+        ],
+        "sources": [
+          "title",
+          "Forecasting with exponential smoothing: the state space approach",
+          "authors",
+          "Hyndman, R. J., Koehler, A. B., Ord, J. K., Snyder, R. D.",
+          "year",
+          "doi",
+          "10.1007/978-3-540-71918-2",
+          "url",
+          "https://doi.org/10.1007/978-3-540-71918-2",
+          "title",
+          "Dixon and Coles model for football scores",
+          "authors",
+          "Dixon, M. J., Coles, S. G.",
+          "year",
+          "doi",
+          "10.1111/1467-9876.00065",
+          "url",
+          "https://doi.org/10.1111/1467-9876.00065"
+        ],
+        "dependencies": [
+          "Exponential smoothing (EWMA)",
+          "Time-decay weighting",
+          "Schedule-adjusted strength models"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Whether momentum carries predictive information beyond team strength estimates.",
+          "Appropriate \\alpha and whether it should be asymmetric by venue."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061597-yWoGQjkKm8XCViCA4FjX",
+    "provider_usage": {
+      "prompt_tokens": 1741,
+      "completion_tokens": 5422,
+      "total_tokens": 7163,
+      "cost": 0.0028851,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0028851,
+        "upstream_inference_prompt_cost": 0.0001741,
+        "upstream_inference_completions_cost": 0.002711
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1741,
+    "output": 5422,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00288510",
+  "cache_fingerprint": "f3ef5d7a806aee858b1a165b7b01d10dd4ce782eebdb10fe7baec873bb92281a",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

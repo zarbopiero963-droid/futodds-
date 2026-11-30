@@ -1,0 +1,474 @@
+{
+  "consultation_id": "pass2__scientific_batch:AI01-AI02__google_gemini-2.5-flash__8644aa64a8286614",
+  "batch_id": "scientific_batch:AI01-AI02",
+  "slot_ids": [
+    "AI01",
+    "AI02"
+  ],
+  "model_id": "google/gemini-2.5-flash",
+  "model_name": "Google: Gemini 2.5 Flash",
+  "consulted_at_utc": "2026-11-30T18:28:41.601135+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:28:41.601135+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"SCIENTIFIC_COMPONENT\",\n  \"category\": \"Advanced Artificial Intelligence\",\n  \"batch_id\": \"scientific_batch:AI01-AI02\",\n  \"batch_kind\": \"scientific_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"AI01\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Advanced Artificial Intelligence\",\n      \"name\": \"Temporal Transformer\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"AI02\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Advanced Artificial Intelligence\",\n      \"name\": \"LSTM Networks\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"AI01\",\n      \"formula_name\": \"Temporal Transformer\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\n\\\\text{Attention}(Q, K, V) &= \\\\text{softmax}\\\\left(\\\\frac{QK^T}{\\\\sqrt{d_k}}\\\\right)V \\\\\\\\\\n\\\\text{MultiHead}(Q, K, V) &= \\\\text{Concat}(\\\\text{head}_1, \\\\dots, \\\\text{head}_h)W^O \\\\\\\\\\n\\\\text{where head}_i &= \\\\text{Attention}(QW_i^Q, KW_i^K, VW_i^V) \\\\\\\\\\n\\\\text{Transformer Block}(X) &= \\\\text{LayerNorm}(X + \\\\text{MultiHead}(X, X, X)) \\\\\\\\\\n&\\\\quad + \\\\text{LayerNorm}(\\\\text{MultiHead}(X, X, X) + \\\\text{FFN}(\\\\text{MultiHead}(X, X, X))) \\\\\\\\\\n\\\\text{FFN}(x) &= \\\\max(0, xW_1 + b_1)W_2 + b_2\\n\\\\end{aligned}\",\n      \"derivation_latex\": \"The Temporal Transformer extends the original Transformer architecture (Vaswani et al., 2017) to sequential data, where the 'temporal' aspect implies that the input sequence elements are ordered in time. The core innovation is the self-attention mechanism, which allows the model to weigh the importance of different parts of the input sequence when processing each element. Unlike recurrent neural networks (RNNs) or LSTMs, Transformers process all elements of the sequence in parallel, relying on positional encodings to inject information about the relative or absolute position of tokens in the sequence.\\n\\n1.  **Scaled Dot-Product Attention**: This is the fundamental building block. For a given query $Q$, keys $K$, and values $V$, the attention score is computed by taking the dot product of $Q$ with $K^T$. This measures the similarity between the query and each key. The scores are then scaled by $\\\\sqrt{d_k}$ to prevent the dot products from growing too large, which can push the softmax function into regions with extremely small gradients. The softmax function then normalizes these scores into a probability distribution, indicating how much attention each value should receive. Finally, these probabilities are multiplied by the values $V$ to produce the output. Mathematically, this is $\\\\text{softmax}\\\\left(\\\\frac{QK^T}{\\\\sqrt{d_k}}\\\\right)V$.\\n\\n2.  **Multi-Head Attention**: Instead of performing a single attention function, Multi-Head Attention linearly projects the queries, keys, and values $h$ times with different, learned linear projections. For each 'head' $i$, we have $QW_i^Q, KW_i^K, VW_i^V$. The attention function is then applied in parallel to these projected versions. The outputs from these $h$ attention heads are then concatenated and once again linearly projected to form the final output. This allows the model to jointly attend to information from different representation subspaces at different positions.\\n\\n3.  **Positional Encoding**: Since the self-attention mechanism is permutation-invariant (it doesn't inherently understand the order of elements), positional encodings are added to the input embeddings. These are typically sine and cosine functions of different frequencies, allowing the model to learn relative positions. For a position $pos$ and dimension $i$:\\n    $PE_{(pos, 2i)} = \\\\sin(pos / 10000^{2i/d_{\\\\text{model}}})$\\n    $PE_{(pos, 2i+1)} = \\\\cos(pos / 10000^{2i/d_{\\\\text{model}}})$\\n    These encodings are added directly to the input embeddings before they enter the first Transformer block.\\n\\n4.  **Feed-Forward Networks (FFN)**: Each Multi-Head Attention output is followed by a position-wise fully connected feed-forward network, which is applied identically and independently to each position. This typically consists of two linear transformations with a ReLU activation in between: $\\\\text{FFN}(x) = \\\\max(0, xW_1 + b_1)W_2 + b_2$.\\n\\n5.  **Residual Connections and Layer Normalization**: Each sub-layer (Multi-Head Attention and FFN) in the Transformer block has a residual connection around it, followed by layer normalization. That is, the output of each sub-layer is $\\\\text{LayerNorm}(x + \\\\text{Sublayer}(x))$. Residual connections help with gradient flow in deep networks, and layer normalization stabilizes training by normalizing the inputs to the next layer across the features dimension.\\n\\nFor temporal data, the input sequence $X = (x_1, x_2, \\\\dots, x_T)$ is first embedded, and then positional encodings are added. This combined representation then passes through a stack of $N$ identical Transformer blocks. The 'temporal' aspect is primarily handled by the positional encodings and the ability of self-attention to capture long-range dependencies across time steps.\",\n      \"variables\": [\n        { \"name\": \"$Q$\", \"meaning\": \"Query matrix\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$K$\", \"meaning\": \"Key matrix\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$V$\", \"meaning\": \"Value matrix\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$d_k$\", \"meaning\": \"Dimension of keys (and queries)\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$h$\", \"meaning\": \"Number of attention heads\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$W_i^Q, W_i^K, W_i^V$\", \"meaning\": \"Weight matrices for linear projections of queries, keys, values for head $i$\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$W^O$\", \"meaning\": \"Output weight matrix for Multi-Head Attention\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$X$\", \"meaning\": \"Input sequence embedding (or output of previous layer)\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$W_1, b_1, W_2, b_2$\", \"meaning\": \"Weight matrices and bias vectors for the Feed-Forward Network\", \"unit\": \"dimensionless\" }\n      ],\n      \"parameters_hyperparameters\": [\n        { \"name\": \"$d_{\\\\text{model}}$\", \"role\": \"Hyperparameter\", \"typical_range\": \"256-1024\" },\n        { \"name\": \"$d_k$\", \"role\": \"Hyperparameter\", \"typical_range\": \"$d_{\\\\text{model}}/h$\" },\n        { \"name\": \"$d_v$\", \"role\": \"Hyperparameter\", \"typical_range\": \"$d_{\\\\text{model}}/h$\" },\n        { \"name\": \"$h$\", \"role\": \"Hyperparameter\", \"typical_range\": \"4-16\" },\n        { \"name\": \"$N$\", \"role\": \"Hyperparameter\", \"typical_range\": \"2-12 (number of encoder/decoder layers)\" },\n        { \"name\": \"Dropout rate\", \"role\": \"Hyperparameter\", \"typical_range\": \"0.1-0.3\" },\n        { \"name\": \"Learning rate\", \"role\": \"Hyperparameter\", \"typical_range\": \"1e-5 - 1e-3\" }\n      ],\n      \"statistical_assumptions\": [\n        \"The input sequence elements are conditionally independent given their context, as captured by the attention mechanism.\",\n        \"The positional encodings adequately convey temporal order information.\",\n        \"The underlying data generating process exhibits long-range dependencies that can be captured by self-attention.\",\n        \"The data can be represented effectively in an embedding space.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. **Input Embedding**: Convert each element $x_t$ of the input sequence $X = (x_1, \\\\dots, x_T)$ into a dense vector embedding. Let this be $E = (e_1, \\\\dots, e_T)$.\",\n        \"2. **Positional Encoding**: Generate positional encodings $PE = (pe_1, \\\\dots, pe_T)$ based on the position of each element. Add these to the input embeddings: $X_0 = E + PE$.\",\n        \"3. **Transformer Blocks (Encoder)**: Pass $X_0$ through a stack of $N$ identical Transformer blocks. Each block consists of:\",\n        \"   a. **Multi-Head Self-Attention**: For each head $i$, compute $Q_i = X_{in}W_i^Q$, $K_i = X_{in}W_i^K$, $V_i = X_{in}W_i^V$. Compute $\\\\text{head}_i = \\\\text{softmax}\\\\left(\\\\frac{Q_i K_i^T}{\\\\sqrt{d_k}}\\\\right)V_i$. Concatenate heads: $\\\\text{Concat}(\\\\text{head}_1, \\\\dots, \\\\text{head}_h)$. Apply final linear projection: $\\\\text{MultiHead}(X_{in}) = \\\\text{Concat}(\\\\text{head}_1, \\\\dots, \\\\text{head}_h)W^O$.\",\n        \"   b. **Add & LayerNorm 1**: Apply residual connection and layer normalization: $X_{attn} = \\\\text{LayerNorm}(X_{in} + \\\\text{MultiHead}(X_{in}))$.\",\n        \"   c. **Feed-Forward Network**: Apply a position-wise FFN: $X_{ffn} = \\\\text{FFN}(X_{attn})$.\",\n        \"   d. **Add & LayerNorm 2**: Apply residual connection and layer normalization: $X_{out} = \\\\text{LayerNorm}(X_{attn} + X_{ffn})$. This $X_{out}$ becomes $X_{in}$ for the next block.\",\n        \"4. **Output Layer**: Apply a final linear layer and softmax (for classification) or another appropriate head for the specific task (e.g., regression, sequence generation) to the output of the last Transformer block.\"\n      ],\n      \"required_data\": [\n        \"Sequential data (e.g., time series, text, event logs) where the order of elements is meaningful.\",\n        \"A vocabulary or embedding mapping for discrete input elements (if applicable).\",\n        \"Labels or target values for supervised learning tasks.\"\n      ],\n      \"applicability_conditions\": [\n        \"The sequence length is manageable, as self-attention complexity is quadratic with sequence length.\",\n        \"Sufficient data is available for training, as Transformers are typically data-hungry.\",\n        \"The task benefits from capturing long-range dependencies within the sequence.\",\n        \"Parallel computation resources are available for efficient training.\"\n      ],\n      \"edge_cases\": [\n        \"**Very long sequences**: The quadratic complexity of self-attention ($O(T^2 \\\\cdot d_{\\\\text{model}})$) with respect to sequence length $T$ makes it computationally expensive and memory-intensive for very long sequences. This can lead to out-of-memory errors or prohibitively slow training.\",\n        \"**Short sequences**: For extremely short sequences, the overhead of the Transformer architecture might outweigh the benefits, and simpler models might perform comparably or better.\",\n        \"**Lack of positional information**: If positional encodings are omitted or poorly designed, the model loses its ability to understand sequence order, effectively treating the input as a bag of elements.\",\n        \"**Data scarcity**: Transformers require large datasets to learn effective representations due to their high number of parameters. Performance can degrade significantly with limited data.\",\n        \"**Numerical instability**: The scaling factor $\\\\sqrt{d_k}$ is crucial. If $d_k$ is very small or very large, it can lead to vanishing or exploding gradients in the softmax input. Large values in $QK^T$ can also lead to numerical overflow before softmax.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Consider a simplified single-head attention mechanism for a sequence of 3 elements, each with an embedding dimension of 2. Let $Q, K, V$ be 3x2 matrices. $d_k = 2$.\",\n          \"steps\": \"Let $Q = \\\\begin{pmatrix} 1 & 0 \\\\\\\\ 0 & 1 \\\\\\\\ 1 & 1 \\\\end{pmatrix}$, $K = \\\\begin{pmatrix} 1 & 1 \\\\\\\\ 0 & 1 \\\\\\\\ 1 & 0 \\\\end{pmatrix}$, $V = \\\\begin{pmatrix} 2 & 1 \\\\\\\\ 1 & 2 \\\\\\\\ 3 & 3 \\\\end{pmatrix}$.\\n\\n1.  **Compute $QK^T$**: \\n    $QK^T = \\\\begin{pmatrix} 1 & 0 \\\\\\\\ 0 & 1 \\\\\\\\ 1 & 1 \\\\end{pmatrix} \\\\begin{pmatrix} 1 & 0 & 1 \\\\\\\\ 1 & 1 & 0 \\\\end{pmatrix} = \\\\begin{pmatrix} 1 & 0 & 1 \\\\\\\\ 1 & 1 & 0 \\\\\\\\ 2 & 1 & 1 \\\\end{pmatrix}$\\n\\n2.  **Scale by $\\\\sqrt{d_k}$**: $\\\\sqrt{2} \\\\approx 1.414$\\n    $\\\\frac{QK^T}{\\\\sqrt{d_k}} = \\\\frac{1}{1.414} \\\\begin{pmatrix} 1 & 0 & 1 \\\\\\\\ 1 & 1 & 0 \\\\\\\\ 2 & 1 & 1 \\\\end{pmatrix} \\\\approx \\\\begin{pmatrix} 0.707 & 0 & 0.707 \\\\\\\\ 0.707 & 0.707 & 0 \\\\\\\\ 1.414 & 0.707 & 0.707 \\\\end{pmatrix}$\\n\\n3.  **Apply softmax row-wise**: \\n    For row 1: $\\\\text{softmax}(0.707, 0, 0.707) = (e^{0.707}, e^0, e^{0.707}) / (e^{0.707} + e^0 + e^{0.707}) \\\\approx (2.028, 1, 2.028) / 5.056 \\\\approx (0.401, 0.198, 0.401)$\\n    For row 2: $\\\\text{softmax}(0.707, 0.707, 0) = (e^{0.707}, e^{0.707}, e^0) / (e^{0.707} + e^{0.707} + e^0) \\\\approx (2.028, 2.028, 1) / 5.056 \\\\approx (0.401, 0.401, 0.198)$\\n    For row 3: $\\\\text{softmax}(1.414, 0.707, 0.707) = (e^{1.414}, e^{0.707}, e^{0.707}) / (e^{1.414} + e^{0.707} + e^{0.707}) \\\\approx (4.112, 2.028, 2.028) / 8.168 \\\\approx (0.503, 0.248, 0.248)$\\n    Let $A = \\\\begin{pmatrix} 0.401 & 0.198 & 0.401 \\\\\\\\ 0.401 & 0.401 & 0.198 \\\\\\\\ 0.503 & 0.248 & 0.248 \\\\end{pmatrix}$\\n\\n4.  **Multiply by $V$**: \\n    $\\\\text{Attention}(Q, K, V) = A V = \\\\begin{pmatrix} 0.401 & 0.198 & 0.401 \\\\\\\\ 0.401 & 0.401 & 0.198 \\\\\\\\ 0.503 & 0.248 & 0.248 \\\\end{pmatrix} \\\\begin{pmatrix} 2 & 1 \\\\\\\\ 1 & 2 \\\\\\\\ 3 & 3 \\\\end{pmatrix}$\\n    Row 1: $(0.401 \\\\cdot 2 + 0.198 \\\\cdot 1 + 0.401 \\\\cdot 3, 0.401 \\\\cdot 1 + 0.198 \\\\cdot 2 + 0.401 \\\\cdot 3) = (0.802 + 0.198 + 1.203, 0.401 + 0.396 + 1.203) = (2.203, 2.000)$\\n    Row 2: $(0.401 \\\\cdot 2 + 0.401 \\\\cdot 1 + 0.198 \\\\cdot 3, 0.401 \\\\cdot 1 + 0.401 \\\\cdot 2 + 0.198 \\\\cdot 3) = (0.802 + 0.401 + 0.594, 0.401 + 0.802 + 0.594) = (1.797, 1.797)$\\n    Row 3: $(0.503 \\\\cdot 2 + 0.248 \\\\cdot 1 + 0.248 \\\\cdot 3, 0.503 \\\\cdot 1 + 0.248 \\\\cdot 2 + 0.248 \\\\cdot 3) = (1.006 + 0.248 + 0.744, 0.503 + 0.496 + 0.744) = (1.998, 1.743)$\",\n          \"expected\": \"$\\\\text{Attention}(Q, K, V) \\\\approx \\\\begin{pmatrix} 2.203 & 2.000 \\\\\\\\ 1.797 & 1.797 \\\\\\\\ 1.998 & 1.743 \\\\end{pmatrix}$\"\n        }\n      ],\n      \"variants\": [\n        \"**Encoder-Decoder Transformer**: The original architecture for sequence-to-sequence tasks, consisting of an encoder (as described above) and a decoder. The decoder uses masked self-attention (to prevent attending to future tokens) and cross-attention (to attend to the encoder's output).\",\n        \"**Generative Pre-trained Transformer (GPT)**: A decoder-only Transformer architecture, primarily used for language generation. It uses masked self-attention to predict the next token in a sequence.\",\n        \"**Bidirectional Encoder Representations from Transformers (BERT)**: An encoder-only Transformer architecture, pre-trained on masked language modeling and next sentence prediction tasks. It uses full self-attention (not masked) and is fine-tuned for various downstream tasks.\",\n        \"**Long-range Transformers (e.g., Longformer, Reformer, Performer)**: Variants designed to address the quadratic complexity of self-attention for very long sequences, often by using sparse attention patterns, locality-sensitive hashing, or linear attention mechanisms.\",\n        \"**Time Series Transformers**: Specific adaptations for time series data, often incorporating specialized positional encodings (e.g., learnable, Fourier features), or integrating with other time series models (e.g., ARIMA, state-space models) for hybrid approaches.\"\n      ],\n      \"limitations\": [\n        \"**Computational Cost**: Quadratic complexity of self-attention with respect to sequence length ($O(T^2)$) makes it expensive for very long sequences.\",\n        \"**Memory Footprint**: Storing attention weights and intermediate activations also scales quadratically, leading to high memory consumption.\",\n        \"**Data Hunger**: Requires large amounts of data for effective training due to the high number of parameters.\",\n        \"**Interpretability**: While attention weights can offer some insight, the overall deep architecture can still be a black box, making it challenging to fully understand its decision-making process.\",\n        \"**Inductive Bias**: Lacks the strong inductive biases of CNNs (locality, translation invariance) or RNNs (sequential processing, shared weights over time), requiring more data to learn these properties.\",\n        \"**Positional Encoding Sensitivity**: The choice and implementation of positional encodings can significantly impact performance, especially for novel sequence lengths or patterns not seen during training.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Attention Is All You Need\",\n          \"authors\": [\"Ashish Vaswani\", \"Noam Shazeer\", \"Niki Parmar\", \"Jakob Uszkoreit\", \"Llion Jones\", \"Aidan N. Gomez\", \"Łukasz Kaiser\", \"Illia Polosukhin\"],\n          \"year\": 2017,\n          \"doi\": \"10.48550/arXiv.1706.03762\",\n          \"url\": \"https://arxiv.org/abs/1706.03762\"\n        },\n        {\n          \"title\": \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\",\n          \"authors\": [\"Jacob Devlin\", \"Ming-Wei Chang\", \"Kenton Lee\", \"Kristina Toutanova\"],\n          \"year\": 2018,\n          \"doi\": \"10.48550/arXiv.1810.04805\",\n          \"url\": \"https://arxiv.org/abs/1810.04805\"\n        },\n        {\n          \"title\": \"Generative Pre-training of a Transformer\",\n          \"authors\": [\"Alec Radford\", \"Karthik Narasimhan\", \"Tim Salimans\", \"Ilya Sutskever\"],\n          \"year\": 2018,\n          \"url\": \"https://cdn.openai.com/research-covers/language-unsupervised/language_unsupervised_report.pdf\"\n        }\n      ],\n      \"dependencies\": [\n        \"Neural Networks (specifically Feed-Forward Networks)\",\n        \"Softmax function\",\n        \"Layer Normalization\",\n        \"Residual Connections\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to effectively handle extremely long sequences (e.g., millions of time steps) without prohibitive computational cost?\",\n        \"Can Transformers be made more sample-efficient, reducing their reliance on massive datasets?\",\n        \"What are the optimal positional encoding schemes for various types of temporal data (e.g., irregular time series, multi-modal sequences)?\",\n        \"How to better integrate inductive biases specific to certain temporal domains (e.g., causality, periodicity) into the Transformer architecture?\"\n      ]\n    },\n    {\n      \"slot_id\": \"AI02\",\n      \"formula_name\": \"LSTM Networks\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\nf_t &= \\\\sigma(W_f \\\\cdot [h_{t-1}, x_t] + b_f) \\\\quad \\\\text{(Forget Gate)} \\\\\\\\\\ni_t &= \\\\sigma(W_i \\\\cdot [h_{t-1}, x_t] + b_i) \\\\quad \\\\text{(Input Gate)} \\\\\\\\\\n\\\\tilde{C}_t &= \\\\tanh(W_C \\\\cdot [h_{t-1}, x_t] + b_C) \\\\quad \\\\text{(Candidate Cell State)} \\\\\\\\\\nC_t &= f_t \\\\odot C_{t-1} + i_t \\\\odot \\\\tilde{C}_t \\\\quad \\\\text{(Cell State Update)} \\\\\\\\\\no_t &= \\\\sigma(W_o \\\\cdot [h_{t-1}, x_t] + b_o) \\\\quad \\\\text{(Output Gate)} \\\\\\\\\\nh_t &= o_t \\\\odot \\\\tanh(C_t) \\\\quad \\\\text{(Hidden State Update)}\\n\\\\end{aligned}\",\n      \"derivation_latex\": \"Long Short-Term Memory (LSTM) networks are a type of Recurrent Neural Network (RNN) designed to overcome the vanishing and exploding gradient problems that plague standard RNNs when learning long-term dependencies. The core idea behind LSTMs is the introduction of a 'cell state' ($C_t$) that runs through the entire sequence, acting as a memory. This cell state is regulated by several 'gates' that control the flow of information into and out of the cell.\\n\\n1.  **The Cell State ($C_t$)**: This is the key to LSTMs. It acts like a conveyor belt, carrying information across many time steps. Information can be added to or removed from the cell state via the gates.\\n\\n2.  **Forget Gate ($f_t$)**: This gate decides what information from the previous cell state $C_{t-1}$ should be thrown away. It takes the previous hidden state $h_{t-1}$ and the current input $x_t$, concatenates them, and passes them through a sigmoid function. The output is a vector of numbers between 0 and 1, where 0 means 'completely forget' and 1 means 'completely keep'.\\n    $f_t = \\\\sigma(W_f \\\\cdot [h_{t-1}, x_t] + b_f)$\\n\\n3.  **Input Gate ($i_t$) and Candidate Cell State ($\\\\tilde{C}_t$)**: This step decides what new information to store in the cell state. It has two parts:\\n    *   The **Input Gate ($i_t$)** is a sigmoid layer that decides which values we'll update. It outputs values between 0 and 1.\\n        $i_t = \\\\sigma(W_i \\\\cdot [h_{t-1}, x_t] + b_i)$\\n    *   The **Candidate Cell State ($\\\\tilde{C}_t$)** is a tanh layer that creates a vector of new candidate values that could be added to the state. It outputs values between -1 and 1.\\n        $\\\\tilde{C}_t = \\\\tanh(W_C \\\\cdot [h_{t-1}, x_t] + b_C)$\\n\\n4.  **Update Cell State ($C_t$)**: Now, the old cell state $C_{t-1}$ is updated to the new cell state $C_t$. First, the old state is multiplied by the forget gate $f_t$, effectively forgetting the information we decided to forget. Then, the output of the input gate $i_t$ is multiplied by the candidate cell state $\\\\tilde{C}_t$, and this product is added to the result of the forget operation. This adds the new information we decided to keep.\\n    $C_t = f_t \\\\odot C_{t-1} + i_t \\\\odot \\\\tilde{C}_t$\\n    (where $\\\\odot$ denotes element-wise multiplication)\\n\\n5.  **Output Gate ($o_t$) and Hidden State ($h_t$)**: Finally, the output $h_t$ is determined. This gate decides what parts of the cell state we're going to output. First, a sigmoid layer (the **Output Gate $o_t$**) decides which parts of the cell state to output.\\n    $o_t = \\\\sigma(W_o \\\\cdot [h_{t-1}, x_t] + b_o)$\\n    Then, the cell state $C_t$ is passed through a tanh function (to push the values between -1 and 1) and multiplied element-wise by the output of the sigmoid gate. This gives the new hidden state $h_t$, which is the output of the LSTM unit at this time step and also serves as input to the next time step.\\n    $h_t = o_t \\\\odot \\\\tanh(C_t)$\\n\\nThis intricate gating mechanism allows LSTMs to selectively remember or forget information over long sequences, making them highly effective for tasks involving long-term dependencies, such as natural language processing, speech recognition, and time series prediction.\",\n      \"variables\": [\n        { \"name\": \"$x_t$\", \"meaning\": \"Input vector at time step $t$\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$h_t$\", \"meaning\": \"Hidden state vector at time step $t$ (output of the LSTM unit)\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$C_t$\", \"meaning\": \"Cell state vector at time step $t$\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$f_t$\", \"meaning\": \"Forget gate vector at time step $t$\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$i_t$\", \"meaning\": \"Input gate vector at time step $t$\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$\\\\tilde{C}_t$\", \"meaning\": \"Candidate cell state vector at time step $t$\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$o_t$\", \"meaning\": \"Output gate vector at time step $t$\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$W_f, W_i, W_C, W_o$\", \"meaning\": \"Weight matrices for the respective gates and candidate cell state\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$b_f, b_i, b_C, b_o$\", \"meaning\": \"Bias vectors for the respective gates and candidate cell state\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$\\\\sigma$\", \"meaning\": \"Sigmoid activation function: $\\\\sigma(x) = 1 / (1 + e^{-x})$\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$\\\\tanh$\", \"meaning\": \"Hyperbolic tangent activation function\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$[h_{t-1}, x_t]$\", \"meaning\": \"Concatenation of the previous hidden state and current input\", \"unit\": \"dimensionless\" },\n        { \"name\": \"$\\\\odot$\", \"meaning\": \"Element-wise product (Hadamard product)\", \"unit\": \"dimensionless\" }\n      ],\n      \"parameters_hyperparameters\": [\n        { \"name\": \"Hidden state size ($D_h$)\", \"role\": \"Hyperparameter\", \"typical_range\": \"32-512\" },\n        { \"name\": \"Number of layers\", \"role\": \"Hyperparameter\", \"typical_range\": \"1-4\" },\n        { \"name\": \"Dropout rate\", \"role\": \"Hyperparameter\", \"typical_range\": \"0.1-0.5\" },\n        { \"name\": \"Learning rate\", \"role\": \"Hyperparameter\", \"typical_range\": \"1e-4 - 1e-2\" },\n        { \"name\": \"Weight matrices ($W$)\", \"role\": \"Parameter\", \"typical_range\": \"Initialized randomly (e.g., Xavier, Glorot)\" },\n        { \"name\": \"Bias vectors ($b$)\", \"role\": \"Parameter\", \"typical_range\": \"Initialized to zeros or small constants (e.g., forget gate bias often initialized to 1 to prevent initial forgetting)\" }\n      ],\n      \"statistical_assumptions\": [\n        \"The input sequence elements are conditionally dependent on previous elements, and these dependencies can be captured by the recurrent structure.\",\n        \"The underlying data generating process exhibits temporal dependencies, potentially long-range.\",\n        \"The data can be represented effectively in a vector space.\",\n        \"The Markovian assumption for the hidden state: $P(h_t | h_{t-1}, x_t) = P(h_t | h_{t-1}, x_t, h_{t-2}, x_{t-1}, \\\\dots)$ is implicitly relaxed by the cell state, allowing information to persist over longer durations than a simple RNN.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. **Initialization**: Initialize $h_0$ and $C_0$ (typically to zero vectors of appropriate dimension).\",\n        \"2. **Iterate through sequence**: For each time step $t$ from 1 to $T$ (sequence length):\",\n        \"   a. **Concatenate inputs**: Form the combined input vector $[h_{t-1}, x_t]$.\",\n        \"   b. **Compute Forget Gate**: Calculate $f_t = \\\\sigma(W_f \\\\cdot [h_{t-1}, x_t] + b_f)$.\",\n        \"   c. **Compute Input Gate**: Calculate $i_t = \\\\sigma(W_i \\\\cdot [h_{t-1}, x_t] + b_i)$.\",\n        \"   d. **Compute Candidate Cell State**: Calculate $\\\\tilde{C}_t = \\\\tanh(W_C \\\\cdot [h_{t-1}, x_t] + b_C)$.\",\n        \"   e. **Update Cell State**: Calculate $C_t = f_t \\\\odot C_{t-1} + i_t \\\\odot \\\\tilde{C}_t$.\",\n        \"   f. **Compute Output Gate**: Calculate $o_t = \\\\sigma(W_o \\\\cdot [h_{t-1}, x_t] + b_o)$.\",\n        \"   g. **Update Hidden State**: Calculate $h_t = o_t \\\\odot \\\\tanh(C_t)$.\",\n        \"3. **Output Layer**: After processing the entire sequence (or at each time step, depending on the task), apply a final linear layer and activation function (e.g., softmax for classification, linear for regression) to the final hidden state $h_T$ (or to each $h_t$) to produce the task-specific output.\"\n      ],\n      \"required_data\": [\n        \"Sequential data (e.g., time series, text, speech, event logs) where the order of elements is crucial.\",\n        \"A vocabulary or embedding mapping for discrete input elements (if applicable).\",\n        \"Labels or target values for supervised learning tasks.\"\n      ],\n      \"applicability_conditions\": [\n        \"The task involves learning long-term dependencies in sequential data.\",\n        \"The sequence length is moderate, as LSTMs still suffer from computational costs that scale linearly with sequence length and can struggle with extremely long sequences due to vanishing/exploding gradients, albeit less severely than vanilla RNNs.\",\n        \"Sufficient data is available for training, as LSTMs have a significant number of parameters.\"\n      ],\n      \"edge_cases\": [\n        \"**Vanishing/Exploding Gradients**: While LSTMs mitigate this, they are not entirely immune, especially in very deep or very long sequences. Gradient clipping is often used.\",\n        \"**Long Sequences**: For extremely long sequences, LSTMs can still struggle to maintain relevant information over hundreds or thousands of time steps, and their sequential nature makes parallelization difficult across time steps.\",\n        \"**Computational Cost**: Processing sequences sequentially means that computation cannot be fully parallelized across time steps, leading to slower training compared to parallel architectures like Transformers for long sequences.\",\n        \"**Overfitting**: With many parameters, LSTMs can easily overfit small datasets. Regularization techniques like dropout are essential.\",\n        \"**Initialization Sensitivity**: The initial values of weights and biases (especially the forget gate bias) can significantly impact training stability and performance.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Consider a single LSTM cell with input $x_t = [0.5]$, previous hidden state $h_{t-1} = [0.2]$, and previous cell state $C_{t-1} = [0.3]$. All weights and biases are 1-dimensional for simplicity. Let $W_f = 0.6, b_f = 0.1$; $W_i = 0.7, b_i = 0.2$; $W_C = 0.8, b_C = 0.3$; $W_o = 0.9, b_o = 0.4$. Assume concatenation $[h_{t-1}, x_t]$ means simple addition for this 1D example.\",\n          \"steps\": \"Let $h_{t-1} + x_t = 0.2 + 0.5 = 0.7$.\\n\\n1.  **Forget Gate**: $f_t = \\\\sigma(0.6 \\\\cdot 0.7 + 0.1) = \\\\sigma(0.42 + 0.1) = \\\\sigma(0.52) \\\\approx 0.627$\\n\\n2.  **Input Gate**: $i_t = \\\\sigma(0.7 \\\\cdot 0.7 + 0.2) = \\\\sigma(0.49 + 0.2) = \\\\sigma(0.69) \\\\approx 0.666$\\n\\n3.  **Candidate Cell State**: $\\\\tilde{C}_t = \\\\tanh(0.8 \\\\cdot 0.7 + 0.3) = \\\\tanh(0.56 + 0.3) = \\\\tanh(0.86) \\\\approx 0.697$\\n\\n4.  **Update Cell State**: $C_t = f_t \\\\odot C_{t-1} + i_t \\\\odot \\\\tilde{C}_t = 0.627 \\\\cdot 0.3 + 0.666 \\\\cdot 0.697 = 0.1881 + 0.464382 \\\\approx 0.652$\\n\\n5.  **Output Gate**: $o_t = \\\\sigma(0.9 \\\\cdot 0.7 + 0.4) = \\\\sigma(0.63 + 0.4) = \\\\sigma(1.03) \\\\approx 0.737$\\n\\n6.  **Update Hidden State**: $h_t = o_t \\\\odot \\\\tanh(C_t) = 0.737 \\\\odot \\\\tanh(0.652) = 0.737 \\\\odot 0.574 \\\\approx 0.423$\",\n          \"expected\": \"The new cell state $C_t \\\\approx 0.652$ and new hidden state $h_t \\\\approx 0.423$.\"\n        }\n      ],\n      \"variants\": [\n        \"**Bidirectional LSTMs (BiLSTMs)**: Process the input sequence in both forward and backward directions, concatenating the hidden states from both directions to capture context from both past and future elements.\",\n        \"**Stacked LSTMs**: Multiple LSTM layers are stacked on top of each other, where the output of one layer serves as the input to the next layer. This allows the network to learn higher-level representations of the sequence.\",\n        \"**Gated Recurrent Units (GRUs)**: A simpler variant of LSTMs that combine the forget and input gates into a single 'update gate' and merge the cell state and hidden state. GRUs have fewer parameters and are computationally less expensive, often performing comparably to LSTMs on many tasks.\",\n        \"**peephole LSTMs**: Allow the gates to 'look' at the cell state, adding connections from the cell state to the gates. For example, $f_t = \\\\sigma(W_f \\\\cdot [h_{t-1}, x_t] + V_f \\\\cdot C_{t-1} + b_f)$.\",\n        \"**Convolutional LSTMs (ConvLSTMs)**: Replace the matrix multiplications in the LSTM equations with convolutional operations, making them suitable for spatio-temporal data like video frames or grid-based time series.\"\n      ],\n      \"limitations\": [\n        \"**Sequential Processing**: LSTMs process data sequentially, which prevents full parallelization across time steps, making them slower to train than parallel architectures like Transformers for long sequences.\",\n        \"**Computational Cost**: While better than vanilla RNNs, LSTMs still have a significant number of parameters and computational operations per time step, leading to higher computational demands than simpler models.\",\n        \"**Long-Range Dependencies (still a challenge)**: Although designed to handle them, LSTMs can still struggle with extremely long sequences (e.g., thousands of time steps) where information might degrade or become irrelevant over time.\",\n        \"**Memory Usage**: Storing hidden states and cell states for backpropagation through time can consume significant memory for long sequences and large batch sizes.\",\n        \"**Inductive Bias**: The strong sequential inductive bias can sometimes be a disadvantage if the task does not strictly adhere to a sequential dependency structure or if global context is more important than local, sequential context.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Long Short-Term Memory\",\n          \"authors\": [\"Sepp Hochreiter\", \"Jürgen Schmidhuber\"],\n          \"year\": 1997,\n          \"doi\": \"10.1162/neco.1997.9.8.1735\",\n          \"url\": \"https://www.mitpressjournals.org/doi/abs/10.1162/neco.1997.9.8.1735\"\n        },\n        {\n          \"title\": \"Learning to forget: Continual prediction with LSTM\",\n          \"authors\": [\"Felix A. Gers\", \"Jürgen Schmidhuber\", \"Fred Cummins\"],\n          \"year\": 2000,\n          \"doi\": \"10.1162/089976600300015015\",\n          \"url\": \"https://www.mitpressjournals.org/doi/abs/10.1162/089976600300015015\"\n        },\n        {\n          \"title\": \"Empirical Evaluation of Gated Recurrent Neural Networks on Sequence Modeling\",\n          \"authors\": [\"Junyoung Chung\", \"Çağlar Gülçehre\", \"KyungHyun Cho\", \"Yoshua Bengio\"],\n          \"year\": 2014,\n          \"doi\": \"10.48550/arXiv.1412.3555\",\n          \"url\": \"https://arxiv.org/abs/1412.3555\"\n        }\n      ],\n      \"dependencies\": [\n        \"Recurrent Neural Networks (RNNs)\",\n        \"Sigmoid activation function\",\n        \"Hyperbolic tangent (tanh) activation function\",\n        \"Gradient Descent (and its variants like Adam, RMSprop)\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to effectively combine the strengths of LSTMs (strong sequential inductive bias) with Transformers (parallelization, global context) for hybrid architectures?\",\n        \"Can LSTMs be made more efficient for extremely long sequences without sacrificing their ability to capture fine-grained temporal dependencies?\",\n        \"What are the theoretical limits of LSTMs in terms of memory capacity and ability to model complex hierarchical temporal structures?\",\n        \"How to improve the interpretability of LSTM internal states and gate activations to better understand their decision-making process?\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "AI01",
+        "formula_name": "Temporal Transformer",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\n\\text{Attention}(Q, K, V) &= \\text{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V \\\\\n\\text{MultiHead}(Q, K, V) &= \\text{Concat}(\\text{head}_1, \\dots, \\text{head}_h)W^O \\\\\n\\text{where head}_i &= \\text{Attention}(QW_i^Q, KW_i^K, VW_i^V) \\\\\n\\text{Transformer Block}(X) &= \\text{LayerNorm}(X + \\text{MultiHead}(X, X, X)) \\\\\n&\\quad + \\text{LayerNorm}(\\text{MultiHead}(X, X, X) + \\text{FFN}(\\text{MultiHead}(X, X, X))) \\\\\n\\text{FFN}(x) &= \\max(0, xW_1 + b_1)W_2 + b_2\n\\end{aligned}",
+        "derivation_latex": "The Temporal Transformer extends the original Transformer architecture (Vaswani et al., 2017) to sequential data, where the 'temporal' aspect implies that the input sequence elements are ordered in time. The core innovation is the self-attention mechanism, which allows the model to weigh the importance of different parts of the input sequence when processing each element. Unlike recurrent neural networks (RNNs) or LSTMs, Transformers process all elements of the sequence in parallel, relying on positional encodings to inject information about the relative or absolute position of tokens in the sequence.\n\n1.  **Scaled Dot-Product Attention**: This is the fundamental building block. For a given query $Q$, keys $K$, and values $V$, the attention score is computed by taking the dot product of $Q$ with $K^T$. This measures the similarity between the query and each key. The scores are then scaled by $\\sqrt{d_k}$ to prevent the dot products from growing too large, which can push the softmax function into regions with extremely small gradients. The softmax function then normalizes these scores into a probability distribution, indicating how much attention each value should receive. Finally, these probabilities are multiplied by the values $V$ to produce the output. Mathematically, this is $\\text{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V$.\n\n2.  **Multi-Head Attention**: Instead of performing a single attention function, Multi-Head Attention linearly projects the queries, keys, and values $h$ times with different, learned linear projections. For each 'head' $i$, we have $QW_i^Q, KW_i^K, VW_i^V$. The attention function is then applied in parallel to these projected versions. The outputs from these $h$ attention heads are then concatenated and once again linearly projected to form the final output. This allows the model to jointly attend to information from different representation subspaces at different positions.\n\n3.  **Positional Encoding**: Since the self-attention mechanism is permutation-invariant (it doesn't inherently understand the order of elements), positional encodings are added to the input embeddings. These are typically sine and cosine functions of different frequencies, allowing the model to learn relative positions. For a position $pos$ and dimension $i$:\n    $PE_{(pos, 2i)} = \\sin(pos / 10000^{2i/d_{\\text{model}}})$\n    $PE_{(pos, 2i+1)} = \\cos(pos / 10000^{2i/d_{\\text{model}}})$\n    These encodings are added directly to the input embeddings before they enter the first Transformer block.\n\n4.  **Feed-Forward Networks (FFN)**: Each Multi-Head Attention output is followed by a position-wise fully connected feed-forward network, which is applied identically and independently to each position. This typically consists of two linear transformations with a ReLU activation in between: $\\text{FFN}(x) = \\max(0, xW_1 + b_1)W_2 + b_2$.\n\n5.  **Residual Connections and Layer Normalization**: Each sub-layer (Multi-Head Attention and FFN) in the Transformer block has a residual connection around it, followed by layer normalization. That is, the output of each sub-layer is $\\text{LayerNorm}(x + \\text{Sublayer}(x))$. Residual connections help with gradient flow in deep networks, and layer normalization stabilizes training by normalizing the inputs to the next layer across the features dimension.\n\nFor temporal data, the input sequence $X = (x_1, x_2, \\dots, x_T)$ is first embedded, and then positional encodings are added. This combined representation then passes through a stack of $N$ identical Transformer blocks. The 'temporal' aspect is primarily handled by the positional encodings and the ability of self-attention to capture long-range dependencies across time steps.",
+        "variables": [
+          {
+            "name": "$Q$",
+            "meaning": "Query matrix",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$K$",
+            "meaning": "Key matrix",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$V$",
+            "meaning": "Value matrix",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$d_k$",
+            "meaning": "Dimension of keys (and queries)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$h$",
+            "meaning": "Number of attention heads",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$W_i^Q, W_i^K, W_i^V$",
+            "meaning": "Weight matrices for linear projections of queries, keys, values for head $i$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$W^O$",
+            "meaning": "Output weight matrix for Multi-Head Attention",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$X$",
+            "meaning": "Input sequence embedding (or output of previous layer)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$W_1, b_1, W_2, b_2$",
+            "meaning": "Weight matrices and bias vectors for the Feed-Forward Network",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "$d_{\\text{model}}$",
+            "role": "Hyperparameter",
+            "typical_range": "256-1024"
+          },
+          {
+            "name": "$d_k$",
+            "role": "Hyperparameter",
+            "typical_range": "$d_{\\text{model}}/h$"
+          },
+          {
+            "name": "$d_v$",
+            "role": "Hyperparameter",
+            "typical_range": "$d_{\\text{model}}/h$"
+          },
+          {
+            "name": "$h$",
+            "role": "Hyperparameter",
+            "typical_range": "4-16"
+          },
+          {
+            "name": "$N$",
+            "role": "Hyperparameter",
+            "typical_range": "2-12 (number of encoder/decoder layers)"
+          },
+          {
+            "name": "Dropout rate",
+            "role": "Hyperparameter",
+            "typical_range": "0.1-0.3"
+          },
+          {
+            "name": "Learning rate",
+            "role": "Hyperparameter",
+            "typical_range": "1e-5 - 1e-3"
+          }
+        ],
+        "statistical_assumptions": [
+          "The input sequence elements are conditionally independent given their context, as captured by the attention mechanism.",
+          "The positional encodings adequately convey temporal order information.",
+          "The underlying data generating process exhibits long-range dependencies that can be captured by self-attention.",
+          "The data can be represented effectively in an embedding space."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. **Input Embedding**: Convert each element $x_t$ of the input sequence $X = (x_1, \\dots, x_T)$ into a dense vector embedding. Let this be $E = (e_1, \\dots, e_T)$.",
+          "2. **Positional Encoding**: Generate positional encodings $PE = (pe_1, \\dots, pe_T)$ based on the position of each element. Add these to the input embeddings: $X_0 = E + PE$.",
+          "3. **Transformer Blocks (Encoder)**: Pass $X_0$ through a stack of $N$ identical Transformer blocks. Each block consists of:",
+          "   a. **Multi-Head Self-Attention**: For each head $i$, compute $Q_i = X_{in}W_i^Q$, $K_i = X_{in}W_i^K$, $V_i = X_{in}W_i^V$. Compute $\\text{head}_i = \\text{softmax}\\left(\\frac{Q_i K_i^T}{\\sqrt{d_k}}\\right)V_i$. Concatenate heads: $\\text{Concat}(\\text{head}_1, \\dots, \\text{head}_h)$. Apply final linear projection: $\\text{MultiHead}(X_{in}) = \\text{Concat}(\\text{head}_1, \\dots, \\text{head}_h)W^O$.",
+          "   b. **Add & LayerNorm 1**: Apply residual connection and layer normalization: $X_{attn} = \\text{LayerNorm}(X_{in} + \\text{MultiHead}(X_{in}))$.",
+          "   c. **Feed-Forward Network**: Apply a position-wise FFN: $X_{ffn} = \\text{FFN}(X_{attn})$.",
+          "   d. **Add & LayerNorm 2**: Apply residual connection and layer normalization: $X_{out} = \\text{LayerNorm}(X_{attn} + X_{ffn})$. This $X_{out}$ becomes $X_{in}$ for the next block.",
+          "4. **Output Layer**: Apply a final linear layer and softmax (for classification) or another appropriate head for the specific task (e.g., regression, sequence generation) to the output of the last Transformer block."
+        ],
+        "required_data": [
+          "Sequential data (e.g., time series, text, event logs) where the order of elements is meaningful.",
+          "A vocabulary or embedding mapping for discrete input elements (if applicable).",
+          "Labels or target values for supervised learning tasks."
+        ],
+        "applicability_conditions": [
+          "The sequence length is manageable, as self-attention complexity is quadratic with sequence length.",
+          "Sufficient data is available for training, as Transformers are typically data-hungry.",
+          "The task benefits from capturing long-range dependencies within the sequence.",
+          "Parallel computation resources are available for efficient training."
+        ],
+        "edge_cases": [
+          "**Very long sequences**: The quadratic complexity of self-attention ($O(T^2 \\cdot d_{\\text{model}})$) with respect to sequence length $T$ makes it computationally expensive and memory-intensive for very long sequences. This can lead to out-of-memory errors or prohibitively slow training.",
+          "**Short sequences**: For extremely short sequences, the overhead of the Transformer architecture might outweigh the benefits, and simpler models might perform comparably or better.",
+          "**Lack of positional information**: If positional encodings are omitted or poorly designed, the model loses its ability to understand sequence order, effectively treating the input as a bag of elements.",
+          "**Data scarcity**: Transformers require large datasets to learn effective representations due to their high number of parameters. Performance can degrade significantly with limited data.",
+          "**Numerical instability**: The scaling factor $\\sqrt{d_k}$ is crucial. If $d_k$ is very small or very large, it can lead to vanishing or exploding gradients in the softmax input. Large values in $QK^T$ can also lead to numerical overflow before softmax."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Consider a simplified single-head attention mechanism for a sequence of 3 elements, each with an embedding dimension of 2. Let $Q, K, V$ be 3x2 matrices. $d_k = 2$.",
+            "steps": "Let $Q = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\\\ 1 & 1 \\end{pmatrix}$, $K = \\begin{pmatrix} 1 & 1 \\\\ 0 & 1 \\\\ 1 & 0 \\end{pmatrix}$, $V = \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\\\ 3 & 3 \\end{pmatrix}$.\n\n1.  **Compute $QK^T$**: \n    $QK^T = \\begin{pmatrix} 1 & 0 \\\\ 0 & 1 \\\\ 1 & 1 \\end{pmatrix} \\begin{pmatrix} 1 & 0 & 1 \\\\ 1 & 1 & 0 \\end{pmatrix} = \\begin{pmatrix} 1 & 0 & 1 \\\\ 1 & 1 & 0 \\\\ 2 & 1 & 1 \\end{pmatrix}$\n\n2.  **Scale by $\\sqrt{d_k}$**: $\\sqrt{2} \\approx 1.414$\n    $\\frac{QK^T}{\\sqrt{d_k}} = \\frac{1}{1.414} \\begin{pmatrix} 1 & 0 & 1 \\\\ 1 & 1 & 0 \\\\ 2 & 1 & 1 \\end{pmatrix} \\approx \\begin{pmatrix} 0.707 & 0 & 0.707 \\\\ 0.707 & 0.707 & 0 \\\\ 1.414 & 0.707 & 0.707 \\end{pmatrix}$\n\n3.  **Apply softmax row-wise**: \n    For row 1: $\\text{softmax}(0.707, 0, 0.707) = (e^{0.707}, e^0, e^{0.707}) / (e^{0.707} + e^0 + e^{0.707}) \\approx (2.028, 1, 2.028) / 5.056 \\approx (0.401, 0.198, 0.401)$\n    For row 2: $\\text{softmax}(0.707, 0.707, 0) = (e^{0.707}, e^{0.707}, e^0) / (e^{0.707} + e^{0.707} + e^0) \\approx (2.028, 2.028, 1) / 5.056 \\approx (0.401, 0.401, 0.198)$\n    For row 3: $\\text{softmax}(1.414, 0.707, 0.707) = (e^{1.414}, e^{0.707}, e^{0.707}) / (e^{1.414} + e^{0.707} + e^{0.707}) \\approx (4.112, 2.028, 2.028) / 8.168 \\approx (0.503, 0.248, 0.248)$\n    Let $A = \\begin{pmatrix} 0.401 & 0.198 & 0.401 \\\\ 0.401 & 0.401 & 0.198 \\\\ 0.503 & 0.248 & 0.248 \\end{pmatrix}$\n\n4.  **Multiply by $V$**: \n    $\\text{Attention}(Q, K, V) = A V = \\begin{pmatrix} 0.401 & 0.198 & 0.401 \\\\ 0.401 & 0.401 & 0.198 \\\\ 0.503 & 0.248 & 0.248 \\end{pmatrix} \\begin{pmatrix} 2 & 1 \\\\ 1 & 2 \\\\ 3 & 3 \\end{pmatrix}$\n    Row 1: $(0.401 \\cdot 2 + 0.198 \\cdot 1 + 0.401 \\cdot 3, 0.401 \\cdot 1 + 0.198 \\cdot 2 + 0.401 \\cdot 3) = (0.802 + 0.198 + 1.203, 0.401 + 0.396 + 1.203) = (2.203, 2.000)$\n    Row 2: $(0.401 \\cdot 2 + 0.401 \\cdot 1 + 0.198 \\cdot 3, 0.401 \\cdot 1 + 0.401 \\cdot 2 + 0.198 \\cdot 3) = (0.802 + 0.401 + 0.594, 0.401 + 0.802 + 0.594) = (1.797, 1.797)$\n    Row 3: $(0.503 \\cdot 2 + 0.248 \\cdot 1 + 0.248 \\cdot 3, 0.503 \\cdot 1 + 0.248 \\cdot 2 + 0.248 \\cdot 3) = (1.006 + 0.248 + 0.744, 0.503 + 0.496 + 0.744) = (1.998, 1.743)$",
+            "expected": "$\\text{Attention}(Q, K, V) \\approx \\begin{pmatrix} 2.203 & 2.000 \\\\ 1.797 & 1.797 \\\\ 1.998 & 1.743 \\end{pmatrix}$"
+          }
+        ],
+        "variants": [
+          "**Encoder-Decoder Transformer**: The original architecture for sequence-to-sequence tasks, consisting of an encoder (as described above) and a decoder. The decoder uses masked self-attention (to prevent attending to future tokens) and cross-attention (to attend to the encoder's output).",
+          "**Generative Pre-trained Transformer (GPT)**: A decoder-only Transformer architecture, primarily used for language generation. It uses masked self-attention to predict the next token in a sequence.",
+          "**Bidirectional Encoder Representations from Transformers (BERT)**: An encoder-only Transformer architecture, pre-trained on masked language modeling and next sentence prediction tasks. It uses full self-attention (not masked) and is fine-tuned for various downstream tasks.",
+          "**Long-range Transformers (e.g., Longformer, Reformer, Performer)**: Variants designed to address the quadratic complexity of self-attention for very long sequences, often by using sparse attention patterns, locality-sensitive hashing, or linear attention mechanisms.",
+          "**Time Series Transformers**: Specific adaptations for time series data, often incorporating specialized positional encodings (e.g., learnable, Fourier features), or integrating with other time series models (e.g., ARIMA, state-space models) for hybrid approaches."
+        ],
+        "limitations": [
+          "**Computational Cost**: Quadratic complexity of self-attention with respect to sequence length ($O(T^2)$) makes it expensive for very long sequences.",
+          "**Memory Footprint**: Storing attention weights and intermediate activations also scales quadratically, leading to high memory consumption.",
+          "**Data Hunger**: Requires large amounts of data for effective training due to the high number of parameters.",
+          "**Interpretability**: While attention weights can offer some insight, the overall deep architecture can still be a black box, making it challenging to fully understand its decision-making process.",
+          "**Inductive Bias**: Lacks the strong inductive biases of CNNs (locality, translation invariance) or RNNs (sequential processing, shared weights over time), requiring more data to learn these properties.",
+          "**Positional Encoding Sensitivity**: The choice and implementation of positional encodings can significantly impact performance, especially for novel sequence lengths or patterns not seen during training."
+        ],
+        "sources": [
+          {
+            "title": "Attention Is All You Need",
+            "authors": [
+              "Ashish Vaswani",
+              "Noam Shazeer",
+              "Niki Parmar",
+              "Jakob Uszkoreit",
+              "Llion Jones",
+              "Aidan N. Gomez",
+              "Łukasz Kaiser",
+              "Illia Polosukhin"
+            ],
+            "year": 2017,
+            "doi": "10.48550/arXiv.1706.03762",
+            "url": "https://arxiv.org/abs/1706.03762"
+          },
+          {
+            "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+            "authors": [
+              "Jacob Devlin",
+              "Ming-Wei Chang",
+              "Kenton Lee",
+              "Kristina Toutanova"
+            ],
+            "year": 2018,
+            "doi": "10.48550/arXiv.1810.04805",
+            "url": "https://arxiv.org/abs/1810.04805"
+          },
+          {
+            "title": "Generative Pre-training of a Transformer",
+            "authors": [
+              "Alec Radford",
+              "Karthik Narasimhan",
+              "Tim Salimans",
+              "Ilya Sutskever"
+            ],
+            "year": 2018,
+            "url": "https://cdn.openai.com/research-covers/language-unsupervised/language_unsupervised_report.pdf"
+          }
+        ],
+        "dependencies": [
+          "Neural Networks (specifically Feed-Forward Networks)",
+          "Softmax function",
+          "Layer Normalization",
+          "Residual Connections"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to effectively handle extremely long sequences (e.g., millions of time steps) without prohibitive computational cost?",
+          "Can Transformers be made more sample-efficient, reducing their reliance on massive datasets?",
+          "What are the optimal positional encoding schemes for various types of temporal data (e.g., irregular time series, multi-modal sequences)?",
+          "How to better integrate inductive biases specific to certain temporal domains (e.g., causality, periodicity) into the Transformer architecture?"
+        ]
+      },
+      {
+        "slot_id": "AI02",
+        "formula_name": "LSTM Networks",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\nf_t &= \\sigma(W_f \\cdot [h_{t-1}, x_t] + b_f) \\quad \\text{(Forget Gate)} \\\\\ni_t &= \\sigma(W_i \\cdot [h_{t-1}, x_t] + b_i) \\quad \\text{(Input Gate)} \\\\\n\\tilde{C}_t &= \\tanh(W_C \\cdot [h_{t-1}, x_t] + b_C) \\quad \\text{(Candidate Cell State)} \\\\\nC_t &= f_t \\odot C_{t-1} + i_t \\odot \\tilde{C}_t \\quad \\text{(Cell State Update)} \\\\\no_t &= \\sigma(W_o \\cdot [h_{t-1}, x_t] + b_o) \\quad \\text{(Output Gate)} \\\\\nh_t &= o_t \\odot \\tanh(C_t) \\quad \\text{(Hidden State Update)}\n\\end{aligned}",
+        "derivation_latex": "Long Short-Term Memory (LSTM) networks are a type of Recurrent Neural Network (RNN) designed to overcome the vanishing and exploding gradient problems that plague standard RNNs when learning long-term dependencies. The core idea behind LSTMs is the introduction of a 'cell state' ($C_t$) that runs through the entire sequence, acting as a memory. This cell state is regulated by several 'gates' that control the flow of information into and out of the cell.\n\n1.  **The Cell State ($C_t$)**: This is the key to LSTMs. It acts like a conveyor belt, carrying information across many time steps. Information can be added to or removed from the cell state via the gates.\n\n2.  **Forget Gate ($f_t$)**: This gate decides what information from the previous cell state $C_{t-1}$ should be thrown away. It takes the previous hidden state $h_{t-1}$ and the current input $x_t$, concatenates them, and passes them through a sigmoid function. The output is a vector of numbers between 0 and 1, where 0 means 'completely forget' and 1 means 'completely keep'.\n    $f_t = \\sigma(W_f \\cdot [h_{t-1}, x_t] + b_f)$\n\n3.  **Input Gate ($i_t$) and Candidate Cell State ($\\tilde{C}_t$)**: This step decides what new information to store in the cell state. It has two parts:\n    *   The **Input Gate ($i_t$)** is a sigmoid layer that decides which values we'll update. It outputs values between 0 and 1.\n        $i_t = \\sigma(W_i \\cdot [h_{t-1}, x_t] + b_i)$\n    *   The **Candidate Cell State ($\\tilde{C}_t$)** is a tanh layer that creates a vector of new candidate values that could be added to the state. It outputs values between -1 and 1.\n        $\\tilde{C}_t = \\tanh(W_C \\cdot [h_{t-1}, x_t] + b_C)$\n\n4.  **Update Cell State ($C_t$)**: Now, the old cell state $C_{t-1}$ is updated to the new cell state $C_t$. First, the old state is multiplied by the forget gate $f_t$, effectively forgetting the information we decided to forget. Then, the output of the input gate $i_t$ is multiplied by the candidate cell state $\\tilde{C}_t$, and this product is added to the result of the forget operation. This adds the new information we decided to keep.\n    $C_t = f_t \\odot C_{t-1} + i_t \\odot \\tilde{C}_t$\n    (where $\\odot$ denotes element-wise multiplication)\n\n5.  **Output Gate ($o_t$) and Hidden State ($h_t$)**: Finally, the output $h_t$ is determined. This gate decides what parts of the cell state we're going to output. First, a sigmoid layer (the **Output Gate $o_t$**) decides which parts of the cell state to output.\n    $o_t = \\sigma(W_o \\cdot [h_{t-1}, x_t] + b_o)$\n    Then, the cell state $C_t$ is passed through a tanh function (to push the values between -1 and 1) and multiplied element-wise by the output of the sigmoid gate. This gives the new hidden state $h_t$, which is the output of the LSTM unit at this time step and also serves as input to the next time step.\n    $h_t = o_t \\odot \\tanh(C_t)$\n\nThis intricate gating mechanism allows LSTMs to selectively remember or forget information over long sequences, making them highly effective for tasks involving long-term dependencies, such as natural language processing, speech recognition, and time series prediction.",
+        "variables": [
+          {
+            "name": "$x_t$",
+            "meaning": "Input vector at time step $t$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$h_t$",
+            "meaning": "Hidden state vector at time step $t$ (output of the LSTM unit)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$C_t$",
+            "meaning": "Cell state vector at time step $t$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$f_t$",
+            "meaning": "Forget gate vector at time step $t$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$i_t$",
+            "meaning": "Input gate vector at time step $t$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$\\tilde{C}_t$",
+            "meaning": "Candidate cell state vector at time step $t$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$o_t$",
+            "meaning": "Output gate vector at time step $t$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$W_f, W_i, W_C, W_o$",
+            "meaning": "Weight matrices for the respective gates and candidate cell state",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$b_f, b_i, b_C, b_o$",
+            "meaning": "Bias vectors for the respective gates and candidate cell state",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$\\sigma$",
+            "meaning": "Sigmoid activation function: $\\sigma(x) = 1 / (1 + e^{-x})$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$\\tanh$",
+            "meaning": "Hyperbolic tangent activation function",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$[h_{t-1}, x_t]$",
+            "meaning": "Concatenation of the previous hidden state and current input",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$\\odot$",
+            "meaning": "Element-wise product (Hadamard product)",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Hidden state size ($D_h$)",
+            "role": "Hyperparameter",
+            "typical_range": "32-512"
+          },
+          {
+            "name": "Number of layers",
+            "role": "Hyperparameter",
+            "typical_range": "1-4"
+          },
+          {
+            "name": "Dropout rate",
+            "role": "Hyperparameter",
+            "typical_range": "0.1-0.5"
+          },
+          {
+            "name": "Learning rate",
+            "role": "Hyperparameter",
+            "typical_range": "1e-4 - 1e-2"
+          },
+          {
+            "name": "Weight matrices ($W$)",
+            "role": "Parameter",
+            "typical_range": "Initialized randomly (e.g., Xavier, Glorot)"
+          },
+          {
+            "name": "Bias vectors ($b$)",
+            "role": "Parameter",
+            "typical_range": "Initialized to zeros or small constants (e.g., forget gate bias often initialized to 1 to prevent initial forgetting)"
+          }
+        ],
+        "statistical_assumptions": [
+          "The input sequence elements are conditionally dependent on previous elements, and these dependencies can be captured by the recurrent structure.",
+          "The underlying data generating process exhibits temporal dependencies, potentially long-range.",
+          "The data can be represented effectively in a vector space.",
+          "The Markovian assumption for the hidden state: $P(h_t | h_{t-1}, x_t) = P(h_t | h_{t-1}, x_t, h_{t-2}, x_{t-1}, \\dots)$ is implicitly relaxed by the cell state, allowing information to persist over longer durations than a simple RNN."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. **Initialization**: Initialize $h_0$ and $C_0$ (typically to zero vectors of appropriate dimension).",
+          "2. **Iterate through sequence**: For each time step $t$ from 1 to $T$ (sequence length):",
+          "   a. **Concatenate inputs**: Form the combined input vector $[h_{t-1}, x_t]$.",
+          "   b. **Compute Forget Gate**: Calculate $f_t = \\sigma(W_f \\cdot [h_{t-1}, x_t] + b_f)$.",
+          "   c. **Compute Input Gate**: Calculate $i_t = \\sigma(W_i \\cdot [h_{t-1}, x_t] + b_i)$.",
+          "   d. **Compute Candidate Cell State**: Calculate $\\tilde{C}_t = \\tanh(W_C \\cdot [h_{t-1}, x_t] + b_C)$.",
+          "   e. **Update Cell State**: Calculate $C_t = f_t \\odot C_{t-1} + i_t \\odot \\tilde{C}_t$.",
+          "   f. **Compute Output Gate**: Calculate $o_t = \\sigma(W_o \\cdot [h_{t-1}, x_t] + b_o)$.",
+          "   g. **Update Hidden State**: Calculate $h_t = o_t \\odot \\tanh(C_t)$.",
+          "3. **Output Layer**: After processing the entire sequence (or at each time step, depending on the task), apply a final linear layer and activation function (e.g., softmax for classification, linear for regression) to the final hidden state $h_T$ (or to each $h_t$) to produce the task-specific output."
+        ],
+        "required_data": [
+          "Sequential data (e.g., time series, text, speech, event logs) where the order of elements is crucial.",
+          "A vocabulary or embedding mapping for discrete input elements (if applicable).",
+          "Labels or target values for supervised learning tasks."
+        ],
+        "applicability_conditions": [
+          "The task involves learning long-term dependencies in sequential data.",
+          "The sequence length is moderate, as LSTMs still suffer from computational costs that scale linearly with sequence length and can struggle with extremely long sequences due to vanishing/exploding gradients, albeit less severely than vanilla RNNs.",
+          "Sufficient data is available for training, as LSTMs have a significant number of parameters."
+        ],
+        "edge_cases": [
+          "**Vanishing/Exploding Gradients**: While LSTMs mitigate this, they are not entirely immune, especially in very deep or very long sequences. Gradient clipping is often used.",
+          "**Long Sequences**: For extremely long sequences, LSTMs can still struggle to maintain relevant information over hundreds or thousands of time steps, and their sequential nature makes parallelization difficult across time steps.",
+          "**Computational Cost**: Processing sequences sequentially means that computation cannot be fully parallelized across time steps, leading to slower training compared to parallel architectures like Transformers for long sequences.",
+          "**Overfitting**: With many parameters, LSTMs can easily overfit small datasets. Regularization techniques like dropout are essential.",
+          "**Initialization Sensitivity**: The initial values of weights and biases (especially the forget gate bias) can significantly impact training stability and performance."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Consider a single LSTM cell with input $x_t = [0.5]$, previous hidden state $h_{t-1} = [0.2]$, and previous cell state $C_{t-1} = [0.3]$. All weights and biases are 1-dimensional for simplicity. Let $W_f = 0.6, b_f = 0.1$; $W_i = 0.7, b_i = 0.2$; $W_C = 0.8, b_C = 0.3$; $W_o = 0.9, b_o = 0.4$. Assume concatenation $[h_{t-1}, x_t]$ means simple addition for this 1D example.",
+            "steps": "Let $h_{t-1} + x_t = 0.2 + 0.5 = 0.7$.\n\n1.  **Forget Gate**: $f_t = \\sigma(0.6 \\cdot 0.7 + 0.1) = \\sigma(0.42 + 0.1) = \\sigma(0.52) \\approx 0.627$\n\n2.  **Input Gate**: $i_t = \\sigma(0.7 \\cdot 0.7 + 0.2) = \\sigma(0.49 + 0.2) = \\sigma(0.69) \\approx 0.666$\n\n3.  **Candidate Cell State**: $\\tilde{C}_t = \\tanh(0.8 \\cdot 0.7 + 0.3) = \\tanh(0.56 + 0.3) = \\tanh(0.86) \\approx 0.697$\n\n4.  **Update Cell State**: $C_t = f_t \\odot C_{t-1} + i_t \\odot \\tilde{C}_t = 0.627 \\cdot 0.3 + 0.666 \\cdot 0.697 = 0.1881 + 0.464382 \\approx 0.652$\n\n5.  **Output Gate**: $o_t = \\sigma(0.9 \\cdot 0.7 + 0.4) = \\sigma(0.63 + 0.4) = \\sigma(1.03) \\approx 0.737$\n\n6.  **Update Hidden State**: $h_t = o_t \\odot \\tanh(C_t) = 0.737 \\odot \\tanh(0.652) = 0.737 \\odot 0.574 \\approx 0.423$",
+            "expected": "The new cell state $C_t \\approx 0.652$ and new hidden state $h_t \\approx 0.423$."
+          }
+        ],
+        "variants": [
+          "**Bidirectional LSTMs (BiLSTMs)**: Process the input sequence in both forward and backward directions, concatenating the hidden states from both directions to capture context from both past and future elements.",
+          "**Stacked LSTMs**: Multiple LSTM layers are stacked on top of each other, where the output of one layer serves as the input to the next layer. This allows the network to learn higher-level representations of the sequence.",
+          "**Gated Recurrent Units (GRUs)**: A simpler variant of LSTMs that combine the forget and input gates into a single 'update gate' and merge the cell state and hidden state. GRUs have fewer parameters and are computationally less expensive, often performing comparably to LSTMs on many tasks.",
+          "**peephole LSTMs**: Allow the gates to 'look' at the cell state, adding connections from the cell state to the gates. For example, $f_t = \\sigma(W_f \\cdot [h_{t-1}, x_t] + V_f \\cdot C_{t-1} + b_f)$.",
+          "**Convolutional LSTMs (ConvLSTMs)**: Replace the matrix multiplications in the LSTM equations with convolutional operations, making them suitable for spatio-temporal data like video frames or grid-based time series."
+        ],
+        "limitations": [
+          "**Sequential Processing**: LSTMs process data sequentially, which prevents full parallelization across time steps, making them slower to train than parallel architectures like Transformers for long sequences.",
+          "**Computational Cost**: While better than vanilla RNNs, LSTMs still have a significant number of parameters and computational operations per time step, leading to higher computational demands than simpler models.",
+          "**Long-Range Dependencies (still a challenge)**: Although designed to handle them, LSTMs can still struggle with extremely long sequences (e.g., thousands of time steps) where information might degrade or become irrelevant over time.",
+          "**Memory Usage**: Storing hidden states and cell states for backpropagation through time can consume significant memory for long sequences and large batch sizes.",
+          "**Inductive Bias**: The strong sequential inductive bias can sometimes be a disadvantage if the task does not strictly adhere to a sequential dependency structure or if global context is more important than local, sequential context."
+        ],
+        "sources": [
+          {
+            "title": "Long Short-Term Memory",
+            "authors": [
+              "Sepp Hochreiter",
+              "Jürgen Schmidhuber"
+            ],
+            "year": 1997,
+            "doi": "10.1162/neco.1997.9.8.1735",
+            "url": "https://www.mitpressjournals.org/doi/abs/10.1162/neco.1997.9.8.1735"
+          },
+          {
+            "title": "Learning to forget: Continual prediction with LSTM",
+            "authors": [
+              "Felix A. Gers",
+              "Jürgen Schmidhuber",
+              "Fred Cummins"
+            ],
+            "year": 2000,
+            "doi": "10.1162/089976600300015015",
+            "url": "https://www.mitpressjournals.org/doi/abs/10.1162/089976600300015015"
+          },
+          {
+            "title": "Empirical Evaluation of Gated Recurrent Neural Networks on Sequence Modeling",
+            "authors": [
+              "Junyoung Chung",
+              "Çağlar Gülçehre",
+              "KyungHyun Cho",
+              "Yoshua Bengio"
+            ],
+            "year": 2014,
+            "doi": "10.48550/arXiv.1412.3555",
+            "url": "https://arxiv.org/abs/1412.3555"
+          }
+        ],
+        "dependencies": [
+          "Recurrent Neural Networks (RNNs)",
+          "Sigmoid activation function",
+          "Hyperbolic tangent (tanh) activation function",
+          "Gradient Descent (and its variants like Adam, RMSprop)"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to effectively combine the strengths of LSTMs (strong sequential inductive bias) with Transformers (parallelization, global context) for hybrid architectures?",
+          "Can LSTMs be made more efficient for extremely long sequences without sacrificing their ability to capture fine-grained temporal dependencies?",
+          "What are the theoretical limits of LSTMs in terms of memory capacity and ability to model complex hierarchical temporal structures?",
+          "How to improve the interpretability of LSTM internal states and gate activations to better understand their decision-making process?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063276-DoaGRsdxdpSO70z77QzT",
+    "provider_usage": {
+      "prompt_tokens": 1126,
+      "completion_tokens": 9828,
+      "total_tokens": 10954,
+      "cost": 0.0249078,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0249078,
+        "upstream_inference_prompt_cost": 0.0003378,
+        "upstream_inference_completions_cost": 0.02457
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1126,
+    "output": 9828,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.02490780",
+  "cache_fingerprint": "8644aa64a8286614a1d035e12d88cdc8bc3e81c988bd0e71b2d9796689a654fc",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

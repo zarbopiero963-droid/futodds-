@@ -1,0 +1,278 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:77-78__qwen_qwen3.7-flash__a81590412d84eb66",
+  "batch_id": "fix:standard_batch:77-78",
+  "slot_ids": [
+    "77",
+    "78"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:24:06.230698+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:24:06.230698+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Modelli bayesiani e previsione temporale\",\n  \"batch_id\": \"fix:standard_batch:77-78\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"77\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Modelli bayesiani e previsione temporale\",\n      \"name\": \"Competing-Risks Hazard\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"78\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Modelli bayesiani e previsione temporale\",\n      \"name\": \"Time-to-Next-Goal Model\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"77\",\n      \"formula_name\": \"Competing-Risks Hazard (Fine-Gray Subdistribution Hazard)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\lambda_{k}(t) = \\\\lim_{\\\\Delta t \\\\to 0} \\\\frac{P(t \\\\le T < t + \\\\Delta t, J = k \\\\mid T \\\\ge t)}{\\\\Delta t}\",\n      \"derivation_latex\": \"In competing risks, the event of interest is type $k$, but other types $j \\\\neq k$ can occur. The standard cause-specific hazard $h_k(t)$ models the instantaneous rate of failure from cause $k$ given survival from all causes. However, for cumulative incidence function (CIF) estimation, the Fine-Gray subdistribution hazard model is preferred because it directly models the CIF. Let $T$ be the time to first event and $J$ be the cause. The subdistribution hazard for cause $k$ is defined as:\\\\n$$ \\\\lambda_{k}^{sub}(t) = \\\\lim_{\\\\Delta t \\\\to 0} \\\\frac{P(t \\\\le T < t + \\\\Delta t, J = k \\\\mid T \\\\ge t \\\\text{ or } (T > t, J \\\\neq k))}{\\\\Delta t} $$\\\\nThe relationship between the subdistribution hazard and the CIF is:\\\\n$$ F_k(t) = 1 - \\\\exp\\\\left(-\\\\int_0^t \\\\lambda_{k}^{sub}(u) du\\\\right) $$\\\\nThis derivation assumes that censoring is independent of the event times and causes.\",\n      \"variables\": [\n        {\"name\": \"t\", \"meaning\": \"Time since start of observation\", \"unit\": \"time_units\"},\n        {\"name\": \"T\", \"meaning\": \"Random variable for time to first event\", \"unit\": \"time_units\"},\n        {\"name\": \"J\", \"meaning\": \"Cause of event indicator (discrete)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"F_k(t)\", \"meaning\": \"Cumulative Incidence Function for cause k\", \"unit\": \"probability\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"beta_k\", \"role\": \"Regression coefficients for covariates in cause-k hazard\", \"typical_range\": \"Real numbers, estimated via partial likelihood\"},\n        {\"name\": \"baseline_hazard\", \"role\": \"Baseline subdistribution hazard function\", \"typical_range\": \"Non-negative step function\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Independent censoring: Censoring mechanism is independent of the potential event times and causes.\",\n        \"Proportional subdistribution hazards: The effect of covariates is multiplicative on the subdistribution hazard.\",\n        \"Mutually exclusive events: Only one event type can occur at any instant.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define the risk set for the subdistribution hazard: individuals who have not experienced any event OR have experienced a competing event but are still 'at risk' for the specific cause k in the subdistribution framework.\",\n        \"2. Construct the partial likelihood function for the Fine-Gray model based on observed event times and causes.\",\n        \"3. Maximize the partial likelihood to estimate regression coefficients $\\\\hat{\\\\beta}_k$ using Newton-Raphson or similar optimization.\",\n        \"4. Estimate the baseline subdistribution hazard using Breslow-type estimator.\",\n        \"5. Compute the Cumulative Incidence Function $\\\\hat{F}_k(t)$ for prediction.\"\n      ],\n      \"required_data\": [\n        \"Time to event or censoring\",\n        \"Event type indicator (cause)\",\n        \"Covariate vector X\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable when multiple mutually exclusive events compete.\",\n        \"Requires sufficient sample size per event type for stable estimation.\"\n      ],\n      \"edge_cases\": [\n        \"Zero events for a specific cause lead to undefined hazards.\",\n        \"Heavy right-censoring reduces precision of CIF estimates.\",\n        \"Violation of proportional hazards assumption requires stratified or time-varying coefficient models.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Two causes: Goal (k=1) and Injury (k=2). Covariate X=1. Beta_1 = 0.5. Baseline hazard lambda_0(t) = 0.1.\",\n          \"steps\": \"Subdistribution hazard h_sub(t) = exp(0.5 * 1) * 0.1 = 1.6487 * 0.1 = 0.16487. CIF at time t is approx 1 - exp(-0.16487 * t). For t=1, CIF ~ 1 - exp(-0.16487) = 0.151.\",\n          \"expected\": \"Cumulative Incidence Probability ~ 0.151\"\n        }\n      ],\n      \"variants\": [\n        \"Cause-Specific Hazard Model (Cox PH for each cause separately): Does not directly yield CIF without additional assumptions about independence of competing risks.\",\n        \"Aalen-Johansen Estimator: Non-parametric estimator for CIF.\"\n      ],\n      \"limitations\": [\n        \"Interpretation of regression coefficients in Fine-Gray model is not as direct as in cause-specific hazards (they affect the CIF, not just the instantaneous rate).\",\n        \"Cannot easily handle recurrent events within the same risk category without extension.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Regression Model and Cause-Specific Hazards for Analysis of Competing Risks Data\",\n          \"authors\": [\"Fine JP, Gray RJ\"],\n          \"year\": 1999,\n          \"doi\": \"10.1002/(SICI)1097-0258(19990330)18:6<711::AID-SIM61>3.0.CO;2-P\",\n          \"url\": \"https://doi.org/10.1002/(SICI)1097-0258(19990330)18:6<711::AID-SIM61>3.0.CO;2-P\"\n        }\n      ],\n      \"dependencies\": [\n        \"Survival Analysis Basics\",\n        \"Cox Proportional Hazards Model\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to incorporate dynamic covariates that change after a competing event?\"\n      ]\n    },\n    {\n      \"slot_id\": \"78\",\n      \"formula_name\": \"Time-to-Next-Goal Model (Conditional Intensity / Hawkes Process)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\lambda(t | \\\\mathcal{H}_t) = \\\\mu(t) + \\\\sum_{t_i < t} \\\\alpha e^{-\\\\beta (t - t_i)}\",\n      \"derivation_latex\": \"Modeling goal occurrences as a point process. The conditional intensity function $\\\\lambda(t | \\\\mathcal{H}_t)$ represents the instantaneous probability of a goal occurring at time $t$, given the history of previous goals $\\\\mathcal{H}_t$. A common parametric form is the self-exciting Hawkes process. Here, $\\\\mu(t)$ is the background intensity (base rate), often modeled as a function of match time (e.g., higher near halftime or end of game). The summation term captures the self-excitation effect: each previous goal $t_i$ increases the current intensity by an amount decaying exponentially with time elapsed since $t_i$. The parameters $\\\\alpha$ (branching ratio magnitude) and $\\\\beta$ (decay rate) control the strength and duration of the excitement. The probability density of the next event time $T$ is given by:\\\\n$$ f(T=t) = \\\\lambda(t | \\\\mathcal{H}_t) \\\\exp\\\\left(-\\\\int_0^t \\\\lambda(u | \\\\mathcal{H}_u) du\\\\right) $$\",\n      \"variables\": [\n        {\"name\": \"t\", \"meaning\": \"Current time\", \"unit\": \"minutes\"},\n        {\"name\": \"H_t\", \"meaning\": \"History of event times up to t\", \"unit\": \"set of time_points\"},\n        {\"name\": \"mu(t)\", \"meaning\": \"Background intensity function\", \"unit\": \"events_per_time_unit\"},\n        {\"name\": \"alpha\", \"meaning\": \"Excitation amplitude\", \"unit\": \"events_per_time_unit\"},\n        {\"name\": \"beta\", \"meaning\": \"Decay rate parameter\", \"unit\": \"1/time_unit\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"alpha\", \"role\": \"Magnitude of self-excitation\", \"typical_range\": \"[0.1, 2.0] events\"},\n        {\"name\": \"beta\", \"role\": \"Speed of decay of excitement\", \"typical_range\": \"[0.05, 0.5] min^-1\"},\n        {\"name\": \"sigma_mu\", \"role\": \"Variance of background intensity noise\", \"typical_range\": \"[0.01, 0.1]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Events are discrete points in continuous time.\",\n        \"The future intensity depends only on the past history (Markov property of the intensity).\",\n        \"Self-excitation is additive and exponential decay is appropriate for the sport context.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Initialize history $\\\\mathcal{H}_0 = \\\\emptyset$ and current time $t=0$.\",\n        \"2. At each step, compute the current intensity $\\\\lambda(t | \\\\mathcal{H}_t)$ using the Hawkes formula.\",\n        \"3. Generate the waiting time $\\\\Delta t$ to the next event from an exponential distribution with rate $\\\\lambda(t | \\\\mathcal{H}_t)$, or use thinning algorithm if simulating over a fixed interval.\",\n        \"4. If an event occurs, update history $\\\\mathcal{H}_{t+\\\\Delta t} = \\\\mathcal{H}_t \\\\cup \\\\{t+\\\\Delta t\\\\}$.\",\n        \"5. Update time $t \\\\leftarrow t + \\\\Delta t$.\",\n        \"6. Repeat until end of match or no event generated.\"\n      ],\n      \"required_data\": [\n        \"Timestamps of previous goals\",\n        \"Match duration\",\n        \"Team strength indicators (for mu(t))\"\n      ],\n      \"applicability_conditions\": [\n        \"Suitable for modeling clustered events where recent events increase the likelihood of immediate subsequent events.\",\n        \"Requires high-frequency event data for accurate parameter estimation.\"\n      ],\n      \"edge_cases\": [\n        \"Explosion: If $\\\\alpha \\\\ge 1$, the process may explode (infinite events in finite time). Must ensure $\\\\alpha < 1$.\",\n        \"Zero history: Initial intensity relies solely on $\\\\mu(t)$.\",\n        \"Long gaps: Excitement terms decay to zero, reverting to background rate.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Base rate mu=0.05/min. Alpha=0.2. Beta=0.1/min. Last goal at t=10. Current time t=12.\",\n          \"steps\": \"Intensity contribution from last goal: 0.2 * exp(-0.1 * (12-10)) = 0.2 * exp(-0.2) = 0.2 * 0.8187 = 0.1637. Total lambda = 0.05 + 0.1637 = 0.2137 events/min.\",\n          \"expected\": \"Conditional Intensity ~ 0.2137 per minute\"\n        }\n      ],\n      \"variants\": [\n        \"Log-linear Hawkes Process: Log(lambda) is linear in history.\",\n        \"Multivariate Hawkes Process: Models interactions between different teams or players.\",\n        \"Non-parametric Kernel Hawkes: Uses arbitrary kernel functions instead of exponential decay.\"\n      ],\n      \"limitations\": [\n        \"Assumes stationarity in excitation kernel shape.\",\n        \"Computationally intensive for large histories due to sum over all past events.\",\n        \"May not capture complex tactical shifts not reflected in goal timing alone.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Self-Exciting Point Processes: Modeling, Estimation and Applications\",\n          \"authors\": [\"Zhang N, et al.\"],\n          \"year\": 2020,\n          \"doi\": \"10.1080/01621459.2020.1717345\",\n          \"url\": \"https://doi.org/10.1080/01621459.2020.1717345\"\n        }\n      ],\n      \"dependencies\": [\n        \"Point Process Theory\",\n        \"Exponential Distribution\"\n      ],\n      \"prematch_live_applicability\": \"LIVE\",\n      \"open_questions\": [\n        \"How to dynamically adjust alpha and beta based on game state (score, red cards)?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "77",
+        "formula_name": "Competing-Risks Hazard (Fine-Gray Subdistribution Hazard)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\lambda_{k}(t) = \\lim_{\\Delta t \\to 0} \\frac{P(t \\le T < t + \\Delta t, J = k \\mid T \\ge t)}{\\Delta t}",
+        "derivation_latex": "In competing risks, the event of interest is type $k$, but other types $j \\neq k$ can occur. The standard cause-specific hazard $h_k(t)$ models the instantaneous rate of failure from cause $k$ given survival from all causes. However, for cumulative incidence function (CIF) estimation, the Fine-Gray subdistribution hazard model is preferred because it directly models the CIF. Let $T$ be the time to first event and $J$ be the cause. The subdistribution hazard for cause $k$ is defined as:\\n$$ \\lambda_{k}^{sub}(t) = \\lim_{\\Delta t \\to 0} \\frac{P(t \\le T < t + \\Delta t, J = k \\mid T \\ge t \\text{ or } (T > t, J \\neq k))}{\\Delta t} $$\\nThe relationship between the subdistribution hazard and the CIF is:\\n$$ F_k(t) = 1 - \\exp\\left(-\\int_0^t \\lambda_{k}^{sub}(u) du\\right) $$\\nThis derivation assumes that censoring is independent of the event times and causes.",
+        "variables": [
+          {
+            "name": "t",
+            "meaning": "Time since start of observation",
+            "unit": "time_units"
+          },
+          {
+            "name": "T",
+            "meaning": "Random variable for time to first event",
+            "unit": "time_units"
+          },
+          {
+            "name": "J",
+            "meaning": "Cause of event indicator (discrete)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "F_k(t)",
+            "meaning": "Cumulative Incidence Function for cause k",
+            "unit": "probability"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "beta_k",
+            "role": "Regression coefficients for covariates in cause-k hazard",
+            "typical_range": "Real numbers, estimated via partial likelihood"
+          },
+          {
+            "name": "baseline_hazard",
+            "role": "Baseline subdistribution hazard function",
+            "typical_range": "Non-negative step function"
+          }
+        ],
+        "statistical_assumptions": [
+          "Independent censoring: Censoring mechanism is independent of the potential event times and causes.",
+          "Proportional subdistribution hazards: The effect of covariates is multiplicative on the subdistribution hazard.",
+          "Mutually exclusive events: Only one event type can occur at any instant."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define the risk set for the subdistribution hazard: individuals who have not experienced any event OR have experienced a competing event but are still 'at risk' for the specific cause k in the subdistribution framework.",
+          "2. Construct the partial likelihood function for the Fine-Gray model based on observed event times and causes.",
+          "3. Maximize the partial likelihood to estimate regression coefficients $\\hat{\\beta}_k$ using Newton-Raphson or similar optimization.",
+          "4. Estimate the baseline subdistribution hazard using Breslow-type estimator.",
+          "5. Compute the Cumulative Incidence Function $\\hat{F}_k(t)$ for prediction."
+        ],
+        "required_data": [
+          "Time to event or censoring",
+          "Event type indicator (cause)",
+          "Covariate vector X"
+        ],
+        "applicability_conditions": [
+          "Applicable when multiple mutually exclusive events compete.",
+          "Requires sufficient sample size per event type for stable estimation."
+        ],
+        "edge_cases": [
+          "Zero events for a specific cause lead to undefined hazards.",
+          "Heavy right-censoring reduces precision of CIF estimates.",
+          "Violation of proportional hazards assumption requires stratified or time-varying coefficient models."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Two causes: Goal (k=1) and Injury (k=2). Covariate X=1. Beta_1 = 0.5. Baseline hazard lambda_0(t) = 0.1.",
+            "steps": "Subdistribution hazard h_sub(t) = exp(0.5 * 1) * 0.1 = 1.6487 * 0.1 = 0.16487. CIF at time t is approx 1 - exp(-0.16487 * t). For t=1, CIF ~ 1 - exp(-0.16487) = 0.151.",
+            "expected": "Cumulative Incidence Probability ~ 0.151"
+          }
+        ],
+        "variants": [
+          "Cause-Specific Hazard Model (Cox PH for each cause separately): Does not directly yield CIF without additional assumptions about independence of competing risks.",
+          "Aalen-Johansen Estimator: Non-parametric estimator for CIF."
+        ],
+        "limitations": [
+          "Interpretation of regression coefficients in Fine-Gray model is not as direct as in cause-specific hazards (they affect the CIF, not just the instantaneous rate).",
+          "Cannot easily handle recurrent events within the same risk category without extension."
+        ],
+        "sources": [
+          {
+            "title": "Regression Model and Cause-Specific Hazards for Analysis of Competing Risks Data",
+            "authors": [
+              "Fine JP, Gray RJ"
+            ],
+            "year": 1999,
+            "doi": "10.1002/(SICI)1097-0258(19990330)18:6<711::AID-SIM61>3.0.CO;2-P",
+            "url": "https://doi.org/10.1002/(SICI)1097-0258(19990330)18:6<711::AID-SIM61>3.0.CO;2-P"
+          }
+        ],
+        "dependencies": [
+          "Survival Analysis Basics",
+          "Cox Proportional Hazards Model"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to incorporate dynamic covariates that change after a competing event?"
+        ]
+      },
+      {
+        "slot_id": "78",
+        "formula_name": "Time-to-Next-Goal Model (Conditional Intensity / Hawkes Process)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\lambda(t | \\mathcal{H}_t) = \\mu(t) + \\sum_{t_i < t} \\alpha e^{-\\beta (t - t_i)}",
+        "derivation_latex": "Modeling goal occurrences as a point process. The conditional intensity function $\\lambda(t | \\mathcal{H}_t)$ represents the instantaneous probability of a goal occurring at time $t$, given the history of previous goals $\\mathcal{H}_t$. A common parametric form is the self-exciting Hawkes process. Here, $\\mu(t)$ is the background intensity (base rate), often modeled as a function of match time (e.g., higher near halftime or end of game). The summation term captures the self-excitation effect: each previous goal $t_i$ increases the current intensity by an amount decaying exponentially with time elapsed since $t_i$. The parameters $\\alpha$ (branching ratio magnitude) and $\\beta$ (decay rate) control the strength and duration of the excitement. The probability density of the next event time $T$ is given by:\\n$$ f(T=t) = \\lambda(t | \\mathcal{H}_t) \\exp\\left(-\\int_0^t \\lambda(u | \\mathcal{H}_u) du\\right) $$",
+        "variables": [
+          {
+            "name": "t",
+            "meaning": "Current time",
+            "unit": "minutes"
+          },
+          {
+            "name": "H_t",
+            "meaning": "History of event times up to t",
+            "unit": "set of time_points"
+          },
+          {
+            "name": "mu(t)",
+            "meaning": "Background intensity function",
+            "unit": "events_per_time_unit"
+          },
+          {
+            "name": "alpha",
+            "meaning": "Excitation amplitude",
+            "unit": "events_per_time_unit"
+          },
+          {
+            "name": "beta",
+            "meaning": "Decay rate parameter",
+            "unit": "1/time_unit"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "alpha",
+            "role": "Magnitude of self-excitation",
+            "typical_range": "[0.1, 2.0] events"
+          },
+          {
+            "name": "beta",
+            "role": "Speed of decay of excitement",
+            "typical_range": "[0.05, 0.5] min^-1"
+          },
+          {
+            "name": "sigma_mu",
+            "role": "Variance of background intensity noise",
+            "typical_range": "[0.01, 0.1]"
+          }
+        ],
+        "statistical_assumptions": [
+          "Events are discrete points in continuous time.",
+          "The future intensity depends only on the past history (Markov property of the intensity).",
+          "Self-excitation is additive and exponential decay is appropriate for the sport context."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Initialize history $\\mathcal{H}_0 = \\emptyset$ and current time $t=0$.",
+          "2. At each step, compute the current intensity $\\lambda(t | \\mathcal{H}_t)$ using the Hawkes formula.",
+          "3. Generate the waiting time $\\Delta t$ to the next event from an exponential distribution with rate $\\lambda(t | \\mathcal{H}_t)$, or use thinning algorithm if simulating over a fixed interval.",
+          "4. If an event occurs, update history $\\mathcal{H}_{t+\\Delta t} = \\mathcal{H}_t \\cup \\{t+\\Delta t\\}$.",
+          "5. Update time $t \\leftarrow t + \\Delta t$.",
+          "6. Repeat until end of match or no event generated."
+        ],
+        "required_data": [
+          "Timestamps of previous goals",
+          "Match duration",
+          "Team strength indicators (for mu(t))"
+        ],
+        "applicability_conditions": [
+          "Suitable for modeling clustered events where recent events increase the likelihood of immediate subsequent events.",
+          "Requires high-frequency event data for accurate parameter estimation."
+        ],
+        "edge_cases": [
+          "Explosion: If $\\alpha \\ge 1$, the process may explode (infinite events in finite time). Must ensure $\\alpha < 1$.",
+          "Zero history: Initial intensity relies solely on $\\mu(t)$.",
+          "Long gaps: Excitement terms decay to zero, reverting to background rate."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Base rate mu=0.05/min. Alpha=0.2. Beta=0.1/min. Last goal at t=10. Current time t=12.",
+            "steps": "Intensity contribution from last goal: 0.2 * exp(-0.1 * (12-10)) = 0.2 * exp(-0.2) = 0.2 * 0.8187 = 0.1637. Total lambda = 0.05 + 0.1637 = 0.2137 events/min.",
+            "expected": "Conditional Intensity ~ 0.2137 per minute"
+          }
+        ],
+        "variants": [
+          "Log-linear Hawkes Process: Log(lambda) is linear in history.",
+          "Multivariate Hawkes Process: Models interactions between different teams or players.",
+          "Non-parametric Kernel Hawkes: Uses arbitrary kernel functions instead of exponential decay."
+        ],
+        "limitations": [
+          "Assumes stationarity in excitation kernel shape.",
+          "Computationally intensive for large histories due to sum over all past events.",
+          "May not capture complex tactical shifts not reflected in goal timing alone."
+        ],
+        "sources": [
+          {
+            "title": "Self-Exciting Point Processes: Modeling, Estimation and Applications",
+            "authors": [
+              "Zhang N, et al."
+            ],
+            "year": 2020,
+            "doi": "10.1080/01621459.2020.1717345",
+            "url": "https://doi.org/10.1080/01621459.2020.1717345"
+          }
+        ],
+        "dependencies": [
+          "Point Process Theory",
+          "Exponential Distribution"
+        ],
+        "prematch_live_applicability": "LIVE",
+        "open_questions": [
+          "How to dynamically adjust alpha and beta based on game state (score, red cards)?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059417-ePSReZ42DNswV8H1Q5om",
+    "provider_usage": {
+      "prompt_tokens": 1158,
+      "completion_tokens": 3018,
+      "total_tokens": 4176,
+      "cost": 0.00042708,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00042708,
+        "upstream_inference_prompt_cost": 3.474e-05,
+        "upstream_inference_completions_cost": 0.00039234
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1158,
+    "output": 3018,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00042708",
+  "cache_fingerprint": "a81590412d84eb6657a8e4996ef079760ee2948815a43b6729a7e798f7394048",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

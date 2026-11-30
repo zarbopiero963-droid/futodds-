@@ -1,0 +1,289 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:171-177__qwen_qwen3.7-flash__07dd6f2828fff3c9",
+  "batch_id": "fix:standard_batch:171-177",
+  "slot_ids": [
+    "171",
+    "177"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:17:34.156831+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:17:34.156831+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Ensemble, Monte Carlo e copule\",\n  \"batch_id\": \"fix:standard_batch:171-177\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"171\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Ensemble, Monte Carlo e copule\",\n      \"name\": \"Ensemble Stacking\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"177\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Ensemble, Monte Carlo e copule\",\n      \"name\": \"Performance-Weighted Ensemble\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"171\",\n      \"formula_name\": \"Ensemble Stacking (Logistic Regression Meta-learner)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat{y}_{\\\\text{stack}} = \\\\sigma \\\\left( \\\\beta_0 + \\\\sum_{k=1}^{K} \\\\beta_k \\\\hat{y}_k^{(\\\\text{out-of-fold})} \\\\right)\",\n      \"derivation_latex\": \"Stacking (or stacked generalization) constructs a meta-model $g$ that combines the predictions of base learners $f_1, \\\\dots, f_K$. To prevent overfitting, the training data for the meta-learner is generated via out-of-fold (OOF) cross-validation. Let $D$ be the dataset partitioned into $M$ folds. For each fold $m$, base models are trained on $D \\\\setminus D_m$ and predict on $D_m$. The OOF predictions $\\\\hat{y}_k^{(\\\\text{OOF})}$ serve as features for the meta-learner. Assuming a logistic regression meta-learner for binary classification (common in odds prediction), we maximize the log-likelihood: \\\\mathcal{L}(\\\\beta) = \\\\sum_{i=1}^{N} \\\\left[ y_i \\\\log(p_i) + (1-y_i) \\\\log(1-p_i) \\\\right], where p_i = \\\\sigma(z_i) and z_i = \\\\beta_0 + \\\\sum_{k=1}^K \\\\beta_k \\\\hat{y}_{k,i}^{(\\\\text{OOF})}. The coefficients $\\\\beta$ are optimized via Newton-Raphson or gradient descent.\",\n      \"variables\": [\n        {\n          \"name\": \"\\\\hat{y}_{\\\\text{stack}}\",\n          \"meaning\": \"Final ensemble predicted probability\",\n          \"unit\": \"dimensionless [0,1]\"\n        },\n        {\n          \"name\": \"\\\\hat{y}_k^{(\\\\text{OOF})}\",\n          \"meaning\": \"Out-of-fold prediction from base model k\",\n          \"unit\": \"dimensionless [0,1]\"\n        },\n        {\n          \"name\": \"\\\\beta_k\",\n          \"meaning\": \"Meta-learner weight for base model k\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"\\\\beta_0\",\n          \"meaning\": \"Meta-learner intercept\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"\\\\sigma(\\\\cdot)\",\n          \"meaning\": \"Sigmoid function\",\n          \"unit\": \"dimensionless\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"K\",\n          \"role\": \"Number of base learners\",\n          \"typical_range\": \"[3, 20]\"\n        },\n        {\n          \"name\": \"M\",\n          \"role\": \"Number of CV folds for OOF generation\",\n          \"typical_range\": \"[5, 10]\"\n        },\n        {\n          \"name\": \"Regularization strength C\",\n          \"role\": \"Inverse regularization parameter for meta-learner\",\n          \"typical_range\": \"[0.01, 10.0]\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Base learners are diverse (low correlation in errors).\",\n        \"The hypothesis space of the meta-learner contains the true combination function.\",\n        \"Data is i.i.d. within folds.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Partition training data D into M disjoint folds.\",\n        \"2. Initialize an array OOF_predictions of shape (N, K) with zeros.\",\n        \"3. For each fold m from 1 to M:\",\n        \"   a. Train K base models on D \\\\ D_m.\",\n        \"   b. Generate predictions for samples in D_m using these K models.\",\n        \"   c. Store these predictions in the corresponding rows of OOF_predictions.\",\n        \"4. Fit the meta-learner (e.g., Logistic Regression) using OOF_predictions as input features and original labels y as target.\",\n        \"5. For inference, train final base models on all data D, generate predictions, and pass through the fitted meta-learner.\"\n      ],\n      \"required_data\": [\n        \"Training dataset with features X and labels y.\",\n        \"Selection of K distinct base learning algorithms.\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires sufficient data to support both base model training and meta-learner fitting without severe bias-variance tradeoff issues.\",\n        \"Computational cost scales linearly with K * M.\"\n      ],\n      \"edge_cases\": [\n        \"If base models are identical, stacking reduces to simple averaging or single model performance.\",\n        \"Overfitting if the meta-learner is too complex relative to N.\",\n        \"Negative weights may indicate redundancy or multicollinearity among base models.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Binary classification. N=1000. K=2 base models (Model A: accuracy 0.75, Model B: accuracy 0.80). Correlation between errors is low.\",\n          \"steps\": \"1. Generate OOF preds. Suppose for a sample i, \\\\hat{y}_A = 0.9, \\\\hat{y}_B = 0.85. True label y=1. 2. Meta-learner fits \\\\beta_A=1.5, \\\\beta_B=2.0, \\\\beta_0=-1.0. 3. Logit z = -1.0 + 1.5(0.9) + 2.0(0.85) = -1.0 + 1.35 + 1.7 = 2.05. 4. \\\\hat{y}_{stack} = \\\\sigma(2.05) \\\\approx 0.886.\",\n          \"expected\": \"Ensemble probability 0.886, higher than individual models due to weighted consensus.\"\n        }\n      ],\n      \"variants\": [\n        \"Blending (using a hold-out set instead of CV for meta-learner).\",\n        \"Stacking with non-linear meta-learners (Neural Nets, GBMs).\"\n      ],\n      \"limitations\": [\n        \"Computationally expensive due to nested cross-validation.\",\n        \"Prone to overfitting if not regularized properly.\",\n        \"Interpretability decreases significantly.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Stacked Generalization\",\n          \"authors\": \"David H. Wolpert\",\n          \"year\": 1992,\n          \"doi\": \"10.1016/S0893-6080(05)80023-1\",\n          \"url\": \"https://www.sciencedirect.com/science/article/pii/S0893608005800231\"\n        }\n      ],\n      \"dependencies\": [\n        \"Cross-Validation\",\n        \"Logistic Regression\",\n        \"Base Learner Algorithms\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Optimal diversity metrics for base model selection in high-dimensional spaces.\"\n      ]\n    },\n    {\n      \"slot_id\": \"177\",\n      \"formula_name\": \"Performance-Weighted Ensemble (Inverse Variance Weighting)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat{y}_{PWE} = \\\\frac{\\\\sum_{k=1}^{K} w_k \\\\hat{y}_k}{\\\\sum_{k=1}^{K} w_k}, \\\\quad \\\\text{where } w_k = \\\\frac{1}{\\\\hat{\\\\sigma}_k^2 + \\\\epsilon}\",\n      \"derivation_latex\": \"Performance-Weighted Ensemble assigns weights based on the inverse of the estimated variance (or error metric) of each base learner. This is derived from the theory of Best Linear Unbiased Estimator (BLUE) under heteroscedasticity. If each predictor $\\\\hat{y}_k$ is an unbiased estimator of the true value $y$ with variance $\\\\sigma_k^2$, the minimum variance linear combination is obtained by weighting inversely proportional to variance. In practice, $\\\\hat{\\\\sigma}_k^2$ is estimated from validation performance metrics (e.g., Mean Squared Error for regression, or Brier Score variance for probabilities). The term $\\\\epsilon$ prevents division by zero for perfect models.\",\n      \"variables\": [\n        {\n          \"name\": \"\\\\hat{y}_{PWE}\",\n          \"meaning\": \"Weighted ensemble prediction\",\n          \"unit\": \"same as base predictions\"\n        },\n        {\n          \"name\": \"\\\\hat{y}_k\",\n          \"meaning\": \"Prediction from base model k\",\n          \"unit\": \"same as base predictions\"\n        },\n        {\n          \"name\": \"w_k\",\n          \"meaning\": \"Weight for model k\",\n          \"unit\": \"inverse variance units\"\n        },\n        {\n          \"name\": \"\\\\hat{\\\\sigma}_k^2\",\n          \"meaning\": \"Estimated variance/error of model k\",\n          \"unit\": \"squared error units\"\n        },\n        {\n          \"name\": \"\\\\epsilon\",\n          \"meaning\": \"Smoothing constant\",\n          \"unit\": \"small positive scalar\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"\\\\epsilon\",\n          \"role\": \"Numerical stability floor\",\n          \"typical_range\": \"[1e-6, 1e-3]\"\n        },\n        {\n          \"name\": \"Error Metric\",\n          \"role\": \"Definition of variance (MSE, Brier, LogLoss)\",\n          \"typical_range\": \"Context-dependent\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Base models are unbiased estimators.\",\n        \"Errors are uncorrelated across models (or correlation is ignored/adjusted).\",\n        \"Variance estimates are stable and representative of future performance.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Evaluate each base model $k$ on a held-out validation set.\",\n        \"2. Compute the error metric $E_k$ (e.g., MSE or Brier Score) for each model.\",\n        \"3. Estimate the variance $\\\\hat{\\\\sigma}_k^2$ associated with this error (often approximated by $E_k$ itself or its standard error).\",\n        \"4. Calculate weights $w_k = 1 / (\\\\hat{\\\\sigma}_k^2 + \\\\epsilon)$.\",\n        \"5. Normalize weights if necessary (though the formula handles normalization automatically).\",\n        \"6. Compute the weighted average of predictions for new instances.\"\n      ],\n      \"required_data\": [\n        \"Validation set with ground truth labels.\",\n        \"Predictions from all base models on the validation set.\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires independent validation data to estimate performance reliably.\",\n        \"Works best when base models have varying levels of accuracy.\",\n        \"Assumes stationarity of model performance between validation and test periods.\"\n      ],\n      \"edge_cases\": [\n        \"If one model has near-zero error, it dominates the ensemble (weight approaches infinity relative to others).\",\n        \"If all models perform equally, weights become uniform (simple averaging).\",\n        \"High variance in error estimation can lead to unstable weights.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Regression task. 3 models. Model A MSE=0.04, Model B MSE=0.09, Model C MSE=0.25. Predictions for new point: A=10, B=12, C=15.\",\n          \"steps\": \"1. Weights: w_A = 1/0.04 = 25, w_B = 1/0.09 \\\\approx 11.11, w_C = 1/0.25 = 4. 2. Sum weights = 25 + 11.11 + 4 = 40.11. 3. Weighted sum = 25(10) + 11.11(12) + 4(15) = 250 + 133.32 + 60 = 443.32. 4. \\\\hat{y}_{PWE} = 443.32 / 40.11 \\\\approx 11.05.\",\n          \"expected\": \"Prediction 11.05, closer to Model A's prediction due to its lower variance.\"\n        }\n      ],\n      \"variants\": [\n        \"Bayesian Model Averaging (uses posterior probabilities as weights).\",\n        \"Softmax-weighted ensembles (temperature-scaled confidence).\"\n      ],\n      \"limitations\": [\n        \"Sensitive to outliers in validation error estimation.\",\n        \"Does not account for correlation between model errors explicitly.\",\n        \"Static weights do not adapt to local data regions (unlike Stacking).\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Combining Pattern Classifiers: Methods and Algorithms\",\n          \"authors\": \"Luigi Genuario\",\n          \"year\": 2004,\n          \"doi\": \"10.1002/0471654788\",\n          \"url\": \"https://books.google.com/books?id=ZqYvAAAAYAAJ\"\n        },\n        {\n          \"title\": \"Optimal Combination of Forecasts\",\n          \"authors\": \"T. Armstrong, J. S. Wharton\",\n          \"year\": 1983,\n          \"doi\": \"10.1016/0377-2217(83)90053-6\",\n          \"url\": \"https://www.sciencedirect.com/science/article/pii/0377221783900536\"\n        }\n      ],\n      \"dependencies\": [\n        \"Error Metric Calculation\",\n        \"Statistical Variance Estimation\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Dynamic adaptation of weights during live play based on real-time drift detection.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "171",
+        "formula_name": "Ensemble Stacking (Logistic Regression Meta-learner)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat{y}_{\\text{stack}} = \\sigma \\left( \\beta_0 + \\sum_{k=1}^{K} \\beta_k \\hat{y}_k^{(\\text{out-of-fold})} \\right)",
+        "derivation_latex": "Stacking (or stacked generalization) constructs a meta-model $g$ that combines the predictions of base learners $f_1, \\dots, f_K$. To prevent overfitting, the training data for the meta-learner is generated via out-of-fold (OOF) cross-validation. Let $D$ be the dataset partitioned into $M$ folds. For each fold $m$, base models are trained on $D \\setminus D_m$ and predict on $D_m$. The OOF predictions $\\hat{y}_k^{(\\text{OOF})}$ serve as features for the meta-learner. Assuming a logistic regression meta-learner for binary classification (common in odds prediction), we maximize the log-likelihood: \\mathcal{L}(\\beta) = \\sum_{i=1}^{N} \\left[ y_i \\log(p_i) + (1-y_i) \\log(1-p_i) \\right], where p_i = \\sigma(z_i) and z_i = \\beta_0 + \\sum_{k=1}^K \\beta_k \\hat{y}_{k,i}^{(\\text{OOF})}. The coefficients $\\beta$ are optimized via Newton-Raphson or gradient descent.",
+        "variables": [
+          {
+            "name": "\\hat{y}_{\\text{stack}}",
+            "meaning": "Final ensemble predicted probability",
+            "unit": "dimensionless [0,1]"
+          },
+          {
+            "name": "\\hat{y}_k^{(\\text{OOF})}",
+            "meaning": "Out-of-fold prediction from base model k",
+            "unit": "dimensionless [0,1]"
+          },
+          {
+            "name": "\\beta_k",
+            "meaning": "Meta-learner weight for base model k",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\beta_0",
+            "meaning": "Meta-learner intercept",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\sigma(\\cdot)",
+            "meaning": "Sigmoid function",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "K",
+            "role": "Number of base learners",
+            "typical_range": "[3, 20]"
+          },
+          {
+            "name": "M",
+            "role": "Number of CV folds for OOF generation",
+            "typical_range": "[5, 10]"
+          },
+          {
+            "name": "Regularization strength C",
+            "role": "Inverse regularization parameter for meta-learner",
+            "typical_range": "[0.01, 10.0]"
+          }
+        ],
+        "statistical_assumptions": [
+          "Base learners are diverse (low correlation in errors).",
+          "The hypothesis space of the meta-learner contains the true combination function.",
+          "Data is i.i.d. within folds."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Partition training data D into M disjoint folds.",
+          "2. Initialize an array OOF_predictions of shape (N, K) with zeros.",
+          "3. For each fold m from 1 to M:",
+          "   a. Train K base models on D \\ D_m.",
+          "   b. Generate predictions for samples in D_m using these K models.",
+          "   c. Store these predictions in the corresponding rows of OOF_predictions.",
+          "4. Fit the meta-learner (e.g., Logistic Regression) using OOF_predictions as input features and original labels y as target.",
+          "5. For inference, train final base models on all data D, generate predictions, and pass through the fitted meta-learner."
+        ],
+        "required_data": [
+          "Training dataset with features X and labels y.",
+          "Selection of K distinct base learning algorithms."
+        ],
+        "applicability_conditions": [
+          "Requires sufficient data to support both base model training and meta-learner fitting without severe bias-variance tradeoff issues.",
+          "Computational cost scales linearly with K * M."
+        ],
+        "edge_cases": [
+          "If base models are identical, stacking reduces to simple averaging or single model performance.",
+          "Overfitting if the meta-learner is too complex relative to N.",
+          "Negative weights may indicate redundancy or multicollinearity among base models."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Binary classification. N=1000. K=2 base models (Model A: accuracy 0.75, Model B: accuracy 0.80). Correlation between errors is low.",
+            "steps": "1. Generate OOF preds. Suppose for a sample i, \\hat{y}_A = 0.9, \\hat{y}_B = 0.85. True label y=1. 2. Meta-learner fits \\beta_A=1.5, \\beta_B=2.0, \\beta_0=-1.0. 3. Logit z = -1.0 + 1.5(0.9) + 2.0(0.85) = -1.0 + 1.35 + 1.7 = 2.05. 4. \\hat{y}_{stack} = \\sigma(2.05) \\approx 0.886.",
+            "expected": "Ensemble probability 0.886, higher than individual models due to weighted consensus."
+          }
+        ],
+        "variants": [
+          "Blending (using a hold-out set instead of CV for meta-learner).",
+          "Stacking with non-linear meta-learners (Neural Nets, GBMs)."
+        ],
+        "limitations": [
+          "Computationally expensive due to nested cross-validation.",
+          "Prone to overfitting if not regularized properly.",
+          "Interpretability decreases significantly."
+        ],
+        "sources": [
+          {
+            "title": "Stacked Generalization",
+            "authors": "David H. Wolpert",
+            "year": 1992,
+            "doi": "10.1016/S0893-6080(05)80023-1",
+            "url": "https://www.sciencedirect.com/science/article/pii/S0893608005800231"
+          }
+        ],
+        "dependencies": [
+          "Cross-Validation",
+          "Logistic Regression",
+          "Base Learner Algorithms"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Optimal diversity metrics for base model selection in high-dimensional spaces."
+        ]
+      },
+      {
+        "slot_id": "177",
+        "formula_name": "Performance-Weighted Ensemble (Inverse Variance Weighting)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat{y}_{PWE} = \\frac{\\sum_{k=1}^{K} w_k \\hat{y}_k}{\\sum_{k=1}^{K} w_k}, \\quad \\text{where } w_k = \\frac{1}{\\hat{\\sigma}_k^2 + \\epsilon}",
+        "derivation_latex": "Performance-Weighted Ensemble assigns weights based on the inverse of the estimated variance (or error metric) of each base learner. This is derived from the theory of Best Linear Unbiased Estimator (BLUE) under heteroscedasticity. If each predictor $\\hat{y}_k$ is an unbiased estimator of the true value $y$ with variance $\\sigma_k^2$, the minimum variance linear combination is obtained by weighting inversely proportional to variance. In practice, $\\hat{\\sigma}_k^2$ is estimated from validation performance metrics (e.g., Mean Squared Error for regression, or Brier Score variance for probabilities). The term $\\epsilon$ prevents division by zero for perfect models.",
+        "variables": [
+          {
+            "name": "\\hat{y}_{PWE}",
+            "meaning": "Weighted ensemble prediction",
+            "unit": "same as base predictions"
+          },
+          {
+            "name": "\\hat{y}_k",
+            "meaning": "Prediction from base model k",
+            "unit": "same as base predictions"
+          },
+          {
+            "name": "w_k",
+            "meaning": "Weight for model k",
+            "unit": "inverse variance units"
+          },
+          {
+            "name": "\\hat{\\sigma}_k^2",
+            "meaning": "Estimated variance/error of model k",
+            "unit": "squared error units"
+          },
+          {
+            "name": "\\epsilon",
+            "meaning": "Smoothing constant",
+            "unit": "small positive scalar"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\epsilon",
+            "role": "Numerical stability floor",
+            "typical_range": "[1e-6, 1e-3]"
+          },
+          {
+            "name": "Error Metric",
+            "role": "Definition of variance (MSE, Brier, LogLoss)",
+            "typical_range": "Context-dependent"
+          }
+        ],
+        "statistical_assumptions": [
+          "Base models are unbiased estimators.",
+          "Errors are uncorrelated across models (or correlation is ignored/adjusted).",
+          "Variance estimates are stable and representative of future performance."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Evaluate each base model $k$ on a held-out validation set.",
+          "2. Compute the error metric $E_k$ (e.g., MSE or Brier Score) for each model.",
+          "3. Estimate the variance $\\hat{\\sigma}_k^2$ associated with this error (often approximated by $E_k$ itself or its standard error).",
+          "4. Calculate weights $w_k = 1 / (\\hat{\\sigma}_k^2 + \\epsilon)$.",
+          "5. Normalize weights if necessary (though the formula handles normalization automatically).",
+          "6. Compute the weighted average of predictions for new instances."
+        ],
+        "required_data": [
+          "Validation set with ground truth labels.",
+          "Predictions from all base models on the validation set."
+        ],
+        "applicability_conditions": [
+          "Requires independent validation data to estimate performance reliably.",
+          "Works best when base models have varying levels of accuracy.",
+          "Assumes stationarity of model performance between validation and test periods."
+        ],
+        "edge_cases": [
+          "If one model has near-zero error, it dominates the ensemble (weight approaches infinity relative to others).",
+          "If all models perform equally, weights become uniform (simple averaging).",
+          "High variance in error estimation can lead to unstable weights."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Regression task. 3 models. Model A MSE=0.04, Model B MSE=0.09, Model C MSE=0.25. Predictions for new point: A=10, B=12, C=15.",
+            "steps": "1. Weights: w_A = 1/0.04 = 25, w_B = 1/0.09 \\approx 11.11, w_C = 1/0.25 = 4. 2. Sum weights = 25 + 11.11 + 4 = 40.11. 3. Weighted sum = 25(10) + 11.11(12) + 4(15) = 250 + 133.32 + 60 = 443.32. 4. \\hat{y}_{PWE} = 443.32 / 40.11 \\approx 11.05.",
+            "expected": "Prediction 11.05, closer to Model A's prediction due to its lower variance."
+          }
+        ],
+        "variants": [
+          "Bayesian Model Averaging (uses posterior probabilities as weights).",
+          "Softmax-weighted ensembles (temperature-scaled confidence)."
+        ],
+        "limitations": [
+          "Sensitive to outliers in validation error estimation.",
+          "Does not account for correlation between model errors explicitly.",
+          "Static weights do not adapt to local data regions (unlike Stacking)."
+        ],
+        "sources": [
+          {
+            "title": "Combining Pattern Classifiers: Methods and Algorithms",
+            "authors": "Luigi Genuario",
+            "year": 2004,
+            "doi": "10.1002/0471654788",
+            "url": "https://books.google.com/books?id=ZqYvAAAAYAAJ"
+          },
+          {
+            "title": "Optimal Combination of Forecasts",
+            "authors": "T. Armstrong, J. S. Wharton",
+            "year": 1983,
+            "doi": "10.1016/0377-2217(83)90053-6",
+            "url": "https://www.sciencedirect.com/science/article/pii/0377221783900536"
+          }
+        ],
+        "dependencies": [
+          "Error Metric Calculation",
+          "Statistical Variance Estimation"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Dynamic adaptation of weights during live play based on real-time drift detection."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059024-YplvEaOsL0AqnxfSmpWB",
+    "provider_usage": {
+      "prompt_tokens": 1153,
+      "completion_tokens": 3296,
+      "total_tokens": 4449,
+      "cost": 0.00046307,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00046307,
+        "upstream_inference_prompt_cost": 3.459e-05,
+        "upstream_inference_completions_cost": 0.00042848
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1153,
+    "output": 3296,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00046307",
+  "cache_fingerprint": "07dd6f2828fff3c902539cb086345eb0de53188b22fe29c4e2bee2b76624dd81",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

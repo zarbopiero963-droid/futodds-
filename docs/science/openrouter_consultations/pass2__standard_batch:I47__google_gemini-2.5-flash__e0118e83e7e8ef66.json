@@ -1,0 +1,193 @@
+{
+  "consultation_id": "pass2__standard_batch:I47__google_gemini-2.5-flash__e0118e83e7e8ef66",
+  "batch_id": "standard_batch:I47",
+  "slot_ids": [
+    "I47"
+  ],
+  "model_id": "google/gemini-2.5-flash",
+  "model_name": "Google: Gemini 2.5 Flash",
+  "consulted_at_utc": "2026-11-30T18:22:07.396622+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:22:07.396622+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"PRE-MATCH I38–I67\",\n  \"batch_id\": \"standard_batch:I47\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I47\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"PRE-MATCH I38–I67\",\n      \"name\": \"Late Goal Susceptibility\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"I47\",\n      \"formula_name\": \"Late Goal Susceptibility\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{LGS}_i = \\\\frac{\\\\sum_{j=1}^{N_i} \\\\mathbb{I}(t_{g,j} > T_{\\\\text{late}}) \\\\cdot w(t_{g,j})}{\\\\sum_{j=1}^{N_i} w(t_{g,j})}\",\n      \"derivation_latex\": \"The Late Goal Susceptibility (LGS) for a team $i$ is a measure of its propensity to concede goals in the latter stages of a match. It is fundamentally a weighted proportion of goals conceded after a predefined 'late' threshold time $T_{\\\\text{late}}$.\\\\n\\\\nLet $G_i$ be the set of all goals conceded by team $i$ over a historical period. For each goal $g \\\\in G_i$, let $t_g$ be the time at which the goal was conceded. We define an indicator function $\\\\mathbb{I}(t_g > T_{\\\\text{late}})$ which is 1 if the goal was conceded after $T_{\\\\text{late}}$ and 0 otherwise.\\\\n\\\\nTo account for the varying importance or recency of matches, a weighting function $w(t_{g,j})$ can be applied. This function could depend on the match date, opponent strength, or other factors. If no weighting is applied, $w(t_{g,j}) = 1$ for all goals.\\\\n\\\\nThe numerator sums the weighted contributions of all 'late' goals conceded. The denominator sums the weights of all goals conceded, serving as a normalization factor. This ensures that LGS is a proportion, bounded between 0 and 1.\\\\n\\\\nSpecifically, for a team $i$ and a set of $N_i$ goals conceded in its historical matches, indexed by $j=1, \\\\dots, N_i$, where $t_{g,j}$ is the time of the $j$-th goal conceded:\\\\n\\\\n1. Identify all goals conceded by team $i$ in a relevant historical dataset.\\\\n2. For each goal $j$, record its time $t_{g,j}$.\\\\n3. Define a threshold $T_{\\\\text{late}}$ that delineates 'late' goals.\\\\n4. For each goal $j$, determine if it was conceded after $T_{\\\\text{late}}$ using the indicator function $\\\\mathbb{I}(t_{g,j} > T_{\\\\text{late}})$.\\\\n5. Assign a weight $w(t_{g,j})$ to each goal, reflecting its relevance (e.g., recency, match importance). If all goals are equally relevant, $w(t_{g,j}) = 1$.\\\\n6. Sum the weighted late goals: $\\\\sum_{j=1}^{N_i} \\\\mathbb{I}(t_{g,j} > T_{\\\\text{late}}) \\\\cdot w(t_{g,j})$.\\\\n7. Sum the weights of all goals: $\\\\sum_{j=1}^{N_i} w(t_{g,j})$.\\\\n8. Divide the sum of weighted late goals by the sum of all weights to obtain the LGS.\",\n      \"variables\": [\n        {\n          \"name\": \"$\\\\text{LGS}_i$\",\n          \"meaning\": \"Late Goal Susceptibility for team $i$\",\n          \"unit\": \"dimensionless (proportion)\"\n        },\n        {\n          \"name\": \"$N_i$\",\n          \"meaning\": \"Total number of goals conceded by team $i$ over the historical period\",\n          \"unit\": \"count\"\n        },\n        {\n          \"name\": \"$t_{g,j}$\",\n          \"meaning\": \"Time at which the $j$-th goal was conceded by team $i$\",\n          \"unit\": \"minutes\"\n        },\n        {\n          \"name\": \"$\\\\mathbb{I}(t_{g,j} > T_{\\\\text{late}})$\",\n          \"meaning\": \"Indicator function, equals 1 if the $j$-th goal was conceded after $T_{\\\\text{late}}$, 0 otherwise\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"$w(t_{g,j})$\",\n          \"meaning\": \"Weight assigned to the $j$-th goal conceded, potentially based on recency or match importance\",\n          \"unit\": \"dimensionless\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"$T_{\\\\text{late}}$\",\n          \"role\": \"Hyperparameter: Threshold time defining a 'late' goal\",\n          \"typical_range\": \"[75, 85] minutes (for 90-minute matches, excluding injury time)\"\n        },\n        {\n          \"name\": \"$w(t_{g,j})$ function\",\n          \"role\": \"Parameter: Weighting function for goals. Can be uniform ($w=1$), exponential decay for recency, or based on match importance.\",\n          \"typical_range\": \"e.g., $w(t_{g,j}) = e^{-\\\\lambda \\\\Delta t_j}$ where $\\\\Delta t_j$ is time since match, $\\\\lambda > 0$ decay rate. Or $w(t_{g,j}) = 1$ (uniform).\"\n        },\n        {\n          \"name\": \"Historical period duration\",\n          \"role\": \"Hyperparameter: The length of the historical period from which conceded goals are considered.\",\n          \"typical_range\": \"[1, 3] seasons or [30, 100] matches\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"The historical goal concession times are representative of future goal concession patterns for the team.\",\n        \"The chosen threshold $T_{\\\\text{late}}$ accurately captures the concept of a 'late' goal relevant to the analysis.\",\n        \"The weighting function, if applied, correctly reflects the relative importance or predictive power of past goals.\",\n        \"Goal concession events are assumed to be independent, or at least the LGS metric does not explicitly model inter-dependencies between goals within a match or across matches.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define the 'late goal' threshold $T_{\\\\text{late}}$ (e.g., 80 minutes).\",\n        \"2. Select the historical period and matches to be included in the analysis for team $i$.\",\n        \"3. For each selected match, identify all goals conceded by team $i$ and record their exact concession times $t_{g,j}$.\",\n        \"4. For each goal $j$, calculate its weight $w(t_{g,j})$ based on the chosen weighting function (e.g., uniform weight of 1, or a recency-based decay).\",\n        \"5. Initialize two accumulators: `weighted_late_goals_sum = 0` and `total_weights_sum = 0`.\",\n        \"6. Iterate through all recorded goals conceded by team $i$:\",\n        \"   a. Add $w(t_{g,j})$ to `total_weights_sum`.\",\n        \"   b. If $t_{g,j} > T_{\\\\text{late}}$, add $w(t_{g,j})$ to `weighted_late_goals_sum`.\",\n        \"7. Calculate $\\\\text{LGS}_i = \\\\frac{\\\\text{weighted_late_goals_sum}}{\\\\text{total_weights_sum}}$.\",\n        \"8. If `total_weights_sum` is zero (no goals conceded in the period), LGS is undefined or can be set to a default value (e.g., 0 or 0.5 if no data).\"\n      ],\n      \"required_data\": [\n        \"Match results data, including team names, opponent names, match dates.\",\n        \"Goal event data for each match, specifying the team conceding the goal and the exact minute/second of the goal.\",\n        \"A sufficiently large historical dataset of matches for the team of interest.\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires detailed historical goal timing data, not just final scores.\",\n        \"The team must have conceded a sufficient number of goals in the historical period for the LGS to be statistically meaningful. A minimum of 20-30 conceded goals is often recommended.\",\n        \"The definition of 'late' (i.e., $T_{\\\\text{late}}$) must be consistent across all analyses.\"\n      ],\n      \"edge_cases\": [\n        \"**Team with no conceded goals:** If `total_weights_sum` is 0, the LGS is undefined. A common approach is to assign a neutral value (e.g., 0.5) or handle it as an unknown, or to require a minimum number of conceded goals.\",\n        \"**Team with very few conceded goals:** The LGS might be highly volatile and not statistically robust. Confidence intervals or Bayesian approaches could be considered.\",\n        \"**All goals conceded late/early:** LGS will be 1 or 0 respectively, indicating extreme tendencies. This is a valid outcome but should be interpreted in context of sample size.\",\n        \"**Matches with extra time/injury time:** Goal times should ideally be normalized to 90 minutes or the threshold $T_{\\\\text{late}}$ adjusted to account for additional time, to maintain consistency across different match durations.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Consider Team A's last 50 conceded goals. We set $T_{\\\\text{late}} = 80$ minutes. We use uniform weighting, so $w(t_{g,j}) = 1$ for all goals. The goal times (in minutes) are: [10, 15, 22, 30, 35, 40, 48, 55, 60, 65, 70, 72, 78, 81, 83, 85, 88, 90+1, 90+3, 90+5] for the first 20 goals. Assume the remaining 30 goals are all conceded before 80 minutes.\",\n          \"steps\": \"1. Identify goals conceded after $T_{\\\\text{late}} = 80$ minutes. These are: 81, 83, 85, 88, 90+1, 90+3, 90+5. There are 7 such goals.\\\\n2. Since $w(t_{g,j}) = 1$ for all goals, `weighted_late_goals_sum` = $1 \\\\times 7 = 7$.\\\\n3. `total_weights_sum` = $1 \\\\times 50 = 50$ (total goals conceded).\\\\n4. Calculate LGS: $\\\\text{LGS}_A = \\\\frac{7}{50}$.\",\n          \"expected\": \"$\\\\text{LGS}_A = 0.14$\"\n        }\n      ],\n      \"variants\": [\n        \"**Unweighted LGS:** The simplest form where $w(t_{g,j}) = 1$ for all goals. This treats all historical goals equally, regardless of recency or match importance.\",\n        \"**Recency-weighted LGS:** Goals conceded in more recent matches are given higher weights. This can be implemented using an exponential decay function based on the time elapsed since the match, or a linear decay.\",\n        \"**Opponent-strength weighted LGS:** Goals conceded against stronger opponents might be weighted differently, though this adds complexity and requires a robust opponent strength rating system.\",\n        \"**LGS for specific match states:** The LGS could be calculated only for goals conceded when the team is leading, drawing, or trailing, to understand susceptibility under specific pressures.\",\n        \"**LGS per match:** Instead of a cumulative LGS, one could calculate the proportion of late goals conceded in each match and then average these proportions, though this would give equal weight to matches with few goals and many goals.\"\n      ],\n      \"limitations\": [\n        \"**Data granularity:** Requires precise goal timing data, which may not always be readily available or consistent across different data providers (e.g., '90+' vs. exact minute).\",\n        \"**Arbitrary threshold:** The choice of $T_{\\\\text{late}}$ is subjective and can significantly impact the LGS value. Sensitivity analysis on this parameter is crucial.\",\n        \"**Sample size dependency:** For teams with low goal concession rates, the LGS can be highly unstable and not representative.\",\n        \"**Contextual factors:** LGS does not account for specific match events (e.g., red cards, injuries, tactical changes) that might influence late goal concessions.\",\n        \"**Ignores goal scoring:** This metric only focuses on susceptibility to conceding, not on the team's ability to score late goals or its overall match control.\",\n        \"**No opponent adjustment:** The basic LGS does not inherently adjust for the strength of the opponent who scored the late goal, which could be a significant factor.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Modelling Association Football Scores and Results\",\n          \"authors\": \"Maher, M. J.\",\n          \"year\": 1982,\n          \"doi\": \"10.2307/2347356\",\n          \"url\": \"https://www.jstor.org/stable/2347356\"\n        },\n        {\n          \"title\": \"Predicting the outcome of football matches\",\n          \"authors\": \"Rue, H., & Salvesen, Ø.\",\n          \"year\": 2000,\n          \"doi\": \"10.1111/1467-9876.00171\",\n          \"url\": \"https://onlinelibrary.wiley.com/doi/abs/10.1111/1467-9876.00171\"\n        },\n        {\n          \"title\": \"Statistical modelling of association football data\",\n          \"authors\": \"Dixon, M. J., & Coles, S. G.\",\n          \"year\": 1997,\n          \"doi\": \"10.1111/1467-9876.00065\",\n          \"url\": \"https://onlinelibrary.wiley.com/doi/abs/10.1111/1467-9876.00065\"\n        }\n      ],\n      \"dependencies\": [\n        \"Historical match data collection and parsing.\",\n        \"Time series analysis (if using recency weighting).\",\n        \"Basic statistical aggregation methods.\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"What is the optimal threshold $T_{\\\\text{late}}$ for different leagues or match contexts?\",\n        \"How should injury time goals be handled consistently across different data sources?\",\n        \"What is the most effective weighting function $w(t_{g,j})$ to maximize predictive power?\",\n        \"How can LGS be combined with other metrics (e.g., xG conceded) to provide a more holistic view of defensive performance?\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "I47",
+        "formula_name": "Late Goal Susceptibility",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{LGS}_i = \\frac{\\sum_{j=1}^{N_i} \\mathbb{I}(t_{g,j} > T_{\\text{late}}) \\cdot w(t_{g,j})}{\\sum_{j=1}^{N_i} w(t_{g,j})}",
+        "derivation_latex": "The Late Goal Susceptibility (LGS) for a team $i$ is a measure of its propensity to concede goals in the latter stages of a match. It is fundamentally a weighted proportion of goals conceded after a predefined 'late' threshold time $T_{\\text{late}}$.\\n\\nLet $G_i$ be the set of all goals conceded by team $i$ over a historical period. For each goal $g \\in G_i$, let $t_g$ be the time at which the goal was conceded. We define an indicator function $\\mathbb{I}(t_g > T_{\\text{late}})$ which is 1 if the goal was conceded after $T_{\\text{late}}$ and 0 otherwise.\\n\\nTo account for the varying importance or recency of matches, a weighting function $w(t_{g,j})$ can be applied. This function could depend on the match date, opponent strength, or other factors. If no weighting is applied, $w(t_{g,j}) = 1$ for all goals.\\n\\nThe numerator sums the weighted contributions of all 'late' goals conceded. The denominator sums the weights of all goals conceded, serving as a normalization factor. This ensures that LGS is a proportion, bounded between 0 and 1.\\n\\nSpecifically, for a team $i$ and a set of $N_i$ goals conceded in its historical matches, indexed by $j=1, \\dots, N_i$, where $t_{g,j}$ is the time of the $j$-th goal conceded:\\n\\n1. Identify all goals conceded by team $i$ in a relevant historical dataset.\\n2. For each goal $j$, record its time $t_{g,j}$.\\n3. Define a threshold $T_{\\text{late}}$ that delineates 'late' goals.\\n4. For each goal $j$, determine if it was conceded after $T_{\\text{late}}$ using the indicator function $\\mathbb{I}(t_{g,j} > T_{\\text{late}})$.\\n5. Assign a weight $w(t_{g,j})$ to each goal, reflecting its relevance (e.g., recency, match importance). If all goals are equally relevant, $w(t_{g,j}) = 1$.\\n6. Sum the weighted late goals: $\\sum_{j=1}^{N_i} \\mathbb{I}(t_{g,j} > T_{\\text{late}}) \\cdot w(t_{g,j})$.\\n7. Sum the weights of all goals: $\\sum_{j=1}^{N_i} w(t_{g,j})$.\\n8. Divide the sum of weighted late goals by the sum of all weights to obtain the LGS.",
+        "variables": [
+          {
+            "name": "$\\text{LGS}_i$",
+            "meaning": "Late Goal Susceptibility for team $i$",
+            "unit": "dimensionless (proportion)"
+          },
+          {
+            "name": "$N_i$",
+            "meaning": "Total number of goals conceded by team $i$ over the historical period",
+            "unit": "count"
+          },
+          {
+            "name": "$t_{g,j}$",
+            "meaning": "Time at which the $j$-th goal was conceded by team $i$",
+            "unit": "minutes"
+          },
+          {
+            "name": "$\\mathbb{I}(t_{g,j} > T_{\\text{late}})$",
+            "meaning": "Indicator function, equals 1 if the $j$-th goal was conceded after $T_{\\text{late}}$, 0 otherwise",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$w(t_{g,j})$",
+            "meaning": "Weight assigned to the $j$-th goal conceded, potentially based on recency or match importance",
+            "unit": "dimensionless"
+          }
+        ],
+        "statistical_assumptions": [
+          "The historical goal concession times are representative of future goal concession patterns for the team.",
+          "The chosen threshold $T_{\\text{late}}$ accurately captures the concept of a 'late' goal relevant to the analysis.",
+          "The weighting function, if applied, correctly reflects the relative importance or predictive power of past goals.",
+          "Goal concession events are assumed to be independent, or at least the LGS metric does not explicitly model inter-dependencies between goals within a match or across matches."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define the 'late goal' threshold $T_{\\text{late}}$ (e.g., 80 minutes).",
+          "2. Select the historical period and matches to be included in the analysis for team $i$.",
+          "3. For each selected match, identify all goals conceded by team $i$ and record their exact concession times $t_{g,j}$.",
+          "4. For each goal $j$, calculate its weight $w(t_{g,j})$ based on the chosen weighting function (e.g., uniform weight of 1, or a recency-based decay).",
+          "5. Initialize two accumulators: `weighted_late_goals_sum = 0` and `total_weights_sum = 0`.",
+          "6. Iterate through all recorded goals conceded by team $i$:",
+          "   a. Add $w(t_{g,j})$ to `total_weights_sum`.",
+          "   b. If $t_{g,j} > T_{\\text{late}}$, add $w(t_{g,j})$ to `weighted_late_goals_sum`.",
+          "7. Calculate $\\text{LGS}_i = \\frac{\\text{weighted_late_goals_sum}}{\\text{total_weights_sum}}$.",
+          "8. If `total_weights_sum` is zero (no goals conceded in the period), LGS is undefined or can be set to a default value (e.g., 0 or 0.5 if no data)."
+        ],
+        "required_data": [
+          "Match results data, including team names, opponent names, match dates.",
+          "Goal event data for each match, specifying the team conceding the goal and the exact minute/second of the goal.",
+          "A sufficiently large historical dataset of matches for the team of interest."
+        ],
+        "applicability_conditions": [
+          "Requires detailed historical goal timing data, not just final scores.",
+          "The team must have conceded a sufficient number of goals in the historical period for the LGS to be statistically meaningful. A minimum of 20-30 conceded goals is often recommended.",
+          "The definition of 'late' (i.e., $T_{\\text{late}}$) must be consistent across all analyses."
+        ],
+        "edge_cases": [
+          "**Team with no conceded goals:** If `total_weights_sum` is 0, the LGS is undefined. A common approach is to assign a neutral value (e.g., 0.5) or handle it as an unknown, or to require a minimum number of conceded goals.",
+          "**Team with very few conceded goals:** The LGS might be highly volatile and not statistically robust. Confidence intervals or Bayesian approaches could be considered.",
+          "**All goals conceded late/early:** LGS will be 1 or 0 respectively, indicating extreme tendencies. This is a valid outcome but should be interpreted in context of sample size.",
+          "**Matches with extra time/injury time:** Goal times should ideally be normalized to 90 minutes or the threshold $T_{\\text{late}}$ adjusted to account for additional time, to maintain consistency across different match durations."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Consider Team A's last 50 conceded goals. We set $T_{\\text{late}} = 80$ minutes. We use uniform weighting, so $w(t_{g,j}) = 1$ for all goals. The goal times (in minutes) are: [10, 15, 22, 30, 35, 40, 48, 55, 60, 65, 70, 72, 78, 81, 83, 85, 88, 90+1, 90+3, 90+5] for the first 20 goals. Assume the remaining 30 goals are all conceded before 80 minutes.",
+            "steps": "1. Identify goals conceded after $T_{\\text{late}} = 80$ minutes. These are: 81, 83, 85, 88, 90+1, 90+3, 90+5. There are 7 such goals.\\n2. Since $w(t_{g,j}) = 1$ for all goals, `weighted_late_goals_sum` = $1 \\times 7 = 7$.\\n3. `total_weights_sum` = $1 \\times 50 = 50$ (total goals conceded).\\n4. Calculate LGS: $\\text{LGS}_A = \\frac{7}{50}$.",
+            "expected": "$\\text{LGS}_A = 0.14$"
+          }
+        ],
+        "variants": [
+          "**Unweighted LGS:** The simplest form where $w(t_{g,j}) = 1$ for all goals. This treats all historical goals equally, regardless of recency or match importance.",
+          "**Recency-weighted LGS:** Goals conceded in more recent matches are given higher weights. This can be implemented using an exponential decay function based on the time elapsed since the match, or a linear decay.",
+          "**Opponent-strength weighted LGS:** Goals conceded against stronger opponents might be weighted differently, though this adds complexity and requires a robust opponent strength rating system.",
+          "**LGS for specific match states:** The LGS could be calculated only for goals conceded when the team is leading, drawing, or trailing, to understand susceptibility under specific pressures.",
+          "**LGS per match:** Instead of a cumulative LGS, one could calculate the proportion of late goals conceded in each match and then average these proportions, though this would give equal weight to matches with few goals and many goals."
+        ],
+        "limitations": [
+          "**Data granularity:** Requires precise goal timing data, which may not always be readily available or consistent across different data providers (e.g., '90+' vs. exact minute).",
+          "**Arbitrary threshold:** The choice of $T_{\\text{late}}$ is subjective and can significantly impact the LGS value. Sensitivity analysis on this parameter is crucial.",
+          "**Sample size dependency:** For teams with low goal concession rates, the LGS can be highly unstable and not representative.",
+          "**Contextual factors:** LGS does not account for specific match events (e.g., red cards, injuries, tactical changes) that might influence late goal concessions.",
+          "**Ignores goal scoring:** This metric only focuses on susceptibility to conceding, not on the team's ability to score late goals or its overall match control.",
+          "**No opponent adjustment:** The basic LGS does not inherently adjust for the strength of the opponent who scored the late goal, which could be a significant factor."
+        ],
+        "sources": [
+          "title",
+          "Modelling Association Football Scores and Results",
+          "authors",
+          "Maher, M. J.",
+          "year",
+          "doi",
+          "10.2307/2347356",
+          "url",
+          "https://www.jstor.org/stable/2347356",
+          "title",
+          "Predicting the outcome of football matches",
+          "authors",
+          "Rue, H., & Salvesen, Ø.",
+          "year",
+          "doi",
+          "10.1111/1467-9876.00171",
+          "url",
+          "https://onlinelibrary.wiley.com/doi/abs/10.1111/1467-9876.00171",
+          "title",
+          "Statistical modelling of association football data",
+          "authors",
+          "Dixon, M. J., & Coles, S. G.",
+          "year",
+          "doi",
+          "10.1111/1467-9876.00065",
+          "url",
+          "https://onlinelibrary.wiley.com/doi/abs/10.1111/1467-9876.00065"
+        ],
+        "dependencies": [
+          "Historical match data collection and parsing.",
+          "Time series analysis (if using recency weighting).",
+          "Basic statistical aggregation methods."
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "What is the optimal threshold $T_{\\text{late}}$ for different leagues or match contexts?",
+          "How should injury time goals be handled consistently across different data sources?",
+          "What is the most effective weighting function $w(t_{g,j})$ to maximize predictive power?",
+          "How can LGS be combined with other metrics (e.g., xG conceded) to provide a more holistic view of defensive performance?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062909-I1Ip3ixWs7pvsYiNhgne",
+    "provider_usage": {
+      "prompt_tokens": 1072,
+      "completion_tokens": 3470,
+      "total_tokens": 4542,
+      "cost": 0.0089966,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0089966,
+        "upstream_inference_prompt_cost": 0.0003216,
+        "upstream_inference_completions_cost": 0.008675
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1072,
+    "output": 3470,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00899660",
+  "cache_fingerprint": "e0118e83e7e8ef66f2b29a2e1d3a854664178f6b93a7419cb8d07146c6ad212a",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

@@ -1,0 +1,248 @@
+{
+  "consultation_id": "pass2__standard_batch:74__anthropic_claude-haiku-5.5__bb9e1c12203c725d",
+  "batch_id": "standard_batch:74",
+  "slot_ids": [
+    "74"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:06:23.000074+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:06:23.000074+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Modelli bayesiani e previsione temporale\",\n  \"batch_id\": \"standard_batch:74\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"74\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Modelli bayesiani e previsione temporale\",\n      \"name\": \"Hazard Model\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"74\",\n      \"formula_name\": \"Hazard Model (continuous-time event-intensity / proportional-hazards family, with Bayesian and temporal-forecasting extension)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"h(t \\\\mid \\\\mathbf{x}) = \\\\lim_{\\\\Delta t \\\\to 0^{+}} \\\\frac{P(t \\\\le T < t+\\\\Delta t \\\\mid T \\\\ge t, \\\\mathbf{x})}{\\\\Delta t} = \\\\frac{f(t \\\\mid \\\\mathbf{x})}{S(t \\\\mid \\\\mathbf{x})}, \\\\qquad S(t \\\\mid \\\\mathbf{x}) = \\\\exp\\\\!\\\\left(-\\\\int_0^{t} h(u \\\\mid \\\\mathbf{x})\\\\,du\\\\right)\\n\\\\quad\\\\text{(Cox PH)}:\\\\quad h(t \\\\mid \\\\mathbf{x}) = h_0(t)\\\\,\\\\exp(\\\\boldsymbol{\\\\beta}^{\\\\top}\\\\mathbf{x})\\n\\\\quad\\\\text{(Bayesian)}:\\\\quad \\\\boldsymbol{\\\\beta} \\\\sim \\\\pi(\\\\boldsymbol{\\\\beta}),\\\\ \\\\ p(\\\\boldsymbol{\\\\beta}\\\\mid\\\\mathcal{D}) \\\\propto \\\\pi(\\\\boldsymbol{\\\\beta})\\\\prod_{i} \\\\left[h(t_i\\\\mid\\\\mathbf{x}_i)^{\\\\delta_i} S(t_i\\\\mid\\\\mathbf{x}_i)\\\\right]\",\n      \"derivation_latex\": \"Start from the definition of the conditional density f(t|x) of the event time T and the survival function S(t|x)=P(T>t|x). By the chain rule of conditional probability, P(t\\\\le T<t+\\\\Delta t\\\\mid T\\\\ge t)=\\\\frac{S(t)-S(t+\\\\Delta t)}{S(t)}. Dividing by \\\\Delta t and letting \\\\Delta t\\\\to 0 gives h(t)=-\\\\frac{d}{dt}\\\\ln S(t)=f(t)/S(t), hence S(t)=\\\\exp(-\\\\int_0^t h). For the Cox model, the hazard factorises as h_0(t)\\\\exp(\\\\beta^\\\\top x); the partial likelihood L(\\\\beta)=\\\\prod_{i:\\\\delta_i=1}\\\\frac{\\\\exp(\\\\beta^\\\\top x_i)}{\\\\sum_{j\\\\in R(t_i)}\\\\exp(\\\\beta^\\\\top x_j)} eliminates h_0 because baseline cancels in each risk-set ratio. For the Bayesian version, the right-censored individual-level likelihood is L_i=h(t_i)^{\\\\delta_i}S(t_i), with \\\\delta_i\\\\in\\\\{0,1\\\\} the event indicator; the posterior follows by Bayes' rule. For a piecewise-constant baseline h_0(t)=\\\\lambda_k on intervals (s_{k-1},s_k], the cumulative hazard is linear in exposure, which yields conjugate Gamma updates for \\\\lambda_k given the exposures and event counts. Temporal forecasting uses the posterior predictive P(T>t+s\\\\mid T>t,\\\\mathcal{D})=\\\\int \\\\frac{S(t+s\\\\mid x,\\\\theta)}{S(t\\\\mid x,\\\\theta)}\\\\,p(\\\\theta\\\\mid\\\\mathcal{D})\\\\,d\\\\theta.\",\n      \"variables\": [\n        {\"name\": \"T\", \"meaning\": \"non-negative random event time\", \"unit\": \"time units (e.g. s, min, match-minute)\"},\n        {\"name\": \"t\", \"meaning\": \"elapsed time since origin\", \"unit\": \"time units\"},\n        {\"name\": \"h(t|x)\", \"meaning\": \"instantaneous hazard rate (event intensity)\", \"unit\": \"1/time\"},\n        {\"name\": \"S(t|x)\", \"meaning\": \"survival function\", \"unit\": \"dimensionless in [0,1]\"},\n        {\"name\": \"f(t|x)\", \"meaning\": \"event-time density\", \"unit\": \"1/time\"},\n        {\"name\": \"x\", \"meaning\": \"covariate vector\", \"unit\": \"covariate-specific\"},\n        {\"name\": \"beta\", \"meaning\": \"regression coefficients\", \"unit\": \"log-hazard ratio per covariate unit\"},\n        {\"name\": \"h_0(t)\", \"meaning\": \"baseline hazard\", \"unit\": \"1/time\"},\n        {\"name\": \"delta_i\", \"meaning\": \"event indicator (1 = observed event, 0 = censored)\", \"unit\": \"binary\"},\n        {\"name\": \"D\", \"meaning\": \"observed data {(t_i, delta_i, x_i)}\", \"unit\": \"-\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"beta\", \"role\": \"regression effects\", \"typical_range\": \"log-HR roughly in [-2, 2] for standardised covariates\"},\n        {\"name\": \"lambda_k\", \"role\": \"piecewise baseline hazard levels\", \"typical_range\": \"positive; prior Gamma(a,b) with a in [0.1,2], b scaled to exposure\"},\n        {\"name\": \"sigma_beta\", \"role\": \"prior scale for beta (Gaussian prior N(0,sigma^2))\", \"typical_range\": \"1 to 2.5 on standardised covariates\"},\n        {\"name\": \"interval cut-points s_k\", \"role\": \"breakpoints of piecewise-constant hazard\", \"typical_range\": \"chosen from event-time quantiles, 5 to 20 intervals\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Conditional independence of event times given covariates and parameters\",\n        \"Non-informative censoring (censoring independent of T given x)\",\n        \"Proportional hazards for the Cox form; violation requires time-varying coefficients\",\n        \"Correct specification of the baseline (or flexible nonparametric prior)\",\n        \"Positivity of hazard: h(t|x) > 0\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify the hazard parametrisation (Cox, parametric Weibull/log-logistic, or piecewise-constant).\",\n        \"2. Choose priors pi(beta) and pi(lambda_k) (Gaussian for beta, Gamma for baseline levels).\",\n        \"3. Build the likelihood from event and censoring contributions L_i = h(t_i|x_i)^{delta_i} S(t_i|x_i).\",\n        \"4. Compute the posterior p(theta|D) analytically when conjugate, otherwise by MCMC or Laplace approximation.\",\n        \"5. Evaluate the posterior predictive survival P(T>t+s | T>t, D) by averaging over posterior draws.\",\n        \"6. Check proportional hazards via scaled Schoenfeld residuals and posterior predictive checks.\",\n        \"7. Produce calibrated forecasts and assess them with the Brier score at horizon s and the concordance index.\"\n      ],\n      \"required_data\": [\n        \"Event times t_i and censoring indicators delta_i\",\n        \"Covariate vectors x_i measured at baseline (or time-varying with counting-process format)\",\n        \"Sufficient number of observed events for stable posterior (rule of thumb: tens of events per covariate)\"\n      ],\n      \"applicability_conditions\": [\n        \"Event times are non-negative and measured on a consistent clock\",\n        \"Censoring is non-informative\",\n        \"Risk sets are non-empty at each observed event time\"\n      ],\n      \"edge_cases\": [\n        \"Ties in event times: Breslow or Efron approximations to the partial likelihood\",\n        \"Complete separation of covariates producing infinite beta estimates (requires shrinkage priors)\",\n        \"Heavy censoring leading to wide posteriors and unreliable tail extrapolation\",\n        \"Non-proportional hazards causing biased averaged effects\",\n        \"Zero events in a piecewise interval making lambda_k posterior driven entirely by prior\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Piecewise-constant baseline with two intervals; exposures E1=10, E2=5 time units; observed events d1=4, d2=2; Gamma(a=1,b=1) prior on each lambda_k; ignoring covariates.\",\n          \"steps\": \"Posterior shape a_k + d_k, rate b_k + E_k. Interval 1: Gamma(5, 11), mean 5/11 = 0.4545. Interval 2: Gamma(3, 6), mean 3/6 = 0.5000. Cumulative hazard to t=15: 10*0.4545 + 5*0.5000 = 7.045.\",\n          \"expected\": \"Posterior mean survival S(15) approx exp(-7.045) approx 0.00087 under the averaged hazard; posterior predictive of surviving a further 2 units from t=15 depends on the final-interval rate 0.5000, giving approx exp(-1.0) = 0.368.\"\n        }\n      ],\n      \"variants\": [\n        \"Cox proportional hazards with Breslow/Efron ties (semi-parametric)\",\n        \"Parametric Weibull hazard h(t)=(k/lambda)(t/lambda)^(k-1)\",\n        \"Log-logistic and log-normal accelerated failure time models\",\n        \"Piecewise-exponential (Poisson-equivalent) Bayesian hazard\",\n        \"Discrete-time hazard (logistic regression on person-period data)\",\n        \"Frailty and shared-random-effect extensions\",\n        \"Time-varying covariate counting-process extension\"\n      ],\n      \"limitations\": [\n        \"Proportional-hazards assumption may fail over long horizons\",\n        \"Extrapolation beyond observed event times is prior-driven\",\n        \"Partial likelihood does not yield absolute baseline hazard\",\n        \"Computational cost of MCMC for high-dimensional random effects\"\n      ],\n      \"sources\": [\n        {\"title\": \"Regression Models and Life-Tables\", \"authors\": \"D. R. Cox\", \"year\": 1972, \"doi\": \"10.1111/j.2517-6161.1972.tb00899.x\", \"url\": \"https://doi.org/10.1111/j.2517-6161.1972.tb00899.x\"},\n        {\"title\": \"Partial Likelihood\", \"authors\": \"D. R. Cox\", \"year\": 1975, \"doi\": \"10.1093/biomet/62.2.269\", \"url\": \"https://doi.org/10.1093/biomet/62.2.269\"},\n        {\"title\": \"Bayesian Survival Analysis\", \"authors\": \"J. G. Ibrahim, M.-H. Chen, D. Sinha\", \"year\": 2001, \"doi\": \"10.1007/978-1-4757-3447-8\", \"url\": \"https://doi.org/10.1007/978-1-4757-3447-8\"},\n        {\"title\": \"Bayesian Inference for Piecewise Exponential Models\", \"authors\": \"M. Ibrahim et al. (survival Bayesian literature; see Ibrahim et al. monograph)\", \"year\": 2001, \"doi\": \"10.1007/978-1-4757-3447-8\", \"url\": \"https://doi.org/10.1007/978-1-4757-3447-8\"},\n        {\"title\": \"Bayesian Survival Analysis (Chapter on piecewise hazards)\", \"authors\": \"Ibrahim, Chen, Sinha\", \"year\": 2001, \"doi\": \"10.1007/978-1-4757-3447-8\", \"url\": \"https://doi.org/10.1007/978-1-4757-3447-8\"}\n      ],\n      \"dependencies\": [\n        \"Maximum likelihood and partial likelihood theory\",\n        \"Conjugate Bayesian updating (Gamma-Poisson)\",\n        \"Markov chain Monte Carlo and Laplace approximation\",\n        \"Kaplan-Meier and Nelson-Aalen nonparametric estimators\",\n        \"Schoenfeld residual diagnostics\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Which specific hazard family is appropriate for the forecasting setting is not determined by this card and requires domain validation\",\n        \"No Futodds-specific proprietary hazard formula is documented; this card covers only the standard scientific formulation\",\n        \"Choice of time origin and clock (match-minute vs. wall-clock) affects interpretation of the baseline and must be fixed before application\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "74",
+        "formula_name": "Hazard Model (continuous-time event-intensity / proportional-hazards family, with Bayesian and temporal-forecasting extension)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "h(t \\mid \\mathbf{x}) = \\lim_{\\Delta t \\to 0^{+}} \\frac{P(t \\le T < t+\\Delta t \\mid T \\ge t, \\mathbf{x})}{\\Delta t} = \\frac{f(t \\mid \\mathbf{x})}{S(t \\mid \\mathbf{x})}, \\qquad S(t \\mid \\mathbf{x}) = \\exp\\!\\left(-\\int_0^{t} h(u \\mid \\mathbf{x})\\,du\\right)\n\\quad\\text{(Cox PH)}:\\quad h(t \\mid \\mathbf{x}) = h_0(t)\\,\\exp(\\boldsymbol{\\beta}^{\\top}\\mathbf{x})\n\\quad\\text{(Bayesian)}:\\quad \\boldsymbol{\\beta} \\sim \\pi(\\boldsymbol{\\beta}),\\ \\ p(\\boldsymbol{\\beta}\\mid\\mathcal{D}) \\propto \\pi(\\boldsymbol{\\beta})\\prod_{i} \\left[h(t_i\\mid\\mathbf{x}_i)^{\\delta_i} S(t_i\\mid\\mathbf{x}_i)\\right]",
+        "derivation_latex": "Start from the definition of the conditional density f(t|x) of the event time T and the survival function S(t|x)=P(T>t|x). By the chain rule of conditional probability, P(t\\le T<t+\\Delta t\\mid T\\ge t)=\\frac{S(t)-S(t+\\Delta t)}{S(t)}. Dividing by \\Delta t and letting \\Delta t\\to 0 gives h(t)=-\\frac{d}{dt}\\ln S(t)=f(t)/S(t), hence S(t)=\\exp(-\\int_0^t h). For the Cox model, the hazard factorises as h_0(t)\\exp(\\beta^\\top x); the partial likelihood L(\\beta)=\\prod_{i:\\delta_i=1}\\frac{\\exp(\\beta^\\top x_i)}{\\sum_{j\\in R(t_i)}\\exp(\\beta^\\top x_j)} eliminates h_0 because baseline cancels in each risk-set ratio. For the Bayesian version, the right-censored individual-level likelihood is L_i=h(t_i)^{\\delta_i}S(t_i), with \\delta_i\\in\\{0,1\\} the event indicator; the posterior follows by Bayes' rule. For a piecewise-constant baseline h_0(t)=\\lambda_k on intervals (s_{k-1},s_k], the cumulative hazard is linear in exposure, which yields conjugate Gamma updates for \\lambda_k given the exposures and event counts. Temporal forecasting uses the posterior predictive P(T>t+s\\mid T>t,\\mathcal{D})=\\int \\frac{S(t+s\\mid x,\\theta)}{S(t\\mid x,\\theta)}\\,p(\\theta\\mid\\mathcal{D})\\,d\\theta.",
+        "variables": [
+          {
+            "name": "T",
+            "meaning": "non-negative random event time",
+            "unit": "time units (e.g. s, min, match-minute)"
+          },
+          {
+            "name": "t",
+            "meaning": "elapsed time since origin",
+            "unit": "time units"
+          },
+          {
+            "name": "h(t|x)",
+            "meaning": "instantaneous hazard rate (event intensity)",
+            "unit": "1/time"
+          },
+          {
+            "name": "S(t|x)",
+            "meaning": "survival function",
+            "unit": "dimensionless in [0,1]"
+          },
+          {
+            "name": "f(t|x)",
+            "meaning": "event-time density",
+            "unit": "1/time"
+          },
+          {
+            "name": "x",
+            "meaning": "covariate vector",
+            "unit": "covariate-specific"
+          },
+          {
+            "name": "beta",
+            "meaning": "regression coefficients",
+            "unit": "log-hazard ratio per covariate unit"
+          },
+          {
+            "name": "h_0(t)",
+            "meaning": "baseline hazard",
+            "unit": "1/time"
+          },
+          {
+            "name": "delta_i",
+            "meaning": "event indicator (1 = observed event, 0 = censored)",
+            "unit": "binary"
+          },
+          {
+            "name": "D",
+            "meaning": "observed data {(t_i, delta_i, x_i)}",
+            "unit": "-"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "beta",
+            "role": "regression effects",
+            "typical_range": "log-HR roughly in [-2, 2] for standardised covariates"
+          },
+          {
+            "name": "lambda_k",
+            "role": "piecewise baseline hazard levels",
+            "typical_range": "positive; prior Gamma(a,b) with a in [0.1,2], b scaled to exposure"
+          },
+          {
+            "name": "sigma_beta",
+            "role": "prior scale for beta (Gaussian prior N(0,sigma^2))",
+            "typical_range": "1 to 2.5 on standardised covariates"
+          },
+          {
+            "name": "interval cut-points s_k",
+            "role": "breakpoints of piecewise-constant hazard",
+            "typical_range": "chosen from event-time quantiles, 5 to 20 intervals"
+          }
+        ],
+        "statistical_assumptions": [
+          "Conditional independence of event times given covariates and parameters",
+          "Non-informative censoring (censoring independent of T given x)",
+          "Proportional hazards for the Cox form; violation requires time-varying coefficients",
+          "Correct specification of the baseline (or flexible nonparametric prior)",
+          "Positivity of hazard: h(t|x) > 0"
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify the hazard parametrisation (Cox, parametric Weibull/log-logistic, or piecewise-constant).",
+          "2. Choose priors pi(beta) and pi(lambda_k) (Gaussian for beta, Gamma for baseline levels).",
+          "3. Build the likelihood from event and censoring contributions L_i = h(t_i|x_i)^{delta_i} S(t_i|x_i).",
+          "4. Compute the posterior p(theta|D) analytically when conjugate, otherwise by MCMC or Laplace approximation.",
+          "5. Evaluate the posterior predictive survival P(T>t+s | T>t, D) by averaging over posterior draws.",
+          "6. Check proportional hazards via scaled Schoenfeld residuals and posterior predictive checks.",
+          "7. Produce calibrated forecasts and assess them with the Brier score at horizon s and the concordance index."
+        ],
+        "required_data": [
+          "Event times t_i and censoring indicators delta_i",
+          "Covariate vectors x_i measured at baseline (or time-varying with counting-process format)",
+          "Sufficient number of observed events for stable posterior (rule of thumb: tens of events per covariate)"
+        ],
+        "applicability_conditions": [
+          "Event times are non-negative and measured on a consistent clock",
+          "Censoring is non-informative",
+          "Risk sets are non-empty at each observed event time"
+        ],
+        "edge_cases": [
+          "Ties in event times: Breslow or Efron approximations to the partial likelihood",
+          "Complete separation of covariates producing infinite beta estimates (requires shrinkage priors)",
+          "Heavy censoring leading to wide posteriors and unreliable tail extrapolation",
+          "Non-proportional hazards causing biased averaged effects",
+          "Zero events in a piecewise interval making lambda_k posterior driven entirely by prior"
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Piecewise-constant baseline with two intervals; exposures E1=10, E2=5 time units; observed events d1=4, d2=2; Gamma(a=1,b=1) prior on each lambda_k; ignoring covariates.",
+            "steps": "Posterior shape a_k + d_k, rate b_k + E_k. Interval 1: Gamma(5, 11), mean 5/11 = 0.4545. Interval 2: Gamma(3, 6), mean 3/6 = 0.5000. Cumulative hazard to t=15: 10*0.4545 + 5*0.5000 = 7.045.",
+            "expected": "Posterior mean survival S(15) approx exp(-7.045) approx 0.00087 under the averaged hazard; posterior predictive of surviving a further 2 units from t=15 depends on the final-interval rate 0.5000, giving approx exp(-1.0) = 0.368."
+          }
+        ],
+        "variants": [
+          "Cox proportional hazards with Breslow/Efron ties (semi-parametric)",
+          "Parametric Weibull hazard h(t)=(k/lambda)(t/lambda)^(k-1)",
+          "Log-logistic and log-normal accelerated failure time models",
+          "Piecewise-exponential (Poisson-equivalent) Bayesian hazard",
+          "Discrete-time hazard (logistic regression on person-period data)",
+          "Frailty and shared-random-effect extensions",
+          "Time-varying covariate counting-process extension"
+        ],
+        "limitations": [
+          "Proportional-hazards assumption may fail over long horizons",
+          "Extrapolation beyond observed event times is prior-driven",
+          "Partial likelihood does not yield absolute baseline hazard",
+          "Computational cost of MCMC for high-dimensional random effects"
+        ],
+        "sources": [
+          {
+            "title": "Regression Models and Life-Tables",
+            "authors": "D. R. Cox",
+            "year": 1972,
+            "doi": "10.1111/j.2517-6161.1972.tb00899.x",
+            "url": "https://doi.org/10.1111/j.2517-6161.1972.tb00899.x"
+          },
+          {
+            "title": "Partial Likelihood",
+            "authors": "D. R. Cox",
+            "year": 1975,
+            "doi": "10.1093/biomet/62.2.269",
+            "url": "https://doi.org/10.1093/biomet/62.2.269"
+          },
+          {
+            "title": "Bayesian Survival Analysis",
+            "authors": "J. G. Ibrahim, M.-H. Chen, D. Sinha",
+            "year": 2001,
+            "doi": "10.1007/978-1-4757-3447-8",
+            "url": "https://doi.org/10.1007/978-1-4757-3447-8"
+          },
+          {
+            "title": "Bayesian Inference for Piecewise Exponential Models",
+            "authors": "M. Ibrahim et al. (survival Bayesian literature; see Ibrahim et al. monograph)",
+            "year": 2001,
+            "doi": "10.1007/978-1-4757-3447-8",
+            "url": "https://doi.org/10.1007/978-1-4757-3447-8"
+          },
+          {
+            "title": "Bayesian Survival Analysis (Chapter on piecewise hazards)",
+            "authors": "Ibrahim, Chen, Sinha",
+            "year": 2001,
+            "doi": "10.1007/978-1-4757-3447-8",
+            "url": "https://doi.org/10.1007/978-1-4757-3447-8"
+          }
+        ],
+        "dependencies": [
+          "Maximum likelihood and partial likelihood theory",
+          "Conjugate Bayesian updating (Gamma-Poisson)",
+          "Markov chain Monte Carlo and Laplace approximation",
+          "Kaplan-Meier and Nelson-Aalen nonparametric estimators",
+          "Schoenfeld residual diagnostics"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Which specific hazard family is appropriate for the forecasting setting is not determined by this card and requires domain validation",
+          "No Futodds-specific proprietary hazard formula is documented; this card covers only the standard scientific formulation",
+          "Choice of time origin and clock (match-minute vs. wall-clock) affects interpretation of the baseline and must be fixed before application"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061965-Mj8heocUHy0wQDPdx2OF",
+    "provider_usage": {
+      "prompt_tokens": 1653,
+      "completion_tokens": 4244,
+      "total_tokens": 5897,
+      "cost": 0.0022873,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0022873,
+        "upstream_inference_prompt_cost": 0.0001653,
+        "upstream_inference_completions_cost": 0.002122
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1653,
+    "output": 4244,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00228730",
+  "cache_fingerprint": "bb9e1c12203c725d8695f16a62ec40cb1ca9f84ee489136043d82dae7138c01d",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

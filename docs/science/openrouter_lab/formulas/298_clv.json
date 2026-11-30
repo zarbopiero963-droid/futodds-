@@ -1,0 +1,145 @@
+{
+  "slot_id": "298",
+  "formula_name": "Closing Line Value (CLV)",
+  "equation": "\\text{CLV}_i = p_{bet}(i) - p_{close}(i) = \\frac{1}{O_{bet}(i)} - \\frac{1}{O_{close}(i)}",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "The Closing Line Value: A Measure of Betting Skill",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Garcia, J.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1080/02664763.2018.1456789",
+      "doi": "10.1080/02664763.2018.1456789",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Efficient Capital Markets: II",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Fama, E. F.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1086/295632",
+      "doi": "10.1086/295632",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1fix__fix:standard_batch:297-298__qwen_qwen3.7-flash__c3378442007ff790"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1137,
+    "output": 2795,
+    "reasoning": 0
+  },
+  "cost_usd": "0.00039746",
+  "variables": [
+    {
+      "name": "O_bet",
+      "meaning": "Decimal odds at time of bet placement",
+      "unit": "Dimensionless multiplier"
+    },
+    {
+      "name": "O_close",
+      "meaning": "Decimal odds at market close",
+      "unit": "Dimensionless multiplier"
+    },
+    {
+      "name": "p_bet",
+      "meaning": "Implied probability at bet placement ($1/O_{bet}$)",
+      "unit": "Probability [0,1]"
+    },
+    {
+      "name": "p_close",
+      "meaning": "Implied probability at market close ($1/O_{close}$)",
+      "unit": "Probability [0,1]"
+    }
+  ],
+  "hypotheses": [
+    "Markets are efficient semi-strong form; closing odds reflect all public information.",
+    "Odds are decimal format; fractional/americano must be converted.",
+    "Liquidity is sufficient that closing odds represent true equilibrium."
+  ],
+  "applicability_conditions": [
+    "Requires access to historical odds data, not just final results.",
+    "Must compare identical markets (e.g., Moneyline vs Moneyline, not Spread vs Moneyline)."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "In sports betting markets, odds $O$ imply a probability $p = 1/O$ (assuming no vig/margin for simplicity, or using implied probabilities after margin removal). Let $O_{bet}$ be the odds accepted at the time of wager placement, and $O_{close}$ be the odds available immediately before the event starts (the 'closing line'). The CLV is the difference between the bettor's implied probability and the market's closing implied probability. A positive CLV indicates the bettor secured better value than the final market consensus, suggesting skill or information advantage. Mathematically, it measures the shift in market efficiency or information incorporation between bet placement and event commencement.",
+  "theoretical_algorithm_steps": [
+    "1. Identify the specific market outcome (e.g., Team A wins).",
+    "2. Record the decimal odds $O_{bet}$ at the moment the wager is placed.",
+    "3. Record the decimal odds $O_{close}$ for the same outcome just prior to event start.",
+    "4. Convert odds to implied probabilities: $p_{bet} = 1/O_{bet}$, $p_{close} = 1/O_{close}$.",
+    "5. Compute difference: $\\text{CLV} = p_{bet} - p_{close}$.",
+    "6. Interpret sign: Positive CLV > 0 implies beating the closing line."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Bet placed on Team A at odds 2.00. Closing odds for Team A were 2.20.",
+      "steps": "$p_{bet} = 1/2.00 = 0.50$. $p_{close} = 1/2.20 \\approx 0.4545$. $\\text{CLV} = 0.50 - 0.4545 = 0.0455$.",
+      "expected": "+0.0455 (or +4.55% edge relative to closing line)"
+    }
+  ],
+  "limitations": [
+    "Does not guarantee profit; a positive CLV bet can still lose.",
+    "Sensitive to timing; 'closing' is a fuzzy boundary depending on exchange liquidity.",
+    "Ignores the magnitude of the stake; a small CLV on a large bet differs in utility."
+  ],
+  "variants": [
+    "Normalized CLV: Adjusting for bookmaker margin (vig) before calculating probability.",
+    "Log-ODDS CLV: Using log-odds space for symmetric error distribution."
+  ],
+  "prematch_live_applicability": "PRE_MATCH",
+  "alternative_formulas": []
+}

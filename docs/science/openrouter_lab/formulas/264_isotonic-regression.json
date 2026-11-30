@@ -1,0 +1,100 @@
+{
+  "slot_id": "264",
+  "formula_name": "Isotonic Regression",
+  "equation": "\\hat{y} = \\underset{g \\in \\mathcal{I}}{\\operatorname{argmin}} \\sum_{i=1}^N w_i \\bigl(y_i - g(x_i)\\bigr)^2, \\quad \\mathcal{I} = \\{ g : x_1 \\leq x_2 \\Rightarrow g(x_1) \\leq g(x_2) \\}",
+  "verified_scientific_sources": [],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1__standard_batch:math-calculation:calibrazione-delle-probabilit:009__qwen_qwen3.7-flash__94da571b7454ce32"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1306,
+    "output": 8000,
+    "reasoning": 4006
+  },
+  "cost_usd": "0.00107918",
+  "variables": [
+    {
+      "name": "x_i",
+      "meaning": "Raw model score or feature for observation i",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "y_i",
+      "meaning": "Observed outcome (binary or smoothed probability)",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "w_i",
+      "meaning": "Observation weight (often 1 or inverse variance)",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "\\hat{y}_i",
+      "meaning": "Calibrated probability output",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "\\mu_j",
+      "meaning": "Weighted mean of block j",
+      "unit": "dimensionless"
+    }
+  ],
+  "hypotheses": [
+    "True conditional probability $P(Y=1|X=f)$ is monotonically non-decreasing with respect to the raw score $f$.",
+    "Calibration data are independently and identically distributed.",
+    "Weights $w_i$ reflect heteroscedasticity or sampling design; if uniform, reduces to standard PAVA.",
+    "No measurement error in $x_i$ that would invert the monotonic ordering."
+  ],
+  "applicability_conditions": [
+    "Monotonicity assumption must hold; violated when model exhibits non-monotonic confidence calibration.",
+    "Requires $N_{\\text{cal}} \\geq 50$ for stable block formation; smaller sets yield overly coarse step functions.",
+    "Works best when score distribution is reasonably dense across $[0,1]$."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "Isotonic regression solves a constrained least-squares problem over the convex cone of non-decreasing functions. Given paired observations $(x_i, y_i)$ with weights $w_i > 0$, the objective is strictly convex in the block averages. By the Karush-Kuhn-Tucker conditions, the solution must satisfy the pool adjacent violators principle (PAVA): whenever two adjacent blocks violate monotonicity ($\\bar{y}_j > \\bar{y}_{j+1}$), they are merged and replaced by their weighted average. Formally, let $\\mathcal{B} = \\{B_1, \\dots, B_k\\}$ be a partition of indices sorted by $x_i$. Define block mean $\\mu_j = \\frac{\\sum_{i \\in B_j} w_i y_i}{\\sum_{i \\in B_j} w_i}$. The algorithm iteratively finds $j$ such that $\\mu_j > \\mu_{j+1}$, replaces $B_j \\cup B_{j+1}$ with a single block having weight $W = W_j + W_{j+1}$ and value $\\mu = (W_j \\mu_j + W_{j+1} \\mu_{j+1})/W$, and repeats until $\\mu_1 \\leq \\mu_2 \\leq \\dots \\leq \\mu_k$. This yields the unique projection of $y$ onto $\\mathcal{I}$ under the weighted $\\ell_2$ norm.",
+  "theoretical_algorithm_steps": [
+    "1. Sort calibration pairs $(x_i, y_i)$ in non-decreasing order of $x_i$.",
+    "2. Initialize $k=N$ blocks, each containing one observation with weight $w_i$ and value $y_i$.",
+    "3. Scan left-to-right to locate adjacent blocks $j, j+1$ where $\\mu_j > \\mu_{j+1}$.",
+    "4. If found, merge blocks: new weight $W_{\\text{new}} = W_j + W_{j+1}$, new value $\\mu_{\\text{new}} = (W_j \\mu_j + W_{j+1} \\mu_{j+1})/W_{\\text{new}}$.",
+    "5. Replace blocks $j, j+1$ with the merged block; decrement $k$ by 1.",
+    "6. Repeat steps 3–5 until no violations exist or $k=1$.",
+    "7. Assign $\\hat{y}_i = \\mu_j$ for all $i$ belonging to block $j$."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Sorted pairs: $(x,y) = [(0.1,1), (0.3,1), (0.2,0), (0.5,1)]$ → reorder by $x$: $[(0.1,1), (0.2,0), (0.3,1), (0.5,1)]$. Uniform weights $w_i=1$.",
+      "steps": "Init blocks: $B_1=(0.1,1), B_2=(0.2,0), B_3=(0.3,1), B_4=(0.5,1)$. Check $B_1>B_2$? $1>0$ yes. Merge: $W=2, \\mu=0.5$. Blocks: $[(0.15,0.5), (0.3,1), (0.5,1)]$. Check $0.5>1$? No. Check $1>1$? No. Converged.",
+      "expected": "Calibrated outputs: $\\hat{y}(0.1)=0.5, \\hat{y}(0.2)=0.5, \\hat{y}(0.3)=1.0, \\hat{y}(0.5)=1.0$. Step function preserves monotonicity while smoothing local noise."
+    }
+  ],
+  "limitations": [
+    "Piecewise constant output lacks smoothness; may appear unnatural in decision interfaces.",
+    "Computationally $O(N)$ but memory-heavy for streaming data; recursive PAVA requires full sort.",
+    "Assumes monotonicity strictly; real-world models sometimes exhibit inverted-U confidence curves.",
+    "Sensitive to bin boundaries in discrete score spaces; interpolation required for continuous deployment."
+  ],
+  "variants": [
+    "Weighted Isotonic Regression (heteroscedastic weights)",
+    "Adaptive LASSO-Isotonic (penalized sparsity)",
+    "Constrained Cubic Splines (smooth monotonic approximation)",
+    "Multi-output Isotonic (matrix-valued constraints)"
+  ],
+  "prematch_live_applicability": null,
+  "alternative_formulas": []
+}

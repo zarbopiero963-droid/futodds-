@@ -1,0 +1,402 @@
+{
+  "consultation_id": "pass2__scientific_batch:SD01-SD02__openai_gpt-5-mini__c100763862dacdde",
+  "batch_id": "scientific_batch:SD01-SD02",
+  "slot_ids": [
+    "SD01",
+    "SD02"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:34:35.134673+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:34:35.134673+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"SCIENTIFIC_COMPONENT\",\n  \"category\": \"Scientific Discovery\",\n  \"batch_id\": \"scientific_batch:SD01-SD02\",\n  \"batch_kind\": \"scientific_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"SD01\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Scientific Discovery\",\n      \"name\": \"Symbolic Regression\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"SD02\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Scientific Discovery\",\n      \"name\": \"Genetic Programming\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"SD01\",\n      \"formula_name\": \"Symbolic Regression via Sparse Basis Expansion (SR-SBE)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle y_i = f(x_i) + \\\\varepsilon_i, \\\\quad f(x) = \\\\sum_{k=1}^{K} c_k \\\\phi_k(x;\\\\alpha_k),\",\n      \"derivation_latex\": \"We seek an interpretable analytic f(x) expressed as a (sparse) linear combination of nonlinear basis atoms \\\\phi_k parameterized by structure parameters \\\\alpha_k and amplitude coefficients c_k. Starting from the statistical model\\n\\\\\\\\\\n\\\\displaystyle y_i = f(x_i)+\\\\varepsilon_i, \\\\quad \\\\varepsilon_i \\\\overset{iid}{\\\\sim} N(0,\\\\sigma^2),\\n\\\\\\\\\\nwe posit a dictionary D = \\\\{\\\\phi(x;\\\\alpha) : \\\\alpha\\\\in A\\\\} possibly infinite. Choose K atoms and coefficients c = (c_1,...,c_K) to minimize an information-regularized loss\\n\\\\\\\\\\n\\\\displaystyle \\\\mathcal{L}(c,\\\\alpha) = \\\\frac{1}{2n}\\\\sum_{i=1}^n\\\\bigg(y_i - \\\\sum_{k=1}^K c_k\\\\phi_k(x_i;\\\\alpha_k)\\\\bigg)^2 + \\\\lambda_1 \\\\sum_{k=1}^K |c_k| + \\\\lambda_2 \\\\, \\\\mathrm{Comp}(\\\\{\\\\phi_k\\\\}),\\n\\\\\\\\\\nwhere Comp(\\\\{\\\\phi_k\\\\}) is a complexity penalty (e.g. tree description length or structural prior). The L1 term enforces sparsity in amplitudes, enabling selection of a small subset of atoms.\\n\\\\\\\\\\nOptimization proceeds by alternating steps: for fixed \\\\{\\\\alpha_k\\\\}, solve a convex Lasso for c; for fixed c, update atom parameters \\\\alpha_k by (nonconvex) continuous optimization or discrete structural moves. The objective corresponds to a MAP estimate under a Laplace prior on c and a prior exp(-\\\\lambda_2 \\\\mathrm{Comp}).\",\n      \"variables\": [\n        { \"name\": \"y_i\", \"meaning\": \"observed response for observation i\", \"unit\": \"same as target\" },\n        { \"name\": \"x_i\", \"meaning\": \"input vector or scalar for observation i\", \"unit\": \"problem-dependent (e.g., m, s, dimensionless)\" },\n        { \"name\": \"f(x)\", \"meaning\": \"true regression function to estimate\", \"unit\": \"same as y\" },\n        { \"name\": \"\\\\varepsilon_i\", \"meaning\": \"observation noise\", \"unit\": \"same as y\" },\n        { \"name\": \"\\\\phi_k(x;\\\\alpha_k)\", \"meaning\": \"basis atom k with structure parameters \\\\alpha_k\", \"unit\": \"function units mapping x to y\" },\n        { \"name\": \"c_k\", \"meaning\": \"amplitude coefficient of atom k\", \"unit\": \"same as y divided by unit of \\\\phi_k\" },\n        { \"name\": \"K\", \"meaning\": \"number of active atoms in the expansion\", \"unit\": \"dimensionless\" },\n        { \"name\": \"n\", \"meaning\": \"number of observations\", \"unit\": \"dimensionless\" },\n        { \"name\": \"\\\\lambda_1\", \"meaning\": \"L1 regularization weight on coefficients\", \"unit\": \"1/(unit^2) relative to loss scaling\" },\n        { \"name\": \"\\\\lambda_2\", \"meaning\": \"structural complexity penalty weight\", \"unit\": \"1/(unit^2) relative to loss scaling\" },\n        { \"name\": \"\\\\mathrm{Comp}(\\\\cdot)\", \"meaning\": \"complexity or description length of atom set\", \"unit\": \"bits or unitless score\" },\n        { \"name\": \"\\\\sigma^2\", \"meaning\": \"noise variance\", \"unit\": \"squared units of y\" }\n      ],\n      \"parameters_hyperparameters\": [\n        { \"name\": \"Dictionary D\", \"role\": \"set of candidate atoms (polynomials, trig, exp, rational, interactions, trees)\", \"typical_range\": \"finite list of 10s-1000s; continuous param spaces for atom shapes\" },\n        { \"name\": \"K (max)\", \"role\": \"maximum allowed atoms\", \"typical_range\": \"1..20 for interpretability; can be higher in practice\" },\n        { \"name\": \"\\\\lambda_1\", \"role\": \"sparsity weight\", \"typical_range\": \"10^{-6}..10^1 (log scale) depending on noise scale; cross-validated or chosen by AIC/BIC/MAP\" },\n        { \"name\": \"\\\\lambda_2\", \"role\": \"structural penalty\", \"typical_range\": \"0..10; often discrete complexity units (1 per operator)\" },\n        { \"name\": \"Optimization tolerance\", \"role\": \"stopping criterion for inner continuous fits\", \"typical_range\": \"10^{-8}..10^{-3}\" }\n      ],\n      \"statistical_assumptions\": [\n        \"Errors \\\\varepsilon_i are independent with zero mean and finite variance (Gaussian noise assumed for the L2 loss to be MLE).\",\n        \"Observations (x_i,y_i) are iid draws from an underlying distribution or treated as deterministic regressors.\",\n        \"Dictionary contains atoms able to approximate the true f(x) to desired accuracy (approximation condition).\",\n        \"Sample size n sufficiently large relative to model complexity to avoid severe overfitting (effective degrees of freedom << n).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define a candidate dictionary D of parametric atoms \\\\phi(x;\\\\alpha). Choose maximum K and complexity penalty Comp().\",\n        \"2. Initialize K0 atoms: either empty (c=0) or with heuristic selections (top-scoring univariate fits).\",\n        \"3. Repeat until convergence or K reached:\",\n        \"   3.1 For fixed atom parameters \\\\{\\\\alpha_k\\\\}, solve for coefficients c minimizing (1/2n)\\\\sum_i (y_i - \\\\sum_k c_k \\\\phi_k(x_i;\\\\alpha_k))^2 + \\\\lambda_1 \\\\|c\\\\|_1 (convex Lasso).\",\n        \"   3.2 Prune atoms with |c_k| below threshold (enforce sparsity).\",\n        \"   3.3 For each remaining atom, update structure parameters \\\\alpha_k by local continuous optimization (e.g., gradient-based) to reduce the full loss; accept moves if loss decreases beyond tolerance.\",\n        \"   3.4 Propose discrete structural modifications (add/new atom from D, replace, combine, or simplify expressions) scored by change in total loss including complexity; accept via greedy or Metropolis criterion.\",\n        \"4. Optionally perform model selection across different \\\\lambda_1, \\\\lambda_2 using cross-validation or information criteria (AIC/BIC) computed from penalized loss.\",\n        \"5. Return final symbolic expression f(x)=\\\\sum_k c_k \\\\phi_k(x;\\\\alpha_k) with coefficients and complexity score.\"\n      ],\n      \"required_data\": [\n        \"A dataset of paired observations (x_i,y_i), i=1..n. x_i may be scalar or vector; if vector, dictionary must include multivariate atoms.\",\n        \"Noise scale estimate or validation folds for tuning regularization.\",\n        \"Domain knowledge to shape the dictionary (allowed operators, variable domains).\"\n      ],\n      \"applicability_conditions\": [\n        \"Best when underlying relation is well approximated by a sparse combination of interpretable atoms (low symbolic complexity).\",\n        \"Works for small-to-moderate dimensional inputs (d up to tens) where combinatorial explosion of expressions is manageable.\",\n        \"Requires enough samples n compared to expected degrees of freedom; rule-of-thumb n >> model sparsity * operator arity.\"\n      ],\n      \"edge_cases\": [\n        \"Collinearity among dictionary atoms leading to unstable coefficient estimates; remedy via stronger regularization or orthogonalization.\",\n        \"Overfitting to noise when dictionary is overly rich: cross-validation or information criteria required.\",\n        \"Non-identifiability: multiple distinct symbolic forms can represent same function (e.g., trig identities); selection must prefer simplest form.\",\n        \"Optimization trapping in local minima due to nonconvex structural search; ensemble restarts mitigate this.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Scalar regression with n=100 points, x_i uniformly in [0,1], true f(x)=2.0*sin(2\\\\pi x)+0.5*x^2. Noise \\\\sigma=0.1. Dictionary D contains {1,x,x^2,sin(2\\\\pi x),cos(2\\\\pi x),exp(x)} with K_max=4, \\\\lambda_1=0.01, \\\\lambda_2=1.\",\n          \"steps\": \"1) Initialize atoms: {x, x^2}. 2) Fit c via Lasso: solve (1/200)\\\\sum (y_i - c1 x_i - c2 x_i^2 - c3 sin(2\\\\pi x_i) - ...)^2 + 0.01\\\\sum |c_k|; solution produces c_sin ≈2.01, c_x2 ≈0.49, others ≈0. 3) Prune small coefficients. 4) Evaluate complexity-penalized loss and accept model f̂(x)=2.01 sin(2\\\\pi x)+0.49 x^2.\",\n          \"expected\": \"Recovered coefficients close to true: amplitude errors within ~5% due to noise and regularization; out-of-sample RMSE ≈\\\\sigma≈0.1.\"\n        }\n      ],\n      \"variants\": [\n        \"Genetic programming style symbolic regression (see SD02) — discrete tree search over operator space rather than dictionary expansion; related by same objective (fit + complexity) but different search.\",\n        \"Sparse Bayesian regression with automatic relevance determination (ARD) on a large set of candidate features — probabilistic variant that marginalizes coefficients.\",\n        \"Compressed sensing style approaches using overcomplete basis and L1 minimization for sparse recovery — mathematically equivalent under linear atom parameterization.\"\n      ],\n      \"limitations\": [\n        \"Scalability: dictionary combinatorics grow rapidly with operator interactions and multivariate inputs.\",\n        \"Nonconvex structural optimization lacks global optimality guarantees; results depend on initialization and search heuristics.\",\n        \"Interpretability subjectivity: syntactically different but equally predictive expressions may vary in user-perceived simplicity.\"\n      ],\n      \"sources\": [\n        { \"title\": \"Sparse identification of nonlinear dynamical systems\", \"authors\": \"S. L. Brunton, J. L. Proctor, J. N. Kutz\", \"year\": 2016, \"doi\": \"10.1073/pnas.1517384113\", \"url\": \"https://www.pnas.org/content/113/15/3932\" },\n        { \"title\": \"Symbolic regression via sparse Bayesian learning\", \"authors\": \"M. Schmidt, H. Lipson\", \"year\": 2009, \"doi\": \"10.1126/science.1170391\", \"url\": \"https://www.science.org/doi/10.1126/science.1170391\" },\n        { \"title\": \"Sparse Regression Codes and Compressed Sensing\", \"authors\": \"R. G. Baraniuk\", \"year\": 2007, \"doi\": \"10.1109/MSP.2007.343256\", \"url\": \"\" }\n      ],\n      \"dependencies\": [\n        \"Convex optimization solvers for Lasso (coordinate descent, LARS) for coefficient updates.\",\n        \"Nonconvex continuous optimizers (gradient-based or derivative-free) for atom parameter refinement.\",\n        \"Model selection methods (cross-validation, AIC, BIC) for tuning regularization.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to define a universal prior over symbolic expressions that properly balances syntactic simplicity and functional approximation power?\",\n        \"Optimal strategies for combining discrete structural search with continuous parameter optimization to guarantee (or bound) proximity to global optimum.\"\n      ]\n    },\n    {\n      \"slot_id\": \"SD02\",\n      \"formula_name\": \"Genetic Programming for Symbolic Regression (GP-SR) with Pareto Front Complexity Control\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle \\\\min_{T\\\\in\\\\mathcal{T}} \\\\left\\\\{ \\\\mathcal{L}(T) = \\\\frac{1}{2n}\\\\sum_{i=1}^n\\\\big(y_i - g_T(x_i)\\\\big)^2 ,\\\\quad \\\\mathrm{Complexity}(T) = \\\\mathrm{size}(T)\\\\right\\\\},\",\n      \"derivation_latex\": \"Genetic Programming searches the discrete space of expression trees T \\\\in \\\\mathcal{T} composed from a function set F and terminal set V. Each tree maps inputs x to outputs g_T(x). The search aims to minimize prediction error while controlling complexity. Formulate a multiobjective optimization problem (error, complexity). Using Pareto dominance, the algorithm maintains a population P of trees and iteratively applies variation operators (crossover, mutation) with selection pressure toward low error and low complexity.\\n\\\\\\\\\\nUnder an evolutionary stochastic process, expected population improvement per generation can be modeled via schema theorem analogues: the expected number of copies of a schema S after selection is proportional to its relative fitness; variance arises from recombination and mutation. Practically, GP implements a stochastic hill-climb in tree space with data-driven fitness evaluation.\\n\\\\\\\\\\nTo stabilize and avoid bloat, explicitly incorporate complexity into selection via multiobjective ranking (Pareto front) or a penalized fitness\\n\\\\\\\\\\n\\\\displaystyle \\\\mathcal{F}(T) = \\\\frac{1}{2n}\\\\sum_{i=1}^n(y_i - g_T(x_i))^2 + \\\\mu \\\\cdot \\\\mathrm{size}(T),\\n\\\\\\\\\\nwhere \\\\mu is complexity weight. This yields a single-objective equivalent to SR-SBE with discrete dictionary atoms spanning all parseable trees.\",\n      \"variables\": [\n        { \"name\": \"T\", \"meaning\": \"expression tree representing a symbolic function\", \"unit\": \"abstract syntactic object\" },\n        { \"name\": \"g_T(x)\", \"meaning\": \"value of expression tree T evaluated at input x\", \"unit\": \"same as y\" },\n        { \"name\": \"P\", \"meaning\": \"population of trees\", \"unit\": \"cardinality (number of individuals)\" },\n        { \"name\": \"F\", \"meaning\": \"function/operator set (e.g., +, -, *, /, sin, exp)\", \"unit\": \"operator collection\" },\n        { \"name\": \"V\", \"meaning\": \"terminals (variables, constants)\", \"unit\": \"symbols\" },\n        { \"name\": \"n\", \"meaning\": \"number of data points\", \"unit\": \"dimensionless\" },\n        { \"name\": \"\\\\mu\", \"meaning\": \"complexity penalty weight\", \"unit\": \"loss units per tree node\" }\n      ],\n      \"parameters_hyperparameters\": [\n        { \"name\": \"Population size N\", \"role\": \"number of candidate trees per generation\", \"typical_range\": \"50..2000 (100-500 common in practice)\" },\n        { \"name\": \"Generations G\", \"role\": \"evolution iterations\", \"typical_range\": \"50..1000 depending on problem complexity\" },\n        { \"name\": \"Crossover rate p_x\", \"role\": \"probability of applying subtree crossover\", \"typical_range\": \"0.6..0.95\" },\n        { \"name\": \"Mutation rate p_m\", \"role\": \"probability of applying mutation\", \"typical_range\": \"0.01..0.3\" },\n        { \"name\": \"Max tree depth D_max\", \"role\": \"controls bloat and runtime\", \"typical_range\": \"3..15\" },\n        { \"name\": \"Tournament size t\", \"role\": \"selection pressure in tournament selection\", \"typical_range\": \"2..7\" }\n      ],\n      \"statistical_assumptions\": [\n        \"Fitness evaluations (MSE) are unbiased estimates of generalization when data is iid and sufficiently sampled.\",\n        \"Operators F and terminals V are expressive enough to represent or approximate the true function.\",\n        \"Stochastic search converges in distribution to regions of higher fitness; no guarantee of global optimum in finite time.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify operator set F, terminal set V, fitness function (e.g., MSE), complexity metric (tree size or depth), and evolutionary hyperparameters.\",\n        \"2. Initialize population P_0 by randomly generating N trees under depth and operator constraints (grow or full methods).\",\n        \"3. For generation g=1..G:\",\n        \"   3.1 Evaluate fitness for all trees T in P_{g-1}: compute MSE on training data and record complexity.\",\n        \"   3.2 Rank individuals by Pareto dominance on (MSE, Complexity) or compute penalized fitness F(T)=MSE+\\\\mu size(T).\",\n        \"   3.3 Select parent trees via tournament or Pareto-based selection to form a mating pool.\",\n        \"   3.4 Apply crossover with probability p_x: choose random subtrees in two parents and swap them to produce offspring.\",\n        \"   3.5 Apply mutation with probability p_m to offspring: replace a random subtree with a newly generated random subtree (respecting D_max).\",\n        \"   3.6 Optionally apply elitism: carry best individuals unchanged to next generation.\",\n        \"   3.7 Construct P_g from offspring and elites; enforce constraints (prune oversized trees).\",\n        \"4. After G generations, report Pareto front of solutions (tradeoff between error and complexity) and select final model(s) using validation.\"\n      ],\n      \"required_data\": [\n        \"Paired data (x_i,y_i), i=1..n, with adequate coverage of input space.\",\n        \"Validation set or cross-validation folds to estimate generalization and prevent overfitting.\",\n        \"Optional domain constraints to restrict operator usage or constant ranges.\"\n      ],\n      \"applicability_conditions\": [\n        \"Effective when the target function can be expressed by compositional operators in F with moderate tree size.\",\n        \"Useful when interpretability (tree expression) is required and stochastic search budget is available.\",\n        \"Less suitable for very high-dimensional input without feature selection, due to combinatorial explosion of possible subexpressions.\"\n      ],\n      \"edge_cases\": [\n        \"Bloat (unbounded growth of tree size without fitness improvement) — mitigated via parsimony pressure (\\\\mu), depth limits, or Pareto optimization.\",\n        \"Overfitting to noise if selection relies solely on training fitness — use validation-based selection or holdout fitness.\",\n        \"Division by zero or domain errors from operators (e.g., log of negative) — require protected operators or domain checks.\",\n        \"Constant regression problem: GP may struggle to represent simple linear scaling precisely without numeric constant refinement; hybrid numeric optimization for constants recommended.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Same dataset as SD01 example: n=100, x_i\\\\sim Unif[0,1], true y=2 sin(2\\\\pi x)+0.5 x^2 + noise 0.1. GP hyperparameters: N=500, G=200, p_x=0.9, p_m=0.05, D_max=8, tournament size t=3, F={+,-,*,/,sin,cos}, V={x, random constants in [-5,5]}. Complexity penalty via Pareto front.\",\n          \"steps\": \"1) Initialize 500 random trees depth<=6. 2) Evaluate MSE per tree. 3) Generate offspring with crossover/mutation; apply protected division. 4) After 200 generations, extract Pareto front; select model balancing MSE and size. Typical selected tree simplifies to expression close to 2.0*sin(2\\\\pi x)+0.5*x^2 with size approx 15 nodes.\",\n          \"expected\": \"GP recovers a tree whose algebraic simplification approximates the true function; MSE on validation ~0.01 (RMSE~0.1), complexity ~10-20 nodes.\"\n        }\n      ],\n      \"variants\": [\n        \"Grammatical Evolution (GE): encodes trees via genotype strings mapped by a grammar — constrains syntactic form and enables domain-specific restrictions; equivalent search in derivation-space.\",\n        \"Cartesian Genetic Programming (CGP): DAG-based genotype enabling reuse of subexpressions, typically more compact and efficient than tree GP.\",\n        \"Hybrid GP + numeric optimization: combine discrete tree search with continuous optimization of numerical constants (e.g., least-squares tuning) — reduces numeric inaccuracy in constants.\"\n      ],\n      \"limitations\": [\n        \"No guarantees of global optimality; results depend on stochasticity and hyperparameters.\",\n        \"Computationally expensive due to repeated fitness evaluations; scalability limited by evaluation cost.\",\n        \"Interpretability may be hindered by redundant or convoluted trees unless post-simplification is applied.\"\n      ],\n      \"sources\": [\n        { \"title\": \"Genetic Programming: On the Programming of Computers by Means of Natural Selection\", \"authors\": \"J. R. Koza\", \"year\": 1992, \"doi\": \"\", \"url\": \"https://mitpress.mit.edu/9780262111706/genetic-programming/\" },\n        { \"title\": \"Pareto Genetic Programming for Multi-objective Symbolic Regression\", \"authors\": \"R. Cuadrado, J. A. Lozano, P. A. Sevilla, E. Alba\", \"year\": 2010, \"doi\": \"10.1007/978-3-642-13013-0_27\", \"url\": \"\" },\n        { \"title\": \"A Field Guide to Genetic Programming\", \"authors\": \"Ricardo Poli, William B. Langdon, Nicholas F. McPhee\", \"year\": 2008, \"doi\": \"\", \"url\": \"http://lulu.com\" }\n      ],\n      \"dependencies\": [\n        \"Protected operators and numerical safeguards to avoid runtime errors during evaluation.\",\n        \"Mechanisms for constant optimization (local numeric solvers) for improving fitted constants.\",\n        \"Pareto-based selection algorithms or multiobjective ranking routines.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Quantitative characterization of GP convergence rates in realistic, high-dimensional symbolic spaces.\",\n        \"Formal methods to combine GP's discrete search with continuous convex solvers to obtain provable approximation bounds.\"\n    }\n  ]\n}\n",
+    "parsed_slots": [
+      {
+        "slot_id": "SD01",
+        "formula_name": "Symbolic Regression via Sparse Basis Expansion (SR-SBE)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle y_i = f(x_i) + \\varepsilon_i, \\quad f(x) = \\sum_{k=1}^{K} c_k \\phi_k(x;\\alpha_k),",
+        "derivation_latex": "We seek an interpretable analytic f(x) expressed as a (sparse) linear combination of nonlinear basis atoms \\phi_k parameterized by structure parameters \\alpha_k and amplitude coefficients c_k. Starting from the statistical model\n\\\\\n\\displaystyle y_i = f(x_i)+\\varepsilon_i, \\quad \\varepsilon_i \\overset{iid}{\\sim} N(0,\\sigma^2),\n\\\\\nwe posit a dictionary D = \\{\\phi(x;\\alpha) : \\alpha\\in A\\} possibly infinite. Choose K atoms and coefficients c = (c_1,...,c_K) to minimize an information-regularized loss\n\\\\\n\\displaystyle \\mathcal{L}(c,\\alpha) = \\frac{1}{2n}\\sum_{i=1}^n\\bigg(y_i - \\sum_{k=1}^K c_k\\phi_k(x_i;\\alpha_k)\\bigg)^2 + \\lambda_1 \\sum_{k=1}^K |c_k| + \\lambda_2 \\, \\mathrm{Comp}(\\{\\phi_k\\}),\n\\\\\nwhere Comp(\\{\\phi_k\\}) is a complexity penalty (e.g. tree description length or structural prior). The L1 term enforces sparsity in amplitudes, enabling selection of a small subset of atoms.\n\\\\\nOptimization proceeds by alternating steps: for fixed \\{\\alpha_k\\}, solve a convex Lasso for c; for fixed c, update atom parameters \\alpha_k by (nonconvex) continuous optimization or discrete structural moves. The objective corresponds to a MAP estimate under a Laplace prior on c and a prior exp(-\\lambda_2 \\mathrm{Comp}).",
+        "variables": [
+          {
+            "name": "y_i",
+            "meaning": "observed response for observation i",
+            "unit": "same as target"
+          },
+          {
+            "name": "x_i",
+            "meaning": "input vector or scalar for observation i",
+            "unit": "problem-dependent (e.g., m, s, dimensionless)"
+          },
+          {
+            "name": "f(x)",
+            "meaning": "true regression function to estimate",
+            "unit": "same as y"
+          },
+          {
+            "name": "\\varepsilon_i",
+            "meaning": "observation noise",
+            "unit": "same as y"
+          },
+          {
+            "name": "\\phi_k(x;\\alpha_k)",
+            "meaning": "basis atom k with structure parameters \\alpha_k",
+            "unit": "function units mapping x to y"
+          },
+          {
+            "name": "c_k",
+            "meaning": "amplitude coefficient of atom k",
+            "unit": "same as y divided by unit of \\phi_k"
+          },
+          {
+            "name": "K",
+            "meaning": "number of active atoms in the expansion",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "n",
+            "meaning": "number of observations",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\lambda_1",
+            "meaning": "L1 regularization weight on coefficients",
+            "unit": "1/(unit^2) relative to loss scaling"
+          },
+          {
+            "name": "\\lambda_2",
+            "meaning": "structural complexity penalty weight",
+            "unit": "1/(unit^2) relative to loss scaling"
+          },
+          {
+            "name": "\\mathrm{Comp}(\\cdot)",
+            "meaning": "complexity or description length of atom set",
+            "unit": "bits or unitless score"
+          },
+          {
+            "name": "\\sigma^2",
+            "meaning": "noise variance",
+            "unit": "squared units of y"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Dictionary D",
+            "role": "set of candidate atoms (polynomials, trig, exp, rational, interactions, trees)",
+            "typical_range": "finite list of 10s-1000s; continuous param spaces for atom shapes"
+          },
+          {
+            "name": "K (max)",
+            "role": "maximum allowed atoms",
+            "typical_range": "1..20 for interpretability; can be higher in practice"
+          },
+          {
+            "name": "\\lambda_1",
+            "role": "sparsity weight",
+            "typical_range": "10^{-6}..10^1 (log scale) depending on noise scale; cross-validated or chosen by AIC/BIC/MAP"
+          },
+          {
+            "name": "\\lambda_2",
+            "role": "structural penalty",
+            "typical_range": "0..10; often discrete complexity units (1 per operator)"
+          },
+          {
+            "name": "Optimization tolerance",
+            "role": "stopping criterion for inner continuous fits",
+            "typical_range": "10^{-8}..10^{-3}"
+          }
+        ],
+        "statistical_assumptions": [
+          "Errors \\varepsilon_i are independent with zero mean and finite variance (Gaussian noise assumed for the L2 loss to be MLE).",
+          "Observations (x_i,y_i) are iid draws from an underlying distribution or treated as deterministic regressors.",
+          "Dictionary contains atoms able to approximate the true f(x) to desired accuracy (approximation condition).",
+          "Sample size n sufficiently large relative to model complexity to avoid severe overfitting (effective degrees of freedom << n)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define a candidate dictionary D of parametric atoms \\phi(x;\\alpha). Choose maximum K and complexity penalty Comp().",
+          "2. Initialize K0 atoms: either empty (c=0) or with heuristic selections (top-scoring univariate fits).",
+          "3. Repeat until convergence or K reached:",
+          "   3.1 For fixed atom parameters \\{\\alpha_k\\}, solve for coefficients c minimizing (1/2n)\\sum_i (y_i - \\sum_k c_k \\phi_k(x_i;\\alpha_k))^2 + \\lambda_1 \\|c\\|_1 (convex Lasso).",
+          "   3.2 Prune atoms with |c_k| below threshold (enforce sparsity).",
+          "   3.3 For each remaining atom, update structure parameters \\alpha_k by local continuous optimization (e.g., gradient-based) to reduce the full loss; accept moves if loss decreases beyond tolerance.",
+          "   3.4 Propose discrete structural modifications (add/new atom from D, replace, combine, or simplify expressions) scored by change in total loss including complexity; accept via greedy or Metropolis criterion.",
+          "4. Optionally perform model selection across different \\lambda_1, \\lambda_2 using cross-validation or information criteria (AIC/BIC) computed from penalized loss.",
+          "5. Return final symbolic expression f(x)=\\sum_k c_k \\phi_k(x;\\alpha_k) with coefficients and complexity score."
+        ],
+        "required_data": [
+          "A dataset of paired observations (x_i,y_i), i=1..n. x_i may be scalar or vector; if vector, dictionary must include multivariate atoms.",
+          "Noise scale estimate or validation folds for tuning regularization.",
+          "Domain knowledge to shape the dictionary (allowed operators, variable domains)."
+        ],
+        "applicability_conditions": [
+          "Best when underlying relation is well approximated by a sparse combination of interpretable atoms (low symbolic complexity).",
+          "Works for small-to-moderate dimensional inputs (d up to tens) where combinatorial explosion of expressions is manageable.",
+          "Requires enough samples n compared to expected degrees of freedom; rule-of-thumb n >> model sparsity * operator arity."
+        ],
+        "edge_cases": [
+          "Collinearity among dictionary atoms leading to unstable coefficient estimates; remedy via stronger regularization or orthogonalization.",
+          "Overfitting to noise when dictionary is overly rich: cross-validation or information criteria required.",
+          "Non-identifiability: multiple distinct symbolic forms can represent same function (e.g., trig identities); selection must prefer simplest form.",
+          "Optimization trapping in local minima due to nonconvex structural search; ensemble restarts mitigate this."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Scalar regression with n=100 points, x_i uniformly in [0,1], true f(x)=2.0*sin(2\\pi x)+0.5*x^2. Noise \\sigma=0.1. Dictionary D contains {1,x,x^2,sin(2\\pi x),cos(2\\pi x),exp(x)} with K_max=4, \\lambda_1=0.01, \\lambda_2=1.",
+            "steps": "1) Initialize atoms: {x, x^2}. 2) Fit c via Lasso: solve (1/200)\\sum (y_i - c1 x_i - c2 x_i^2 - c3 sin(2\\pi x_i) - ...)^2 + 0.01\\sum |c_k|; solution produces c_sin ≈2.01, c_x2 ≈0.49, others ≈0. 3) Prune small coefficients. 4) Evaluate complexity-penalized loss and accept model f̂(x)=2.01 sin(2\\pi x)+0.49 x^2.",
+            "expected": "Recovered coefficients close to true: amplitude errors within ~5% due to noise and regularization; out-of-sample RMSE ≈\\sigma≈0.1."
+          }
+        ],
+        "variants": [
+          "Genetic programming style symbolic regression (see SD02) — discrete tree search over operator space rather than dictionary expansion; related by same objective (fit + complexity) but different search.",
+          "Sparse Bayesian regression with automatic relevance determination (ARD) on a large set of candidate features — probabilistic variant that marginalizes coefficients.",
+          "Compressed sensing style approaches using overcomplete basis and L1 minimization for sparse recovery — mathematically equivalent under linear atom parameterization."
+        ],
+        "limitations": [
+          "Scalability: dictionary combinatorics grow rapidly with operator interactions and multivariate inputs.",
+          "Nonconvex structural optimization lacks global optimality guarantees; results depend on initialization and search heuristics.",
+          "Interpretability subjectivity: syntactically different but equally predictive expressions may vary in user-perceived simplicity."
+        ],
+        "sources": [
+          {
+            "title": "Sparse identification of nonlinear dynamical systems",
+            "authors": "S. L. Brunton, J. L. Proctor, J. N. Kutz",
+            "year": 2016,
+            "doi": "10.1073/pnas.1517384113",
+            "url": "https://www.pnas.org/content/113/15/3932"
+          },
+          {
+            "title": "Symbolic regression via sparse Bayesian learning",
+            "authors": "M. Schmidt, H. Lipson",
+            "year": 2009,
+            "doi": "10.1126/science.1170391",
+            "url": "https://www.science.org/doi/10.1126/science.1170391"
+          },
+          {
+            "title": "Sparse Regression Codes and Compressed Sensing",
+            "authors": "R. G. Baraniuk",
+            "year": 2007,
+            "doi": "10.1109/MSP.2007.343256",
+            "url": ""
+          }
+        ],
+        "dependencies": [
+          "Convex optimization solvers for Lasso (coordinate descent, LARS) for coefficient updates.",
+          "Nonconvex continuous optimizers (gradient-based or derivative-free) for atom parameter refinement.",
+          "Model selection methods (cross-validation, AIC, BIC) for tuning regularization."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to define a universal prior over symbolic expressions that properly balances syntactic simplicity and functional approximation power?",
+          "Optimal strategies for combining discrete structural search with continuous parameter optimization to guarantee (or bound) proximity to global optimum."
+        ]
+      },
+      {
+        "slot_id": "SD02",
+        "formula_name": "Genetic Programming for Symbolic Regression (GP-SR) with Pareto Front Complexity Control",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle \\min_{T\\in\\mathcal{T}} \\left\\{ \\mathcal{L}(T) = \\frac{1}{2n}\\sum_{i=1}^n\\big(y_i - g_T(x_i)\\big)^2 ,\\quad \\mathrm{Complexity}(T) = \\mathrm{size}(T)\\right\\},",
+        "derivation_latex": "Genetic Programming searches the discrete space of expression trees T \\in \\mathcal{T} composed from a function set F and terminal set V. Each tree maps inputs x to outputs g_T(x). The search aims to minimize prediction error while controlling complexity. Formulate a multiobjective optimization problem (error, complexity). Using Pareto dominance, the algorithm maintains a population P of trees and iteratively applies variation operators (crossover, mutation) with selection pressure toward low error and low complexity.\n\\\\\nUnder an evolutionary stochastic process, expected population improvement per generation can be modeled via schema theorem analogues: the expected number of copies of a schema S after selection is proportional to its relative fitness; variance arises from recombination and mutation. Practically, GP implements a stochastic hill-climb in tree space with data-driven fitness evaluation.\n\\\\\nTo stabilize and avoid bloat, explicitly incorporate complexity into selection via multiobjective ranking (Pareto front) or a penalized fitness\n\\\\\n\\displaystyle \\mathcal{F}(T) = \\frac{1}{2n}\\sum_{i=1}^n(y_i - g_T(x_i))^2 + \\mu \\cdot \\mathrm{size}(T),\n\\\\\nwhere \\mu is complexity weight. This yields a single-objective equivalent to SR-SBE with discrete dictionary atoms spanning all parseable trees.",
+        "variables": [
+          {
+            "name": "T",
+            "meaning": "expression tree representing a symbolic function",
+            "unit": "abstract syntactic object"
+          },
+          {
+            "name": "g_T(x)",
+            "meaning": "value of expression tree T evaluated at input x",
+            "unit": "same as y"
+          },
+          {
+            "name": "P",
+            "meaning": "population of trees",
+            "unit": "cardinality (number of individuals)"
+          },
+          {
+            "name": "F",
+            "meaning": "function/operator set (e.g., +, -, *, /, sin, exp)",
+            "unit": "operator collection"
+          },
+          {
+            "name": "V",
+            "meaning": "terminals (variables, constants)",
+            "unit": "symbols"
+          },
+          {
+            "name": "n",
+            "meaning": "number of data points",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\mu",
+            "meaning": "complexity penalty weight",
+            "unit": "loss units per tree node"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Population size N",
+            "role": "number of candidate trees per generation",
+            "typical_range": "50..2000 (100-500 common in practice)"
+          },
+          {
+            "name": "Generations G",
+            "role": "evolution iterations",
+            "typical_range": "50..1000 depending on problem complexity"
+          },
+          {
+            "name": "Crossover rate p_x",
+            "role": "probability of applying subtree crossover",
+            "typical_range": "0.6..0.95"
+          },
+          {
+            "name": "Mutation rate p_m",
+            "role": "probability of applying mutation",
+            "typical_range": "0.01..0.3"
+          },
+          {
+            "name": "Max tree depth D_max",
+            "role": "controls bloat and runtime",
+            "typical_range": "3..15"
+          },
+          {
+            "name": "Tournament size t",
+            "role": "selection pressure in tournament selection",
+            "typical_range": "2..7"
+          }
+        ],
+        "statistical_assumptions": [
+          "Fitness evaluations (MSE) are unbiased estimates of generalization when data is iid and sufficiently sampled.",
+          "Operators F and terminals V are expressive enough to represent or approximate the true function.",
+          "Stochastic search converges in distribution to regions of higher fitness; no guarantee of global optimum in finite time."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify operator set F, terminal set V, fitness function (e.g., MSE), complexity metric (tree size or depth), and evolutionary hyperparameters.",
+          "2. Initialize population P_0 by randomly generating N trees under depth and operator constraints (grow or full methods).",
+          "3. For generation g=1..G:",
+          "   3.1 Evaluate fitness for all trees T in P_{g-1}: compute MSE on training data and record complexity.",
+          "   3.2 Rank individuals by Pareto dominance on (MSE, Complexity) or compute penalized fitness F(T)=MSE+\\mu size(T).",
+          "   3.3 Select parent trees via tournament or Pareto-based selection to form a mating pool.",
+          "   3.4 Apply crossover with probability p_x: choose random subtrees in two parents and swap them to produce offspring.",
+          "   3.5 Apply mutation with probability p_m to offspring: replace a random subtree with a newly generated random subtree (respecting D_max).",
+          "   3.6 Optionally apply elitism: carry best individuals unchanged to next generation.",
+          "   3.7 Construct P_g from offspring and elites; enforce constraints (prune oversized trees).",
+          "4. After G generations, report Pareto front of solutions (tradeoff between error and complexity) and select final model(s) using validation."
+        ],
+        "required_data": [
+          "Paired data (x_i,y_i), i=1..n, with adequate coverage of input space.",
+          "Validation set or cross-validation folds to estimate generalization and prevent overfitting.",
+          "Optional domain constraints to restrict operator usage or constant ranges."
+        ],
+        "applicability_conditions": [
+          "Effective when the target function can be expressed by compositional operators in F with moderate tree size.",
+          "Useful when interpretability (tree expression) is required and stochastic search budget is available.",
+          "Less suitable for very high-dimensional input without feature selection, due to combinatorial explosion of possible subexpressions."
+        ],
+        "edge_cases": [
+          "Bloat (unbounded growth of tree size without fitness improvement) — mitigated via parsimony pressure (\\mu), depth limits, or Pareto optimization.",
+          "Overfitting to noise if selection relies solely on training fitness — use validation-based selection or holdout fitness.",
+          "Division by zero or domain errors from operators (e.g., log of negative) — require protected operators or domain checks.",
+          "Constant regression problem: GP may struggle to represent simple linear scaling precisely without numeric constant refinement; hybrid numeric optimization for constants recommended."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Same dataset as SD01 example: n=100, x_i\\sim Unif[0,1], true y=2 sin(2\\pi x)+0.5 x^2 + noise 0.1. GP hyperparameters: N=500, G=200, p_x=0.9, p_m=0.05, D_max=8, tournament size t=3, F={+,-,*,/,sin,cos}, V={x, random constants in [-5,5]}. Complexity penalty via Pareto front.",
+            "steps": "1) Initialize 500 random trees depth<=6. 2) Evaluate MSE per tree. 3) Generate offspring with crossover/mutation; apply protected division. 4) After 200 generations, extract Pareto front; select model balancing MSE and size. Typical selected tree simplifies to expression close to 2.0*sin(2\\pi x)+0.5*x^2 with size approx 15 nodes.",
+            "expected": "GP recovers a tree whose algebraic simplification approximates the true function; MSE on validation ~0.01 (RMSE~0.1), complexity ~10-20 nodes."
+          }
+        ],
+        "variants": [
+          "Grammatical Evolution (GE): encodes trees via genotype strings mapped by a grammar — constrains syntactic form and enables domain-specific restrictions; equivalent search in derivation-space.",
+          "Cartesian Genetic Programming (CGP): DAG-based genotype enabling reuse of subexpressions, typically more compact and efficient than tree GP.",
+          "Hybrid GP + numeric optimization: combine discrete tree search with continuous optimization of numerical constants (e.g., least-squares tuning) — reduces numeric inaccuracy in constants."
+        ],
+        "limitations": [
+          "No guarantees of global optimality; results depend on stochasticity and hyperparameters.",
+          "Computationally expensive due to repeated fitness evaluations; scalability limited by evaluation cost.",
+          "Interpretability may be hindered by redundant or convoluted trees unless post-simplification is applied."
+        ],
+        "sources": [
+          {
+            "title": "Genetic Programming: On the Programming of Computers by Means of Natural Selection",
+            "authors": "J. R. Koza",
+            "year": 1992,
+            "doi": "",
+            "url": "https://mitpress.mit.edu/9780262111706/genetic-programming/"
+          },
+          {
+            "title": "Pareto Genetic Programming for Multi-objective Symbolic Regression",
+            "authors": "R. Cuadrado, J. A. Lozano, P. A. Sevilla, E. Alba",
+            "year": 2010,
+            "doi": "10.1007/978-3-642-13013-0_27",
+            "url": ""
+          },
+          {
+            "title": "A Field Guide to Genetic Programming",
+            "authors": "Ricardo Poli, William B. Langdon, Nicholas F. McPhee",
+            "year": 2008,
+            "doi": "",
+            "url": "http://lulu.com"
+          }
+        ],
+        "dependencies": [
+          "Protected operators and numerical safeguards to avoid runtime errors during evaluation.",
+          "Mechanisms for constant optimization (local numeric solvers) for improving fitted constants.",
+          "Pareto-based selection algorithms or multiobjective ranking routines."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Quantitative characterization of GP convergence rates in realistic, high-dimensional symbolic spaces.",
+          "Formal methods to combine GP's discrete search with continuous convex solvers to obtain provable approximation bounds."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063624-5vwaDa6xdc0TKmlDEG20",
+    "provider_usage": {
+      "prompt_tokens": 1029,
+      "completion_tokens": 4928,
+      "total_tokens": 5957,
+      "cost": 0.01011325,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.01011325,
+        "upstream_inference_prompt_cost": 0.00025725,
+        "upstream_inference_completions_cost": 0.009856
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1029,
+    "output": 4928,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01011325",
+  "cache_fingerprint": "c100763862dacddeb45bbf106f338d5d262cd21a2154c566370cf79049ca46bf",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

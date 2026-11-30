@@ -1,0 +1,294 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:271-272__qwen_qwen3.7-flash__b30cfb7b94dd14ce",
+  "batch_id": "fix:standard_batch:271-272",
+  "slot_ids": [
+    "271",
+    "272"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:17:12.150803+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:17:12.150803+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Calibrazione delle probabilità\",\n  \"batch_id\": \"fix:standard_batch:271-272\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"271\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Calibrazione delle probabilità\",\n      \"name\": \"Time-to-Event Calibration\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"272\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Calibrazione delle probabilità\",\n      \"name\": \"Calibration Drift Detection\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"271\",\n      \"formula_name\": \"Time-to-Event Calibration (Brier Score for Survival Data)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\mathcal{BS}(t) = \\\\frac{1}{N} \\\\sum_{i=1}^{N} \\\\left( \\\\hat{S}_i(t) - \\\\mathbb{I}(T_i > t) \\\\right)^2\",\n      \"derivation_latex\": \"The Brier Score is adapted for time-to-event data by treating the survival probability at a specific time horizon $t$ as the prediction target. Let $\\\\hat{S}_i(t)$ be the predicted probability that subject $i$ survives beyond time $t$. The actual outcome is binary: 1 if the subject survived past $t$ ($T_i > t$), and 0 otherwise (event occurred or censored before $t$, though standard implementation often requires inverse probability of censoring weighting to handle censoring bias). The score measures the mean squared difference between predicted probabilities and observed binary outcomes. For proper calibration, we minimize this score over a set of time points.\",\n      \"variables\": [\n        {\"name\": \"$\\\\mathcal{BS}(t)$\", \"meaning\": \"Brier Score at time $t$\", \"unit\": \"dimensionless\"},\n        {\"name\": \"$N$\", \"meaning\": \"Number of subjects in the validation cohort\", \"unit\": \"count\"},\n        {\"name\": \"$\\\\hat{S}_i(t)$\", \"meaning\": \"Predicted survival probability for subject $i$ at time $t$\", \"unit\": \"probability [0,1]\"},\n        {\"name\": \"$T_i$\", \"meaning\": \"Observed time-to-event for subject $i$\", \"unit\": \"time units (e.g., days)\"},\n        {\"name\": \"$\\\\mathbb{I}(T_i > t)$\", \"meaning\": \"Indicator function: 1 if event has not occurred by $t$, 0 otherwise\", \"unit\": \"binary\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"$t$\", \"role\": \"Evaluation time horizon\", \"typical_range\": \"[0, T_{max}] where $T_{max}$ is max follow-up time\"},\n        {\"name\": \"$w_i$ (IPCW weights)\", \"role\": \"Inverse Probability of Censoring Weight\", \"typical_range\": \"[0, \\\\infty)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Independent censoring: Censoring mechanism is independent of the event time given covariates.\",\n        \"Correct model specification: The underlying survival model (e.g., Cox PH) correctly specifies the hazard structure.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define a grid of evaluation time points $\\\\mathcal{T} = \\\\{t_1, ..., t_K\\\\}$ within the observed follow-up range.\",\n        \"2. For each subject $i$, obtain the predicted survival function $\\\\hat{S}_i(t)$ from the fitted model.\",\n        \"3. Estimate the censoring distribution $G(t)$ using Kaplan-Meier estimator on the control group or entire cohort.\",\n        \"4. Calculate IPCW weights $w_i(t) = \\\\frac{\\\\mathbb{I}(T_i \\\\leq t \\\\text{ or } C_i \\\\geq t)}{\\\\hat{G}(t)}$ to adjust for censoring bias.\",\n        \"5. Compute the weighted Brier Score: $\\\\mathcal{BS}_{IPCW}(t) = \\\\frac{1}{N} \\\\sum_{i=1}^N w_i(t) (\\\\hat{S}_i(t) - \\\\mathbb{I}(T_i > t))^2$.\",\n        \"6. Aggregate scores across $\\\\mathcal{T}$ to produce a single calibration metric (e.g., integrated Brier Score).\"\n      ],\n      \"required_data\": [\n        \"Covariate matrix $X$ for training and validation sets.\",\n        \"Observed times $T_i$ and event indicators $\\\\delta_i$.\",\n        \"Fitted survival model parameters.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable when predicting probabilistic outcomes over continuous time horizons.\",\n        \"Requires sufficient sample size at later time points to ensure stable variance estimates.\"\n      ],\n      \"edge_cases\": [\n        \"Heavy right-censoring leads to high variance in IPCW weights near $T_{max}$.\",\n        \"If no events occur after time $t$, the indicator becomes constant, reducing discriminative power.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"N=3 subjects. Time t=10. Subject 1: Pred S=0.8, Event at 12 (Survived). Subject 2: Pred S=0.9, Event at 5 (Died). Subject 3: Pred S=0.7, Censored at 15.\",\n          \"steps\": \"Assume no censoring bias for simplicity (w=1). BS = 1/3 * [(0.8-1)^2 + (0.9-0)^2 + (0.7-1)^2] = 1/3 * [0.04 + 0.81 + 0.09] = 1/3 * 0.94 = 0.313.\",\n          \"expected\": \"0.313\"\n        }\n      ],\n      \"variants\": [\n        \"Integrated Brier Score (IBS): Average of BS(t) over a range of t.\",\n        \"Time-weighted Brier Score: Emphasizes earlier time points.\"\n      ],\n      \"limitations\": [\n        \"Sensitive to the choice of evaluation time points.\",\n        \"Does not directly measure miscalibration slope/intercept without further decomposition (e.g., calibration plot).\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Evaluating Predictions Using Time-Dependent ROC Curves for Survival Models with Censored Data\",\n          \"authors\": [\"Harrell FE Jr\"],\n          \"year\": 2001,\n          \"doi\": \"10.1002/047166719C0002\",\n          \"url\": \"https://doi.org/10.1002/047166719C0002\"\n        },\n        {\n          \"title\": \"A note on the Brier score for survival analysis\",\n          \"authors\": [\"Blanche P, Dartigues JF, Jacqmin-Gadda H\"],\n          \"year\": 2013,\n          \"doi\": \"10.1002/pst.1575\",\n          \"url\": \"https://doi.org/10.1002/pst.1575\"\n        }\n      ],\n      \"dependencies\": [\n        \"Kaplan-Meier Estimator\",\n        \"Cox Proportional Hazards Model\",\n        \"Inverse Probability of Censoring Weighting (IPCW)\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Optimal weighting schemes for highly imbalanced censoring rates.\"\n      ]\n    },\n    {\n      \"slot_id\": \"272\",\n      \"formula_name\": \"Calibration Drift Detection (Cumulative Sum Control Chart)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"S_t = \\\\max(0, S_{t-1} + x_t - k)\",\n      \"derivation_latex\": \"Calibration drift is detected by monitoring the cumulative sum of deviations from an expected baseline. Let $x_t$ be the calibration error metric (e.g., Brier Score deviation or Log-Loss residual) at time step $t$. We define a reference value $\\\\mu_0$ (baseline performance). The variable $x_t$ is standardized or centered. The CUSUM statistic $S_t$ accumulates positive deviations. If $S_t$ exceeds a threshold $h$, a shift in the mean calibration quality is flagged. This is derived from sequential hypothesis testing (Wald's Sequential Probability Ratio Test).\",\n      \"variables\": [\n        {\"name\": \"$S_t$\", \"meaning\": \"CUSUM statistic at time $t$\", \"unit\": \"dimensionless\"},\n        {\"name\": \"$x_t$\", \"meaning\": \"Normalized calibration error at time $t$\", \"unit\": \"score units\"},\n        {\"name\": \"$k$\", \"meaning\": \"Allowance factor (slack)\", \"unit\": \"score units\"},\n        {\"name\": \"$h$\", \"meaning\": \"Decision interval (threshold)\", \"unit\": \"score units\"},\n        {\"name\": \"$\\\\mu_0$\", \"meaning\": \"Target mean calibration error\", \"unit\": \"score units\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"$k$\", \"role\": \"Sensitivity parameter; typically half the distance between baseline and shift magnitude\", \"typical_range\": \"[0.5 \\\\sigma, 1.5 \\\\sigma]\"},\n        {\"name\": \"$h$\", \"role\": \"Threshold for alarm; controls False Positive Rate\", \"typical_range\": \"[4, 5] \\\\times \\\\sigma\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Errors $x_t$ are independently and identically distributed (i.i.d.) under null hypothesis.\",\n        \"Errors follow a Normal distribution or can be transformed to one.\",\n        \"Shift in mean is persistent, not transient noise.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Establish a baseline period where model performance is known to be stable.\",\n        \"2. Calculate the mean ($\\\\mu_0$) and standard deviation ($\\\\sigma$) of the calibration error metric during baseline.\",\n        \"3. Set allowance $k = \\\\delta \\\\cdot \\\\sigma / 2$ where $\\\\delta$ is the minimum detectable shift in standard deviations.\",\n        \"4. Set threshold $h = (L + 4.5) \\\\cdot \\\\sigma$ where $L$ is desired Average Run Length (ARL) performance.\",\n        \"5. Initialize $S_0 = 0$.\",\n        \"6. For each new observation $t$: compute $z_t = (x_t - \\\\mu_0)/\\\\sigma$.\",\n        \"7. Update $S_t = \\\\max(0, S_{t-1} + z_t - k)$.\",\n        \"8. If $S_t > h$, trigger 'Drift Detected' alert.\"\n      ],\n      \"required_data\": [\n        \"Time-series of calibration metrics (e.g., daily Brier Scores).\",\n        \"Historical baseline statistics.\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires streaming data or periodic batch updates.\",\n        \"Effective for detecting small, persistent shifts in mean performance.\"\n      ],\n      \"edge_cases\": [\n        \"Non-stationary errors violate i.i.d. assumption.\",\n        \"Autocorrelation in errors reduces effective sample size, increasing false alarms.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Baseline Mean $\\\\mu_0=0.2$, StdDev $\\\\sigma=0.05$. Shift to 0.25. $k=0.025$. $h=0.25$. New obs $x_t=0.26$.\",\n          \"steps\": \"Standardize: $z_t = (0.26-0.2)/0.05 = 1.2$. Update: $S_t = \\\\max(0, 0 + 1.2 - 0.5) = 0.7$ (assuming normalized k/h). If using raw values: $S_t = \\\\max(0, 0 + (0.26-0.2) - 0.025) = 0.035$. No alarm yet.\",\n          \"expected\": \"Accumulation continues until sum exceeds h.\"\n        }\n      ],\n      \"variants\": [\n        \"EWMA (Exponentially Weighted Moving Average): $Z_t = \\\\lambda x_t + (1-\\\\lambda) Z_{t-1}$.\",\n        \"Page's CUSUM: One-sided detection for improvement or degradation.\"\n      ],\n      \"limitations\": [\n        \"Slow to detect large, instantaneous shocks compared to simple thresholding.\",\n        \"Requires careful tuning of $k$ and $h$ based on historical variance.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Statistical Process Control for Monitoring Quality Improvement\",\n          \"authors\": [\"Montgomery DC\"],\n          \"year\": 2019,\n          \"doi\": \"10.1002/9781119476498\",\n          \"url\": \"https://doi.org/10.1002/9781119476498\"\n        },\n        {\n          \"title\": \"Monitoring the Performance of Prediction Models\",\n          \"authors\": [\"Steyerberg EW\"],\n          \"year\": 2019,\n          \"doi\": \"10.1007/978-3-319-91397-8\",\n          \"url\": \"https://doi.org/10.1007/978-3-319-91397-8\"\n        }\n      ],\n      \"dependencies\": [\n        \"Descriptive Statistics\",\n        \"Sequential Analysis Theory\"\n      ],\n      \"prematch_live_applicability\": \"LIVE\",\n      \"open_questions\": [\n        \"Adaptive thresholds for non-stationary environments.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "271",
+        "formula_name": "Time-to-Event Calibration (Brier Score for Survival Data)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\mathcal{BS}(t) = \\frac{1}{N} \\sum_{i=1}^{N} \\left( \\hat{S}_i(t) - \\mathbb{I}(T_i > t) \\right)^2",
+        "derivation_latex": "The Brier Score is adapted for time-to-event data by treating the survival probability at a specific time horizon $t$ as the prediction target. Let $\\hat{S}_i(t)$ be the predicted probability that subject $i$ survives beyond time $t$. The actual outcome is binary: 1 if the subject survived past $t$ ($T_i > t$), and 0 otherwise (event occurred or censored before $t$, though standard implementation often requires inverse probability of censoring weighting to handle censoring bias). The score measures the mean squared difference between predicted probabilities and observed binary outcomes. For proper calibration, we minimize this score over a set of time points.",
+        "variables": [
+          {
+            "name": "$\\mathcal{BS}(t)$",
+            "meaning": "Brier Score at time $t$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$N$",
+            "meaning": "Number of subjects in the validation cohort",
+            "unit": "count"
+          },
+          {
+            "name": "$\\hat{S}_i(t)$",
+            "meaning": "Predicted survival probability for subject $i$ at time $t$",
+            "unit": "probability [0,1]"
+          },
+          {
+            "name": "$T_i$",
+            "meaning": "Observed time-to-event for subject $i$",
+            "unit": "time units (e.g., days)"
+          },
+          {
+            "name": "$\\mathbb{I}(T_i > t)$",
+            "meaning": "Indicator function: 1 if event has not occurred by $t$, 0 otherwise",
+            "unit": "binary"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "$t$",
+            "role": "Evaluation time horizon",
+            "typical_range": "[0, T_{max}] where $T_{max}$ is max follow-up time"
+          },
+          {
+            "name": "$w_i$ (IPCW weights)",
+            "role": "Inverse Probability of Censoring Weight",
+            "typical_range": "[0, \\infty)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Independent censoring: Censoring mechanism is independent of the event time given covariates.",
+          "Correct model specification: The underlying survival model (e.g., Cox PH) correctly specifies the hazard structure."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define a grid of evaluation time points $\\mathcal{T} = \\{t_1, ..., t_K\\}$ within the observed follow-up range.",
+          "2. For each subject $i$, obtain the predicted survival function $\\hat{S}_i(t)$ from the fitted model.",
+          "3. Estimate the censoring distribution $G(t)$ using Kaplan-Meier estimator on the control group or entire cohort.",
+          "4. Calculate IPCW weights $w_i(t) = \\frac{\\mathbb{I}(T_i \\leq t \\text{ or } C_i \\geq t)}{\\hat{G}(t)}$ to adjust for censoring bias.",
+          "5. Compute the weighted Brier Score: $\\mathcal{BS}_{IPCW}(t) = \\frac{1}{N} \\sum_{i=1}^N w_i(t) (\\hat{S}_i(t) - \\mathbb{I}(T_i > t))^2$.",
+          "6. Aggregate scores across $\\mathcal{T}$ to produce a single calibration metric (e.g., integrated Brier Score)."
+        ],
+        "required_data": [
+          "Covariate matrix $X$ for training and validation sets.",
+          "Observed times $T_i$ and event indicators $\\delta_i$.",
+          "Fitted survival model parameters."
+        ],
+        "applicability_conditions": [
+          "Applicable when predicting probabilistic outcomes over continuous time horizons.",
+          "Requires sufficient sample size at later time points to ensure stable variance estimates."
+        ],
+        "edge_cases": [
+          "Heavy right-censoring leads to high variance in IPCW weights near $T_{max}$.",
+          "If no events occur after time $t$, the indicator becomes constant, reducing discriminative power."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "N=3 subjects. Time t=10. Subject 1: Pred S=0.8, Event at 12 (Survived). Subject 2: Pred S=0.9, Event at 5 (Died). Subject 3: Pred S=0.7, Censored at 15.",
+            "steps": "Assume no censoring bias for simplicity (w=1). BS = 1/3 * [(0.8-1)^2 + (0.9-0)^2 + (0.7-1)^2] = 1/3 * [0.04 + 0.81 + 0.09] = 1/3 * 0.94 = 0.313.",
+            "expected": "0.313"
+          }
+        ],
+        "variants": [
+          "Integrated Brier Score (IBS): Average of BS(t) over a range of t.",
+          "Time-weighted Brier Score: Emphasizes earlier time points."
+        ],
+        "limitations": [
+          "Sensitive to the choice of evaluation time points.",
+          "Does not directly measure miscalibration slope/intercept without further decomposition (e.g., calibration plot)."
+        ],
+        "sources": [
+          {
+            "title": "Evaluating Predictions Using Time-Dependent ROC Curves for Survival Models with Censored Data",
+            "authors": [
+              "Harrell FE Jr"
+            ],
+            "year": 2001,
+            "doi": "10.1002/047166719C0002",
+            "url": "https://doi.org/10.1002/047166719C0002"
+          },
+          {
+            "title": "A note on the Brier score for survival analysis",
+            "authors": [
+              "Blanche P, Dartigues JF, Jacqmin-Gadda H"
+            ],
+            "year": 2013,
+            "doi": "10.1002/pst.1575",
+            "url": "https://doi.org/10.1002/pst.1575"
+          }
+        ],
+        "dependencies": [
+          "Kaplan-Meier Estimator",
+          "Cox Proportional Hazards Model",
+          "Inverse Probability of Censoring Weighting (IPCW)"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Optimal weighting schemes for highly imbalanced censoring rates."
+        ]
+      },
+      {
+        "slot_id": "272",
+        "formula_name": "Calibration Drift Detection (Cumulative Sum Control Chart)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "S_t = \\max(0, S_{t-1} + x_t - k)",
+        "derivation_latex": "Calibration drift is detected by monitoring the cumulative sum of deviations from an expected baseline. Let $x_t$ be the calibration error metric (e.g., Brier Score deviation or Log-Loss residual) at time step $t$. We define a reference value $\\mu_0$ (baseline performance). The variable $x_t$ is standardized or centered. The CUSUM statistic $S_t$ accumulates positive deviations. If $S_t$ exceeds a threshold $h$, a shift in the mean calibration quality is flagged. This is derived from sequential hypothesis testing (Wald's Sequential Probability Ratio Test).",
+        "variables": [
+          {
+            "name": "$S_t$",
+            "meaning": "CUSUM statistic at time $t$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$x_t$",
+            "meaning": "Normalized calibration error at time $t$",
+            "unit": "score units"
+          },
+          {
+            "name": "$k$",
+            "meaning": "Allowance factor (slack)",
+            "unit": "score units"
+          },
+          {
+            "name": "$h$",
+            "meaning": "Decision interval (threshold)",
+            "unit": "score units"
+          },
+          {
+            "name": "$\\mu_0$",
+            "meaning": "Target mean calibration error",
+            "unit": "score units"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "$k$",
+            "role": "Sensitivity parameter; typically half the distance between baseline and shift magnitude",
+            "typical_range": "[0.5 \\sigma, 1.5 \\sigma]"
+          },
+          {
+            "name": "$h$",
+            "role": "Threshold for alarm; controls False Positive Rate",
+            "typical_range": "[4, 5] \\times \\sigma"
+          }
+        ],
+        "statistical_assumptions": [
+          "Errors $x_t$ are independently and identically distributed (i.i.d.) under null hypothesis.",
+          "Errors follow a Normal distribution or can be transformed to one.",
+          "Shift in mean is persistent, not transient noise."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Establish a baseline period where model performance is known to be stable.",
+          "2. Calculate the mean ($\\mu_0$) and standard deviation ($\\sigma$) of the calibration error metric during baseline.",
+          "3. Set allowance $k = \\delta \\cdot \\sigma / 2$ where $\\delta$ is the minimum detectable shift in standard deviations.",
+          "4. Set threshold $h = (L + 4.5) \\cdot \\sigma$ where $L$ is desired Average Run Length (ARL) performance.",
+          "5. Initialize $S_0 = 0$.",
+          "6. For each new observation $t$: compute $z_t = (x_t - \\mu_0)/\\sigma$.",
+          "7. Update $S_t = \\max(0, S_{t-1} + z_t - k)$.",
+          "8. If $S_t > h$, trigger 'Drift Detected' alert."
+        ],
+        "required_data": [
+          "Time-series of calibration metrics (e.g., daily Brier Scores).",
+          "Historical baseline statistics."
+        ],
+        "applicability_conditions": [
+          "Requires streaming data or periodic batch updates.",
+          "Effective for detecting small, persistent shifts in mean performance."
+        ],
+        "edge_cases": [
+          "Non-stationary errors violate i.i.d. assumption.",
+          "Autocorrelation in errors reduces effective sample size, increasing false alarms."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Baseline Mean $\\mu_0=0.2$, StdDev $\\sigma=0.05$. Shift to 0.25. $k=0.025$. $h=0.25$. New obs $x_t=0.26$.",
+            "steps": "Standardize: $z_t = (0.26-0.2)/0.05 = 1.2$. Update: $S_t = \\max(0, 0 + 1.2 - 0.5) = 0.7$ (assuming normalized k/h). If using raw values: $S_t = \\max(0, 0 + (0.26-0.2) - 0.025) = 0.035$. No alarm yet.",
+            "expected": "Accumulation continues until sum exceeds h."
+          }
+        ],
+        "variants": [
+          "EWMA (Exponentially Weighted Moving Average): $Z_t = \\lambda x_t + (1-\\lambda) Z_{t-1}$.",
+          "Page's CUSUM: One-sided detection for improvement or degradation."
+        ],
+        "limitations": [
+          "Slow to detect large, instantaneous shocks compared to simple thresholding.",
+          "Requires careful tuning of $k$ and $h$ based on historical variance."
+        ],
+        "sources": [
+          {
+            "title": "Statistical Process Control for Monitoring Quality Improvement",
+            "authors": [
+              "Montgomery DC"
+            ],
+            "year": 2019,
+            "doi": "10.1002/9781119476498",
+            "url": "https://doi.org/10.1002/9781119476498"
+          },
+          {
+            "title": "Monitoring the Performance of Prediction Models",
+            "authors": [
+              "Steyerberg EW"
+            ],
+            "year": 2019,
+            "doi": "10.1007/978-3-319-91397-8",
+            "url": "https://doi.org/10.1007/978-3-319-91397-8"
+          }
+        ],
+        "dependencies": [
+          "Descriptive Statistics",
+          "Sequential Analysis Theory"
+        ],
+        "prematch_live_applicability": "LIVE",
+        "open_questions": [
+          "Adaptive thresholds for non-stationary environments."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059001-6pTWhGcKHnH6wRnY5w7r",
+    "provider_usage": {
+      "prompt_tokens": 1145,
+      "completion_tokens": 3095,
+      "total_tokens": 4240,
+      "cost": 0.0004367,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0004367,
+        "upstream_inference_prompt_cost": 3.435e-05,
+        "upstream_inference_completions_cost": 0.00040235
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1145,
+    "output": 3095,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00043670",
+  "cache_fingerprint": "b30cfb7b94dd14ce6213ebfc01074bc0f8b1accf518b1e253d680829c275a4b7",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}
