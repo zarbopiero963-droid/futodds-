@@ -193,12 +193,27 @@ def test_scientific_traceability_matches_catalog_511():
                     pending,
                 }, r["slot_id"]
             else:
+                # Untrained slots may carry independent unit / HARD / real-data
+                # *test evidence*. That is not training, calibration,
+                # integration, or scientific OOS certification (t436u, t450u).
                 assert r["validation_status"] == "NOT_VALIDATED"
                 assert r["training_status"] == "NOT_TRAINED"
                 assert r["scientifically_validated_oos"] == "NO"
-                assert r["hard_tested"] == "NO"
-                assert r["real_data_tested"] == "NO"
-                assert r["certification_state"] in {"IMPLEMENTED", "UNIT_TESTED"}
+                assert r["integration_tested"] == "NO"
+                assert r["hard_tested"] in {"YES", "NO"}
+                assert r["real_data_tested"] in {"YES", "NO"}
+                assert r["certification_state"] in {
+                    "IMPLEMENTED",
+                    "UNIT_TESTED",
+                    "HARD_TESTED",
+                    "REAL_DATA_TESTED",
+                }, r["slot_id"]
+                # certification_state may record the highest *test evidence*,
+                # never SCIENTIFICALLY_VALIDATED or INTEGRATION_TESTED here.
+                if r["certification_state"] == "HARD_TESTED":
+                    assert r["hard_tested"] == "YES", r["slot_id"]
+                if r["certification_state"] == "REAL_DATA_TESTED":
+                    assert r["real_data_tested"] == "YES", r["slot_id"]
 
 
 def test_pr9_audit_does_not_overclaim_scientific_validation():

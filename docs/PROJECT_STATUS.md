@@ -2,12 +2,13 @@
 
 **Istantanea di ground-truth**, non una checklist manuale. Aggiornare a ogni traguardo verificato.
 
-Questo file traccia lo **SHA di `main` all'ultimo merge già atterrato**. Alla stesura di questa istantanea quello SHA è il merge della GitHub PR #15 (`b76a835abf34ede9bc82bd35879cff0923713026`). Lo SHA del merge di questa PR (GitHub PR #17, Benchmark V2 scientifico) sarà registrato dopo lo squash-merge (nelle note della PR e nell'handover successivo).
+Questo file traccia lo **SHA di `main` all'ultimo merge già atterrato**. Alla stesura di questa istantanea quello SHA è il merge della GitHub PR #17 (`62d242f2927efa7f6440f2e0b78de6e66c6edca3`). Lo SHA del merge di questa PR (science catalog batch 2 / PL-15 / t452u step 2) sarà registrato dopo lo squash-merge (nelle note della PR e nell'handover successivo).
 
 - **Fuso orario:** Europe/Rome (CET, UTC+1).
-- **Istantanea al:** 2026-11-30 16:29:37 Europe/Rome (CET, UTC+1)
-- **`main` (ultimo merge già atterrato):** `b76a835abf34ede9bc82bd35879cff0923713026` (GitHub PR #15, pipeline Parquet MASTER a 10 gate, 30/11/2026 alle 15:47:49 Europe/Rome, CET, UTC+1).
-- **PR in corso (questa integrazione, Benchmark V2 / PL-13 / t431u):** branch `feat/benchmark-v2-scientific-gates` (GitHub PR #17). La GitHub PR #16 (`fix/parquet-master-p0-production`, correzioni P0 Parquet MASTER) è un'altra PR, lasciata aperta per review, e non viene mergiata in questa integrazione.
+- **Istantanea al:** 2026-11-30 18:14:45 Europe/Rome (CET, UTC+1)
+- **`main` (ultimo merge già atterrato):** `62d242f2927efa7f6440f2e0b78de6e66c6edca3` (GitHub PR #17, Benchmark V2 scientifico, 246 test in quella integrazione).
+- **PR in corso (questa integrazione, science catalog batch 2 / PL-15 / t428u / t452u step 2):** branch `feat/science-catalog-batch2`. La GitHub PR #16 (`fix/parquet-master-p0-production`, correzioni P0 Parquet MASTER) è un'altra PR, lasciata aperta, e **non** viene toccata né mergiata in questa integrazione.
+- **Pytest locale FULL (questa integrazione):** `FUTODDS_STRICT_DATA=1 FUTODDS_CERT_MODE=FULL` → **537 passed, 0 failed, 0 skipped** in 90.93s il 30/11/2026 alle 18:18:08 Europe/Rome (CET, UTC+1). Marker: fast 161, hard 162, real_data 17, unmarked 200. Dettaglio: `docs/pl15_pytest_full_report.txt`.
 
 ## GitHub
 
@@ -21,7 +22,8 @@ Questo file traccia lo **SHA di `main` all'ultimo merge già atterrato**. Alla s
 | GitHub PR #14 | Mergiata in `main` allo SHA `9d1829c3c77078b0456408a1de25f8f2f40b98f6` il 30/11/2026 alle 15:15:26 Europe/Rome (CET, UTC+1). Orchestratore centrale PRE-MATCH (`src/futodds/orchestrator/`, t432u). Avanza `RM-PR-04` (resta `PARTIALLY_COMPLETED`). Non chiude `RM-PR-49` (resta `NOT_STARTED`: nessuno scheduler, nessuna GitHub Action operativa). |
 | GitHub PR #15 | Mergiata in `main` allo SHA `b76a835abf34ede9bc82bd35879cff0923713026` il 30/11/2026 alle 15:47:49 Europe/Rome (CET, UTC+1). Pipeline adattiva a 10 gate / 4 worker per la certificazione Parquet MASTER (`src/futodds/parquet_master/`, `docs/PARQUET_MASTER_TAKEOVER.md`). Il package è isolato: non scrive `MASTER_LOCK.json` / `MASTER_CHECKPOINT.json` / `LOSSLESS_PRODUCTS` in modo accidentale. Il lock Codex resta di Codex; Grok non ha acquisito `MASTER_LOCK.json`. I 437 file non sono completati: la ricognizione resta **11/437** MASTER PASS; `RM-PR-07` resta `CODEX_OWNED_IN_PROGRESS`. |
 | GitHub PR #16 | Aperta, non mergiata in questa istantanea: `fix: close all 10 P0 Parquet MASTER production findings` (branch `fix/parquet-master-p0-production`). Lasciata aperta per review; non fa parte di questo atterraggio Benchmark V2. |
-| GitHub PR #17 | Questa integrazione: Benchmark V2 scientifico (cinque gate della review ChatGPT su V1). Codice in `src/futodds/benchmark/`, `evaluation/`, `identity/canonical_entities.py`, `reconcile/certified_sample.py`; artefatti in `docs/benchmark_walkforward_v2.*` e `docs/pl13_drive_sha256_manifest.json`. |
+| GitHub PR #17 | Mergiata in `main` allo SHA `62d242f2927efa7f6440f2e0b78de6e66c6edca3`. Benchmark V2 scientifico (cinque gate della review ChatGPT su V1). 246 test in quella integrazione. I nove slot misurati restano `OOS_EVALUATED_PENDING_TEMPORAL_RECERTIFICATION`; `scientifically_validated_oos` resta NO. |
+| GitHub PR (questa integrazione, batch 2 catalogo) | 137 nuovi slot PRE-MATCH tecnicamente `IMPLEMENTED` (simboli Python unici, unit+HARD per-slot; 45 anche esercitati su righe warehouse). Totale catalogo **273 / 194 / 44**. Nessuno dei 137 è TRAINED, CALIBRATED, INTEGRATION_TESTED o SCIENTIFICALLY_VALIDATED. Le discrepanze PL-16 (Shin 220/PB17, ZIP 6, skewness/kurtosis vs SciPy) non sono ritoccate né certificate. Il numero GitHub sarà registrato all'apertura della PR. |
 | Issue #2 | Aggiornata a ROADMAP MASTER V6 PRE-MATCH ONLY. |
 | Issue #1, #3, #4, #5 | Fonti del catalogo 327 + 97 + 30 + 57 = 511 record di tracciabilità. |
 | Issue #6, #7 | Warehouse Parquet e handover; Codex resta owner del MASTER. PR #15 aggiunge solo il worker isolato, non il subentro del lock. |
@@ -49,36 +51,37 @@ Questo file traccia lo **SHA di `main` all'ultimo merge già atterrato**. Alla s
 
 ## Catalogo scientifico 511
 
-I 54 test della GitHub PR #9 **non** certificano scientificamente i 53 componenti di fondazione. La PR #11 non ha promosso alcuno di quei 53 slot a validazione scientifica. La PR #12 ha promosso tecnicamente il catalogo a **136 IMPLEMENTED / 331 CATALOGUED / 44 UNRESOLVED** (stessi 44 ID UNRESOLVED) e aveva misurato fuori campione 9 slot (`1`, `3`, `5`, `36`, `37`, `44`, `48`, `68`, `71`) come `TRAINED`+`VALIDATED` con puntatore `docs/benchmark_walkforward_v1.json`. La PR #13, la PR #14 e la PR #15 non hanno promosso ulteriori slot scientifici. Questa PR #17 **non** promuove `scientifically_validated_oos` a YES e **non** chiude `RM-PR-43`. I nove slot restano `TRAINED` e sono riclassificati provvisoriamente a `OOS_EVALUATED_PENDING_TEMPORAL_RECERTIFICATION` (V1 SUPERSEDED; artefatto corrente `docs/benchmark_walkforward_v2.json`). `VALIDATED` / OOS-evaluated significa **metriche OOS misurate**, non certificazione di superiorità rispetto a Futodds. I timestamp di disponibilità usati dal laboratorio V2 sono `AVAILABILITY_ESTIMATED_CONSERVATIVE`, non verificati.
+I 54 test della GitHub PR #9 **non** certificano scientificamente i 53 componenti di fondazione. La PR #11 non ha promosso alcuno di quei 53 slot a validazione scientifica. La PR #12 ha promosso tecnicamente il catalogo a **136 IMPLEMENTED / 331 CATALOGUED / 44 UNRESOLVED** (stessi 44 ID UNRESOLVED) e aveva misurato fuori campione 9 slot (`1`, `3`, `5`, `36`, `37`, `44`, `48`, `68`, `71`) come `TRAINED`+`VALIDATED` con puntatore `docs/benchmark_walkforward_v1.json`. La PR #13, la PR #14 e la PR #15 non hanno promosso ulteriori slot scientifici. La PR #17 **non** ha promosso `scientifically_validated_oos` a YES e **non** ha chiuso `RM-PR-43`: i nove slot restano `TRAINED` e `OOS_EVALUATED_PENDING_TEMPORAL_RECERTIFICATION` (V1 SUPERSEDED; artefatto corrente `docs/benchmark_walkforward_v2.json`). Questa integrazione (batch 2 / PL-15) promuove tecnicamente **137** ulteriori slot PRE-MATCH a `IMPLEMENTED` (simboli unici; niente doppio conteggio su un simbolo condiviso) e porta il catalogo a **273 IMPLEMENTED / 194 CATALOGUED / 44 UNRESOLVED**. Nessuno dei 137 è TRAINED, CALIBRATED, INTEGRATION_TESTED o SCIENTIFICALLY_VALIDATED. I 44 UNRESOLVED restano intatti (nessuna formula inventata). Le discrepanze note PL-16 (Shin slot 220 e PB17, Zero-Inflated Poisson slot 6, skewness/kurtosis in `descriptive.py` vs SciPy) **non** sono state modificate e **non** sono certificate. `VALIDATED` / OOS-evaluated significa **metriche OOS misurate**, non certificazione di superiorità rispetto a Futodds.
 
 | Metrica | Conteggio verificato |
 |---|---|
 | Slot totali | 511 |
-| Tecnicamente `IMPLEMENTED` | 136 |
-| Di cui con unit test sintetici indipendenti | 136 |
-| `CATALOGUED` | 331 |
+| Tecnicamente `IMPLEMENTED` | 273 |
+| Di cui con unit test sintetici indipendenti | 273 (136 preesistenti + 137 batch 2) |
+| `CATALOGUED` | 194 |
 | `UNRESOLVED` (nomi/formule non inventati) | 44 |
 | `TRAINED` (con artefatto walk-forward) | 9 |
 | `VALIDATED` (OOS misurato, stato corrente) | 0 |
 | `OOS_EVALUATED_PENDING_TEMPORAL_RECERTIFICATION` | 9 |
 | `CALIBRATED` | 0 |
 | `scientifically_validated_oos` | 0 |
-| `HARD_TESTED` per-slot | 0 |
-| `REAL_DATA_TESTED` | 9 (i nove slot misurati nel walk-forward; gli altri 127 IMPLEMENTED restano NO) |
+| `HARD_TESTED` per-slot | 137 (solo il batch 2; i 136 preesistenti restano `hard_tested=NO` in tracciabilità) |
+| `REAL_DATA_TESTED` | 54 = 9 walk-forward (V2, in attesa di recertificazione temporale) + 45 esercitati su righe warehouse nel batch 2 (non TRAINED) |
+| `INTEGRATION_TESTED` | 0 |
 
-Quattro livelli di avanzamento oggi: (1) codice implementato su 136 slot; (2) matematica verificata su sintetici per 136 slot; (3) test/misure su dati reali per 9 slot, in attesa di recertificazione temporale; (4) certificazione scientifica fuori campione / superiorità vs Futodds: 0.
+Quattro livelli di avanzamento oggi: (1) codice implementato su 273 slot; (2) matematica HARD-tested per-slot su 137 slot nuovi (i 136 precedenti restano con unit test sintetici, senza promozione HARD retroattiva in questa PR); (3) test/misure su dati reali per 54 slot, di cui 9 in attesa di recertificazione temporale e 45 solo esercitati su warehouse (non walk-forward); (4) certificazione scientifica fuori campione / superiorità vs Futodds: 0.
 
 ## Roadmap V6 — conteggio stati (ID di piano, non PR GitHub)
 
 | Stato | Quante roadmap PR |
 |---|---|
 | COMPLETED | 7 (`RM-PR-06` CSV LOSSLESS; `RM-PR-10` qualità/anomalie CSV; `RM-PR-12` MATCH_REGISTRY CSV; `RM-PR-13` alias squadre/leghe non distruttivi; `RM-PR-14` campionati/nazioni/stagioni CSV; `RM-PR-16` registry storici CSV; `RM-PR-17` motore query PIT) |
-| PARTIALLY_COMPLETED | 30 (fondazione, dizionario ancora parziale, catalogo/matematica, profili, leakage, primo training/walk-forward, confronti bookmaker/Futodds ancora parziali, ecc.) |
+| PARTIALLY_COMPLETED | 32 (fondazione, dizionario ancora parziale, catalogo/matematica, profili, leakage, primo training/walk-forward, confronti bookmaker/Futodds ancora parziali, più `RM-PR-23` e `RM-PR-27` avanzati ma non chiusi da questo batch) |
 | CODEX_OWNED_IN_PROGRESS | 1 (`RM-PR-07`) |
-| NOT_STARTED | 12 |
+| NOT_STARTED | 10 |
 | IN_PROGRESS | 0 |
 
-La GitHub PR #13 ha chiuso come **COMPLETED** `RM-PR-13` e `RM-PR-17` sul perimetro CSV già materializzato. La GitHub PR #14 ha avanzato `RM-PR-04` lasciandolo **PARTIALLY_COMPLETED**. La GitHub PR #15 ha atterrato il worker Parquet isolato ma **non** chiude `RM-PR-07` (resta `CODEX_OWNED_IN_PROGRESS`; 11/437). Questa PR #17 avanza le note di `RM-PR-36` / `RM-PR-37` / `RM-PR-39` / `RM-PR-40` (laboratorio V2, scoring condiviso, ECE su dati reali, holdout, coda di disponibilità) ma li lascia **PARTIALLY_COMPLETED**. `RM-PR-43` resta **NOT_STARTED**. `RM-PR-49` resta **NOT_STARTED**. I conteggi restano: COMPLETED 7, PARTIALLY_COMPLETED 30, CODEX_OWNED_IN_PROGRESS 1, NOT_STARTED 12.
+La GitHub PR #13 ha chiuso come **COMPLETED** `RM-PR-13` e `RM-PR-17` sul perimetro CSV già materializzato. La GitHub PR #14 ha avanzato `RM-PR-04` lasciandolo **PARTIALLY_COMPLETED**. La GitHub PR #15 ha atterrato il worker Parquet isolato ma **non** chiude `RM-PR-07` (resta `CODEX_OWNED_IN_PROGRESS`; 11/437). La GitHub PR #17 ha avanzato le note di `RM-PR-36` / `RM-PR-37` / `RM-PR-39` / `RM-PR-40` lasciandoli **PARTIALLY_COMPLETED**. Questa integrazione avanza `RM-PR-18`…`RM-PR-27` sul perimetro implementato (137 slot) e passa `RM-PR-23` e `RM-PR-27` da `NOT_STARTED` a **PARTIALLY_COMPLETED**; non chiude nessuna di queste roadmap PR (restano 194 slot CATALOGUED e i 97 indicatori non sono 97/97). `RM-PR-43` resta **NOT_STARTED**. `RM-PR-49` resta **NOT_STARTED**. I conteggi diventano: COMPLETED 7, PARTIALLY_COMPLETED 32, CODEX_OWNED_IN_PROGRESS 1, NOT_STARTED 10.
 
 ## Tracce parallele
 
@@ -88,7 +91,8 @@ La GitHub PR #13 ha chiuso come **COMPLETED** `RM-PR-13` e `RM-PR-17` sul perime
 - **RM-PR-13 / RM-PR-17:** motore alias non distruttivo e motore PIT — mergiata come GitHub PR #13 allo SHA `26beed8bf850a147688885c6efc0a123e84379a3`.
 - **PL-14 / t432u:** orchestratore centrale PRE-MATCH — mergiata come GitHub PR #14 allo SHA `9d1829c3c77078b0456408a1de25f8f2f40b98f6`.
 - **PL-11 / Parquet MASTER worker:** pipeline isolata a 10 gate — mergiata come GitHub PR #15 allo SHA `b76a835abf34ede9bc82bd35879cff0923713026`.
-- **PL-13 / t431u:** Benchmark V2 scientifico (cinque gate) — questa PR (GitHub PR #17).
+- **PL-13 / t431u:** Benchmark V2 scientifico (cinque gate) — mergiata come GitHub PR #17 allo SHA `62d242f2927efa7f6440f2e0b78de6e66c6edca3`.
+- **PL-15 / t452u step 2:** science catalog batch 2 (137 slot, 273/511) — questa integrazione, branch `feat/science-catalog-batch2`.
 
 Vincoli invariati: zero chiamate API senza motivazione, zero scritture sul MASTER Parquet, solo PRE-MATCH, nessun acquisto, nessuno scope workflow committato in `.github/workflows/`.
 
@@ -97,7 +101,7 @@ Vincoli invariati: zero chiamate API senza motivazione, zero scritture sul MASTE
 - Non dichiara il Parquet 100% certificato, né un census dei 437 file.
 - Non dichiara l'API Premium testata o sostitutiva di sito/Token/Parquet.
 - Non dichiara `/matches-ai-pregame` osservato.
-- Non dichiara i 136 componenti scientificamente certificati, né superiorità rispetto a Futodds.
+- Non dichiara i 273 componenti scientificamente certificati, né superiorità rispetto a Futodds.
 - Non dichiara la riconciliazione inter-fonte CSV/Parquet/API (`RM-PR-15`) completata.
 - Non dichiara identità di club omonimi (stessa stringa in paesi diversi) come risolte.
 - Non dichiara i timestamp delle probabilità storiche Futodds verificati dopo il kickoff.

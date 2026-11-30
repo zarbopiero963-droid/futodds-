@@ -1,0 +1,337 @@
+"""PRE-MATCH rating, ranking, H2H, momentum and luck models (PL-15).
+
+Standard statistical constructions. Not Futodds vendor formulas.
+Slots: 41, 42, 46, 47, 57, 58, 59, 60, 62, 64.
+"""
+
+from __future__ import annotations
+
+import math
+
+import numpy as np
+from numpy.typing import ArrayLike, NDArray
+from scipy.stats import norm
+
+from futodds.science.batch2_common import (
+    ScienceBatch2Error,
+    as_float_array,
+    clip_simplex,
+)
+from futodds.science.ratings import time_decay_weights
+
+
+def kalman_filter_team_strength(
+    observations: ArrayLike,
+    *,
+    process_variance: float = 0.01,
+    observation_variance: float = 1.0,
+    initial_mean: float = 0.0,
+    initial_variance: float = 1.0,
+) -> dict[str, NDArray[np.floating]]:
+    """Scalar local-level Kalman filter (slots 41 State-Space, 42 Kalman).
+
+    State: x_t = x_{t-1} + w_t,  y_t = x_t + v_t,
+    with Var(w)=Q, Var(v)=R. Observations may be historical goal
+    differences or log-rate residuals (PRE-MATCH, finished matches only).
+    NaN observations skip the update (predict-only step).
+    """
+    y = as_float_array(observations).reshape(-1)
+    if y.size == 0:
+        raise ScienceBatch2Error("observations must be non-empty")
+    for name, value in (
+        ("process_variance", process_variance),
+        ("observation_variance", observation_variance),
+        ("initial_variance", initial_variance),
+    ):
+        if not math.isfinite(value) or value <= 0:
+            raise ScienceBatch2Error(f"{name} must be finite and > 0")
+    if not math.isfinite(initial_mean):
+        raise ScienceBatch2Error("initial_mean must be finite")
+
+    n = y.size
+    means = np.empty(n, dtype=float)
+    variances = np.empty(n, dtype=float)
+    x = float(initial_mean)
+    p = float(initial_variance)
+    q = float(process_variance)
+    r = float(observation_variance)
+    for t in range(n):
+        # Predict
+        p = p + q
+        if not np.isfinite(y[t]):
+            means[t] = x
+            variances[t] = p
+            continue
+        k_gain = p / (p + r)
+        x = x + k_gain * (float(y[t]) - x)
+        p = (1.0 - k_gain) * p
+        means[t] = x
+        variances[t] = p
+    return {
+        "filtered_mean": means,
+        "filtered_variance": variances,
+        "latest_mean": np.array([means[-1]], dtype=float),
+        "latest_variance": np.array([variances[-1]], dtype=float),
+    }
+
+
+def state_space_team_strength(
+    observations: ArrayLike,
+    *,
+    level_process_variance: float = 0.01,
+    slope_process_variance: float = 0.001,
+    observation_variance: float = 1.0,
+    initial_level: float = 0.0,
+    initial_slope: float = 0.0,
+    initial_level_variance: float = 1.0,
+    initial_slope_variance: float = 0.25,
+) -> dict[str, NDArray[np.floating]]:
+    """Slot 41 — local linear trend state-space team strength (2-state).
+
+    Distinct from slot 42 (scalar local-level Kalman). The latent state is
+    (level, slope) with transition
+
+        level_t = level_{t-1} + slope_{t-1} + w_level
+        slope_t = slope_{t-1} + w_slope
+        y_t     = level_t + v_t
+
+    Acceptance: a linear observation series is recovered in the level with
+    a matching slope; NaN observations skip the update; posterior variances
+    stay positive and finite.
+    """
+    y = as_float_array(observations).reshape(-1)
+    if y.size == 0:
+        raise ScienceBatch2Error("observations must be non-empty")
+    for name, value in (
+        ("level_process_variance", level_process_variance),
+        ("slope_process_variance", slope_process_variance),
+        ("observation_variance", observation_variance),
+        ("initial_level_variance", initial_level_variance),
+        ("initial_slope_variance", initial_slope_variance),
+    ):
+        if not math.isfinite(value) or value <= 0:
+            raise ScienceBatch2Error(f"{name} must be finite and > 0")
+    if not math.isfinite(initial_level) or not math.isfinite(initial_slope):
+        raise ScienceBatch2Error("initial level and slope must be finite")
+
+    # State: [level, slope]
+    F = np.array([[1.0, 1.0], [0.0, 1.0]])
+    H = np.array([1.0, 0.0])
+    Q = np.diag([level_process_variance, slope_process_variance])
+    R = float(observation_variance)
+    x = np.array([initial_level, initial_slope], dtype=float)
+    P = np.diag([initial_level_variance, initial_slope_variance])
+
+    n = y.size
+    levels = np.empty(n, dtype=float)
+    slopes = np.empty(n, dtype=float)
+    level_var = np.empty(n, dtype=float)
+    for t in range(n):
+        x = F @ x
+        P = F @ P @ F.T + Q
+        if not np.isfinite(y[t]):
+            levels[t] = x[0]
+            slopes[t] = x[1]
+            level_var[t] = P[0, 0]
+            continue
+        s = float(H @ P @ H + R)
+        K = (P @ H) / s
+        x = x + K * (float(y[t]) - float(H @ x))
+        P = P - np.outer(K, H) @ P
+        # numerical symmetry / PSD repair
+        P = 0.5 * (P + P.T)
+        levels[t] = x[0]
+        slopes[t] = x[1]
+        level_var[t] = max(P[0, 0], 0.0)
+    return {
+        "filtered_level": levels,
+        "filtered_slope": slopes,
+        "level_variance": level_var,
+        "latest_level": np.array([levels[-1]], dtype=float),
+        "latest_slope": np.array([slopes[-1]], dtype=float),
+    }
+
+
+def plackett_luce_pairwise_probs(strengths: ArrayLike) -> NDArray[np.floating]:
+    """Plackett–Luce / Bradley–Terry pairwise P(i beats j) = λ_i / (λ_i+λ_j) (slot 46).
+
+    ``strengths`` must be strictly positive. Returns an n×n matrix with
+    zeros on the diagonal (a team is not compared with itself).
+    """
+    lam = as_float_array(strengths).reshape(-1)
+    if lam.size < 2:
+        raise ScienceBatch2Error("need at least two strengths")
+    if np.any(~np.isfinite(lam)) or np.any(lam <= 0):
+        raise ScienceBatch2Error("Plackett-Luce strengths must be finite and > 0")
+    denom = lam[:, None] + lam[None, :]
+    probs = lam[:, None] / denom
+    np.fill_diagonal(probs, 0.0)
+    return probs
+
+
+def ordinal_thurstone_probs(
+    ratings: ArrayLike,
+    *,
+    scale: float = 1.0,
+) -> NDArray[np.floating]:
+    """Thurstone–Mosteller / ordinal probit P(i > j) = Φ((s_i-s_j)/(scale√2)) (slot 47).
+
+    ``scale`` is the intra-team Gaussian noise σ > 0. Diagonal is zero.
+    """
+    s = as_float_array(ratings).reshape(-1)
+    if s.size < 2:
+        raise ScienceBatch2Error("need at least two ratings")
+    if np.any(~np.isfinite(s)):
+        raise ScienceBatch2Error("ratings must be finite")
+    if not math.isfinite(scale) or scale <= 0:
+        raise ScienceBatch2Error("scale must be finite and > 0")
+    diff = (s[:, None] - s[None, :]) / (scale * math.sqrt(2.0))
+    probs = norm.cdf(diff)
+    np.fill_diagonal(probs, 0.0)
+    return probs
+
+
+def h2h_model(
+    home_wins: int,
+    draws: int,
+    away_wins: int,
+    *,
+    prior: float = 1.0,
+) -> NDArray[np.floating]:
+    """Dirichlet-smoothed H2H 1X2 frequencies (slot 57).
+
+    posterior mean = (counts + prior) / (n + 3 prior). ``prior`` > 0 is a
+    symmetric Dirichlet pseudo-count (Jeffreys = 0.5, uniform = 1).
+    """
+    counts = np.array([home_wins, draws, away_wins], dtype=float)
+    if np.any(counts < 0) or not np.all(np.isfinite(counts)):
+        raise ScienceBatch2Error("H2H counts must be finite and >= 0")
+    if np.any(counts != np.floor(counts)):
+        raise ScienceBatch2Error("H2H counts must be integers")
+    if not math.isfinite(prior) or prior <= 0:
+        raise ScienceBatch2Error("prior must be finite and > 0")
+    post = counts + prior
+    return clip_simplex(post)
+
+
+def weighted_h2h(
+    outcomes: ArrayLike,
+    ages: ArrayLike,
+    *,
+    half_life: float = 365.0,
+    prior: float = 1.0,
+) -> NDArray[np.floating]:
+    """Time-decayed H2H 1X2 (slot 58).
+
+    ``outcomes`` are 0=home, 1=draw, 2=away for finished historical meetings.
+    ``ages`` are days before the target kickoff (must be >= 0, no future).
+    """
+    y = np.asarray(outcomes)
+    age = as_float_array(ages).reshape(-1)
+    y = y.reshape(-1)
+    if y.size != age.size:
+        raise ScienceBatch2Error("outcomes and ages must have the same length")
+    if y.size == 0:
+        return clip_simplex(np.array([prior, prior, prior], dtype=float))
+    if np.any(age < 0):
+        raise ScienceBatch2Error("ages must be >= 0 (no future matches)")
+    if not math.isfinite(half_life) or half_life <= 0:
+        raise ScienceBatch2Error("half_life must be finite and > 0")
+    weights = time_decay_weights(age, half_life)
+    acc = np.array([prior, prior, prior], dtype=float)
+    for outcome, w in zip(y, weights, strict=True):
+        if not np.isfinite(w):
+            continue
+        idx = int(outcome)
+        if idx not in (0, 1, 2):
+            raise ScienceBatch2Error("outcomes must be 0 (H), 1 (D) or 2 (A)")
+        acc[idx] += float(w)
+    return clip_simplex(acc)
+
+
+def ewma_series(values: ArrayLike, *, span: int) -> float:
+    """Last EWMA value of a finished-match series (oldest first)."""
+    if span < 1:
+        raise ScienceBatch2Error("span must be >= 1")
+    arr = as_float_array(values).reshape(-1)
+    arr = arr[np.isfinite(arr)]
+    if arr.size == 0:
+        return float("nan")
+    alpha = 2.0 / (span + 1.0)
+    level = float(arr[0])
+    for x in arr[1:]:
+        level = alpha * float(x) + (1.0 - alpha) * level
+    return level
+
+
+def goal_momentum(goals: ArrayLike, *, span: int = 5) -> float:
+    """EWMA of historical goals scored (slot 59)."""
+    arr = as_float_array(goals)
+    if np.any(arr[np.isfinite(arr)] < 0):
+        raise ScienceBatch2Error("goals cannot be negative")
+    return ewma_series(goals, span=span)
+
+
+def momentum_model(results: ArrayLike, *, span: int = 5) -> float:
+    """EWMA of historical match points or scores in [0, 3] or [0, 1] (slot 60)."""
+    return ewma_series(results, span=span)
+
+
+def actual_points_vs_xpts_gap(actual_points: float, expected_points: float) -> float:
+    """Slot 64 — raw signed gap actual points − expected points (xPTS).
+
+    Acceptance: gap(5, 5)=0; gap is linear in actual and in −expected;
+    non-finite inputs return NaN (no silent zero).
+    """
+    if not math.isfinite(actual_points) or not math.isfinite(expected_points):
+        return float("nan")
+    return float(actual_points - expected_points)
+
+
+def luck_index(
+    actual_points: float,
+    expected_points: float,
+    *,
+    n_matches: int,
+    points_variance: float | None = None,
+    p_win: float | None = None,
+    p_draw: float | None = None,
+    p_loss: float | None = None,
+) -> float:
+    """Slot 62 — standardised luck: (actual − xPTS) / sqrt(n * Var(points)).
+
+    Distinct from slot 64 (raw gap). Variance is either supplied or computed
+    from a 3/1/0 outcome distribution: Var = E[pts^2] − E[pts]^2 with
+    E[pts]=3 p_win + p_draw. If probabilities are omitted, a documented
+    laboratory default Var=2.0 (typical 1X2 points variance) is used.
+
+    Acceptance: luck has the same sign as the raw gap; doubling n (with
+    proportional totals) shrinks |luck| by sqrt(2); zero variance or n<1
+    returns NaN.
+    """
+    gap = actual_points_vs_xpts_gap(actual_points, expected_points)
+    if not math.isfinite(gap):
+        return float("nan")
+    if not isinstance(n_matches, (int, np.integer)) or n_matches < 1:
+        raise ScienceBatch2Error("n_matches must be an integer >= 1")
+    if p_win is not None or p_draw is not None or p_loss is not None:
+        vals = [p_win, p_draw, p_loss]
+        if any(v is None or not math.isfinite(v) or v < 0 for v in vals):
+            raise ScienceBatch2Error("p_win, p_draw, p_loss must all be finite and >= 0")
+        total = float(p_win + p_draw + p_loss)
+        if total <= 0:
+            return float("nan")
+        pw, pd, pl = p_win / total, p_draw / total, p_loss / total
+        mean = 3.0 * pw + pd
+        second = 9.0 * pw + pd
+        var = second - mean * mean
+    elif points_variance is not None:
+        if not math.isfinite(points_variance) or points_variance < 0:
+            raise ScienceBatch2Error("points_variance must be finite and >= 0")
+        var = float(points_variance)
+    else:
+        var = 2.0  # documented laboratory default, not a vendor constant
+    denom = math.sqrt(n_matches * var)
+    if denom <= 0:
+        return float("nan")
+    return float(gap / denom)

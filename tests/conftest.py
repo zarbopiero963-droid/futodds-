@@ -98,3 +98,17 @@ def seeded_env(tmp_path: _Path):
         mirror_root=mirror,
         workers=2,
     )
+
+
+# PL-15 fixture wrapper. Implementation lives in futodds.science.batch2_data
+# so tests can import it without a `tests` package.
+from futodds.science.batch2_data import (  # noqa: E402
+    MANDATORY_REAL_DATA_CANDIDATES,
+    cert_mode_fail_closed,
+    require_real_data,
+)
+
+
+@pytest.fixture
+def real_data_path():
+    return require_real_data()
