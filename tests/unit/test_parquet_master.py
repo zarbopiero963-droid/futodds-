@@ -538,3 +538,50 @@ def test_resume_hydrates_remote_isolated_checkpoint_and_skips_completed_day(tmp_
     assert "2025-09-16.parquet" not in out2["committed"]
     assert out2["committed"] == ["2025-09-17.parquet"]
     assert not out2["errors"]
+
+
+
+def test_commit_day_replaces_codex_preserved_with_isolated_pass(tmp_path: Path):
+    ckpt = CheckpointStore(tmp_path / "ISOLATED_CHECKPOINT.json", mode="isolated")
+    ckpt.import_codex_state(_codex_checkpoint(), lossless_listing=_lossless_listing())
+    assert ckpt.should_skip("2025-09-17.parquet") is True
+    entry = ckpt.commit_day(_ok_result("2025-09-17.parquet"))
+    assert entry["status"] == "MASTER_PASS"
+    assert entry["preserved"] is False
+    assert entry["DRIVE_RESTORE_PASS"] is True
+    rec = next(e for e in ckpt.data["committed"] if e["source_file"] == "2025-09-17.parquet")
+    assert rec["status"] == "MASTER_PASS" and rec["preserved"] is False
+    # Second commit of the same isolated pass is idempotent.
+    again = ckpt.commit_day(_ok_result("2025-09-17.parquet"))
+    assert again["status"] == "ALREADY_COMMITTED"
+
+
+
+def test_stale_heartbeat_is_treated_as_expired_and_can_be_acquired(tmp_path: Path):
+    """A crashed holder whose heartbeat is older than the stale window can be resumed."""
+    path = tmp_path / "MASTER_LOCK.json"
+    now = datetime.now(timezone.utc)
+    acquired = now - timedelta(minutes=20)
+    # expires_at is still in the future (long lease) but heartbeat is stale.
+    payload = {
+        "lock_version": "MASTER_UNIFIED_V2",
+        "status": "ACTIVE",
+        "owner": "GROK_PARQUET_MASTER",
+        "run_id": "dead-run",
+        "fencing_token": 2,
+        "acquired_at": acquired.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "heartbeat_at": acquired.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "expires_at": (now + timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "pid": 1,
+        "host": "other-host",
+    }
+    atomic_write_json(path, payload)
+    view = inspect_lock(path)
+    assert view.corrupt is False
+    assert view.expired is True
+    assert view.active_non_expired is False
+    lock = MasterLock(path, mode="takeover", holder="GROK_PARQUET_MASTER_RESUME", lease_seconds=60)
+    got = lock.acquire(authorize_takeover=True, target_file="2025-09-18.parquet")
+    assert got["fencing_token"] == 3
+    assert got["owner"] == "GROK_PARQUET_MASTER_RESUME"
+    lock.release()

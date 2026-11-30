@@ -26,6 +26,9 @@ from futodds.parquet_master.drive import GoogleDriveStore, RemoteObject
 LOCK_VERSION = "MASTER_UNIFIED_V2"
 DEFAULT_HOLDER = "GROK_PARQUET_MASTER"
 DEFAULT_LEASE_SECONDS = 7200
+# A lock whose last heartbeat is older than this is treated as expired so a
+# crashed holder (SIGKILL, machine death) can be resumed from another checkout.
+STALE_HEARTBEAT_SECONDS = 600
 
 
 def utc_now() -> datetime:
@@ -138,6 +141,29 @@ def inspect_payload(payload: Any, *, path: str = "MASTER_LOCK.json", file_id: st
     now = utc_now()
     expired = expires <= now
     status = str(payload.get("status"))
+    if status.upper() == "RELEASED":
+        expired = True
+    # Only an explicit heartbeat_at can mark a still-unexpired lease as stale.
+    # Official Codex locks may omit heartbeat_at; falling back to acquired_at
+    # would wrongly treat a long-lived live Codex lease as dead.
+    hb_raw = payload.get("heartbeat_at")
+    if not expired and hb_raw:
+        try:
+            hb_dt = parse_ts_strict(hb_raw, field_name="heartbeat_at")
+            stale_for = (now - hb_dt).total_seconds()
+            if stale_for > STALE_HEARTBEAT_SECONDS:
+                expired = True
+        except LockCorruptError:
+            # expires_at already parsed; an unreadable heartbeat is fail-closed corrupt.
+            return LockView(
+                path=path, exists=True, corrupt=True,
+                corrupt_reason=f"unparseable heartbeat_at={hb_raw!r}; fail-closed, not expired",
+                payload=payload, file_id=file_id,
+                status=str(payload.get("status")),
+                owner=payload.get("owner"),
+                acquired_at=payload.get("acquired_at"),
+                expires_at=payload.get("expires_at"),
+            )
     active = status.upper() == "ACTIVE"
     token = payload.get("fencing_token")
     try:

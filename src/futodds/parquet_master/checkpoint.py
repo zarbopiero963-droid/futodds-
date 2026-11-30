@@ -387,13 +387,18 @@ class CheckpointStore:
         source_file = day_name(result["source_file"])
         evidence = assert_positive_evidence(result)
         committed = self.committed_files()
-        # Recertified days may replace a prior PARTIAL / queued record.
+        # Recertified days may replace a prior PARTIAL / queued / Codex-preserved record.
         existing_idx = None
         for i, e in enumerate(self._data.get("committed", [])):
             if day_name(e["source_file"]) == source_file:
-                if e.get("kind") == "STANDARD_MASTER_PASS" and e.get("status") == "MASTER_PASS":
-                    return {"source_file": source_file, "status": "ALREADY_COMMITTED"}
-                if e.get("preserved") and e.get("kind") == "STANDARD_MASTER_PASS":
+                # Idempotent only for a fresh isolated MASTER_PASS already recorded here.
+                # A Codex-preserved entry MUST be replaceable by isolated recertification
+                # (evidence, SHA-256 restore, preserved=False).
+                if (
+                    e.get("kind") == "STANDARD_MASTER_PASS"
+                    and e.get("status") == "MASTER_PASS"
+                    and not e.get("preserved")
+                ):
                     return {"source_file": source_file, "status": "ALREADY_COMMITTED"}
                 existing_idx = i
                 break
