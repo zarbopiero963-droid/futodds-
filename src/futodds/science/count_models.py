@@ -25,6 +25,32 @@ from futodds.science.distributions import (
 )
 
 
+def _validate_mixture_weight(pi, *, name: str = "pi") -> None:
+    """Validate a mixture weight with explicit precedence.
+
+    Checks run in this order; the first match raises (except NaN):
+
+    1. NaN  — no raise; NaN is propagated by the caller (same policy as mu).
+    2. +inf — raise ScienceBatch2Error
+    3. -inf — raise ScienceBatch2Error
+    4. finite values outside [0, 1] — raise ScienceBatch2Error
+
+    Finite values in [0, 1] are accepted.  This order avoids the previous
+    operator-precedence bug ``(pi < 0) | (pi > 1) & isfinite(pi)``, which
+    let ±inf slip through as if they were in-domain.
+    """
+    arr = np.asarray(pi, dtype=float)
+    if arr.size == 0:
+        return
+    if np.any(np.isposinf(arr)):
+        raise ScienceBatch2Error(f"{name} must be finite (got +inf)")
+    if np.any(np.isneginf(arr)):
+        raise ScienceBatch2Error(f"{name} must be finite (got -inf)")
+    finite = np.isfinite(arr)
+    if np.any(finite & ((arr < 0.0) | (arr > 1.0))):
+        raise ScienceBatch2Error(f"{name} must be in [0, 1]")
+
+
 def zero_inflated_negative_binomial_pmf(
     k: ArrayLike,
     mu: ArrayLike,
@@ -50,9 +76,7 @@ def zero_inflated_negative_binomial_pmf(
     require_finite_non_negative("k", k_arr)
     require_finite_non_negative("mu", mu_arr)
     require_finite_non_negative("alpha", alpha_arr)
-    if np.any((pi_arr < 0.0) | (pi_arr > 1.0) & np.isfinite(pi_arr)):
-        if np.any(np.isfinite(pi_arr) & ((pi_arr < 0.0) | (pi_arr > 1.0))):
-            raise ScienceBatch2Error("pi must be in [0, 1]")
+    _validate_mixture_weight(pi_arr, name="pi")
 
     k_b, mu_b, a_b, p_b = np.broadcast_arrays(k_arr, mu_arr, alpha_arr, pi_arr)
     try:

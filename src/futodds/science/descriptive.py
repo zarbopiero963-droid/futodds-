@@ -10,6 +10,8 @@ import math
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
+from scipy.stats import kurtosis as scipy_kurtosis
+from scipy.stats import skew as scipy_skew
 
 
 class DescriptiveError(ValueError):
@@ -58,33 +60,63 @@ def coefficient_of_variation(x: ArrayLike, *, ddof: int = 1, eps: float = _EPS) 
     return float(arr.std(ddof=ddof) / abs(mu))
 
 
-def skewness(x: ArrayLike) -> float:
-    """Bias-corrected Fisher-Pearson skewness (g1)."""
+def skewness(x: ArrayLike, *, bias: bool = False) -> float:
+    """Fisher-Pearson skewness, matching ``scipy.stats.skew``.
+
+    Parameters
+    ----------
+    bias:
+        If True, return the moment estimator
+        ``g1 = m3 / m2^{3/2}`` (SciPy's default ``bias=True``).
+        If False (this function's default), return the bias-corrected
+        coefficient ``G1 = sqrt(n(n-1))/(n-2) * g1`` used by Excel
+        ``SKEW`` and by ``scipy.stats.skew(..., bias=False)``.
+
+    The historical contract of this helper is the *bias-corrected*
+    coefficient, so the default is ``bias=False``. That is the opposite
+    of SciPy's default; pass ``bias=True`` explicitly to match
+    ``scipy.stats.skew(x)``. Non-finite observations are dropped.
+    Returns NaN when ``n < 3`` or when the variance is zero (SciPy also
+    returns NaN for a constant sample).
+    """
     arr = _finite(x)
     n = arr.size
     if n < 3:
         return float("nan")
-    m = arr.mean()
-    s = arr.std(ddof=1)
-    if s < _EPS:
-        return 0.0
-    m3 = np.mean((arr - m) ** 3)
-    g1 = m3 / (s ** 3)
-    return float(g1)
+    if float(arr.std(ddof=0)) < _EPS:
+        return float("nan")
+    return float(scipy_skew(arr, bias=bias, nan_policy="omit"))
 
 
-def kurtosis_excess(x: ArrayLike) -> float:
-    """Excess kurtosis (Fisher); 0 for a Gaussian."""
+def kurtosis_excess(
+    x: ArrayLike, *, fisher: bool = True, bias: bool = False
+) -> float:
+    """Kurtosis matching ``scipy.stats.kurtosis``.
+
+    Parameters
+    ----------
+    fisher:
+        If True (default), return *excess* kurtosis (Gaussian = 0).
+        If False, return Pearson kurtosis (Gaussian = 3).
+    bias:
+        If True, use the moment estimator ``g2 = m4/m2² - 3``
+        (when ``fisher=True``). This is SciPy's default ``bias=True``.
+        If False (this function's default), return the bias-corrected
+        estimator matching ``scipy.stats.kurtosis(..., bias=False)``.
+
+    SciPy defaults are ``fisher=True, bias=True``. This helper defaults
+    to ``fisher=True, bias=False`` so the excess-kurtosis contract is
+    bias-corrected, consistent with :func:`skewness`. Non-finite
+    observations are dropped. Returns NaN when ``n < 4`` or when the
+    variance is zero.
+    """
     arr = _finite(x)
     n = arr.size
     if n < 4:
         return float("nan")
-    m = arr.mean()
-    s = arr.std(ddof=1)
-    if s < _EPS:
+    if float(arr.std(ddof=0)) < _EPS:
         return float("nan")
-    m4 = np.mean((arr - m) ** 4)
-    return float(m4 / (s ** 4) - 3.0)
+    return float(scipy_kurtosis(arr, fisher=fisher, bias=bias, nan_policy="omit"))
 
 
 def overdispersion_index(x: ArrayLike) -> float:

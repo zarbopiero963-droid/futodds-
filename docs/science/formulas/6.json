@@ -1,0 +1,60 @@
+{
+  "slot_id": "6",
+  "name": "Zero-Inflated Poisson",
+  "family": "MATH_CALCULATION",
+  "category": "Modelli matematici dei gol",
+  "subcategory": "MATH_CALCULATION",
+  "scientific_description": "Zero-Inflated Poisson (slot 6, family MATH_CALCULATION). Provenance class: STANDARD_SCIENTIFIC. Lambert, D. (1992). Zero-inflated Poisson regression, with an application to defects in manufacturing. Technometrics, 34(1), 1–14. Standard ZIP mixture; not a Futodds vendor formula.",
+  "equation_latex": "P(0)=\\pi+(1-\\pi)\\mathrm{e}^{-\\lambda},\\; P(k>0)=(1-\\pi)P_{\\mathrm{Poi}}(k;\\lambda)",
+  "derivation": "ZIP: P(0)=π+(1-π)e^{-λ}; P(k)=(1-π) Poisson(k|λ), π∈[0,1], λ≥0.",
+  "variables": "k; lambda; pi",
+  "parameters_and_hyperparameters": "SEE equation and implementation defaults in the referenced Python symbol. Hyperparameters (windows, half-lives, bin counts, K, T) are caller-supplied unless a default is documented in source.",
+  "units": "Probabilities are dimensionless in [0,1]. Goals are non-negative integer counts. Elo ratings are dimensionless rating points. Odds are decimal prices. Rates are goals per match unless stated otherwise.",
+  "statistical_assumptions": "ZIP: P(0)=π+(1-π)e^{-λ}; P(k)=(1-π) Poisson(k|λ), π∈[0,1], λ≥0.",
+  "theoretical_algorithm_steps": [
+    "Identify the published or laboratory definition actually claimed (never a reconstructed vendor formula).",
+    "Write the equation or algorithm from that definition, including domain and parameters.",
+    "Compute the quantity with an independent reference (SciPy, closed form, or from-scratch recode) that does not call the code under test.",
+    "Compare the FUTODDS implementation to the independent reference within a declared tolerance, or record a discrepancy.",
+    "Separately, and only later, assess out-of-sample predictive quality. Mathematical agreement is not scientific validation."
+  ],
+  "required_data": "k; lambda; pi",
+  "applicability_conditions": "Live scope declared in the catalog: PRE_ONLY. PRE-MATCH components must not ingest post-kickoff information. The domain of the equation (non-negative rates, probabilities in [0,1], odds > 0, etc.) must be respected.",
+  "edge_cases": "λ=0 Poisson mass at 0; negative parameters must be rejected; log-loss clipped at ε; zero-mass distributions cannot be renormalised; future ages (negative) are leakage and must be rejected; π outside [0,1] for ZIP should be rejected (see audit for ±inf). AUDIT: π=±inf does not raise (operator precedence); valid-domain PMF is verified.",
+  "numeric_examples": "See tests/scientific/test_independent_formula_verification.py. Measured max abs error: 2.8e-17 on the valid domain π∈[0,1], λ≥0",
+  "expected_results": "2.8e-17 on the valid domain π∈[0,1], λ≥0",
+  "variants": "Variants, if any, are listed only when a published alternative is identified. None are invented.",
+  "limitations": "AUDIT: π=±inf does not raise (operator precedence); valid-domain PMF is verified.",
+  "academic_sources": [
+    {
+      "citation": "Lambert, D. (1992). Zero-inflated Poisson regression, with an application to defects in manufacturing. Technometrics, 34(1), 1–14. Standard ZIP mixture; not a Futodds vendor formula.",
+      "doi_or_standard_ref": "PENDING_LITERATURE_VERIFICATION",
+      "verified_in_this_batch": false
+    }
+  ],
+  "formula_dependencies": "None recorded beyond the symbols named in implementation_symbol.",
+  "prematch_live_applicability": "PRE_ONLY",
+  "implementation_module": "futodds.science.distributions",
+  "implementation_symbol": "zero_inflated_poisson_pmf",
+  "shared_symbol_warning": "",
+  "independent_reference_method": "independent ZIP mixture of scipy Poisson",
+  "test_evidence": "tests/scientific/test_independent_formula_verification.py (PL-16 Batch 1 independent suite; 57 fast + 8 hard, 0 skipped, 0 circular oracles). hard_test_state=NOT_RUN. real_data_test_state=NOT_RUN in this batch.",
+  "math_equivalence_state": "VERIFIED_INDEPENDENT",
+  "math_max_abs_error": "2.8e-17 on the valid domain π∈[0,1], λ≥0",
+  "hard_test_state": "NOT_RUN",
+  "real_data_test_state": "NOT_RUN",
+  "predictive_oos_state": "NOT_RUN",
+  "overall_scientific_certification": "MATHEMATICALLY_VERIFIED_ONLY",
+  "formula_provenance_class": "STANDARD_SCIENTIFIC",
+  "scientific_version_history": [
+    {
+      "version": "1.0.0-pl16-batch1",
+      "date": "2026-11-30",
+      "timezone": "Europe/Rome (UTC+1)",
+      "event": "Initial dossier created in PL-16_BATCH1 on 2026-11-30 Europe/Rome (UTC+1). math_equivalence_state=VERIFIED_INDEPENDENT; overall_scientific_certification=MATHEMATICALLY_VERIFIED_ONLY. Version history is append-only and non-destructive.",
+      "author": "PL-16",
+      "destructive": false
+    },
+    "2026-11-30 CET (Europe/Rome, UTC+1) PL-16_MATH_FIXES: catalog status IMPLEMENTED; math=VERIFIED_INDEPENDENT; cert=MATHEMATICALLY_VERIFIED_ONLY."
+  ]
+}

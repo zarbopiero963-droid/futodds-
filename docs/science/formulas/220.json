@@ -1,0 +1,60 @@
+{
+  "slot_id": "220",
+  "name": "No-Vig Model",
+  "family": "MATH_CALCULATION",
+  "category": "Analisi matematica delle quote",
+  "subcategory": "MATH_CALCULATION",
+  "scientific_description": "No-Vig Model (slot 220, family MATH_CALCULATION). Provenance class: STANDARD_SCIENTIFIC. Shin, H. S. (1993). Measuring the Incidence of Insider Trading in a Market for State-Contingent Claims. The Economic Journal, 103(420), 1141–1153. Operational inversion as commonly stated by Štrumbelj, E. (2014), International Journal of Forecasting: denominator Σπ_j, not Σπ_j².",
+  "equation_latex": "p_i^{\\mathrm{mult}}=(1/o_i)/\\sum_j(1/o_j);\\quad p_i^{\\mathrm{Shin}}=(\\sqrt{z^2+4(1-z)\\pi_i^2/\\sum_j\\pi_j}-z)/(2(1-z))",
+  "derivation": "Multiplicative: p_i=(1/o_i)/Σ(1/o_j). Shin: solve z so implied probabilities net of overround/insider parameter sum to 1.",
+  "variables": "decimal odds",
+  "parameters_and_hyperparameters": "SEE equation and implementation defaults in the referenced Python symbol. Hyperparameters (windows, half-lives, bin counts, K, T) are caller-supplied unless a default is documented in source.",
+  "units": "Probabilities are dimensionless in [0,1]. Goals are non-negative integer counts. Elo ratings are dimensionless rating points. Odds are decimal prices. Rates are goals per match unless stated otherwise.",
+  "statistical_assumptions": "Multiplicative: p_i=(1/o_i)/Σ(1/o_j). Shin: solve z so implied probabilities net of overround/insider parameter sum to 1.",
+  "theoretical_algorithm_steps": [
+    "Identify the published or laboratory definition actually claimed (never a reconstructed vendor formula).",
+    "Write the equation or algorithm from that definition, including domain and parameters.",
+    "Compute the quantity with an independent reference (SciPy, closed form, or from-scratch recode) that does not call the code under test.",
+    "Compare the FUTODDS implementation to the independent reference within a declared tolerance, or record a discrepancy.",
+    "Separately, and only later, assess out-of-sample predictive quality. Mathematical agreement is not scientific validation."
+  ],
+  "required_data": "decimal odds",
+  "applicability_conditions": "Live scope declared in the catalog: PRE_ONLY. PRE-MATCH components must not ingest post-kickoff information. The domain of the equation (non-negative rates, probabilities in [0,1], odds > 0, etc.) must be respected.",
+  "edge_cases": "λ=0 Poisson mass at 0; negative parameters must be rejected; log-loss clipped at ε; zero-mass distributions cannot be renormalised; future ages (negative) are leakage and must be rejected; π outside [0,1] for ZIP should be rejected (see audit for ±inf). AUDIT FINDING: futodds.science.scoring.devig_shin uses Σπ_i² in the discriminant instead of Σπ_i. The resulting z collapses to ~1 and the probabilities diverge from the standard Shin inversion. Multiplicative de-vig on the same slot is independently verified. Not scientifically validated OOS.",
+  "numeric_examples": "Book (1.80, 3.60, 4.50), overround 5.56%. Multiplicative de-vig (verified): ≈ (0.5263, 0.2632, 0.2105). Standard Shin inversion (Σπ denominator, z≈0.0279): ≈ (0.5343, 0.2602, 0.2055). SUT Shin (Σπ², z→1): ≈ (0.7092, 0.1773, 0.1135). The last vector is the recorded discrepancy.",
+  "expected_results": "multiplicative: 0; Shin: max |p_SUT-p_ref| > 0.05 on a 3-way book with 5.56% overround (z_SUT→1, z_ref≈0.028)",
+  "variants": "Variants, if any, are listed only when a published alternative is identified. None are invented.",
+  "limitations": "The pre-fix implementation used Σπ_j² in the discriminant (P0). Corrected to β=Σπ_j in PL-16_MATH_FIXES. Mathematical verification is not predictive OOS certification; scientifically_validated_oos remains NO.",
+  "academic_sources": [
+    {
+      "citation": "Shin, H. S. (1993). Measuring the Incidence of Insider Trading in a Market for State-Contingent Claims. The Economic Journal, 103(420), 1141–1153. Operational inversion as commonly stated by Štrumbelj, E. (2014), International Journal of Forecasting: denominator Σπ_j, not Σπ_j².",
+      "doi_or_standard_ref": "PENDING_LITERATURE_VERIFICATION (Shin 1993 and Štrumbelj 2014 DOIs not re-verified in this batch; formula taken from the standard inversion, not from the SUT)",
+      "verified_in_this_batch": false
+    }
+  ],
+  "formula_dependencies": "None recorded beyond the symbols named in implementation_symbol.",
+  "prematch_live_applicability": "PRE_ONLY",
+  "implementation_module": "futodds.science.scoring",
+  "implementation_symbol": "devig_multiplicative, devig_shin",
+  "shared_symbol_warning": "",
+  "independent_reference_method": "Shin 1993 / Jullien–Salanié closed form p_i(z) with β=Σπ_j (Štrumbelj 2014 operationalisation) and an independent mpmath.findroot solver",
+  "test_evidence": "tests/scientific/test_independent_formula_verification.py (PL-16 Batch 1 independent suite; 57 fast + 8 hard, 0 skipped, 0 circular oracles). hard_test_state=PASS. real_data_test_state=NOT_RUN in this batch.",
+  "math_equivalence_state": "VERIFIED_INDEPENDENT",
+  "math_max_abs_error": "multiplicative: 0; Shin: max |p_SUT-p_ref| > 0.05 on a 3-way book with 5.56% overround (z_SUT→1, z_ref≈0.028)",
+  "hard_test_state": "PASS",
+  "real_data_test_state": "NOT_RUN",
+  "predictive_oos_state": "NOT_RUN",
+  "overall_scientific_certification": "MATHEMATICALLY_VERIFIED_ONLY",
+  "formula_provenance_class": "STANDARD_SCIENTIFIC",
+  "scientific_version_history": [
+    {
+      "version": "1.0.0-pl16-batch1",
+      "date": "2026-11-30",
+      "timezone": "Europe/Rome (UTC+1)",
+      "event": "Initial dossier created in PL-16_BATCH1 on 2026-11-30 Europe/Rome (UTC+1). math_equivalence_state=DISCREPANCY_RECORDED; overall_scientific_certification=NOT_CERTIFIED. Version history is append-only and non-destructive.",
+      "author": "PL-16",
+      "destructive": false
+    },
+    "2026-11-30 CET (Europe/Rome, UTC+1) PL-16_MATH_FIXES: catalog status IMPLEMENTED; math=VERIFIED_INDEPENDENT; cert=MATHEMATICALLY_VERIFIED_ONLY. Shin inversion corrected to β=Σπ_j and independently verified (closed form + mpmath)."
+  ]
+}

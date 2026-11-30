@@ -207,10 +207,19 @@ def devig_multiplicative(odds: ArrayLike) -> dict[str, NDArray[np.floating] | fl
 
 
 def devig_shin(odds: ArrayLike, *, tol: float = 1e-12, max_iter: int = 100) -> dict[str, NDArray[np.floating] | float]:
-    """Shin (1993) de-vig, solving for the insider/overround parameter z.
+    """Shin (1993) inversion as operationalised by Štrumbelj (2014) / Jullien–Salanié.
 
-    p_i = (sqrt(z² + 4(1-z) π_i² / Σπ²) − z) / (2(1-z)) with Σ p_i = 1,
-    where π_i = 1/o_i. Falls back to multiplicative when overround ≈ 0.
+    For implied prices π_i = 1/o_i and booksum β = Σ_j π_j,
+
+        p_i = (sqrt(z² + 4(1-z) π_i² / β) − z) / (2(1-z)),   Σ_i p_i = 1,
+
+    with z ∈ [0, 1) solved so the probabilities sum to one. The denominator
+    is the sum of raw implied probabilities β = Σ π_j, not Σ π_j².
+    Falls back to multiplicative de-vig when overround ≈ 0.
+
+    References: Shin (1993), Economic Journal 103(418); Jullien & Salanié
+    (1994/2000) closed-form characterisation; Štrumbelj (2014), International
+    Journal of Forecasting 30(4).
     """
     pi = implied_probabilities(odds)
     total = float(pi.sum())
@@ -218,12 +227,10 @@ def devig_shin(odds: ArrayLike, *, tol: float = 1e-12, max_iter: int = 100) -> d
     if ov <= tol:
         return {"probabilities": pi / total, "overround": max(0.0, ov), "method": "shin", "z": 0.0}
 
-    pi2 = float(np.sum(pi ** 2))
-
     def _p(z: float) -> NDArray[np.floating]:
         if abs(1.0 - z) < 1e-15:
             raise ScoringError("Shin z approached 1 (degenerate book)")
-        disc = z * z + 4.0 * (1.0 - z) * (pi ** 2) / pi2
+        disc = z * z + 4.0 * (1.0 - z) * (pi ** 2) / total
         return (np.sqrt(np.maximum(disc, 0.0)) - z) / (2.0 * (1.0 - z))
 
     def _gap(z: float) -> float:

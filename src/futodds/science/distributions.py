@@ -441,16 +441,39 @@ def skellam_pmf(k: ArrayLike, mu1: ArrayLike, mu2: ArrayLike) -> NDArray[np.floa
     return out
 
 
+def _validate_mixture_weight(pi: ArrayLike, *, name: str = "pi") -> None:
+    """Validate a mixture weight with explicit precedence.
+
+    Checks run in this order; the first match raises (except NaN):
+
+    1. NaN  — no raise; NaN is propagated by the caller (same policy as lam).
+    2. +inf — raise DistributionError
+    3. -inf — raise DistributionError
+    4. finite values outside [0, 1] — raise DistributionError
+
+    Finite values in [0, 1] are accepted.  This order avoids the previous
+    operator-precedence bug ``(pi < 0) | (pi > 1) & isfinite(pi)``, which
+    let ±inf slip through as if they were in-domain.
+    """
+    arr = np.asarray(pi, dtype=float)
+    if arr.size == 0:
+        return
+    if np.any(np.isposinf(arr)):
+        raise DistributionError(f"{name} must be finite (got +inf)")
+    if np.any(np.isneginf(arr)):
+        raise DistributionError(f"{name} must be finite (got -inf)")
+    finite = np.isfinite(arr)
+    if np.any(finite & ((arr < 0.0) | (arr > 1.0))):
+        raise DistributionError(f"{name} must be in [0, 1]")
+
+
 def zero_inflated_poisson_pmf(k: ArrayLike, lam: ArrayLike, pi: ArrayLike) -> NDArray[np.floating]:
     """ZIP: P(0)=π+(1-π)e^{-λ}; P(k)= (1-π) Poisson(k|λ) for k>0. π∈[0,1]."""
     k_arr = np.asarray(k)
     lam_arr = _as_float_array(lam)
     pi_arr = _as_float_array(pi)
     _require_non_negative("lam", np.where(np.isnan(lam_arr), 0, lam_arr))
-    if np.any((pi_arr < 0) | (pi_arr > 1) & np.isfinite(pi_arr)):
-        bad = pi_arr[np.isfinite(pi_arr) & ((pi_arr < 0) | (pi_arr > 1))]
-        if bad.size:
-            raise DistributionError("pi must be in [0, 1]")
+    _validate_mixture_weight(pi_arr, name="pi")
     k_b, l_b, p_b = np.broadcast_arrays(k_arr, lam_arr, pi_arr)
     poiss = poisson_pmf(k_b, l_b)
     k_f = np.asarray(k_b, dtype=float)
