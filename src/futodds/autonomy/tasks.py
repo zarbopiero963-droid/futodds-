@@ -125,9 +125,35 @@ def handle_parquet_production(task: Task, config: AutonomyConfig) -> dict[str, A
     return _run(argv, cwd=config.repo_root)
 
 
+TRAIN_SCRIPT = "scripts/train_prematch_engines.py"
+TRAIN_COVERED_REASON = (
+    "walk-forward, calibration and same-sample comparison are performed by "
+    "scripts/train_prematch_engines.py; there is no separate CLI"
+)
+
+
+def handle_prematch_engine_training(task: Task, config: AutonomyConfig) -> dict[str, Any]:
+    """Run the official PRE-MATCH training script when it is present on this checkout."""
+    entry = str((task.payload or {}).get("entrypoint") or TRAIN_SCRIPT)
+    script = config.repo_root / entry
+    if not script.is_file():
+        raise _Blocked(f"entrypoint {entry} is not present on this checkout (not yet merged to main)")
+    timeout = int((task.payload or {}).get("timeout_seconds") or 6 * 3600)
+    result = _run([_python(), str(script)], cwd=config.repo_root, timeout=timeout)
+    result["entrypoint"] = entry
+    return result
+
+
 def handle_missing_entrypoint(task: Task, config: AutonomyConfig) -> dict[str, Any]:
     payload = task.payload or {}
     entry = payload.get("entrypoint") or task.name
+    script = config.repo_root / str(entry)
+    if Path(str(entry)).as_posix() == TRAIN_SCRIPT or entry == TRAIN_SCRIPT:
+        return handle_prematch_engine_training(task, config)
+    if script.is_file() and entry.endswith(".py") and "scripts/" in str(entry).replace("\\", "/"):
+        return handle_prematch_engine_training(task, config)
+    if script.is_file():
+        raise _Blocked(TRAIN_COVERED_REASON)
     raise _Blocked(f"entrypoint {entry} is not present on this checkout (not yet merged to main)")
 
 
@@ -143,7 +169,7 @@ HANDLERS: dict[str, Handler] = {
     "orch_train_eval": handle_orchestrator_stage,
     "parquet_isolated": handle_parquet_isolated,
     "parquet_production": handle_parquet_production,
-    "prematch_engine_training": handle_missing_entrypoint,
+    "prematch_engine_training": handle_prematch_engine_training,
     "prematch_walkforward": handle_missing_entrypoint,
     "prematch_calibration": handle_missing_entrypoint,
     "prematch_comparison": handle_missing_entrypoint,
@@ -250,44 +276,55 @@ def default_catalog(config: AutonomyConfig) -> list[Task]:
         )
     )
 
-    # Training entrypoints that live on feat/prematch-engine-training, not main.
-    missing = [
-        ("prematch_engine_training", "scripts/train_prematch_engines.py"),
+    # Official training CLI (PR #27). Walk-forward / calibration / comparison
+    # live inside that script; satellite tasks stay BLOCKED so they are not run twice.
+    train_script = config.repo_root / TRAIN_SCRIPT
+    if train_script.is_file():
+        tasks.append(
+            Task(
+                id="prematch_engine_training",
+                name="prematch_engine_training",
+                depends_on=("orch_ingest_csv",),
+                resource_class="heavy",
+                mutex_group=HEAVY_MUTEX,
+                payload={"entrypoint": TRAIN_SCRIPT},
+                max_attempts=max_a,
+                backoff_base_seconds=base,
+                backoff_cap_seconds=cap,
+            )
+        )
+        covered_reason = TRAIN_COVERED_REASON
+    else:
+        tasks.append(
+            Task(
+                id="prematch_engine_training",
+                name="prematch_engine_training",
+                status="BLOCKED",
+                resource_class="heavy",
+                mutex_group=HEAVY_MUTEX,
+                payload={"entrypoint": TRAIN_SCRIPT},
+                blocked_reason=f"entrypoint {TRAIN_SCRIPT} is not present on this checkout (not yet merged to main)",
+                max_attempts=1,
+            )
+        )
+        covered_reason = f"entrypoint {TRAIN_SCRIPT} is not present on this checkout (not yet merged to main)"
+    for tid, rel in (
         ("prematch_walkforward", "src/futodds/engines/league_walkforward.py"),
         ("prematch_calibration", "src/futodds/engines/calibration.py"),
-        ("prematch_comparison", "scripts/train_prematch_engines.py"),
-    ]
-    for tid, rel in missing:
-        present = _exists_on_main(config.repo_root, rel)
-        if present:
-            # Still not wired as a default runner until the training PR is merged
-            # and reviewed; if the file appears, leave PENDING for the handler.
-            tasks.append(
-                Task(
-                    id=tid,
-                    name=tid,
-                    depends_on=("orch_ingest_csv",),
-                    resource_class="heavy",
-                    mutex_group=HEAVY_MUTEX,
-                    payload={"entrypoint": rel},
-                    max_attempts=max_a,
-                    backoff_base_seconds=base,
-                    backoff_cap_seconds=cap,
-                )
+        ("prematch_comparison", TRAIN_SCRIPT),
+    ):
+        tasks.append(
+            Task(
+                id=tid,
+                name=tid,
+                status="BLOCKED",
+                resource_class="heavy",
+                mutex_group=HEAVY_MUTEX,
+                payload={"entrypoint": rel},
+                blocked_reason=covered_reason,
+                max_attempts=1,
             )
-        else:
-            tasks.append(
-                Task(
-                    id=tid,
-                    name=tid,
-                    status="BLOCKED",
-                    resource_class="heavy",
-                    mutex_group=HEAVY_MUTEX,
-                    payload={"entrypoint": rel},
-                    blocked_reason=f"entrypoint {rel} is not present on this checkout (not yet merged to main)",
-                    max_attempts=1,
-                )
-            )
+        )
     return tasks
 
 
@@ -303,4 +340,9 @@ def seed_queue(queue: TaskQueue, config: AutonomyConfig) -> list[Task]:
     if prod is not None and prod.status != "PASS":
         if not gate.allowed and prod.status != "BLOCKED":
             queue.block(prod.id, gate.reason)
+    # Re-assert satellite training tasks so an older seed cannot run the script four times.
+    for tid in ("prematch_walkforward", "prematch_calibration", "prematch_comparison"):
+        existing = queue.get(tid)
+        if existing is not None and existing.status not in {"PASS", "BLOCKED"}:
+            queue.block(tid, TRAIN_COVERED_REASON if (config.repo_root / TRAIN_SCRIPT).is_file() else existing.blocked_reason or TRAIN_COVERED_REASON)
     return seeded
