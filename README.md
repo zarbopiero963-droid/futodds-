@@ -33,6 +33,7 @@ Package Python `futodds` (`src/futodds`), test in `tests/`, dipendenze in `requi
 - `benchmark/` — audit temporale, precertificazione anti-leakage e walk-forward OOS.
 - `identity/` — facade tipizzata sui namespace PL-9 (`futodds.warehouse.identifiers`).
 - `engines/prematch.py` — facade. I nove slot misurati nel walk-forward sono TRAINED+VALIDATED con artefatto; gli altri restano `NOT_TRAINED` / `NOT_VALIDATED`. Nessun uso con denaro reale.
+- `orchestrator/` — pipeline PRE-MATCH centrale (`python -m futodds.orchestrator` / `make orch-run-all`). Idempotente, incrementale, riprendibile. Destinazione Parquet isolata; i writer MASTER Codex non vengono invocati.
 
 ## Test
 
@@ -44,6 +45,8 @@ source .venv-futodds/bin/activate
 pip install -r requirements.lock
 pip install -e ".[dev]"
 make test-fast
+python -m futodds.orchestrator --help
+make orch-dry-run
 ```
 
 ## Documentazione chiave
@@ -53,6 +56,8 @@ make test-fast
 - [docs/PR_MATRIX.json](docs/PR_MATRIX.json)
 - [docs/DEPENDENCY_GRAPH.json](docs/DEPENDENCY_GRAPH.json)
 - [docs/SCIENTIFIC_TRACEABILITY.csv](docs/SCIENTIFIC_TRACEABILITY.csv)
+- [docs/AUTOMATION_ARCHITECTURE.md](docs/AUTOMATION_ARCHITECTURE.md)
+- [docs/AUTOMATION_INVENTORY.md](docs/AUTOMATION_INVENTORY.md)
 - [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md)
 - [docs/PARQUET_MASTER_ANOMALIES_AND_RECONCILIATION_PLAN.md](docs/PARQUET_MASTER_ANOMALIES_AND_RECONCILIATION_PLAN.md)
 - [docs/RECOVERY_FROM_EMPTY_ENV.md](docs/RECOVERY_FROM_EMPTY_ENV.md)
