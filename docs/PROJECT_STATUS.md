@@ -9,6 +9,7 @@ Questo file traccia lo **SHA di `main` all'ultimo merge già atterrato**. Alla s
 - **`main` (ultimo merge già atterrato):** `62d242f2927efa7f6440f2e0b78de6e66c6edca3` (GitHub PR #17, Benchmark V2 scientifico, 246 test in quella integrazione).
 - **PR in corso (questa integrazione, science catalog batch 2 / PL-15 / t428u / t452u step 2):** branch `feat/science-catalog-batch2`. La GitHub PR #16 (`fix/parquet-master-p0-production`, correzioni P0 Parquet MASTER) è un'altra PR, lasciata aperta, e **non** viene toccata né mergiata in questa integrazione.
 - **Pytest locale FULL (questa integrazione):** `FUTODDS_STRICT_DATA=1 FUTODDS_CERT_MODE=FULL` → **537 passed, 0 failed, 0 skipped** in 90.93s il 30/11/2026 alle 18:18:08 Europe/Rome (CET, UTC+1). Marker: fast 161, hard 162, real_data 17, unmarked 200. Dettaglio: `docs/pl15_pytest_full_report.txt`.
+- **Restore SHA-256 PL-15:** PASS su tre artefatti plain in `CSV_MASTER/AUDIT` (`10Wiyoa4cCfCVKM44WSYg-5hLIyDt03D2`): report pytest `e61b99d0…`, `catalog_511_status.json` `4ffce775…`, `pl15_catalog_delta.json` `60773312…`. Evidenza: `docs/pl15_drive_sha256_manifest.json`.
 
 ## GitHub
 
