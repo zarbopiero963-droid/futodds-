@@ -55,17 +55,30 @@ def verify_restore(original: Path, restored: Path) -> dict[str, Any]:
     expected = sha256_file(Path(original))
     actual = sha256_file(Path(restored))
     ok = expected == actual
+    name = Path(original).name
+    product = {
+        "name": name,
+        "local_sha256": expected,
+        "remote_sha256": actual,
+        "DRIVE_RESTORE_PASS": ok,
+        "pass": ok,
+        "file_id": None,
+    }
     result = {
         "DRIVE_RESTORE_PASS": ok,
         "original": str(original),
         "restored": str(restored),
         "expected_sha256": expected,
         "actual_sha256": actual,
+        "local_sha256": expected,
+        "remote_sha256": actual,
+        "name": name,
         "bytes": Path(restored).stat().st_size,
+        "products": [product],
     }
     if not ok:
         raise RestoreMismatchError(
-            f"SHA-256 restore mismatch for {Path(original).name}: "
+            f"SHA-256 restore mismatch for {name}: "
             f"expected {expected}, got {actual}"
         )
     return result

@@ -2,7 +2,8 @@
 
 Default mode is isolated / read-only with respect to Codex MASTER. Production
 lock acquisition requires ``--authorize-takeover`` and will still refuse an
-active non-expired Codex lock.
+active non-expired or corrupt Codex lock. The autonomous ``run`` command uses
+``GoogleDriveStore`` (never a silent LocalDirStore fallback).
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from futodds.parquet_master.checkpoint import (
     DEFAULT_RESUME_FROM,
     CheckpointStore,
 )
+from futodds.parquet_master.config import ORIGINAL_PARQUET_FOLDER_ID, RESERVED_CHECKPOINT_NAME
 from futodds.parquet_master.lock import MasterLock, inspect_lock
 from futodds.parquet_master.process import process_one
 from futodds.parquet_master.workers import DEFAULT_TARGET_WORKERS, plan_workers, file_sizes_from_paths
@@ -29,7 +31,7 @@ def _dumps(payload: object) -> str:
 def cmd_inspect_lock(args: argparse.Namespace) -> int:
     view = inspect_lock(Path(args.lock))
     print(_dumps(view.to_dict()))
-    return 0
+    return 1 if view.corrupt else 0
 
 
 def cmd_plan_workers(args: argparse.Namespace) -> int:
@@ -42,9 +44,10 @@ def cmd_plan_workers(args: argparse.Namespace) -> int:
         sizes,
         requested=args.workers,
         available_ram=args.available_ram,
+        free_disk=args.free_disk,
     )
     print(_dumps(plan.to_dict()))
-    return 0
+    return 0 if not plan.suspended else 3
 
 
 def cmd_process(args: argparse.Namespace) -> int:
@@ -60,7 +63,21 @@ def cmd_process(args: argparse.Namespace) -> int:
 
 
 def cmd_resume(args: argparse.Namespace) -> int:
-    store = CheckpointStore(Path(args.checkpoint), mode=args.mode)
+    store = CheckpointStore(
+        Path(args.checkpoint),
+        mode=args.mode,
+        allow_reserved_name=args.allow_reserved_name,
+    )
+    if args.import_codex:
+        ckpt = json.loads(Path(args.import_codex).read_text(encoding="utf-8"))
+        listing = None
+        if args.lossless_listing:
+            listing = json.loads(Path(args.lossless_listing).read_text(encoding="utf-8"))
+            if isinstance(listing, dict):
+                listing = listing.get("days") or listing.get("listing") or listing
+        summary = store.import_codex_state(ckpt, lossless_listing=listing)
+        print(_dumps(summary))
+        return 0
     if args.seed_codex_history:
         store.seed_codex_history()
     print(_dumps({
@@ -68,8 +85,8 @@ def cmd_resume(args: argparse.Namespace) -> int:
         "mode": store.mode,
         "resume_from": store.next_resume_file(),
         "committed": store.committed_files(),
+        "recertify_queue": store.recertify_queue(),
         "codex_certified_days_preserved": store.data.get("codex_certified_days_preserved"),
-        "would_skip_before": DEFAULT_RESUME_FROM,
     }))
     return 0
 
@@ -90,6 +107,48 @@ def cmd_acquire_lock(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_run(args: argparse.Namespace) -> int:
+    from futodds.parquet_master.drive import GoogleDriveStore
+    from futodds.parquet_master.runner import ArchiveRunner, RunConfig
+
+    isolated_id = args.isolated_root_folder_id
+    authorize = bool(args.authorize_takeover)
+    mode = "takeover" if authorize and not isolated_id else "isolated"
+    store = GoogleDriveStore.from_env(
+        isolated_id or args.root_folder_id,
+        isolated=mode == "isolated",
+        authorize_codex=authorize and not isolated_id,
+    )
+    checkpoint_doc = None
+    listing = None
+    if args.import_codex:
+        checkpoint_doc = json.loads(Path(args.import_codex).read_text(encoding="utf-8"))
+    if args.lossless_listing:
+        raw = json.loads(Path(args.lossless_listing).read_text(encoding="utf-8"))
+        listing = raw.get("days") if isinstance(raw, dict) else raw
+    selected = None
+    if args.days:
+        selected = [s.strip() for s in args.days.split(",") if s.strip()]
+    cfg = RunConfig(
+        store=store,
+        work_dir=Path(args.work_dir),
+        originals_folder_id=args.originals_folder_id,
+        isolated_root_folder_id=isolated_id,
+        authorize_takeover=authorize,
+        resume=args.resume,
+        workers=args.workers,
+        selected_days=selected,
+        max_files=args.max_files,
+        import_codex=bool(checkpoint_doc is not None),
+        codex_checkpoint=checkpoint_doc,
+        lossless_listing=listing,
+        mode=mode,
+    )
+    result = ArchiveRunner(cfg).run()
+    print(_dumps(result))
+    return 0 if not result.get("errors") else 2
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="python -m futodds.parquet_master",
@@ -102,9 +161,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--lock", required=True)
     s.set_defaults(func=cmd_inspect_lock)
 
-    s = sub.add_parser("plan-workers", help="Print the RAM-safe worker plan")
+    s = sub.add_parser("plan-workers", help="Print the RAM- and disk-safe worker plan")
     s.add_argument("--workers", type=int, default=DEFAULT_TARGET_WORKERS)
     s.add_argument("--available-ram", type=int, default=None, help="Override available RAM in bytes")
+    s.add_argument("--free-disk", type=int, default=None, help="Override free disk in bytes")
     s.add_argument("--file", action="append", default=[], help="Local source file to measure")
     s.add_argument("--size", action="append", default=[], help="Explicit file size in bytes")
     s.set_defaults(func=cmd_plan_workers)
@@ -118,23 +178,48 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("resume", help="Show the next file to process from a checkpoint")
     s.add_argument("--checkpoint", required=True)
     s.add_argument("--mode", default="isolated", choices=("isolated", "takeover"))
-    s.add_argument("--seed-codex-history", action="store_true",
-                   help="Record the 11 Codex-certified days and resume at 2025-09-27.parquet")
+    s.add_argument("--allow-reserved-name", action="store_true")
+    s.add_argument("--seed-codex-history", action="store_true")
+    s.add_argument("--import-codex", default=None, help="Path to a read-only Codex MASTER_CHECKPOINT.json snapshot")
+    s.add_argument("--lossless-listing", default=None, help="Path to a read-only LOSSLESS_PRODUCTS listing JSON")
     s.set_defaults(func=cmd_resume)
 
     s = sub.add_parser(
         "acquire-lock",
         help="Acquire a lock. Production MASTER_LOCK.json requires --authorize-takeover "
-        "and still refuses an active non-expired Codex lock.",
+        "and still refuses an active non-expired or corrupt lock.",
     )
     s.add_argument("--lock", required=True)
     s.add_argument("--mode", default="isolated", choices=("isolated", "takeover"))
     s.add_argument("--authorize-takeover", action="store_true", default=False)
     s.add_argument("--holder", default="GROK_PARQUET_MASTER")
     s.add_argument("--lease-seconds", type=int, default=7200)
-    s.add_argument("--target-file", default="2025-09-27.parquet")
+    s.add_argument("--target-file", default="2025-09-16.parquet")
     s.add_argument("--master-pass-files-before", type=int, default=11)
     s.set_defaults(func=cmd_acquire_lock)
+
+    s = sub.add_parser(
+        "run",
+        aliases=["run-archive"],
+        help="Autonomous archive run: discover originals, import Codex history, "
+        "acquire a distributed Drive lock, process with an adaptive pool, "
+        "upload + SHA-256 restore every product, enforce all 10 gates, "
+        "commit chronologically and resume after interruption.",
+    )
+    s.add_argument("--work-dir", required=True)
+    s.add_argument("--isolated-root-folder-id", default=None,
+                   help="Isolated Drive folder for lock, checkpoint and products (E2E).")
+    s.add_argument("--root-folder-id", default=None,
+                   help="Production Drive root (requires --authorize-takeover).")
+    s.add_argument("--originals-folder-id", default=ORIGINAL_PARQUET_FOLDER_ID)
+    s.add_argument("--authorize-takeover", action="store_true", default=False)
+    s.add_argument("--resume", action="store_true", default=True)
+    s.add_argument("--workers", type=int, default=DEFAULT_TARGET_WORKERS)
+    s.add_argument("--days", default=None, help="Comma-separated YYYY-MM-DD.parquet subset")
+    s.add_argument("--max-files", type=int, default=None)
+    s.add_argument("--import-codex", default=None, help="Local read-only snapshot of Codex MASTER_CHECKPOINT.json")
+    s.add_argument("--lossless-listing", default=None, help="Local read-only LOSSLESS_PRODUCTS listing JSON")
+    s.set_defaults(func=cmd_run)
 
     return p
 

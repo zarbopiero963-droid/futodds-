@@ -8,44 +8,43 @@ never written unless an operator explicitly authorizes a fail-closed takeover.
 
 from __future__ import annotations
 
-from futodds.parquet_master.checkpoint import DEFAULT_RESUME_FROM, CheckpointStore
+from futodds.parquet_master.checkpoint import CheckpointStore, assert_positive_evidence
+from futodds.parquet_master.config import CROSS_FILE_GATE, DRIVE_RESTORE_GATE, INTRA_GATES
+from futodds.parquet_master.drive import GoogleDriveStore
 from futodds.parquet_master.gates import run_cross_file_gate, run_intra_file_gates, specialized_coverage
 from futodds.parquet_master.lock import MasterLock, inspect_lock
 from futodds.parquet_master.process import process_one
-from futodds.parquet_master.workers import plan_workers
+from futodds.parquet_master.workers import AdaptiveWorkerPool, plan_workers
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
-OFFICIAL_INTRA_GATES = (
-    "READ_PASS",
-    "PRESERVATION_PASS",
-    "ROUNDTRIP_PASS",
-    "TRACEABILITY_PASS",
-    "NESTED_COMPLETE_PASS",
-    "QUERY_PASS",
-    "TEMPORAL_PASS",
-    "PARTITION_SIZE_PASS",
-    "ANTI_LEAKAGE_PASS",
-)
-CROSS_FILE_GATE = "CROSS_FILE_RECONSTRUCTION_PASS"
-OFFICIAL_GATES = OFFICIAL_INTRA_GATES + (CROSS_FILE_GATE,)
+OFFICIAL_INTRA_GATES = INTRA_GATES
+CROSS_FILE_GATE = CROSS_FILE_GATE
+OFFICIAL_GATES = INTRA_GATES + (CROSS_FILE_GATE,)
 SPECIALIZED_GATES = (
     "BACK_LAY_ODDS_PASS",
     "OPTA_ITEMS_PASS",
     "PRESSURE_PASS",
     "TIME_WINDOWS_PASS",
     "DYNAMIC_FIELDS_PASS",
-    "DRIVE_RESTORE_PASS",
+    DRIVE_RESTORE_GATE,
 )
+
+# Back-compat name still imported by older tests.
+DEFAULT_RESUME_FROM = "2025-09-27.parquet"
 
 __all__ = [
     "OFFICIAL_GATES",
     "OFFICIAL_INTRA_GATES",
     "CROSS_FILE_GATE",
+    "DRIVE_RESTORE_GATE",
     "SPECIALIZED_GATES",
     "DEFAULT_RESUME_FROM",
     "CheckpointStore",
     "MasterLock",
+    "GoogleDriveStore",
+    "AdaptiveWorkerPool",
+    "assert_positive_evidence",
     "inspect_lock",
     "plan_workers",
     "process_one",
