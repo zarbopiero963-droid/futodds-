@@ -70,15 +70,29 @@ class CompletenessReport:
         return len(self.warnings)
 
     @property
-    def certification_allowed(self) -> bool:
+    def documentation_complete(self) -> bool:
+        """True when every expected card is present and there are no blockers.
+
+        This is a documentation-completeness gate only. It is never a scientific
+        certification of any formula.
+        """
         return self.ok
+
+    @property
+    def certification_allowed(self) -> bool:
+        # Kept for callers that historically used this name. Always False:
+        # this validator does not grant scientific certification.
+        # Incomplete trees remain not-ok via ``documentation_complete`` / ``ok``.
+        return False
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "expected_slots": self.expected_slots,
             "cards_found": self.cards_found,
             "ok": self.ok,
-            "certification_allowed": self.certification_allowed,
+            "documentation_complete": self.documentation_complete,
+            "scientific_certification_claimed": False,
+            "certification_allowed": False,
             "blocker_count": len(self.blockers),
             "warning_count": len(self.warnings),
             "blockers": [item.to_dict() for item in self.blockers],
@@ -335,5 +349,17 @@ def validate_science_tree(
     )
 
 
-def validate_from_paths(science_root: str | Path, catalog_csv: str | Path) -> CompletenessReport:
-    return validate_science_tree(science_root, load_slots(catalog_csv))
+def validate_from_paths(science_root: str | Path, catalog_csv: str | Path | None = None) -> CompletenessReport:
+    """Validate a science tree against the official 511-slot catalog when possible.
+
+    ``catalog_csv`` may be the official catalog JSON, the official registry CSV,
+    ``docs/catalog_511_status.json``, a repository root, or a test-fixture CSV.
+    When omitted, the official catalog is resolved from ``science_root``.
+    """
+    from futodds.scientific_lab.batching import load_official_catalog, repo_root_from
+
+    if catalog_csv is None:
+        slots = load_official_catalog(repo_root_from(science_root))
+    else:
+        slots = load_slots(catalog_csv)
+    return validate_science_tree(science_root, slots)

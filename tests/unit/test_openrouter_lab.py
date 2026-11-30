@@ -248,6 +248,8 @@ def test_completeness_validator_blocks_incomplete_and_unidentified(tmp_path, bat
     tree.write_card(slot, row, markdown=render_card_markdown(slot, row))
     report = validate_science_tree(tree.science, slots)
     assert report.certification_allowed is False
+    assert report.documentation_complete is False
+    assert report.to_dict()["scientific_certification_claimed"] is False
     assert report.cards_found == 1
     assert any(issue.code == "missing_card" for issue in report.blockers)
     # Certifying an UNRESOLVED slot is a blocker even if a card exists.
@@ -283,3 +285,49 @@ def test_consultation_record_redacts_secrets(tmp_path):
     text = path.read_text(encoding="utf-8")
     assert secret not in text
     assert "sk-or-v1-LEAKME" not in text
+
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_official_catalog_is_the_511_slot_source_not_the_fixture():
+    from futodds.scientific_lab.batching import load_official_catalog, load_slots
+
+    official = REPO_ROOT / "src" / "futodds" / "science" / "data" / "catalog_511.json"
+    fixture = FIXTURES / "SCIENTIFIC_TRACEABILITY.csv"
+    assert official.is_file()
+    slots = load_official_catalog(REPO_ROOT)
+    via_json = load_slots(official)
+    via_status = load_slots(REPO_ROOT / "docs" / "catalog_511_status.json")
+    via_registry = load_slots(REPO_ROOT / "docs" / "science" / "MASTER_SCIENTIFIC_FORMULA_REGISTRY.csv")
+    assert [s.slot_id for s in slots] == [s.slot_id for s in via_json] == [s.slot_id for s in via_status] == [s.slot_id for s in via_registry]
+    assert len(slots) == 511
+    counts = {}
+    for slot in slots:
+        counts[slot.technical_status] = counts.get(slot.technical_status, 0) + 1
+    assert counts == {"IMPLEMENTED": 273, "CATALOGUED": 194, "UNRESOLVED": 44}
+    fixture_slots = load_slots(fixture)
+    assert len(fixture_slots) == 511
+    # The fixture remains usable for isolated planner tests, but the validator
+    # default and official loader must not depend on it as the catalog of record.
+    assert official.resolve() != fixture.resolve()
+
+
+def test_documentation_completeness_is_not_scientific_certification(tmp_path, batch_plan):
+    from futodds.scientific_lab.completeness import CompletenessReport
+
+    empty = CompletenessReport(expected_slots=511, cards_found=511, blockers=[], warnings=[])
+    assert empty.ok is True
+    assert empty.documentation_complete is True
+    assert empty.certification_allowed is False
+    payload = empty.to_dict()
+    assert payload["documentation_complete"] is True
+    assert payload["scientific_certification_claimed"] is False
+    assert payload["certification_allowed"] is False
+
+    validator = (REPO_ROOT / "scripts" / "validate_scientific_completeness.py").read_text(encoding="utf-8")
+    assert "DOCUMENTATION COMPLETENESS PASS" in validator
+    assert "CERTIFICATION GATE: PASS" not in validator
+    assert "This is not a scientific certification" in validator
+    assert "src/futodds/science/data/catalog_511.json" in validator
+    assert "tests/fixtures/SCIENTIFIC_TRACEABILITY.csv" not in validator.split("default=")[1][:500]

@@ -270,7 +270,7 @@ def build_registry_and_cards(science: ScienceTree, slots: list[Slot]) -> dict[st
     # CSV projection
     import csv
 
-    csv_path = science.science / "MASTER_SCIENTIFIC_FORMULA_REGISTRY.csv"
+    csv_path = science.science / "OPENROUTER_LAB_DRAFT_INDEX.csv"  # name must not match official *REGISTRY*.csv checks
     fieldnames = [
         "slot_id",
         "formula_name",

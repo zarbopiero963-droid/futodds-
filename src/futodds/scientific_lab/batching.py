@@ -9,6 +9,7 @@ UNRESOLVED slots.
 from __future__ import annotations
 
 import csv
+import json
 import math
 import re
 from dataclasses import asdict, dataclass, field
@@ -198,13 +199,128 @@ def slot_sort_key(slot_id: str) -> tuple:
     return tuple(parts)
 
 
+OFFICIAL_CATALOG_JSON = Path("src/futodds/science/data/catalog_511.json")
+OFFICIAL_REGISTRY_CSV = Path("docs/science/MASTER_SCIENTIFIC_FORMULA_REGISTRY.csv")
+OFFICIAL_STATUS_JSON = Path("docs/catalog_511_status.json")
+
+
+def repo_root_from(path: str | Path) -> Path:
+    """Walk up from a catalog file or directory until the official catalog is found."""
+    cur = Path(path).resolve()
+    if cur.is_file():
+        cur = cur.parent
+    for candidate in [cur, *cur.parents]:
+        if (candidate / OFFICIAL_CATALOG_JSON).is_file() and (candidate / OFFICIAL_REGISTRY_CSV).is_file():
+            return candidate
+    raise FileNotFoundError(
+        f"official 511-slot catalog not found above {path}; expected "
+        f"{OFFICIAL_CATALOG_JSON} and {OFFICIAL_REGISTRY_CSV}"
+    )
+
+
+def load_official_catalog(repo_root: str | Path) -> list[Slot]:
+    """Load the 511 slots from the official main catalog and cross-check the registry.
+
+    Sources (all required, all must agree on the 511 slot ids and status counts):
+    - ``src/futodds/science/data/catalog_511.json``
+    - ``docs/science/MASTER_SCIENTIFIC_FORMULA_REGISTRY.csv``
+    - ``docs/catalog_511_status.json`` (status totals)
+    """
+    root = Path(repo_root)
+    catalog_path = root / OFFICIAL_CATALOG_JSON
+    registry_path = root / OFFICIAL_REGISTRY_CSV
+    status_path = root / OFFICIAL_STATUS_JSON
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    raw_slots = catalog.get("slots") or []
+    if len(raw_slots) != 511:
+        raise ValueError(f"{catalog_path} has {len(raw_slots)} slots, expected 511")
+
+    with registry_path.open(newline="", encoding="utf-8") as handle:
+        registry_rows = list(csv.DictReader(handle))
+    if len(registry_rows) != 511:
+        raise ValueError(f"{registry_path} has {len(registry_rows)} rows, expected 511")
+
+    cat_ids = [str(row["slot_id"]).strip() for row in raw_slots]
+    reg_ids = [str(row["slot_id"]).strip() for row in registry_rows]
+    if set(cat_ids) != set(reg_ids):
+        missing = set(cat_ids) ^ set(reg_ids)
+        raise ValueError(f"official catalog and registry slot ids disagree: {sorted(missing)[:12]}")
+
+    from collections import Counter
+
+    cat_status = Counter(str(row.get("status") or "").strip() for row in raw_slots)
+    reg_status = Counter(str(row.get("catalog_technical_status") or "").strip() for row in registry_rows)
+    expected = {"IMPLEMENTED": 273, "CATALOGUED": 194, "UNRESOLVED": 44}
+    if dict(cat_status) != expected:
+        raise ValueError(f"official catalog_511.json status counts {dict(cat_status)} != {expected}")
+    if dict(reg_status) != expected:
+        raise ValueError(f"official registry status counts {dict(reg_status)} != {expected}")
+
+    if status_path.is_file():
+        status = json.loads(status_path.read_text(encoding="utf-8"))
+        by_status = status.get("by_status") or (status.get("counts") or {}).get("by_status") or {}
+        # catalog_511_status.json uses IMPLEMENTED/CATALOGUED/UNRESOLVED counts.
+        coerced = {k: int(v) for k, v in by_status.items() if k in expected}
+        if coerced and coerced != expected:
+            raise ValueError(f"{status_path} by_status {coerced} != {expected}")
+
+    registry_by_id = {str(row["slot_id"]).strip(): row for row in registry_rows}
+    slots: list[Slot] = []
+    for row in raw_slots:
+        slot_id = str(row["slot_id"]).strip()
+        reg = registry_by_id[slot_id]
+        status_value = str(row.get("status") or reg.get("catalog_technical_status") or "").strip()
+        if status_value != str(reg.get("catalog_technical_status") or "").strip():
+            raise ValueError(
+                f"status mismatch for slot {slot_id}: catalog={status_value} "
+                f"registry={reg.get('catalog_technical_status')}"
+            )
+        slots.append(
+            Slot(
+                slot_id=slot_id,
+                family=str(row.get("family") or reg.get("family") or "").strip(),
+                name=str(row.get("name") or reg.get("name") or "").strip(),
+                category=str(row.get("category") or "").strip(),
+                technical_status=status_value,
+                unresolved_reason=str(row.get("unresolved_reason") or "").strip(),
+                certification_state=str(reg.get("overall_scientific_certification") or "").strip(),
+            )
+        )
+    slots.sort(key=lambda s: (FAMILY_ORDER.get(s.family, 99), s.category, slot_sort_key(s.slot_id)))
+    unresolved = sum(1 for s in slots if s.is_unresolved)
+    if unresolved != 44:
+        raise ValueError(f"official catalog must keep 44 UNRESOLVED slots, found {unresolved}")
+    return slots
+
+
 def load_slots(csv_path: str | Path) -> list[Slot]:
+    """Load 511 slots from an official catalog path, a repo root, or a test-fixture CSV.
+
+    Official sources are preferred. A SCIENTIFIC_TRACEABILITY.csv fixture remains
+    accepted for isolated unit tests that do not have the repository catalog.
+    """
     path = Path(csv_path)
+    official_names = {
+        OFFICIAL_CATALOG_JSON.name,
+        OFFICIAL_REGISTRY_CSV.name,
+        OFFICIAL_STATUS_JSON.name,
+        "catalog_511.json",
+        "catalog_511_status.json",
+        "MASTER_SCIENTIFIC_FORMULA_REGISTRY.csv",
+    }
+    if path.is_dir() or path.name in official_names:
+        root = path if path.is_dir() else repo_root_from(path)
+        return load_official_catalog(root)
+
     with path.open(newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
+        fieldnames = list(reader.fieldnames or [])
         rows = list(reader)
     if not rows:
         raise ValueError(f"empty slot catalog: {path}")
+    # Official registry CSV has catalog_technical_status and no category column.
+    if "catalog_technical_status" in fieldnames and "category" not in fieldnames:
+        return load_official_catalog(repo_root_from(path))
     slots = [
         Slot(
             slot_id=row["slot_id"].strip(),
