@@ -47,6 +47,7 @@ CERT_STATES = {
     "REAL_DATA_TESTED",
     "INTEGRATION_TESTED",
     "SCIENTIFICALLY_VALIDATED",
+    "OOS_EVALUATED_PENDING_TEMPORAL_RECERTIFICATION",
 }
 POLICY_UNRESOLVED = {
     "108", "110", "111", "112", "114", "116",
@@ -173,9 +174,14 @@ def test_scientific_traceability_matches_catalog_511():
         if r["technical_status"] == "IMPLEMENTED":
             evidence = (r.get("pr9_unit_test_evidence") or "") + " " + (r.get("unresolved_reason") or "")
             trained = r["training_status"] == "TRAINED"
-            validated = r["validation_status"] == "VALIDATED"
+            pending = "OOS_EVALUATED_PENDING_TEMPORAL_RECERTIFICATION"
+            validated = r["validation_status"] in {"VALIDATED", pending}
             if trained or validated:
-                assert "benchmark_walkforward_v1.json" in evidence or "benchmark_artifact:" in evidence, r["slot_id"]
+                assert (
+                    "benchmark_walkforward_v1.json" in evidence
+                    or "benchmark_walkforward_v2.json" in evidence
+                    or "benchmark_artifact:" in evidence
+                ), r["slot_id"]
                 if validated:
                     assert r["training_status"] == "TRAINED", r["slot_id"]
                 # Measured OOS is not a scientific-superiority certification.
@@ -184,6 +190,7 @@ def test_scientific_traceability_matches_catalog_511():
                     "IMPLEMENTED",
                     "UNIT_TESTED",
                     "REAL_DATA_TESTED",
+                    pending,
                 }, r["slot_id"]
             else:
                 assert r["validation_status"] == "NOT_VALIDATED"

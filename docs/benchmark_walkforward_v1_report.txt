@@ -1,3 +1,5 @@
+> **Status: SUPERSEDED (historical artifact).** This Benchmark V1 report is retained and must not be deleted. Scientific review continues in `docs/benchmark_walkforward_v2.md` (t431u Gates 1–5). V1 is not a certified scientific result and does not claim superiority over Futodds.
+
 # FUTODDS PRE-MATCH — Walk-forward scientific benchmark v1
 
 Reporting timezone: **Europe/Rome (CET, UTC+1)**. Kickoff timestamps in the source data are stored in UTC and chronological cuts use the UTC calendar date of kickoff.
