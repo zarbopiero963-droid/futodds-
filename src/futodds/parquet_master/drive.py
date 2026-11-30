@@ -544,7 +544,8 @@ class GoogleDriveStore:
         return json.loads(self.read_text(file_id))
 
     def upload_json(self, payload: Any, name: str, folder_id: str | None = None) -> RemoteObject:
-        tmp_dir = Path(os.environ.get("TMPDIR") or "/tmp") / "futodds-drive-json"
+        # Must be under /workspace so the host connector UploadFile tool can send it.
+        tmp_dir = Path(os.environ.get("FUTODDS_DRIVE_BRIDGE_DIR") or "/workspace") / "drive-json-tmp"
         tmp_dir.mkdir(parents=True, exist_ok=True)
         tmp = tmp_dir / f"{name}.{uuid.uuid4().hex}.json"
         try:
