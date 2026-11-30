@@ -900,4 +900,5 @@ def assert_registry_integrity() -> None:
 # tests/real_data/test_batch3_real_data.py (honest coverage list).
 REAL_DATA_TESTED_IDS: set[str] = {"151", "152", "153", "159", "166", "172", "179", "204", "205", "209", "213", "306", "317",
                                   "OP02", "OP10", "OP11", "AN03", "AN06", "AN07", "AN08", "SP04", "SP06", "SP09", "SD10", "QR03",
-                                  "93", "I62", "I48", "I49", "I11", "I12", "I28", "I30", "I32", "I33", "I66", "AI09", "AI05"}
+                                  "93", "I62", "I48", "I49", "I11", "I12", "I28", "I30", "I32", "I33", "I66", "AI09", "AI05",
+                                  "81", "86", "88", "218", "I97"}
