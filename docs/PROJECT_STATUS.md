@@ -1,5 +1,7 @@
 # Stato di progetto verificato — FUTODDS PRE-MATCH
 
+> Batch 3 (t460u, in corso): stato corrente del catalogo e dettaglio per slot in [science/verification/BATCH3_PROGRESS.md](science/verification/BATCH3_PROGRESS.md) (generato da `scripts/update_catalog_batch3.py`); IMPLEMENTED ≠ TRAINED ≠ CALIBRATED ≠ SCIENTIFICALLY_VALIDATED; slot LIVE solo `LIVE_ONLY`, mai collegati alla pipeline PRE-MATCH.
+
 **Istantanea di ground-truth**, non una checklist manuale. Aggiornare a ogni traguardo verificato.
 
 Questo file traccia lo **SHA di `main` all'ultimo merge già atterrato**. Alla stesura di questa istantanea quello SHA è il merge della GitHub PR #17 (`62d242f2927efa7f6440f2e0b78de6e66c6edca3`). Lo SHA del merge di questa PR (science catalog batch 2 / PL-15 / t452u step 2) sarà registrato dopo lo squash-merge (nelle note della PR e nell'handover successivo).

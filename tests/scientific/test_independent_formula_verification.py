@@ -696,8 +696,10 @@ def _batch2_ids():
 
 
 def _preexisting_implemented(slots):
-    batch2 = _batch2_ids()
-    return [s for s in slots if s["status"] == "IMPLEMENTED" and s["slot_id"] not in batch2]
+    from futodds.science.batch3_registry import slot_ids as batch3_ids
+
+    later = _batch2_ids() | set(batch3_ids())
+    return [s for s in slots if s["status"] == "IMPLEMENTED" and s["slot_id"] not in later]
 
 
 @pytest.mark.fast
