@@ -401,7 +401,7 @@ def _127():
 
 
 def test_every_batch3_slot_has_a_unit_test():
-    assert set(UNIT) == set(reg.slot_ids())
+    assert set(UNIT) == {s["slot_id"] for s in reg.SLOTS if s["batch"] == "3A"}
 
 
 @pytest.mark.parametrize("sid", sorted(UNIT, key=lambda s: (len(s), s)))

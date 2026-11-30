@@ -392,7 +392,7 @@ def _127():
 
 
 def test_every_batch3_slot_has_a_hard_test():
-    assert set(HARD) == set(reg.slot_ids())
+    assert set(HARD) == {s["slot_id"] for s in reg.SLOTS if s["batch"] == "3A"}
 
 
 @pytest.mark.parametrize("sid", sorted(HARD, key=lambda s: (len(s), s)))
