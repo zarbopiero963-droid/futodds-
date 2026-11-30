@@ -45,12 +45,16 @@ CERT = {"VERIFIED_INDEPENDENT": "MATHEMATICALLY_VERIFIED_ONLY", "SPEC_DOCUMENTED
 
 def evidence(s: dict) -> str:
     sid = s["slot_id"]
-    bits = [f"tests/science/test_batch3_unit.py::test_slot_unit[{sid}]",
-            f"tests/science/test_batch3_hard.py::test_slot_hard[{sid}]"]
+    sfx = {"3A": "", "3B": "b", "3C": "c", "3D": "d"}[s["batch"]]
+    ref_node = "test_independent_reference" + (f"_{s['batch'].lower()}" if sfx else "")
+    bits = [f"tests/science/test_batch3{sfx}_unit.py::test_slot_unit[{sid}]",
+            f"tests/science/test_batch3{sfx}_hard.py::test_slot_hard[{sid}]"]
     if s["math_state"] == "VERIFIED_INDEPENDENT":
-        bits.append(f"tests/scientific/test_batch3_independent_verification.py::test_independent_reference[{sid}]")
+        bits.append(f"tests/scientific/test_batch3{sfx}_independent_verification.py::{ref_node}[{sid}]")
     if sid in REAL_DATA_TESTED_IDS:
-        bits.append("tests/real_data/test_batch3_real_data.py")
+        bits.append(f"tests/real_data/test_batch3{sfx}_real_data.py")
+    if s["live_only"]:
+        bits.append("tests/science/test_batch3d_live_import_guard.py")
     bits.append("scientifically_validated_oos=NO")
     return " ".join(bits)
 
