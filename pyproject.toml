@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "futodds"
+version = "0.1.0"
+description = "FUTODDS proprietary football statistical and probabilistic analysis platform"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "FUTODDS" }]
+dependencies = [
+  "numpy==2.3.5",
+  "scipy==1.16.3",
+  "pandas==2.3.3",
+  "pyarrow==21.0.0",
+  "duckdb==1.4.2",
+  "httpx==0.28.1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==8.4.2",
+  "pytest-cov==7.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+futodds = ["science/data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+pythonpath = ["src"]
+filterwarnings = [
+  "ignore::DeprecationWarning",
+]
+
+[tool.coverage.run]
+source = ["futodds"]
+branch = true
