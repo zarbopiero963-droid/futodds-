@@ -2,12 +2,12 @@
 
 **Istantanea di ground-truth**, non una checklist manuale. Aggiornare a ogni traguardo verificato.
 
-Questo file traccia lo **SHA di `main` all'ultimo merge già atterrato**. Alla stesura di questa istantanea quello SHA è il merge della GitHub PR #12. Lo SHA del merge di questa PR (GitHub PR #13) sarà registrato dopo lo squash-merge (nelle note della PR e nell'handover successivo).
+Questo file traccia lo **SHA di `main` all'ultimo merge già atterrato**. Alla stesura di questa istantanea quello SHA è il merge della GitHub PR #13 (`26beed8bf850a147688885c6efc0a123e84379a3`). Lo SHA del merge di questa PR (GitHub PR #14, orchestratore centrale) sarà registrato dopo lo squash-merge (nelle note della PR e nell'handover successivo).
 
 - **Fuso orario:** Europe/Rome (CET, UTC+1).
-- **Istantanea al:** 2026-11-30 14:48:51 Europe/Rome (CET, UTC+1)
-- **`main` (ultimo merge già atterrato):** `0118725037cb518dfffc9f007666a5c53c9927c3` (GitHub PR #12, profili incrementali leak-free, primo benchmark walk-forward OOS, catalogo 136 IMPLEMENTED).
-- **PR in corso (questa integrazione RM-PR-13 / RM-PR-17):** branch `feat/rm-pr-13-17-aliases-pit-store` (GitHub PR #13).
+- **Istantanea al:** 2026-11-30 15:09:25 Europe/Rome (CET, UTC+1)
+- **`main` (ultimo merge già atterrato):** `26beed8bf850a147688885c6efc0a123e84379a3` (GitHub PR #13, motore alias non distruttivo RM-PR-13 e motore PIT RM-PR-17).
+- **PR in corso (questa integrazione, orchestratore centrale t432u / PL-14):** branch `feat/central-orchestrator-v6-automation` (GitHub PR #14). Il Benchmark V2 (PL-13 scientifico) resta in workspace isolato e atterrerà come GitHub PR #15.
 
 ## GitHub
 
@@ -17,7 +17,8 @@ Questo file traccia lo **SHA di `main` all'ultimo merge già atterrato**. Alla s
 | GitHub PR #10 | Mergiata in `main` allo SHA `0e8594fc9455d40bb70a4106b0486a5987f51605` il 30/11/2026. Formalizzazione ROADMAP MASTER V6 PRE-MATCH ONLY (issue #2, sei documenti, matrice 50 PR). |
 | GitHub PR #11 | Mergiata in `main` allo SHA `73d980920a400ea3dadc9cef21f9efd963520962` il 30/11/2026. Dizionario universale, DW CSV, riconciliazione anomalie, registro gap, correzione PL9-IDNS-001. |
 | GitHub PR #12 | Mergiata in `main` allo SHA `0118725037cb518dfffc9f007666a5c53c9927c3` il 30/11/2026. Profili incrementali leak-free, primo benchmark walk-forward OOS, espansione catalogo a 136 IMPLEMENTED, 9 slot TRAINED+VALIDATED. |
-| GitHub PR #13 | Motore alias non distruttivo (RM-PR-13) e motore di query point-in-time del FEATURE_STORE (RM-PR-17) su questo branch. |
+| GitHub PR #13 | Mergiata in `main` allo SHA `26beed8bf850a147688885c6efc0a123e84379a3` il 30/11/2026. Motore alias non distruttivo (RM-PR-13) e motore di query point-in-time del FEATURE_STORE (RM-PR-17). |
+| GitHub PR #14 | Orchestratore centrale PRE-MATCH (`src/futodds/orchestrator/`, t432u) su questo branch. Avanza `RM-PR-04` (resta `PARTIALLY_COMPLETED`). Non chiude `RM-PR-49` (resta `NOT_STARTED`: nessuno scheduler, nessuna GitHub Action operativa). |
 | Issue #2 | Aggiornata a ROADMAP MASTER V6 PRE-MATCH ONLY. |
 | Issue #1, #3, #4, #5 | Fonti del catalogo 327 + 97 + 30 + 57 = 511 record di tracciabilità. |
 | Issue #6, #7 | Warehouse Parquet e handover; Codex resta owner del MASTER. |
@@ -39,11 +40,11 @@ Questo file traccia lo **SHA di `main` all'ultimo merge già atterrato**. Alla s
 | Primo benchmark walk-forward | Burn-in 2024-11-11..2025-05-31, OOS 2025-06-01..2026-11-26, n any-market 182.965. Report e JSON in `docs/benchmark_walkforward_v1.json`. Probabilità storiche Futodds: `TEMPORAL_STATUS_UNVERIFIED_CAVEAT`. Il laboratorio **non** è superiore a Futodds sul sistema (1X2 / O/U 2.5 / BTTS). Un solo mercato (Over 0.5 HT) ha log loss di laboratorio inferiore a bookmaker e Futodds, con CI che escludono 0 e con il caveat temporale: non è una pretesa di superiorità di sistema. |
 | Restore SHA-256 PL-10 | PASS su tre artefatti audit Drive ri-scaricati: benchmark JSON `c868ce03b44b130a71ec962a49fc7107329c7149addab89aeafbf71d021228b0`, precertification JSON `f1aed930117e5a73626e4f92e07f3bd3a4dc503203885ca5ee9a98afa8f4333b`, report testuale `5817beadd2c20b2b6d93d841c7ce112e5caccd35833413e025736eef41ae93d3`. Evidenza: `docs/pl10_drive_sha256_manifest.json`. |
 | Parquet MASTER | **11/437** dichiarati MASTER PASS alla ricognizione (2,52%), **CODEX_OWNED_IN_PROGRESS**. Grok non scrive lock/checkpoint MASTER. |
-| API Free | Collaudo **34/100** il 30/11/2026 (12:36–12:39 CET). **66 residue** quel giorno. PL-9, PL-10, PR #13: **0 nuove chiamate**. Premium non acquistato e non testato. |
+| API Free | Collaudo **34/100** il 30/11/2026 (12:36–12:39 CET). **66 residue** quel giorno. PL-9, PL-10, PR #13, PR #14: **0 nuove chiamate**. Premium non acquistato e non testato. |
 
 ## Catalogo scientifico 511
 
-I 54 test della GitHub PR #9 **non** certificano scientificamente i 53 componenti di fondazione. La PR #11 non ha promosso alcuno di quei 53 slot a validazione scientifica. La PR #12 ha promosso tecnicamente il catalogo a **136 IMPLEMENTED / 331 CATALOGUED / 44 UNRESOLVED** (stessi 44 ID UNRESOLVED) e misura fuori campione 9 slot (`1`, `3`, `5`, `36`, `37`, `44`, `48`, `68`, `71`) come `TRAINED`+`VALIDATED` con puntatore `docs/benchmark_walkforward_v1.json`. Questa PR #13 non promuove ulteriori slot scientifici: è un'integrazione di infrastruttura warehouse (alias + motore PIT). `VALIDATED` significa **metriche OOS misurate**, non certificazione di superiorità rispetto a Futodds e non `scientifically_validated_oos = YES`.
+I 54 test della GitHub PR #9 **non** certificano scientificamente i 53 componenti di fondazione. La PR #11 non ha promosso alcuno di quei 53 slot a validazione scientifica. La PR #12 ha promosso tecnicamente il catalogo a **136 IMPLEMENTED / 331 CATALOGUED / 44 UNRESOLVED** (stessi 44 ID UNRESOLVED) e misura fuori campione 9 slot (`1`, `3`, `5`, `36`, `37`, `44`, `48`, `68`, `71`) come `TRAINED`+`VALIDATED` con puntatore `docs/benchmark_walkforward_v1.json`. La PR #13 non ha promosso ulteriori slot scientifici (infrastruttura warehouse: alias + motore PIT). Questa PR #14 (orchestratore) non promuove ulteriormente il catalogo. `VALIDATED` significa **metriche OOS misurate**, non certificazione di superiorità rispetto a Futodds e non `scientifically_validated_oos = YES`.
 
 | Metrica | Conteggio verificato |
 |---|---|
@@ -71,14 +72,15 @@ Quattro livelli di avanzamento oggi: (1) codice implementato su 136 slot; (2) ma
 | NOT_STARTED | 12 |
 | IN_PROGRESS | 0 |
 
-Questa PR chiude come **COMPLETED** `RM-PR-13` e `RM-PR-17` sul perimetro CSV già materializzato (criteri di accettazione soddisfatti e testati, inclusa la suite REAL_DATA fail-closed). Non chiude `RM-PR-15` (riconciliazione inter-fonte). `RM-PR-09` resta **PARTIALLY_COMPLETED** (Parquet 1/437; Token `/matches-ai-pregame` in attesa). `RM-PR-18`…`22` e `RM-PR-40` restano parziali. `RM-PR-38` (ensemble) e `RM-PR-43` (validazione finale) non sono avviati come chiusura di milestone.
+La GitHub PR #13 ha chiuso come **COMPLETED** `RM-PR-13` e `RM-PR-17` sul perimetro CSV già materializzato. Questa PR #14 avanza `RM-PR-04` (checkpoint/lock/ripristino dell'orchestratore) ma lo lascia **PARTIALLY_COMPLETED** (ripristino da ambiente vuoto su artefatti Drive reali e subentro Parquet MASTER ancora da dimostrare). `RM-PR-49` resta **NOT_STARTED** (nessuno scheduler quotidiano e nessuna GitHub Action operativa; i template restano in `docs/ci-workflows/`). Non chiude `RM-PR-15`. `RM-PR-09` resta **PARTIALLY_COMPLETED** (Parquet 1/437; Token `/matches-ai-pregame` in attesa). I conteggi restano: COMPLETED 7, PARTIALLY_COMPLETED 30, CODEX_OWNED_IN_PROGRESS 1, NOT_STARTED 12.
 
 ## Tracce parallele
 
 - **PL-8:** formalizzazione ROADMAP MASTER V6, mergiata come GitHub PR #10 allo SHA `0e8594fc9455d40bb70a4106b0486a5987f51605`.
 - **PL-9:** dizionario, DW CSV, riconciliazione anomalie, registro gap — mergiata come GitHub PR #11 allo SHA `73d980920a400ea3dadc9cef21f9efd963520962`.
 - **PL-10:** profili incrementali, anti-leakage, primo benchmark scientifico, espansione catalogo — mergiata come GitHub PR #12 allo SHA `0118725037cb518dfffc9f007666a5c53c9927c3`.
-- **RM-PR-13 / RM-PR-17:** motore alias non distruttivo e motore PIT — questa PR.
+- **RM-PR-13 / RM-PR-17:** motore alias non distruttivo e motore PIT — mergiata come GitHub PR #13 allo SHA `26beed8bf850a147688885c6efc0a123e84379a3`.
+- **PL-14 / t432u:** orchestratore centrale PRE-MATCH — questa PR (GitHub PR #14). Il Benchmark V2 (gate scientifici sulla V1) atterrerà come GitHub PR #15 da workspace isolato.
 
 Vincoli invariati: zero chiamate API senza motivazione, zero scritture sul MASTER Parquet, solo PRE-MATCH, nessun acquisto, nessuno scope workflow committato in `.github/workflows/`.
 

@@ -22,3 +22,6 @@ test-real-data test-real:
 # so a certification run cannot exit 0 with those tests skipped.
 test-full:
 	FUTODDS_STRICT_DATA=1 $(PYTEST)
+
+# Central PRE-MATCH orchestrator (t432u / PL-14). See docs/MAKEFILE_PATCH.md.
+-include Makefile.orchestrator.inc

@@ -18,6 +18,32 @@ Stato ufficiale della pianificazione. Sostituisce operativamente la Roadmap V5 d
 
 Qualsiasi agente autorizzato (Grok, Codex, Claude Code, Cursor o successore) può riprendere il lavoro da GitHub + Drive, senza accesso a una VPS personale. Vedi [AGENT_HANDOVER.md](AGENT_HANDOVER.md) e [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
 
+
+## Automazione operativa permanente (orchestratore centrale, t432u)
+
+La ROADMAP V6 include l'automazione operativa completa delle pipeline
+PRE-MATCH. Il software versionato su GitHub esegue il lavoro quotidiano;
+gli agenti sviluppano e migliorano il software, non riscrivono gli script
+a ogni esecuzione.
+
+- Entrypoint: `python -m futodds.orchestrator` (target Makefile `orch-*`,
+  vedi [MAKEFILE_PATCH.md](MAKEFILE_PATCH.md) e `Makefile.orchestrator.inc`).
+- Architettura e comandi: [AUTOMATION_ARCHITECTURE.md](AUTOMATION_ARCHITECTURE.md).
+- Inventario e consolidamento (nessuna duplicazione): [AUTOMATION_INVENTORY.md](AUTOMATION_INVENTORY.md).
+- Stage ufficiali: `sync-drive`, `ingest-csv`, `ingest-parquet`,
+  `reconcile`, `build-dw`, `build-profiles`, `compute-science`,
+  `train-eval`, `predict-prematch`, `publish-drive`, `verify`, più
+  `run-all --from-stage --only --dry-run --resume`.
+- Ogni elaborazione è idempotente, incrementale, riproducibile e
+  riprendibile dopo un'interruzione (checkpoint atomici, lock con
+  rilevamento stale, fingerprint SHA-256, restore bit-esatto da Drive).
+- Destinazione Parquet: area isolata. Il MASTER Parquet di Codex non è
+  scritto. I motori LIVE restano vietati.
+- Lo scheduler quotidiano e i GitHub Actions operativi restano
+  `RM-PR-49` / `RM-PR-05` (workflow ancora in `docs/ci-workflows/` finché
+  manca lo scope `workflow` del token). Questa automazione non dichiara
+  `RM-PR-49` completato.
+
 ## Autorizzazione operativa permanente e limiti invalidabili (t428u)
 
 Tabella permanente. Vale per ogni agente autorizzato, indipendentemente dalla macchina.
@@ -124,6 +150,8 @@ I 15 campi obbligatori di ciascuna PR sono in [PR_MATRIX.json](PR_MATRIX.json). 
 
 - **Obiettivo:** Contratti di checkpoint, lock, manifest e recovery indipendenti per le pipeline Grok, senza interferire con Codex.
 - **Descrizione tecnica:** CSV_MASTER ha gia lock e checkpoint COMPLETED_DRIVE_VERIFIED (25/25). Il codice di provenance in PR #9 separa i writer MASTER. Va generalizzato il protocollo di ripristino da ambiente vuoto (solo GitHub+Drive) e vietata qualsiasi scrittura su MASTER_LOCK.json / checkpoint Parquet di Codex.
+
+- **Aggiornamento t432u / GitHub PR #14:** l'orchestratore centrale (`src/futodds/orchestrator/`) generalizza il protocollo di checkpoint, lock, manifest SHA-256 e ripristino da ambiente vuoto (solo GitHub+Drive). Il ledger e il lock dell'orchestratore hanno nomi propri (`state/checkpoint.json`, `state/orchestrator.lock`) e rifiutano i percorsi riservati a Codex. Un crash/ripresa non tocca i lock Codex. Stato effettivo: l'avanzamento è materiale, ma `RM-PR-04` resta `PARTIALLY_COMPLETED` finché il ripristino da ambiente vuoto non è dimostrato su un checkout pulito con artefatti Drive reali e finché il subentro Parquet MASTER non è autorizzato dall'owner.
 - **Criteri di accettazione:** Pipeline CSV e scientifiche usano destinazioni proprie; un crash/ripresa non tocca i lock Codex; il ripristino e possibile da GitHub+Drive senza stato residuo su una VPS personale.
 - **Test obbligatori:** tests/reconcile/test_reconcile.py (refuse master write / lock awareness); tests/reproducibility sul recovery documentale.
 
@@ -529,6 +557,8 @@ I 15 campi obbligatori di ciascuna PR sono in [PR_MATRIX.json](PR_MATRIX.json). 
 
 - **Obiettivo:** Scheduler di aggiornamento incrementale, monitoraggio, retraining su trigger di drift/nuovi dati secondo policy e budget, senza retraining indiscriminato quotidiano.
 - **Descrizione tecnica:** Requisito V5 P17 conservato (scheduler, profili automatici). Eseguibile su ambiente autorizzato (Box Linux prioritario; VPS Windows opzionale). Non richiede una VPS personale dell'operatore.
+
+- **Predisposizione t432u / GitHub PR #14:** i comandi permanenti `python -m futodds.orchestrator run-all --resume` e i target `orch-*` sono la base eseguibile dello scheduler quotidiano. `RM-PR-49` resta `NOT_STARTED` fino all'introduzione dello scheduler, del monitoraggio e dell'aggiornamento automatico dei modelli su ambiente autorizzato.
 - **Criteri di accettazione:** Idempotenza; nessun training a pagamento implicito; recovery documentato; isolamento dai lock Codex.
 - **Test obbligatori:** tests/integration su incremental update; tests/reproducibility; tests/security.
 

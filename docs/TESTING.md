@@ -16,6 +16,17 @@ make test-real-data # richiede dataset autorizzati su Drive
 make test-full      # intera collezione disponibile
 ```
 
+Pipeline operativa PRE-MATCH (t432u; vedi [AUTOMATION_ARCHITECTURE.md](AUTOMATION_ARCHITECTURE.md)):
+
+```bash
+python -m futodds.orchestrator --help
+make orch-dry-run
+make orch-run-all    # oppure --resume / --from-stage / --only
+```
+
+I test dell'orchestratore stanno nella tassonomia esistente: `tests/unit/test_orchestrator_*`, `tests/integration/test_orchestrator_*`, `tests/reproducibility/test_orchestrator_*` (HARD) e `tests/security/test_orchestrator_secrets.py`. Non è stata aggiunta una cartella fuori tassonomia.
+
+
 Equivalenti pytest:
 
 ```bash
