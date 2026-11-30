@@ -26,6 +26,7 @@ _MARKER_ALLOWLIST = {
     "tests/security/test_batch2_no_secrets.py",
     "tests/security/test_no_secrets_and_no_binaries.py",
     "tests/security/test_orchestrator_secrets.py",
+    "tests/security/test_autonomy_secrets.py",
 }
 
 

@@ -25,3 +25,5 @@ test-full:
 
 # Central PRE-MATCH orchestrator (t432u / PL-14). See docs/MAKEFILE_PATCH.md.
 -include Makefile.orchestrator.inc
+
+-include Makefile.autonomy.inc
