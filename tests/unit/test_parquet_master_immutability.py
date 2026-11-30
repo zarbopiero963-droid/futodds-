@@ -10,10 +10,14 @@ import pytest
 from futodds.parquet_master.drive import GoogleDriveStore, InMemoryDriveBackend, ConnectorBridgeBackend
 from futodds.parquet_master.errors import DriveError, FenceError, HandoverError, IsolatedModeError, TakeoverRefused
 from futodds.parquet_master.handover import (
+    CHECKSUMS_KEY,
     HANDOVER_SCHEMA,
-    build_attestations,
-    canonical_payload,
+    HANDOVER_SCHEMA_V1,
+    ConsumedNonceLedger,
+    build_integrity_checksums,
+    issue_handover_record,
     verify_handover,
+    verify_handover_live,
 )
 from futodds.parquet_master.lock import MasterLock, make_run_id
 from futodds.parquet_master.manifest import content_addressed_name, elect_by_created_time_id
@@ -179,45 +183,136 @@ def test_inmemory_backend_refused_in_production_without_handover():
         GoogleDriveStore(backend, root_folder_id="prod", isolated=False)
 
 
-def _handover_record(**overrides):
-    rec = {
-        "schema": HANDOVER_SCHEMA,
-        "official_lock_file_id": "lock-id",
-        "official_lock_status": "RELEASED",
-        "official_lock_released_at": "2026-11-30T18:24:10Z",
-        "official_lock_owner": "CODEX_FUTODDS_MASTER",
-        "official_lock_execution_id": "FUTODDS_MASTER_20250928_MANUAL_20261130T1753Z",
-        "official_checkpoint_file_id": "ckpt-id",
-        "official_checkpoint_sha256": "a" * 64,
-        "official_last_master_pass": "2025-09-28.parquet",
-        "official_master_pass_files": 13,
-        "codex_run_id": "CODEX_EXEC_20250928",
-        "successor_run_id": "grok-successor:h:b",
-        "successor_holder": "GROK_PARQUET_MASTER",
-        "issued_at": "2026-11-30T19:00:00Z",
+def _ledger(tmp_path: Path) -> ConsumedNonceLedger:
+    return ConsumedNonceLedger(tmp_path / "handover-ledger.json")
+
+
+def _live_pair(store, tmp_path: Path, *, exec_id="EXEC-1", sha_payload=None):
+    folder = store.mkdir("official-sim")
+    lock = {
+        "status": "RELEASED",
+        "owner": "CODEX_FUTODDS_MASTER",
+        "execution_id": exec_id,
+        "released_at": "2026-11-30T18:24:10Z",
+        "run_id": "codex:h:b",
     }
-    rec.update(overrides)
-    rec["attestations"] = build_attestations(rec)
-    return rec
-
-
-def test_handover_verifies_and_rejects_bad_hash_or_active_lock():
-    rec = _handover_record()
-    ok = verify_handover(
-        rec,
-        official_lock={"status": "RELEASED", "execution_id": rec["official_lock_execution_id"]},
-        official_checkpoint_sha256="a" * 64,
+    ckpt = {
+        "schema": "PARQUET_MASTER_CHECKPOINT_V1",
+        "last_master_pass": "2025-09-28.parquet",
+        "master_pass_files": 13,
+        "payload": sha_payload or "final",
+    }
+    lock_obj = store.upload_json(lock, "MASTER_LOCK.json", folder_id=folder.file_id)
+    ckpt_obj = store.upload_json(ckpt, "MASTER_CHECKPOINT.json", folder_id=folder.file_id)
+    sha = __import__("hashlib").sha256(store.read_bytes(ckpt_obj.file_id)).hexdigest()
+    rec = issue_handover_record(
+        official_lock=lock,
+        official_lock_file_id=lock_obj.file_id,
+        official_checkpoint=ckpt,
+        official_checkpoint_file_id=ckpt_obj.file_id,
+        official_checkpoint_sha256=sha,
+        codex_run_id="codex:h:b",
         successor_run_id="grok-successor:h:b",
+        successor_holder="GROK_PARQUET_MASTER",
+        issued_at="2026-11-30T19:00:00Z",
+        expires_at="2026-11-30T21:00:00Z",
+    )
+    return rec, lock_obj, ckpt_obj, sha, folder
+
+
+def test_handover_requires_live_lock_and_checkpoint(tmp_path: Path):
+    rec_stub = {"schema": HANDOVER_SCHEMA, "official_lock_file_id": "x", "official_checkpoint_file_id": "y"}
+    with pytest.raises(HandoverError, match="mandatory"):
+        verify_handover(rec_stub)
+    store, _ = _store()
+    rec, lock_obj, ckpt_obj, sha, folder = _live_pair(store, tmp_path)
+    ledger = _ledger(tmp_path)
+    from datetime import datetime, timezone
+    now = datetime(2026, 11, 30, 19, 30, tzinfo=timezone.utc)
+    ok = verify_handover_live(
+        rec, store, successor_run_id="grok-successor:h:b", ledger=ledger, now=now
     )
     assert ok["_verified"] is True
+    assert ok["_not_an_authenticated_signature"] is True
+    assert "signature" not in rec[CHECKSUMS_KEY]["kind"] or "not_a_signature" in rec[CHECKSUMS_KEY]["kind"]
     with pytest.raises(HandoverError, match="checkpoint SHA-256"):
-        verify_handover(rec, official_checkpoint_sha256="b" * 64)
+        verify_handover(
+            rec,
+            official_lock={"status": "RELEASED", "execution_id": rec["official_lock_execution_id"]},
+            official_checkpoint_sha256="b" * 64,
+            successor_run_id="grok-successor:h:b",
+            ledger=ledger,
+            now=now,
+        )
     with pytest.raises(HandoverError, match="not RELEASED"):
-        verify_handover(rec, official_lock={"status": "ACTIVE"})
-    with pytest.raises(HandoverError, match="attestation"):
-        bad = dict(rec)
-        bad["attestations"] = dict(rec["attestations"], codex="0" * 64)
-        verify_handover(bad)
+        verify_handover(
+            rec,
+            official_lock={"status": "ACTIVE", "execution_id": rec["official_lock_execution_id"]},
+            official_checkpoint_sha256=sha,
+            successor_run_id="grok-successor:h:b",
+            ledger=ledger,
+            now=now,
+        )
+
+
+def test_handover_refuses_unavailable_live_state(tmp_path: Path):
+    store, _ = _store()
+    rec, *_ = _live_pair(store, tmp_path)
+    ledger = _ledger(tmp_path)
+
+    class Dead:
+        def read_bytes(self, file_id: str) -> bytes:
+            raise RuntimeError("network down")
+
+    with pytest.raises(HandoverError, match="mandatory and unavailable"):
+        verify_handover_live(rec, Dead(), successor_run_id="grok-successor:h:b", ledger=ledger)
+
+
+def test_integrity_checksums_are_not_signatures(tmp_path: Path):
+    """Anyone who knows the payload and run_ids can recompute the checksums."""
+    store, _ = _store()
+    rec, *_ = _live_pair(store, tmp_path)
+    recomputed = build_integrity_checksums(rec)
+    assert recomputed["codex"] == rec[CHECKSUMS_KEY]["codex"]
+    assert recomputed["kind"] == "sha256_integrity_checksum_not_a_signature"
+    # Legacy attestations field is rejected, not treated as a signature.
+    rec_legacy = dict(rec)
+    rec_legacy["attestations"] = rec[CHECKSUMS_KEY]
+    rec_legacy.pop(CHECKSUMS_KEY)
+    ledger = _ledger(tmp_path)
+    from datetime import datetime, timezone
+    now = datetime(2026, 11, 30, 19, 30, tzinfo=timezone.utc)
+    with pytest.raises(HandoverError, match="not authenticated signatures"):
+        verify_handover_live(
+            rec_legacy, store, successor_run_id="grok-successor:h:b", ledger=ledger, now=now
+        )
+
+
+def test_handover_nonce_expiry_run_id_and_single_use(tmp_path: Path):
+    from datetime import datetime, timezone
+    from futodds.parquet_master.handover import consume_handover
+
+    store, _ = _store()
+    rec, *_ = _live_pair(store, tmp_path)
+    ledger = _ledger(tmp_path)
+    now = datetime(2026, 11, 30, 19, 30, tzinfo=timezone.utc)
+    verify_handover_live(rec, store, successor_run_id="grok-successor:h:b", ledger=ledger, now=now)
+    with pytest.raises(HandoverError, match="another run_id"):
+        verify_handover_live(rec, store, successor_run_id="someone-else:h:b", ledger=ledger, now=now)
+    with pytest.raises(HandoverError, match="expired"):
+        verify_handover_live(
+            rec, store, successor_run_id="grok-successor:h:b", ledger=ledger,
+            now=datetime(2026, 11, 30, 22, 0, tzinfo=timezone.utc),
+        )
+    v1 = dict(rec)
+    v1["schema"] = HANDOVER_SCHEMA_V1
+    with pytest.raises(HandoverError, match="V1"):
+        verify_handover_live(v1, store, successor_run_id="grok-successor:h:b", ledger=ledger, now=now)
+    consume_handover(rec, ledger)
+    with pytest.raises(HandoverError, match="already consumed"):
+        verify_handover_live(rec, store, successor_run_id="grok-successor:h:b", ledger=ledger, now=now)
+    with pytest.raises(HandoverError, match="already consumed"):
+        consume_handover(rec, ledger)
 
 
 def test_source_has_no_production_overwrite_true():

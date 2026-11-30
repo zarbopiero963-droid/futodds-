@@ -8,7 +8,13 @@ The production pipeline requires exactly one writer. Official Codex
 must first **release** its lock. A handover record then binds the
 released lock and the official checkpoint hash to the successor
 `run_id`. Production mode (`isolated=False`) refuses to start without a
-verified copy of that record (`FUTODDS_CODEX_HANDOVER_PATH`).
+verified copy of that record (`FUTODDS_CODEX_HANDOVER_PATH`), a process
+`FUTODDS_SUCCESSOR_RUN_ID` that matches the record, and a single-use
+ledger (`FUTODDS_HANDOVER_LEDGER_PATH`).
+
+The operational steps (verified stop, final checkpoint, full
+reconciliation, start of exactly one writer, controlled rollback) are
+in `docs/PARQUET_MASTER_TRANSFER_PROCEDURE.md`.
 
 ## Preconditions (all must hold)
 
@@ -23,10 +29,23 @@ verified copy of that record (`FUTODDS_CODEX_HANDOVER_PATH`).
 4. The successor `run_id` is generated with `make_run_id()` on the
    machine that will be the single writer, and is not reused.
 5. No second agent is authorized to write official Codex folders.
+6. The record is V2: it has a fresh `nonce`, a short `expires_at`, and
+   is bound to that `successor_run_id`, the live checkpoint hash, and
+   the live lock state. V1 records are refused.
+
+## Live verification is mandatory
+
+`verify_handover` / `verify_handover_live` **always** fetch the live
+lock and the live checkpoint (read-only) and recompute the checkpoint
+SHA-256. If either object is unavailable, unreadable, or does not
+match the record, verification **refuses**. There is no optional path
+that accepts a handover from the file alone.
+
+Verification never writes to official Codex folders.
 
 ## Record schema
 
-`schema`: `PARQUET_MASTER_CODEX_HANDOVER_V1`
+`schema`: `PARQUET_MASTER_CODEX_HANDOVER_V2`
 
 Required fields (see `futodds.parquet_master.handover.REQUIRED_FIELDS`):
 
@@ -37,32 +56,49 @@ Required fields (see `futodds.parquet_master.handover.REQUIRED_FIELDS`):
 - `official_last_master_pass`, `official_master_pass_files`
 - `codex_run_id` (Codex execution id or declared run_id)
 - `successor_run_id`, `successor_holder`, `issued_at`
+- `nonce` (32 lowercase hex characters, unique)
+- `expires_at` (strictly after `issued_at`; the record is refused once expired)
 
-Attestations are **not** a PKI signature and no additional
-infrastructure is purchased. Each side binds the canonical JSON payload
-(sorted keys, attestations excluded) to its `run_id`:
+### Integrity checksums are not authenticated signatures
+
+The record carries `integrity_checksums`:
 
 ```
 sha256(canonical_payload + "\n" + ROLE + "\n" + run_id)
 ```
 
-`ROLE` is `CODEX` or `SUCCESSOR`. `verify_handover()` recomputes both
-digests, requires `official_lock_status=RELEASED`, and if a live
-checkpoint / lock snapshot is supplied, requires a SHA-256 match and a
-live RELEASED lock.
+`ROLE` is `CODEX` or `SUCCESSOR`. These values are **SHA-256 integrity
+checksums only**. They are **not** authenticated signatures, **not**
+PKI, and **not** proof of possession of a private key. Anyone who
+knows the canonical payload and the declared run_ids can recompute
+them. They only show that the record is internally consistent with the
+run_ids it prints.
 
-Verification never writes to Drive.
+Authorization of a transfer depends on:
+
+- mandatory live lock + live checkpoint verification (read-only),
+- the nonce, expiry, and successor `run_id` binding,
+- single-use consumption (local ledger plus, when configured, an
+  immutable `HANDOVER_CONSUMED__{nonce}.json` receipt in a non-Codex
+  folder).
+
+An old record, an expired record, a record already consumed, or a
+record whose `successor_run_id` is not this process is refused. No
+additional infrastructure is purchased.
 
 ## What this process will not do
 
 - It will not write official Codex `MASTER_LOCK.json`,
   `MASTER_CHECKPOINT.json`, `LOSSLESS_PRODUCTS`, originals, or BETWATCH.
 - It will not suspend Codex.
-- It will not upload, sign, or “complete” a handover record onto an
-  official folder.
+- It will not upload, complete, or “sign” a handover record onto an
+  official folder. This process does not apply authenticated signatures
+  to handover records.
 - It will not set `isolated=False` or honour `--authorize-takeover`
-  against a live Codex lock, or without a verified handover file.
+  against a live Codex lock, or without a verified, unconsumed
+  handover file and a successful live fetch.
 
 When the owner later authorizes takeover, a human review must confirm
-the live RELEASED lock, the checkpoint hash, and the attestations
-before any production writer is started.
+the live RELEASED lock, the live checkpoint hash, the unconsumed
+nonce, and the operational transfer checklist before any production
+writer is started.

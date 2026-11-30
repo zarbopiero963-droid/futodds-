@@ -113,8 +113,8 @@ These windows are **not** claimed to be linearizable on live Drive.
 
 ## Why single-writer + immutability neutralises the residual window
 
-Once an explicit, verified Codex handover is in force (lock RELEASED,
-checkpoint SHA-256 match, attestations bound to both run_ids), there is
+Once an explicit, verified Codex handover is in force (mandatory live read of the official lock and checkpoint — refused if unavailable; lock RELEASED,
+checkpoint SHA-256 match, a single-use nonce bound to the successor run_id, and SHA-256 integrity checksums that are not authenticated signatures), there is
 **one** authorized production writer. A residual stale list cannot
 empower a second authorized writer because none exists. Any
 unauthorized late write:
