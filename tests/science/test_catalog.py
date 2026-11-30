@@ -1,0 +1,73 @@
+from futodds.science.catalog import (
+    UNRESOLVED_CALC_IDS,
+    assert_valid_catalog,
+    get_slot,
+    load_and_validate,
+    status_breakdown,
+    validate_catalog,
+)
+
+
+def test_catalog_has_exactly_511_valid_slots():
+    catalog = load_and_validate()
+    assert len(catalog["slots"]) == 511
+    assert catalog["counts"]["MATH_CALCULATION"] == 327
+    assert catalog["counts"]["INDICATOR"] == 97
+    assert catalog["counts"]["PROBABILISTIC_ENGINE"] == 30
+    assert catalog["counts"]["SCIENTIFIC_COMPONENT"] == 57
+    assert_valid_catalog(catalog)
+    assert validate_catalog(catalog) == []
+
+
+def test_unresolved_slots_are_exactly_the_44_unnamed_ids():
+    catalog = load_and_validate()
+    unresolved = [s for s in catalog["slots"] if s["status"] == "UNRESOLVED"]
+    assert len(unresolved) == 44
+    assert {int(s["slot_id"]) for s in unresolved} == set(UNRESOLVED_CALC_IDS)
+    for slot in unresolved:
+        assert slot["name"] in (None, "")
+        assert slot["implementation_module"] is None
+        assert slot["formula"] is None
+        assert slot["training_status"] == "NOT_TRAINED"
+        assert slot["validation_status"] == "NOT_VALIDATED"
+
+
+def test_named_slots_total_467():
+    catalog = load_and_validate()
+    named = [s for s in catalog["slots"] if s["status"] != "UNRESOLVED"]
+    assert len(named) == 467
+
+
+def test_implementation_is_not_validation_or_training():
+    catalog = load_and_validate()
+    implemented = [s for s in catalog["slots"] if s["status"] == "IMPLEMENTED"]
+    assert implemented  # foundation PR ships real implementations
+    for slot in implemented:
+        assert slot["training_status"] == "NOT_TRAINED"
+        assert slot["validation_status"] == "NOT_VALIDATED"
+        assert slot["implementation_module"]
+        attr = slot["formula_attribution"].lower()
+        assert "not a" in attr or "not treated as" in attr or "not certified" in attr or "unresolved" in attr
+        # Must not claim vendor authorship
+        assert "vendor formula" in attr or "not a futodds" in attr or "not certified" in attr
+
+
+def test_core_foundations_are_implemented():
+    catalog = load_and_validate()
+    for slot_id in ("1", "3", "4", "5", "36", "38", "194", "199", "281", "287", "I06", "PB14"):
+        slot = get_slot(catalog, slot_id)
+        assert slot["status"] == "IMPLEMENTED", slot_id
+
+
+def test_i71_keeps_conceptual_example_disclaimer():
+    slot = get_slot(load_and_validate(), "I71")
+    assert slot["status"] == "CATALOGUED"
+    assert slot["formula_status"] == "CONCEPTUAL_EXAMPLE_NOT_THE_INDICATOR"
+    assert "NOT the acceleration" in slot["formula"] or "not the indicator" in slot["formula"].lower()
+
+
+def test_status_breakdown_keys():
+    breakdown = status_breakdown(load_and_validate())
+    assert set(breakdown) <= {"CATALOGUED", "UNRESOLVED", "IMPLEMENTED"}
+    assert breakdown["UNRESOLVED"] == 44
+    assert sum(breakdown.values()) == 511
