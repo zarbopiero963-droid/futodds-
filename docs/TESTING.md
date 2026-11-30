@@ -25,7 +25,7 @@ FUTODDS_STRICT_DATA=1 pytest -m "real_data"           # REAL DATA certificazione
 FUTODDS_STRICT_DATA=1 pytest                          # FULL certificazione
 ```
 
-`make test-real-data` e `make test-full` esportano `FUTODDS_STRICT_DATA=1`. In quel modo i test `real_data` chiamano `pytest.fail` (fail-closed) se i dataset obbligatori PL-9 non sono presenti: una run di certificazione **non** può uscire 0 con quei test skippati. `make test-fast` resta veloce e self-contained su dati sintetici e non richiede `/workspace/futodds/dw_build/output/`. Una invocazione manuale di `pytest -m real_data` *senza* la variabile, su una macchina senza dataset, continua a fare skip pulito (non è una run di certificazione).
+`make test-real-data` e `make test-full` esportano `FUTODDS_STRICT_DATA=1`. In quel modo i test `real_data` chiamano `pytest.fail` (fail-closed) se i dataset obbligatori PL-9 o PL-10 non sono presenti: una run di certificazione **non** può uscire 0 con quei test skippati. `make test-fast` resta veloce e self-contained su dati sintetici e non richiede `/workspace/futodds/dw_build/output/` né i Parquet di profili/benchmark PL-10. Una invocazione manuale di `pytest -m real_data` *senza* la variabile, su una macchina senza dataset, continua a fare skip pulito (non è una run di certificazione).
 
 I test già presenti e **non marcati** appartengono al livello FAST. I marker sono dichiarati in `pyproject.toml` (`fast`, `hard`, `real_data`, `full`) con `--strict-markers`.
 
@@ -119,6 +119,18 @@ Template in [ci-workflows/](ci-workflows/):
 Questo passo **non richiede una VPS personale**.
 
 FAST CI non deve mai ricevere `FUTODDS_API_KEY`.
+
+## PR #12 (PL-10) — profili, anti-leakage e walk-forward
+
+Nuovi test nella tassonomia V6:
+
+- `tests/math/test_new_components.py` — componenti scientifici aggiuntivi (FAST, sintetici).
+- `tests/leakage/test_anti_leakage.py` — perturbazione del futuro su frame sintetici (FAST).
+- `tests/unit/test_identity_typed_ids.py` — facade `futodds.identity` allineata a PL9-IDNS-001.
+- `tests/unit/test_certification_fail_closed.py` — `pytest.fail` se manca un dataset obbligatorio in STRICT/FULL.
+- `tests/real_data/test_precertification.py` — audit di precertificazione e dataset PL-10; fail-closed con `FUTODDS_STRICT_DATA=1` o `FUTODDS_CERT_MODE=FULL`.
+
+I test REAL_DATA PL-10 cercano i prodotti in `FUTODDS_SCIENCE_OUTPUTS` (default `/workspace/futodds/science_bench/outputs`). Non sono committati su GitHub (i Parquet superano le dimensioni ammesse). I JSON/MD/TXT di report sì, in `docs/`.
 
 ## Audit onesto dei 54 test della GitHub PR #9
 

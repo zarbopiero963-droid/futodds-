@@ -1,0 +1,81 @@
+{
+  "schema": "FUTODDS_PRECERTIFICATION_AUDIT/v1",
+  "feature_timestamps": {
+    "kickoff_column": "kickoff",
+    "kickoff_timezone": "UTC",
+    "kickoff_utc_explicit": true,
+    "feature_rule": "computed PRE-MATCH features for match m use only finished matches with kickoff_utc < t_m (strict). Same-kickoff matches never observe each other. The current match's FT/HT/corners/scores are never inputs to its own features.",
+    "n_rows": 272119,
+    "n_unique_kickoff_utc": 36527,
+    "row_id_is_kickoff_utc_stable_order": true,
+    "vendor_or_futodds_columns_with_unproven_prematch_timestamp": [
+      "prob_home_win",
+      "prob_draw",
+      "prob_away_win",
+      "prob_over_25",
+      "prob_under_25",
+      "prob_btts_yes",
+      "prob_btts_no",
+      "prob_over_05_ht",
+      "vendor_home_games_used",
+      "vendor_away_games_used",
+      "vendor_home_gf_avg",
+      "vendor_away_gf_avg"
+    ],
+    "vendor_timestamp_verdict": "TEMPORAL_STATUS_UNVERIFIED_CAVEAT",
+    "vendor_timestamp_note": "Futodds CSV probability, index and pre-match average columns live on the same end-of-day row as the official result. Their calculation timestamp is unproven and they are NOT certified as leak-free PRE-MATCH features.",
+    "certified_feature_families": [
+      "team_profiles_prematch (windows 3/5/10/15/20/30/season/full_history, home/away/overall)",
+      "league_profiles_prematch",
+      "causal model states (Elo, decayed attack/defence, empirical counts) updated only after kickoff"
+    ]
+  },
+  "collision_handling": {
+    "match_key_definition": "kickoff_utc | home | away  (CSV namespace; not id_betfair)",
+    "n_rows": 272119,
+    "n_unique_match_keys": 271348,
+    "n_primary_rows": 271348,
+    "n_duplicate_extra_rows_excluded_from_history_and_eval": 771,
+    "n_duplicate_match_keys": 705,
+    "audit_reference_date_time_home_away_collisions": 706,
+    "history_and_eval_restricted_to_primary_rows": true,
+    "oos_predictions_include_non_primary_rows": 0,
+    "split_leakage_or_inflation_detected": false,
+    "handling": "Lossless CSV rows are retained. After a stable sort by (kickoff_utc, home, away, source_member, source_row_num), only the first row of each match_key is is_primary. Non-primary rows are excluded from history updates and from walk-forward evaluation, so they cannot appear in both a training fold and an OOS test fold or inflate n. Ties at the same kickoff_utc never observe each other's results.",
+    "notes": [],
+    "id_betfair": {
+      "namespace": "csv.id_betfair",
+      "not_joined_to": [
+        "parquet.event_id",
+        "api.fixture_id"
+      ],
+      "policy": "id_betfair is a Betfair identifier in the CSV namespace only. It is not a unique match key (distinct fixtures can share an id_betfair, and the same fixture can appear twice as NS+FT). It is never joined to Parquet event_id or API fixture_id.",
+      "n_rows_with_id_betfair": 76346,
+      "n_distinct_id_betfair": 75878,
+      "n_global_colliding_id_betfair_values": 411,
+      "n_rows_in_global_id_betfair_collisions": 879,
+      "n_inzip_colliding_id_betfair_groups": 335,
+      "n_inzip_extra_rows": 390,
+      "audit_reference_inzip_groups": 335,
+      "id_betfair_used_as_match_key": false,
+      "id_betfair_used_to_join_event_id_or_fixture_id": false,
+      "cross_namespace_join_guard": "raised_IdentityError"
+    }
+  },
+  "future_perturbation": {
+    "n_sample": 80,
+    "target_row_id": 26,
+    "target_kickoff_utc": "2024-11-22 19:00:00+00:00",
+    "n_mutated_matches_kickoff_ge_t": 56,
+    "n_values_compared": 832,
+    "n_differences": 0,
+    "bit_identical": true,
+    "rule": "features at t_m must be bit-identical after mutating every match with kickoff_utc >= t_m"
+  },
+  "precertification_pass": true,
+  "benchmark_metrics_certifiable": true,
+  "notes": [
+    "A precertification_pass=false result means benchmark metrics may still be reported as experimental, but must not be labelled certified.",
+    "Futodds original probabilities remain TEMPORAL_STATUS_UNVERIFIED_CAVEAT even when the laboratory itself is leak-free."
+  ]
+}

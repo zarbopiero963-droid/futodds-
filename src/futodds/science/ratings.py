@@ -372,3 +372,65 @@ def expected_goals(
         if not math.isfinite(value) or value <= 0:
             raise RatingError(f"{name} must be finite and > 0")
     return attack_home * defence_away * home_advantage, attack_away * defence_home
+
+
+
+def elo_three_way(
+    rating_home: float,
+    rating_away: float,
+    *,
+    home_advantage: float = 65.0,
+    scale: float = 400.0,
+    draw_base: float = 0.27,
+    draw_decay: float = 0.85,
+) -> dict[str, float]:
+    """Map a rating difference to a 1X2 distribution.
+
+    p_home_2way = Elo expected score. P(draw) = draw_base * exp(-draw_decay * δ²)
+    with δ = (R_h + HA - R_a)/scale, then the remaining mass is split by the
+    two-way Elo probability. Output is renormalized to sum to 1.
+    """
+    if scale <= 0 or draw_base < 0 or draw_decay < 0:
+        raise RatingError("scale, draw_base and draw_decay must be valid (>=0, scale>0)")
+    expected = elo_expected(rating_home, rating_away, home_advantage=home_advantage, scale=scale)
+    delta = (rating_home + home_advantage - rating_away) / scale
+    p_draw = draw_base * math.exp(-draw_decay * delta * delta)
+    p_draw = min(max(p_draw, 0.0), 0.60)
+    rem = 1.0 - p_draw
+    p_home = rem * expected
+    p_away = rem * (1.0 - expected)
+    s = p_home + p_draw + p_away
+    if s <= 0:
+        raise RatingError("degenerate Elo 1X2 distribution")
+    return {"home": p_home / s, "draw": p_draw / s, "away": p_away / s, "delta": delta}
+
+
+def elo_to_expected_goals(
+    rating_home: float,
+    rating_away: float,
+    *,
+    home_advantage: float = 65.0,
+    scale: float = 400.0,
+    mu_log_total: float = math.log(2.6),
+    kappa: float = 0.85,
+    home_share: float = 0.54,
+) -> dict[str, float]:
+    """Map Elo ratings to expected goals via a log-linear goal-difference link.
+
+    log λ_H + log λ_A = mu_log_total (approximately), and
+    log(λ_H/λ_A) = kappa * (R_h + HA - R_a)/scale, with a baseline home share
+    used when the rating gap is zero (absorbed into HA if HA is calibrated).
+    """
+    if scale <= 0 or kappa < 0:
+        raise RatingError("scale must be > 0 and kappa >= 0")
+    delta = (rating_home + home_advantage - rating_away) / scale
+    # baseline split
+    share = min(max(home_share, 0.05), 0.95)
+    # goal difference tilt
+    log_ratio = math.log(share / (1.0 - share)) + kappa * delta
+    # λ_H + λ_A = T, λ_H/λ_A = exp(log_ratio)
+    total = math.exp(mu_log_total)
+    ratio = math.exp(log_ratio)
+    lam_h = total * ratio / (1.0 + ratio)
+    lam_a = total / (1.0 + ratio)
+    return {"lambda_home": float(lam_h), "lambda_away": float(lam_a), "total": float(total), "delta": float(delta)}

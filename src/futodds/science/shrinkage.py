@@ -1,0 +1,155 @@
+"""Empirical-Bayes / conjugate-Bayesian shrinkage for sparse rates.
+
+PROPRIETARY_FUTODDS implementations of classical hierarchical methods.
+NOT_TRAINED / NOT_VALIDATED unless a walk-forward artifact says otherwise.
+Not Futodds vendor formulas.
+"""
+
+from __future__ import annotations
+
+import math
+
+import numpy as np
+from numpy.typing import ArrayLike, NDArray
+from scipy.stats import gamma as gamma_dist
+
+
+class ShrinkageError(ValueError):
+    """Invalid shrinkage parameters."""
+
+
+def _as_float(x: ArrayLike) -> NDArray[np.floating]:
+    return np.asarray(x, dtype=float)
+
+
+def shrink_toward_prior(
+    observed: ArrayLike,
+    n: ArrayLike,
+    prior: ArrayLike,
+    strength: ArrayLike,
+) -> NDArray[np.floating]:
+    """Posterior mean of a normal/Poisson-like shrinkage: (n*x + k*μ) / (n+k).
+
+    ``strength`` is the prior pseudo-count k >= 0. ``n`` is the effective
+    sample size. Units of ``observed`` and ``prior`` must match.
+    """
+    x = _as_float(observed)
+    nn = _as_float(n)
+    mu = _as_float(prior)
+    k = _as_float(strength)
+    x, nn, mu, k = np.broadcast_arrays(x, nn, mu, k)
+    if np.any((nn < 0) | (k < 0)):
+        raise ShrinkageError("n and strength must be >= 0")
+    den = nn + k
+    out = np.where(den > 0, (nn * x + k * mu) / den, mu)
+    return out
+
+
+def empirical_bayes_k(team_means: ArrayLike, team_n: ArrayLike, *, min_n: int = 2) -> dict[str, float]:
+    """Estimate a global shrinkage strength k from between/within variance.
+
+    Uses a simple method-of-moments EB estimator:
+        k ≈ σ²_within / max(τ²_between, eps)
+    where within variance is pooled and between variance is the excess
+    variance of team means.
+    """
+    m = _as_float(team_means)
+    n = _as_float(team_n)
+    mask = np.isfinite(m) & np.isfinite(n) & (n >= min_n)
+    m, n = m[mask], n[mask]
+    if m.size < 3:
+        return {"k": float("nan"), "prior_mean": float("nan"), "n_groups": int(m.size)}
+    prior = float(np.average(m, weights=n))
+    # crude within variance around each mean is unknown; use variance of means
+    # weighted by n, then method of moments for a Poisson-like rate.
+    var_means = float(np.average((m - prior) ** 2, weights=n))
+    # Poisson within contribution ≈ prior / n; residual is tau^2
+    within = float(np.average(np.maximum(prior, 1e-6) / n, weights=n))
+    tau2 = max(var_means - within, 0.0)
+    k = (within * float(np.mean(n))) / tau2 if tau2 > 1e-12 else 1e6
+    k = float(min(max(k, 0.5), 1e6))
+    return {"k": k, "prior_mean": prior, "n_groups": int(m.size), "tau2": tau2, "within": within}
+
+
+def gamma_poisson_posterior(
+    goals: float,
+    exposure: float,
+    prior_shape: float,
+    prior_rate: float,
+) -> dict[str, float]:
+    """Gamma prior (shape α, rate β) + Poisson likelihood → Gamma posterior.
+
+    Mean rate μ has prior α/β. After observing ``goals`` in ``exposure``
+    (typically matches), posterior is Gamma(α+goals, β+exposure).
+    Predictive distribution is Negative-Binomial.
+    """
+    if min(goals, exposure, prior_shape, prior_rate) < 0:
+        raise ShrinkageError("goals, exposure and Gamma parameters must be >= 0")
+    if prior_shape <= 0 or prior_rate <= 0:
+        raise ShrinkageError("prior_shape and prior_rate must be > 0")
+    post_shape = prior_shape + goals
+    post_rate = prior_rate + exposure
+    mean = post_shape / post_rate
+    var = post_shape / (post_rate ** 2)
+    # 95% equal-tail credible interval on the rate
+    lo = float(gamma_dist.ppf(0.025, a=post_shape, scale=1.0 / post_rate))
+    hi = float(gamma_dist.ppf(0.975, a=post_shape, scale=1.0 / post_rate))
+    # NegBin dispersion α_nb in the μ+αμ² convention: var = μ + μ²/shape
+    # Predictive: NB with r=post_shape, p=post_rate/(post_rate+1) for unit exposure.
+    pred_mean = mean
+    pred_var = mean + (mean * mean) / post_shape
+    alpha_nb = 1.0 / post_shape
+    return {
+        "posterior_shape": float(post_shape),
+        "posterior_rate": float(post_rate),
+        "posterior_mean": float(mean),
+        "posterior_variance": float(var),
+        "credible_low": lo,
+        "credible_high": hi,
+        "predictive_mean": float(pred_mean),
+        "predictive_variance": float(pred_var),
+        "predictive_alpha": float(alpha_nb),
+    }
+
+
+def posterior_predictive_pmf(
+    posterior_shape: float,
+    posterior_rate: float,
+    max_k: int = 10,
+    *,
+    exposure: float = 1.0,
+) -> NDArray[np.floating]:
+    """P(Y=k) for one future exposure under the Gamma-Poisson posterior."""
+    from futodds.science.distributions import negative_binomial_pmf
+
+    if posterior_shape <= 0 or posterior_rate <= 0 or exposure <= 0:
+        raise ShrinkageError("posterior parameters and exposure must be > 0")
+    mu = (posterior_shape / posterior_rate) * exposure
+    # var = mu + mu^2 / shape  => alpha = 1/shape
+    alpha = 1.0 / posterior_shape
+    ks = np.arange(0, max_k + 1)
+    p = negative_binomial_pmf(ks, mu, alpha)
+    s = float(p.sum())
+    return p / s if s > 0 else p
+
+
+def hierarchical_team_rates(
+    team_goals: ArrayLike,
+    team_n: ArrayLike,
+    *,
+    league_prior: float | None = None,
+    min_n: int = 1,
+) -> dict[str, NDArray[np.floating] | float]:
+    """Shrink each team's observed rate toward an EB league prior."""
+    g = _as_float(team_goals)
+    n = _as_float(team_n)
+    if g.shape != n.shape:
+        raise ShrinkageError("team_goals and team_n must match")
+    raw = np.divide(g, n, out=np.full_like(g, np.nan), where=n > 0)
+    eb = empirical_bayes_k(raw, n, min_n=max(min_n, 2))
+    prior = float(league_prior) if league_prior is not None else float(eb["prior_mean"])
+    k = float(eb["k"]) if math.isfinite(eb["k"]) else 8.0
+    if not math.isfinite(prior):
+        prior = 1.2
+    shrunk = shrink_toward_prior(raw, n, prior, k)
+    return {"rates": shrunk, "raw": raw, "prior": prior, "k": k, "n_groups": eb["n_groups"]}

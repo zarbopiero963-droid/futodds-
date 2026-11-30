@@ -166,14 +166,32 @@ def test_scientific_traceability_matches_catalog_511():
         if r["technical_status"] != "UNRESOLVED":
             assert r["implementation_roadmap_id"]
             assert r["validation_roadmap_id"]
-        # Honest certification: implementation is not scientific validation
+        # Honest certification: implementation is not scientific validation.
+        # TRAINED / VALIDATED is allowed only with an explicit walk-forward
+        # artifact pointer. VALIDATED means OOS metrics were *measured*, not
+        # that the lab is certified superior to Futodds.
         if r["technical_status"] == "IMPLEMENTED":
-            assert r["validation_status"] == "NOT_VALIDATED"
-            assert r["training_status"] == "NOT_TRAINED"
-            assert r["scientifically_validated_oos"] == "NO"
-            assert r["hard_tested"] == "NO"
-            assert r["real_data_tested"] == "NO"
-            assert r["certification_state"] in {"IMPLEMENTED", "UNIT_TESTED"}
+            evidence = (r.get("pr9_unit_test_evidence") or "") + " " + (r.get("unresolved_reason") or "")
+            trained = r["training_status"] == "TRAINED"
+            validated = r["validation_status"] == "VALIDATED"
+            if trained or validated:
+                assert "benchmark_walkforward_v1.json" in evidence or "benchmark_artifact:" in evidence, r["slot_id"]
+                if validated:
+                    assert r["training_status"] == "TRAINED", r["slot_id"]
+                # Measured OOS is not a scientific-superiority certification.
+                assert r["scientifically_validated_oos"] == "NO", r["slot_id"]
+                assert r["certification_state"] in {
+                    "IMPLEMENTED",
+                    "UNIT_TESTED",
+                    "REAL_DATA_TESTED",
+                }, r["slot_id"]
+            else:
+                assert r["validation_status"] == "NOT_VALIDATED"
+                assert r["training_status"] == "NOT_TRAINED"
+                assert r["scientifically_validated_oos"] == "NO"
+                assert r["hard_tested"] == "NO"
+                assert r["real_data_tested"] == "NO"
+                assert r["certification_state"] in {"IMPLEMENTED", "UNIT_TESTED"}
 
 
 def test_pr9_audit_does_not_overclaim_scientific_validation():
