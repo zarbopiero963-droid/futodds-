@@ -1,0 +1,80 @@
+{
+  "schema": "FUTODDS_PROFILE_FILTER_REPORT/v1",
+  "timezone": "Europe/Rome (CET, UTC+1) for reporting; kickoff timestamps stored in UTC",
+  "total_rows": 272119,
+  "unique_match_keys_kickoff_home_away": 271348,
+  "duplicate_extra_rows_excluded_from_history_and_eval": 771,
+  "duplicate_match_keys": 705,
+  "tbc_rows": 13,
+  "tbc_rows_excluded_from_history_and_eval": 13,
+  "status_counts": {
+    "FT": 258571,
+    "NS": 8569,
+    "FT_PEN": 1580,
+    "POSTPONED": 1470,
+    "AWAITING_UPDATES": 589,
+    "AET": 439,
+    "CANCELLED": 270,
+    "HT": 263,
+    "ABANDONED": 77,
+    "AWARDED": 76,
+    "TBA": 68,
+    "INTERRUPTED": 49,
+    "LIVE": 41,
+    "DELAYED": 17,
+    "PEN_BREAK": 15,
+    "POSTP": 9,
+    "SUSPENDED": 9,
+    "CANCELED": 3,
+    "CANCL": 2,
+    "Deleted": 1,
+    "BREAK": 1
+  },
+  "finished_ft_rows": 258571,
+  "finished_ft_with_integer_goals": 258517,
+  "history_and_eval_eligible_primary_ft": 257901,
+  "excluded_aet_from_history_and_eval": 439,
+  "excluded_ft_pen_from_history_and_eval": 1580,
+  "excluded_awarded_from_history_and_eval": 76,
+  "notes": [
+    "History and evaluation use only status==FT primary rows with non-negative integer goals and non-TBC team names.",
+    "AET, FT_PEN and AWARDED are excluded because stored goals may include extra time or official awards, which would distort 90-minute markets.",
+    "NS, POSTPONED, CANCELLED, HT, LIVE and other incomplete statuses are excluded from history updates and from target evaluation.",
+    "Duplicate (kickoff, home, away) rows (same score, different odds) are retained in the lossless compact extract; only the first row after a stable sort is used for history and evaluation.",
+    "Match-level shots and xG are not present in CSV_MASTER result columns; profile shot/xG means are therefore NaN (documented, not imputed).",
+    "Zero-leakage rule: features for match m use only kickoff < t_m.",
+    "CSV id_betfair is a distinct identifier namespace from Parquet event_id and API fixture_id; those keys are never joined or equated.",
+    "id_betfair is not used as the unique match key (colliding values can refer to different fixtures, or to NS+FT copies of one fixture)."
+  ],
+  "artifacts": {
+    "matches_prepared": "/workspace/futodds/science_bench/outputs/matches_prepared.parquet",
+    "team_profiles_prematch": "/workspace/futodds/science_bench/outputs/team_profiles_prematch.parquet",
+    "league_profiles_prematch": "/workspace/futodds/science_bench/outputs/league_profiles_prematch.parquet",
+    "team_rows": 13061712,
+    "league_rows": 272119,
+    "team_bytes": 169017951,
+    "league_bytes": 11265554,
+    "expected_team_rows": 13061712
+  },
+  "kickoff_utc": {
+    "column": "kickoff",
+    "timezone": "UTC",
+    "rule": "computed PRE-MATCH features for match m use only finished matches with kickoff_utc < t_m (strict). Same-kickoff matches never observe each other."
+  },
+  "identifier_namespaces": {
+    "policy": "CSV id_betfair, Parquet event_id and API fixture_id are distinct namespaces and are never joined or equated.",
+    "match_key": "csv.kickoff_home_away (kickoff_utc|home|away)",
+    "id_betfair": "csv.id_betfair only; not a unique match key; never joined to parquet.event_id or api.fixture_id",
+    "example_non_equivalence": {
+      "csv.id_betfair": "34759166",
+      "api.fixture_id_or_parquet.event_id": "9568409"
+    }
+  },
+  "collision_handling": {
+    "date_time_home_away_reference_count": 706,
+    "duplicate_match_keys_kickoff_home_away": 705,
+    "duplicate_extra_rows_excluded": 771,
+    "id_betfair_inzip_colliding_groups_reference": 335,
+    "policy": "Only is_primary rows (first of each match_key after a stable sort) enter history and evaluation. Non-primary rows cannot leak across walk-forward splits or inflate n."
+  }
+}

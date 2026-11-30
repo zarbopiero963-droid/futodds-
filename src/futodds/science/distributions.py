@@ -377,3 +377,178 @@ def score_matrix_from_lambdas(
             lam1, lam2, covariance, max_goals, renormalize=renormalize
         )
     raise DistributionError(f"unknown score model {model!r}")
+
+
+
+def skellam_pmf(k: ArrayLike, mu1: ArrayLike, mu2: ArrayLike) -> NDArray[np.floating]:
+    """P(K=k) for K = X-Y, X~Poisson(μ1), Y~Poisson(μ2), independent.
+
+    Uses I_|k|(2√(μ1 μ2)) * exp(-(μ1+μ2)) * (μ1/μ2)^{k/2}.
+    """
+    from scipy.special import iv
+
+    k_arr = np.asarray(k)
+    mu1_arr = _as_float_array(mu1)
+    mu2_arr = _as_float_array(mu2)
+    _require_non_negative("mu1", np.where(np.isnan(mu1_arr), 0, mu1_arr))
+    _require_non_negative("mu2", np.where(np.isnan(mu2_arr), 0, mu2_arr))
+    k_b, m1_b, m2_b = np.broadcast_arrays(k_arr, mu1_arr, mu2_arr)
+    out = np.full(k_b.shape, np.nan, dtype=float)
+    valid = np.isfinite(m1_b) & np.isfinite(m2_b)
+    # k must be integer-valued
+    k_flat = np.asarray(k_b, dtype=float)
+    intish = np.isfinite(k_flat) & np.isclose(k_flat, np.round(k_flat), atol=1e-12)
+    valid = valid & intish
+    if not np.any(valid):
+        return out
+    kk = np.round(k_flat[valid]).astype(int)
+    a = m1_b[valid]
+    b = m2_b[valid]
+    part = np.zeros(kk.shape, dtype=float)
+    both0 = (a == 0) & (b == 0)
+    part[both0] = (kk[both0] == 0).astype(float)
+    rest = ~both0
+    if np.any(rest):
+        aa, bb, kv = a[rest], b[rest], kk[rest]
+        # Handle zeros carefully
+        term = np.zeros(kv.shape, dtype=float)
+        mask_a0 = aa == 0
+        mask_b0 = bb == 0
+        mask_nz = ~mask_a0 & ~mask_b0
+        # If mu1=0, K = -Y, P(K=k)=Poisson(mu2).pmf(-k) for k<=0
+        if np.any(mask_a0):
+            kn = kv[mask_a0]
+            out_a = np.zeros(kn.shape, dtype=float)
+            ok = kn <= 0
+            if np.any(ok):
+                out_a[ok] = poisson_pmf(-kn[ok], bb[mask_a0][ok])
+            term[mask_a0] = out_a
+        if np.any(mask_b0):
+            kn = kv[mask_b0]
+            out_b = np.zeros(kn.shape, dtype=float)
+            ok = kn >= 0
+            if np.any(ok):
+                out_b[ok] = poisson_pmf(kn[ok], aa[mask_b0][ok])
+            term[mask_b0] = out_b
+        if np.any(mask_nz):
+            aa2, bb2, kv2 = aa[mask_nz], bb[mask_nz], kv[mask_nz]
+            arg = 2.0 * np.sqrt(aa2 * bb2)
+            bess = iv(np.abs(kv2).astype(float), arg)
+            ratio = np.exp(0.5 * kv2 * (np.log(aa2) - np.log(bb2)))
+            term[mask_nz] = bess * np.exp(-(aa2 + bb2)) * ratio
+        part[rest] = term
+    out[valid] = part
+    return out
+
+
+def zero_inflated_poisson_pmf(k: ArrayLike, lam: ArrayLike, pi: ArrayLike) -> NDArray[np.floating]:
+    """ZIP: P(0)=π+(1-π)e^{-λ}; P(k)= (1-π) Poisson(k|λ) for k>0. π∈[0,1]."""
+    k_arr = np.asarray(k)
+    lam_arr = _as_float_array(lam)
+    pi_arr = _as_float_array(pi)
+    _require_non_negative("lam", np.where(np.isnan(lam_arr), 0, lam_arr))
+    if np.any((pi_arr < 0) | (pi_arr > 1) & np.isfinite(pi_arr)):
+        bad = pi_arr[np.isfinite(pi_arr) & ((pi_arr < 0) | (pi_arr > 1))]
+        if bad.size:
+            raise DistributionError("pi must be in [0, 1]")
+    k_b, l_b, p_b = np.broadcast_arrays(k_arr, lam_arr, pi_arr)
+    poiss = poisson_pmf(k_b, l_b)
+    k_f = np.asarray(k_b, dtype=float)
+    is_zero = np.isclose(k_f, 0.0, atol=1e-12)
+    out = (1.0 - p_b) * poiss
+    out = np.where(is_zero, p_b + out, out)
+    out = np.where(np.isfinite(l_b) & np.isfinite(p_b), out, np.nan)
+    return out
+
+
+def independent_negative_binomial_score_matrix(
+    mu_home: float,
+    mu_away: float,
+    alpha_home: float,
+    alpha_away: float,
+    max_goals: int = 10,
+    *,
+    renormalize: bool = True,
+) -> tuple[NDArray[np.floating], float]:
+    """Independent Gamma-Poisson / NegBin joint score matrix."""
+    _check_lambda_pair(mu_home, mu_away, max_goals)
+    if alpha_home < 0 or alpha_away < 0 or not math.isfinite(alpha_home) or not math.isfinite(alpha_away):
+        raise DistributionError("alpha parameters must be finite and >= 0")
+    ks = np.arange(0, max_goals + 1)
+    ph = negative_binomial_pmf(ks, mu_home, alpha_home)
+    pa = negative_binomial_pmf(ks, mu_away, alpha_away)
+    mat = np.outer(ph, pa)
+    tail = max(0.0, 1.0 - float(mat.sum()))
+    if renormalize:
+        s = float(mat.sum())
+        if s <= 0:
+            raise DistributionError("negative binomial score matrix has zero mass")
+        mat = mat / s
+    return mat, tail
+
+
+# Correct-score reporting grid: 0-0..4-4 plus any-other home/away/draw.
+CS_EXACT_MAX = 4
+CS_LABELS: tuple[str, ...] = tuple(
+    f"{h}-{a}" for h in range(CS_EXACT_MAX + 1) for a in range(CS_EXACT_MAX + 1)
+) + ("AOH", "AOA", "AOD")
+
+
+def correct_score_grid_from_matrix(matrix: ArrayLike) -> NDArray[np.floating]:
+    """Collapse a joint score matrix onto the 0-0..4-4 + AOH/AOA/AOD grid (28 bins)."""
+    mat = np.asarray(matrix, dtype=float)
+    if mat.ndim != 2 or mat.shape[0] < 1 or mat.shape[1] < 1:
+        raise DistributionError("matrix must be a 2-d score array")
+    if np.any(mat < -1e-12):
+        raise DistributionError("score matrix cannot contain negative probabilities")
+    out = np.zeros(len(CS_LABELS), dtype=float)
+    hmax, amax = mat.shape
+    for h in range(min(hmax, CS_EXACT_MAX + 1)):
+        for a in range(min(amax, CS_EXACT_MAX + 1)):
+            out[h * (CS_EXACT_MAX + 1) + a] = mat[h, a]
+    aoh = aoa = aod = 0.0
+    for h in range(hmax):
+        for a in range(amax):
+            if h <= CS_EXACT_MAX and a <= CS_EXACT_MAX:
+                continue
+            if h > a:
+                aoh += mat[h, a]
+            elif h < a:
+                aoa += mat[h, a]
+            else:
+                aod += mat[h, a]
+    out[25] = aoh
+    out[26] = aoa
+    out[27] = aod
+    s = float(out.sum())
+    if s <= 0:
+        raise DistributionError("correct-score grid has zero mass")
+    return out / s
+
+
+def correct_score_outcome_index(home_goals: int, away_goals: int) -> int:
+    """Return the 28-bin index of an observed full-time score."""
+    if home_goals < 0 or away_goals < 0:
+        raise DistributionError("goals must be >= 0")
+    if home_goals <= CS_EXACT_MAX and away_goals <= CS_EXACT_MAX:
+        return int(home_goals * (CS_EXACT_MAX + 1) + away_goals)
+    if home_goals > away_goals:
+        return 25
+    if home_goals < away_goals:
+        return 26
+    return 27
+
+
+def team_goal_pmf(mu: float, *, model: str = "poisson", alpha: float = 0.0, max_goals: int = 10) -> NDArray[np.floating]:
+    """Marginal team goal PMF on 0..max_goals (renormalized truncated)."""
+    if model not in {"poisson", "negbin", "gamma_poisson"}:
+        raise DistributionError(f"unknown team goal model {model!r}")
+    ks = np.arange(0, max_goals + 1)
+    if model == "poisson":
+        p = poisson_pmf(ks, mu)
+    else:
+        p = negative_binomial_pmf(ks, mu, alpha)
+    s = float(np.sum(p))
+    if s <= 0:
+        raise DistributionError("team goal PMF has zero mass")
+    return p / s

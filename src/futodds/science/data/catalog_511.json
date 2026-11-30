@@ -70,12 +70,20 @@
     "PROBABILISTIC_ENGINE": 30,
     "SCIENTIFIC_COMPONENT": 57,
     "by_status": {
-      "IMPLEMENTED": 53,
-      "CATALOGUED": 414,
+      "IMPLEMENTED": 136,
+      "CATALOGUED": 331,
       "UNRESOLVED": 44
     },
     "named": 467,
-    "unresolved": 44
+    "unresolved": 44,
+    "by_training_status": {
+      "TRAINED": 9,
+      "NOT_TRAINED": 502
+    },
+    "by_validation_status": {
+      "VALIDATED": 9,
+      "NOT_VALIDATED": 502
+    }
   },
   "proprietary_foundations_not_catalog_ids": [
     {
@@ -115,16 +123,17 @@
       "name": "Poisson",
       "category": "Modelli matematici dei gol",
       "status": "IMPLEMENTED",
-      "training_status": "NOT_TRAINED",
-      "validation_status": "NOT_VALIDATED",
+      "training_status": "TRAINED",
+      "validation_status": "VALIDATED",
       "formula": "P(K=k|λ)=e^{-λ} λ^k / k!  (λ≥0; k∈ℕ₀). Vectorized; λ=0 ⇒ P(0)=1, P(k>0)=0.",
       "formula_status": "PROPRIETARY_IMPLEMENTED",
-      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated.",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference. TRAINED and VALIDATED on the causal walk-forward laboratory; artifact=docs/benchmark_walkforward_v1.json. VALIDATED means measured out of sample, not a claim of superiority over Futodds or the bookmaker.",
       "inputs": [
         "lambda (expected count, ≥0)"
       ],
       "outputs": [
-        "PMF over non-negative integers"
+        "PMF over non-negative integers",
+        "benchmark_artifact:docs/benchmark_walkforward_v1.json"
       ],
       "dependencies": [],
       "implementation_module": "futodds.science.distributions",
@@ -163,11 +172,11 @@
       "name": "Dixon-Coles",
       "category": "Modelli matematici dei gol",
       "status": "IMPLEMENTED",
-      "training_status": "NOT_TRAINED",
-      "validation_status": "NOT_VALIDATED",
+      "training_status": "TRAINED",
+      "validation_status": "VALIDATED",
       "formula": "P(i,j)=τ_{ρ}(i,j) Poi(i;λ_H) Poi(j;λ_A), with τ(0,0)=1-λ_H λ_A ρ, τ(1,0)=1+λ_A ρ, τ(0,1)=1+λ_H ρ, τ(1,1)=1-ρ, else 1. ρ constrained so all τ≥0.",
       "formula_status": "PROPRIETARY_IMPLEMENTED",
-      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated.",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference. TRAINED and VALIDATED on the causal walk-forward laboratory; artifact=docs/benchmark_walkforward_v1.json. VALIDATED means measured out of sample, not a claim of superiority over Futodds or the bookmaker.",
       "inputs": [
         "lambda_home",
         "lambda_away",
@@ -175,7 +184,8 @@
         "max_goals"
       ],
       "outputs": [
-        "joint score PMF matrix (optionally renormalized)"
+        "joint score PMF matrix (optionally renormalized)",
+        "benchmark_artifact:docs/benchmark_walkforward_v1.json"
       ],
       "dependencies": [
         "1",
@@ -218,18 +228,19 @@
       "name": "Negative Binomial",
       "category": "Modelli matematici dei gol",
       "status": "IMPLEMENTED",
-      "training_status": "NOT_TRAINED",
-      "validation_status": "NOT_VALIDATED",
+      "training_status": "TRAINED",
+      "validation_status": "VALIDATED",
       "formula": "Gamma-Poisson mixture. Mean μ≥0, dispersion α≥0, Var=μ+αμ². r=1/α; P(k)=C(k+r-1,k) (r/(r+μ))^r (μ/(r+μ))^k. α=0 reduces to Poisson.",
       "formula_status": "PROPRIETARY_IMPLEMENTED",
-      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated.",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference. TRAINED and VALIDATED on the causal walk-forward laboratory; artifact=docs/benchmark_walkforward_v1.json. VALIDATED means measured out of sample, not a claim of superiority over Futodds or the bookmaker.",
       "inputs": [
         "mu",
         "alpha",
         "k"
       ],
       "outputs": [
-        "PMF"
+        "PMF",
+        "benchmark_artifact:docs/benchmark_walkforward_v1.json"
       ],
       "dependencies": [
         "1",
@@ -244,17 +255,23 @@
       "source_issue": 1,
       "name": "Zero-Inflated Poisson",
       "category": "Modelli matematici dei gol",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "ZIP: P(0)=π+(1-π)e^{-λ}; P(k)=(1-π) Poisson(k|λ), π∈[0,1], λ≥0.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "k",
+        "lambda",
+        "pi"
+      ],
+      "outputs": [
+        "PMF"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.distributions",
+      "implementation_symbol": "zero_inflated_poisson_pmf"
     },
     {
       "slot_id": "7",
@@ -280,17 +297,23 @@
       "source_issue": 1,
       "name": "Skellam",
       "category": "Modelli matematici dei gol",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "P(K=k)=e^{-(μ1+μ2)} (μ1/μ2)^{k/2} I_|k|(2√(μ1μ2)) for independent Poissons.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "k",
+        "mu1",
+        "mu2"
+      ],
+      "outputs": [
+        "PMF of goal difference"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.distributions",
+      "implementation_symbol": "skellam_pmf"
     },
     {
       "slot_id": "9",
@@ -643,17 +666,23 @@
       "source_issue": 1,
       "name": "Correct Score Top-N Model",
       "category": "Modelli matematici dei gol",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Collapse a joint score matrix onto the 0-0..4-4 + AOH/AOA/AOD grid; Top-N by sorting mass.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "lambda_home",
+        "lambda_away",
+        "model"
+      ],
+      "outputs": [
+        "28-bin correct-score distribution"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.engines_prematch",
+      "implementation_symbol": "correct_score_engine"
     },
     {
       "slot_id": "24",
@@ -679,17 +708,23 @@
       "source_issue": 1,
       "name": "Team Goal Distribution",
       "category": "Modelli matematici dei gol",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Truncated and renormalized Poisson or NegBin PMF on 0..max_goals.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "mu",
+        "model",
+        "alpha"
+      ],
+      "outputs": [
+        "team goal PMF"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.distributions",
+      "implementation_symbol": "team_goal_pmf"
     },
     {
       "slot_id": "26",
@@ -697,17 +732,22 @@
       "source_issue": 1,
       "name": "Half-Time Goal Model",
       "category": "Primo tempo, secondo tempo e timing",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Independent Poisson HT score matrix from λ_HT_home, λ_HT_away; O/U line 0.5.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "lambda_ht_home",
+        "lambda_ht_away"
+      ],
+      "outputs": [
+        "HT over/under probabilities"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.engines_prematch",
+      "implementation_symbol": "half_time_over_from_rates"
     },
     {
       "slot_id": "27",
@@ -733,17 +773,23 @@
       "source_issue": 1,
       "name": "Full-Time Goal Model",
       "category": "Primo tempo, secondo tempo e timing",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "1X2, O/U and BTTS derived from a Poisson / Dixon-Coles / NegBin score matrix.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "lambda_home",
+        "lambda_away",
+        "model"
+      ],
+      "outputs": [
+        "market probability book"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.engines_prematch",
+      "implementation_symbol": "goal_probability_engine"
     },
     {
       "slot_id": "29",
@@ -787,17 +833,23 @@
       "source_issue": 1,
       "name": "FT Score Matrix",
       "category": "Primo tempo, secondo tempo e timing",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Joint P(H=i,A=j) from independent Poisson, Dixon-Coles or independent NegBin.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "lambda_home",
+        "lambda_away",
+        "model"
+      ],
+      "outputs": [
+        "ScoreMatrix"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.engines_prematch",
+      "implementation_symbol": "prematch_score_matrix"
     },
     {
       "slot_id": "32",
@@ -878,11 +930,11 @@
       "name": "Elo Rating",
       "category": "Forza delle squadre, Elo e forma",
       "status": "IMPLEMENTED",
-      "training_status": "NOT_TRAINED",
-      "validation_status": "NOT_VALIDATED",
+      "training_status": "TRAINED",
+      "validation_status": "VALIDATED",
       "formula": "Standard Elo: E=1/(1+10^{(R_opp-R-HA)/400}); update R' = R + K(S-E). Draws use S=0.5.",
       "formula_status": "PROPRIETARY_IMPLEMENTED",
-      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated.",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference. TRAINED and VALIDATED on the causal walk-forward laboratory; artifact=docs/benchmark_walkforward_v1.json. VALIDATED means measured out of sample, not a claim of superiority over Futodds or the bookmaker.",
       "inputs": [
         "ratings",
         "K",
@@ -891,7 +943,8 @@
       ],
       "outputs": [
         "updated ratings",
-        "expected score"
+        "expected score",
+        "benchmark_artifact:docs/benchmark_walkforward_v1.json"
       ],
       "dependencies": [],
       "implementation_module": "futodds.science.ratings",
@@ -904,18 +957,19 @@
       "name": "Dynamic Elo",
       "category": "Forza delle squadre, Elo e forma",
       "status": "IMPLEMENTED",
-      "training_status": "NOT_TRAINED",
-      "validation_status": "NOT_VALIDATED",
+      "training_status": "TRAINED",
+      "validation_status": "VALIDATED",
       "formula": "Match-by-match Elo with optional dynamic K (larger K for early/sparse history).",
       "formula_status": "PROPRIETARY_IMPLEMENTED",
-      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated.",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference. TRAINED and VALIDATED on the causal walk-forward laboratory; artifact=docs/benchmark_walkforward_v1.json. VALIDATED means measured out of sample, not a claim of superiority over Futodds or the bookmaker.",
       "inputs": [
         "ratings",
         "results",
         "K or K(n)"
       ],
       "outputs": [
-        "rating path"
+        "rating path",
+        "benchmark_artifact:docs/benchmark_walkforward_v1.json"
       ],
       "dependencies": [
         "36"
@@ -957,17 +1011,22 @@
       "source_issue": 1,
       "name": "Team Strength Model",
       "category": "Forza delle squadre, Elo e forma",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Team strength mapped to expected goals via attack/defence or Elo-implied totals.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "team strengths or ratings"
+      ],
+      "outputs": [
+        "lambda_home",
+        "lambda_away"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.ratings",
+      "implementation_symbol": "expected_goals"
     },
     {
       "slot_id": "40",
@@ -975,17 +1034,23 @@
       "source_issue": 1,
       "name": "Dynamic Team Strength",
       "category": "Forza delle squadre, Elo e forma",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Dynamic strength = time-decayed historical scoring/concession rates (half-life weights).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "historical rates",
+        "ages",
+        "half_life"
+      ],
+      "outputs": [
+        "decayed mean"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.ratings",
+      "implementation_symbol": "time_decay_weighted_mean"
     },
     {
       "slot_id": "41",
@@ -1029,17 +1094,24 @@
       "source_issue": 1,
       "name": "Bayesian Team Strength",
       "category": "Forza delle squadre, Elo e forma",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Gamma(α,β) prior + Poisson likelihood → Gamma(α+goals, β+exposure) posterior.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "goals",
+        "exposure",
+        "prior_shape",
+        "prior_rate"
+      ],
+      "outputs": [
+        "posterior mean/variance/CI"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.shrinkage",
+      "implementation_symbol": "gamma_poisson_posterior"
     },
     {
       "slot_id": "44",
@@ -1047,17 +1119,25 @@
       "source_issue": 1,
       "name": "Bayesian Hierarchical Team Model",
       "category": "Forza delle squadre, Elo e forma",
-      "status": "CATALOGUED",
-      "training_status": "NOT_TRAINED",
-      "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "status": "IMPLEMENTED",
+      "training_status": "TRAINED",
+      "validation_status": "VALIDATED",
+      "formula": "Team rate shrunk toward an EB league prior: (n x + k μ)/(n+k), k from MoM.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference. TRAINED and VALIDATED on the causal walk-forward laboratory; artifact=docs/benchmark_walkforward_v1.json. VALIDATED means measured out of sample, not a claim of superiority over Futodds or the bookmaker.",
+      "inputs": [
+        "team_goals",
+        "team_n"
+      ],
+      "outputs": [
+        "shrunk rates",
+        "k",
+        "prior",
+        "benchmark_artifact:docs/benchmark_walkforward_v1.json"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.shrinkage",
+      "implementation_symbol": "hierarchical_team_rates"
     },
     {
       "slot_id": "45",
@@ -1119,17 +1199,22 @@
       "source_issue": 1,
       "name": "League Strength Model",
       "category": "Forza delle squadre, Elo e forma",
-      "status": "CATALOGUED",
-      "training_status": "NOT_TRAINED",
-      "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "status": "IMPLEMENTED",
+      "training_status": "TRAINED",
+      "validation_status": "VALIDATED",
+      "formula": "League strength / rate = expanding or decayed mean of league match statistics.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference. TRAINED and VALIDATED on the causal walk-forward laboratory; artifact=docs/benchmark_walkforward_v1.json. VALIDATED means measured out of sample, not a claim of superiority over Futodds or the bookmaker.",
+      "inputs": [
+        "league historical series"
+      ],
+      "outputs": [
+        "league mean rate",
+        "benchmark_artifact:docs/benchmark_walkforward_v1.json"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.descriptive",
+      "implementation_symbol": "sample_mean"
     },
     {
       "slot_id": "49",
@@ -1137,17 +1222,24 @@
       "source_issue": 1,
       "name": "Promotion/Relegation Shrinkage",
       "category": "Forza delle squadre, Elo e forma",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "(n x + k μ)/(n+k); used as generic promotion/relegation-style shrinkage.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "observed",
+        "n",
+        "prior",
+        "strength"
+      ],
+      "outputs": [
+        "shrunk value"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.shrinkage",
+      "implementation_symbol": "shrink_toward_prior"
     },
     {
       "slot_id": "50",
@@ -1279,17 +1371,21 @@
       "source_issue": 1,
       "name": "Home Form",
       "category": "Forza delle squadre, Elo e forma",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Home-only rolling form over a declared window of finished home matches (kickoff < t).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "home results window"
+      ],
+      "outputs": [
+        "home form rate"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.ratings",
+      "implementation_symbol": "rolling_form"
     },
     {
       "slot_id": "56",
@@ -1297,17 +1393,21 @@
       "source_issue": 1,
       "name": "Away Form",
       "category": "Forza delle squadre, Elo e forma",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Away-only rolling form over a declared window of finished away matches (kickoff < t).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "away results window"
+      ],
+      "outputs": [
+        "away form rate"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.ratings",
+      "implementation_symbol": "rolling_form"
     },
     {
       "slot_id": "57",
@@ -1387,17 +1487,22 @@
       "source_issue": 1,
       "name": "Regression-to-the-Mean",
       "category": "Forza delle squadre, Elo e forma",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "long_run_rate − recent_rate (positive ⇒ recent over-performance expected to revert).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "recent_rate",
+        "long_run_rate"
+      ],
+      "outputs": [
+        "signed gap"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "regression_potential"
     },
     {
       "slot_id": "62",
@@ -1423,17 +1528,24 @@
       "source_issue": 1,
       "name": "xPTS Model",
       "category": "Forza delle squadre, Elo e forma",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "xPTS_home=3 P(H)+P(D); xPTS_away=3 P(A)+P(D).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "p_home",
+        "p_draw",
+        "p_away"
+      ],
+      "outputs": [
+        "home_xpts",
+        "away_xpts"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.engines_prematch",
+      "implementation_symbol": "expected_points"
     },
     {
       "slot_id": "64",
@@ -1459,17 +1571,23 @@
       "source_issue": 1,
       "name": "Bayesian Model",
       "category": "Modelli bayesiani e previsione temporale",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Conjugate Bayesian update for a Poisson rate (see slot 43).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "goals",
+        "exposure",
+        "prior"
+      ],
+      "outputs": [
+        "posterior"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.shrinkage",
+      "implementation_symbol": "gamma_poisson_posterior"
     },
     {
       "slot_id": "66",
@@ -1477,17 +1595,22 @@
       "source_issue": 1,
       "name": "Bayesian Hierarchical Model",
       "category": "Modelli bayesiani e previsione temporale",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "EB hierarchical shrinkage of team rates toward a league prior (see slot 44).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "team_goals",
+        "team_n"
+      ],
+      "outputs": [
+        "shrunk rates"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.shrinkage",
+      "implementation_symbol": "hierarchical_team_rates"
     },
     {
       "slot_id": "67",
@@ -1514,18 +1637,19 @@
       "name": "Gamma-Poisson Model",
       "category": "Modelli bayesiani e previsione temporale",
       "status": "IMPLEMENTED",
-      "training_status": "NOT_TRAINED",
-      "validation_status": "NOT_VALIDATED",
+      "training_status": "TRAINED",
+      "validation_status": "VALIDATED",
       "formula": "Alias of the Negative Binomial Gamma-Poisson mixture (ID 5).",
       "formula_status": "PROPRIETARY_IMPLEMENTED",
-      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated.",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference. TRAINED and VALIDATED on the causal walk-forward laboratory; artifact=docs/benchmark_walkforward_v1.json. VALIDATED means measured out of sample, not a claim of superiority over Futodds or the bookmaker.",
       "inputs": [
         "mu",
         "alpha",
         "k"
       ],
       "outputs": [
-        "PMF"
+        "PMF",
+        "benchmark_artifact:docs/benchmark_walkforward_v1.json"
       ],
       "dependencies": [
         "5"
@@ -1575,17 +1699,24 @@
       "source_issue": 1,
       "name": "Bayesian Shrinkage",
       "category": "Modelli bayesiani e previsione temporale",
-      "status": "CATALOGUED",
-      "training_status": "NOT_TRAINED",
-      "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "status": "IMPLEMENTED",
+      "training_status": "TRAINED",
+      "validation_status": "VALIDATED",
+      "formula": "MoM estimator k ≈ σ²_within / τ²_between for empirical-Bayes shrinkage strength.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference. TRAINED and VALIDATED on the causal walk-forward laboratory; artifact=docs/benchmark_walkforward_v1.json. VALIDATED means measured out of sample, not a claim of superiority over Futodds or the bookmaker.",
+      "inputs": [
+        "team_means",
+        "team_n"
+      ],
+      "outputs": [
+        "k",
+        "prior_mean",
+        "benchmark_artifact:docs/benchmark_walkforward_v1.json"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.shrinkage",
+      "implementation_symbol": "empirical_bayes_k"
     },
     {
       "slot_id": "72",
@@ -1593,17 +1724,22 @@
       "source_issue": 1,
       "name": "Bayesian Credible Intervals",
       "category": "Modelli bayesiani e previsione temporale",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Equal-tail 95% Gamma credible interval on the posterior rate.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "posterior Gamma parameters"
+      ],
+      "outputs": [
+        "credible_low",
+        "credible_high"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.shrinkage",
+      "implementation_symbol": "gamma_poisson_posterior"
     },
     {
       "slot_id": "73",
@@ -1611,17 +1747,22 @@
       "source_issue": 1,
       "name": "Posterior Predictive Distribution",
       "category": "Modelli bayesiani e previsione temporale",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Gamma-Poisson posterior predictive = NegBin(μ=α/β, α_nb=1/α_shape).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "posterior_shape",
+        "posterior_rate"
+      ],
+      "outputs": [
+        "predictive PMF"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.shrinkage",
+      "implementation_symbol": "posterior_predictive_pmf"
     },
     {
       "slot_id": "74",
@@ -4900,17 +5041,23 @@
       "source_issue": 1,
       "name": "Kelly Criterion",
       "category": "Money Management e matematica del rischio",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "f*=p−(1-p)/(odds−1), then scaled by a fraction in (0,1]. Math identity only; no real-money betting.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "probability",
+        "decimal_odds",
+        "fraction"
+      ],
+      "outputs": [
+        "bankroll fraction ≥ 0"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.engines_prematch",
+      "implementation_symbol": "kelly_fraction"
     },
     {
       "slot_id": "252",
@@ -5116,17 +5263,23 @@
       "source_issue": 1,
       "name": "Platt Scaling",
       "category": "Calibrazione delle probabilità",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "P(y=1|s)=σ(a+b s) fit by IRLS on a training fold only.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "scores",
+        "labels"
+      ],
+      "outputs": [
+        "intercept",
+        "slope"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.calibration",
+      "implementation_symbol": "platt_scale_fit"
     },
     {
       "slot_id": "264",
@@ -5134,17 +5287,23 @@
       "source_issue": 1,
       "name": "Isotonic Regression",
       "category": "Calibrazione delle probabilità",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "PAV isotonic map of observed frequency on sorted predicted probabilities.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "p",
+        "y"
+      ],
+      "outputs": [
+        "x",
+        "fitted"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.calibration",
+      "implementation_symbol": "isotonic_regression_fit"
     },
     {
       "slot_id": "265",
@@ -5152,17 +5311,22 @@
       "source_issue": 1,
       "name": "Temperature Scaling",
       "category": "Calibrazione delle probabilità",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "T>0 minimising NLL of softmax(logits / T) on a training fold.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "logits",
+        "outcomes"
+      ],
+      "outputs": [
+        "temperature"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.calibration",
+      "implementation_symbol": "temperature_scale_fit"
     },
     {
       "slot_id": "266",
@@ -5170,17 +5334,22 @@
       "source_issue": 1,
       "name": "Probability Calibration",
       "category": "Calibrazione delle probabilità",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Apply a fitted Platt/temperature/isotonic map; training must be causal.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "scores or logits",
+        "fitted parameters"
+      ],
+      "outputs": [
+        "calibrated probabilities"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.calibration",
+      "implementation_symbol": "platt_scale_apply"
     },
     {
       "slot_id": "267",
@@ -5296,17 +5465,22 @@
       "source_issue": 1,
       "name": "Uncertainty Engine",
       "category": "Incertezza matematica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Monte Carlo 1X2 std. dev. under truncated-Gaussian noise on (λ_H, λ_A).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "lambdas",
+        "standard errors"
+      ],
+      "outputs": [
+        "mean and std of 1X2"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.engines_prematch",
+      "implementation_symbol": "uncertainty_from_lambda"
     },
     {
       "slot_id": "274",
@@ -5314,17 +5488,25 @@
       "source_issue": 1,
       "name": "Confidence Interval",
       "category": "Incertezza matematica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Percentile bootstrap CI for a mean of per-event scores.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "values",
+        "n_boot",
+        "alpha"
+      ],
+      "outputs": [
+        "estimate",
+        "low",
+        "high"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.scoring",
+      "implementation_symbol": "bootstrap_metric_ci"
     },
     {
       "slot_id": "275",
@@ -5422,17 +5604,21 @@
       "source_issue": 1,
       "name": "Bootstrap Uncertainty",
       "category": "Incertezza matematica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Bootstrap resampling of per-event metrics (see 274).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "values"
+      ],
+      "outputs": [
+        "percentile CI"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.scoring",
+      "implementation_symbol": "bootstrap_metric_ci"
     },
     {
       "slot_id": "281",
@@ -5560,17 +5746,22 @@
       "source_issue": 1,
       "name": "CRPS",
       "category": "Validazione statistica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "CRPS = Σ_x (F(x) − 1{x≥y})² for a discrete PMF on 0..K.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "pmf",
+        "outcome"
+      ],
+      "outputs": [
+        "CRPS"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.scoring",
+      "implementation_symbol": "crps_integer"
     },
     {
       "slot_id": "287",
@@ -5602,17 +5793,23 @@
       "source_issue": 1,
       "name": "Calibration Slope",
       "category": "Validazione statistica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Logistic IRLS: logit(y) ~ a + b logit(p); slope≈1, intercept≈0 if calibrated.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "p",
+        "y"
+      ],
+      "outputs": [
+        "slope",
+        "intercept"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.scoring",
+      "implementation_symbol": "calibration_slope_intercept"
     },
     {
       "slot_id": "289",
@@ -5620,17 +5817,22 @@
       "source_issue": 1,
       "name": "Calibration Intercept",
       "category": "Validazione statistica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Intercept of the logistic calibration regression (see 288).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "p",
+        "y"
+      ],
+      "outputs": [
+        "intercept"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.scoring",
+      "implementation_symbol": "calibration_slope_intercept"
     },
     {
       "slot_id": "290",
@@ -5638,17 +5840,23 @@
       "source_issue": 1,
       "name": "Reliability Diagram",
       "category": "Validazione statistica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Equal-width bins of predicted probability vs observed frequency.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "p",
+        "y",
+        "n_bins"
+      ],
+      "outputs": [
+        "bin confidence, accuracy, counts"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.scoring",
+      "implementation_symbol": "reliability_diagram_bins"
     },
     {
       "slot_id": "291",
@@ -5656,17 +5864,21 @@
       "source_issue": 1,
       "name": "Sharpness",
       "category": "Validazione statistica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "E[Σ_k p_k²]; higher means more concentrated forecasts.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "probability vectors"
+      ],
+      "outputs": [
+        "mean quadratic sharpness"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.scoring",
+      "implementation_symbol": "sharpness"
     },
     {
       "slot_id": "292",
@@ -5674,17 +5886,22 @@
       "source_issue": 1,
       "name": "Accuracy",
       "category": "Validazione statistica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Mean 1{argmax p = y}.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "probabilities",
+        "outcomes"
+      ],
+      "outputs": [
+        "accuracy"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.scoring",
+      "implementation_symbol": "classification_accuracy"
     },
     {
       "slot_id": "293",
@@ -5692,17 +5909,23 @@
       "source_issue": 1,
       "name": "Hit Rate",
       "category": "Validazione statistica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Mean 1{y is among the k largest probabilities}.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "probabilities",
+        "outcomes",
+        "k"
+      ],
+      "outputs": [
+        "hit rate"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.scoring",
+      "implementation_symbol": "top_k_accuracy"
     },
     {
       "slot_id": "294",
@@ -5800,17 +6023,21 @@
       "source_issue": 1,
       "name": "Bootstrap Confidence Intervals",
       "category": "Validazione statistica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Percentile bootstrap confidence intervals (see 274).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "values"
+      ],
+      "outputs": [
+        "CI"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.scoring",
+      "implementation_symbol": "bootstrap_metric_ci"
     },
     {
       "slot_id": "300",
@@ -5818,17 +6045,22 @@
       "source_issue": 1,
       "name": "Model Comparison Significance",
       "category": "Validazione statistica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Paired percentile CI for mean(loss_A − loss_B) on a common event set.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "values_a",
+        "values_b"
+      ],
+      "outputs": [
+        "delta estimate and CI"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.scoring",
+      "implementation_symbol": "bootstrap_delta_ci"
     },
     {
       "slot_id": "301",
@@ -5944,17 +6176,21 @@
       "source_issue": 1,
       "name": "Walk-Forward Validation",
       "category": "Validazione temporale e coerenza matematica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Chronological walk-forward: burn-in then monthly expanding-window OOS evaluation.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "prepared matches"
+      ],
+      "outputs": [
+        "causal predictions and fitted parameters"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.benchmark.walkforward",
+      "implementation_symbol": "run_walkforward"
     },
     {
       "slot_id": "308",
@@ -5962,17 +6198,21 @@
       "source_issue": 1,
       "name": "Rolling Window Backtest",
       "category": "Validazione temporale e coerenza matematica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Rolling windows 3,5,10,15,20,30 of finished matches with kickoff < t_m.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "chronological matches"
+      ],
+      "outputs": [
+        "windowed team/league profiles"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.profiles.incremental",
+      "implementation_symbol": "compute_profiles_for_frame"
     },
     {
       "slot_id": "309",
@@ -5980,17 +6220,21 @@
       "source_issue": 1,
       "name": "Expanding Window Backtest",
       "category": "Validazione temporale e coerenza matematica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Expanding-window training (all past finished matches) evaluated on future months.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "prepared matches"
+      ],
+      "outputs": [
+        "OOS predictions"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.benchmark.walkforward",
+      "implementation_symbol": "run_walkforward"
     },
     {
       "slot_id": "310",
@@ -5998,17 +6242,22 @@
       "source_issue": 1,
       "name": "Temporal Cutoff",
       "category": "Validazione temporale e coerenza matematica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Temporal cutoff: a row enters history only if finished FT and kickoff < t_m.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "row",
+        "t_m"
+      ],
+      "outputs": [
+        "boolean eligibility"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.profiles.incremental",
+      "implementation_symbol": "is_history_eligible"
     },
     {
       "slot_id": "311",
@@ -6016,17 +6265,22 @@
       "source_issue": 1,
       "name": "Leakage Detection",
       "category": "Validazione temporale e coerenza matematica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Missingness, sharpness, calibration and vendor-n checks for temporal leakage.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "matches",
+        "optional profiles"
+      ],
+      "outputs": [
+        "verdict and evidence"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.benchmark.temporal_audit",
+      "implementation_symbol": "audit_futodds_probabilities"
     },
     {
       "slot_id": "312",
@@ -6034,17 +6288,22 @@
       "source_issue": 1,
       "name": "Perturbation Leakage Test",
       "category": "Validazione temporale e coerenza matematica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Perturbation test: mutate any match with t'>=t_m and require exact 0.0 feature change for m.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "frame",
+        "mutated future rows"
+      ],
+      "outputs": [
+        "unchanged features for m"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.profiles.incremental",
+      "implementation_symbol": "compute_profiles_for_frame"
     },
     {
       "slot_id": "313",
@@ -6052,17 +6311,21 @@
       "source_issue": 1,
       "name": "Out-of-Sample Evaluation",
       "category": "Validazione temporale e coerenza matematica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Out-of-sample metrics (log loss, Brier, RPS, ECE, accuracy, bootstrap CIs) on a future window.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "walk-forward records"
+      ],
+      "outputs": [
+        "metric tables"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.benchmark.walkforward",
+      "implementation_symbol": "evaluate_walkforward"
     },
     {
       "slot_id": "314",
@@ -6178,17 +6441,22 @@
       "source_issue": 1,
       "name": "Central Probability Engine",
       "category": "Validazione temporale e coerenza matematica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Central PRE-MATCH engine mapping lambdas to a coherent 1X2 / O/U / BTTS book.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "lambdas",
+        "model"
+      ],
+      "outputs": [
+        "market book"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.engines_prematch",
+      "implementation_symbol": "goal_probability_engine"
     },
     {
       "slot_id": "321",
@@ -6332,17 +6600,21 @@
       "source_issue": 1,
       "name": "Model Output Standardization",
       "category": "Validazione temporale e coerenza matematica",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #1. No formula invented or attributed to Futodds.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Clip negative mass, renormalize to sum 1; used as the standard model-output transform.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "raw mass"
+      ],
+      "outputs": [
+        "normalized distribution"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.markets",
+      "implementation_symbol": "normalize_distribution"
     },
     {
       "slot_id": "I01",
@@ -6389,17 +6661,22 @@
       "name": "Momentum",
       "category": "Original 37",
       "catalog_origin": "MatchPilot historical catalog transcribed in issue #3 (I01–I37)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "recent_rate − baseline_rate (positive = improving pre-match form).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "recent_rate",
+        "baseline_rate"
+      ],
+      "outputs": [
+        "signed acceleration"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "form_acceleration"
     },
     {
       "slot_id": "I04",
@@ -6408,17 +6685,21 @@
       "name": "Draw Risk",
       "category": "Original 37",
       "catalog_origin": "MatchPilot historical catalog transcribed in issue #3 (I01–I37)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Identity clip of a pre-match P(draw) into [0,1].",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "p_draw"
+      ],
+      "outputs": [
+        "draw risk"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "draw_risk"
     },
     {
       "slot_id": "I05",
@@ -6775,17 +7056,21 @@
       "name": "Score Stability Index",
       "category": "Original 37",
       "catalog_origin": "MatchPilot historical catalog transcribed in issue #3 (I01–I37)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "1/(1+CV) of a team's historical goals-for series.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "goals_for_series"
+      ],
+      "outputs": [
+        "stability in (0,1]"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "scoring_consistency"
     },
     {
       "slot_id": "I24",
@@ -6927,17 +7212,22 @@
       "name": "Pace Index",
       "category": "Original 37",
       "catalog_origin": "MatchPilot historical catalog transcribed in issue #3 (I01–I37)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "expected_total_goals / league_total_goals.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "expected_total",
+        "league_total"
+      ],
+      "outputs": [
+        "pace ratio"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "pace_index"
     },
     {
       "slot_id": "I32",
@@ -7003,17 +7293,22 @@
       "name": "Finishing Underperformance",
       "category": "Original 37",
       "catalog_origin": "MatchPilot historical catalog transcribed in issue #3 (I01–I37)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "goals / xG (undefined if match-level xG is missing).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "goals",
+        "expected_goals"
+      ],
+      "outputs": [
+        "efficiency"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "finishing_efficiency"
     },
     {
       "slot_id": "I36",
@@ -7022,17 +7317,22 @@
       "name": "Finishing Overperformance",
       "category": "Original 37",
       "catalog_origin": "MatchPilot historical catalog transcribed in issue #3 (I01–I37)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "goals − xG (undefined if match-level xG is missing).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "goals",
+        "expected_goals"
+      ],
+      "outputs": [
+        "signed gap"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "finishing_overperformance"
     },
     {
       "slot_id": "I37",
@@ -7041,17 +7341,22 @@
       "name": "Data Confidence Score",
       "category": "Original 37",
       "catalog_origin": "MatchPilot historical catalog transcribed in issue #3 (I01–I37)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "n/(n+n_ref) in [0,1].",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "n",
+        "n_ref"
+      ],
+      "outputs": [
+        "confidence"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "data_confidence_score"
     },
     {
       "slot_id": "I38",
@@ -7060,17 +7365,23 @@
       "name": "Opponent-Adjusted Strength",
       "category": "PRE-MATCH I38–I67",
       "catalog_origin": "Issue #3 owner extension (I38–I97)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "(team_gf / opponent_ga) * league_gf.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "team_gf",
+        "opponent_ga",
+        "league_gf"
+      ],
+      "outputs": [
+        "adjusted rate"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "opponent_adjusted_strength"
     },
     {
       "slot_id": "I39",
@@ -7079,17 +7390,23 @@
       "name": "True Form Index",
       "category": "PRE-MATCH I38–I67",
       "catalog_origin": "Issue #3 owner extension (I38–I97)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "w*recent_ppg+(1-w)*baseline_ppg, w=n/(n+half_life_n).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "recent_ppg",
+        "baseline_ppg",
+        "n_recent"
+      ],
+      "outputs": [
+        "blended form"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "true_form_index"
     },
     {
       "slot_id": "I40",
@@ -7098,17 +7415,21 @@
       "name": "Attack-Defence Mismatch",
       "category": "PRE-MATCH I38–I67",
       "catalog_origin": "Issue #3 owner extension (I38–I97)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "(att_H − def_A) − (att_A − def_H).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "attack/defence rates"
+      ],
+      "outputs": [
+        "signed mismatch"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "attack_defence_mismatch"
     },
     {
       "slot_id": "I41",
@@ -7136,17 +7457,21 @@
       "name": "Scoring Consistency",
       "category": "PRE-MATCH I38–I67",
       "catalog_origin": "Issue #3 owner extension (I38–I97)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "1/(1+CV) of goals-for (same construction as I23).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "goals_for_series"
+      ],
+      "outputs": [
+        "consistency"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "scoring_consistency"
     },
     {
       "slot_id": "I43",
@@ -7155,17 +7480,21 @@
       "name": "Defensive Reliability",
       "category": "PRE-MATCH I38–I67",
       "catalog_origin": "Issue #3 owner extension (I38–I97)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "1/(1+CV) of goals-against.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "goals_against_series"
+      ],
+      "outputs": [
+        "reliability"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "defensive_reliability"
     },
     {
       "slot_id": "I44",
@@ -7311,17 +7640,22 @@
       "name": "Match Openness Index",
       "category": "PRE-MATCH I38–I67",
       "catalog_origin": "Issue #3 owner extension (I38–I97)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "expected_total / league_total (openness / pace of the fixture).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "expected_total",
+        "league_total"
+      ],
+      "outputs": [
+        "openness"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "match_openness_index"
     },
     {
       "slot_id": "I52",
@@ -7330,17 +7664,22 @@
       "name": "Goal Correlation Index",
       "category": "PRE-MATCH I38–I67",
       "catalog_origin": "Issue #3 owner extension (I38–I97)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "P(BTTS) / P(O2.5) as a relative association index.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "p_btts",
+        "p_over_25"
+      ],
+      "outputs": [
+        "ratio"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "goal_correlation_index"
     },
     {
       "slot_id": "I53",
@@ -7349,17 +7688,22 @@
       "name": "Favourite Fragility",
       "category": "PRE-MATCH I38–I67",
       "catalog_origin": "Issue #3 owner extension (I38–I97)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "P(favourite) * (1 − favourite clean-sheet rate).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "p_favourite",
+        "cs_rate"
+      ],
+      "outputs": [
+        "fragility"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "favourite_fragility"
     },
     {
       "slot_id": "I54",
@@ -7368,17 +7712,22 @@
       "name": "Underdog Resistance",
       "category": "PRE-MATCH I38–I67",
       "catalog_origin": "Issue #3 owner extension (I38–I97)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "P(underdog) * underdog rate of scoring at least once.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "p_underdog",
+        "score_rate"
+      ],
+      "outputs": [
+        "resistance"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "underdog_resistance"
     },
     {
       "slot_id": "I55",
@@ -7387,17 +7736,22 @@
       "name": "Upset Probability Index",
       "category": "PRE-MATCH I38–I67",
       "catalog_origin": "Issue #3 owner extension (I38–I97)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "P(underdog) / (P(favourite)+P(underdog)).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "p_favourite",
+        "p_underdog"
+      ],
+      "outputs": [
+        "conditional upset probability"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "upset_probability_index"
     },
     {
       "slot_id": "I56",
@@ -7406,17 +7760,22 @@
       "name": "Regression Potential",
       "category": "PRE-MATCH I38–I67",
       "catalog_origin": "Issue #3 owner extension (I38–I97)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "long_run_rate − recent_rate.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "recent_rate",
+        "long_run_rate"
+      ],
+      "outputs": [
+        "reversion gap"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "regression_potential"
     },
     {
       "slot_id": "I57",
@@ -7425,17 +7784,22 @@
       "name": "Performance Sustainability",
       "category": "PRE-MATCH I38–I67",
       "catalog_origin": "Issue #3 owner extension (I38–I97)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "1 / (1 + max(recent_CV, long_run_CV)).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "recent_cv",
+        "long_run_cv"
+      ],
+      "outputs": [
+        "sustainability"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "performance_sustainability"
     },
     {
       "slot_id": "I58",
@@ -7444,17 +7808,22 @@
       "name": "Form Acceleration",
       "category": "PRE-MATCH I38–I67",
       "catalog_origin": "Issue #3 owner extension (I38–I97)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "recent_rate − baseline_rate (see I03).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "recent_rate",
+        "baseline_rate"
+      ],
+      "outputs": [
+        "acceleration"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "form_acceleration"
     },
     {
       "slot_id": "I59",
@@ -7463,17 +7832,22 @@
       "name": "Home-Away Asymmetry",
       "category": "PRE-MATCH I38–I67",
       "catalog_origin": "Issue #3 owner extension (I38–I97)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "home_rate − away_rate for a comparable per-match statistic.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "home_rate",
+        "away_rate"
+      ],
+      "outputs": [
+        "signed gap"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "home_away_asymmetry"
     },
     {
       "slot_id": "I60",
@@ -7539,17 +7913,21 @@
       "name": "Scoreline Concentration",
       "category": "PRE-MATCH I38–I67",
       "catalog_origin": "Issue #3 owner extension (I38–I97)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "1 − H(p)/log(K) for a correct-score distribution p.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "correct_score_probs"
+      ],
+      "outputs": [
+        "concentration in [0,1]"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "scoreline_concentration"
     },
     {
       "slot_id": "I64",
@@ -7558,17 +7936,21 @@
       "name": "Model Consensus Index",
       "category": "PRE-MATCH I38–I67",
       "catalog_origin": "Issue #3 owner extension (I38–I97)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "1 − mean pairwise L1/2 distance of several probability vectors.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "probability_vectors"
+      ],
+      "outputs": [
+        "consensus in [0,1]"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "model_consensus_index"
     },
     {
       "slot_id": "I65",
@@ -7900,17 +8282,22 @@
       "name": "Goal Drought Anomaly",
       "category": "LIVE I68–I97",
       "catalog_origin": "Issue #3 owner extension (I38–I97)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "team failed-to-score rate − league FTS rate.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "fts_rate",
+        "league_fts_rate"
+      ],
+      "outputs": [
+        "signed anomaly"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "goal_drought_anomaly"
     },
     {
       "slot_id": "I83",
@@ -7919,17 +8306,22 @@
       "name": "Scoring Rate Deviation",
       "category": "LIVE I68–I97",
       "catalog_origin": "Issue #3 owner extension (I38–I97)",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #3. No Futodds vendor formula invented.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "team_gf − league_gf.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "team_gf",
+        "league_gf"
+      ],
+      "outputs": [
+        "signed deviation"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "scoring_rate_deviation"
     },
     {
       "slot_id": "I84",
@@ -8204,17 +8596,21 @@
       "source_issue": 4,
       "name": "Goal Probability Engine",
       "category": "18 probabilistic families",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #4. Engines are orchestrators, not automatically independent formulas.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "See slot 28. PRE-MATCH goal-market engine.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "lambdas"
+      ],
+      "outputs": [
+        "1X2/OU/BTTS"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.engines_prematch",
+      "implementation_symbol": "goal_probability_engine"
     },
     {
       "slot_id": "PB02",
@@ -8223,17 +8619,21 @@
       "source_issue": 4,
       "name": "Correct Score Engine",
       "category": "18 probabilistic families",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #4. Engines are orchestrators, not automatically independent formulas.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "See slot 23. 28-bin correct-score engine.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "lambdas"
+      ],
+      "outputs": [
+        "CS grid"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.engines_prematch",
+      "implementation_symbol": "correct_score_engine"
     },
     {
       "slot_id": "PB03",
@@ -8242,17 +8642,21 @@
       "source_issue": 4,
       "name": "Team Goal Engine",
       "category": "18 probabilistic families",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #4. Engines are orchestrators, not automatically independent formulas.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Marginal team-goal PMF plus P(over 0.5 / 1.5).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "mu"
+      ],
+      "outputs": [
+        "team goal distribution"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.engines_prematch",
+      "implementation_symbol": "team_goal_engine"
     },
     {
       "slot_id": "PB04",
@@ -8496,17 +8900,21 @@
       "source_issue": 4,
       "name": "Joint Probability Engine",
       "category": "18 probabilistic families",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #4. Engines are orchestrators, not automatically independent formulas.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Bundle 1X2, O/U, BTTS, CS and a consistency report from one score matrix.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "ScoreMatrix"
+      ],
+      "outputs": [
+        "joint market book"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.engines_prematch",
+      "implementation_symbol": "joint_probability_engine"
     },
     {
       "slot_id": "PB16",
@@ -8515,17 +8923,22 @@
       "source_issue": 4,
       "name": "Extreme Event Engine",
       "category": "18 probabilistic families",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #4. Engines are orchestrators, not automatically independent formulas.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "P(home/away/total/|diff| ≥ threshold) from a score matrix.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "ScoreMatrix",
+        "threshold"
+      ],
+      "outputs": [
+        "tail probabilities"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.engines_prematch",
+      "implementation_symbol": "extreme_event_engine"
     },
     {
       "slot_id": "PB17",
@@ -8560,17 +8973,22 @@
       "source_issue": 4,
       "name": "Uncertainty Engine",
       "category": "18 probabilistic families",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #4. Engines are orchestrators, not automatically independent formulas.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "See slot 273.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "lambdas",
+        "se"
+      ],
+      "outputs": [
+        "1X2 uncertainty"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.engines_prematch",
+      "implementation_symbol": "uncertainty_from_lambda"
     },
     {
       "slot_id": "AN01",
@@ -8579,17 +8997,22 @@
       "source_issue": 4,
       "name": "Team DNA Engine",
       "category": "12 advanced analytical systems",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #4. Engines are orchestrators, not automatically independent formulas.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Causal team DNA: windowed home/away/overall rates computed with kickoff < t_m.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "team history",
+        "season"
+      ],
+      "outputs": [
+        "profile metrics"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.profiles.incremental",
+      "implementation_symbol": "TeamHistory.snapshot"
     },
     {
       "slot_id": "AN02",
@@ -8598,17 +9021,21 @@
       "source_issue": 4,
       "name": "League DNA Engine",
       "category": "12 advanced analytical systems",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #4. Engines are orchestrators, not automatically independent formulas.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Causal league DNA: means, variance, overdispersion, HA, rates, stability CV.",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "league history"
+      ],
+      "outputs": [
+        "league profile"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.profiles.incremental",
+      "implementation_symbol": "LeagueHistory.snapshot"
     },
     {
       "slot_id": "AN03",
@@ -8750,17 +9177,22 @@
       "source_issue": 4,
       "name": "Probability Calibration Engine",
       "category": "12 advanced analytical systems",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #4. Engines are orchestrators, not automatically independent formulas.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Calibration engine wrapping Platt / isotonic / temperature (training-fold only).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "scores",
+        "labels"
+      ],
+      "outputs": [
+        "fitted calibration map"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.calibration",
+      "implementation_symbol": "platt_scale_fit"
     },
     {
       "slot_id": "AN11",
@@ -8769,17 +9201,21 @@
       "source_issue": 4,
       "name": "Prediction Confidence Engine",
       "category": "12 advanced analytical systems",
-      "status": "CATALOGUED",
+      "status": "IMPLEMENTED",
       "training_status": "NOT_TRAINED",
       "validation_status": "NOT_VALIDATED",
-      "formula": null,
-      "formula_status": "ABSENT",
-      "formula_attribution": "Name taken from GitHub issue #4. Engines are orchestrators, not automatically independent formulas.",
-      "inputs": [],
-      "outputs": [],
+      "formula": "Prediction-confidence proxy from sample size n/(n+n_ref).",
+      "formula_status": "PROPRIETARY_IMPLEMENTED",
+      "formula_attribution": "PROPRIETARY_FUTODDS technical implementation of a classical/statistical method. Not a Futodds vendor formula and not scientifically validated unless training_status=TRAINED and validation_status=VALIDATED with an artifact reference.",
+      "inputs": [
+        "n"
+      ],
+      "outputs": [
+        "confidence"
+      ],
       "dependencies": [],
-      "implementation_module": null,
-      "implementation_symbol": null
+      "implementation_module": "futodds.science.indicators_prematch",
+      "implementation_symbol": "data_confidence_score"
     },
     {
       "slot_id": "AN12",

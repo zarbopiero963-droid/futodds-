@@ -381,7 +381,8 @@
     "MASTER is distinct from legacy derived products.",
     "CSV_MASTER folder IDs verified 2026-11-30 (Europe/Rome) after creation under FUTODDS DATA WAREHOUSE. Independent of PREMATCH_INTELLIGENCE/MASTER.",
     "CSV_MASTER lossless audit (2026-11-30 12:35:55 Europe/Rome, CET UTC+1): 25/25 ZIP MASTER_PASS, 742 daily CSV files, 272,119 rows, 545 original fields (548 including lineage), date range 2024-11-11..2026-11-30, 21,492 teams, 1,591 leagues, 185 countries. 0 schema-drift events, 0 parse anomalies, 25/25 lossless round-trips. 8 missing days inside the observed span (2026-10-11..2026-10-18). Remote Drive verification at 12:40: 25 lossless Parquet products, 25 manifests, 25 monthly audit JSON; CSV_MASTER_LOCK released; CSV_MASTER_CHECKPOINT status COMPLETED_DRIVE_VERIFIED.",
-    "CSV_MASTER/PL9 folders created 2026-11-30 (Europe/Rome CET). They hold the PRE-MATCH dictionary, registries, FEATURE_STORE (25 ZSTD parts), anomaly/gap artefacts and manifests derived from CSV MASTER only. Codex Parquet MASTER was not opened. Dictionary correction PL9-IDNS-001 (id_betfair vs event_id/fixture_id namespace split) was re-uploaded to INDEXES/PL9; the updated SHA-256 manifest was re-uploaded to MANIFEST/PL9. Integrity is SHA-256 plus a restore round-trip, not file presence or byte size alone."
+    "CSV_MASTER/PL9 folders created 2026-11-30 (Europe/Rome CET). They hold the PRE-MATCH dictionary, registries, FEATURE_STORE (25 ZSTD parts), anomaly/gap artefacts and manifests derived from CSV MASTER only. Codex Parquet MASTER was not opened. Dictionary correction PL9-IDNS-001 (id_betfair vs event_id/fixture_id namespace split) was re-uploaded to INDEXES/PL9; the updated SHA-256 manifest was re-uploaded to MANIFEST/PL9. Integrity is SHA-256 plus a restore round-trip, not file presence or byte size alone.",
+    "CSV_MASTER PL-10 audit/profile artifacts uploaded 2026-11-30 (Europe/Rome CET). Key audit files (benchmark JSON, precertification JSON, plain-text report) were re-downloaded and SHA-256-matched; see docs/pl10_drive_sha256_manifest.json. Codex Parquet MASTER was not opened. 0 API calls."
   ],
   "csv_master_status": {
     "verified_at": "2026-11-30T12:40:00+01:00",
@@ -439,6 +440,56 @@
       },
       "report_drive_id": "10iNfFvKg-Vik6T0ecj9h5qEw6EhxuLve",
       "report_drive_url": "https://drive.google.com/file/d/10iNfFvKg-Vik6T0ecj9h5qEw6EhxuLve/view"
+    }
+  },
+  "pl10_status": {
+    "verified_at": "2026-11-30T14:20:00+01:00",
+    "timezone": "Europe/Rome (CET, UTC+1)",
+    "github_pr": "#12",
+    "codex_parquet_master_untouched": true,
+    "api_calls_pl10": 0,
+    "folders": {
+      "FUTODDS DATA WAREHOUSE/CSV_MASTER/QUERY": "1ijXVZqRrpfFAIzLVhCYgPD_D4886XykQ",
+      "FUTODDS DATA WAREHOUSE/CSV_MASTER/AUDIT": "10Wiyoa4cCfCVKM44WSYg-5hLIyDt03D2"
+    },
+    "files": {
+      "QUERY/league_profiles_prematch.parquet": "1xIROOrGc1vnglcQ71ib1wmisa4LBQ6r8",
+      "QUERY/profile_filter_report.json": "110owiwsZoRtWIBrGbdMkt31JSWpTpIh5",
+      "QUERY/team_profiles_prematch_part1.parquet": "13sgfMlweYFztnkY98CMmAy3fzcUnrJf5",
+      "QUERY/team_profiles_prematch_part2.parquet": "1VuvcMSOl1hJw8h88j5LahyouR193hjAx",
+      "QUERY/team_profiles_prematch_part3.parquet": "1tMsqIUOipKPjQCJ1ZjIyFo1Iu16-2eAc",
+      "QUERY/team_profiles_prematch_DRIVE_SPLIT.json": "1NwlhCS4kA0H2Oz7IiBQoEpOyRXHRBsCT",
+      "AUDIT/benchmark_walkforward_v1.json": "1R8VqmAot-1RHMN8AXDJiDZIqoLRfabFo",
+      "AUDIT/benchmark_walkforward_v1.md": "1ju2gjYQp9x8pjfbmAJvJXVo1IHfQ_nGJ",
+      "AUDIT/benchmark_walkforward_v1_report.txt": "1Gs54QNK4EV2YU1aE3yk6xBn_J2-zi53A",
+      "AUDIT/futodds_temporal_audit_v1.json": "11n7xvhj9SOS8XUWTULzbXCd2-AjOZXNn",
+      "AUDIT/precertification_audit_v1.json": "14yIT-osU5vA-EdwsyPKO9IUO6k1iYyJe",
+      "AUDIT/catalog_511_status.json": "1gVwX7w7uEDmDe_3p20E0DVpoZnUS3IIq"
+    },
+    "notes": [
+      "Unsplit team_profiles_prematch.parquet is 162 MB locally (over the 100 MB Drive upload cap); reconstruct from part1+part2+part3 using the split manifest. Local unsplit file remains the source of truth and is not committed to GitHub.",
+      "Drive converted benchmark_walkforward_v1.md into a Google Doc; use the verbatim plain-text report 1Gs54QNK4EV2YU1aE3yk6xBn_J2-zi53A for SHA-256 restore.",
+      "Futodds historical probabilities are labelled TEMPORAL_STATUS_UNVERIFIED_CAVEAT; they are not treated as post-kickoff-proof timestamps."
+    ],
+    "restore_verification": {
+      "status": "PASS",
+      "report": "docs/pl10_drive_sha256_manifest.json",
+      "n_files_verified": 3,
+      "method": "SHA-256 bit-exact re-download",
+      "artifacts": {
+        "benchmark_walkforward_v1.json": {
+          "drive_file_id": "1R8VqmAot-1RHMN8AXDJiDZIqoLRfabFo",
+          "sha256": "c868ce03b44b130a71ec962a49fc7107329c7149addab89aeafbf71d021228b0"
+        },
+        "precertification_audit_v1.json": {
+          "drive_file_id": "14yIT-osU5vA-EdwsyPKO9IUO6k1iYyJe",
+          "sha256": "f1aed930117e5a73626e4f92e07f3bd3a4dc503203885ca5ee9a98afa8f4333b"
+        },
+        "benchmark_walkforward_v1_report.txt": {
+          "drive_file_id": "1Gs54QNK4EV2YU1aE3yk6xBn_J2-zi53A",
+          "sha256": "5817beadd2c20b2b6d93d841c7ce112e5caccd35833413e025736eef41ae93d3"
+        }
+      }
     }
   }
 }

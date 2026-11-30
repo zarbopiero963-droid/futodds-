@@ -43,13 +43,20 @@ def test_implementation_is_not_validation_or_training():
     implemented = [s for s in catalog["slots"] if s["status"] == "IMPLEMENTED"]
     assert implemented  # foundation PR ships real implementations
     for slot in implemented:
-        assert slot["training_status"] == "NOT_TRAINED"
-        assert slot["validation_status"] == "NOT_VALIDATED"
         assert slot["implementation_module"]
         attr = slot["formula_attribution"].lower()
         assert "not a" in attr or "not treated as" in attr or "not certified" in attr or "unresolved" in attr
         # Must not claim vendor authorship
         assert "vendor formula" in attr or "not a futodds" in attr or "not certified" in attr
+        if slot["training_status"] == "TRAINED" or slot["validation_status"] == "VALIDATED":
+            # Allowed only with an explicit walk-forward artifact reference.
+            blob = " ".join(str(x) for x in (slot.get("outputs") or [])) + " " + str(slot.get("formula_attribution") or "")
+            assert "benchmark_artifact:" in blob or "walk-forward" in blob.lower() or "walkforward" in blob.lower()
+            if slot["validation_status"] == "VALIDATED":
+                assert slot["training_status"] == "TRAINED"
+        else:
+            assert slot["training_status"] == "NOT_TRAINED"
+            assert slot["validation_status"] == "NOT_VALIDATED"
 
 
 def test_core_foundations_are_implemented():
