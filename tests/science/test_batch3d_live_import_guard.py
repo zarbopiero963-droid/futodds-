@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import pathlib
 import subprocess
 import sys
@@ -109,9 +110,13 @@ def test_importing_every_prematch_module_never_loads_live_only():
         "    except Exception as e:\n"
         "        failed.append([m, type(e).__name__])\n"
         f"live = sorted(k for k in sys.modules if k == {LIVE_PKG!r} or k.startswith({LIVE_PKG!r} + '.'))\n"
-        "print(json.dumps({'live': live, 'failed': failed, 'n': len(mods)}))\n"
+        "import futodds\n"
+        "print(json.dumps({'live': live, 'failed': failed, 'n': len(mods), 'pkg': futodds.__file__}))\n"
     )
-    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=ROOT, timeout=600, check=True)
+    env = {**os.environ, "PYTHONPATH": os.pathsep.join([str(SRC), str(ROOT)])}
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=ROOT, timeout=600, check=True,
+                         env=env)
     res = json.loads(out.stdout.strip().splitlines()[-1])
     assert res["live"] == [], f"LIVE_ONLY loaded by PRE-MATCH imports: {res['live']}"
-    assert res["n"] >= 20 and len(res["failed"]) <= res["n"] // 10, res["failed"]
+    assert pathlib.Path(res["pkg"]).resolve().is_relative_to(SRC), res["pkg"]  # this clone, not another install
+    assert res["n"] >= 20 and res["failed"] == [], res["failed"]

@@ -68,10 +68,14 @@ def test_core_foundations_are_implemented():
 
 
 def test_i71_keeps_conceptual_example_disclaimer():
+    # Issue #3: P(goal within Δt)=1−exp(−∫λ) is only a conceptual hazard example, NOT the
+    # acceleration indicator. Batch 3D implements the acceleration itself (λ', λ'' of a
+    # kernel hazard) as LIVE_ONLY maths; the conceptual example must not be adopted as I71.
     slot = get_slot(load_and_validate(), "I71")
-    assert slot["status"] == "CATALOGUED"
-    assert slot["formula_status"] == "CONCEPTUAL_EXAMPLE_NOT_THE_INDICATOR"
-    assert "NOT the acceleration" in slot["formula"] or "not the indicator" in slot["formula"].lower()
+    assert slot["status"] == "IMPLEMENTED"
+    assert slot["implementation_symbol"] == "goal_hazard_acceleration"
+    assert slot["batch3_scope"] == "LIVE_ONLY"
+    assert "λ''" in slot["formula"] and "1−exp" not in slot["formula"]
 
 
 def test_status_breakdown_keys():
