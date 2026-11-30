@@ -1,0 +1,149 @@
+"""CLI for ``python -m futodds.parquet_master``.
+
+Default mode is isolated / read-only with respect to Codex MASTER. Production
+lock acquisition requires ``--authorize-takeover`` and will still refuse an
+active non-expired Codex lock.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Sequence
+
+from futodds.parquet_master.checkpoint import (
+    DEFAULT_RESUME_FROM,
+    CheckpointStore,
+)
+from futodds.parquet_master.lock import MasterLock, inspect_lock
+from futodds.parquet_master.process import process_one
+from futodds.parquet_master.workers import DEFAULT_TARGET_WORKERS, plan_workers, file_sizes_from_paths
+
+
+def _dumps(payload: object) -> str:
+    return json.dumps(payload, indent=2, default=str)
+
+
+def cmd_inspect_lock(args: argparse.Namespace) -> int:
+    view = inspect_lock(Path(args.lock))
+    print(_dumps(view.to_dict()))
+    return 0
+
+
+def cmd_plan_workers(args: argparse.Namespace) -> int:
+    sizes = []
+    if args.file:
+        sizes = file_sizes_from_paths(Path(p) for p in args.file)
+    elif args.size:
+        sizes = [int(s) for s in args.size]
+    plan = plan_workers(
+        sizes,
+        requested=args.workers,
+        available_ram=args.available_ram,
+    )
+    print(_dumps(plan.to_dict()))
+    return 0
+
+
+def cmd_process(args: argparse.Namespace) -> int:
+    result = process_one(Path(args.source), Path(args.work_dir), force=args.force)
+    print(_dumps({
+        "source_file": result["source_file"],
+        "status": result["status"],
+        "official_intra_file_pass": result["official_intra_file_pass"],
+        "gates": result["certification"]["gates"],
+        "codex_master_written": result.get("codex_master_written"),
+    }))
+    return 0 if result.get("official_intra_file_pass") else 2
+
+
+def cmd_resume(args: argparse.Namespace) -> int:
+    store = CheckpointStore(Path(args.checkpoint), mode=args.mode)
+    if args.seed_codex_history:
+        store.seed_codex_history()
+    print(_dumps({
+        "checkpoint": str(store.path),
+        "mode": store.mode,
+        "resume_from": store.next_resume_file(),
+        "committed": store.committed_files(),
+        "codex_certified_days_preserved": store.data.get("codex_certified_days_preserved"),
+        "would_skip_before": DEFAULT_RESUME_FROM,
+    }))
+    return 0
+
+
+def cmd_acquire_lock(args: argparse.Namespace) -> int:
+    lock = MasterLock(
+        Path(args.lock),
+        mode=args.mode,
+        holder=args.holder,
+        lease_seconds=args.lease_seconds,
+    )
+    payload = lock.acquire(
+        authorize_takeover=args.authorize_takeover,
+        target_file=args.target_file,
+        master_pass_files_before=args.master_pass_files_before,
+    )
+    print(_dumps(payload))
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        prog="python -m futodds.parquet_master",
+        description="10-gate adaptive Parquet MASTER certification pipeline. "
+        "Default mode is isolated and will not touch Codex MASTER.",
+    )
+    sub = p.add_subparsers(dest="command", required=True)
+
+    s = sub.add_parser("inspect-lock", help="Read-only inspection of a MASTER_LOCK.json")
+    s.add_argument("--lock", required=True)
+    s.set_defaults(func=cmd_inspect_lock)
+
+    s = sub.add_parser("plan-workers", help="Print the RAM-safe worker plan")
+    s.add_argument("--workers", type=int, default=DEFAULT_TARGET_WORKERS)
+    s.add_argument("--available-ram", type=int, default=None, help="Override available RAM in bytes")
+    s.add_argument("--file", action="append", default=[], help="Local source file to measure")
+    s.add_argument("--size", action="append", default=[], help="Explicit file size in bytes")
+    s.set_defaults(func=cmd_plan_workers)
+
+    s = sub.add_parser("process", help="Ingest + certify one local daily Parquet (isolated work dir)")
+    s.add_argument("--source", required=True)
+    s.add_argument("--work-dir", required=True)
+    s.add_argument("--force", action="store_true", default=True)
+    s.set_defaults(func=cmd_process)
+
+    s = sub.add_parser("resume", help="Show the next file to process from a checkpoint")
+    s.add_argument("--checkpoint", required=True)
+    s.add_argument("--mode", default="isolated", choices=("isolated", "takeover"))
+    s.add_argument("--seed-codex-history", action="store_true",
+                   help="Record the 11 Codex-certified days and resume at 2025-09-27.parquet")
+    s.set_defaults(func=cmd_resume)
+
+    s = sub.add_parser(
+        "acquire-lock",
+        help="Acquire a lock. Production MASTER_LOCK.json requires --authorize-takeover "
+        "and still refuses an active non-expired Codex lock.",
+    )
+    s.add_argument("--lock", required=True)
+    s.add_argument("--mode", default="isolated", choices=("isolated", "takeover"))
+    s.add_argument("--authorize-takeover", action="store_true", default=False)
+    s.add_argument("--holder", default="GROK_PARQUET_MASTER")
+    s.add_argument("--lease-seconds", type=int, default=7200)
+    s.add_argument("--target-file", default="2025-09-27.parquet")
+    s.add_argument("--master-pass-files-before", type=int, default=11)
+    s.set_defaults(func=cmd_acquire_lock)
+
+    return p
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    return int(args.func(args))
+
+
+if __name__ == "__main__":  # pragma: no cover
+    sys.exit(main())

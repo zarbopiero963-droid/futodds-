@@ -58,8 +58,12 @@ def test_tracked_text_has_no_obvious_secret_markers():
             if _env_example_has_populated_api_key(text):
                 offenders.append((rel, "FUTODDS_API_KEY populated"))
             continue
-        # This test file lists the markers as literals; it is not a leak.
-        if Path(rel).as_posix() == "tests/security/test_no_secrets_and_no_binaries.py":
+        # These test files list the markers as literals / regex prefixes;
+        # they are not leaks.
+        if Path(rel).as_posix() in {
+            "tests/security/test_no_secrets_and_no_binaries.py",
+            "tests/security/test_orchestrator_secrets.py",
+        }:
             continue
         for marker in SUSPICIOUS:
             if marker in text:
