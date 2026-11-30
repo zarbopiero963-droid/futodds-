@@ -1,0 +1,154 @@
+{
+  "slot_id": "50",
+  "formula_name": "Exponential Moving Average (EMA) Form Engine",
+  "equation": "F_t = \\alpha r_t + (1 - \\alpha) F_{t-1}, \\quad \\text{where } \\alpha = \\frac{2}{T + 1}",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Forecasting: Principles and Practice",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Hyndman, R.J.; Athanasopoulos, G.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1007/978-3-319-52419-0",
+      "doi": "10.1007/978-3-319-52419-0",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "https://otexts.com/fpp2/",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Statistical Methods in Sports",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Stern, H.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1198/tast.2010.0001",
+      "doi": "10.1198/tast.2010.0001",
+      "status": "pending_verification"
+    },
+    {
+      "title": "https://www.amstat.org/publications/tast/index.cfm",
+      "doi": "",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1fix__fix:standard_batch:49-50__qwen_qwen3.7-flash__fa2fdb1e1f389d94"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1146,
+    "output": 3380,
+    "reasoning": 0
+  },
+  "cost_usd": "0.00047378",
+  "variables": [
+    {
+      "name": "F_t",
+      "meaning": "Form score at time t (momentum indicator)",
+      "unit": "dimensionless (standardized residuals)"
+    },
+    {
+      "name": "r_t",
+      "meaning": "Performance residual at time t (e.g., xG difference)",
+      "unit": "goals or Elo points"
+    },
+    {
+      "name": "\\alpha",
+      "meaning": "Smoothing constant (learning rate)",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "T",
+      "meaning": "Effective look-back period (window size)",
+      "unit": "matches or days"
+    }
+  ],
+  "hypotheses": [
+    "Stationarity of the underlying process over the window T.",
+    "Independence of residuals (white noise assumption for the error term)."
+  ],
+  "applicability_conditions": [
+    "Requires sequential data ordered by time.",
+    "Best suited for capturing short-to-medium term momentum."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "The form engine aims to capture recent team momentum while discarding outdated information. Let $r_t$ be the performance residual (e.g., actual goals scored minus expected goals, or Elo change) at time $t$. We model the current form $F_t$ as an exponentially weighted average of past residuals. This is equivalent to an AR(1) process with specific noise properties or a first-order low-pass filter. The smoothing factor $\\alpha$ determines the decay rate. A smaller $\\alpha$ (larger $T$) gives more weight to history; a larger $\\alpha$ reacts faster to recent changes. The choice $\\alpha = \\frac{2}{T+1}$ ensures that the effective look-back window is approximately $T$ periods, providing a standard heuristic for matching the 'half-life' of the signal.",
+  "theoretical_algorithm_steps": [
+    "1. Define the performance metric $r_t$ for each match (e.g., Goal Difference normalized by opponent strength).",
+    "2. Select the window size $T$ based on desired responsiveness (e.g., last 5 games).",
+    "3. Calculate the smoothing factor $\\alpha = \\frac{2}{T + 1}$.",
+    "4. Initialize $F_0$ (e.g., to 0 or the mean of initial observations).",
+    "5. Iteratively compute $F_t = \\alpha r_t + (1 - \\alpha) F_{t-1}$ for each subsequent match."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Team B has residuals $r_t$: [-1, 2, -2, 3, 1]. Let $T=5$, so $\\alpha = 2/(5+1) = 0.333$. Initial $F_0 = 0$.",
+      "steps": "t=1: $F_1 = 0.333(-1) + 0.667(0) = -0.333$. t=2: $F_2 = 0.333(2) + 0.667(-0.333) = 0.666 - 0.222 = 0.444$. t=3: $F_3 = 0.333(-2) + 0.667(0.444) = -0.666 + 0.296 = -0.370$. t=4: $F_4 = 0.333(3) + 0.667(-0.370) = 0.999 - 0.247 = 0.752$. t=5: $F_5 = 0.333(1) + 0.667(0.752) = 0.333 + 0.502 = 0.835$.",
+      "expected": "Final form score $F_5 \\approx 0.835$, indicating positive recent momentum despite earlier volatility."
+    }
+  ],
+  "limitations": [
+    "Fixed lag structure; does not adaptively change sensitivity based on volatility.",
+    "Ignores autocorrelation in residuals if present.",
+    "Sensitive to outlier residuals unless robustified."
+  ],
+  "variants": [
+    "Holt-Winters Exponential Smoothing (adds trend component).",
+    "Double Exponential Smoothing (for trended data).",
+    "Kalman Filter (dynamic state-space model replacing fixed alpha)."
+  ],
+  "prematch_live_applicability": "BOTH",
+  "alternative_formulas": []
+}

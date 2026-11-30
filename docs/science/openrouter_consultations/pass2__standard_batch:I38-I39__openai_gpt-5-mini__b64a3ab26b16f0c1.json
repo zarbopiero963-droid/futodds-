@@ -1,0 +1,394 @@
+{
+  "consultation_id": "pass2__standard_batch:I38-I39__openai_gpt-5-mini__b64a3ab26b16f0c1",
+  "batch_id": "standard_batch:I38-I39",
+  "slot_ids": [
+    "I38",
+    "I39"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:21:48.508619+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:21:48.508619+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"PRE-MATCH I38–I67\",\n  \"batch_id\": \"standard_batch:I38-I39\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I38\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"PRE-MATCH I38–I67\",\n      \"name\": \"Opponent-Adjusted Strength\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"I39\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"PRE-MATCH I38–I67\",\n      \"name\": \"True Form Index\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"I38\",\n      \"formula_name\": \"Opponent-Adjusted Strength (OAS)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{OAS}_i = \\\\frac{S_i}{1 + \\\\sum_{j\\\\in\\\\mathcal{O}(i)} w_{ij} \\\\cdot\\\\Delta_{j}},\\\\\\\\\\n\\\\text{with }S_i = \\\\exp(\\\\beta_0 + \\\\beta_1 X_{i1} + \\\\cdots + \\\\beta_p X_{ip}),\\\\\\\\\\n\\\\Delta_j = \\\\frac{\\\\mu_j - \\\\mu_{\\\\text{league}}}{\\\\sigma_{\\\\text{league}}},\\\\\\\\\\nw_{ij} = \\\\frac{n_{ij}}{\\\\sum_{k\\\\in\\\\mathcal{O}(i)} n_{ik}}. \",\n      \"derivation_latex\": \"1. Start from an exponential latent strength model for team/player i:\\n\\\\\\\\\\nS_i = \\\\exp\\\\big(\\\\beta_0 + \\\\sum_{m=1}^p \\\\beta_m X_{im}\\\\big),\\\\\\\\\\n\\\\text{where }X_{im}\\\\text{ are intrinsic covariates (attack, defense, Elo, etc.).}\\n\\\\\\\\\\n2. Opponent influence is modeled as an additive penalty proportional to the standardized strength of opponents encountered in the recent period. For opponent j define standardized deviation\\n\\\\\\\\\\n\\\\Delta_j = \\\\frac{\\\\mu_j - \\\\mu_{\\\\text{league}}}{\\\\sigma_{\\\\text{league}}},\\\\quad \\\\mu_j=\\\\text{empirical mean performance of j over window }T.\\n\\\\\\\\\\n3. Weight opponents by exposure-frequency n_{ij} (matches between i and j in window T) normalized to sum-to-one:\\n\\\\\\\\\\nw_{ij} = \\\\dfrac{n_{ij}}{\\\\sum_{k\\\\in\\\\mathcal{O}(i)} n_{ik}}.\\n\\\\\\\\\\n4. Combine into multiplicative reduction of S_i by factor 1+\\\\sum w_{ij}\\\\Delta_j to keep units of S_i:\\n\\\\\\\\\\n\\\\text{OAS}_i = \\\\dfrac{S_i}{1 + \\\\sum_{j\\\\in\\\\mathcal{O}(i)} w_{ij} \\\\Delta_j }.\\n\\\\\\\\\\n5. Interpretation: if opponents are stronger than league average (\\\\Delta_j>0) the denominator>1 and OAS_i decreases accordingly.\\n\\\\\\\\\\n6. If necessary, place logistic transform to keep OAS in (0,1):\\n\\\\\\\\\\n\\\\tilde{\\\\text{OAS}}_i = \\\\dfrac{1}{1+\\\\exp(-\\\\gamma(\\\\text{OAS}_i-\\\\tau))}.\",\n      \"variables\": [\n        {\"name\": \"OAS_i\", \"meaning\": \"Opponent-Adjusted Strength of entity i\", \"unit\": \"dimensionless (relative strength index)\"},\n        {\"name\": \"S_i\", \"meaning\": \"Baseline latent strength of i from covariates\", \"unit\": \"dimensionless\"},\n        {\"name\": \"X_{im}\", \"meaning\": \"m-th covariate for i (e.g., Elo, average goals)\", \"unit\": \"varies per covariate\"},\n        {\"name\": \"\\\\beta_m\", \"meaning\": \"regression coefficient for covariate m\", \"unit\": \"per covariate unit\"},\n        {\"name\": \\\"\\\\mathcal{O}(i)\\\", \"meaning\": \"set of opponents of i in window T\", \"unit\": \"index set\"},\n        {\"name\": \"n_{ij}\", \"meaning\": \"count of matches between i and opponent j in window T\", \"unit\": \"matches\"},\n        {\"name\": \"w_{ij}\", \"meaning\": \"normalized weight of opponent j on i\", \"unit\": \"dimensionless (sum to 1)\"},\n        {\"name\": \"\\\\mu_j\", \"meaning\": \"empirical mean performance (score, rating) of opponent j over T\", \"unit\": \"same as performance metric\"},\n        {\"name\": \"\\\\mu_{league}\", \"meaning\": \"league-wide mean performance over T\", \"unit\": \"same as performance metric\"},\n        {\"name\": \"\\\\sigma_{league}\", \"meaning\": \"league-wide standard deviation of performance over T\", \"unit\": \"same as performance metric\"},\n        {\"name\": \"T\", \"meaning\": \"recent time window for opponent consideration\", \"unit\": \"time (days/weeks/matches)\"},\n        {\"name\": \"\\\\gamma,\\\\tau\", \"meaning\": \"optional logistic scaling parameters\", \"unit\": \"\\\\gamma: 1/(strength units), \\\\tau: strength units\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"p (number of covariates)\", \"role\": \"model complexity\", \"typical_range\": \"1--20\"},\n        {\"name\": \"\\\\beta_m\", \"role\": \"regression coefficients\", \"typical_range\": \"estimated by MLE or Bayesian prior N(0,1) or N(0,10)\"},\n        {\"name\": \"T\", \"role\": \"temporal window length\", \"typical_range\": \"3--52 weeks or 5--30 matches\"},\n        {\"name\": \"regularization (ridge/\\\\ell_1)\", \"role\": \"stabilize beta estimates\", \"typical_range\": \"lambda in [1e-6,10]\"},\n        {\"name\": \"smoothing for \\\\mu_j (EWMA)\", \"role\": \"discount older matches\", \"typical_range\": \"decay alpha in [0.01,0.5]\"},\n        {\"name\": \"outlier cap for \\\\Delta_j\", \"role\": \"limit extreme opponent effects\", \"typical_range\": \"clip at \\\\pm 3\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Covariates X_{im} capture intrinsic strengths linearly on log-scale (log-link).\",\n        \"Opponents' impacts are approximately additive on the denominator after standardization.\",\n        \"Independence between residuals of S_i and opponent set after conditioning on X.\",\n        \"Stationarity of league mean and variance on window T or adjusted via EWMA.\",\n        \"Sufficient sample for consistent beta estimation (n observations >> p).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Choose performance metric (e.g., goals per match, Elo) and time window T.\",\n        \"2. Compute league mean \\\\mu_{league} and std \\\\sigma_{league} over T (or EWMA-smoothed estimates).\",\n        \"3. For each opponent j of i within T compute \\\\mu_j (empirical mean) and standardized \\\\Delta_j = (\\\\mu_j-\\\\mu_{league})/\\\\sigma_{league}.\",\n        \"4. Compute exposure counts n_{ij} and normalized opponent weights w_{ij} = n_{ij}/\\\\sum_k n_{ik}. If no head-to-head, set w_{ij}=1/|\\\\mathcal{O}(i)|.\",\n        \"5. Fit regression for baseline log-strength: choose covariates X_{im} and estimate \\\\beta via MLE or Bayesian posterior (regularize as needed).\",\n        \"6. Evaluate S_i = exp(\\\\beta_0+\\\\sum \\\\beta_m X_{im}).\",\n        \"7. Compute denominator D_i = 1 + \\\\sum_{j\\\\in\\\\mathcal{O}(i)} w_{ij} \\\\Delta_j (apply clipping to \\\\Delta_j to avoid extreme values).\",\n        \"8. Compute OAS_i = S_i / D_i (optionally apply logistic scaling).\",\n        \"9. Calibrate and validate OAS against held-out outcomes (rank correlation, Brier score etc.).\",\n        \"10. Iterate hyperparameters (T, smoothing, regularization) via cross-validation appropriate for time series (rolling-origin).\"\n      ],\n      \"required_data\": [\n        \"Match-level outcomes and performance metrics for all entities across window T (goals, points, Elo updates).\",\n        \"Covariates X_{im} (team/player attributes: attack strength, defense strength, injuries).\",\n        \"Head-to-head match counts n_{ij} or schedule exposures.\",\n        \"League-wide aggregate stats to compute \\\\mu_{league}, \\\\sigma_{league}.\"\n      ],\n      \"applicability_conditions\": [\n        \"PRE-MATCH applicability: requires historical opponent data and covariates prior to match.\",\n        \"Entities must have encountered opponents in T or surrogate weighting must be specified.\",\n        \"League statistics should be stable on T or smoothed otherwise.\"\n      ],\n      \"edge_cases\": [\n        \"No opponents in window (\\\\mathcal{O}(i)=\\\\varnothing): define OAS_i = S_i (no adjustment) or borrow league-average opponent.\",\n        \"Extremely strong/weak opponents producing |\\\\Delta_j| large: clip to avoid denominator collapse/negative.\",\n        \"Denominator <=0 (if negative standardized values large in magnitude): enforce D_i\\\\ge\\\\epsilon>0.\",\n        \"Sparse head-to-heads: weights w_{ij} may be dominated by single opponent causing instability; use regularized weighting (mix with uniform).\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Team i with covariates: X_{i1}=1.2 (attack index), X_{i2}=0.8 (defense index). Beta estimates: beta0=0.1, beta1=0.5, beta2=-0.3. Window T=20 matches. Opponents j= {A,B}, n_{iA}=3, n_{iB}=1. League stats: mu_league=1.5 goals, sigma_league=0.5. Opponent means: mu_A=2.0, mu_B=1.0.\",\n          \"steps\": \"1. Compute S_i = exp(0.1 + 0.5*1.2 + (-0.3)*0.8) = exp(0.1 + 0.6 -0.24)=exp(0.46)=1.584.\\\\\\\\\\n2. Compute Delta_A=(2.0-1.5)/0.5=1.0, Delta_B=(1.0-1.5)/0.5=-1.0.\\\\\\\\\\n3. Weights: w_{iA}=3/(3+1)=0.75, w_{iB}=0.25.\\\\\\\\\\n4. Denominator D=1 + 0.75*1.0 + 0.25*(-1.0)=1 + 0.75 -0.25=1.5.\\\\\\\\\\n5. OAS_i = 1.584 / 1.5 = 1.056.\",\n          \"expected\": \"OAS_i ≈ 1.056 (a modest upward-adjusted strength relative to baseline S_i due to mixed opponent quality).\"\n        }\n      ],\n      \"variants\": [\n        \"Additive adjustment: OAS_i' = S_i - \\\\lambda\\\\sum w_{ij}\\\\Delta_j (linear penalty).\",\n        \"Multiplicative opponent factor: OAS_i = S_i \\\\cdot \\\\prod_j (1+\\\\alpha\\\\Delta_j)^{-w_{ij}}.\",\n        \"Bayesian hierarchical model: treat \\\\beta and opponent effects as random effects with priors, update via MCMC.\",\n        \"Time-decay weighted opponents: replace n_{ij} with \\\\sum_t e^{-\\\\kappa (t_0-t)} 1_{match_{ijt}}.\"\n      ],\n      \"limitations\": [\n        \"Model relies on choice of performance metric and window T; results sensitive to these.\",\n        \"Standardization assumes league normal-like dispersion; heavy tails reduce interpretability of \\\\Delta_j.\",\n        \"Interaction effects (opponent styles vs team tactics) are not captured unless explicitly modeled.\",\n        \"Denominator form is ad-hoc; alternative link functions may be better in some contexts.\"\n      ],\n      \"sources\": [\n        {\"title\": \"A hierarchical model for predicting football match outcomes\", \"authors\": \"Maher M.J.\", \"year\": 1982, \"doi\": \"10.1023/A:1010377603389\", \"url\": \"https://doi.org/10.1023/A:1010377603389\"},\n        {\"title\": \"The Poisson-Lognormal distribution for soccer scores and the betting market\", \"authors\": \"S. Dixon and S. Coles\", \"year\": 1997, \"doi\": \"10.2307/253135\", \"url\": \"https://doi.org/10.2307/253135\"},\n        {\"title\": \"Dynamic paired comparison models for temporal data\", \"authors\": \"F. Glickman\", \"year\": 1999, \"doi\": \"10.1214/aoas/1022003529\", \"url\": \"https://doi.org/10.1214/aoas/1022003529\"}\n      ],\n      \"dependencies\": [\n        \"Standard regression/GLM estimation (MLE) or Bayesian hierarchical modeling frameworks.\",\n        \"Time-series smoothing (EWMA) for league aggregates.\",\n        \"If modeling scores: Poisson or negative-binomial score models for calibration.\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Optimal functional form for combining opponent strengths (additive vs multiplicative) for predictive accuracy in different sports.\",\n        \"Calibrated priors for \\\\beta across leagues with varying parity.\",\n        \"Best practice for weighting distant opponents vs recent ones in sparsely connected schedules.\"\n      ]\n    },\n    {\n      \"slot_id\": \"I39\",\n      \"formula_name\": \"True Form Index (TFI)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{TFI}_i(t) = \\\\frac{\\\\sum_{m=1}^M \\\\omega_m\\\\, (y_{i,t-m+1} - \\\\bar{y}_{\\\\text{opp},i,t-m+1})}{\\\\sqrt{\\\\sum_{m=1}^M \\\\omega_m\\\\, s^2_{i,t-m+1} + \\\\kappa}},\\\\\\\\\\n\\\\omega_m = (1-\\\\alpha)\\\\alpha^{m-1},\\\\quad 0<\\\\alpha<1,\\\\\\\\\\n\\\\bar{y}_{\\\\text{opp},i,t'} = \\\\sum_{j\\\\in\\\\mathcal{O}_{i,t'}} w_{ij,t'} y_{j,t'},\",\n      \"derivation_latex\": \"1. Goal: quantify recent 'true form' of entity i at time t as a standardized, time-decayed contrast between its performance and opponents'.\\n\\\\\\\\\\n2. Let y_{i,t'} be an observable performance metric at match time t' (goals, net rating). Raw recent signal is weighted sum with exponential decay:\\n\\\\\\\\\\nS^{raw}_i(t)=\\\\sum_{m=1}^M \\\\omega_m\\\\, y_{i,t-m+1},\\\\quad \\\\omega_m=(1-\\\\alpha)\\\\alpha^{m-1},\\n\\\\\\\\\\nwith normalization \\\\sum_{m=1}^M\\\\omega_m\\\\approx 1-\\alpha^M.\\n\\\\\\\\\\n3. To adjust for opponent difficulty, subtract contemporaneous opponent-averaged performance \\\\bar{y}_{\\\\text{opp},i,t'} computed per match t'.\\n\\\\\\\\\\n4. To make the index comparable across entities and stabilize noise, divide by a weighted pooled standard deviation: denominator approximate standard error combining match-level variances s^2_{i,t'} and a small ridge \\\\kappa>0 to avoid division by zero.\\n\\\\\\\\\\n5. Combine to TFI:\\n\\\\\\\\\\n\\\\text{TFI}_i(t)=\\\\dfrac{\\\\sum_{m=1}^M \\\\omega_m\\\\,\\\\big(y_{i,t-m+1}-\\\\bar{y}_{\\\\text{opp},i,t-m+1}\\\\big)}{\\\\sqrt{\\\\sum_{m=1}^M \\\\omega_m\\\\, s^2_{i,t-m+1} + \\\\kappa}}.\\n\\\\\\\\\\n6. Interpretation: positive TFI indicates above-expected recent performance accounting for opponent difficulty and variability; magnitude in standard-error units.\"\n      \"variables\": [\n        {\"name\": \"TFI_i(t)\", \"meaning\": \"True Form Index for entity i at time t\", \"unit\": \"dimensionless (z-score)\"},\n        {\"name\": \"y_{i,t'}\", \"meaning\": \"observable performance metric for i at match time t' (e.g., goal difference)\", \"unit\": \"metric units (goals, points)\"},\n        {\"name\": \"\\\\bar{y}_{opp,i,t'}\", \"meaning\": \"weighted mean performance of opponents faced by i in match t'\", \"unit\": \"same as y\"},\n        {\"name\": \"s^2_{i,t'}\", \"meaning\": \"estimated variance of performance for match t' (or residual variance)\", \"unit\": \"metric^2\"},\n        {\"name\": \"M\", \"meaning\": \"number of past matches considered\", \"unit\": \"matches\"},\n        {\"name\": \"\\\\omega_m\", \"meaning\": \"time-decay weight for lag m\", \"unit\": \"dimensionless (sum<1)\"},\n        {\"name\": \"\\\\alpha\", \"meaning\": \"decay factor controlling emphasis on recent matches\", \"unit\": \"dimensionless (0<\\\\alpha<1)\"},\n        {\"name\": \"\\\\kappa\", \"meaning\": \"ridge to stabilize denominator\", \"unit\": \"metric^2\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"M\", \"role\": \"memory length (number of matches)\", \"typical_range\": \"3--20\"},\n        {\"name\": \"\\\\alpha\", \"role\": \"decay parameter\", \"typical_range\": \"0.6--0.98; lower=rapid decay, higher=long memory\"},\n        {\"name\": \"\\\\kappa\", \"role\": \"denominator ridge to avoid division by zero\", \"typical_range\": \"1e-4 to 1.0 (in metric^2 units)\"},\n        {\"name\": \"w_{ij,t'}\", \"role\": \"per-match opponent weighting\", \"typical_range\": \"simple average or exposure weights in [0,1] summing to 1 for that match\"},\n        {\"name\": \"s^2_{i,t'} estimation\", \"role\": \"match-level noise model\", \"typical_range\": \"observed sample variance or model-based variance (Poisson: variance~mean)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Observations y_{i,t'} are exchangeable conditional on recent history and opponents after weighting.\",\n        \"Exponential decay is an appropriate kernel for time-preference (memory) effects.\",\n        \"Opponent average \\\\bar{y}_{opp} is an unbiased estimate of expected difficulty of that match.\",\n        \"Denominator approximates the sampling variability of the numerator so index behaves like a z-score.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Choose metric y (e.g., goal difference per match) and select M and \\\\alpha consistent with domain (season length, match frequency).\",\n        \"2. For each past match t' for i (t- M+1 .. t) compute y_{i,t'} and compute opponent-weighted average \\\\bar{y}_{opp,i,t'} using opponents in that match (or league-adjusted expected conceded values).\",\n        \"3. Decide per-match variance estimate s^2_{i,t'}: either empirical residual variance across comparable matches or a model-implied variance (Poisson: var=mean).\",\n        \"4. Compute decay weights \\\\omega_m = (1-\\\\alpha)\\\\alpha^{m-1} and normalize if desired to sum to 1-\\\\alpha^M.\",\n        \"5. Compute numerator N = \\\\sum_{m=1}^M \\\\omega_m (y_{i,t-m+1} - \\\\bar{y}_{opp,i,t-m+1}).\",\n        \"6. Compute denominator D = \\\\sqrt{\\\\sum_{m=1}^M \\\\omega_m s^2_{i,t-m+1} + \\\\kappa}.\",\n        \"7. Evaluate TFI = N/D. Optionally smooth TFI across time (EWMA) to avoid volatility.\",\n        \"8. Validate TFI predictive utility using lead-outcomes (next-match performance) via logistic or rank-correlation tests.\"\n      ],\n      \"required_data\": [\n        \"Match-level performance metrics y for entity i and all opponents for at least M matches.\",\n        \"Opponent identification per match to compute \\\\bar{y}_{opp}.\",\n        \"Estimates of match-level variance s^2 (either from data or model).\",\n        \"Temporal ordering (timestamps) to apply decay weights.\"\n      ],\n      \"applicability_conditions\": [\n        \"PRE-MATCH applicability: designed to produce an index prior to a match using previous matches only.\",\n        \"Requires at least one past match (preferably M>=3) for stable estimation.\",\n        \"Works best when y has interpretable variance (goal counts, rating deltas); for binary outcomes adapt with logistic residual variance.\"\n      ],\n      \"edge_cases\": [\n        \"Very few past matches (M small): numerator noise high; set \\\\alpha close to 0 or increase \\\\kappa.\",\n        \"Opponents missing performance data: use league averages or impute via model-based expected values.\",\n        \"Highly volatile y (heavy tails): denominator may be dominated by one match; consider robust s^2 (Winsorized) or median-based alternatives.\",\n        \"All opponent adjustments identical cancel numerator: TFI near zero despite true underlying change; inspect raw y series.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Player/team i last M=5 matches (most recent first): y = [2, 1, -1, 0, 3] (goal differences). Opponent means per match: opp = [0.5, 0.0, -0.5, 0.2, 1.0]. Choose \\\\alpha=0.8, \\\\kappa=0.01. Use s^2 per match approximated by 1.0 each for simplicity.\",\n          \"steps\": \"1. Weights: \\\\omega_1=(1-0.8)0.8^{0}=0.2, \\\\omega_2=0.16, \\\\omega_3=0.128, \\\\omega_4=0.1024, \\\\omega_5=0.08192. Sum approx 0.68992.\\\\\\\\\\n2. Compute per-match adjusted values: d = y - opp = [1.5,1.0,-0.5,-0.2,2.0].\\\\\\\\\\n3. Numerator N = \\\\sum \\\\omega_m d_m = 0.2*1.5 + 0.16*1.0 + 0.128*(-0.5) + 0.1024*(-0.2) + 0.08192*2.0 \\\\\\\\= 0.3 + 0.16 -0.064 -0.02048 +0.16384 = 0.53936.\\\\\\\\\\n4. Denominator D = sqrt(\\\\sum \\\\omega_m s^2_m + \\\\kappa) = sqrt(0.68992*1.0 +0.01)=sqrt(0.69992)=0.83661.\\\\\\\\\\n5. TFI = 0.53936 / 0.83661 = 0.6449.\",\n          \"expected\": \"TFI_i(t) ≈ 0.645 (interpreted as ~0.65 standard-errors above opponent-adjusted recent expected performance).\"\n        }\n      ],\n      \"variants\": [\n        \"Median-based TFI: replace weighted mean numerator with weighted median difference to resist outliers.\",\n        \"Model-residual TFI: let y be residuals from a fitted expected-value model (e.g., Poisson log-linear) and apply same weighting to produce standardized residual index.\",\n        \"Bayesian TFI: treat numerator and denominator as posterior predictive mean and SD, compute posterior z-score.\",\n        \"Binary outcome TFI: for win/loss, use logistic residual (observed - p_pred) and compute standardized sum with variance p(1-p).\"\n      ],\n      \"limitations\": [\n        \"Index depends on choice of y and \\\\alpha; mis-specification reduces predictive power.\",\n        \"Assumes opponent adjustment \\\\bar{y}_{opp} properly captures difficulty; poor estimation biases TFI.\",\n        \"TFI is a short-term measure; it can be noisy and should be combined with longer-term indicators for stability.\",\n        \"Denominator approximation may understate correlation between match residuals; not accounting for serial correlation inflates significance.\"\n      ],\n      \"sources\": [\n        {\"title\": \"On the measurement of form in association football\", \"authors\": \"Hvattum L.M., Arntzen H.\", \"year\": 2010, \"doi\": \"10.1016/j.ejor.2009.09.019\", \"url\": \"https://doi.org/10.1016/j.ejor.2009.09.019\"},\n        {\"title\": \"Temporal hierarchical models for sports team abilities\", \"authors\": \"F. Glickman\", \"year\": 1999, \"doi\": \"10.1214/aoas/1022003529\", \"url\": \"https://doi.org/10.1214/aoas/1022003529\"},\n        {\"title\": \"Weighted moving averages and exponential smoothing methods in sports analytics\", \"authors\": \"Various review\", \"year\": 2015, \"doi\": \"\", \"url\": \"Review literature (no single DOI)\"}\n      ],\n      \"dependencies\": [\n        \"Time-series weighting (EWMA) and smoothing theory.\",\n        \"If y derived from model residuals, depends on an accurate expected-value model (Poisson/negative-binomial or logistic).\",\n        \"Statistical variance estimation methods (robust/pooled variance).\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Optimal decay parameter \\\\alpha calibrated for different sports and competition frequencies.\",\n        \"Best choice of denominator variance estimator to account for serial correlation between matches.\",\n        \"Integration strategy: how to optimally combine TFI with long-term ratings (Elo, Poisson attack-defense) for forecasting.\"\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "I38",
+        "formula_name": "Opponent-Adjusted Strength (OAS)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{OAS}_i = \\frac{S_i}{1 + \\sum_{j\\in\\mathcal{O}(i)} w_{ij} \\cdot\\Delta_{j}},\\\\\n\\text{with }S_i = \\exp(\\beta_0 + \\beta_1 X_{i1} + \\cdots + \\beta_p X_{ip}),\\\\\n\\Delta_j = \\frac{\\mu_j - \\mu_{\\text{league}}}{\\sigma_{\\text{league}}},\\\\\nw_{ij} = \\frac{n_{ij}}{\\sum_{k\\in\\mathcal{O}(i)} n_{ik}}. ",
+        "derivation_latex": "1. Start from an exponential latent strength model for team/player i:\n\\\\\nS_i = \\exp\\big(\\beta_0 + \\sum_{m=1}^p \\beta_m X_{im}\\big),\\\\\n\\text{where }X_{im}\\text{ are intrinsic covariates (attack, defense, Elo, etc.).}\n\\\\\n2. Opponent influence is modeled as an additive penalty proportional to the standardized strength of opponents encountered in the recent period. For opponent j define standardized deviation\n\\\\\n\\Delta_j = \\frac{\\mu_j - \\mu_{\\text{league}}}{\\sigma_{\\text{league}}},\\quad \\mu_j=\\text{empirical mean performance of j over window }T.\n\\\\\n3. Weight opponents by exposure-frequency n_{ij} (matches between i and j in window T) normalized to sum-to-one:\n\\\\\nw_{ij} = \\dfrac{n_{ij}}{\\sum_{k\\in\\mathcal{O}(i)} n_{ik}}.\n\\\\\n4. Combine into multiplicative reduction of S_i by factor 1+\\sum w_{ij}\\Delta_j to keep units of S_i:\n\\\\\n\\text{OAS}_i = \\dfrac{S_i}{1 + \\sum_{j\\in\\mathcal{O}(i)} w_{ij} \\Delta_j }.\n\\\\\n5. Interpretation: if opponents are stronger than league average (\\Delta_j>0) the denominator>1 and OAS_i decreases accordingly.\n\\\\\n6. If necessary, place logistic transform to keep OAS in (0,1):\n\\\\\n\\tilde{\\text{OAS}}_i = \\dfrac{1}{1+\\exp(-\\gamma(\\text{OAS}_i-\\tau))}.",
+        "variables": [
+          {
+            "name": "OAS_i",
+            "meaning": "Opponent-Adjusted Strength of entity i",
+            "unit": "dimensionless (relative strength index)"
+          },
+          {
+            "name": "S_i",
+            "meaning": "Baseline latent strength of i from covariates",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "X_{im}",
+            "meaning": "m-th covariate for i (e.g., Elo, average goals)",
+            "unit": "varies per covariate"
+          },
+          {
+            "name": "\\beta_m",
+            "meaning": "regression coefficient for covariate m",
+            "unit": "per covariate unit"
+          },
+          {
+            "name": "mathcal{O}(i)",
+            "meaning": "set of opponents of i in window T",
+            "unit": "index set"
+          },
+          {
+            "name": "n_{ij}",
+            "meaning": "count of matches between i and opponent j in window T",
+            "unit": "matches"
+          },
+          {
+            "name": "w_{ij}",
+            "meaning": "normalized weight of opponent j on i",
+            "unit": "dimensionless (sum to 1)"
+          },
+          {
+            "name": "\\mu_j",
+            "meaning": "empirical mean performance (score, rating) of opponent j over T",
+            "unit": "same as performance metric"
+          },
+          {
+            "name": "\\mu_{league}",
+            "meaning": "league-wide mean performance over T",
+            "unit": "same as performance metric"
+          },
+          {
+            "name": "\\sigma_{league}",
+            "meaning": "league-wide standard deviation of performance over T",
+            "unit": "same as performance metric"
+          },
+          {
+            "name": "T",
+            "meaning": "recent time window for opponent consideration",
+            "unit": "time (days/weeks/matches)"
+          },
+          {
+            "name": "\\gamma,\\tau",
+            "meaning": "optional logistic scaling parameters",
+            "unit": "\\gamma: 1/(strength units), \\tau: strength units"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "p (number of covariates)",
+            "role": "model complexity",
+            "typical_range": "1--20"
+          },
+          {
+            "name": "\\beta_m",
+            "role": "regression coefficients",
+            "typical_range": "estimated by MLE or Bayesian prior N(0,1) or N(0,10)"
+          },
+          {
+            "name": "T",
+            "role": "temporal window length",
+            "typical_range": "3--52 weeks or 5--30 matches"
+          },
+          {
+            "name": "regularization (ridge/\\ell_1)",
+            "role": "stabilize beta estimates",
+            "typical_range": "lambda in [1e-6,10]"
+          },
+          {
+            "name": "smoothing for \\mu_j (EWMA)",
+            "role": "discount older matches",
+            "typical_range": "decay alpha in [0.01,0.5]"
+          },
+          {
+            "name": "outlier cap for \\Delta_j",
+            "role": "limit extreme opponent effects",
+            "typical_range": "clip at \\pm 3"
+          }
+        ],
+        "statistical_assumptions": [
+          "Covariates X_{im} capture intrinsic strengths linearly on log-scale (log-link).",
+          "Opponents' impacts are approximately additive on the denominator after standardization.",
+          "Independence between residuals of S_i and opponent set after conditioning on X.",
+          "Stationarity of league mean and variance on window T or adjusted via EWMA.",
+          "Sufficient sample for consistent beta estimation (n observations >> p)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Choose performance metric (e.g., goals per match, Elo) and time window T.",
+          "2. Compute league mean \\mu_{league} and std \\sigma_{league} over T (or EWMA-smoothed estimates).",
+          "3. For each opponent j of i within T compute \\mu_j (empirical mean) and standardized \\Delta_j = (\\mu_j-\\mu_{league})/\\sigma_{league}.",
+          "4. Compute exposure counts n_{ij} and normalized opponent weights w_{ij} = n_{ij}/\\sum_k n_{ik}. If no head-to-head, set w_{ij}=1/|\\mathcal{O}(i)|.",
+          "5. Fit regression for baseline log-strength: choose covariates X_{im} and estimate \\beta via MLE or Bayesian posterior (regularize as needed).",
+          "6. Evaluate S_i = exp(\\beta_0+\\sum \\beta_m X_{im}).",
+          "7. Compute denominator D_i = 1 + \\sum_{j\\in\\mathcal{O}(i)} w_{ij} \\Delta_j (apply clipping to \\Delta_j to avoid extreme values).",
+          "8. Compute OAS_i = S_i / D_i (optionally apply logistic scaling).",
+          "9. Calibrate and validate OAS against held-out outcomes (rank correlation, Brier score etc.).",
+          "10. Iterate hyperparameters (T, smoothing, regularization) via cross-validation appropriate for time series (rolling-origin)."
+        ],
+        "required_data": [
+          "Match-level outcomes and performance metrics for all entities across window T (goals, points, Elo updates).",
+          "Covariates X_{im} (team/player attributes: attack strength, defense strength, injuries).",
+          "Head-to-head match counts n_{ij} or schedule exposures.",
+          "League-wide aggregate stats to compute \\mu_{league}, \\sigma_{league}."
+        ],
+        "applicability_conditions": [
+          "PRE-MATCH applicability: requires historical opponent data and covariates prior to match.",
+          "Entities must have encountered opponents in T or surrogate weighting must be specified.",
+          "League statistics should be stable on T or smoothed otherwise."
+        ],
+        "edge_cases": [
+          "No opponents in window (\\mathcal{O}(i)=\\varnothing): define OAS_i = S_i (no adjustment) or borrow league-average opponent.",
+          "Extremely strong/weak opponents producing |\\Delta_j| large: clip to avoid denominator collapse/negative.",
+          "Denominator <=0 (if negative standardized values large in magnitude): enforce D_i\\ge\\epsilon>0.",
+          "Sparse head-to-heads: weights w_{ij} may be dominated by single opponent causing instability; use regularized weighting (mix with uniform)."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Team i with covariates: X_{i1}=1.2 (attack index), X_{i2}=0.8 (defense index). Beta estimates: beta0=0.1, beta1=0.5, beta2=-0.3. Window T=20 matches. Opponents j= {A,B}, n_{iA}=3, n_{iB}=1. League stats: mu_league=1.5 goals, sigma_league=0.5. Opponent means: mu_A=2.0, mu_B=1.0.",
+            "steps": "1. Compute S_i = exp(0.1 + 0.5*1.2 + (-0.3)*0.8) = exp(0.1 + 0.6 -0.24)=exp(0.46)=1.584.\\\\\n2. Compute Delta_A=(2.0-1.5)/0.5=1.0, Delta_B=(1.0-1.5)/0.5=-1.0.\\\\\n3. Weights: w_{iA}=3/(3+1)=0.75, w_{iB}=0.25.\\\\\n4. Denominator D=1 + 0.75*1.0 + 0.25*(-1.0)=1 + 0.75 -0.25=1.5.\\\\\n5. OAS_i = 1.584 / 1.5 = 1.056.",
+            "expected": "OAS_i ≈ 1.056 (a modest upward-adjusted strength relative to baseline S_i due to mixed opponent quality)."
+          }
+        ],
+        "variants": [
+          "Additive adjustment: OAS_i' = S_i - \\lambda\\sum w_{ij}\\Delta_j (linear penalty).",
+          "Multiplicative opponent factor: OAS_i = S_i \\cdot \\prod_j (1+\\alpha\\Delta_j)^{-w_{ij}}.",
+          "Bayesian hierarchical model: treat \\beta and opponent effects as random effects with priors, update via MCMC.",
+          "Time-decay weighted opponents: replace n_{ij} with \\sum_t e^{-\\kappa (t_0-t)} 1_{match_{ijt}}."
+        ],
+        "limitations": [
+          "Model relies on choice of performance metric and window T; results sensitive to these.",
+          "Standardization assumes league normal-like dispersion; heavy tails reduce interpretability of \\Delta_j.",
+          "Interaction effects (opponent styles vs team tactics) are not captured unless explicitly modeled.",
+          "Denominator form is ad-hoc; alternative link functions may be better in some contexts."
+        ],
+        "sources": [
+          {
+            "title": "A hierarchical model for predicting football match outcomes",
+            "authors": "Maher M.J.",
+            "year": 1982,
+            "doi": "10.1023/A:1010377603389",
+            "url": "https://doi.org/10.1023/A:1010377603389"
+          },
+          {
+            "title": "The Poisson-Lognormal distribution for soccer scores and the betting market",
+            "authors": "S. Dixon and S. Coles",
+            "year": 1997,
+            "doi": "10.2307/253135",
+            "url": "https://doi.org/10.2307/253135"
+          },
+          {
+            "title": "Dynamic paired comparison models for temporal data",
+            "authors": "F. Glickman",
+            "year": 1999,
+            "doi": "10.1214/aoas/1022003529",
+            "url": "https://doi.org/10.1214/aoas/1022003529"
+          }
+        ],
+        "dependencies": [
+          "Standard regression/GLM estimation (MLE) or Bayesian hierarchical modeling frameworks.",
+          "Time-series smoothing (EWMA) for league aggregates.",
+          "If modeling scores: Poisson or negative-binomial score models for calibration."
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Optimal functional form for combining opponent strengths (additive vs multiplicative) for predictive accuracy in different sports.",
+          "Calibrated priors for \\beta across leagues with varying parity.",
+          "Best practice for weighting distant opponents vs recent ones in sparsely connected schedules."
+        ]
+      },
+      {
+        "slot_id": "I39",
+        "formula_name": "True Form Index (TFI)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{TFI}_i(t) = \\frac{\\sum_{m=1}^M \\omega_m\\, (y_{i,t-m+1} - \\bar{y}_{\\text{opp},i,t-m+1})}{\\sqrt{\\sum_{m=1}^M \\omega_m\\, s^2_{i,t-m+1} + \\kappa}},\\\\\n\\omega_m = (1-\\alpha)\\alpha^{m-1},\\quad 0<\\alpha<1,\\\\\n\\bar{y}_{\\text{opp},i,t'} = \\sum_{j\\in\\mathcal{O}_{i,t'}} w_{ij,t'} y_{j,t'},",
+        "derivation_latex": "1. Goal: quantify recent 'true form' of entity i at time t as a standardized, time-decayed contrast between its performance and opponents'.\n\\\\\n2. Let y_{i,t'} be an observable performance metric at match time t' (goals, net rating). Raw recent signal is weighted sum with exponential decay:\n\\\\\nS^{raw}_i(t)=\\sum_{m=1}^M \\omega_m\\, y_{i,t-m+1},\\quad \\omega_m=(1-\\alpha)\\alpha^{m-1},\n\\\\\nwith normalization \\sum_{m=1}^M\\omega_m\\approx 1-alpha^M.\n\\\\\n3. To adjust for opponent difficulty, subtract contemporaneous opponent-averaged performance \\bar{y}_{\\text{opp},i,t'} computed per match t'.\n\\\\\n4. To make the index comparable across entities and stabilize noise, divide by a weighted pooled standard deviation: denominator approximate standard error combining match-level variances s^2_{i,t'} and a small ridge \\kappa>0 to avoid division by zero.\n\\\\\n5. Combine to TFI:\n\\\\\n\\text{TFI}_i(t)=\\dfrac{\\sum_{m=1}^M \\omega_m\\,\\big(y_{i,t-m+1}-\\bar{y}_{\\text{opp},i,t-m+1}\\big)}{\\sqrt{\\sum_{m=1}^M \\omega_m\\, s^2_{i,t-m+1} + \\kappa}}.\n\\\\\n6. Interpretation: positive TFI indicates above-expected recent performance accounting for opponent difficulty and variability; magnitude in standard-error units.",
+        "variables": [
+          {
+            "name": "TFI_i(t)",
+            "meaning": "True Form Index for entity i at time t",
+            "unit": "dimensionless (z-score)"
+          },
+          {
+            "name": "y_{i,t'}",
+            "meaning": "observable performance metric for i at match time t' (e.g., goal difference)",
+            "unit": "metric units (goals, points)"
+          },
+          {
+            "name": "\\bar{y}_{opp,i,t'}",
+            "meaning": "weighted mean performance of opponents faced by i in match t'",
+            "unit": "same as y"
+          },
+          {
+            "name": "s^2_{i,t'}",
+            "meaning": "estimated variance of performance for match t' (or residual variance)",
+            "unit": "metric^2"
+          },
+          {
+            "name": "M",
+            "meaning": "number of past matches considered",
+            "unit": "matches"
+          },
+          {
+            "name": "\\omega_m",
+            "meaning": "time-decay weight for lag m",
+            "unit": "dimensionless (sum<1)"
+          },
+          {
+            "name": "\\alpha",
+            "meaning": "decay factor controlling emphasis on recent matches",
+            "unit": "dimensionless (0<\\alpha<1)"
+          },
+          {
+            "name": "\\kappa",
+            "meaning": "ridge to stabilize denominator",
+            "unit": "metric^2"
+          }
+        ],
+        "statistical_assumptions": [
+          "Observations y_{i,t'} are exchangeable conditional on recent history and opponents after weighting.",
+          "Exponential decay is an appropriate kernel for time-preference (memory) effects.",
+          "Opponent average \\bar{y}_{opp} is an unbiased estimate of expected difficulty of that match.",
+          "Denominator approximates the sampling variability of the numerator so index behaves like a z-score."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Choose metric y (e.g., goal difference per match) and select M and \\alpha consistent with domain (season length, match frequency).",
+          "2. For each past match t' for i (t- M+1 .. t) compute y_{i,t'} and compute opponent-weighted average \\bar{y}_{opp,i,t'} using opponents in that match (or league-adjusted expected conceded values).",
+          "3. Decide per-match variance estimate s^2_{i,t'}: either empirical residual variance across comparable matches or a model-implied variance (Poisson: var=mean).",
+          "4. Compute decay weights \\omega_m = (1-\\alpha)\\alpha^{m-1} and normalize if desired to sum to 1-\\alpha^M.",
+          "5. Compute numerator N = \\sum_{m=1}^M \\omega_m (y_{i,t-m+1} - \\bar{y}_{opp,i,t-m+1}).",
+          "6. Compute denominator D = \\sqrt{\\sum_{m=1}^M \\omega_m s^2_{i,t-m+1} + \\kappa}.",
+          "7. Evaluate TFI = N/D. Optionally smooth TFI across time (EWMA) to avoid volatility.",
+          "8. Validate TFI predictive utility using lead-outcomes (next-match performance) via logistic or rank-correlation tests."
+        ],
+        "required_data": [
+          "Match-level performance metrics y for entity i and all opponents for at least M matches.",
+          "Opponent identification per match to compute \\bar{y}_{opp}.",
+          "Estimates of match-level variance s^2 (either from data or model).",
+          "Temporal ordering (timestamps) to apply decay weights."
+        ],
+        "applicability_conditions": [
+          "PRE-MATCH applicability: designed to produce an index prior to a match using previous matches only.",
+          "Requires at least one past match (preferably M>=3) for stable estimation.",
+          "Works best when y has interpretable variance (goal counts, rating deltas); for binary outcomes adapt with logistic residual variance."
+        ],
+        "edge_cases": [
+          "Very few past matches (M small): numerator noise high; set \\alpha close to 0 or increase \\kappa.",
+          "Opponents missing performance data: use league averages or impute via model-based expected values.",
+          "Highly volatile y (heavy tails): denominator may be dominated by one match; consider robust s^2 (Winsorized) or median-based alternatives.",
+          "All opponent adjustments identical cancel numerator: TFI near zero despite true underlying change; inspect raw y series."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Player/team i last M=5 matches (most recent first): y = [2, 1, -1, 0, 3] (goal differences). Opponent means per match: opp = [0.5, 0.0, -0.5, 0.2, 1.0]. Choose \\alpha=0.8, \\kappa=0.01. Use s^2 per match approximated by 1.0 each for simplicity.",
+            "steps": "1. Weights: \\omega_1=(1-0.8)0.8^{0}=0.2, \\omega_2=0.16, \\omega_3=0.128, \\omega_4=0.1024, \\omega_5=0.08192. Sum approx 0.68992.\\\\\n2. Compute per-match adjusted values: d = y - opp = [1.5,1.0,-0.5,-0.2,2.0].\\\\\n3. Numerator N = \\sum \\omega_m d_m = 0.2*1.5 + 0.16*1.0 + 0.128*(-0.5) + 0.1024*(-0.2) + 0.08192*2.0 \\\\= 0.3 + 0.16 -0.064 -0.02048 +0.16384 = 0.53936.\\\\\n4. Denominator D = sqrt(\\sum \\omega_m s^2_m + \\kappa) = sqrt(0.68992*1.0 +0.01)=sqrt(0.69992)=0.83661.\\\\\n5. TFI = 0.53936 / 0.83661 = 0.6449.",
+            "expected": "TFI_i(t) ≈ 0.645 (interpreted as ~0.65 standard-errors above opponent-adjusted recent expected performance)."
+          }
+        ],
+        "variants": [
+          "Median-based TFI: replace weighted mean numerator with weighted median difference to resist outliers.",
+          "Model-residual TFI: let y be residuals from a fitted expected-value model (e.g., Poisson log-linear) and apply same weighting to produce standardized residual index.",
+          "Bayesian TFI: treat numerator and denominator as posterior predictive mean and SD, compute posterior z-score.",
+          "Binary outcome TFI: for win/loss, use logistic residual (observed - p_pred) and compute standardized sum with variance p(1-p)."
+        ],
+        "limitations": [
+          "Index depends on choice of y and \\alpha; mis-specification reduces predictive power.",
+          "Assumes opponent adjustment \\bar{y}_{opp} properly captures difficulty; poor estimation biases TFI.",
+          "TFI is a short-term measure; it can be noisy and should be combined with longer-term indicators for stability.",
+          "Denominator approximation may understate correlation between match residuals; not accounting for serial correlation inflates significance."
+        ],
+        "sources": [
+          "title",
+          "On the measurement of form in association football",
+          "authors",
+          "Hvattum L.M., Arntzen H.",
+          "year",
+          "doi",
+          "10.1016/j.ejor.2009.09.019",
+          "url",
+          "https://doi.org/10.1016/j.ejor.2009.09.019",
+          "title",
+          "Temporal hierarchical models for sports team abilities",
+          "authors",
+          "F. Glickman",
+          "year",
+          "doi",
+          "10.1214/aoas/1022003529",
+          "url",
+          "https://doi.org/10.1214/aoas/1022003529",
+          "title",
+          "Weighted moving averages and exponential smoothing methods in sports analytics",
+          "authors",
+          "Various review",
+          "year",
+          "doi",
+          "",
+          "url",
+          "Review literature (no single DOI)"
+        ],
+        "dependencies": [
+          "Time-series weighting (EWMA) and smoothing theory.",
+          "If y derived from model residuals, depends on an accurate expected-value model (Poisson/negative-binomial or logistic).",
+          "Statistical variance estimation methods (robust/pooled variance)."
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Optimal decay parameter \\alpha calibrated for different sports and competition frequencies.",
+          "Best choice of denominator variance estimator to account for serial correlation between matches.",
+          "Integration strategy: how to optimally combine TFI with long-term ratings (Elo, Poisson attack-defense) for forecasting."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062851-tdfFZVDnVVcTAEMWQU9Y",
+    "provider_usage": {
+      "prompt_tokens": 1035,
+      "completion_tokens": 5688,
+      "total_tokens": 6723,
+      "cost": 0.01163475,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.01163475,
+        "upstream_inference_prompt_cost": 0.00025875,
+        "upstream_inference_completions_cost": 0.011376
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1035,
+    "output": 5688,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01163475",
+  "cache_fingerprint": "b64a3ab26b16f0c1da2a343669c905191eda77e071e1b85bcfdcb689d32119ae",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

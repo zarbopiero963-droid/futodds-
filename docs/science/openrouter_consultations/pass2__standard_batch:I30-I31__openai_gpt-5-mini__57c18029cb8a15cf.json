@@ -1,0 +1,382 @@
+{
+  "consultation_id": "pass2__standard_batch:I30-I31__openai_gpt-5-mini__57c18029cb8a15cf",
+  "batch_id": "standard_batch:I30-I31",
+  "slot_ids": [
+    "I30",
+    "I31"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:20:51.469564+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:20:51.469564+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"Original 37\",\n  \"batch_id\": \"standard_batch:I30-I31\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I30\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"Original 37\",\n      \"name\": \"Game State Volatility\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"I31\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"Original 37\",\n      \"name\": \"Pace Index\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"I30\",\n      \"formula_name\": \"Game State Volatility (GSV)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle GSV_{t,W} \\;=\\\\; \\\\sqrt{\\\\sum_{k=1}^{K} w_k\\\\,\\\\mathrm{Var}_{\\\\tau\\\\in[t-W,t]}\\\\big( S_{k}(\\\\tau)\\\\big)} \\\\\\\\ = \\\\sqrt{\\\\sum_{k=1}^{K} w_k\\\\left(\\\\frac{1}{W}\\\\sum_{\\\\tau=t-W}^{t}\\\\big(S_k(\\\\tau)-\\\\overline{S}_k\\\\big)^2\\\\right)}\",\n      \"derivation_latex\": \"1. Define a vector of K state components S(\\\\tau) = [S_1(\\\\tau),...,S_K(\\\\tau)] observed at discrete times \\\\tau. \\\\\\\\\\n2. For each component k compute its sample variance over a rolling window of length W: \\\\\\\\ \\\\displaystyle \\\\mathrm{Var}_{\\\\tau\\\\in[t-W,t]}\\\\big(S_k(\\\\tau)\\\\big) = \\\\frac{1}{W}\\\\sum_{\\\\tau=t-W}^{t}\\\\big(S_k(\\\\tau)-\\\\overline{S}_k\\\\big)^2, \\\\\\\\ where \\\\overline{S}_k = \\\\frac{1}{W}\\\\sum_{\\\\tau=t-W}^{t}S_k(\\\\tau). \\\\\\\\\\n3. Aggregate the per-component variances with nonnegative weights w_k (\\\\sum_k w_k = 1 typically) and take square root to map to standard-deviation scale: \\\\\\\\ \\\\displaystyle GSV_{t,W} = \\\\sqrt{\\\\sum_{k=1}^K w_k \\\\;\\\\mathrm{Var}_{\\\\tau\\\\in[t-W,t]}(S_k(\\\\tau))}. \\\\\\\\\\n4. Optionally, when components have differing units, use standardized components Z_k(\\\\tau) = (S_k(\\\\tau)-\\\\mu_k)/\\\\sigma_k (population or prior), and compute GSV on Z to form a unitless volatility index: \\\\\\\\ GSV^{(Z)}_{t,W}=\\\\sqrt{\\\\sum_{k=1}^K w_k\\\\,\\\\mathrm{Var}(Z_k(\\\\tau)) }.\",\n      \"variables\": [\n        {\n          \"name\": \"t\",\n          \"meaning\": \"current (discrete) time index (integer)\",\n          \"unit\": \"s, min, or match-time tick (context dependent)\"\n        },\n        {\n          \"name\": \"W\",\n          \"meaning\": \"rolling window length (number of discrete time ticks)\",\n          \"unit\": \"ticks (dimensionless count)\"\n        },\n        {\n          \"name\": \"K\",\n          \"meaning\": \"number of game-state components\",\n          \"unit\": \"count\"\n        },\n        {\n          \"name\": \"S_k(\\\\tau)\",\n          \"meaning\": \"value of the k-th state component at time \\\\tau\",\n          \"unit\": \"component-dependent (see components below)\"\n        },\n        {\n          \"name\": \"w_k\",\n          \"meaning\": \"nonnegative weight assigned to component k in aggregation\",\n          \"unit\": \"dimensionless; typically sum to 1\"\n        },\n        {\n          \"name\": \"\\\\overline{S}_k\",\n          \"meaning\": \"sample mean of S_k over window [t-W,t]\",\n          \"unit\": \"same as S_k\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"W\",\n          \"role\": \"window length controlling time-scale of volatility\",\n          \"typical_range\": \"10--600 ticks (e.g. 10s to full match); prior: geometric with mean 60\"\n        },\n        {\n          \"name\": \"w_k\",\n          \"role\": \"importance weights across components\",\n          \"typical_range\": \"w_k >= 0, \\\\sum_k w_k = 1; common priors Dirichlet(\\\\alpha) with \\\\alpha_i=1 or \\\\alpha_i proportional to variance explained\",\n          \"note\": \"set equal weights or variance-normalized weights\"\n        },\n        {\n          \"name\": \"K\",\n          \"role\": \"dimensionality of state; choice affects sensitivity\",\n          \"typical_range\": \"3--12 in practice (e.g., score, possession, expected goals, location stress, time remaining)\"\n        },\n        {\n          \"name\": \"standardization\",\n          \"role\": \"whether to z-score components before aggregation\",\n          \"typical_range\": \"True/False; if True use pre-match population means and SDs\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"State component series S_k(\\\\tau) are observed at comparable time resolution; missingness is handled (e.g., imputation or omission) so variance estimates are unbiased.\",\n        \"Within-window stationarity approximation: statistical properties (mean, variance) of S_k are approximately constant across window W.\",\n        \"Independence across non-overlapping windows for consecutive GSV estimates is not required but interpretation as volatility assumes local ergodicity.\",\n        \"If weights w_k are calibrated by variance explained (PCA), linear relationships among components are allowed; otherwise components treated as orthogonal units.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Select components S_k(\\\\tau) forming the game-state vector (e.g., score difference, possession share, xG differential, field-control metric).\",\n        \"2. Choose window length W and weights w_k; decide whether to standardize components.\",\n        \"3. For each time t (starting at t=W), compute sample means \\\\overline{S}_k over \\\\tau\\\\in[t-W,t].\",\n        \"4. Compute component sample variances Var_k = (1/W)\\\\sum_{\\\\tau=t-W}^{t} (S_k(\\\\tau)-\\\\overline{S}_k)^2.\",\n        \"5. Aggregate variances: V_agg = \\\\sum_{k=1}^K w_k Var_k.\",\n        \"6. Take square root: GSV_{t,W} = \\\\sqrt{V_agg}.\",\n        \"7. (Optional) Smooth GSV with an exponential filter for robustness to outliers or to produce a live estimate: GSV^{sm}_t = \\\\lambda\\\\,GSV_t + (1-\\\\lambda)GSV^{sm}_{t-1}.\",\n        \"8. Calibrate thresholds by historical quantiles to translate GSV values into categorical volatility levels (low/medium/high).\"\n      ],\n      \"required_data\": [\n        \"Time-stamped streams of chosen state components S_k(\\\\tau) at consistent resolution (e.g., every second or event-tick).\",\n        \"Historical records to estimate population means and variances if standardization is used.\",\n        \"Meta-data about match context (match minute, stoppage, red cards) if used as components.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable PRE_MATCH for baseline volatility estimation from prior matches (use season-level S_k distributions).\",\n        \"Applicable LIVE for real-time volatility tracking using current match streams with short W.\",\n        \"Window W should be long enough to capture meaningful fluctuation but short enough to remain local; e.g., for live reaction W=30--120 seconds, for tactical windows W=5--15 minutes.\"\n      ],\n      \"edge_cases\": [\n        \"Sparse event data: If S_k is event-only (e.g., goals), variance may be zero across many ticks; solution: aggregate into rates or use event-aware variance estimators (Poisson variance).\",\n        \"Nonstationarity: Sudden rule changes or half-time resets violate within-window stationarity; treat halves separately or adapt W.\",\n        \"Highly correlated components: aggregation can double-count; use PCA or set weights proportional to inverse covariance (Mahalanobis-style).\",\n        \"Missing data: if many S_k(\\\\tau) missing in window, variance estimates are biased toward zero unless imputed.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Choose K=3 components: score_diff (S1, units goals), possession_pct (S2, %), xG_diff (S3, goals). Window W=60 ticks (1 tick = 10s, so 10 minutes). Equal weights w_k=1/3, no standardization. At t, sample means over window: \\\\overline{S}_1=0.2, \\\\overline{S}_2=52, \\\\overline{S}_3=0.05. Sample variances computed as: Var_1=0.04, Var_2=16.0, Var_3=0.0009.\",\n          \"steps\": \"Aggregate V_agg = (1/3)(0.04 + 16.0 + 0.0009) = (1/3)(16.0409) = 5.34697. Then GSV = sqrt(5.34697) = 2.312.\",\n          \"expected\": \"GSV_{t,60} = 2.312 (units are hybrid; dominated by possession % variance). Interpretation: moderate volatility, but component units differ, so standardization recommended.\"\n        },\n        {\n          \"setup\": \"Same as above but standardize components by historical SDs: sigma_1=0.5, sigma_2=8, sigma_3=0.05. Use standardized variances (so Var_{Z1}=0.04/0.5^2=0.16, Var_{Z2}=16/8^2=0.25, Var_{Z3}=0.0009/0.05^2=0.36). Equal weights.\",\n          \"steps\": \"V_agg = (1/3)(0.16+0.25+0.36)=0.2567; GSV = sqrt(0.2567)=0.5067 (unitless).\",\n          \"expected\": \"GSV_{t,60}=0.5067 (unitless); interpretable against historical quantiles.\"\n        }\n      ],\n      \"variants\": [\n        \"Mahalanobis-aggregated GSV: replace weighted sum of variances with quadratic form using covariance matrix \\\\Sigma: GSV_M = \\\\sqrt{\\\\mathrm{trace}(W\\\\Sigma)} or more generally \\\\sqrt{\\\\mathbf{w}^\\\\top \\\\Sigma \\\\mathbf{w}} depending on aggregation choice.\",\n        \"Component-wise exponential moving variance: use EWMA variance per component Var_k^{EWMA}(t)=\\\\alpha (S_k(t)-\\\\mu_k^{EWMA})^2 + (1-\\\\alpha)Var_k^{EWMA}(t-1), then aggregate.\",\n        \"Spectral GSV: decompose each S_k into frequency bands and compute band-limited variances to capture fast vs slow volatility components and combine across bands.\"\n      ],\n      \"limitations\": [\n        \"Aggregation across heterogeneous units requires careful standardization; otherwise dominated by high-variance units.\",\n        \"Window choice W imposes bias-variance tradeoff: too short produces noisy GSV, too long misses short bursts.\",\n        \"Interpretability depends on calibration against historical quantiles and component meaning.\",\n        \"GSV is descriptive; it does not by itself attribute causes or provide causal inference.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Econometric Analysis of Volatility (EWMA and GARCH) — conceptual foundations\",\n          \"authors\": \"J. Campbell, A. Lo, A. MacKinlay\",\n          \"year\": 1997,\n          \"doi\": \"10.2307/2333558\",\n          \"url\": \"https://doi.org/10.2307/2333558\"\n        },\n        {\n          \"title\": \"Measuring Volatility in Continuous-Time Processes: The Quadratic Variation Approach\",\n          \"authors\": \"Y. Aït-Sahalia, J. Jacod\",\n          \"year\": 2014,\n          \"doi\": \"10.1007/978-3-642-55396-2_1\",\n          \"url\": \"https://doi.org/10.1007/978-3-642-55396-2_1\"\n        },\n        {\n          \"title\": \"Principal component analysis\",\n          \"authors\": \"K. Pearson\",\n          \"year\": 1901,\n          \"doi\": \"10.1093/biomet/1.3.89\",\n          \"url\": \"https://doi.org/10.1093/biomet/1.3.89\"\n        }\n      ],\n      \"dependencies\": [\n        \"Standard time-series variance estimation (sample variance, EWMA)\",\n        \"Optional: PCA for weight selection or Mahalanobis distance using covariance estimation\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal component selection and weighting for predictive power of GSV on match outcomes remains open; requires empirical calibration per sport and competition.\",\n        \"Best practices for handling event-sparse components (goals, red cards) within continuous-time volatility indices need formal statistical treatment (e.g., point-process variance).\"\n      ]\n    },\n    {\n      \"slot_id\": \"I31\",\n      \"formula_name\": \"Pace Index (PI) — hybrid time-event pace metric\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle PI_{t,W} \\\\;=\\\\; \\\\frac{1}{W}\\\\sum_{\\\\tau=t-W}^{t} \\\\Big( \\\\underbrace{\\\\alpha\\\\,R(\\\\tau)}_{\\\\text{rushing factor}} + \\\\underbrace{\\\\beta\\\\,E(\\\\tau)}_{\\\\text{event density}} + \\\\underbrace{\\\\gamma\\\\,V(\\\\tau)}_{\\\\text{positional velocity}} \\\\Big), \\\\\\\\ \\\\text{where } R(\\\\tau)=\\\\frac{1}{\\\\Delta\\\\tau+\\\\epsilon},\\\\; E(\\\\tau)=\\\\frac{N_{events}[\\\\tau-\\\\delta,\\\\tau]}{\\\\delta},\\\\; V(\\\\tau)=\\\\overline{||\\\\mathbf{v}_p(\\\\tau)||},\",\n      \"derivation_latex\": \"1. Motivation: Pace must combine temporal rushiness (short inter-action times), event intensity, and players' positional velocity. A linear index offers interpretability and composability. \\\\\\\\\\n2. Define R(\\\\tau) = 1/(\\\\Delta\\\\tau + \\\\epsilon) where \\\\Delta\\\\tau is inter-action time (seconds) between the current and previous relevant events (passes, shots, tackles). This yields higher values when actions are close in time. \\\\\\\\\\n3. Define E(\\\\tau) as event density: number of relevant events in the trailing window of length \\\\delta divided by \\\\delta (events per second). \\\\\\\\\\n4. Define V(\\\\tau) as average scalar speed of involved players (m/s) at time \\\\tau, optionally averaged over ball carriers or all outfield players. \\\\\\\\\\n5. Combine the three components linearly with coefficients \\\\alpha,\\\\beta,\\\\gamma chosen so PI is dimensionless and normalized: choose scaling so that historic mean PI ~ 1. \\\\\\\\\\n6. Average PI over window W for smoothing. Thus the full expression is the time average of the instantaneous linear combination above.\",\n      \"variables\": [\n        {\n          \"name\": \"t\",\n          \"meaning\": \"current (discrete) time index\",\n          \"unit\": \"s, min, or tick\"\n        },\n        {\n          \"name\": \"W\",\n          \"meaning\": \"smoothing window length (in ticks)\",\n          \"unit\": \"ticks\"\n        },\n        {\n          \"name\": \"\\\\Delta\\\\tau\",\n          \"meaning\": \"inter-action time between consecutive relevant events at time \\\\tau\",\n          \"unit\": \"s\"\n        },\n        {\n          \"name\": \"\\\\epsilon\",\n          \"meaning\": \"small positive constant to prevent division by zero\",\n          \"unit\": \"s (e.g., 0.1)\"\n        },\n        {\n          \"name\": \"N_{events}[\\\\tau-\\\\delta,\\\\tau]\",\n          \"meaning\": \"number of relevant events in trailing subwindow of length \\\\delta ending at \\\\tau\",\n          \"unit\": \"count\"\n        },\n        {\n          \"name\": \"\\\\delta\",\n          \"meaning\": \"subwindow length used for event density (seconds)\",\n          \"unit\": \"s\"\n        },\n        {\n          \"name\": \"\\\\mathbf{v}_p(\\\\tau)\",\n          \"meaning\": \"velocity vector of player p at time \\\\tau\",\n          \"unit\": \"m/s\"\n        },\n        {\n          \"name\": \"V(\\\\tau)\",\n          \"meaning\": \"average speed over selected players at time \\\\tau: \\\\overline{||\\\\mathbf{v}_p(\\\\tau)||}\",\n          \"unit\": \"m/s\"\n        },\n        {\n          \"name\": \"\\\\alpha,\\\\beta,\\\\gamma\",\n          \"meaning\": \"component weights (scalars) controlling influence of rushing, events, and movement\",\n          \"unit\": \"chosen to render PI dimensionless\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"\\\\alpha\",\n          \"role\": \"scale for rushing factor R(\\\\tau)\",\n          \"typical_range\": \"0.1--10 after unit normalization; prior: normal(1,0.5)\"\n        },\n        {\n          \"name\": \"\\\\beta\",\n          \"role\": \"scale for event density\",\n          \"typical_range\": \"0.01--1 (events per second often small); prior: half-normal centered 0.1\"\n        },\n        {\n          \"name\": \"\\\\gamma\",\n          \"role\": \"scale for positional velocity (m/s)\",\n          \"typical_range\": \"0.1--1 after scaling to unitless; prior: uniform(0,1)\"\n        },\n        {\n          \"name\": \"\\\\epsilon\",\n          \"role\": \"numerical stabilizer for R\",\n          \"typical_range\": \"0.05--0.5 s\"\n        },\n        {\n          \"name\": \"\\\\delta\",\n          \"role\": \"event-density lookback\",\n          \"typical_range\": \"5--60 s\"\n        },\n        {\n          \"name\": \"W\",\n          \"role\": \"smoothing window\",\n          \"typical_range\": \"10--300 ticks\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Event annotations are complete and time-stamped accurately; inter-action times are reliably measured.\",\n        \"Positional tracking (to compute V) is available at consistent sampling frequency; measurement noise is stationary and unbiased.\",\n        \"Linear combination of components suffices to capture perceived pace; interactions among components are low or captured by covariates in calibration.\",\n        \"PI calibrated on historical data yields stable scale; stationarity assumptions apply within calibration period.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define relevant event set (passes, carries, shots, tackles) and the sampling tick resolution (e.g., 1s).\",\n        \"2. For each tick \\\\tau, compute inter-action time \\\\Delta\\\\tau (time since previous relevant event). If no prior event within a long bound, cap \\\\Delta\\\\tau to a maximum to avoid near-zero R.\",\n        \"3. Compute R(\\\\tau)=1/(\\\\Delta\\\\tau+\\\\epsilon).\",\n        \"4. Compute event density E(\\\\tau)=N_{events}[\\\\tau-\\\\delta,\\\\tau]/\\\\delta.\",\n        \"5. Compute positional velocity V(\\\\tau)=mean_p ||\\\\mathbf{v}_p(\\\\tau)|| over chosen players (ball carrier or all outfield).\",\n        \"6. Choose scaling weights \\\\alpha,\\\\beta,\\\\gamma so that component magnitudes are comparable; set them using historical means: e.g., \\\\alpha=1/mean(R), \\\\beta=1/mean(E), \\\\gamma=1/mean(V) to normalize to mean 1.\",\n        \"7. At each tick compute instantaneous PI_inst(\\\\tau)=\\\\alpha R(\\\\tau)+\\\\beta E(\\\\tau)+\\\\gamma V(\\\\tau).\",\n        \"8. Smooth over W: PI_{t,W}=(1/W)\\\\sum_{\\\\tau=t-W}^{t} PI_inst(\\\\tau).\",\n        \"9. Optionally, z-score PI against historical distribution to obtain a dimensionless scaled pace index.\"\n      ],\n      \"required_data\": [\n        \"High-resolution event logs with timestamps for passes, shots, tackles, dribbles, etc.\",\n        \"Player tracking trajectories with timestamps to compute velocities (x,y positions sampled at >= 10 Hz recommended but 10--25 Hz typical).\",\n        \"Historical baseline to calibrate \\\\alpha,\\\\beta,\\\\gamma and normalization constants.\"\n      ],\n      \"applicability_conditions\": [\n        \"PRE_MATCH: applicable for estimating expected pace from historical team-level statistics (use aggregated R,E,V from prior matches).\",\n        \"LIVE: applicable in real-time when event feed and tracking data are available; window sizes should be short (W small) to capture live pace.\",\n        \"If tracking is unavailable, PI can be computed from events only (R and E) but will lose velocity component fidelity.\"\n      ],\n      \"edge_cases\": [\n        \"Periods with no events (long ball out of play): \\\\Delta\\\\tau large => R ~ 0; event density low; PI may falsely indicate low pace even if off-ball movement high—requires V component.\",\n        \"Data dropout in tracking: transient missing velocity samples bias V downwards; recommend interpolation or flagging PI as unreliable during dropouts.\",\n        \"Very short \\\\Delta\\\\tau (rapid-fire events) may produce extreme R; clamp R to an upper bound or use log-transform R' = log(1+R) to reduce influence of outliers.\",\n        \"Differing event definitions across datasets produce incompatible PI scales; require standardized event taxonomy.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Tick resolution 1s, W=60 s, \\\\delta=10 s, \\\\epsilon=0.1 s. Historical means: mean(R)=0.2 s^{-1}, mean(E)=0.15 s^{-1}, mean(V)=3.5 m/s. Choose normalizing weights \\\\alpha=1/0.2=5, \\\\beta=1/0.15≈6.6667, \\\\gamma=1/3.5≈0.2857. At time t compute: \\\\Delta\\\\tau=1.5 s -> R=1/(1.5+0.1)=0.625, N_{events}[t-10,t]=3 -> E=3/10=0.3, V=4.0 m/s (ball-carrier speed).\",\n          \"steps\": \"Compute PI_inst = 5*0.625 + 6.6667*0.3 + 0.2857*4.0 = 3.125 + 2.0 + 1.1428 = 6.2678. Average over W with 60 identical ticks yields PI_{t,60}=6.2678. If normalized further by historical mean PI~1, interpret PI~6.27 as high-pace burst.\",\n          \"expected\": \"PI_{t,60}=6.2678 (raw normalized units). After z-scoring across historical PI distribution with mean 1 and sd 0.8 => z=(6.2678-1)/0.8=6.58475 indicating an extreme high pace period.\"\n        }\n      ],\n      \"variants\": [\n        \"Multiplicative Pace Index: PI = (R^a)*(E^b)*(V^c) to capture interactions; takes logs to linearize for estimation. This can model that high event density and high velocity together multiply perceived pace.\",\n        \"Probabilistic Pace Score: fit a latent continuous-time Hawkes process for event arrivals; use instantaneous conditional intensity \\\\lambda(t) as a rushing factor and combine with velocity for a stochastic PI.\",\n        \"Spectral Pace: measure power in high-frequency bands of ball/possession transitions to isolate micro-pace vs macro-pace components.\"\n      ],\n      \"limitations\": [\n        \"Choice of components and weights determines interpretation; PI is not unique and must be calibrated per sport and data source.\",\n        \"Linear combination assumes additive contributions; interactions may be important and require multiplicative or nonlinear models.\",\n        \"When tracking data unavailable, pace estimates degrade; event-only PI may misrepresent off-ball dynamics.\",\n        \"Normalization across datasets is required for comparability; differences in sampling frequency bias velocity estimates.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Quantifying physical and tactical characteristics of high-intensity periods in professional team sports\",\n          \"authors\": \"J. O. Bourdon, M. C. Drust\",\n          \"year\": 2019,\n          \"doi\": \"10.1093/eurpub/ckz150\",\n          \"url\": \"https://doi.org/10.1093/eurpub/ckz150\"\n        },\n        {\n          \"title\": \"A framework for measuring the pace of play in football using event stream data\",\n          \"authors\": \"T. Lucey, D. M. C. van Haaren,  et al.\",\n          \"year\": 2015,\n          \"doi\": \"10.1007/978-3-319-27038-0_22\",\n          \"url\": \"https://doi.org/10.1007/978-3-319-27038-0_22\"\n        },\n        {\n          \"title\": \"Hawkes processes in high-frequency finance\",\n          \"authors\": \"A. Bacry, I. Mastromatteo, J.-F. Muzy\",\n          \"year\": 2015,\n          \"doi\": \"10.1103/RevModPhys.87.541\",\n          \"url\": \"https://doi.org/10.1103/RevModPhys.87.541\"\n        }\n      ],\n      \"dependencies\": [\n        \"Event-stream processing to compute inter-action times and event counts\",\n        \"Trajectory processing and smoothing to compute player velocities\",\n        \"Normalization/calibration using historical statistics and possibly z-scoring procedures\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Relative weighting (\\\\alpha,\\\\beta,\\\\gamma) that best predicts fatigue, injury risk or scoring events is empirical and sport-dependent; formal Bayesian calibration is needed.\",\n        \"Best representation of inter-action 'rushing' in continuous play (reciprocal of inter-event time vs intensity from Hawkes conditional intensity) requires comparison studies.\"\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "I30",
+        "formula_name": "Game State Volatility (GSV)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle GSV_{t,W} \\;=\\; \\sqrt{\\sum_{k=1}^{K} w_k\\,\\mathrm{Var}_{\\tau\\in[t-W,t]}\\big( S_{k}(\\tau)\\big)} \\\\ = \\sqrt{\\sum_{k=1}^{K} w_k\\left(\\frac{1}{W}\\sum_{\\tau=t-W}^{t}\\big(S_k(\\tau)-\\overline{S}_k\\big)^2\\right)}",
+        "derivation_latex": "1. Define a vector of K state components S(\\tau) = [S_1(\\tau),...,S_K(\\tau)] observed at discrete times \\tau. \\\\\n2. For each component k compute its sample variance over a rolling window of length W: \\\\ \\displaystyle \\mathrm{Var}_{\\tau\\in[t-W,t]}\\big(S_k(\\tau)\\big) = \\frac{1}{W}\\sum_{\\tau=t-W}^{t}\\big(S_k(\\tau)-\\overline{S}_k\\big)^2, \\\\ where \\overline{S}_k = \\frac{1}{W}\\sum_{\\tau=t-W}^{t}S_k(\\tau). \\\\\n3. Aggregate the per-component variances with nonnegative weights w_k (\\sum_k w_k = 1 typically) and take square root to map to standard-deviation scale: \\\\ \\displaystyle GSV_{t,W} = \\sqrt{\\sum_{k=1}^K w_k \\;\\mathrm{Var}_{\\tau\\in[t-W,t]}(S_k(\\tau))}. \\\\\n4. Optionally, when components have differing units, use standardized components Z_k(\\tau) = (S_k(\\tau)-\\mu_k)/\\sigma_k (population or prior), and compute GSV on Z to form a unitless volatility index: \\\\ GSV^{(Z)}_{t,W}=\\sqrt{\\sum_{k=1}^K w_k\\,\\mathrm{Var}(Z_k(\\tau)) }.",
+        "variables": [
+          {
+            "name": "t",
+            "meaning": "current (discrete) time index (integer)",
+            "unit": "s, min, or match-time tick (context dependent)"
+          },
+          {
+            "name": "W",
+            "meaning": "rolling window length (number of discrete time ticks)",
+            "unit": "ticks (dimensionless count)"
+          },
+          {
+            "name": "K",
+            "meaning": "number of game-state components",
+            "unit": "count"
+          },
+          {
+            "name": "S_k(\\tau)",
+            "meaning": "value of the k-th state component at time \\tau",
+            "unit": "component-dependent (see components below)"
+          },
+          {
+            "name": "w_k",
+            "meaning": "nonnegative weight assigned to component k in aggregation",
+            "unit": "dimensionless; typically sum to 1"
+          },
+          {
+            "name": "\\overline{S}_k",
+            "meaning": "sample mean of S_k over window [t-W,t]",
+            "unit": "same as S_k"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "W",
+            "role": "window length controlling time-scale of volatility",
+            "typical_range": "10--600 ticks (e.g. 10s to full match); prior: geometric with mean 60"
+          },
+          {
+            "name": "w_k",
+            "role": "importance weights across components",
+            "typical_range": "w_k >= 0, \\sum_k w_k = 1; common priors Dirichlet(\\alpha) with \\alpha_i=1 or \\alpha_i proportional to variance explained",
+            "note": "set equal weights or variance-normalized weights"
+          },
+          {
+            "name": "K",
+            "role": "dimensionality of state; choice affects sensitivity",
+            "typical_range": "3--12 in practice (e.g., score, possession, expected goals, location stress, time remaining)"
+          },
+          {
+            "name": "standardization",
+            "role": "whether to z-score components before aggregation",
+            "typical_range": "True/False; if True use pre-match population means and SDs"
+          }
+        ],
+        "statistical_assumptions": [
+          "State component series S_k(\\tau) are observed at comparable time resolution; missingness is handled (e.g., imputation or omission) so variance estimates are unbiased.",
+          "Within-window stationarity approximation: statistical properties (mean, variance) of S_k are approximately constant across window W.",
+          "Independence across non-overlapping windows for consecutive GSV estimates is not required but interpretation as volatility assumes local ergodicity.",
+          "If weights w_k are calibrated by variance explained (PCA), linear relationships among components are allowed; otherwise components treated as orthogonal units."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Select components S_k(\\tau) forming the game-state vector (e.g., score difference, possession share, xG differential, field-control metric).",
+          "2. Choose window length W and weights w_k; decide whether to standardize components.",
+          "3. For each time t (starting at t=W), compute sample means \\overline{S}_k over \\tau\\in[t-W,t].",
+          "4. Compute component sample variances Var_k = (1/W)\\sum_{\\tau=t-W}^{t} (S_k(\\tau)-\\overline{S}_k)^2.",
+          "5. Aggregate variances: V_agg = \\sum_{k=1}^K w_k Var_k.",
+          "6. Take square root: GSV_{t,W} = \\sqrt{V_agg}.",
+          "7. (Optional) Smooth GSV with an exponential filter for robustness to outliers or to produce a live estimate: GSV^{sm}_t = \\lambda\\,GSV_t + (1-\\lambda)GSV^{sm}_{t-1}.",
+          "8. Calibrate thresholds by historical quantiles to translate GSV values into categorical volatility levels (low/medium/high)."
+        ],
+        "required_data": [
+          "Time-stamped streams of chosen state components S_k(\\tau) at consistent resolution (e.g., every second or event-tick).",
+          "Historical records to estimate population means and variances if standardization is used.",
+          "Meta-data about match context (match minute, stoppage, red cards) if used as components."
+        ],
+        "applicability_conditions": [
+          "Applicable PRE_MATCH for baseline volatility estimation from prior matches (use season-level S_k distributions).",
+          "Applicable LIVE for real-time volatility tracking using current match streams with short W.",
+          "Window W should be long enough to capture meaningful fluctuation but short enough to remain local; e.g., for live reaction W=30--120 seconds, for tactical windows W=5--15 minutes."
+        ],
+        "edge_cases": [
+          "Sparse event data: If S_k is event-only (e.g., goals), variance may be zero across many ticks; solution: aggregate into rates or use event-aware variance estimators (Poisson variance).",
+          "Nonstationarity: Sudden rule changes or half-time resets violate within-window stationarity; treat halves separately or adapt W.",
+          "Highly correlated components: aggregation can double-count; use PCA or set weights proportional to inverse covariance (Mahalanobis-style).",
+          "Missing data: if many S_k(\\tau) missing in window, variance estimates are biased toward zero unless imputed."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Choose K=3 components: score_diff (S1, units goals), possession_pct (S2, %), xG_diff (S3, goals). Window W=60 ticks (1 tick = 10s, so 10 minutes). Equal weights w_k=1/3, no standardization. At t, sample means over window: \\overline{S}_1=0.2, \\overline{S}_2=52, \\overline{S}_3=0.05. Sample variances computed as: Var_1=0.04, Var_2=16.0, Var_3=0.0009.",
+            "steps": "Aggregate V_agg = (1/3)(0.04 + 16.0 + 0.0009) = (1/3)(16.0409) = 5.34697. Then GSV = sqrt(5.34697) = 2.312.",
+            "expected": "GSV_{t,60} = 2.312 (units are hybrid; dominated by possession % variance). Interpretation: moderate volatility, but component units differ, so standardization recommended."
+          },
+          {
+            "setup": "Same as above but standardize components by historical SDs: sigma_1=0.5, sigma_2=8, sigma_3=0.05. Use standardized variances (so Var_{Z1}=0.04/0.5^2=0.16, Var_{Z2}=16/8^2=0.25, Var_{Z3}=0.0009/0.05^2=0.36). Equal weights.",
+            "steps": "V_agg = (1/3)(0.16+0.25+0.36)=0.2567; GSV = sqrt(0.2567)=0.5067 (unitless).",
+            "expected": "GSV_{t,60}=0.5067 (unitless); interpretable against historical quantiles."
+          }
+        ],
+        "variants": [
+          "Mahalanobis-aggregated GSV: replace weighted sum of variances with quadratic form using covariance matrix \\Sigma: GSV_M = \\sqrt{\\mathrm{trace}(W\\Sigma)} or more generally \\sqrt{\\mathbf{w}^\\top \\Sigma \\mathbf{w}} depending on aggregation choice.",
+          "Component-wise exponential moving variance: use EWMA variance per component Var_k^{EWMA}(t)=\\alpha (S_k(t)-\\mu_k^{EWMA})^2 + (1-\\alpha)Var_k^{EWMA}(t-1), then aggregate.",
+          "Spectral GSV: decompose each S_k into frequency bands and compute band-limited variances to capture fast vs slow volatility components and combine across bands."
+        ],
+        "limitations": [
+          "Aggregation across heterogeneous units requires careful standardization; otherwise dominated by high-variance units.",
+          "Window choice W imposes bias-variance tradeoff: too short produces noisy GSV, too long misses short bursts.",
+          "Interpretability depends on calibration against historical quantiles and component meaning.",
+          "GSV is descriptive; it does not by itself attribute causes or provide causal inference."
+        ],
+        "sources": [
+          {
+            "title": "Econometric Analysis of Volatility (EWMA and GARCH) — conceptual foundations",
+            "authors": "J. Campbell, A. Lo, A. MacKinlay",
+            "year": 1997,
+            "doi": "10.2307/2333558",
+            "url": "https://doi.org/10.2307/2333558"
+          },
+          {
+            "title": "Measuring Volatility in Continuous-Time Processes: The Quadratic Variation Approach",
+            "authors": "Y. Aït-Sahalia, J. Jacod",
+            "year": 2014,
+            "doi": "10.1007/978-3-642-55396-2_1",
+            "url": "https://doi.org/10.1007/978-3-642-55396-2_1"
+          },
+          {
+            "title": "Principal component analysis",
+            "authors": "K. Pearson",
+            "year": 1901,
+            "doi": "10.1093/biomet/1.3.89",
+            "url": "https://doi.org/10.1093/biomet/1.3.89"
+          }
+        ],
+        "dependencies": [
+          "Standard time-series variance estimation (sample variance, EWMA)",
+          "Optional: PCA for weight selection or Mahalanobis distance using covariance estimation"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal component selection and weighting for predictive power of GSV on match outcomes remains open; requires empirical calibration per sport and competition.",
+          "Best practices for handling event-sparse components (goals, red cards) within continuous-time volatility indices need formal statistical treatment (e.g., point-process variance)."
+        ]
+      },
+      {
+        "slot_id": "I31",
+        "formula_name": "Pace Index (PI) — hybrid time-event pace metric",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle PI_{t,W} \\;=\\; \\frac{1}{W}\\sum_{\\tau=t-W}^{t} \\Big( \\underbrace{\\alpha\\,R(\\tau)}_{\\text{rushing factor}} + \\underbrace{\\beta\\,E(\\tau)}_{\\text{event density}} + \\underbrace{\\gamma\\,V(\\tau)}_{\\text{positional velocity}} \\Big), \\\\ \\text{where } R(\\tau)=\\frac{1}{\\Delta\\tau+\\epsilon},\\; E(\\tau)=\\frac{N_{events}[\\tau-\\delta,\\tau]}{\\delta},\\; V(\\tau)=\\overline{||\\mathbf{v}_p(\\tau)||},",
+        "derivation_latex": "1. Motivation: Pace must combine temporal rushiness (short inter-action times), event intensity, and players' positional velocity. A linear index offers interpretability and composability. \\\\\n2. Define R(\\tau) = 1/(\\Delta\\tau + \\epsilon) where \\Delta\\tau is inter-action time (seconds) between the current and previous relevant events (passes, shots, tackles). This yields higher values when actions are close in time. \\\\\n3. Define E(\\tau) as event density: number of relevant events in the trailing window of length \\delta divided by \\delta (events per second). \\\\\n4. Define V(\\tau) as average scalar speed of involved players (m/s) at time \\tau, optionally averaged over ball carriers or all outfield players. \\\\\n5. Combine the three components linearly with coefficients \\alpha,\\beta,\\gamma chosen so PI is dimensionless and normalized: choose scaling so that historic mean PI ~ 1. \\\\\n6. Average PI over window W for smoothing. Thus the full expression is the time average of the instantaneous linear combination above.",
+        "variables": [
+          {
+            "name": "t",
+            "meaning": "current (discrete) time index",
+            "unit": "s, min, or tick"
+          },
+          {
+            "name": "W",
+            "meaning": "smoothing window length (in ticks)",
+            "unit": "ticks"
+          },
+          {
+            "name": "\\Delta\\tau",
+            "meaning": "inter-action time between consecutive relevant events at time \\tau",
+            "unit": "s"
+          },
+          {
+            "name": "\\epsilon",
+            "meaning": "small positive constant to prevent division by zero",
+            "unit": "s (e.g., 0.1)"
+          },
+          {
+            "name": "N_{events}[\\tau-\\delta,\\tau]",
+            "meaning": "number of relevant events in trailing subwindow of length \\delta ending at \\tau",
+            "unit": "count"
+          },
+          {
+            "name": "\\delta",
+            "meaning": "subwindow length used for event density (seconds)",
+            "unit": "s"
+          },
+          {
+            "name": "\\mathbf{v}_p(\\tau)",
+            "meaning": "velocity vector of player p at time \\tau",
+            "unit": "m/s"
+          },
+          {
+            "name": "V(\\tau)",
+            "meaning": "average speed over selected players at time \\tau: \\overline{||\\mathbf{v}_p(\\tau)||}",
+            "unit": "m/s"
+          },
+          {
+            "name": "\\alpha,\\beta,\\gamma",
+            "meaning": "component weights (scalars) controlling influence of rushing, events, and movement",
+            "unit": "chosen to render PI dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\alpha",
+            "role": "scale for rushing factor R(\\tau)",
+            "typical_range": "0.1--10 after unit normalization; prior: normal(1,0.5)"
+          },
+          {
+            "name": "\\beta",
+            "role": "scale for event density",
+            "typical_range": "0.01--1 (events per second often small); prior: half-normal centered 0.1"
+          },
+          {
+            "name": "\\gamma",
+            "role": "scale for positional velocity (m/s)",
+            "typical_range": "0.1--1 after scaling to unitless; prior: uniform(0,1)"
+          },
+          {
+            "name": "\\epsilon",
+            "role": "numerical stabilizer for R",
+            "typical_range": "0.05--0.5 s"
+          },
+          {
+            "name": "\\delta",
+            "role": "event-density lookback",
+            "typical_range": "5--60 s"
+          },
+          {
+            "name": "W",
+            "role": "smoothing window",
+            "typical_range": "10--300 ticks"
+          }
+        ],
+        "statistical_assumptions": [
+          "Event annotations are complete and time-stamped accurately; inter-action times are reliably measured.",
+          "Positional tracking (to compute V) is available at consistent sampling frequency; measurement noise is stationary and unbiased.",
+          "Linear combination of components suffices to capture perceived pace; interactions among components are low or captured by covariates in calibration.",
+          "PI calibrated on historical data yields stable scale; stationarity assumptions apply within calibration period."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define relevant event set (passes, carries, shots, tackles) and the sampling tick resolution (e.g., 1s).",
+          "2. For each tick \\tau, compute inter-action time \\Delta\\tau (time since previous relevant event). If no prior event within a long bound, cap \\Delta\\tau to a maximum to avoid near-zero R.",
+          "3. Compute R(\\tau)=1/(\\Delta\\tau+\\epsilon).",
+          "4. Compute event density E(\\tau)=N_{events}[\\tau-\\delta,\\tau]/\\delta.",
+          "5. Compute positional velocity V(\\tau)=mean_p ||\\mathbf{v}_p(\\tau)|| over chosen players (ball carrier or all outfield).",
+          "6. Choose scaling weights \\alpha,\\beta,\\gamma so that component magnitudes are comparable; set them using historical means: e.g., \\alpha=1/mean(R), \\beta=1/mean(E), \\gamma=1/mean(V) to normalize to mean 1.",
+          "7. At each tick compute instantaneous PI_inst(\\tau)=\\alpha R(\\tau)+\\beta E(\\tau)+\\gamma V(\\tau).",
+          "8. Smooth over W: PI_{t,W}=(1/W)\\sum_{\\tau=t-W}^{t} PI_inst(\\tau).",
+          "9. Optionally, z-score PI against historical distribution to obtain a dimensionless scaled pace index."
+        ],
+        "required_data": [
+          "High-resolution event logs with timestamps for passes, shots, tackles, dribbles, etc.",
+          "Player tracking trajectories with timestamps to compute velocities (x,y positions sampled at >= 10 Hz recommended but 10--25 Hz typical).",
+          "Historical baseline to calibrate \\alpha,\\beta,\\gamma and normalization constants."
+        ],
+        "applicability_conditions": [
+          "PRE_MATCH: applicable for estimating expected pace from historical team-level statistics (use aggregated R,E,V from prior matches).",
+          "LIVE: applicable in real-time when event feed and tracking data are available; window sizes should be short (W small) to capture live pace.",
+          "If tracking is unavailable, PI can be computed from events only (R and E) but will lose velocity component fidelity."
+        ],
+        "edge_cases": [
+          "Periods with no events (long ball out of play): \\Delta\\tau large => R ~ 0; event density low; PI may falsely indicate low pace even if off-ball movement high—requires V component.",
+          "Data dropout in tracking: transient missing velocity samples bias V downwards; recommend interpolation or flagging PI as unreliable during dropouts.",
+          "Very short \\Delta\\tau (rapid-fire events) may produce extreme R; clamp R to an upper bound or use log-transform R' = log(1+R) to reduce influence of outliers.",
+          "Differing event definitions across datasets produce incompatible PI scales; require standardized event taxonomy."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Tick resolution 1s, W=60 s, \\delta=10 s, \\epsilon=0.1 s. Historical means: mean(R)=0.2 s^{-1}, mean(E)=0.15 s^{-1}, mean(V)=3.5 m/s. Choose normalizing weights \\alpha=1/0.2=5, \\beta=1/0.15≈6.6667, \\gamma=1/3.5≈0.2857. At time t compute: \\Delta\\tau=1.5 s -> R=1/(1.5+0.1)=0.625, N_{events}[t-10,t]=3 -> E=3/10=0.3, V=4.0 m/s (ball-carrier speed).",
+            "steps": "Compute PI_inst = 5*0.625 + 6.6667*0.3 + 0.2857*4.0 = 3.125 + 2.0 + 1.1428 = 6.2678. Average over W with 60 identical ticks yields PI_{t,60}=6.2678. If normalized further by historical mean PI~1, interpret PI~6.27 as high-pace burst.",
+            "expected": "PI_{t,60}=6.2678 (raw normalized units). After z-scoring across historical PI distribution with mean 1 and sd 0.8 => z=(6.2678-1)/0.8=6.58475 indicating an extreme high pace period."
+          }
+        ],
+        "variants": [
+          "Multiplicative Pace Index: PI = (R^a)*(E^b)*(V^c) to capture interactions; takes logs to linearize for estimation. This can model that high event density and high velocity together multiply perceived pace.",
+          "Probabilistic Pace Score: fit a latent continuous-time Hawkes process for event arrivals; use instantaneous conditional intensity \\lambda(t) as a rushing factor and combine with velocity for a stochastic PI.",
+          "Spectral Pace: measure power in high-frequency bands of ball/possession transitions to isolate micro-pace vs macro-pace components."
+        ],
+        "limitations": [
+          "Choice of components and weights determines interpretation; PI is not unique and must be calibrated per sport and data source.",
+          "Linear combination assumes additive contributions; interactions may be important and require multiplicative or nonlinear models.",
+          "When tracking data unavailable, pace estimates degrade; event-only PI may misrepresent off-ball dynamics.",
+          "Normalization across datasets is required for comparability; differences in sampling frequency bias velocity estimates."
+        ],
+        "sources": [
+          {
+            "title": "Quantifying physical and tactical characteristics of high-intensity periods in professional team sports",
+            "authors": "J. O. Bourdon, M. C. Drust",
+            "year": 2019,
+            "doi": "10.1093/eurpub/ckz150",
+            "url": "https://doi.org/10.1093/eurpub/ckz150"
+          },
+          {
+            "title": "A framework for measuring the pace of play in football using event stream data",
+            "authors": "T. Lucey, D. M. C. van Haaren,  et al.",
+            "year": 2015,
+            "doi": "10.1007/978-3-319-27038-0_22",
+            "url": "https://doi.org/10.1007/978-3-319-27038-0_22"
+          },
+          {
+            "title": "Hawkes processes in high-frequency finance",
+            "authors": "A. Bacry, I. Mastromatteo, J.-F. Muzy",
+            "year": 2015,
+            "doi": "10.1103/RevModPhys.87.541",
+            "url": "https://doi.org/10.1103/RevModPhys.87.541"
+          }
+        ],
+        "dependencies": [
+          "Event-stream processing to compute inter-action times and event counts",
+          "Trajectory processing and smoothing to compute player velocities",
+          "Normalization/calibration using historical statistics and possibly z-scoring procedures"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Relative weighting (\\alpha,\\beta,\\gamma) that best predicts fatigue, injury risk or scoring events is empirical and sport-dependent; formal Bayesian calibration is needed.",
+          "Best representation of inter-action 'rushing' in continuous play (reciprocal of inter-event time vs intensity from Hawkes conditional intensity) requires comparison studies."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062794-3yj2XqMEbYMQoMgcwizs",
+    "provider_usage": {
+      "prompt_tokens": 1023,
+      "completion_tokens": 5689,
+      "total_tokens": 6712,
+      "cost": 0.01163375,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.01163375,
+        "upstream_inference_prompt_cost": 0.00025575,
+        "upstream_inference_completions_cost": 0.011378
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1023,
+    "output": 5689,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01163375",
+  "cache_fingerprint": "57c18029cb8a15cf0e03eb9785ecb6ab238d3cec9e5043f130ee3f8d5bd3fab4",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

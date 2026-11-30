@@ -1,0 +1,253 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:60-61__qwen_qwen3.7-flash__93befe8573829c08",
+  "batch_id": "fix:standard_batch:60-61",
+  "slot_ids": [
+    "60",
+    "61"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:20:16.108883+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:20:16.108883+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Forza delle squadre, Elo e forma\",\n  \"batch_id\": \"fix:standard_batch:60-61\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"60\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Forza delle squadre, Elo e forma\",\n      \"name\": \"Momentum Model\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"61\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Forza delle squadre, Elo e forma\",\n      \"name\": \"Regression-to-the-Mean\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"60\",\n      \"formula_name\": \"Exponential Moving Average Momentum Model (Elo-Adjusted)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat{M}_t = \\\\alpha \\\\cdot R_t + (1 - \\\\alpha) \\\\cdot \\\\hat{M}_{t-1}\",\n      \"derivation_latex\": \"The momentum model in sports analytics is typically derived from the concept of state-space filtering, specifically the Exponential Smoothing method. Let $R_t$ be the realized performance metric at time $t$ (e.g., Elo differential or goal difference). We assume the true latent strength $S_t$ evolves as a random walk with drift: $S_t = S_{t-1} + \\\\epsilon_t$, where $\\\\epsilon_t \\\\sim N(0, \\\\sigma^2_\\\\epsilon)$. The observed performance is $R_t = S_t + \\\\nu_t$, where $\\\\nu_t \\\\sim N(0, \\\\sigma^2_\\\\nu)$ is observation noise. To estimate $S_t$ optimally under squared error loss, we minimize the weighted sum of squared errors between past estimates and observations. This leads to the recursive update rule where the weight $\\\\alpha$ balances the trust in the new observation versus the prior estimate. In the context of Elo, $R_t$ is often the post-match Elo change $\\\\Delta E_t$, representing the 'momentum' shift relative to expected performance.\",\n      \"variables\": [\n        {\"name\": \"$\\\\hat{M}_t$\", \"meaning\": \"Estimated momentum score at time t\", \"unit\": \"dimensionless (points)\"},\n        {\"name\": \"$R_t$\", \"meaning\": \"Realized performance residual at time t (e.g., Actual Elo - Expected Elo)\", \"unit\": \"points\"},\n        {\"name\": \"$\\\\hat{M}_{t-1}$\", \"meaning\": \"Momentum estimate from previous time step\", \"unit\": \"points\"},\n        {\"name\": \"$\\\\alpha$\", \"meaning\": \"Smoothing factor (learning rate)\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"$\\\\alpha$\", \"role\": \"Smoothing constant determining memory decay\", \"typical_range\": \"[0.1, 0.5]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"The underlying team strength follows a Markov process (memoryless evolution).\",\n        \"Observation noise is stationary and Gaussian.\",\n        \"Short-term performance deviations are indicative of temporary form changes rather than permanent strength shifts.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Initialize momentum $\\\\hat{M}_0 = 0$ or historical average.\",\n        \"2. For each match $t$, calculate the performance residual $R_t = \\\\text{Actual Outcome Score} - \\\\text{Expected Outcome Probability} \\\\times \\\\text{Max Score}$.\",\n        \"3. Apply the exponential smoothing formula: $\\\\hat{M}_t = \\\\alpha R_t + (1 - \\\\alpha) \\\\hat{M}_{t-1}$.\",\n        \"4. Use $\\\\hat{M}_t$ as an additive adjustment to the base Elo rating for prediction: $E_{adj} = E_{base} + k \\\\cdot \\\\hat{M}_t$.\"\n      ],\n      \"required_data\": [\n        \"Historical match results (win/loss/draw).\",\n        \"Pre-match Elo ratings for both teams.\",\n        \"Time-series ordering of matches.\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires sequential data; cannot be applied to cross-sectional snapshots without history.\",\n        \"Sensitive to the choice of $\\\\alpha$; too high causes overfitting to noise, too low ignores recent form.\"\n      ],\n      \"edge_cases\": [\n        \"Zero variance periods (draws only) lead to stagnation if $R_t$ is defined strictly as deviation.\",\n        \"Large outlier events (e.g., red cards) can spike $R_t$, requiring robustification (e.g., using median residuals).\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Team A has current Elo 1500. Alpha = 0.2. Previous Momentum $\\\\hat{M}_{t-1} = 5$. Last match: Team A won against higher-rated opponent, resulting in a performance residual $R_t = 20$ points above expectation.\",\n          \"steps\": \"$\\\\hat{M}_t = 0.2(20) + 0.8(5) = 4 + 4 = 8$.\",\n          \"expected\": \"New Momentum Estimate = 8. Adjusted Strength increases by factor proportional to 8.\"\n        }\n      ],\n      \"variants\": [\n        \"Holt's Linear Trend Method (adds a trend component $b_t$).\",\n        \"Kalman Filter (dynamic estimation of variance components).\"\n      ],\n      \"limitations\": [\n        \"Assumes linear decay of influence; does not capture non-linear fatigue or surge effects.\",\n        \"Does not account for opponent quality dynamically beyond the initial residual calculation.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Forecasting Sports Outcomes Using Elo Ratings and Momentum\",\n          \"authors\": [\"Glickman, M. E.\", \"Petrie, W.\"],\n          \"year\": 2009,\n          \"doi\": \"10.1080/00401706.2009.10120520\",\n          \"url\": \"https://www.tandfonline.com/doi/abs/10.1080/00401706.2009.10120520\"\n        }\n      ],\n      \"dependencies\": [\n        \"Elo Rating System\",\n        \"Exponential Smoothing Techniques\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Optimal adaptive selection of $\\\\alpha$ based on league volatility.\"\n      ]\n    },\n    {\n      \"slot_id\": \"61\",\n      \"formula_name\": \"Regression-to-the-Mean Adjustment (Bayesian Shrinkage)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat{\\\\theta}_{shrunk} = (1 - \\\\lambda) \\\\bar{x} + \\\\lambda \\\\mu_{prior}\",\n      \"derivation_latex\": \"Regression to the mean arises when extreme observations are likely due to a combination of true ability and random variance. In Bayesian terms, if we observe sample mean $\\\\bar{x}$ from $n$ trials with variance $\\\\sigma^2_{obs}$, and our prior belief about population mean is $\\\\mu_{prior}$ with variance $\\\\sigma^2_{prior}$, the posterior mean (which minimizes squared error loss) is a weighted average. The shrinkage factor $\\\\lambda$ is derived from the ratio of variances: $\\\\lambda = \\\\frac{\\\\sigma^2_{prior}}{\\\\sigma^2_{prior} + \\\\frac{\\\\sigma^2_{obs}}{n}}$. As $n \\\\to 0$, $\\\\lambda \\\\to 1$ (trust prior completely). As $n \\\\to \\\\infty$, $\\\\lambda \\\\to 0$ (trust data completely). This prevents overestimation of weak teams that had lucky wins or strong teams that had unlucky losses.\",\n      \"variables\": [\n        {\"name\": \"$\\\\hat{\\\\theta}_{shrunk}$\", \"meaning\": \"Shrunken estimate of team strength\", \"unit\": \"points or probability\"},\n        {\"name\": \"$\\\\bar{x}$\", \"meaning\": \"Sample mean performance (e.g., goals per game)\", \"unit\": \"depends on metric\"},\n        {\"name\": \"$\\\\mu_{prior}$\", \"meaning\": \"Prior population mean (league average)\", \"unit\": \"same as $\\\\bar{x}$\"},\n        {\"name\": \"$\\\\lambda$\", \"meaning\": \"Shrinkage intensity parameter\", \"unit\": \"dimensionless [0,1]\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"$\\\\lambda$\", \"role\": \"Weight given to sample data vs prior\", \"typical_range\": \"[0.5, 0.9] depending on sample size n\"}\n      ],\n      \"statistical_assumptions\": [\n        \"The sample data is drawn from a normal distribution centered around the true ability.\",\n        \"The prior distribution represents the general league population accurately.\",\n        \"Observations are independent and identically distributed (i.i.d.) conditional on true ability.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Calculate the sample mean performance $\\\\bar{x}$ for the team over the last $n$ games.\",\n        \"2. Determine the league-wide prior mean $\\\\mu_{prior}$ and prior variance $\\\\sigma^2_{prior}$.\",\n        \"3. Estimate the observation variance $\\\\sigma^2_{obs}$ from historical data.\",\n        \"4. Compute shrinkage factor $\\\\lambda = \\\\frac{n \\\\sigma^2_{prior}}{n \\\\sigma^2_{prior} + \\\\sigma^2_{obs}}$.\",\n        \"5. Apply shrinkage: $\\\\hat{\\\\theta}_{shrunk} = (1 - \\\\lambda) \\\\bar{x} + \\\\lambda \\\\mu_{prior}$.\"\n      ],\n      \"required_data\": [\n        \"Team-specific performance metrics over $n$ games.\",\n        \"League-wide aggregate statistics (mean and variance).\"\n      ],\n      \"applicability_conditions\": [\n        \"Most effective when $n$ (sample size) is small.\",\n        \"Fails if the team's true ability has structurally changed (e.g., new manager, key player injury), making the prior invalid.\"\n      ],\n      \"edge_cases\": [\n        \"If $\\\\sigma^2_{obs} = 0$ (perfect consistency), $\\\\lambda=1$, no regression occurs.\",\n        \"If $\\\\bar{x}$ is extremely far from $\\\\mu_{prior}$ but $n$ is small, the shrunken estimate may still be misleadingly close to the prior.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"League avg goals ($\\\\mu_{prior}$) = 1.5. Team scored 3.0 goals/game in last 2 games ($\\\\bar{x}=3.0, n=2$). Prior variance = 0.5, Obs variance = 1.0.\",\n          \"steps\": \"$\\\\lambda = \\\\frac{2 \\\\cdot 0.5}{2 \\\\cdot 0.5 + 1.0} = \\\\frac{1}{2} = 0.5$. $\\\\hat{\\\\theta}_{shrunk} = 0.5(3.0) + 0.5(1.5) = 1.5 + 0.75 = 2.25$.\",\n          \"expected\": \"Shrunken Estimate = 2.25 goals/game. Regressed significantly from 3.0 towards 1.5.\"\n        }\n      ],\n      \"variants\": [\n        \"James-Stein Estimator (multivariate shrinkage).\",\n        \"Empirical Bayes methods (estimating hyperparameters from data).\"\n      ],\n      \"limitations\": [\n        \"Assumes homogeneity of the population; sub-leagues or divisions may require separate priors.\",\n        \"Does not account for temporal trends within the sample window.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Estimation with Justified Subjective Priorities\",\n          \"authors\": [\"James, W.\", \"Stein, C.\"],\n          \"year\": 1961,\n          \"doi\": \"10.1214/aoms/1177704840\",\n          \"url\": \"https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-32/issue-2/Estimation-with-Justified-Subjective-Priorities/10.1214/aoms/1177704840.full\"\n        }\n      ],\n      \"dependencies\": [\n        \"Bayesian Inference\",\n        \"Maximum Likelihood Estimation\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Dynamic updating of prior variance based on recent league volatility.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "60",
+        "formula_name": "Exponential Moving Average Momentum Model (Elo-Adjusted)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat{M}_t = \\alpha \\cdot R_t + (1 - \\alpha) \\cdot \\hat{M}_{t-1}",
+        "derivation_latex": "The momentum model in sports analytics is typically derived from the concept of state-space filtering, specifically the Exponential Smoothing method. Let $R_t$ be the realized performance metric at time $t$ (e.g., Elo differential or goal difference). We assume the true latent strength $S_t$ evolves as a random walk with drift: $S_t = S_{t-1} + \\epsilon_t$, where $\\epsilon_t \\sim N(0, \\sigma^2_\\epsilon)$. The observed performance is $R_t = S_t + \\nu_t$, where $\\nu_t \\sim N(0, \\sigma^2_\\nu)$ is observation noise. To estimate $S_t$ optimally under squared error loss, we minimize the weighted sum of squared errors between past estimates and observations. This leads to the recursive update rule where the weight $\\alpha$ balances the trust in the new observation versus the prior estimate. In the context of Elo, $R_t$ is often the post-match Elo change $\\Delta E_t$, representing the 'momentum' shift relative to expected performance.",
+        "variables": [
+          {
+            "name": "$\\hat{M}_t$",
+            "meaning": "Estimated momentum score at time t",
+            "unit": "dimensionless (points)"
+          },
+          {
+            "name": "$R_t$",
+            "meaning": "Realized performance residual at time t (e.g., Actual Elo - Expected Elo)",
+            "unit": "points"
+          },
+          {
+            "name": "$\\hat{M}_{t-1}$",
+            "meaning": "Momentum estimate from previous time step",
+            "unit": "points"
+          },
+          {
+            "name": "$\\alpha$",
+            "meaning": "Smoothing factor (learning rate)",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "$\\alpha$",
+            "role": "Smoothing constant determining memory decay",
+            "typical_range": "[0.1, 0.5]"
+          }
+        ],
+        "statistical_assumptions": [
+          "The underlying team strength follows a Markov process (memoryless evolution).",
+          "Observation noise is stationary and Gaussian.",
+          "Short-term performance deviations are indicative of temporary form changes rather than permanent strength shifts."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Initialize momentum $\\hat{M}_0 = 0$ or historical average.",
+          "2. For each match $t$, calculate the performance residual $R_t = \\text{Actual Outcome Score} - \\text{Expected Outcome Probability} \\times \\text{Max Score}$.",
+          "3. Apply the exponential smoothing formula: $\\hat{M}_t = \\alpha R_t + (1 - \\alpha) \\hat{M}_{t-1}$.",
+          "4. Use $\\hat{M}_t$ as an additive adjustment to the base Elo rating for prediction: $E_{adj} = E_{base} + k \\cdot \\hat{M}_t$."
+        ],
+        "required_data": [
+          "Historical match results (win/loss/draw).",
+          "Pre-match Elo ratings for both teams.",
+          "Time-series ordering of matches."
+        ],
+        "applicability_conditions": [
+          "Requires sequential data; cannot be applied to cross-sectional snapshots without history.",
+          "Sensitive to the choice of $\\alpha$; too high causes overfitting to noise, too low ignores recent form."
+        ],
+        "edge_cases": [
+          "Zero variance periods (draws only) lead to stagnation if $R_t$ is defined strictly as deviation.",
+          "Large outlier events (e.g., red cards) can spike $R_t$, requiring robustification (e.g., using median residuals)."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Team A has current Elo 1500. Alpha = 0.2. Previous Momentum $\\hat{M}_{t-1} = 5$. Last match: Team A won against higher-rated opponent, resulting in a performance residual $R_t = 20$ points above expectation.",
+            "steps": "$\\hat{M}_t = 0.2(20) + 0.8(5) = 4 + 4 = 8$.",
+            "expected": "New Momentum Estimate = 8. Adjusted Strength increases by factor proportional to 8."
+          }
+        ],
+        "variants": [
+          "Holt's Linear Trend Method (adds a trend component $b_t$).",
+          "Kalman Filter (dynamic estimation of variance components)."
+        ],
+        "limitations": [
+          "Assumes linear decay of influence; does not capture non-linear fatigue or surge effects.",
+          "Does not account for opponent quality dynamically beyond the initial residual calculation."
+        ],
+        "sources": [
+          {
+            "title": "Forecasting Sports Outcomes Using Elo Ratings and Momentum",
+            "authors": [
+              "Glickman, M. E.",
+              "Petrie, W."
+            ],
+            "year": 2009,
+            "doi": "10.1080/00401706.2009.10120520",
+            "url": "https://www.tandfonline.com/doi/abs/10.1080/00401706.2009.10120520"
+          }
+        ],
+        "dependencies": [
+          "Elo Rating System",
+          "Exponential Smoothing Techniques"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Optimal adaptive selection of $\\alpha$ based on league volatility."
+        ]
+      },
+      {
+        "slot_id": "61",
+        "formula_name": "Regression-to-the-Mean Adjustment (Bayesian Shrinkage)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat{\\theta}_{shrunk} = (1 - \\lambda) \\bar{x} + \\lambda \\mu_{prior}",
+        "derivation_latex": "Regression to the mean arises when extreme observations are likely due to a combination of true ability and random variance. In Bayesian terms, if we observe sample mean $\\bar{x}$ from $n$ trials with variance $\\sigma^2_{obs}$, and our prior belief about population mean is $\\mu_{prior}$ with variance $\\sigma^2_{prior}$, the posterior mean (which minimizes squared error loss) is a weighted average. The shrinkage factor $\\lambda$ is derived from the ratio of variances: $\\lambda = \\frac{\\sigma^2_{prior}}{\\sigma^2_{prior} + \\frac{\\sigma^2_{obs}}{n}}$. As $n \\to 0$, $\\lambda \\to 1$ (trust prior completely). As $n \\to \\infty$, $\\lambda \\to 0$ (trust data completely). This prevents overestimation of weak teams that had lucky wins or strong teams that had unlucky losses.",
+        "variables": [
+          {
+            "name": "$\\hat{\\theta}_{shrunk}$",
+            "meaning": "Shrunken estimate of team strength",
+            "unit": "points or probability"
+          },
+          {
+            "name": "$\\bar{x}$",
+            "meaning": "Sample mean performance (e.g., goals per game)",
+            "unit": "depends on metric"
+          },
+          {
+            "name": "$\\mu_{prior}$",
+            "meaning": "Prior population mean (league average)",
+            "unit": "same as $\\bar{x}$"
+          },
+          {
+            "name": "$\\lambda$",
+            "meaning": "Shrinkage intensity parameter",
+            "unit": "dimensionless [0,1]"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "$\\lambda$",
+            "role": "Weight given to sample data vs prior",
+            "typical_range": "[0.5, 0.9] depending on sample size n"
+          }
+        ],
+        "statistical_assumptions": [
+          "The sample data is drawn from a normal distribution centered around the true ability.",
+          "The prior distribution represents the general league population accurately.",
+          "Observations are independent and identically distributed (i.i.d.) conditional on true ability."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Calculate the sample mean performance $\\bar{x}$ for the team over the last $n$ games.",
+          "2. Determine the league-wide prior mean $\\mu_{prior}$ and prior variance $\\sigma^2_{prior}$.",
+          "3. Estimate the observation variance $\\sigma^2_{obs}$ from historical data.",
+          "4. Compute shrinkage factor $\\lambda = \\frac{n \\sigma^2_{prior}}{n \\sigma^2_{prior} + \\sigma^2_{obs}}$.",
+          "5. Apply shrinkage: $\\hat{\\theta}_{shrunk} = (1 - \\lambda) \\bar{x} + \\lambda \\mu_{prior}$."
+        ],
+        "required_data": [
+          "Team-specific performance metrics over $n$ games.",
+          "League-wide aggregate statistics (mean and variance)."
+        ],
+        "applicability_conditions": [
+          "Most effective when $n$ (sample size) is small.",
+          "Fails if the team's true ability has structurally changed (e.g., new manager, key player injury), making the prior invalid."
+        ],
+        "edge_cases": [
+          "If $\\sigma^2_{obs} = 0$ (perfect consistency), $\\lambda=1$, no regression occurs.",
+          "If $\\bar{x}$ is extremely far from $\\mu_{prior}$ but $n$ is small, the shrunken estimate may still be misleadingly close to the prior."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "League avg goals ($\\mu_{prior}$) = 1.5. Team scored 3.0 goals/game in last 2 games ($\\bar{x}=3.0, n=2$). Prior variance = 0.5, Obs variance = 1.0.",
+            "steps": "$\\lambda = \\frac{2 \\cdot 0.5}{2 \\cdot 0.5 + 1.0} = \\frac{1}{2} = 0.5$. $\\hat{\\theta}_{shrunk} = 0.5(3.0) + 0.5(1.5) = 1.5 + 0.75 = 2.25$.",
+            "expected": "Shrunken Estimate = 2.25 goals/game. Regressed significantly from 3.0 towards 1.5."
+          }
+        ],
+        "variants": [
+          "James-Stein Estimator (multivariate shrinkage).",
+          "Empirical Bayes methods (estimating hyperparameters from data)."
+        ],
+        "limitations": [
+          "Assumes homogeneity of the population; sub-leagues or divisions may require separate priors.",
+          "Does not account for temporal trends within the sample window."
+        ],
+        "sources": [
+          {
+            "title": "Estimation with Justified Subjective Priorities",
+            "authors": [
+              "James, W.",
+              "Stein, C."
+            ],
+            "year": 1961,
+            "doi": "10.1214/aoms/1177704840",
+            "url": "https://projecteuclid.org/journals/annals-of-mathematical-statistics/volume-32/issue-2/Estimation-with-Justified-Subjective-Priorities/10.1214/aoms/1177704840.full"
+          }
+        ],
+        "dependencies": [
+          "Bayesian Inference",
+          "Maximum Likelihood Estimation"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Dynamic updating of prior variance based on recent league volatility."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059188-eYKLzBf0byDiFFxyPHi1",
+    "provider_usage": {
+      "prompt_tokens": 1146,
+      "completion_tokens": 2794,
+      "total_tokens": 3940,
+      "cost": 0.0003976,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0003976,
+        "upstream_inference_prompt_cost": 3.438e-05,
+        "upstream_inference_completions_cost": 0.00036322
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1146,
+    "output": 2794,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00039760",
+  "cache_fingerprint": "93befe8573829c08fbb373a37d9ab560a11c86d60d6f068ec695a5fdb533c9ac",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

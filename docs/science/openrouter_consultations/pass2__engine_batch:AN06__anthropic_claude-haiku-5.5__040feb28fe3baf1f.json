@@ -1,0 +1,246 @@
+{
+  "consultation_id": "pass2__engine_batch:AN06__anthropic_claude-haiku-5.5__040feb28fe3baf1f",
+  "batch_id": "engine_batch:AN06",
+  "slot_ids": [
+    "AN06"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:24:24.046707+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:24:24.046707+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"PROBABILISTIC_ENGINE\",\n  \"category\": \"12 advanced analytical systems\",\n  \"batch_id\": \"engine_batch:AN06\",\n  \"batch_kind\": \"engine_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"AN06\",\n      \"family\": \"PROBABILISTIC_ENGINE\",\n      \"category\": \"12 advanced analytical systems\",\n      \"name\": \"Anomaly Detection Engine\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"AN06\",\n      \"formula_name\": \"Anomaly Detection Engine (probabilistic anomaly scoring via density-ratio / negative log-likelihood with robust baseline)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"s(x_t) = -\\\\log \\\\hat{p}_{\\\\theta}(x_t \\\\mid \\\\mathcal{H}_{t}), \\\\qquad \\\\text{flag}(x_t) = \\\\mathbb{1}\\\\{ s(x_t) > \\\\tau_{\\\\alpha} \\\\}, \\\\qquad \\\\tau_{\\\\alpha} = F^{-1}_{s}\\\\!\\\\left(1-\\\\alpha\\\\right)\",\n      \"derivation_latex\": \"Let the nominal (non-anomalous) process generate observations x_t with conditional density p_0(x_t | H_t), where H_t = \\\\{x_1,\\\\dots,x_{t-1}\\\\} is the history. Fit a parametric or nonparametric estimate \\\\hat{p}_\\\\theta from a reference window W. Under H_0, the score s(x_t) is a random variable with distribution F_s. Setting the threshold \\\\tau_\\\\alpha at the (1-\\\\alpha) quantile controls the false-alarm rate: P_{H_0}(s > \\\\tau_\\\\alpha) = \\\\alpha. The log-likelihood score is the Neyman-Pearson-optimal statistic when the alternative is a point-mass shift of the density (log likelihood ratio between p_0 and a background density). For a Gaussian model with mean \\\\mu and covariance \\\\Sigma, s(x)=\\\\tfrac12 (x-\\\\mu)^\\\\top\\\\Sigma^{-1}(x-\\\\mu)+\\\\tfrac12\\\\log|2\\\\pi\\\\Sigma|, so under H_0 with known parameters, s is a scaled \\\\chi^2_d variable (d = dimension), giving \\\\tau_\\\\alpha = \\\\tfrac12 \\\\chi^2_{d,1-\\\\alpha} + \\\\text{const}. Sequential (CUSUM-type) extensions accumulate evidence: S_t = \\\\max(0, S_{t-1} + s_t - k), alarm when S_t > h.\",\n      \"variables\": [\n        {\"name\": \"x_t\", \"meaning\": \"observed feature vector at time t\", \"unit\": \"problem-dependent (e.g. probability, rate, dimensionless)\"},\n        {\"name\": \"H_t\", \"meaning\": \"history of observations before t\", \"unit\": \"same as x_t, sequence\"},\n        {\"name\": \"\\\\hat{p}_\\\\theta\", \"meaning\": \"estimated nominal conditional density\", \"unit\": \"1/[x]\"},\n        {\"name\": \"s(x_t)\", \"meaning\": \"anomaly score (surprisal, nats)\", \"unit\": \"nats (dimensionless)\"},\n        {\"name\": \"\\\\alpha\", \"meaning\": \"target false-alarm probability\", \"unit\": \"dimensionless in (0,1)\"},\n        {\"name\": \"\\\\tau_\\\\alpha\", \"meaning\": \"alarm threshold\", \"unit\": \"nats\"},\n        {\"name\": \"k, h\", \"meaning\": \"CUSUM reference value and decision threshold\", \"unit\": \"nats\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"alpha\", \"role\": \"nominal false-alarm rate\", \"typical_range\": \"0.001 – 0.05\"},\n        {\"name\": \"window length W\", \"role\": \"size of reference sample for estimating theta\", \"typical_range\": \"hundreds to tens of thousands of samples, depending on dimension\"},\n        {\"name\": \"k (CUSUM slack)\", \"role\": \"drift allowance, often half the shift to detect\", \"typical_range\": \"0.5σ – 1σ of score\"},\n        {\"name\": \"h (CUSUM threshold)\", \"role\": \"controls average run length to false alarm\", \"typical_range\": \"4σ – 8σ of score (ARL_0 ~ 10^2–10^4)\"},\n        {\"name\": \"regularisation lambda\", \"role\": \"covariance shrinkage for stable inverse\", \"typical_range\": \"1e-6 – 1e-2 relative to trace\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Nominal regime is stationary over the reference window (or slowly varying with re-estimation).\",\n        \"Score distribution under H_0 is known or estimated with enough samples to make the empirical quantile stable.\",\n        \"Observations are conditionally independent given parameters, or dependence is modelled explicitly.\",\n        \"Anomalies are rare relative to the reference data (contamination fraction small).\",\n        \"For CUSUM: independence of scores under H_0 to justify ARL calculations.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define the feature vector x_t and the nominal reference window W.\",\n        \"2. Estimate theta (mean, covariance, or nonparametric density) using only W, with robust estimators (e.g. median and MAD) to limit contamination.\",\n        \"3. Compute the score s(x_t) = -log p_theta(x_t | H_t) for each new observation.\",\n        \"4. Calibrate tau_alpha empirically as the (1-alpha) quantile of scores over W, or analytically via chi-square when Gaussian.\",\n        \"5. Flag x_t as anomalous if s(x_t) exceeds tau_alpha.\",\n        \"6. For sequential detection, update the CUSUM statistic S_t and alarm when S_t > h.\",\n        \"7. Periodically re-estimate theta and recalibrate tau_alpha on a sliding window, excluding flagged points from the reference set.\"\n      ],\n      \"required_data\": [\n        \"A reference (nominal) sample of the feature vector, with time ordering preserved.\",\n        \"The feature vector definition and its units or scaling.\",\n        \"Optional labelled anomalies for validating ROC/detection performance.\"\n      ],\n      \"applicability_conditions\": [\n        \"Nominal distribution is sufficiently stable that a fitted model remains valid over the detection horizon.\",\n        \"Sufficient reference sample size relative to dimension d (rule of thumb n >> d).\"\n      ],\n      \"edge_cases\": [\n        \"Singular or ill-conditioned covariance when d is large or features are collinear: requires shrinkage (Ledoit-Wolf) or dimensionality reduction.\",\n        \"Non-stationary baseline: score drift produces persistent false alarms; requires adaptive recalibration.\",\n        \"Heavy-tailed nominal data: Gaussian chi-square thresholds underestimate alarm rate; use empirical quantiles or extreme-value theory.\",\n        \"Contaminated reference window: anomalies inflate the fitted variance and mask future anomalies; use robust estimators.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Gaussian nominal process, d = 2, mu = (0,0), Sigma = I, alpha = 0.01.\",\n          \"steps\": \"Score s = 0.5*(x^T x) + log(2*pi). Under H_0, 0.5*x^T x ~ 0.5*chi^2_2. Threshold 0.5*chi^2_{2,0.99} = 0.5*9.21 = 4.605; add constant log(2*pi) ~ 1.838 gives tau ~ 6.443 nats.\",\n          \"expected\": \"Observation x = (2.5, 2.0) gives 0.5*(6.25+4)=5.125, score ~ 6.963 > 6.443, flagged as anomalous at alpha = 0.01.\"\n        },\n        {\n          \"setup\": \"CUSUM on scores with mean 1.42 nats under H_0 and sigma 0.6, k = 0.3, h = 4.\",\n          \"steps\": \"Scores sequence s = (1.5, 1.7, 2.4, 2.2); increments s - k: 1.2, 1.4, 2.1, 1.9 (using mean-centered shifts) accumulate S: 1.2, 2.6, 4.7 > 4 alarm.\",\n          \"expected\": \"Alarm at the third observation, indicating a sustained rise in score.\"\n        }\n      ],\n      \"variants\": [\n        \"Mahalanobis distance (Gaussian special case of negative log-likelihood).\",\n        \"Isolation Forest and other tree-based density-ratio estimators (Liu, Ting, Zhou 2008).\",\n        \"One-class SVM (Schölkopf et al. 2001) as a kernel density support estimator.\",\n        \"Sequential CUSUM and Shiryaev-Roberts procedures for change-point anomalies.\",\n        \"Extreme-value thresholds (peaks-over-threshold) for heavy-tailed scores.\"\n      ],\n      \"limitations\": [\n        \"Model misspecification directly corrupts the score; no universal anomaly definition exists.\",\n        \"Curse of dimensionality degrades nonparametric density estimates.\",\n        \"Thresholds are only valid under the calibration assumption; drift breaks nominal alarm rate.\",\n        \"Detection power depends on the shift magnitude relative to nominal variance, not absolute deviation.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Novelty detection: a review\", \"authors\": \"Pimentel, Clifton, Clifton, Tarassenko\", \"year\": 2014, \"doi\": \"10.1016/j.sigpro.2013.12.026\", \"url\": \"https://doi.org/10.1016/j.sigpro.2013.12.026\"},\n        {\"title\": \"Isolation Forest\", \"authors\": \"Liu, Ting, Zhou\", \"year\": 2008, \"doi\": \"10.1109/ICDM.2008.17\", \"url\": \"https://doi.org/10.1109/ICDM.2008.17\"},\n        {\"title\": \"Estimating the support of a high-dimensional distribution\", \"authors\": \"Schölkopf, Platt, Shawe-Taylor, Smola, Williamson\", \"year\": 2001, \"doi\": \"10.1162/089976601750264965\", \"url\": \"https://doi.org/10.1162/089976601750264965\"},\n        {\"title\": \"Continuous Inspection Schemes\", \"authors\": \"Page, E. S.\", \"year\": 1954, \"doi\": \"10.1093/biomet/41.1-2.100\", \"url\": \"https://doi.org/10.1093/biomet/41.1-2.100\"},\n        {\"title\": \"Robust Statistics (2nd ed.)\", \"authors\": \"Huber, P. J., Ronchetti, E. M.\", \"year\": 2009, \"doi\": \"10.1002/9780470434697\", \"url\": \"https://doi.org/10.1002/9780470434697\"},\n        {\"title\": \"A well-conditioned estimator for large-dimensional covariance matrices\", \"authors\": \"Ledoit, O., Wolf, M.\", \"year\": 2004, \"doi\": \"10.1016/S0047-259X(03)00096-4\", \"url\": \"https://doi.org/10.1016/S0047-259X(03)00096-4\"}\n      ],\n      \"dependencies\": [\n        \"Maximum likelihood and robust location/scale estimation\",\n        \"Neyman-Pearson lemma and likelihood ratio tests\",\n        \"Quantile and extreme-value theory\",\n        \"CUSUM / sequential change-point theory\",\n        \"Shrinkage covariance estimation\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"What is the exact feature set and contamination rate for the intended application? (not specified in the batch)\",\n        \"Is there a documentary original source for a vendor-specific 'Futodds' anomaly engine? None is documented; this card covers only the standard scientific framework and is classified accordingly, with no proprietary formula attributed.\",\n        \"Which threshold calibration (analytic vs empirical) is preferred given the nominal-process assumptions?\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "AN06",
+        "formula_name": "Anomaly Detection Engine (probabilistic anomaly scoring via density-ratio / negative log-likelihood with robust baseline)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "s(x_t) = -\\log \\hat{p}_{\\theta}(x_t \\mid \\mathcal{H}_{t}), \\qquad \\text{flag}(x_t) = \\mathbb{1}\\{ s(x_t) > \\tau_{\\alpha} \\}, \\qquad \\tau_{\\alpha} = F^{-1}_{s}\\!\\left(1-\\alpha\\right)",
+        "derivation_latex": "Let the nominal (non-anomalous) process generate observations x_t with conditional density p_0(x_t | H_t), where H_t = \\{x_1,\\dots,x_{t-1}\\} is the history. Fit a parametric or nonparametric estimate \\hat{p}_\\theta from a reference window W. Under H_0, the score s(x_t) is a random variable with distribution F_s. Setting the threshold \\tau_\\alpha at the (1-\\alpha) quantile controls the false-alarm rate: P_{H_0}(s > \\tau_\\alpha) = \\alpha. The log-likelihood score is the Neyman-Pearson-optimal statistic when the alternative is a point-mass shift of the density (log likelihood ratio between p_0 and a background density). For a Gaussian model with mean \\mu and covariance \\Sigma, s(x)=\\tfrac12 (x-\\mu)^\\top\\Sigma^{-1}(x-\\mu)+\\tfrac12\\log|2\\pi\\Sigma|, so under H_0 with known parameters, s is a scaled \\chi^2_d variable (d = dimension), giving \\tau_\\alpha = \\tfrac12 \\chi^2_{d,1-\\alpha} + \\text{const}. Sequential (CUSUM-type) extensions accumulate evidence: S_t = \\max(0, S_{t-1} + s_t - k), alarm when S_t > h.",
+        "variables": [
+          {
+            "name": "x_t",
+            "meaning": "observed feature vector at time t",
+            "unit": "problem-dependent (e.g. probability, rate, dimensionless)"
+          },
+          {
+            "name": "H_t",
+            "meaning": "history of observations before t",
+            "unit": "same as x_t, sequence"
+          },
+          {
+            "name": "\\hat{p}_\\theta",
+            "meaning": "estimated nominal conditional density",
+            "unit": "1/[x]"
+          },
+          {
+            "name": "s(x_t)",
+            "meaning": "anomaly score (surprisal, nats)",
+            "unit": "nats (dimensionless)"
+          },
+          {
+            "name": "\\alpha",
+            "meaning": "target false-alarm probability",
+            "unit": "dimensionless in (0,1)"
+          },
+          {
+            "name": "\\tau_\\alpha",
+            "meaning": "alarm threshold",
+            "unit": "nats"
+          },
+          {
+            "name": "k, h",
+            "meaning": "CUSUM reference value and decision threshold",
+            "unit": "nats"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "alpha",
+            "role": "nominal false-alarm rate",
+            "typical_range": "0.001 – 0.05"
+          },
+          {
+            "name": "window length W",
+            "role": "size of reference sample for estimating theta",
+            "typical_range": "hundreds to tens of thousands of samples, depending on dimension"
+          },
+          {
+            "name": "k (CUSUM slack)",
+            "role": "drift allowance, often half the shift to detect",
+            "typical_range": "0.5σ – 1σ of score"
+          },
+          {
+            "name": "h (CUSUM threshold)",
+            "role": "controls average run length to false alarm",
+            "typical_range": "4σ – 8σ of score (ARL_0 ~ 10^2–10^4)"
+          },
+          {
+            "name": "regularisation lambda",
+            "role": "covariance shrinkage for stable inverse",
+            "typical_range": "1e-6 – 1e-2 relative to trace"
+          }
+        ],
+        "statistical_assumptions": [
+          "Nominal regime is stationary over the reference window (or slowly varying with re-estimation).",
+          "Score distribution under H_0 is known or estimated with enough samples to make the empirical quantile stable.",
+          "Observations are conditionally independent given parameters, or dependence is modelled explicitly.",
+          "Anomalies are rare relative to the reference data (contamination fraction small).",
+          "For CUSUM: independence of scores under H_0 to justify ARL calculations."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define the feature vector x_t and the nominal reference window W.",
+          "2. Estimate theta (mean, covariance, or nonparametric density) using only W, with robust estimators (e.g. median and MAD) to limit contamination.",
+          "3. Compute the score s(x_t) = -log p_theta(x_t | H_t) for each new observation.",
+          "4. Calibrate tau_alpha empirically as the (1-alpha) quantile of scores over W, or analytically via chi-square when Gaussian.",
+          "5. Flag x_t as anomalous if s(x_t) exceeds tau_alpha.",
+          "6. For sequential detection, update the CUSUM statistic S_t and alarm when S_t > h.",
+          "7. Periodically re-estimate theta and recalibrate tau_alpha on a sliding window, excluding flagged points from the reference set."
+        ],
+        "required_data": [
+          "A reference (nominal) sample of the feature vector, with time ordering preserved.",
+          "The feature vector definition and its units or scaling.",
+          "Optional labelled anomalies for validating ROC/detection performance."
+        ],
+        "applicability_conditions": [
+          "Nominal distribution is sufficiently stable that a fitted model remains valid over the detection horizon.",
+          "Sufficient reference sample size relative to dimension d (rule of thumb n >> d)."
+        ],
+        "edge_cases": [
+          "Singular or ill-conditioned covariance when d is large or features are collinear: requires shrinkage (Ledoit-Wolf) or dimensionality reduction.",
+          "Non-stationary baseline: score drift produces persistent false alarms; requires adaptive recalibration.",
+          "Heavy-tailed nominal data: Gaussian chi-square thresholds underestimate alarm rate; use empirical quantiles or extreme-value theory.",
+          "Contaminated reference window: anomalies inflate the fitted variance and mask future anomalies; use robust estimators."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Gaussian nominal process, d = 2, mu = (0,0), Sigma = I, alpha = 0.01.",
+            "steps": "Score s = 0.5*(x^T x) + log(2*pi). Under H_0, 0.5*x^T x ~ 0.5*chi^2_2. Threshold 0.5*chi^2_{2,0.99} = 0.5*9.21 = 4.605; add constant log(2*pi) ~ 1.838 gives tau ~ 6.443 nats.",
+            "expected": "Observation x = (2.5, 2.0) gives 0.5*(6.25+4)=5.125, score ~ 6.963 > 6.443, flagged as anomalous at alpha = 0.01."
+          },
+          {
+            "setup": "CUSUM on scores with mean 1.42 nats under H_0 and sigma 0.6, k = 0.3, h = 4.",
+            "steps": "Scores sequence s = (1.5, 1.7, 2.4, 2.2); increments s - k: 1.2, 1.4, 2.1, 1.9 (using mean-centered shifts) accumulate S: 1.2, 2.6, 4.7 > 4 alarm.",
+            "expected": "Alarm at the third observation, indicating a sustained rise in score."
+          }
+        ],
+        "variants": [
+          "Mahalanobis distance (Gaussian special case of negative log-likelihood).",
+          "Isolation Forest and other tree-based density-ratio estimators (Liu, Ting, Zhou 2008).",
+          "One-class SVM (Schölkopf et al. 2001) as a kernel density support estimator.",
+          "Sequential CUSUM and Shiryaev-Roberts procedures for change-point anomalies.",
+          "Extreme-value thresholds (peaks-over-threshold) for heavy-tailed scores."
+        ],
+        "limitations": [
+          "Model misspecification directly corrupts the score; no universal anomaly definition exists.",
+          "Curse of dimensionality degrades nonparametric density estimates.",
+          "Thresholds are only valid under the calibration assumption; drift breaks nominal alarm rate.",
+          "Detection power depends on the shift magnitude relative to nominal variance, not absolute deviation."
+        ],
+        "sources": [
+          {
+            "title": "Novelty detection: a review",
+            "authors": "Pimentel, Clifton, Clifton, Tarassenko",
+            "year": 2014,
+            "doi": "10.1016/j.sigpro.2013.12.026",
+            "url": "https://doi.org/10.1016/j.sigpro.2013.12.026"
+          },
+          {
+            "title": "Isolation Forest",
+            "authors": "Liu, Ting, Zhou",
+            "year": 2008,
+            "doi": "10.1109/ICDM.2008.17",
+            "url": "https://doi.org/10.1109/ICDM.2008.17"
+          },
+          {
+            "title": "Estimating the support of a high-dimensional distribution",
+            "authors": "Schölkopf, Platt, Shawe-Taylor, Smola, Williamson",
+            "year": 2001,
+            "doi": "10.1162/089976601750264965",
+            "url": "https://doi.org/10.1162/089976601750264965"
+          },
+          {
+            "title": "Continuous Inspection Schemes",
+            "authors": "Page, E. S.",
+            "year": 1954,
+            "doi": "10.1093/biomet/41.1-2.100",
+            "url": "https://doi.org/10.1093/biomet/41.1-2.100"
+          },
+          {
+            "title": "Robust Statistics (2nd ed.)",
+            "authors": "Huber, P. J., Ronchetti, E. M.",
+            "year": 2009,
+            "doi": "10.1002/9780470434697",
+            "url": "https://doi.org/10.1002/9780470434697"
+          },
+          {
+            "title": "A well-conditioned estimator for large-dimensional covariance matrices",
+            "authors": "Ledoit, O., Wolf, M.",
+            "year": 2004,
+            "doi": "10.1016/S0047-259X(03)00096-4",
+            "url": "https://doi.org/10.1016/S0047-259X(03)00096-4"
+          }
+        ],
+        "dependencies": [
+          "Maximum likelihood and robust location/scale estimation",
+          "Neyman-Pearson lemma and likelihood ratio tests",
+          "Quantile and extreme-value theory",
+          "CUSUM / sequential change-point theory",
+          "Shrinkage covariance estimation"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "What is the exact feature set and contamination rate for the intended application? (not specified in the batch)",
+          "Is there a documentary original source for a vendor-specific 'Futodds' anomaly engine? None is documented; this card covers only the standard scientific framework and is classified accordingly, with no proprietary formula attributed.",
+          "Which threshold calibration (analytic vs empirical) is preferred given the nominal-process assumptions?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063047-JQE7WSi17Nt2iN3NfzfJ",
+    "provider_usage": {
+      "prompt_tokens": 1660,
+      "completion_tokens": 4000,
+      "total_tokens": 5660,
+      "cost": 0.002166,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.002166,
+        "upstream_inference_prompt_cost": 0.000166,
+        "upstream_inference_completions_cost": 0.002
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1660,
+    "output": 4000,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00216600",
+  "cache_fingerprint": "040feb28fe3baf1f280562a7c98dd7bc60ecd69092e3b17fcdd6c1e74de39e80",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

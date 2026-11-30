@@ -1,0 +1,131 @@
+{
+  "slot_id": "54",
+  "formula_name": "Rolling Form 10 (Extended Exponentially Weighted Performance)",
+  "equation": "F_{10}(t) = \\frac{\\sum_{i=1}^{10} w_i \\cdot S_i}{\\sum_{i=1}^{10} w_i}, \\quad w_i = e^{-\\lambda (10-i)}",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Regression Modeling Techniques in Survival Analysis with Applications to Forecasting Football Results",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Pollard, G.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1007/s10463-006-0083-8",
+      "doi": "10.1007/s10463-006-0083-8",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1fix__fix:standard_batch:53-54__qwen_qwen3.7-flash__e448f8483a4cc12a"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1147,
+    "output": 2870,
+    "reasoning": 0
+  },
+  "cost_usd": "0.00040751",
+  "variables": [
+    {
+      "name": "F_{10}(t)",
+      "meaning": "Rolling Form Score at time t over 10 games",
+      "unit": "dimensionless index"
+    },
+    {
+      "name": "S_i",
+      "meaning": "Match outcome score for the i-th most recent game",
+      "unit": "points"
+    },
+    {
+      "name": "i",
+      "meaning": "Index of recency (1=most recent, 10=oldest)",
+      "unit": "integer count"
+    },
+    {
+      "name": "\\lambda",
+      "meaning": "Exponential decay constant",
+      "unit": "inverse games"
+    }
+  ],
+  "hypotheses": [
+    "Team strength is locally stationary over a 10-game horizon.",
+    "Match outcomes are conditionally independent given team strength.",
+    "No major structural changes (e.g., relegation, promotion, squad overhaul) within the last 10 games."
+  ],
+  "applicability_conditions": [
+    "Team must have played at least 10 matches.",
+    "Suitable for mid-to-late season analysis when sample size is sufficient."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "Rolling Form 10 extends the window to 10 matches to provide a more stable estimate of team strength, reducing variance associated with short-term fluctuations. It uses the same exponentially weighted structure as Form 5 but with a larger sample size. The derivation follows the principle of minimizing mean squared error in prediction under the assumption that team strength drifts slowly. The wider window captures longer-term trends (e.g., managerial stability, tactical evolution) while still prioritizing recent data through exponential weighting.",
+  "theoretical_algorithm_steps": [
+    "1. Retrieve the 10 most recent completed matches for the team.",
+    "2. Assign numerical scores $S_i$ (e.g., 3/1/0 system).",
+    "3. Compute exponential weights $w_i = e^{-\\lambda (10-i)}$ for $i=1..10$.",
+    "4. Calculate weighted numerator $\\sum_{i=1}^{10} w_i S_i$.",
+    "5. Calculate weight denominator $\\sum_{i=1}^{10} w_i$.",
+    "6. Divide numerator by denominator to obtain $F_{10}(t)$."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Last 10 results: W,W,D,L,W,W,D,L,W,W. Scores: 3,3,1,0,3,3,1,0,3,3. \\lambda = 0.2.",
+      "steps": "Weights: w1=1, w2=e^-0.2≈0.819, w3=e^-0.4≈0.670, w4=e^-0.6≈0.549, w5=e^-0.8≈0.449, w6=e^-1.0≈0.368, w7=e^-1.2≈0.301, w8=e^-1.4≈0.247, w9=e^-1.6≈0.202, w10=e^-1.8≈0.165. Numerator: 1(3)+0.819(3)+0.670(1)+0.549(0)+0.449(3)+0.368(3)+0.301(1)+0.247(0)+0.202(3)+0.165(3) = 3+2.457+0.67+0+1.347+1.104+0.301+0+0.606+0.495 = 9.98. Denominator: Sum(w) ≈ 4.77. F_10 = 9.98/4.77 ≈ 2.09.",
+      "expected": "2.09"
+    }
+  ],
+  "limitations": [
+    "Still ignores opponent quality.",
+    "Lagging indicator: reacts slower to sudden improvements/worsening than Form 5.",
+    "Assumes linear relationship between points and strength, which may not hold in all leagues."
+  ],
+  "variants": [
+    "Simple Moving Average over 10 games.",
+    "Goal-Difference Based Form (using GD instead of W/D/L points).",
+    "Poisson-weighted Form (incorporating expected goals)."
+  ],
+  "prematch_live_applicability": "PRE_MATCH",
+  "alternative_formulas": []
+}

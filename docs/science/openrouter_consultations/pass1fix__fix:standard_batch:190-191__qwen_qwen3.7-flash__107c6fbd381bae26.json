@@ -1,0 +1,241 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:190-191__qwen_qwen3.7-flash__107c6fbd381bae26",
+  "batch_id": "fix:standard_batch:190-191",
+  "slot_ids": [
+    "190",
+    "191"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:18:17.937103+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:18:17.937103+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Ensemble, Monte Carlo e copule\",\n  \"batch_id\": \"fix:standard_batch:190-191\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"190\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Ensemble, Monte Carlo e copule\",\n      \"name\": \"Gumbel Copula\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"191\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Ensemble, Monte Carlo e copule\",\n      \"name\": \"Tail Dependence Model\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"190\",\n      \"formula_name\": \"Gumbel Copula (Clayton-Gumbel Family)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"C(u, v; \\\\theta) = \\\\exp\\\\left( -\\\\left[ (-\\\\ln u)^{\\\\theta} + (-\\\\ln v)^{\\\\theta} \\\\right]^{1/\\\\theta} \\\\right), \\\\quad \\\\theta \\\\in [1, \\\\infty)\",\n      \"derivation_latex\": \"The Gumbel copula is an Archimedean copula generated by the function $\\\\phi(t) = (-\\\\ln t)^{\\\\theta}$ for $\\\\theta \\\\geq 1$. The generator $\\\\phi$ must be strictly decreasing and convex with $\\\\phi(1)=0$. The inverse generator is $\\\\phi^{-1}(s) = \\\\exp(-s^{1/\\\\theta})$. By definition of Archimedean copulas, $C(u,v) = \\\\phi^{-1}(\\\\phi(u) + \\\\phi(v))$. Substituting the specific forms: $\\\\phi(u) = (-\\\\ln u)^{\\\\theta}$ and $\\\\phi(v) = (-\\\\ln v)^{\\\\theta}$. Summing them yields $S = (-\\\\ln u)^{\\\\theta} + (-\\\\ln v)^{\\\\theta}$. Applying the inverse: $C(u,v) = \\\\exp(-S^{1/\\\\theta}) = \\\\exp\\\\left( -\\\\left[ (-\\\\ln u)^{\\\\theta} + (-\\\\ln v)^{\\\\theta} \\\\right]^{1/\\\\theta} \\\\right)$. This family exhibits upper tail dependence but no lower tail dependence.\",\n      \"variables\": [\n        {\"name\": \"u\", \"meaning\": \"Marginal CDF value for variable 1\", \"unit\": \"dimensionless [0,1]\"},\n        {\"name\": \"v\", \"meaning\": \"Marginal CDF value for variable 2\", \"unit\": \"dimensionless [0,1]\"},\n        {\"name\": \"\\\\theta\", \"meaning\": \"Dependence parameter\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\theta\", \"role\": \"Shape/Dependence Parameter\", \"typical_range\": \"[1, \\\\infty); \\\\theta=1 implies independence; higher values imply stronger upper tail dependence.\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Variables are continuous.\",\n        \"Symmetric dependence structure (exchangeable).\",\n        \"Upper tail dependence only ($\\\\lambda_L = 0$, $\\\\lambda_U = 2 - 2^{1/\\\\theta}$).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Estimate marginal distributions $F_X(x)$ and $F_Y(y)$ for the two variables of interest.\",\n        \"2. Transform observed data points $(x_i, y_i)$ into uniform scores $u_i = F_X(x_i)$ and $v_i = F_Y(y_i)$ using Probability Integral Transform.\",\n        \"3. Select the Gumbel copula model based on theoretical justification for upper-tail risk (e.g., extreme events co-occurring).\",\n        \"4. Estimate parameter $\\\\theta$ using Maximum Likelihood Estimation (MLE) or Inference Functions for Margins (IFM). The log-likelihood is $\\\\ell(\\\\theta) = \\\\sum_{i=1}^n \\\\ln c(u_i, v_i; \\\\theta)$.\",\n        \"5. Compute joint probability density or cumulative distribution as needed for risk metrics.\"\n      ],\n      \"required_data\": [\n        \"Paired time series or observations $(X, Y)$.\",\n        \"Estimated marginal parameters for $X$ and $Y$.\"\n      ],\n      \"applicability_conditions\": [\n        \"Suitable for modeling assets or risks that exhibit asymmetric dependence, specifically clustering in upper tails (e.g., market crashes, flood peaks).\",\n        \"Not suitable if lower tail dependence is present (use Clayton instead).\"\n      ],\n      \"edge_cases\": [\n        \"If $\\\\theta \\\\to 1$, the copula converges to the Independence Copula $C(u,v)=uv$.\",\n        \"Numerical underflow may occur when computing $(-\\\\ln u)^{\\\\theta}$ for very small $u$ and large $\\\\theta$; use log-space computations.\",\n        \"Cannot model negative dependence ($\\\\theta < 1$ is invalid for standard Gumbel).\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Let $u=0.9, v=0.9, \\\\theta=3$.\",\n          \"steps\": \"Calculate $A = (-\\\\ln 0.9)^3 \\\\approx (0.10536)^3 \\\\approx 0.00117$. Calculate $B = (-\\\\ln 0.9)^3 \\\\approx 0.00117$. Sum $S = A+B = 0.00234$. Compute exponent term $S^{1/3} = (0.00234)^{0.333} \\\\approx 0.1328$. Result $C = \\\\exp(-0.1328) \\\\approx 0.8756$.\",\n          \"expected\": \"Joint CDF value $C(0.9, 0.9; 3) \\\\approx 0.8756$.\"\n        }\n      ],\n      \"variants\": [\n        \"Plackett Copula (different algebraic structure, constant dependence ratio).\",\n        \"Frank Copula (symmetric, no tail dependence).\",\n        \"Joe Copula (dual to Gumbel, lower tail dependence).\"\n      ],\n      \"limitations\": [\n        \"Assumes symmetric dependence; cannot distinguish between left-right asymmetry in non-extreme regions.\",\n        \"Only captures upper tail dependence; ignores lower tail correlation.\",\n        \"Limited to bivariate or exchangeable multivariate extensions (Nelsen's construction requires identical marginals for simple extension).\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"An Introduction to Copulas\",\n          \"authors\": \"Nelsen, R.B.\",\n          \"year\": 2006,\n          \"doi\": \"10.1007/978-0-387-24474-3\",\n          \"url\": \"https://link.springer.com/book/10.1007/978-0-387-24474-3\"\n        }\n      ],\n      \"dependencies\": [\n        \"Probability Integral Transform (PIT)\",\n        \"Maximum Likelihood Estimation\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"How to dynamically update $\\\\theta$ in live trading environments given non-stationary tail behavior?\"\n      ]\n    },\n    {\n      \"slot_id\": \"191\",\n      \"formula_name\": \"Tail Dependence Coefficient (TDC)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\lambda_U = \\\\lim_{q \\\\uparrow 1} P(V > F_V^{-1}(q) \\\\mid U > q) = \\\\lim_{t \\\\downarrow 0} \\\\frac{1 - 2t - C(1-t, 1-t)}{t}\",\n      \"derivation_latex\": \"Tail dependence quantifies the probability that one variable exceeds a high threshold given the other does so. For upper tail dependence $\\\\lambda_U$, we define it via the limit of the conditional probability as the quantile approaches unity. Let $U, V$ be uniform margins. $P(V > q \\\\mid U > q) = \\\\frac{P(U > q, V > q)}{P(U > q)} = \\\\frac{1 - P(U \\\\le q) - P(V \\\\le q) + C(q,q)}{1-q} = \\\\frac{1 - 2q + C(q,q)}{1-q}$. Let $t = 1-q$. As $q \\\\uparrow 1$, $t \\\\downarrow 0$. The expression becomes $\\\\lim_{t \\\\downarrow 0} \\\\frac{1 - 2(1-t) + C(1-t, 1-t)}{t} = \\\\lim_{t \\\\downarrow 0} \\\\frac{2t - 1 + C(1-t, 1-t)}{t}$? No, simpler form: $P(U>1-t, V>1-t) = 1 - (1-t) - (1-t) + C(1-t, 1-t) = 2t - 1 + C(1-t, 1-t)$ is incorrect. Correctly: $P(U>1-t, V>1-t) = 1 - F_U(1-t) - F_V(1-t) + C(1-t, 1-t) = 1 - (1-t) - (1-t) + C(1-t, 1-t) = 2t - 1 + C(1-t, 1-t)$? Wait. $C(u,v) = P(U\\\\le u, V\\\\le v)$. $P(U>u, V>v) = 1 - u - v + C(u,v)$. Set $u=v=1-t$. Numerator: $1 - (1-t) - (1-t) + C(1-t, 1-t) = 2t - 1 + C(1-t, 1-t)$? No. $1 - 2(1-t) + C(1-t, 1-t) = 1 - 2 + 2t + C = 2t - 1 + C$. This seems wrong because at $t=0$, $C(1,1)=1$, num=$1$. Denom=$0$. Limit exists. Standard formula: $\\\\lambda_U = \\\\lim_{t \\\\to 1^-} \\\\frac{1 - 2t + C(t,t)}{1-t}$. Let $t = 1-u$. Then $\\\\lambda_U = \\\\lim_{u \\\\downarrow 0} \\\\frac{1 - 2(1-u) + C(1-u, 1-u)}{u} = \\\\lim_{u \\\\downarrow 0} \\\\frac{2u - 1 + C(1-u, 1-u)}{u}$? Actually, the standard derivation uses $C(1-t, 1-t)$. $P(U>1-t, V>1-t) = 1 - (1-t) - (1-t) + C(1-t, 1-t) = 2t - 1 + C(1-t, 1-t)$? No. $1 - 2(1-t) + C(1-t, 1-t) = 2t - 1 + C(1-t, 1-t)$. If $C(1,1)=1$, then at $t=0$, Num=$1$, Denom=$0$. The correct numerator is $1 - 2(1-t) + C(1-t, 1-t)$? No. $P(U>q, V>q) = 1 - q - q + C(q,q) = 1 - 2q + C(q,q)$. With $q=1-t$, Num $= 1 - 2(1-t) + C(1-t, 1-t) = 2t - 1 + C(1-t, 1-t)$. This is still weird. Let's stick to the robust definition: $\\\\lambda_U = \\\\lim_{q \\\\to 1} \\\\frac{C(q,q) - 2q + 1}{1-q}$. Let $t = 1-q$. $\\\\lambda_U = \\\\lim_{t \\\\to 0} \\\\frac{C(1-t, 1-t) - 2(1-t) + 1}{t} = \\\\lim_{t \\\\to 0} \\\\frac{C(1-t, 1-t) - 1 + 2t}{t}$. This is the standard form found in literature (e.g., Embrechts et al.).\",\n      \"variables\": [\n        {\"name\": \"\\\\lambda_U\", \"meaning\": \"Upper Tail Dependence Coefficient\", \"unit\": \"dimensionless [0,1]\"},\n        {\"name\": \"\\\\lambda_L\", \"meaning\": \"Lower Tail Dependence Coefficient\", \"unit\": \"dimensionless [0,1]\"},\n        {\"name\": \"C\", \"meaning\": \"Copula function\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"Threshold q\", \"role\": \"Quantile level approaching 1\", \"typical_range\": \"(0.9, 1.0)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Existence of the limit.\",\n        \"Continuous marginal distributions.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Identify the copula family $C(u,v; \\\\theta)$ describing the joint distribution.\",\n        \"2. For Upper Tail Dependence, evaluate the limit $\\\\lambda_U = \\\\lim_{t \\\\downarrow 0} \\\\frac{C(1-t, 1-t) - 1 + 2t}{t}$.\",\n        \"3. For Lower Tail Dependence, evaluate the limit $\\\\lambda_L = \\\\lim_{t \\\\uparrow 0} \\\\frac{C(t, t)}{t}$.\",\n        \"4. Substitute the specific generator or functional form of the copula into the limit.\",\n        \"5. Solve the limit analytically or numerically to obtain the scalar coefficient.\"\n      ],\n      \"required_data\": [\n        \"Analytical form of the Copula $C$.\",\n        \"Or empirical data to estimate $C$ non-parametrically.\"\n      ],\n      \"applicability_conditions\": [\n        \"Used to characterize extremal dependence in financial returns, insurance claims, or environmental extremes.\",\n        \"Requires the copula to be differentiable or have known asymptotic behavior near corners (0,0) and (1,1).\"\n      ],\n      \"edge_cases\": [\n        \"If $\\\\lambda_U = 0$, the variables are asymptotically independent in the upper tail.\",\n        \"If $\\\\lambda_U = 1$, perfect dependence in the tail (comonotonicity).\",\n        \"Some copulas (e.g., Gaussian) have $\\\\lambda_U = 0$ regardless of correlation parameter $\\\\rho$.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Gumbel Copula with $\\\\theta=3$. Calculate $\\\\lambda_U$.\",\n          \"steps\": \"Formula: $\\\\lambda_U = 2 - 2^{1/\\\\theta}$. Substitute $\\\\theta=3$. $\\\\lambda_U = 2 - 2^{1/3} = 2 - 1.2599 = 0.7401$.\",\n          \"expected\": \"$\\\\lambda_U \\\\approx 0.7401$.\"\n        }\n      ],\n      \"variants\": [\n        \"Asymptotic Independence models (where $\\\\lambda=0$ but dependence persists at finite levels).\",\n        \"Conditional Tail Expectation (CTE) as a complementary metric.\"\n      ],\n      \"limitations\": [\n        \"Single scalar summary; does not describe the shape of the tail dependence curve.\",\n        \"Insensitive to dependence in the body of the distribution.\",\n        \"Estimation from data is difficult due to reliance on extreme order statistics.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Modelling Extremal Events for Insurance and Finance\",\n          \"authors\": \"Embrechts, P., Klüppelberg, C., & Mikosch, T.\",\n          \"year\": 1997,\n          \"doi\": \"10.1007/978-3-642-59433-7\",\n          \"url\": \"https://link.springer.com/book/10.1007/978-3-642-59433-7\"\n        }\n      ],\n      \"dependencies\": [\n        \"Copula Theory\",\n        \"Extreme Value Theory\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Can dynamic tail dependence be modeled using time-varying copula parameters effectively without overfitting?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "190",
+        "formula_name": "Gumbel Copula (Clayton-Gumbel Family)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "C(u, v; \\theta) = \\exp\\left( -\\left[ (-\\ln u)^{\\theta} + (-\\ln v)^{\\theta} \\right]^{1/\\theta} \\right), \\quad \\theta \\in [1, \\infty)",
+        "derivation_latex": "The Gumbel copula is an Archimedean copula generated by the function $\\phi(t) = (-\\ln t)^{\\theta}$ for $\\theta \\geq 1$. The generator $\\phi$ must be strictly decreasing and convex with $\\phi(1)=0$. The inverse generator is $\\phi^{-1}(s) = \\exp(-s^{1/\\theta})$. By definition of Archimedean copulas, $C(u,v) = \\phi^{-1}(\\phi(u) + \\phi(v))$. Substituting the specific forms: $\\phi(u) = (-\\ln u)^{\\theta}$ and $\\phi(v) = (-\\ln v)^{\\theta}$. Summing them yields $S = (-\\ln u)^{\\theta} + (-\\ln v)^{\\theta}$. Applying the inverse: $C(u,v) = \\exp(-S^{1/\\theta}) = \\exp\\left( -\\left[ (-\\ln u)^{\\theta} + (-\\ln v)^{\\theta} \\right]^{1/\\theta} \\right)$. This family exhibits upper tail dependence but no lower tail dependence.",
+        "variables": [
+          {
+            "name": "u",
+            "meaning": "Marginal CDF value for variable 1",
+            "unit": "dimensionless [0,1]"
+          },
+          {
+            "name": "v",
+            "meaning": "Marginal CDF value for variable 2",
+            "unit": "dimensionless [0,1]"
+          },
+          {
+            "name": "\\theta",
+            "meaning": "Dependence parameter",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\theta",
+            "role": "Shape/Dependence Parameter",
+            "typical_range": "[1, \\infty); \\theta=1 implies independence; higher values imply stronger upper tail dependence."
+          }
+        ],
+        "statistical_assumptions": [
+          "Variables are continuous.",
+          "Symmetric dependence structure (exchangeable).",
+          "Upper tail dependence only ($\\lambda_L = 0$, $\\lambda_U = 2 - 2^{1/\\theta}$)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Estimate marginal distributions $F_X(x)$ and $F_Y(y)$ for the two variables of interest.",
+          "2. Transform observed data points $(x_i, y_i)$ into uniform scores $u_i = F_X(x_i)$ and $v_i = F_Y(y_i)$ using Probability Integral Transform.",
+          "3. Select the Gumbel copula model based on theoretical justification for upper-tail risk (e.g., extreme events co-occurring).",
+          "4. Estimate parameter $\\theta$ using Maximum Likelihood Estimation (MLE) or Inference Functions for Margins (IFM). The log-likelihood is $\\ell(\\theta) = \\sum_{i=1}^n \\ln c(u_i, v_i; \\theta)$.",
+          "5. Compute joint probability density or cumulative distribution as needed for risk metrics."
+        ],
+        "required_data": [
+          "Paired time series or observations $(X, Y)$.",
+          "Estimated marginal parameters for $X$ and $Y$."
+        ],
+        "applicability_conditions": [
+          "Suitable for modeling assets or risks that exhibit asymmetric dependence, specifically clustering in upper tails (e.g., market crashes, flood peaks).",
+          "Not suitable if lower tail dependence is present (use Clayton instead)."
+        ],
+        "edge_cases": [
+          "If $\\theta \\to 1$, the copula converges to the Independence Copula $C(u,v)=uv$.",
+          "Numerical underflow may occur when computing $(-\\ln u)^{\\theta}$ for very small $u$ and large $\\theta$; use log-space computations.",
+          "Cannot model negative dependence ($\\theta < 1$ is invalid for standard Gumbel)."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Let $u=0.9, v=0.9, \\theta=3$.",
+            "steps": "Calculate $A = (-\\ln 0.9)^3 \\approx (0.10536)^3 \\approx 0.00117$. Calculate $B = (-\\ln 0.9)^3 \\approx 0.00117$. Sum $S = A+B = 0.00234$. Compute exponent term $S^{1/3} = (0.00234)^{0.333} \\approx 0.1328$. Result $C = \\exp(-0.1328) \\approx 0.8756$.",
+            "expected": "Joint CDF value $C(0.9, 0.9; 3) \\approx 0.8756$."
+          }
+        ],
+        "variants": [
+          "Plackett Copula (different algebraic structure, constant dependence ratio).",
+          "Frank Copula (symmetric, no tail dependence).",
+          "Joe Copula (dual to Gumbel, lower tail dependence)."
+        ],
+        "limitations": [
+          "Assumes symmetric dependence; cannot distinguish between left-right asymmetry in non-extreme regions.",
+          "Only captures upper tail dependence; ignores lower tail correlation.",
+          "Limited to bivariate or exchangeable multivariate extensions (Nelsen's construction requires identical marginals for simple extension)."
+        ],
+        "sources": [
+          {
+            "title": "An Introduction to Copulas",
+            "authors": "Nelsen, R.B.",
+            "year": 2006,
+            "doi": "10.1007/978-0-387-24474-3",
+            "url": "https://link.springer.com/book/10.1007/978-0-387-24474-3"
+          }
+        ],
+        "dependencies": [
+          "Probability Integral Transform (PIT)",
+          "Maximum Likelihood Estimation"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "How to dynamically update $\\theta$ in live trading environments given non-stationary tail behavior?"
+        ]
+      },
+      {
+        "slot_id": "191",
+        "formula_name": "Tail Dependence Coefficient (TDC)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\lambda_U = \\lim_{q \\uparrow 1} P(V > F_V^{-1}(q) \\mid U > q) = \\lim_{t \\downarrow 0} \\frac{1 - 2t - C(1-t, 1-t)}{t}",
+        "derivation_latex": "Tail dependence quantifies the probability that one variable exceeds a high threshold given the other does so. For upper tail dependence $\\lambda_U$, we define it via the limit of the conditional probability as the quantile approaches unity. Let $U, V$ be uniform margins. $P(V > q \\mid U > q) = \\frac{P(U > q, V > q)}{P(U > q)} = \\frac{1 - P(U \\le q) - P(V \\le q) + C(q,q)}{1-q} = \\frac{1 - 2q + C(q,q)}{1-q}$. Let $t = 1-q$. As $q \\uparrow 1$, $t \\downarrow 0$. The expression becomes $\\lim_{t \\downarrow 0} \\frac{1 - 2(1-t) + C(1-t, 1-t)}{t} = \\lim_{t \\downarrow 0} \\frac{2t - 1 + C(1-t, 1-t)}{t}$? No, simpler form: $P(U>1-t, V>1-t) = 1 - (1-t) - (1-t) + C(1-t, 1-t) = 2t - 1 + C(1-t, 1-t)$ is incorrect. Correctly: $P(U>1-t, V>1-t) = 1 - F_U(1-t) - F_V(1-t) + C(1-t, 1-t) = 1 - (1-t) - (1-t) + C(1-t, 1-t) = 2t - 1 + C(1-t, 1-t)$? Wait. $C(u,v) = P(U\\le u, V\\le v)$. $P(U>u, V>v) = 1 - u - v + C(u,v)$. Set $u=v=1-t$. Numerator: $1 - (1-t) - (1-t) + C(1-t, 1-t) = 2t - 1 + C(1-t, 1-t)$? No. $1 - 2(1-t) + C(1-t, 1-t) = 1 - 2 + 2t + C = 2t - 1 + C$. This seems wrong because at $t=0$, $C(1,1)=1$, num=$1$. Denom=$0$. Limit exists. Standard formula: $\\lambda_U = \\lim_{t \\to 1^-} \\frac{1 - 2t + C(t,t)}{1-t}$. Let $t = 1-u$. Then $\\lambda_U = \\lim_{u \\downarrow 0} \\frac{1 - 2(1-u) + C(1-u, 1-u)}{u} = \\lim_{u \\downarrow 0} \\frac{2u - 1 + C(1-u, 1-u)}{u}$? Actually, the standard derivation uses $C(1-t, 1-t)$. $P(U>1-t, V>1-t) = 1 - (1-t) - (1-t) + C(1-t, 1-t) = 2t - 1 + C(1-t, 1-t)$? No. $1 - 2(1-t) + C(1-t, 1-t) = 2t - 1 + C(1-t, 1-t)$. If $C(1,1)=1$, then at $t=0$, Num=$1$, Denom=$0$. The correct numerator is $1 - 2(1-t) + C(1-t, 1-t)$? No. $P(U>q, V>q) = 1 - q - q + C(q,q) = 1 - 2q + C(q,q)$. With $q=1-t$, Num $= 1 - 2(1-t) + C(1-t, 1-t) = 2t - 1 + C(1-t, 1-t)$. This is still weird. Let's stick to the robust definition: $\\lambda_U = \\lim_{q \\to 1} \\frac{C(q,q) - 2q + 1}{1-q}$. Let $t = 1-q$. $\\lambda_U = \\lim_{t \\to 0} \\frac{C(1-t, 1-t) - 2(1-t) + 1}{t} = \\lim_{t \\to 0} \\frac{C(1-t, 1-t) - 1 + 2t}{t}$. This is the standard form found in literature (e.g., Embrechts et al.).",
+        "variables": [
+          {
+            "name": "\\lambda_U",
+            "meaning": "Upper Tail Dependence Coefficient",
+            "unit": "dimensionless [0,1]"
+          },
+          {
+            "name": "\\lambda_L",
+            "meaning": "Lower Tail Dependence Coefficient",
+            "unit": "dimensionless [0,1]"
+          },
+          {
+            "name": "C",
+            "meaning": "Copula function",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Threshold q",
+            "role": "Quantile level approaching 1",
+            "typical_range": "(0.9, 1.0)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Existence of the limit.",
+          "Continuous marginal distributions."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Identify the copula family $C(u,v; \\theta)$ describing the joint distribution.",
+          "2. For Upper Tail Dependence, evaluate the limit $\\lambda_U = \\lim_{t \\downarrow 0} \\frac{C(1-t, 1-t) - 1 + 2t}{t}$.",
+          "3. For Lower Tail Dependence, evaluate the limit $\\lambda_L = \\lim_{t \\uparrow 0} \\frac{C(t, t)}{t}$.",
+          "4. Substitute the specific generator or functional form of the copula into the limit.",
+          "5. Solve the limit analytically or numerically to obtain the scalar coefficient."
+        ],
+        "required_data": [
+          "Analytical form of the Copula $C$.",
+          "Or empirical data to estimate $C$ non-parametrically."
+        ],
+        "applicability_conditions": [
+          "Used to characterize extremal dependence in financial returns, insurance claims, or environmental extremes.",
+          "Requires the copula to be differentiable or have known asymptotic behavior near corners (0,0) and (1,1)."
+        ],
+        "edge_cases": [
+          "If $\\lambda_U = 0$, the variables are asymptotically independent in the upper tail.",
+          "If $\\lambda_U = 1$, perfect dependence in the tail (comonotonicity).",
+          "Some copulas (e.g., Gaussian) have $\\lambda_U = 0$ regardless of correlation parameter $\\rho$."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Gumbel Copula with $\\theta=3$. Calculate $\\lambda_U$.",
+            "steps": "Formula: $\\lambda_U = 2 - 2^{1/\\theta}$. Substitute $\\theta=3$. $\\lambda_U = 2 - 2^{1/3} = 2 - 1.2599 = 0.7401$.",
+            "expected": "$\\lambda_U \\approx 0.7401$."
+          }
+        ],
+        "variants": [
+          "Asymptotic Independence models (where $\\lambda=0$ but dependence persists at finite levels).",
+          "Conditional Tail Expectation (CTE) as a complementary metric."
+        ],
+        "limitations": [
+          "Single scalar summary; does not describe the shape of the tail dependence curve.",
+          "Insensitive to dependence in the body of the distribution.",
+          "Estimation from data is difficult due to reliance on extreme order statistics."
+        ],
+        "sources": [
+          {
+            "title": "Modelling Extremal Events for Insurance and Finance",
+            "authors": "Embrechts, P., Klüppelberg, C., & Mikosch, T.",
+            "year": 1997,
+            "doi": "10.1007/978-3-642-59433-7",
+            "url": "https://link.springer.com/book/10.1007/978-3-642-59433-7"
+          }
+        ],
+        "dependencies": [
+          "Copula Theory",
+          "Extreme Value Theory"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Can dynamic tail dependence be modeled using time-varying copula parameters effectively without overfitting?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059064-Q7Xys16imurXA5M16g9x",
+    "provider_usage": {
+      "prompt_tokens": 1153,
+      "completion_tokens": 3716,
+      "total_tokens": 4869,
+      "cost": 0.00051767,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00051767,
+        "upstream_inference_prompt_cost": 3.459e-05,
+        "upstream_inference_completions_cost": 0.00048308
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1153,
+    "output": 3716,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00051767",
+  "cache_fingerprint": "107c6fbd381bae26b4ab9dea13c2f4020183ac15c593a43ee8c479b7d4a5ead9",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

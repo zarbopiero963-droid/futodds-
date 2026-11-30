@@ -1,0 +1,144 @@
+{
+  "slot_id": "310",
+  "formula_name": "Temporal Cutoff (Exponential Decay Weighting)",
+  "equation": "w_i = \\exp\\left(-\\lambda \\cdot \\Delta t_i\\right) \\quad \\text{where} \\quad \\Delta t_i = t_{\\text{current}} - t_i",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Exponential Smoothing and its Relation to ARIMA Models",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Hyndman, R.J.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Athanasopoulos, G.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1007/978-3-319-49056-2",
+      "doi": "10.1007/978-3-319-49056-2",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "https://otexts.com/fpp2/",
+      "doi": "",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1fix__fix:standard_batch:310-311__qwen_qwen3.7-flash__6f90d897ba79c11b"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1153,
+    "output": 2915,
+    "reasoning": 0
+  },
+  "cost_usd": "0.00041354",
+  "variables": [
+    {
+      "name": "w_i",
+      "meaning": "Weight assigned to observation i",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "\\lambda",
+      "meaning": "Decay rate parameter (half-life inverse)",
+      "unit": "time^{-1}"
+    },
+    {
+      "name": "\\Delta t_i",
+      "meaning": "Time elapsed since observation i",
+      "unit": "time (e.g., days)"
+    },
+    {
+      "name": "t_current",
+      "meaning": "Timestamp of current prediction event",
+      "unit": "time"
+    },
+    {
+      "name": "t_i",
+      "meaning": "Timestamp of historical observation i",
+      "unit": "time"
+    }
+  ],
+  "hypotheses": [
+    "The underlying data-generating process is non-stationary but exhibits mean-reverting or slowly drifting characteristics.",
+    "Errors are independent conditional on the weighted history.",
+    "No structural breaks occur within the window defined by $1/\\lambda$."
+  ],
+  "applicability_conditions": [
+    "Applicable when recency bias is empirically observed in the domain (e.g., sports form, market trends).",
+    "Requires precise timestamp alignment across data sources."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "The derivation relies on the assumption that the predictive power of historical data decays exponentially with time, a standard model in survival analysis and financial econometrics for non-stationary processes. Let $P(Y|X_t)$ be the probability of outcome $Y$ given state $X$ at time $t$. If the underlying process is Markovian but parameters drift, we assign weights to past observations $i$ such that recent observations have higher influence. The exponential function is chosen because it is the unique solution to the differential equation $\\frac{dw}{dt} = -\\lambda w$, representing a constant relative rate of decay. This ensures that the effective sample size remains finite even as $N \\to \\infty$, provided $\\lambda > 0$. The weight $w_i$ normalizes the contribution of each data point in the likelihood function: $L(\\theta) = \\prod_{i=1}^{N} P(y_i | x_i; \\theta)^{w_i}$.",
+  "theoretical_algorithm_steps": [
+    "1. Define the reference timestamp $t_{\\text{current}}$ for the match being predicted.",
+    "2. Retrieve all historical performance metrics for the teams involved.",
+    "3. For each historical record $i$, calculate the temporal lag $\\Delta t_i = t_{\\text{current}} - t_i$.",
+    "4. Apply the exponential decay function $w_i = \\exp(-\\lambda \\Delta t_i)$ to compute the weight.",
+    "5. Aggregate team statistics (e.g., mean goals scored) using these weights: $\\bar{x}_w = \\frac{\\sum w_i x_i}{\\sum w_i}$.",
+    "6. Use the weighted statistics as input features for the primary prediction model."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Predicting a football match today ($t_{\\text{current}} = 0$). Historical match A was 10 days ago. Match B was 1 day ago. Decay rate $\\lambda = 0.2$ per day.",
+      "steps": "Calculate $\\Delta t_A = 10$, $\\Delta t_B = 1$. Compute $w_A = \\exp(-0.2 \\times 10) = \\exp(-2) \\approx 0.135$. Compute $w_B = \\exp(-0.2 \\times 1) = \\exp(-0.2) \\approx 0.819$. Ratio $w_B/w_A \\approx 6.06$. Match B is ~6x more influential than Match A.",
+      "expected": "Recent form dominates the weighted average."
+    }
+  ],
+  "limitations": [
+    "Assumes smooth decay; fails if there are abrupt regime changes (e.g., new coach, rule change) unless $\\lambda$ is dynamically adjusted.",
+    "Sensitive to the choice of $\\lambda$; cross-validation is required."
+  ],
+  "variants": [
+    "Linear Decay: $w_i = \\max(0, 1 - \\lambda \\Delta t_i)$ (hard cutoff).",
+    "Power Law Decay: $w_i = (1 + \\lambda \\Delta t_i)^{-\\alpha}$ (slower decay, heavy tails)."
+  ],
+  "prematch_live_applicability": "PRE_MATCH",
+  "alternative_formulas": []
+}

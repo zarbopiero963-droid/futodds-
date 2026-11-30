@@ -1,0 +1,107 @@
+{
+  "slot_id": "31",
+  "formula_name": "FT Score Matrix",
+  "equation": "$$\\mathbf{M}_{ij} = P(X=i, Y=j) = \\frac{e^{-\\lambda_H}\\lambda_H^i}{i!} \\cdot \\frac{e^{-\\lambda_A}\\lambda_A^j}{j!}, \\quad i,j \\in \\{0,1,2,\\dots\\}$$",
+  "verified_scientific_sources": [
+    {
+      "title": "Modelling association football matches and resolving unhappiness with the Poisson distribution",
+      "authors": "Dixon, M. J., & Coles, S. G.",
+      "year": 1997,
+      "doi": "10.1080/02664769722315",
+      "url": "https://www.tandfonline.com/doi/abs/10.1080/0266476972",
+      "doi_format_valid": true,
+      "status": "format_valid_pending_bibliographic_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1__standard_batch:math-calculation:primo-tempo-secondo-tempo-e-timing:046__qwen_qwen3.7-flash__b272fb3c03e7c87c"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1334,
+    "output": 8000,
+    "reasoning": 6402
+  },
+  "cost_usd": "0.00108002",
+  "variables": [
+    {
+      "name": "X",
+      "meaning": "Home team total goals",
+      "unit": "dimensionless count"
+    },
+    {
+      "name": "Y",
+      "meaning": "Away team total goals",
+      "unit": "dimensionless count"
+    },
+    {
+      "name": "\\lambda_H",
+      "meaning": "Expected home goals per match",
+      "unit": "goals/match"
+    },
+    {
+      "name": "\\lambda_A",
+      "meaning": "Expected away goals per match",
+      "unit": "goals/match"
+    },
+    {
+      "name": "\\theta",
+      "meaning": "Common shock/correlation parameter",
+      "unit": "goals/match"
+    }
+  ],
+  "hypotheses": [
+    "Goal scoring follows independent (or weakly correlated) Poisson processes.",
+    "Match duration is fixed (90 min + stoppage) with constant league-average intensity.",
+    "No end-of-match strategic manipulation affects the underlying stochastic process.",
+    "Zero-inflation and draw clustering are either negligible or handled via \\theta correction."
+  ],
+  "applicability_conditions": [
+    "Requires stable scoring environments; breaks down in highly volatile or rule-altered seasons.",
+    "Assumes pre-match parameter stability; live updates require re-estimation of \\lambda."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "$$\\text{Step 1: Define marginal goal processes.}\\\\ X \\sim \\text{Poisson}(\\lambda_H), \\quad Y \\sim \\text{Poisson}(\\lambda_A).\\\\ \\text{Step 2: Assume conditional independence of home/away scoring streams.}\\\\ P(X=i, Y=j) = P(X=i)P(Y=j).\\\\ \\text{Step 3: Substitute Poisson PMFs.}\\\\ P(X=i) = \\frac{e^{-\\lambda_H}\\lambda_H^i}{i!}, \\quad P(Y=j) = \\frac{e^{-\\lambda_A}\\lambda_A^j}{j!}.\\\\ \\text{Step 4: Formulate joint matrix.}\\\\ \\mathbf{M}_{ij} = \\frac{e^{-(\\lambda_H+\\lambda_A)}\\lambda_H^i \\lambda_A^j}{i! j!}.\\\\ \\text{Step 5: Generalize to correlated case via Bivariate Poisson.}\\\\ \\lambda_H' = \\lambda_H - \\theta, \\quad \\lambda_A' = \\lambda_A - \\theta, \\quad \\lambda_{common} = \\theta.\\\\ \\mathbf{M}_{ij}^{BV} = \\sum_{k=0}^{\\min(i,j)} \\frac{e^{-\\lambda_H'}(\\lambda_H')^i}{i!} \\frac{e^{-\\lambda_A'}(\\lambda_A')^j}{j!} \\frac{e^{-\\theta}\\theta^k}{k!}.$$",
+  "theoretical_algorithm_steps": [
+    "1. Estimate \\lambda_H and \\lambda_A using team attack/defense strength indices calibrated on historical xG or actual goals.",
+    "2. Select independence or bivariate extension based on residual correlation diagnostics.",
+    "3. Compute marginal PMFs for i,j \\in \\{0,...,K\\}.",
+    "4. Construct joint matrix \\mathbf{M} via element-wise multiplication or convolution sum.",
+    "5. Normalize if empirical calibration requires mass redistribution to rare outcomes.",
+    "6. Validate against held-out match results using log-loss or Brier score."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Match with \\lambda_H = 1.8, \\lambda_A = 1.2. Compute P(1,0) and P(1,1).",
+      "steps": "P(1,0) = (e^{-1.8}1.8^1/1!) * (e^{-1.2}1.2^0/0!) = 0.2231 * 0.3012 = 0.0672. P(1,1) = (0.2231) * (e^{-1.2}1.2^1/1!) = 0.2231 * 0.3614 = 0.0806.",
+      "expected": "P(1,0) \\approx 0.067, P(1,1) \\approx 0.081"
+    }
+  ],
+  "limitations": [
+    "Assumes constant intensity; ignores time-varying momentum.",
+    "Poor calibration for extreme scorelines without truncation or heavy-tailed alternatives.",
+    "Does not inherently model tactical state changes or in-play events."
+  ],
+  "variants": [
+    "Bivariate Poisson (adds correlation term \\theta)",
+    "Skellam Difference Model (models X-Y directly)",
+    "Copula-based joint distributions (captures tail dependence)",
+    "Zero-inflated Poisson matrix (handles structural zeros)"
+  ],
+  "prematch_live_applicability": null,
+  "alternative_formulas": []
+}

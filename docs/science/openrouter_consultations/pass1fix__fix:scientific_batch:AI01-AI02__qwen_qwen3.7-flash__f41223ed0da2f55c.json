@@ -1,0 +1,312 @@
+{
+  "consultation_id": "pass1fix__fix:scientific_batch:AI01-AI02__qwen_qwen3.7-flash__f41223ed0da2f55c",
+  "batch_id": "fix:scientific_batch:AI01-AI02",
+  "slot_ids": [
+    "AI01",
+    "AI02"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:32:02.419406+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:32:02.419406+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"SCIENTIFIC_COMPONENT\",\n  \"category\": \"Advanced Artificial Intelligence\",\n  \"batch_id\": \"fix:scientific_batch:AI01-AI02\",\n  \"batch_kind\": \"scientific_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"AI01\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Advanced Artificial Intelligence\",\n      \"name\": \"Temporal Transformer\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"AI02\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Advanced Artificial Intelligence\",\n      \"name\": \"LSTM Networks\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"AI01\",\n      \"formula_name\": \"Multi-Head Temporal Transformer (Scaled Dot-Product Attention)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\mathcal{H} = \\\\text{Concat}(\\\\text{head}_1, \\\\dots, \\\\text{head}_h) W^O \\\\\\\\ \\\\text{where } \\\\text{head}_i = \\\\text{Attention}(Q_i, K_i, V_i) \\\\\\\\ \\\\text{Attention}(Q, K, V) = \\\\text{softmax}\\\\left(\\\\frac{QK^T}{\\\\sqrt{d_k}}\\\\right)V\",\n      \"derivation_latex\": \"The derivation begins with the self-attention mechanism proposed by Vaswani et al. (2017). Given an input sequence $X \\\\in \\\\mathbb{R}^{n \\\\times d_{model}}$, linear projections generate Query ($Q$), Key ($K$), and Value ($V$) matrices: $Q=XW^Q, K=XW^K, V=XW^V$. The core operation computes compatibility scores between all pairs of positions via dot product $QK^T$. To prevent large magnitudes from pushing softmax into regions with tiny gradients, scaling by $\\\\sqrt{d_k}$ is applied. The softmax normalizes these scores into probabilities, which weight the values $V$. Multi-head attention repeats this process $h$ times with different projection matrices to allow the model to attend to information from different representation subspaces at different positions.\",\n      \"variables\": [\n        {\"name\": \"Q\", \"meaning\": \"Query matrix representing current state queries\", \"unit\": \"dimensionless (vector space coordinates)\"},\n        {\"name\": \"K\", \"meaning\": \"Key matrix representing indexed states for retrieval\", \"unit\": \"dimensionless\"},\n        {\"name\": \"V\", \"meaning\": \"Value matrix containing content vectors\", \"unit\": \"dimensionless\"},\n        {\"name\": \"d_k\", \"meaning\": \"Dimensionality of key vectors\", \"unit\": \"count (e.g., 64, 512)\"},\n        {\"name\": \"n\", \"meaning\": \"Sequence length (temporal steps)\", \"unit\": \"count\"},\n        {\"name\": \"h\", \"meaning\": \"Number of attention heads\", \"unit\": \"count\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"d_model\", \"role\": \"Hidden dimension size\", \"typical_range\": \"[512, 1024, 2048]\"},\n        {\"name\": \"d_k\", \"role\": \"Head dimension\", \"typical_range\": \"[32, 64, 128]\"},\n        {\"name\": \"dropout_rate\", \"role\": \"Regularization probability\", \"typical_range\": \"[0.0, 0.3]\"},\n        {\"name\": \"num_heads\", \"role\": \"Parallel attention mechanisms\", \"typical_range\": \"[4, 8, 16]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Input features are normalized (LayerNorm) to stabilize gradient flow.\",\n        \"Positional encodings are added to inject temporal order since the architecture is permutation-invariant without them.\",\n        \"Assumes stationarity within local windows or relies on positional bias for long-range dependencies.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Input Embedding: Map raw temporal features to embedding space $d_{model}$.\",\n        \"2. Positional Encoding: Add sinusoidal or learned positional vectors to embeddings.\",\n        \"3. Linear Projections: Compute $Q, K, V$ via learned weight matrices.\",\n        \"4. Scaled Dot-Product: Calculate similarity matrix $S = \\\\frac{QK^T}{\\\\sqrt{d_k}}$.\",\n        \"5. Softmax Normalization: Apply row-wise softmax to obtain attention weights $A$.\",\n        \"6. Weighted Sum: Compute output $Z = AV$.\",\n        \"7. Concatenation & Output Projection: Concatenate heads and apply final linear transform $W^O$.\",\n        \"8. Residual Connection & LayerNorm: Add input to output and normalize.\"\n      ],\n      \"required_data\": [\n        \"Sequential feature vectors $x_t$ for each time step $t=1..n$.\",\n        \"Masking information if variable-length sequences are used.\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires sufficient data volume to learn attention patterns effectively.\",\n        \"Computationally expensive $O(n^2 d)$ complexity limits very long sequences without sparse approximations.\"\n      ],\n      \"edge_cases\": [\n        \"Vanishing gradients in deep stacks without residual connections.\",\n        \"Attention collapse where one token dominates all weights due to outlier values.\",\n        \"Quadratic memory usage with sequence length makes inference slow for long horizons.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Simple case: $d_k=2$, single head, batch size 1. Q=[[1,0], [0,1]], K=[[1,0], [0,1]], V=[[1,0], [0,1]].\",\n          \"steps\": \"1. $QK^T = [[1,0],[0,1]]$. 2. Scale by $\\\\sqrt{2} \\\\approx 1.414$: $[[0.707, 0], [0, 0.707]]$. 3. Softmax along rows: Row 1 -> [1, 0], Row 2 -> [0, 1]. 4. Multiply by V: Output = [[1,0], [0,1]].\",\n          \"expected\": \"Identity mapping because keys match queries perfectly and are orthogonal.\"\n        }\n      ],\n      \"variants\": [\n        \"FlashAttention: I/O-aware algorithm reducing memory complexity.\",\n        \"Sparse Attention: Limiting attention to local windows or random subsets.\",\n        \"Linear Attention: Approximating softmax with kernel functions to achieve $O(n)$ complexity.\"\n      ],\n      \"limitations\": [\n        \"Poor extrapolation to sequence lengths longer than training data.\",\n        \"Lack of explicit recurrence means no inherent inductive bias for sequential dynamics compared to RNNs.\",\n        \"High parameter count requires significant regularization.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Attention Is All You Need\",\n          \"authors\": \"Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., Polosukhin, I.\",\n          \"year\": 2017,\n          \"doi\": \"10.48550/arXiv.1706.03762\",\n          \"url\": \"https://arxiv.org/abs/1706.03762\"\n        }\n      ],\n      \"dependencies\": [\n        \"Positional Encoding schemes (Sinusoidal or Learned).\",\n        \"Layer Normalization.\",\n        \"Feed-Forward Networks (MLPs).\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal positional encoding strategies for irregularly spaced time series.\",\n        \"Theoretical bounds on attention sparsity for causal forecasting tasks.\"\n      ]\n    },\n    {\n      \"slot_id\": \"AI02\",\n      \"formula_name\": \"Long Short-Term Memory (LSTM) Cell State Update\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned} f_t &= \\\\sigma(W_f \\\\cdot [h_{t-1}, x_t] + b_f) \\\\\\\\ i_t &= \\\\sigma(W_i \\\\cdot [h_{t-1}, x_t] + b_i) \\\\\\\\ \\\\tilde{C}_t &= \\\\tanh(W_C \\\\cdot [h_{t-1}, x_t] + b_C) \\\\\\\\ C_t &= f_t * C_{t-1} + i_t * \\\\tilde{C}_t \\\\\\\\ o_t &= \\\\sigma(W_o \\\\cdot [h_{t-1}, x_t] + b_o) \\\\\\\\ h_t &= o_t * \\\\tanh(C_t) \\\\end{aligned}\",\n      \"derivation_latex\": \"The LSTM architecture (Hochreiter & Schmidhuber, 1997) was designed to address the vanishing gradient problem in standard Recurrent Neural Networks (RNNs). The key innovation is the cell state $C_t$, which acts as a 'conveyor belt' allowing information to flow unchanged across many time steps. The update rule combines two gates: the forget gate $f_t$ determines how much of the previous state $C_{t-1}$ is retained, and the input gate $i_t$ controls how much new candidate information $\\\\tilde{C}_t$ is added. The multiplication is element-wise ($*$). This additive interaction ($C_t = f_t C_{t-1} + i_t \\\\tilde{C}_t$) ensures that gradients can flow back through time without vanishing exponentially, as the derivative of addition is 1, unlike the multiplicative chain rule in vanilla RNNs.\",\n      \"variables\": [\n        {\"name\": \"h_t\", \"meaning\": \"Hidden state vector at time t\", \"unit\": \"dimensionless\"},\n        {\"name\": \"C_t\", \"meaning\": \"Cell state vector at time t\", \"unit\": \"dimensionless\"},\n        {\"name\": \"x_t\", \"meaning\": \"Input vector at time t\", \"unit\": \"feature units\"},\n        {\"name\": \"f_t\", \"meaning\": \"Forget gate activation (sigmoid)\", \"unit\": \"probability [0,1]\"},\n        {\"name\": \"i_t\", \"meaning\": \"Input gate activation (sigmoid)\", \"unit\": \"probability [0,1]\"},\n        {\"name\": \"o_t\", \"meaning\": \"Output gate activation (sigmoid)\", \"unit\": \"probability [0,1]\"},\n        {\"name\": \"W_*, b_*\", \"meaning\": \"Weight matrices and biases for each gate\", \"unit\": \"weight units\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"hidden_size\", \"role\": \"Dimension of h and C\", \"typical_range\": \"[64, 128, 256, 512]\"},\n        {\"name\": \"learning_rate\", \"role\": \"Optimizer step size\", \"typical_range\": \"[0.001, 0.01]\"},\n        {\"name\": \"clip_value\", \"role\": \"Gradient clipping threshold\", \"typical_range\": \"[1.0, 5.0]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Errors are independent and identically distributed (i.i.d.) conditioned on the hidden state.\",\n        \"The underlying process has some degree of temporal dependency that decays over time but persists longer than short-term memory allows.\",\n        \"Sigmoid activations assume inputs are scaled appropriately to avoid saturation.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Concatenate previous hidden state $h_{t-1}$ and current input $x_t$.\",\n        \"2. Compute Forget Gate: Apply sigmoid to linear combination to get $f_t \\\\in (0,1)$.\",\n        \"3. Compute Input Gate: Apply sigmoid to get $i_t \\\\in (0,1)$.\",\n        \"4. Compute Candidate Cell State: Apply tanh to get $\\\\tilde{C}_t \\\\in (-1,1)$.\",\n        \"5. Update Cell State: Element-wise multiply old state by $f_t$ and new candidate by $i_t$, then sum.\",\n        \"6. Compute Output Gate: Apply sigmoid to get $o_t \\\\in (0,1)$.\",\n        \"7. Compute Hidden State: Apply tanh to cell state and multiply by $o_t$.\"\n      ],\n      \"required_data\": [\n        \"Time-series data $x_t$ aligned with target variables.\",\n        \"Initial hidden state $h_0$ and cell state $C_0$ (often zeros).\"\n      ],\n      \"applicability_conditions\": [\n        \"Suitable for sequential data with long-term dependencies.\",\n        \"Requires careful initialization of gates (e.g., peephole connections or specific bias initialization) to prevent early-time forgetting.\"\n      ],\n      \"edge_cases\": [\n        \"Exploding gradients if weights are not clipped.\",\n        \"Forgetting catastrophe if forget gate biases are initialized to 0 instead of positive values.\",\n        \"Computational bottleneck due to sequential nature prevents parallelization during training.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Scalar case. $C_{t-1}=10, h_{t-1}=0, x_t=0$. Weights $W_f=W_i=W_C=W_o=1$, biases $b=0$. Sigmoid $\\\\sigma(0)=0.5$, Tanh(0)=0.\",\n          \"steps\": \"1. $f_t = \\\\sigma(0+0) = 0.5$. 2. $i_t = \\\\sigma(0+0) = 0.5$. 3. $\\\\tilde{C}_t = \\\\tanh(0+0) = 0$. 4. $C_t = 0.5*10 + 0.5*0 = 5$. 5. $o_t = \\\\sigma(0+0) = 0.5$. 6. $h_t = 0.5 * \\\\tanh(5) \\\\approx 0.5 * 0.9999 \\\\approx 0.5$.\",\n          \"expected\": \"Cell state halves due to forget gate; hidden state reflects attenuated cell state.\"\n        }\n      ],\n      \"variants\": [\n        \"GRU (Gated Recurrent Unit): Combines forget and input gates into an update gate, reducing parameters.\",\n        \"Peephole Connections: Gates look directly at the cell state $C_t$.\",\n        \"Coupled Gating: Input and forget gates are coupled ($i_t = 1 - f_t$).\"\n      ],\n      \"limitations\": [\n        \"Sequential computation prevents GPU parallelization across time steps.\",\n        \"Still suffers from vanishing gradients for extremely long sequences (>1000 steps) compared to Transformers.\",\n        \"Higher computational cost per step than simple RNNs.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Long Short-Term Memory\",\n          \"authors\": \"Hochreiter, S., Schmidhuber, J.\",\n          \"year\": 1997,\n          \"doi\": \"10.1162/neco.1997.9.8.1735\",\n          \"url\": \"https://doi.org/10.1162/neco.1997.9.8.1735\"\n        }\n      ],\n      \"dependencies\": [\n        \"Sigmoid and Tanh activation functions.\",\n        \"Element-wise multiplication operators.\",\n        \"Backpropagation Through Time (BPTT) for training.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Comparison of continuous vs discrete time formulations for irregular sampling.\",\n        \"Theoretical capacity limits of LSTM cell states for chaotic systems.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "AI01",
+        "formula_name": "Multi-Head Temporal Transformer (Scaled Dot-Product Attention)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\mathcal{H} = \\text{Concat}(\\text{head}_1, \\dots, \\text{head}_h) W^O \\\\ \\text{where } \\text{head}_i = \\text{Attention}(Q_i, K_i, V_i) \\\\ \\text{Attention}(Q, K, V) = \\text{softmax}\\left(\\frac{QK^T}{\\sqrt{d_k}}\\right)V",
+        "derivation_latex": "The derivation begins with the self-attention mechanism proposed by Vaswani et al. (2017). Given an input sequence $X \\in \\mathbb{R}^{n \\times d_{model}}$, linear projections generate Query ($Q$), Key ($K$), and Value ($V$) matrices: $Q=XW^Q, K=XW^K, V=XW^V$. The core operation computes compatibility scores between all pairs of positions via dot product $QK^T$. To prevent large magnitudes from pushing softmax into regions with tiny gradients, scaling by $\\sqrt{d_k}$ is applied. The softmax normalizes these scores into probabilities, which weight the values $V$. Multi-head attention repeats this process $h$ times with different projection matrices to allow the model to attend to information from different representation subspaces at different positions.",
+        "variables": [
+          {
+            "name": "Q",
+            "meaning": "Query matrix representing current state queries",
+            "unit": "dimensionless (vector space coordinates)"
+          },
+          {
+            "name": "K",
+            "meaning": "Key matrix representing indexed states for retrieval",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "V",
+            "meaning": "Value matrix containing content vectors",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "d_k",
+            "meaning": "Dimensionality of key vectors",
+            "unit": "count (e.g., 64, 512)"
+          },
+          {
+            "name": "n",
+            "meaning": "Sequence length (temporal steps)",
+            "unit": "count"
+          },
+          {
+            "name": "h",
+            "meaning": "Number of attention heads",
+            "unit": "count"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "d_model",
+            "role": "Hidden dimension size",
+            "typical_range": "[512, 1024, 2048]"
+          },
+          {
+            "name": "d_k",
+            "role": "Head dimension",
+            "typical_range": "[32, 64, 128]"
+          },
+          {
+            "name": "dropout_rate",
+            "role": "Regularization probability",
+            "typical_range": "[0.0, 0.3]"
+          },
+          {
+            "name": "num_heads",
+            "role": "Parallel attention mechanisms",
+            "typical_range": "[4, 8, 16]"
+          }
+        ],
+        "statistical_assumptions": [
+          "Input features are normalized (LayerNorm) to stabilize gradient flow.",
+          "Positional encodings are added to inject temporal order since the architecture is permutation-invariant without them.",
+          "Assumes stationarity within local windows or relies on positional bias for long-range dependencies."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Input Embedding: Map raw temporal features to embedding space $d_{model}$.",
+          "2. Positional Encoding: Add sinusoidal or learned positional vectors to embeddings.",
+          "3. Linear Projections: Compute $Q, K, V$ via learned weight matrices.",
+          "4. Scaled Dot-Product: Calculate similarity matrix $S = \\frac{QK^T}{\\sqrt{d_k}}$.",
+          "5. Softmax Normalization: Apply row-wise softmax to obtain attention weights $A$.",
+          "6. Weighted Sum: Compute output $Z = AV$.",
+          "7. Concatenation & Output Projection: Concatenate heads and apply final linear transform $W^O$.",
+          "8. Residual Connection & LayerNorm: Add input to output and normalize."
+        ],
+        "required_data": [
+          "Sequential feature vectors $x_t$ for each time step $t=1..n$.",
+          "Masking information if variable-length sequences are used."
+        ],
+        "applicability_conditions": [
+          "Requires sufficient data volume to learn attention patterns effectively.",
+          "Computationally expensive $O(n^2 d)$ complexity limits very long sequences without sparse approximations."
+        ],
+        "edge_cases": [
+          "Vanishing gradients in deep stacks without residual connections.",
+          "Attention collapse where one token dominates all weights due to outlier values.",
+          "Quadratic memory usage with sequence length makes inference slow for long horizons."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Simple case: $d_k=2$, single head, batch size 1. Q=[[1,0], [0,1]], K=[[1,0], [0,1]], V=[[1,0], [0,1]].",
+            "steps": "1. $QK^T = [[1,0],[0,1]]$. 2. Scale by $\\sqrt{2} \\approx 1.414$: $[[0.707, 0], [0, 0.707]]$. 3. Softmax along rows: Row 1 -> [1, 0], Row 2 -> [0, 1]. 4. Multiply by V: Output = [[1,0], [0,1]].",
+            "expected": "Identity mapping because keys match queries perfectly and are orthogonal."
+          }
+        ],
+        "variants": [
+          "FlashAttention: I/O-aware algorithm reducing memory complexity.",
+          "Sparse Attention: Limiting attention to local windows or random subsets.",
+          "Linear Attention: Approximating softmax with kernel functions to achieve $O(n)$ complexity."
+        ],
+        "limitations": [
+          "Poor extrapolation to sequence lengths longer than training data.",
+          "Lack of explicit recurrence means no inherent inductive bias for sequential dynamics compared to RNNs.",
+          "High parameter count requires significant regularization."
+        ],
+        "sources": [
+          {
+            "title": "Attention Is All You Need",
+            "authors": "Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, Ł., Polosukhin, I.",
+            "year": 2017,
+            "doi": "10.48550/arXiv.1706.03762",
+            "url": "https://arxiv.org/abs/1706.03762"
+          }
+        ],
+        "dependencies": [
+          "Positional Encoding schemes (Sinusoidal or Learned).",
+          "Layer Normalization.",
+          "Feed-Forward Networks (MLPs)."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal positional encoding strategies for irregularly spaced time series.",
+          "Theoretical bounds on attention sparsity for causal forecasting tasks."
+        ]
+      },
+      {
+        "slot_id": "AI02",
+        "formula_name": "Long Short-Term Memory (LSTM) Cell State Update",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned} f_t &= \\sigma(W_f \\cdot [h_{t-1}, x_t] + b_f) \\\\ i_t &= \\sigma(W_i \\cdot [h_{t-1}, x_t] + b_i) \\\\ \\tilde{C}_t &= \\tanh(W_C \\cdot [h_{t-1}, x_t] + b_C) \\\\ C_t &= f_t * C_{t-1} + i_t * \\tilde{C}_t \\\\ o_t &= \\sigma(W_o \\cdot [h_{t-1}, x_t] + b_o) \\\\ h_t &= o_t * \\tanh(C_t) \\end{aligned}",
+        "derivation_latex": "The LSTM architecture (Hochreiter & Schmidhuber, 1997) was designed to address the vanishing gradient problem in standard Recurrent Neural Networks (RNNs). The key innovation is the cell state $C_t$, which acts as a 'conveyor belt' allowing information to flow unchanged across many time steps. The update rule combines two gates: the forget gate $f_t$ determines how much of the previous state $C_{t-1}$ is retained, and the input gate $i_t$ controls how much new candidate information $\\tilde{C}_t$ is added. The multiplication is element-wise ($*$). This additive interaction ($C_t = f_t C_{t-1} + i_t \\tilde{C}_t$) ensures that gradients can flow back through time without vanishing exponentially, as the derivative of addition is 1, unlike the multiplicative chain rule in vanilla RNNs.",
+        "variables": [
+          {
+            "name": "h_t",
+            "meaning": "Hidden state vector at time t",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "C_t",
+            "meaning": "Cell state vector at time t",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "x_t",
+            "meaning": "Input vector at time t",
+            "unit": "feature units"
+          },
+          {
+            "name": "f_t",
+            "meaning": "Forget gate activation (sigmoid)",
+            "unit": "probability [0,1]"
+          },
+          {
+            "name": "i_t",
+            "meaning": "Input gate activation (sigmoid)",
+            "unit": "probability [0,1]"
+          },
+          {
+            "name": "o_t",
+            "meaning": "Output gate activation (sigmoid)",
+            "unit": "probability [0,1]"
+          },
+          {
+            "name": "W_*, b_*",
+            "meaning": "Weight matrices and biases for each gate",
+            "unit": "weight units"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "hidden_size",
+            "role": "Dimension of h and C",
+            "typical_range": "[64, 128, 256, 512]"
+          },
+          {
+            "name": "learning_rate",
+            "role": "Optimizer step size",
+            "typical_range": "[0.001, 0.01]"
+          },
+          {
+            "name": "clip_value",
+            "role": "Gradient clipping threshold",
+            "typical_range": "[1.0, 5.0]"
+          }
+        ],
+        "statistical_assumptions": [
+          "Errors are independent and identically distributed (i.i.d.) conditioned on the hidden state.",
+          "The underlying process has some degree of temporal dependency that decays over time but persists longer than short-term memory allows.",
+          "Sigmoid activations assume inputs are scaled appropriately to avoid saturation."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Concatenate previous hidden state $h_{t-1}$ and current input $x_t$.",
+          "2. Compute Forget Gate: Apply sigmoid to linear combination to get $f_t \\in (0,1)$.",
+          "3. Compute Input Gate: Apply sigmoid to get $i_t \\in (0,1)$.",
+          "4. Compute Candidate Cell State: Apply tanh to get $\\tilde{C}_t \\in (-1,1)$.",
+          "5. Update Cell State: Element-wise multiply old state by $f_t$ and new candidate by $i_t$, then sum.",
+          "6. Compute Output Gate: Apply sigmoid to get $o_t \\in (0,1)$.",
+          "7. Compute Hidden State: Apply tanh to cell state and multiply by $o_t$."
+        ],
+        "required_data": [
+          "Time-series data $x_t$ aligned with target variables.",
+          "Initial hidden state $h_0$ and cell state $C_0$ (often zeros)."
+        ],
+        "applicability_conditions": [
+          "Suitable for sequential data with long-term dependencies.",
+          "Requires careful initialization of gates (e.g., peephole connections or specific bias initialization) to prevent early-time forgetting."
+        ],
+        "edge_cases": [
+          "Exploding gradients if weights are not clipped.",
+          "Forgetting catastrophe if forget gate biases are initialized to 0 instead of positive values.",
+          "Computational bottleneck due to sequential nature prevents parallelization during training."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Scalar case. $C_{t-1}=10, h_{t-1}=0, x_t=0$. Weights $W_f=W_i=W_C=W_o=1$, biases $b=0$. Sigmoid $\\sigma(0)=0.5$, Tanh(0)=0.",
+            "steps": "1. $f_t = \\sigma(0+0) = 0.5$. 2. $i_t = \\sigma(0+0) = 0.5$. 3. $\\tilde{C}_t = \\tanh(0+0) = 0$. 4. $C_t = 0.5*10 + 0.5*0 = 5$. 5. $o_t = \\sigma(0+0) = 0.5$. 6. $h_t = 0.5 * \\tanh(5) \\approx 0.5 * 0.9999 \\approx 0.5$.",
+            "expected": "Cell state halves due to forget gate; hidden state reflects attenuated cell state."
+          }
+        ],
+        "variants": [
+          "GRU (Gated Recurrent Unit): Combines forget and input gates into an update gate, reducing parameters.",
+          "Peephole Connections: Gates look directly at the cell state $C_t$.",
+          "Coupled Gating: Input and forget gates are coupled ($i_t = 1 - f_t$)."
+        ],
+        "limitations": [
+          "Sequential computation prevents GPU parallelization across time steps.",
+          "Still suffers from vanishing gradients for extremely long sequences (>1000 steps) compared to Transformers.",
+          "Higher computational cost per step than simple RNNs."
+        ],
+        "sources": [
+          {
+            "title": "Long Short-Term Memory",
+            "authors": "Hochreiter, S., Schmidhuber, J.",
+            "year": 1997,
+            "doi": "10.1162/neco.1997.9.8.1735",
+            "url": "https://doi.org/10.1162/neco.1997.9.8.1735"
+          }
+        ],
+        "dependencies": [
+          "Sigmoid and Tanh activation functions.",
+          "Element-wise multiplication operators.",
+          "Backpropagation Through Time (BPTT) for training."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Comparison of continuous vs discrete time formulations for irregular sampling.",
+          "Theoretical capacity limits of LSTM cell states for chaotic systems."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059890-Xk0fOiiL60rM1YjEKFVD",
+    "provider_usage": {
+      "prompt_tokens": 1134,
+      "completion_tokens": 3458,
+      "total_tokens": 4592,
+      "cost": 0.00048356,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00048356,
+        "upstream_inference_prompt_cost": 3.402e-05,
+        "upstream_inference_completions_cost": 0.00044954
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1134,
+    "output": 3458,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00048356",
+  "cache_fingerprint": "f41223ed0da2f55ce7f334f7897fc8ad0e88eaed45f8dc90cc87290a8cdc21da",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

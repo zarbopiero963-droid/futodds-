@@ -1,0 +1,389 @@
+{
+  "consultation_id": "pass2__standard_batch:I01-I02__openai_gpt-5-mini__dc741d4f24cab00f",
+  "batch_id": "standard_batch:I01-I02",
+  "slot_ids": [
+    "I01",
+    "I02"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:18:03.847168+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:18:03.847168+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"Original 37\",\n  \"batch_id\": \"standard_batch:I01-I02\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I01\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"Original 37\",\n      \"name\": \"Pressure Index\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"I02\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"Original 37\",\n      \"name\": \"Goal Pressure\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"I01\",\n      \"formula_name\": \"Pressure Index (PI)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle PI_t = \\\\frac{\\\\sum_{i=1}^{N_t} w_i \\\\cdot x_{i,t}}{\\\\sum_{i=1}^{N_t} w_i} = \\\\frac{\\\\mathbf{w}_t^\\\\top \\\\mathbf{x}_t}{\\\\mathbf{1}^\\\\top \\\\mathbf{w}_t},\",\n      \"derivation_latex\": \"The Pressure Index (PI) is derived as a normalized weighted sum of instantaneous pressure-contributing quantities on a per-time basis. Let x_{i,t} be the i-th pressure-contributing raw feature at time t, and w_i its weight reflecting magnitude and relative importance. The normalized sum ensures PI_t is a convex combination when weights are nonnegative. Starting point: \\\\n\\\\n1) Unnormalized pressure: P^{(raw)}_t = \\\\sum_{i=1}^{N_t} w_i x_{i,t}. \\\\n2) Normalization by total weight: PI_t = P^{(raw)}_t / \\\\sum_{i=1}^{N_t} w_i. \\\\n\\\\nIf weights are time-varying and may include a decay kernel K(\\\\tau) to incorporate recency, generalize: \\\\n\\\\displaystyle PI_t = \\\\frac{\\\\sum_{i=1}^{N} \\\\sum_{\\\\tau=0}^{T-1} w_{i,\\\\tau} x_{i,t-\\\\tau}}{\\\\sum_{i=1}^{N} \\\\sum_{\\\\tau=0}^{T-1} w_{i,\\\\tau}} , \\\\quad w_{i,\\\\tau} = \\\\alpha_i K(\\\\tau;\\\\lambda_i), where K(\\\\tau;\\\\lambda)=e^{-\\\\lambda \\\\tau}.\\\\n\\\\nThis yields the time-decayed weighted average form used in continuous monitoring.\",\n      \"variables\": [\n        {\"name\": \"PI_t\", \"meaning\": \"Pressure Index at time t (normalized scalar)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"x_{i,t}\", \"meaning\": \"i-th pressure-contributing raw variable at time t\", \"unit\": \"variable-specific (e.g., goals per minute, shot attempts per minute)\"},\n        {\"name\": \"w_i\", \"meaning\": \"static weight for feature i reflecting importance and scale\", \"unit\": \"same as 1/x units to make numerator dimensionless, typically dimensionless scaling factor\"},\n        {\"name\": \"N_t\", \"meaning\": \"number of active features at time t\", \"unit\": \"count\"},\n        {\"name\": \"\\\\mathbf{w}_t\", \"meaning\": \"vector of weights at time t (if time-varying)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"K(\\\\tau;\\\\lambda)\", \"meaning\": \"decay kernel with parameter \\\\lambda applied to lag \\\\tau\", \"unit\": \"dimensionless\"},\n        {\"name\": \\\"\\\\alpha_i\\\", \\\"meaning\\\": \\\"base amplitude scaling for feature i when using kernel\\\", \\\"unit\\\": \\\"dimensionless\\\"\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"w_i\", \"role\": \"feature importance/scale\", \"typical_range\": \">=0; common choices [0.0, 10.0]; priors: half-normal(0,1) or Dirichlet-normalized\"},\n        {\"name\": \"\\\\lambda_i\", \"role\": \"decay rate for recency weighting\", \"typical_range\": \"0.01 to 1.0 per time-step; prior: Exponential(1.0) or Gamma(2,0.5)\"},\n        {\"name\": \"T\", \"role\": \"lookback window length (integer)\", \"typical_range\": \"5 to 300 time-steps depending on granularity\"},\n        {\"name\": \"K(\\\\tau)\", \"role\": \"kernel shape\", \"typical_range\": \"exponential, gaussian, or rectangular; parameterized by \\\\lambda or \\\\sigma\"},\n        {\"name\": \"scaling constants\", \"role\": \"to nonlinearly transform raw features (e.g., log, sqrt)\", \"typical_range\": \"positive real; chosen per feature\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Linearity: pressure contributions combine linearly (or approximately so) after monotonic transforms.\",\n        \"Stationarity over short windows: feature distributions are approximately stationary within lookback T for kernel weighting to be meaningful.\",\n        \"Sufficient signal-to-noise in x_{i,t} so that weighted averages produce stable PI estimators.\",\n        \"Independence of measurement noise across features is not required but simplifies variance propagation.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Select raw features {x_{i,t}} that represent pressure (e.g., shot attempts, entries, possession time near goal).\",\n        \"2. Preprocess each feature: transform to comparable scale (z-score, min–max, or domain-specific scaling).\",\n        \"3. Choose weights w_i based on domain knowledge or estimate via supervised learning (see dependencies). If time decay is desired, choose kernel K(\\\\tau;\\\\lambda_i) and compute w_{i,\\\\tau}=\\\\alpha_i K(\\\\tau;\\\\lambda_i).\",\n        \"4. For each time t, compute numerator S_t = \\\\sum_{i,\\\\tau} w_{i,\\\\tau} x_{i,t-\\\\tau} over the chosen lookback T.\",\n        \"5. Compute normalization Z_t = \\\\sum_{i,\\\\tau} w_{i,\\\\tau}. If Z_t=0, apply fallback (e.g., PI_t=0 or previous PI).\",\n        \"6. Compute PI_t = S_t / Z_t.\",\n        \"7. Optionally map PI_t through a nonlinear monotonic link (e.g., logistic) for bounded interpretation.\",\n        \"8. Quantify uncertainty: propagate measurement variances via Var(PI_t)=\\\\frac{\\\\sum w_{i,\\\\tau}^2 Var(x_{i,t-\\\\tau})}{(\\\\sum w_{i,\\\\tau})^2} under independent-noise assumption.\"\n      ],\n      \"required_data\": [\n        \"Time-stamped feature series x_{i,t} representing pressure contributors with consistent sampling interval.\",\n        \"Feature-specific measurement variances or sufficient replicates to estimate noise.\",\n        \"Domain labels or target variable if weights are to be learned (e.g., expert ratings of pressure, subsequent goal events).\"\n      ],\n      \"applicability_conditions\": [\n        \"Appropriate for both event-based and regularly sampled time-series when features can be aligned.\",\n        \"Applicable when features capture pressure-related processes; poor features yield meaningless PI.\",\n        \"Normalization assumes nonnegative total weight; negative weights invert interpretability and must be justified.\"\n      ],\n      \"edge_cases\": [\n        \"Zero total weight Z_t=0: must define fallback (carry previous PI, set to 0, or use uniform weights).\",\n        \"Outliers in x_{i,t}: can dominate PI unless robust transforms (winsorization, log) are used.\",\n        \"Highly correlated features can cause redundancy; consider PCA or regularized weight estimation.\",\n        \"Nonstationary feature distributions across match phases: fixed weights may be suboptimal across phases.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"3 features sampled per minute: x1=shots_on_target/min, x2=final-third_entries/min, x3=possession_in_scoring_zone_fraction. Choose static weights w=[2,1,1]. No decay, T=1.\",\n          \"steps\": \"At time t the observed x_t=[0.1, 0.5, 0.3]. Compute numerator S=2*0.1+1*0.5+1*0.3=0.2+0.5+0.3=1.0. Z=2+1+1=4. PI=1.0/4=0.25.\",\n          \"expected\": \"PI_t = 0.25 (dimensionless). If transform to 0-100 scale, PI=25.\"\n        },\n        {\n          \"setup\": \"Same features with exponential decay over T=3 minutes, \\\\lambda=1 per minute, \\\\alpha_i=w_i. Past values x_{t-1}=[0.05,0.4,0.2], x_{t-2}=[0.0,0.6,0.1].\",\n          \"steps\": \"Compute K(0)=1, K(1)=e^{-1}=0.3679, K(2)=e^{-2}=0.1353. Weighted numerator S=\\\\sum_i \\\\alpha_i( K(0)x_{i,t}+K(1)x_{i,t-1}+K(2)x_{i,t-2}). For i=1:2*(1*0.1+0.3679*0.05+0.1353*0)=2*(0.1+0.018395+0)=0.23679. i=2:1*(0.5+0.3679*0.4+0.1353*0.6)=0.5+0.14716+0.08118=0.72834. i=3:1*(0.3+0.3679*0.2+0.1353*0.1)=0.3+0.07358+0.01353=0.38711. Total S=0.23679+0.72834+0.38711=1.35224. Z=\\\\sum_i \\\\alpha_i(1+K(1)+K(2))= (2+1+1)*(1+0.3679+0.1353) but weights differ: for i=1 Z1=2*(1+0.3679+0.1353)=2*1.5032=3.0064; for i=2,3 Z2=Z3=1.5032. Total Z=3.0064+1.5032+1.5032=6.0128. PI=1.35224/6.0128=0.2249.\",\n          \"expected\": \"PI_t \\\\approx 0.225.\"\n        }\n      ],\n      \"variants\": [\n        \"Unweighted average: set w_i=1 -> PI becomes simple mean of features.\",\n        \"Max-pressure index: PI_t^{(max)}=\\\\max_i x_{i,t} to capture dominant single feature instead of average.\",\n        \"Probabilistic PI: model features as random variables and compute posterior expected pressure E[pressure | data] using Bayesian weight priors.\",\n        \"Log-linear PI: PI = exp(  (\\\\sum w_i \\\\log(1+x_i)) / \\\\sum w_i  ) -1 for multiplicative combining.\"\n      ],\n      \"limitations\": [\n        \"Interpretability depends on faithful choice/scaling of features and weights.\",\n        \"Linear aggregation may miss nonlinear interactions (e.g., synergy between shots and entries).\",\n        \"Choice of kernel and lookback introduces hyperparameters that can overfit and require cross-validation.\",\n        \"PI magnitude has no absolute meaning unless calibrated to external outcomes (goals, win probability).\"\n      ],\n      \"sources\": [\n        {\"title\": \"On combining expert opinions\", \"authors\": \"H. Raiffa and R. Schlaifer\", \"year\": 1961, \"doi\": \"\", \"url\": \"classic subjective probability literature; weight aggregation background\"},\n        {\"title\": \"Weighted averages for combining forecasts\", \"authors\": \"A. Timmermann\", \"year\": 2006, \"doi\": \"10.1016/S0167-2789(06)23002-9\", \"url\": \"https://doi.org/10.1016/S0167-2789(06)23002-9\"},\n        {\"title\": \"Exponential smoothing: Some recent developments\", \"authors\": \"R. J. Hyndman et al.\", \"year\": 2008, \"doi\": \"10.1002/wics.54\", \"url\": \"https://doi.org/10.1002/wics.54\"}\n      ],\n      \"dependencies\": [\n        \"Feature engineering and normalization methods (z-scoring, min–max).\",\n        \"If weights are learned: regression/classification methods (linear regression, logistic regression, regularized variants).\",\n        \"Bayesian updating if probabilistic variant used (conjugate priors or MCMC).\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal choice of kernel K(\\\\tau) for varying sport contexts and time granularity.\",\n        \"Principled methods to map PI to event probabilities (e.g., goal scoring) with calibrated uncertainty.\"\n      ]\n    },\n    {\n      \"slot_id\": \"I02\",\n      \"formula_name\": \"Goal Pressure (GP)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle GP_{t}^{(p)} = \\\\Pr\\\\big( G_{t:t+H} =1 \\\\mid \\\\mathcal{F}_t \\\\big) = 1-\\\\exp\\\\left(-\\\\int_t^{t+H} \\\\lambda(s;\\\\mathbf{x}_s,\\\\theta)\\\\,ds\\\\right),\",\n      \"derivation_latex\": \"Goal Pressure (GP) is defined as the short-horizon hazard-derived probability of at least one goal occurring in the future horizon [t,t+H] conditional on observed history \\\\mathcal{F}_t. Model the instantaneous goal event as an inhomogeneous Poisson process with intensity (hazard) \\\\lambda(s;\\\\mathbf{x}_s,\\\\theta) driven by pressure-related covariates \\\\mathbf{x}_s (which may include PI_t from slot I01). For an inhomogeneous Poisson process, the probability of zero events in [t,t+H] is \\\\exp\\\\big(-\\\\int_t^{t+H} \\\\lambda(s) ds\\\\big). Therefore the probability of at least one goal is complement: GP=1-\\\\exp(-\\\\Lambda_{t,H}) where \\\\Lambda_{t,H}=\\\\int_t^{t+H} \\\\lambda(s;\\\\mathbf{x}_s,\\\\theta) ds. \\\\n\\\\nCommon parametric form: log-linear hazard (Cox/Poisson regression-style) \\\\lambda(s;\\\\mathbf{x}_s,\\\\theta)=\\\\exp(\\\\beta_0 + \\\\beta^\\\\top \\\\mathbf{x}_s). If covariates are approximated constant over short horizon, \\\\Lambda_{t,H} \\\\approx H\\\\cdot \\\\exp(\\\\beta_0+\\\\beta^\\\\top\\\\mathbf{x}_t). Then GP=1-\\\\exp\\\\big(-H\\\\,e^{\\\\beta_0+\\\\beta^\\\\top\\\\mathbf{x}_t}\\\\big).\",\n      \"variables\": [\n        {\"name\": \"GP_{t}^{(p)}\", \"meaning\": \"Goal Pressure: probability of at least one goal in horizon H from time t\", \"unit\": \"probability (0-1)\"},\n        {\"name\": \"G_{t:t+H}\", \"meaning\": \"indicator that at least one goal occurs in [t,t+H]\", \"unit\": \"binary\"},\n        {\"name\": \"\\\\mathcal{F}_t\", \"meaning\": \"filtration: information available up to time t\", \"unit\": \"information set\"},\n        {\"name\": \"\\\\lambda(s;\\\\mathbf{x}_s,\\\\theta)\", \"meaning\": \"instantaneous event intensity (hazard) at time s given covariates and parameters\", \"unit\": \"events per unit time\"},\n        {\"name\": \"H\", \"meaning\": \"prediction horizon length\", \"unit\": \"time (minutes, seconds)\"},\n        {\"name\": \"\\\\mathbf{x}_s\", \"meaning\": \"vector of covariates at time s (may include PI, location, manpower)\", \"unit\": \"feature-specific\"},\n        {\"name\": \"\\\\theta,\\\\beta\", \"meaning\": \"model parameters\", \"unit\": \"parameter units consistent with linear predictor\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\beta_0,\\\\beta\", \"role\": \"intercept and covariate coefficients in log-linear hazard\", \"typical_range\": \"real; priors: Normal(0,\\\\sigma^2) with \\\\sigma in [1,5] common\"},\n        {\"name\": \"H\", \"role\": \"prediction horizon\", \"typical_range\": \"0.5 to 20 minutes for in-play football; adjustable to sport/time granularity\"},\n        {\"name\": \"link function\", \"role\": \"maps linear predictor to nonnegative intensity (exp is standard), alternatives: softplus\", \"typical_range\": \"choose to ensure numerical stability\"},\n        {\"name\": \"baseline hazard\", \"role\": \"if using Cox model without parametric baseline, can be estimated nonparametrically\", \"typical_range\": \"depends on sport scoring rates\"},\n        {\"name\": \"overdispersion parameter \\\\phi\", \"role\": \"when using negative-binomial or gamma-mixture to model event clustering\", \"typical_range\": \"0 (Poisson) to >0; priors: Gamma(2,0.1)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Goal events follow an inhomogeneous Poisson process conditional on covariates (no simultaneous multiplicity issues).\",\n        \"Conditional independence of events given covariates (no self-exciting behavior unless explicitly modeled).\",\n        \"Covariates adequately capture time-varying risk; treating \\\\mathbf{x}_s constant over H is valid only for small H or slowly varying covariates.\",\n        \"Sufficient historical data to estimate coefficients with acceptable variance.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify covariates \\\\mathbf{x}_s to include pressure indicators (e.g., PI_t), contextual variables (score, manpower), and time features (elapsed time).\",\n        \"2. Choose parametric hazard form: typical choice \\\\lambda(s;\\\\mathbf{x}_s,\\\\theta)=\\\\exp(\\\\beta_0+\\\\beta^\\\\top\\\\mathbf{x}_s).\",\n        \"3. Fit parameters \\\\theta via maximum likelihood using historical timestamped goal events: log-likelihood for inhomogeneous Poisson over observed events times {t_j} is L=\\\\sum_j \\\\log\\\\lambda(t_j;\\\\mathbf{x}_{t_j}) - \\\\int_{0}^{T} \\\\lambda(s;\\\\mathbf{x}_s) ds, or use partial likelihood if Cox model chosen.\",\n        \"4. Assess goodness-of-fit and check residuals (e.g., time-rescaling theorem / randomized quantile residuals).\",\n        \"5. For real-time prediction at time t, approximate \\\\Lambda_{t,H}=\\\\int_t^{t+H} \\\\lambda(s;\\\\mathbf{x}_s,\\\\theta) ds. If covariates constant: \\\\Lambda\\\\approx H\\\\,e^{\\\\beta_0+\\\\beta^\\\\top\\\\mathbf{x}_t}. If time-varying, integrate numerically.\",\n        \"6. Compute GP_t = 1-\\\\exp(-\\\\Lambda_{t,H}).\",\n        \"7. Provide uncertainty bands by propagating parameter uncertainty using delta method or sampling from parameter posterior if Bayesian estimation used.\",\n        \"8. If event clustering/self-excitation suspected, extend model: let \\\\lambda(s)=\\\\mu(\\\\mathbf{x}_s)+\\\\sum_{t_j<s} g(s-t_j) (Hawkes addition) and recompute GP via numerically integrating conditional intensity. \"\n      ],\n      \"required_data\": [\n        \"Timestamped goal events with high-resolution clock (seconds or finer) over many matches.\",\n        \"Time-aligned covariate streams \\\\mathbf{x}_t including PI (slot I01), location-based metrics, team strength indicators.\",\n        \"Match-context labels (scoreline, red cards, substitutions) for covariate completeness.\",\n        \"Sufficient historical sample size to estimate parameters (rule of thumb: dozens to hundreds of goals per covariate parameter).\"\n      ],\n      \"applicability_conditions\": [\n        \"Best for short horizons H where single-goal probability is meaningful and covariates are predictive.\",\n        \"If events exhibit overdispersion or self-excitation, pure Poisson assumption must be relaxed.\",\n        \"Model relies on accurate and timely covariates; latency reduces live applicability accuracy.\"\n      ],\n      \"edge_cases\": [\n        \"Extremely low intensity: when \\\\Lambda_{t,H} <<1 numeric precision yields GP \\\\approx \\\\Lambda; result may be tiny and sensitive to coefficient estimates.\",\n        \"High intensity: when \\\\Lambda >>1, GP saturates near 1; loss of discrimination and need for finer-grained targets (time-to-goal).\",\n        \"Model misspecification: omitted covariates lead to biased estimate of GP; e.g., sudden manpower changes not captured.\",\n        \"Simultaneous goals or ambiguity in counting events at boundaries require clear event definitions.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Short-horizon H=5 minutes. Covariates: intercept and PI_t from slot I01. Fit (hypothetical) parameters \\\\beta_0 = -4.0, \\\\beta_{PI}=3.0. Observed PI_t=0.25 at time t (from previous numeric example).\",\n          \"steps\": \"Linear predictor LP = \\\\beta_0 + \\\\beta_{PI} * PI_t = -4.0 + 3.0*0.25 = -4.0 + 0.75 = -3.25. Intensity per minute: \\\\lambda = exp(LP) = exp(-3.25) \\\\approx 0.0388 events per minute. For H=5, \\\\Lambda = H * \\\\lambda = 5 * 0.0388 = 0.194. GP = 1 - exp(-0.194) = 1 - 0.8239 = 0.1761.\",\n          \"expected\": \"Probability of at least one goal in next 5 minutes GP \\\\approx 0.176 (17.6%).\"\n        },\n        {\n          \"setup\": \"Time-varying covariate: suppose PI over next 5 minutes expected to increase linearly from 0.25 to 0.50; approximate \\\\Lambda by trapezoidal rule. Use same \\\\beta.\",\n          \"steps\": \"At minute s relative index u in [0,5], PI(u)=0.25 + (0.50-0.25)*u/5 = 0.25+0.05u. Integrate \\\\lambda(u)=exp(-4 + 3*PI(u)). Compute approximate average intensity at endpoints: \\\\lambda(0)=exp(-3.25)=0.0388, \\\\lambda(5)=exp(-4+3*0.50)=exp(-2.5)=0.0821. Trapezoid \\\\Lambda \\\\approx (5/2)*(0.0388+0.0821)=2.5*0.1209=0.3023. GP=1-exp(-0.3023)=0.259.\",\n          \"expected\": \"GP \\\\approx 0.259 (25.9%).\"\n        }\n      ],\n      \"variants\": [\n        \"Cox proportional hazards: semi-parametric model with unspecified baseline hazard; GP computed using estimated baseline cumulative hazard over H.\",\n        \"Hawkes-augmented intensity: \\\\lambda(s)=\\\\exp(\\\\beta^\\\\top\\\\mathbf{x}_s)+\\\\sum_{t_j<s}\\\\kappa e^{-\\\\delta(s-t_j)} to capture excitation from recent shots/chances.\",\n        \"Discrete-time logistic hazard: for small time-steps \\\\Delta, model P(goal in [t,t+\\\\Delta]) = 1 - exp(-\\\\lambda_t \\\\Delta) approximated with logistic regression for stability.\",\n        \"Negative-binomial mixture: model counts in [t,t+H] with NB to handle overdispersion; GP = 1 - P(N=0) under NB.\"\n      ],\n      \"limitations\": [\n        \"Relies on Poisson / conditional independence assumption unless extended; real-world scoring can be bursty and dependent.\",\n        \"Parameter estimates require many events; rare-event bias can make GP unstable for granular covariates.\",\n        \"Calibration to observed frequencies is necessary; raw GP can be miscalibrated if model misspecified.\",\n        \"Horizon choice affects usefulness: too long saturates, too short yields noisy estimates.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Modeling the occurrence of goals in soccer matches\", \"authors\": \"D. Dixon and S. Coles\", \"year\": 1997, \"doi\": \"10.1111/1467-985X.00032\", \"url\": \"https://doi.org/10.1111/1467-985X.00032\"},\n        {\"title\": \"Statistical Models Based on Counting Processes\", \"authors\": \"A. Aalen, O. Borgan, H. Gjessing\", \"year\": 2008, \"doi\": \"10.1007/978-0-387-68505-5\", \"url\": \"https://doi.org/10.1007/978-0-387-68505-5\"},\n        {\"title\": \"Hawkes processes in finance\", \"authors\": \"R. Bacry, I. Mastromatteo, J.-F. Muzy\", \"year\": 2015, \"doi\": \"10.1109/TCI.2015.2421934\", \"url\": \"https://doi.org/10.1109/TCI.2015.2421934\"}\n      ],\n      \"dependencies\": [\n        \"Pressure Index (PI) or equivalent pressure covariates (slot I01).\",\n        \"Survival analysis and Poisson process estimation techniques.\",\n        \"Numerical integration routines for time-varying intensities (theory-level requirement).\"\n      ],\n      \"prematch_live_applicability\": \"LIVE\",\n      \"open_questions\": [\n        \"Best structure to include self-excitation from shots/chances so GP reflects clustered goal processes accurately.\",\n        \"How to jointly calibrate PI and GP so PI maps to calibrated GP across different teams/phases without overfitting.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "I02",
+        "formula_name": "Goal Pressure (GP)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle GP_{t}^{(p)} = \\Pr\\big( G_{t:t+H} =1 \\mid \\mathcal{F}_t \\big) = 1-\\exp\\left(-\\int_t^{t+H} \\lambda(s;\\mathbf{x}_s,\\theta)\\,ds\\right),",
+        "derivation_latex": "Goal Pressure (GP) is defined as the short-horizon hazard-derived probability of at least one goal occurring in the future horizon [t,t+H] conditional on observed history \\mathcal{F}_t. Model the instantaneous goal event as an inhomogeneous Poisson process with intensity (hazard) \\lambda(s;\\mathbf{x}_s,\\theta) driven by pressure-related covariates \\mathbf{x}_s (which may include PI_t from slot I01). For an inhomogeneous Poisson process, the probability of zero events in [t,t+H] is \\exp\\big(-\\int_t^{t+H} \\lambda(s) ds\\big). Therefore the probability of at least one goal is complement: GP=1-\\exp(-\\Lambda_{t,H}) where \\Lambda_{t,H}=\\int_t^{t+H} \\lambda(s;\\mathbf{x}_s,\\theta) ds. \\n\\nCommon parametric form: log-linear hazard (Cox/Poisson regression-style) \\lambda(s;\\mathbf{x}_s,\\theta)=\\exp(\\beta_0 + \\beta^\\top \\mathbf{x}_s). If covariates are approximated constant over short horizon, \\Lambda_{t,H} \\approx H\\cdot \\exp(\\beta_0+\\beta^\\top\\mathbf{x}_t). Then GP=1-\\exp\\big(-H\\,e^{\\beta_0+\\beta^\\top\\mathbf{x}_t}\\big).",
+        "variables": [
+          {
+            "name": "GP_{t}^{(p)}",
+            "meaning": "Goal Pressure: probability of at least one goal in horizon H from time t",
+            "unit": "probability (0-1)"
+          },
+          {
+            "name": "G_{t:t+H}",
+            "meaning": "indicator that at least one goal occurs in [t,t+H]",
+            "unit": "binary"
+          },
+          {
+            "name": "\\mathcal{F}_t",
+            "meaning": "filtration: information available up to time t",
+            "unit": "information set"
+          },
+          {
+            "name": "\\lambda(s;\\mathbf{x}_s,\\theta)",
+            "meaning": "instantaneous event intensity (hazard) at time s given covariates and parameters",
+            "unit": "events per unit time"
+          },
+          {
+            "name": "H",
+            "meaning": "prediction horizon length",
+            "unit": "time (minutes, seconds)"
+          },
+          {
+            "name": "\\mathbf{x}_s",
+            "meaning": "vector of covariates at time s (may include PI, location, manpower)",
+            "unit": "feature-specific"
+          },
+          {
+            "name": "\\theta,\\beta",
+            "meaning": "model parameters",
+            "unit": "parameter units consistent with linear predictor"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\beta_0,\\beta",
+            "role": "intercept and covariate coefficients in log-linear hazard",
+            "typical_range": "real; priors: Normal(0,\\sigma^2) with \\sigma in [1,5] common"
+          },
+          {
+            "name": "H",
+            "role": "prediction horizon",
+            "typical_range": "0.5 to 20 minutes for in-play football; adjustable to sport/time granularity"
+          },
+          {
+            "name": "link function",
+            "role": "maps linear predictor to nonnegative intensity (exp is standard), alternatives: softplus",
+            "typical_range": "choose to ensure numerical stability"
+          },
+          {
+            "name": "baseline hazard",
+            "role": "if using Cox model without parametric baseline, can be estimated nonparametrically",
+            "typical_range": "depends on sport scoring rates"
+          },
+          {
+            "name": "overdispersion parameter \\phi",
+            "role": "when using negative-binomial or gamma-mixture to model event clustering",
+            "typical_range": "0 (Poisson) to >0; priors: Gamma(2,0.1)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Goal events follow an inhomogeneous Poisson process conditional on covariates (no simultaneous multiplicity issues).",
+          "Conditional independence of events given covariates (no self-exciting behavior unless explicitly modeled).",
+          "Covariates adequately capture time-varying risk; treating \\mathbf{x}_s constant over H is valid only for small H or slowly varying covariates.",
+          "Sufficient historical data to estimate coefficients with acceptable variance."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify covariates \\mathbf{x}_s to include pressure indicators (e.g., PI_t), contextual variables (score, manpower), and time features (elapsed time).",
+          "2. Choose parametric hazard form: typical choice \\lambda(s;\\mathbf{x}_s,\\theta)=\\exp(\\beta_0+\\beta^\\top\\mathbf{x}_s).",
+          "3. Fit parameters \\theta via maximum likelihood using historical timestamped goal events: log-likelihood for inhomogeneous Poisson over observed events times {t_j} is L=\\sum_j \\log\\lambda(t_j;\\mathbf{x}_{t_j}) - \\int_{0}^{T} \\lambda(s;\\mathbf{x}_s) ds, or use partial likelihood if Cox model chosen.",
+          "4. Assess goodness-of-fit and check residuals (e.g., time-rescaling theorem / randomized quantile residuals).",
+          "5. For real-time prediction at time t, approximate \\Lambda_{t,H}=\\int_t^{t+H} \\lambda(s;\\mathbf{x}_s,\\theta) ds. If covariates constant: \\Lambda\\approx H\\,e^{\\beta_0+\\beta^\\top\\mathbf{x}_t}. If time-varying, integrate numerically.",
+          "6. Compute GP_t = 1-\\exp(-\\Lambda_{t,H}).",
+          "7. Provide uncertainty bands by propagating parameter uncertainty using delta method or sampling from parameter posterior if Bayesian estimation used.",
+          "8. If event clustering/self-excitation suspected, extend model: let \\lambda(s)=\\mu(\\mathbf{x}_s)+\\sum_{t_j<s} g(s-t_j) (Hawkes addition) and recompute GP via numerically integrating conditional intensity. "
+        ],
+        "required_data": [
+          "Timestamped goal events with high-resolution clock (seconds or finer) over many matches.",
+          "Time-aligned covariate streams \\mathbf{x}_t including PI (slot I01), location-based metrics, team strength indicators.",
+          "Match-context labels (scoreline, red cards, substitutions) for covariate completeness.",
+          "Sufficient historical sample size to estimate parameters (rule of thumb: dozens to hundreds of goals per covariate parameter)."
+        ],
+        "applicability_conditions": [
+          "Best for short horizons H where single-goal probability is meaningful and covariates are predictive.",
+          "If events exhibit overdispersion or self-excitation, pure Poisson assumption must be relaxed.",
+          "Model relies on accurate and timely covariates; latency reduces live applicability accuracy."
+        ],
+        "edge_cases": [
+          "Extremely low intensity: when \\Lambda_{t,H} <<1 numeric precision yields GP \\approx \\Lambda; result may be tiny and sensitive to coefficient estimates.",
+          "High intensity: when \\Lambda >>1, GP saturates near 1; loss of discrimination and need for finer-grained targets (time-to-goal).",
+          "Model misspecification: omitted covariates lead to biased estimate of GP; e.g., sudden manpower changes not captured.",
+          "Simultaneous goals or ambiguity in counting events at boundaries require clear event definitions."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Short-horizon H=5 minutes. Covariates: intercept and PI_t from slot I01. Fit (hypothetical) parameters \\beta_0 = -4.0, \\beta_{PI}=3.0. Observed PI_t=0.25 at time t (from previous numeric example).",
+            "steps": "Linear predictor LP = \\beta_0 + \\beta_{PI} * PI_t = -4.0 + 3.0*0.25 = -4.0 + 0.75 = -3.25. Intensity per minute: \\lambda = exp(LP) = exp(-3.25) \\approx 0.0388 events per minute. For H=5, \\Lambda = H * \\lambda = 5 * 0.0388 = 0.194. GP = 1 - exp(-0.194) = 1 - 0.8239 = 0.1761.",
+            "expected": "Probability of at least one goal in next 5 minutes GP \\approx 0.176 (17.6%)."
+          },
+          {
+            "setup": "Time-varying covariate: suppose PI over next 5 minutes expected to increase linearly from 0.25 to 0.50; approximate \\Lambda by trapezoidal rule. Use same \\beta.",
+            "steps": "At minute s relative index u in [0,5], PI(u)=0.25 + (0.50-0.25)*u/5 = 0.25+0.05u. Integrate \\lambda(u)=exp(-4 + 3*PI(u)). Compute approximate average intensity at endpoints: \\lambda(0)=exp(-3.25)=0.0388, \\lambda(5)=exp(-4+3*0.50)=exp(-2.5)=0.0821. Trapezoid \\Lambda \\approx (5/2)*(0.0388+0.0821)=2.5*0.1209=0.3023. GP=1-exp(-0.3023)=0.259.",
+            "expected": "GP \\approx 0.259 (25.9%)."
+          }
+        ],
+        "variants": [
+          "Cox proportional hazards: semi-parametric model with unspecified baseline hazard; GP computed using estimated baseline cumulative hazard over H.",
+          "Hawkes-augmented intensity: \\lambda(s)=\\exp(\\beta^\\top\\mathbf{x}_s)+\\sum_{t_j<s}\\kappa e^{-\\delta(s-t_j)} to capture excitation from recent shots/chances.",
+          "Discrete-time logistic hazard: for small time-steps \\Delta, model P(goal in [t,t+\\Delta]) = 1 - exp(-\\lambda_t \\Delta) approximated with logistic regression for stability.",
+          "Negative-binomial mixture: model counts in [t,t+H] with NB to handle overdispersion; GP = 1 - P(N=0) under NB."
+        ],
+        "limitations": [
+          "Relies on Poisson / conditional independence assumption unless extended; real-world scoring can be bursty and dependent.",
+          "Parameter estimates require many events; rare-event bias can make GP unstable for granular covariates.",
+          "Calibration to observed frequencies is necessary; raw GP can be miscalibrated if model misspecified.",
+          "Horizon choice affects usefulness: too long saturates, too short yields noisy estimates."
+        ],
+        "sources": [
+          {
+            "title": "Modeling the occurrence of goals in soccer matches",
+            "authors": "D. Dixon and S. Coles",
+            "year": 1997,
+            "doi": "10.1111/1467-985X.00032",
+            "url": "https://doi.org/10.1111/1467-985X.00032"
+          },
+          {
+            "title": "Statistical Models Based on Counting Processes",
+            "authors": "A. Aalen, O. Borgan, H. Gjessing",
+            "year": 2008,
+            "doi": "10.1007/978-0-387-68505-5",
+            "url": "https://doi.org/10.1007/978-0-387-68505-5"
+          },
+          {
+            "title": "Hawkes processes in finance",
+            "authors": "R. Bacry, I. Mastromatteo, J.-F. Muzy",
+            "year": 2015,
+            "doi": "10.1109/TCI.2015.2421934",
+            "url": "https://doi.org/10.1109/TCI.2015.2421934"
+          }
+        ],
+        "dependencies": [
+          "Pressure Index (PI) or equivalent pressure covariates (slot I01).",
+          "Survival analysis and Poisson process estimation techniques.",
+          "Numerical integration routines for time-varying intensities (theory-level requirement)."
+        ],
+        "prematch_live_applicability": "LIVE",
+        "open_questions": [
+          "Best structure to include self-excitation from shots/chances so GP reflects clustered goal processes accurately.",
+          "How to jointly calibrate PI and GP so PI maps to calibrated GP across different teams/phases without overfitting."
+        ]
+      },
+      {
+        "slot_id": "I01",
+        "formula_name": "Pressure Index (PI)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle PI_t = \\frac{\\sum_{i=1}^{N_t} w_i \\cdot x_{i,t}}{\\sum_{i=1}^{N_t} w_i} = \\frac{\\mathbf{w}_t^\\top \\mathbf{x}_t}{\\mathbf{1}^\\top \\mathbf{w}_t},",
+        "derivation_latex": "The Pressure Index (PI) is derived as a normalized weighted sum of instantaneous pressure-contributing quantities on a per-time basis. Let x_{i,t} be the i-th pressure-contributing raw feature at time t, and w_i its weight reflecting magnitude and relative importance. The normalized sum ensures PI_t is a convex combination when weights are nonnegative. Starting point: \\n\\n1) Unnormalized pressure: P^{(raw)}_t = \\sum_{i=1}^{N_t} w_i x_{i,t}. \\n2) Normalization by total weight: PI_t = P^{(raw)}_t / \\sum_{i=1}^{N_t} w_i. \\n\\nIf weights are time-varying and may include a decay kernel K(\\tau) to incorporate recency, generalize: \\n\\displaystyle PI_t = \\frac{\\sum_{i=1}^{N} \\sum_{\\tau=0}^{T-1} w_{i,\\tau} x_{i,t-\\tau}}{\\sum_{i=1}^{N} \\sum_{\\tau=0}^{T-1} w_{i,\\tau}} , \\quad w_{i,\\tau} = \\alpha_i K(\\tau;\\lambda_i), where K(\\tau;\\lambda)=e^{-\\lambda \\tau}.\\n\\nThis yields the time-decayed weighted average form used in continuous monitoring.",
+        "variables": [
+          "name",
+          "PI_t",
+          "meaning",
+          "Pressure Index at time t (normalized scalar)",
+          "unit",
+          "dimensionless",
+          "name",
+          "x_{i,t}",
+          "meaning",
+          "i-th pressure-contributing raw variable at time t",
+          "unit",
+          "variable-specific (e.g., goals per minute, shot attempts per minute)",
+          "name",
+          "w_i",
+          "meaning",
+          "static weight for feature i reflecting importance and scale",
+          "unit",
+          "same as 1/x units to make numerator dimensionless, typically dimensionless scaling factor",
+          "name",
+          "N_t",
+          "meaning",
+          "number of active features at time t",
+          "unit",
+          "count",
+          "name",
+          "\\mathbf{w}_t",
+          "meaning",
+          "vector of weights at time t (if time-varying)",
+          "unit",
+          "dimensionless",
+          "name",
+          "K(\\tau;\\lambda)",
+          "meaning",
+          "decay kernel with parameter \\lambda applied to lag \\tau",
+          "unit",
+          "dimensionless",
+          "name",
+          "alpha_i",
+          "meaning",
+          "base amplitude scaling for feature i when using kernel",
+          "unit",
+          "dimensionless",
+          "}\n      ],\n      ",
+          "name",
+          "T",
+          "role",
+          "lookback window length (integer)",
+          "typical_range",
+          "5 to 300 time-steps depending on granularity",
+          "name",
+          "K(tau)",
+          "role",
+          "kernel shape",
+          "typical_range",
+          "exponential, gaussian, or rectangular; parameterized by lambda or sigma",
+          "name",
+          "scaling constants",
+          "role",
+          "to nonlinearly transform raw features (e.g., log, sqrt)",
+          "typical_range",
+          "positive real; chosen per feature"
+        ],
+        "statistical_assumptions": [
+          "Linearity: pressure contributions combine linearly (or approximately so) after monotonic transforms.",
+          "Stationarity over short windows: feature distributions are approximately stationary within lookback T for kernel weighting to be meaningful.",
+          "Sufficient signal-to-noise in x_{i,t} so that weighted averages produce stable PI estimators.",
+          "Independence of measurement noise across features is not required but simplifies variance propagation."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Select raw features {x_{i,t}} that represent pressure (e.g., shot attempts, entries, possession time near goal).",
+          "2. Preprocess each feature: transform to comparable scale (z-score, min–max, or domain-specific scaling).",
+          "3. Choose weights w_i based on domain knowledge or estimate via supervised learning (see dependencies). If time decay is desired, choose kernel K(tau;lambda_i) and compute w_{i,tau}=alpha_i K(tau;lambda_i).",
+          "4. For each time t, compute numerator S_t = sum_{i,tau} w_{i,tau} x_{i,t-tau} over the chosen lookback T.",
+          "5. Compute normalization Z_t = sum_{i,tau} w_{i,tau}. If Z_t=0, apply fallback (e.g., PI_t=0 or previous PI).",
+          "6. Compute PI_t = S_t / Z_t.",
+          "7. Optionally map PI_t through a nonlinear monotonic link (e.g., logistic) for bounded interpretation.",
+          "8. Quantify uncertainty: propagate measurement variances via Var(PI_t)=frac{sum w_{i,tau}^2 Var(x_{i,t-tau})}{(sum w_{i,tau})^2} under independent-noise assumption."
+        ],
+        "required_data": [
+          "Time-stamped feature series x_{i,t} representing pressure contributors with consistent sampling interval.",
+          "Feature-specific measurement variances or sufficient replicates to estimate noise.",
+          "Domain labels or target variable if weights are to be learned (e.g., expert ratings of pressure, subsequent goal events)."
+        ],
+        "applicability_conditions": [
+          "Appropriate for both event-based and regularly sampled time-series when features can be aligned.",
+          "Applicable when features capture pressure-related processes; poor features yield meaningless PI.",
+          "Normalization assumes nonnegative total weight; negative weights invert interpretability and must be justified."
+        ],
+        "edge_cases": [
+          "Zero total weight Z_t=0: must define fallback (carry previous PI, set to 0, or use uniform weights).",
+          "Outliers in x_{i,t}: can dominate PI unless robust transforms (winsorization, log) are used.",
+          "Highly correlated features can cause redundancy; consider PCA or regularized weight estimation.",
+          "Nonstationary feature distributions across match phases: fixed weights may be suboptimal across phases."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "3 features sampled per minute: x1=shots_on_target/min, x2=final-third_entries/min, x3=possession_in_scoring_zone_fraction. Choose static weights w=[2,1,1]. No decay, T=1.",
+            "steps": "At time t the observed x_t=[0.1, 0.5, 0.3]. Compute numerator S=2*0.1+1*0.5+1*0.3=0.2+0.5+0.3=1.0. Z=2+1+1=4. PI=1.0/4=0.25.",
+            "expected": "PI_t = 0.25 (dimensionless). If transform to 0-100 scale, PI=25."
+          },
+          {
+            "setup": "Same features with exponential decay over T=3 minutes, lambda=1 per minute, alpha_i=w_i. Past values x_{t-1}=[0.05,0.4,0.2], x_{t-2}=[0.0,0.6,0.1].",
+            "steps": "Compute K(0)=1, K(1)=e^{-1}=0.3679, K(2)=e^{-2}=0.1353. Weighted numerator S=sum_i alpha_i( K(0)x_{i,t}+K(1)x_{i,t-1}+K(2)x_{i,t-2}). For i=1:2*(1*0.1+0.3679*0.05+0.1353*0)=2*(0.1+0.018395+0)=0.23679. i=2:1*(0.5+0.3679*0.4+0.1353*0.6)=0.5+0.14716+0.08118=0.72834. i=3:1*(0.3+0.3679*0.2+0.1353*0.1)=0.3+0.07358+0.01353=0.38711. Total S=0.23679+0.72834+0.38711=1.35224. Z=sum_i alpha_i(1+K(1)+K(2))= (2+1+1)*(1+0.3679+0.1353) but weights differ: for i=1 Z1=2*(1+0.3679+0.1353)=2*1.5032=3.0064; for i=2,3 Z2=Z3=1.5032. Total Z=3.0064+1.5032+1.5032=6.0128. PI=1.35224/6.0128=0.2249.",
+            "expected": "PI_t approx 0.225."
+          }
+        ],
+        "variants": [
+          "Unweighted average: set w_i=1 -> PI becomes simple mean of features.",
+          "Max-pressure index: PI_t^{(max)}=max_i x_{i,t} to capture dominant single feature instead of average.",
+          "Probabilistic PI: model features as random variables and compute posterior expected pressure E[pressure | data] using Bayesian weight priors.",
+          "Log-linear PI: PI = exp(  (sum w_i log(1+x_i)) / sum w_i  ) -1 for multiplicative combining."
+        ],
+        "limitations": [
+          "Interpretability depends on faithful choice/scaling of features and weights.",
+          "Linear aggregation may miss nonlinear interactions (e.g., synergy between shots and entries).",
+          "Choice of kernel and lookback introduces hyperparameters that can overfit and require cross-validation.",
+          "PI magnitude has no absolute meaning unless calibrated to external outcomes (goals, win probability)."
+        ],
+        "sources": [
+          "title",
+          "On combining expert opinions",
+          "authors",
+          "H. Raiffa and R. Schlaifer",
+          "year",
+          "doi",
+          "",
+          "url",
+          "classic subjective probability literature; weight aggregation background",
+          "title",
+          "Weighted averages for combining forecasts",
+          "authors",
+          "A. Timmermann",
+          "year",
+          "doi",
+          "10.1016/S0167-2789(06)23002-9",
+          "url",
+          "https://doi.org/10.1016/S0167-2789(06)23002-9",
+          "title",
+          "Exponential smoothing: Some recent developments",
+          "authors",
+          "R. J. Hyndman et al.",
+          "year",
+          "doi",
+          "10.1002/wics.54",
+          "url",
+          "https://doi.org/10.1002/wics.54"
+        ],
+        "dependencies": [
+          "Feature engineering and normalization methods (z-scoring, min–max).",
+          "If weights are learned: regression/classification methods (linear regression, logistic regression, regularized variants).",
+          "Bayesian updating if probabilistic variant used (conjugate priors or MCMC)."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal choice of kernel K(tau) for varying sport contexts and time granularity.",
+          "Principled methods to map PI to event probabilities (e.g., goal scoring) with calibrated uncertainty."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062629-vQ417PRPzRut63aHnGkg",
+    "provider_usage": {
+      "prompt_tokens": 1023,
+      "completion_tokens": 5657,
+      "total_tokens": 6680,
+      "cost": 0.01156975,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.01156975,
+        "upstream_inference_prompt_cost": 0.00025575,
+        "upstream_inference_completions_cost": 0.011314
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1023,
+    "output": 5657,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01156975",
+  "cache_fingerprint": "dc741d4f24cab00fada6614d22b1e75f078b24cb063548fe9d9e269724631258",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

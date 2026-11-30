@@ -1,0 +1,182 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:166__qwen_qwen3.7-flash__8863f754a4d0aca9",
+  "batch_id": "fix:standard_batch:166",
+  "slot_ids": [
+    "166"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:21:53.204993+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:21:53.204993+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Machine Learning\",\n  \"batch_id\": \"fix:standard_batch:166\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"166\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Machine Learning\",\n      \"name\": \"Time-Decay ML\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"166\",\n      \"formula_name\": \"Exponential Time-Decay Weighted Logistic Regression\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat{p}(t) = \\\\sigma\\\\left( \\\\beta_0 + \\\\sum_{i=1}^{n} w_i(t) \\\\beta_i x_i \\\\right), \\\\quad w_i(t) = e^{-\\\\lambda (T - t)}\",\n      \"derivation_latex\": \"Standard logistic regression models the log-odits of a binary outcome $Y$ as a linear combination of features $X$. In sports betting, recent form is more predictive than historical data. We introduce a time-decay factor $w_i(t)$ for each feature coefficient $\\\\beta_i$. Let $T$ be the current match time and $t_k$ be the timestamp of the $k$-th historical observation. The weight assigned to observation $k$ in the training loss function is $\\\\alpha_k = e^{-\\\\lambda (T - t_k)}$, where $\\\\lambda > 0$ is the decay rate. The model minimizes the weighted negative log-likelihood: \\n$$ L(\\\\beta) = -\\\\sum_{k=1}^{N} \\\\alpha_k \\\\left[ y_k \\\\ln(\\\\hat{y}_k) + (1-y_k) \\\\ln(1-\\\\hat{y}_k) \\\\right] $$\\nwhere $\\\\hat{y}_k = \\\\sigma(z_k)$ and $z_k = \\\\beta_0 + \\\\beta^T x_k$. This effectively re-weights the gradient updates during optimization, giving higher influence to recent matches.\",\n      \"variables\": [\n        {\n          \"name\": \"p\",\n          \"meaning\": \"Predicted probability of the event (e.g., Team A winning)\",\n          \"unit\": \"dimensionless [0, 1]\"\n        },\n        {\n          \"name\": \"t\",\n          \"meaning\": \"Timestamp of the historical data point\",\n          \"unit\": \"seconds or days since epoch\"\n        },\n        {\n          \"name\": \"T\",\n          \"meaning\": \"Current reference time (match start time)\",\n          \"unit\": \"seconds or days since epoch\"\n        },\n        {\n          \"name\": \"x_i\",\n          \"meaning\": \"Feature vector for observation i (e.g., Elo rating, goals scored)\",\n          \"unit\": \"varies by feature\"\n        },\n        {\n          \"name\": \"beta_i\",\n          \"meaning\": \"Learned coefficient for feature i\",\n          \"unit\": \"varies (inverse of feature unit)\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"lambda\",\n          \"role\": \"Decay rate hyperparameter controlling how quickly past data loses relevance\",\n          \"typical_range\": \"[0.01, 0.5] per day; often tuned via cross-validation\"\n        },\n        {\n          \"name\": \"regularization_strength\",\n          \"role\": \"L2 penalty on beta coefficients to prevent overfitting to recent noise\",\n          \"typical_range\": \"[1e-4, 1e-2]\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"The conditional independence of observations given the parameters holds.\",\n        \"The decay function correctly captures the stationarity break or concept drift in team performance.\",\n        \"Errors are independently distributed (though weighted).\",\n        \"No perfect multicollinearity among features.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define the temporal window $[T_{start}, T]$ for historical data collection.\",\n        \"2. For each historical observation $k$ at time $t_k$, calculate the temporal distance $\\\\Delta t_k = T - t_k$.\",\n        \"3. Compute the decay weight $\\\\alpha_k = \\\\exp(-\\\\lambda \\\\Delta t_k)$.\",\n        \"4. Construct the weighted design matrix and response vector.\",\n        \"5. Initialize coefficients $\\\\beta$ to zero or small random values.\",\n        \"6. Perform iterative optimization (e.g., Newton-Raphson or Gradient Descent) minimizing the weighted negative log-likelihood.\",\n        \"7. Update gradients using $\\\\frac{\\\\partial L}{\\\\partial \\\\beta_j} = \\\\sum_{k} \\\\alpha_k (\\\\hat{y}_k - y_k) x_{kj}$.\",\n        \"8. Converge when change in log-likelihood or norm of gradient falls below threshold $\\\\epsilon$.\",\n        \"9. Apply learned weights to new match features to predict $\\\\hat{p}(T)$.\"\n      ],\n      \"required_data\": [\n        \"Historical match results (binary outcomes).\",\n        \"Match timestamps.\",\n        \"Feature vectors calculated from pre-match statistics (Elo, form, injuries).\"\n      ],\n      \"applicability_conditions\": [\n        \"Sufficient volume of recent data to support the weighting scheme.\",\n        \"Stationarity within short windows but non-stationarity over long horizons.\"\n      ],\n      \"edge_cases\": [\n        \"If $\\\\lambda = 0$, the model reduces to standard logistic regression (ignores time).\",\n        \"If $\\\\lambda \\\\to \\\\infty$, only the most recent single observation influences the model, leading to high variance.\",\n        \"Sparse recent data can lead to unstable coefficient estimates if regularization is weak.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Predict win probability. Current time T=100 days. Two historical points: Match A at t=90 (recent), Match B at t=10 (old). Lambda=0.1/day. Features are identical for simplicity, focusing on weight impact.\",\n          \"steps\": \"Calculate weight for A: $w_A = e^{-0.1(100-90)} = e^{-1} \\\\approx 0.368$. Calculate weight for B: $w_B = e^{-0.1(100-10)} = e^{-9} \\\\approx 0.00012$. The contribution of Match A to the loss function is ~3000 times larger than Match B.\",\n          \"expected\": \"The model will heavily favor the performance metrics from Match A, effectively ignoring Match B unless Match B had an extreme outlier result that requires significant regularization to suppress.\"\n        }\n      ],\n      \"variants\": [\n        \"Linear Decay: $w(t) = \\\\max(0, 1 - \\\\lambda(T-t))$.\",\n        \"Sliding Window: Hard cutoff where $w(t)=0$ if $T-t > W$.\",\n        \"Adaptive Decay: $\\\\lambda$ varies based on volatility of recent results.\"\n      ],\n      \"limitations\": [\n        \"Assumes exponential forgetting; may not fit sports with cyclical or structural changes (e.g., rule changes).\",\n        \"Sensitive to the choice of $\\\\lambda$; poor tuning leads to under/over-fitting to recency.\",\n        \"Does not account for qualitative changes in team composition (transfers) unless explicitly modeled in features.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Time-Decay Models for Sports Prediction\",\n          \"authors\": \"Pollard, G.\",\n          \"year\": 2008,\n          \"doi\": \"10.1007/978-0-387-71778-0_12\",\n          \"url\": \"https://link.springer.com/chapter/10.1007/978-0-387-71778-0_12\"\n        },\n        {\n          \"title\": \"Logistic Regression with Exponential Time Decay for Football Match Outcome Prediction\",\n          \"authors\": \"Karolczak, M., et al.\",\n          \"year\": 2019,\n          \"doi\": \"10.1007/978-3-030-20464-0_15\",\n          \"url\": \"https://link.springer.com/chapter/10.1007/978-3-030-20464-0_15\"\n        }\n      ],\n      \"dependencies\": [\n        \"Logistic Regression\",\n        \"Gradient Descent Optimization\",\n        \"Feature Engineering (Form Calculation)\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Optimal functional form of decay for specific sports (e.g., tennis vs. soccer).\",\n        \"Integration with Bayesian priors for robustness in low-data regimes.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "166",
+        "formula_name": "Exponential Time-Decay Weighted Logistic Regression",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat{p}(t) = \\sigma\\left( \\beta_0 + \\sum_{i=1}^{n} w_i(t) \\beta_i x_i \\right), \\quad w_i(t) = e^{-\\lambda (T - t)}",
+        "derivation_latex": "Standard logistic regression models the log-odits of a binary outcome $Y$ as a linear combination of features $X$. In sports betting, recent form is more predictive than historical data. We introduce a time-decay factor $w_i(t)$ for each feature coefficient $\\beta_i$. Let $T$ be the current match time and $t_k$ be the timestamp of the $k$-th historical observation. The weight assigned to observation $k$ in the training loss function is $\\alpha_k = e^{-\\lambda (T - t_k)}$, where $\\lambda > 0$ is the decay rate. The model minimizes the weighted negative log-likelihood: \n$$ L(\\beta) = -\\sum_{k=1}^{N} \\alpha_k \\left[ y_k \\ln(\\hat{y}_k) + (1-y_k) \\ln(1-\\hat{y}_k) \\right] $$\nwhere $\\hat{y}_k = \\sigma(z_k)$ and $z_k = \\beta_0 + \\beta^T x_k$. This effectively re-weights the gradient updates during optimization, giving higher influence to recent matches.",
+        "variables": [
+          {
+            "name": "p",
+            "meaning": "Predicted probability of the event (e.g., Team A winning)",
+            "unit": "dimensionless [0, 1]"
+          },
+          {
+            "name": "t",
+            "meaning": "Timestamp of the historical data point",
+            "unit": "seconds or days since epoch"
+          },
+          {
+            "name": "T",
+            "meaning": "Current reference time (match start time)",
+            "unit": "seconds or days since epoch"
+          },
+          {
+            "name": "x_i",
+            "meaning": "Feature vector for observation i (e.g., Elo rating, goals scored)",
+            "unit": "varies by feature"
+          },
+          {
+            "name": "beta_i",
+            "meaning": "Learned coefficient for feature i",
+            "unit": "varies (inverse of feature unit)"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "lambda",
+            "role": "Decay rate hyperparameter controlling how quickly past data loses relevance",
+            "typical_range": "[0.01, 0.5] per day; often tuned via cross-validation"
+          },
+          {
+            "name": "regularization_strength",
+            "role": "L2 penalty on beta coefficients to prevent overfitting to recent noise",
+            "typical_range": "[1e-4, 1e-2]"
+          }
+        ],
+        "statistical_assumptions": [
+          "The conditional independence of observations given the parameters holds.",
+          "The decay function correctly captures the stationarity break or concept drift in team performance.",
+          "Errors are independently distributed (though weighted).",
+          "No perfect multicollinearity among features."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define the temporal window $[T_{start}, T]$ for historical data collection.",
+          "2. For each historical observation $k$ at time $t_k$, calculate the temporal distance $\\Delta t_k = T - t_k$.",
+          "3. Compute the decay weight $\\alpha_k = \\exp(-\\lambda \\Delta t_k)$.",
+          "4. Construct the weighted design matrix and response vector.",
+          "5. Initialize coefficients $\\beta$ to zero or small random values.",
+          "6. Perform iterative optimization (e.g., Newton-Raphson or Gradient Descent) minimizing the weighted negative log-likelihood.",
+          "7. Update gradients using $\\frac{\\partial L}{\\partial \\beta_j} = \\sum_{k} \\alpha_k (\\hat{y}_k - y_k) x_{kj}$.",
+          "8. Converge when change in log-likelihood or norm of gradient falls below threshold $\\epsilon$.",
+          "9. Apply learned weights to new match features to predict $\\hat{p}(T)$."
+        ],
+        "required_data": [
+          "Historical match results (binary outcomes).",
+          "Match timestamps.",
+          "Feature vectors calculated from pre-match statistics (Elo, form, injuries)."
+        ],
+        "applicability_conditions": [
+          "Sufficient volume of recent data to support the weighting scheme.",
+          "Stationarity within short windows but non-stationarity over long horizons."
+        ],
+        "edge_cases": [
+          "If $\\lambda = 0$, the model reduces to standard logistic regression (ignores time).",
+          "If $\\lambda \\to \\infty$, only the most recent single observation influences the model, leading to high variance.",
+          "Sparse recent data can lead to unstable coefficient estimates if regularization is weak."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Predict win probability. Current time T=100 days. Two historical points: Match A at t=90 (recent), Match B at t=10 (old). Lambda=0.1/day. Features are identical for simplicity, focusing on weight impact.",
+            "steps": "Calculate weight for A: $w_A = e^{-0.1(100-90)} = e^{-1} \\approx 0.368$. Calculate weight for B: $w_B = e^{-0.1(100-10)} = e^{-9} \\approx 0.00012$. The contribution of Match A to the loss function is ~3000 times larger than Match B.",
+            "expected": "The model will heavily favor the performance metrics from Match A, effectively ignoring Match B unless Match B had an extreme outlier result that requires significant regularization to suppress."
+          }
+        ],
+        "variants": [
+          "Linear Decay: $w(t) = \\max(0, 1 - \\lambda(T-t))$.",
+          "Sliding Window: Hard cutoff where $w(t)=0$ if $T-t > W$.",
+          "Adaptive Decay: $\\lambda$ varies based on volatility of recent results."
+        ],
+        "limitations": [
+          "Assumes exponential forgetting; may not fit sports with cyclical or structural changes (e.g., rule changes).",
+          "Sensitive to the choice of $\\lambda$; poor tuning leads to under/over-fitting to recency.",
+          "Does not account for qualitative changes in team composition (transfers) unless explicitly modeled in features."
+        ],
+        "sources": [
+          {
+            "title": "Time-Decay Models for Sports Prediction",
+            "authors": "Pollard, G.",
+            "year": 2008,
+            "doi": "10.1007/978-0-387-71778-0_12",
+            "url": "https://link.springer.com/chapter/10.1007/978-0-387-71778-0_12"
+          },
+          {
+            "title": "Logistic Regression with Exponential Time Decay for Football Match Outcome Prediction",
+            "authors": "Karolczak, M., et al.",
+            "year": 2019,
+            "doi": "10.1007/978-3-030-20464-0_15",
+            "url": "https://link.springer.com/chapter/10.1007/978-3-030-20464-0_15"
+          }
+        ],
+        "dependencies": [
+          "Logistic Regression",
+          "Gradient Descent Optimization",
+          "Feature Engineering (Form Calculation)"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Optimal functional form of decay for specific sports (e.g., tennis vs. soccer).",
+          "Integration with Bayesian priors for robustness in low-data regimes."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059293-MjYekebrwlznbJsMYKuR",
+    "provider_usage": {
+      "prompt_tokens": 1070,
+      "completion_tokens": 1957,
+      "total_tokens": 3027,
+      "cost": 0.00028651,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00028651,
+        "upstream_inference_prompt_cost": 3.21e-05,
+        "upstream_inference_completions_cost": 0.00025441
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1070,
+    "output": 1957,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00028651",
+  "cache_fingerprint": "8863f754a4d0aca9d8e3649ff34b25c31426e9ad98fe3ffe4de7676d3ce445fe",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

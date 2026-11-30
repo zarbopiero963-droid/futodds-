@@ -1,0 +1,155 @@
+{
+  "slot_id": "35",
+  "formula_name": "Goal Timing Model (Non-Homogeneous Poisson Process)",
+  "equation": "\\lambda(t) = \\exp\\left( \\alpha_0 + \\sum_{k=1}^{K} \\beta_k X_k(t) \\right)",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Modelling Football Goals Using Time-to-Event Analysis",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Pollard, R.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1080/17408700701856683",
+      "doi": "10.1080/17408700701856683",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "A Bayesian Approach to Modelling Goal Scoring in Soccer",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Carlin, D.B., and Louli, A.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1007/s11749-018-0605-8",
+      "doi": "10.1007/s11749-018-0605-8",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1fix__fix:standard_batch:35__qwen_qwen3.7-flash__119fb3f81d853b18"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1079,
+    "output": 2172,
+    "reasoning": 0
+  },
+  "cost_usd": "0.00031473",
+  "variables": [
+    {
+      "name": "$\\lambda(t)$",
+      "meaning": "Instantaneous goal scoring intensity (rate per minute)",
+      "unit": "min$^{-1}$"
+    },
+    {
+      "name": "$t$",
+      "meaning": "Elapsed match time",
+      "unit": "min"
+    },
+    {
+      "name": "$X_k(t)$",
+      "meaning": "Time-dependent covariate vector (e.g., score differential, xG accumulation rate)",
+      "unit": "dimensionless or derived units"
+    },
+    {
+      "name": "$\\alpha_0$",
+      "meaning": "Baseline intercept (log-rate at $t=0$ with neutral covariates)",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "$\\beta_k$",
+      "meaning": "Regression coefficients for covariates",
+      "unit": "dimensionless"
+    }
+  ],
+  "hypotheses": [
+    "Goals follow a Poisson distribution conditional on the intensity function.",
+    "Independence of increments: the probability of a goal in disjoint intervals depends only on the integral of $\\lambda(t)$ over those intervals.",
+    "Covariates $X_k(t)$ are measurable and known at time $t$ (for live modeling) or estimated via historical averages (for pre-match).",
+    "No simultaneous goals (probability of two goals at exact same instant is zero)."
+  ],
+  "applicability_conditions": [
+    "Requires granular event data (timestamps), not just final scores.",
+    "Assumes the underlying process is stationary within short windows if covariates are static.",
+    "Valid for standard 90-minute matches; requires extension for extra time penalties."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "The occurrence of goals in football is modeled as a point process. Under the assumption that goal events are independent and occur at a time-varying rate, we employ a Non-Homogeneous Poisson Process (NHPP). The intensity function $\\lambda(t)$ represents the instantaneous probability density of a goal occurring at time $t$, conditional on no goal having occurred prior to $t$. To ensure positivity of the rate, we model the log-intensity as a linear combination of covariates: $\\log(\\lambda(t)) = \\eta(t)$. Thus, $\\lambda(t) = e^{\\eta(t)}$. The cumulative hazard function is $H(T) = \\int_0^T \\lambda(u) du$. The survival function (probability of no goal by time $T$) is $S(T) = \\exp(-H(T))$. The probability density function for the first goal occurring exactly at time $t$ is $f(t) = \\lambda(t) \\exp\\left(-\\int_0^t \\lambda(u) du\\right)$. This formulation allows $\\lambda(t)$ to vary based on match state variables $X_k(t)$ such as current score difference, possession momentum, or fatigue indices.",
+  "theoretical_algorithm_steps": [
+    "1. Define the time horizon $T \\in [0, 90]$ (or 105 for extra time).",
+    "2. Specify the covariate vector $X(t)$ relevant to the match context (e.g., $X_1 = \\text{score\\_diff}$, $X_2 = \\text{possession\\_share}$).",
+    "3. Estimate parameters $\\theta = \\{\\alpha_0, \\beta_1, ..., \\beta_K\\}$ using Maximum Likelihood Estimation (MLE) on historical match data. The likelihood function for a single match with goals at times $t_1, ..., t_n$ is $L(\\theta) = \\prod_{i=1}^n \\lambda(t_i; \\theta) \\exp\\left(-\\int_0^{90} \\lambda(u; \\theta) du\\right)$.",
+    "4. For PRE-MATCH: Set $X(t)$ to expected values derived from team strength metrics (e.g., Poisson means $\\mu_A, \\mu_B$).",
+    "5. For LIVE: Update $X(t)$ with real-time statistics (current score, shots on target, etc.).",
+    "6. Compute the cumulative hazard $H(T) = \\int_0^T \\lambda(u) du$ numerically (e.g., using Simpson's rule or Riemann sums with small $\\Delta t$).",
+    "7. Calculate the Probability Density Function (PDF) for the next goal time: $f(t) = \\lambda(t) e^{-H(t)}$.",
+    "8. Integrate $f(t)$ over desired intervals (e.g., 0-45 min, 45-90 min) to obtain segment probabilities."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Simple homogeneous case: Two teams with equal strength. Baseline rate $\\lambda = 0.03$ goals/min (approx 2.7 goals/game total). Calculate prob of at least one goal in first 45 mins.",
+      "steps": "1. $\\lambda(t) = 0.03$. 2. Cumulative Hazard $H(45) = \\int_0^{45} 0.03 dt = 0.03 \\times 45 = 1.35$. 3. Prob(no goal) $S(45) = e^{-1.35} \\approx 0.259$. 4. Prob(at least one goal) $= 1 - 0.259 = 0.741$.",
+      "expected": "Probability of at least one goal in first half is ~74.1%."
+    }
+  ],
+  "limitations": [
+    "Ignores tactical shifts unless explicitly modeled in $X(t)$.",
+    "Assumes constant risk within infinitesimal $dt$; may smooth over sudden tactical changes.",
+    "Does not inherently model the end-of-game clock stopping mechanism unless added to $t$."
+  ],
+  "variants": [
+    "Piecewise Constant Intensity: $\\lambda(t)$ changes only at halftime or after a goal.",
+    "Marked Point Process: Includes marks (goal type, scorer ID) alongside timing.",
+    "Copula-based Models: For joint modeling of both teams' scoring processes allowing for dependence."
+  ],
+  "prematch_live_applicability": "BOTH",
+  "alternative_formulas": []
+}

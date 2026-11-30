@@ -1,0 +1,287 @@
+{
+  "consultation_id": "pass2__standard_batch:83-84__anthropic_claude-haiku-5.5__00714386f0514cbc",
+  "batch_id": "standard_batch:83-84",
+  "slot_ids": [
+    "83",
+    "84"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:07:34.418086+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:07:34.418086+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Modelli bayesiani e previsione temporale\",\n  \"batch_id\": \"standard_batch:83-84\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"83\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Modelli bayesiani e previsione temporale\",\n      \"name\": \"Goal Next 10 Minutes\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"84\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Modelli bayesiani e previsione temporale\",\n      \"name\": \"Goal Next 15 Minutes\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"83\",\n      \"formula_name\": \"Goal Next 10 Minutes — time-inhomogeneous Poisson / Bayesian goal-intensity model over a fixed horizon\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"N_{[t,t+\\\\Delta)} \\\\sim \\\\mathrm{Poisson}\\\\!\\\\left(\\\\Lambda(t,\\\\Delta)\\\\right),\\\\qquad \\\\Lambda(t,\\\\Delta)=\\\\int_{t}^{t+\\\\Delta}\\\\lambda(s\\\\mid\\\\mathcal{F}_{s^-})\\\\,ds,\\\\qquad P(N_{[t,t+\\\\Delta)}\\\\ge 1\\\\mid\\\\mathcal{F}_t)=1-\\\\exp\\\\!\\\\big(-\\\\Lambda(t,\\\\Delta)\\\\big)\",\n      \"derivation_latex\": \"Let the goal process for one team be a counting process N(t) with intensity \\\\lambda(t\\\\mid\\\\mathcal{F}_{t^-}) (Brémaud, 1981). Partition [t,t+\\\\Delta) into n sub-intervals of width h=\\\\Delta/n. Conditionally on the past, the number of events in each sub-interval is Bernoulli with success probability \\\\approx \\\\lambda h as h\\\\to 0. The product of independent Bernoulli factors converges to a Poisson distribution with mean \\\\int_t^{t+\\\\Delta}\\\\lambda(s)\\\\,ds, giving P(N=k)=\\\\Lambda^k e^{-\\\\Lambda}/k!. Setting k=0 yields P(\\\\text{no goal})=e^{-\\\\Lambda}, hence P(\\\\text{goal in }10\\\\text{ min})=1-e^{-\\\\Lambda}. Two teams are modelled by independent (or jointly dependent, via a shared Poisson/bivariate component) intensities; the match-level mixture is obtained by integrating over the score state.\\\\n\\\\nBayesian treatment: place a Gamma prior on a baseline rate \\\\mu\\\\sim\\\\mathrm{Gamma}(\\\\alpha,\\\\beta) and a log-linear covariate model \\\\log\\\\lambda(t)=\\\\mu+\\\\mathbf{x}(t)^\\\\top\\\\boldsymbol\\\\gamma. Posterior predictive for \\\\Lambda uses the conjugate update \\\\alpha'=\\\\alpha+\\\\sum N_i, \\\\beta'=\\\\beta+\\\\sum \\\\Delta_i (for piecewise-constant rates), so the predictive count is negative-binomial with pmf NB(r=\\\\alpha',p=\\\\beta'/(\\\\beta'+\\\\Delta)).\",\n      \"variables\": [\n        {\"name\": \"N(t)\", \"meaning\": \"cumulative goal count of the team up to time t\", \"unit\": \"goals (dimensionless count)\"},\n        {\"name\": \"\\\\lambda(t\\\\mid\\\\mathcal{F}_{t^-})\", \"meaning\": \"conditional goal intensity given match history\", \"unit\": \"goals per minute\"},\n        {\"name\": \"\\\\Delta\", \"meaning\": \"prediction horizon (e.g. 10 minutes)\", \"unit\": \"minutes\"},\n        {\"name\": \"\\\\Lambda(t,\\\\Delta)\", \"meaning\": \"expected number of goals in the horizon\", \"unit\": \"goals (dimensionless)\"},\n        {\"name\": \"\\\\mathcal{F}_t\", \"meaning\": \"filtration: all match information observed up to t\", \"unit\": \"—\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\mu\", \"role\": \"log baseline scoring rate\", \"typical_range\": \"log(0.01)–log(0.05) goals/min for a full match\"},\n        {\"name\": \"\\\\alpha,\\\\beta\", \"role\": \"Gamma hyperparameters of rate prior\", \"typical_range\": \"weakly informative, e.g. \\\\alpha\\\\in[1,5], \\\\beta\\\\in[10,100] min\"},\n        {\"name\": \"\\\\gamma\", \"role\": \"covariate effects (score state, minute, red cards, possession proxies)\", \"typical_range\": \"estimated; regularised with N(0,\\\\sigma^2), \\\\sigma\\\\approx 0.5\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Conditional on the covariate path, goals follow a point process with bounded intensity.\",\n        \"Non-explosion: \\\\Lambda(t,\\\\Delta) is finite over the horizon.\",\n        \"Intensity piecewise constant or smooth on the horizon (so the integral is well defined).\",\n        \"For multi-team joint models, conditional independence or an explicitly specified dependence structure (e.g. bivariate Poisson with shared component).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify the intensity \\\\lambda(t\\\\mid\\\\mathcal{F}_{t^-}) through a log-linear or piecewise-constant form in time and state covariates.\",\n        \"2. Place priors on baseline and covariate parameters; write the posterior given the observed past event history.\",\n        \"3. At time t, compute the posterior-predictive distribution of \\\\Lambda(t,\\\\Delta)=\\\\int_t^{t+\\\\Delta}\\\\lambda(s)\\\\,ds, integrating over parameter uncertainty.\",\n        \"4. Convert to the event probability P(\\\\geq 1\\\\text{ goal})=1-\\\\mathbb{E}[e^{-\\\\Lambda}] (Gamma-mixed Poisson gives closed form via negative binomial).\",\n        \"5. Update the intensity whenever a state change (goal, card, substitution) occurs, using the filtration.\",\n        \"6. Report the predictive probability with its posterior credible interval.\"\n      ],\n      \"required_data\": [\n        \"Time-stamped goal events per team and match.\",\n        \"Score state and match-minute covariates.\",\n        \"Contextual variables such as red cards and stoppage time, as theoretical covariates.\"\n      ],\n      \"applicability_conditions\": [\n        \"Horizon short relative to the stationarity scale of the intensity.\",\n        \"Enough historical events to make the Gamma posterior informative.\"\n      ],\n      \"edge_cases\": [\n        \"Zero-event history: posterior reduces to the prior, producing wide intervals.\",\n        \"Score-state effects produce non-monotone intensity; piecewise specification required.\",\n        \"Stoppage time extends the effective horizon beyond the nominal 10 minutes.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Baseline intensity \\\\lambda=0.03 goals/min, horizon \\\\Delta=10 min, no covariates.\",\n          \"steps\": \"\\\\Lambda=0.03\\\\times 10=0.30. P(\\\\ge1)=1-e^{-0.30}=1-0.7408=0.2592.\",\n          \"expected\": \"Approximately 25.9% probability of at least one goal in the next 10 minutes.\"\n        },\n        {\n          \"setup\": \"Gamma prior \\\\alpha=2, \\\\beta=60 min; observed 3 goals over 120 min of history.\",\n          \"steps\": \"\\\\alpha'=2+3=5, \\\\beta'=60+120=180. Posterior mean rate =5/180=0.0278 goals/min. \\\\Lambda_{10}=0.278; P(\\\\ge1)=1-(\\\\beta'/(\\\\beta'+10))^{\\\\alpha'}=1-(180/190)^5\\\\approx 0.2468.\",\n          \"expected\": \"About 24.7% predictive probability, slightly below the baseline due to shrinkage.\"\n        }\n      ],\n      \"variants\": [\n        \"Piecewise-constant Poisson with minute-level bins (discrete approximation).\",\n        \"Bivariate Poisson (Dixon-Coles type) for simultaneous two-team goal processes.\",\n        \"Negative-binomial (overdispersed) predictive instead of pure Poisson.\"\n      ],\n      \"limitations\": [\n        \"Goals are rare; the event probability is sensitive to the baseline rate.\",\n        \"Intensity dependence on live state is hard to estimate from limited events.\",\n        \"Conditional-independence assumption ignores tactical correlation between teams.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Point Processes: Theory and Applications (Point Processes and Queues)\", \"authors\": \"Pierre Brémaud\", \"year\": 1981, \"doi\": \"10.1007/978-1-4612-5947-1\", \"url\": \"https://link.springer.com/book/10.1007/978-1-4612-5947-1\"},\n        {\"title\": \"Modelling Association Football Scores and Inefficiencies in the Football Betting Market\", \"authors\": \"Mark J. Dixon, Stuart G. Coles\", \"year\": 1997, \"doi\": \"10.1111/1467-9876.00065\", \"url\": \"https://doi.org/10.1111/1467-9876.00065\"},\n        {\"title\": \"Bayesian Data Analysis, 3rd ed.\", \"authors\": \"Andrew Gelman et al.\", \"year\": 2013, \"doi\": \"10.1201/b16018\", \"url\": \"https://doi.org/10.1201/b16018\"}\n      ],\n      \"dependencies\": [\"Poisson process theory\", \"Gamma–Poisson conjugacy\", \"Filtration and intensity-based point processes\", \"Dixon–Coles time-decay models\"],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How should stoppage time be modelled within a fixed-length horizon?\",\n        \"Appropriate dependence structure between the two teams' goal processes under score-state changes.\"\n      ]\n    },\n    {\n      \"slot_id\": \"84\",\n      \"formula_name\": \"Goal Next 15 Minutes — same intensity family over a 15-minute horizon\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"P(N_{[t,t+15)}\\\\ge 1\\\\mid\\\\mathcal{F}_t)=1-\\\\exp\\\\!\\\\left(-\\\\int_t^{t+15}\\\\lambda(s\\\\mid\\\\mathcal{F}_{s^-})\\\\,ds\\\\right),\\\\qquad \\\\Lambda_{15}=\\\\tfrac{15}{10}\\\\,\\\\Lambda_{10}\\\\ \\\\text{(constant-rate case)}\",\n      \"derivation_latex\": \"The derivation is identical to slot 83 with \\\\Delta=15 instead of 10. Under a piecewise-constant intensity \\\\lambda_k on intervals I_k of length \\\\ell_k, \\\\Lambda_{15}=\\\\sum_k \\\\lambda_k\\\\,\\\\ell_k over the subintervals covering [t,t+15). The Gamma-mixed predictive becomes P(\\\\ge1)=1-\\\\big(\\\\beta'/(\\\\beta'+15)\\\\big)^{\\\\alpha'} by the negative-binomial zero-probability. Because the horizon is longer, the posterior intensity may change within the window, so the time-varying integral must be computed rather than assumed constant.\",\n      \"variables\": [\n        {\"name\": \"\\\\Delta\", \"meaning\": \"horizon length (15 minutes)\", \"unit\": \"minutes\"},\n        {\"name\": \"\\\\Lambda_{15}\", \"meaning\": \"expected goal count over 15 minutes\", \"unit\": \"goals\"},\n        {\"name\": \"\\\\lambda_k\", \"meaning\": \"piecewise-constant intensity on interval k\", \"unit\": \"goals per minute\"},\n        {\"name\": \"\\\\ell_k\", \"meaning\": \"length of interval k\", \"unit\": \"minutes\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\alpha,\\\\beta\", \"role\": \"Gamma prior hyperparameters\", \"typical_range\": \"as in slot 83\"},\n        {\"name\": \"bin width\", \"role\": \"discretisation of the intensity\", \"typical_range\": \"1–5 minutes\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Same as slot 83, with the added requirement that the intensity is stable enough over 15 minutes to justify the chosen discretisation.\",\n        \"Conditional independence of goal processes between teams, unless a joint model is specified.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Partition the 15-minute horizon into bins consistent with the intensity specification.\",\n        \"2. Compute \\\\Lambda_{15}=\\\\sum_k\\\\lambda_k\\\\ell_k using the current posterior mean or posterior draws.\",\n        \"3. Obtain P(\\\\ge1)=1-\\\\mathbb{E}[e^{-\\\\Lambda_{15}}] over parameter uncertainty.\",\n        \"4. Use the closed form 1-(\\\\beta'/(\\\\beta'+15))^{\\\\alpha'} when the rate is constant within the window.\",\n        \"5. Re-evaluate at every state change within the window.\"\n      ],\n      \"required_data\": [\"Same as slot 83\", \"Intensity-bin definitions for the 15-minute window\"],\n      \"applicability_conditions\": [\"Intensity assumed approximately stable or explicitly modelled across the 15-minute window.\"],\n      \"edge_cases\": [\n        \"Substitutions or tactical changes within the window invalidate constant-rate approximation.\",\n        \"Near end of regulation time, horizon truncated by match end.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Constant \\\\lambda=0.03 goals/min, horizon 15 min.\",\n          \"steps\": \"\\\\Lambda_{15}=0.45; P(\\\\ge1)=1-e^{-0.45}=1-0.6376=0.3624.\",\n          \"expected\": \"About 36.2% probability of at least one goal in the next 15 minutes.\"\n        },\n        {\n          \"setup\": \"Gamma posterior \\\\alpha'=5, \\\\beta'=180 min (as in slot 83).\",\n          \"steps\": \"P(\\\\ge1)=1-(180/195)^5=1-0.6774^{...}\\\\approx 1-0.6584\\\\approx 0.3416.\",\n          \"expected\": \"About 34.2% predictive probability over 15 minutes.\"\n        }\n      ],\n      \"variants\": [\n        \"Time-varying piecewise-constant intensity with interval-specific rates.\",\n        \"Bivariate Poisson joint model producing joint probabilities for both teams over 15 minutes.\"\n      ],\n      \"limitations\": [\n        \"Longer horizon increases exposure to unmodelled state changes.\",\n        \"Constant-rate closed form is an approximation when covariates change within the window.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Point Processes: Theory and Applications (Point Processes and Queues)\", \"authors\": \"Pierre Brémaud\", \"year\": 1981, \"doi\": \"10.1007/978-1-4612-5947-1\", \"url\": \"https://link.springer.com/book/10.1007/978-1-4612-5947-1\"},\n        {\"title\": \"Modelling Association Football Scores and Inefficiencies in the Football Betting Market\", \"authors\": \"Mark J. Dixon, Stuart G. Coles\", \"year\": 1997, \"doi\": \"10.1111/1467-9876.00065\", \"url\": \"https://doi.org/10.1111/1467-9876.00065\"}\n      ],\n      \"dependencies\": [\"Slot 83 intensity model\", \"Gamma–Poisson conjugacy\"],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal bin width trading off bias from discretisation against variance of intensity estimates over 15 minutes.\",\n        \"Whether the 15-minute window benefits from a hierarchical time-varying prior.\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "83",
+        "formula_name": "Goal Next 10 Minutes — time-inhomogeneous Poisson / Bayesian goal-intensity model over a fixed horizon",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "N_{[t,t+\\Delta)} \\sim \\mathrm{Poisson}\\!\\left(\\Lambda(t,\\Delta)\\right),\\qquad \\Lambda(t,\\Delta)=\\int_{t}^{t+\\Delta}\\lambda(s\\mid\\mathcal{F}_{s^-})\\,ds,\\qquad P(N_{[t,t+\\Delta)}\\ge 1\\mid\\mathcal{F}_t)=1-\\exp\\!\\big(-\\Lambda(t,\\Delta)\\big)",
+        "derivation_latex": "Let the goal process for one team be a counting process N(t) with intensity \\lambda(t\\mid\\mathcal{F}_{t^-}) (Brémaud, 1981). Partition [t,t+\\Delta) into n sub-intervals of width h=\\Delta/n. Conditionally on the past, the number of events in each sub-interval is Bernoulli with success probability \\approx \\lambda h as h\\to 0. The product of independent Bernoulli factors converges to a Poisson distribution with mean \\int_t^{t+\\Delta}\\lambda(s)\\,ds, giving P(N=k)=\\Lambda^k e^{-\\Lambda}/k!. Setting k=0 yields P(\\text{no goal})=e^{-\\Lambda}, hence P(\\text{goal in }10\\text{ min})=1-e^{-\\Lambda}. Two teams are modelled by independent (or jointly dependent, via a shared Poisson/bivariate component) intensities; the match-level mixture is obtained by integrating over the score state.\\n\\nBayesian treatment: place a Gamma prior on a baseline rate \\mu\\sim\\mathrm{Gamma}(\\alpha,\\beta) and a log-linear covariate model \\log\\lambda(t)=\\mu+\\mathbf{x}(t)^\\top\\boldsymbol\\gamma. Posterior predictive for \\Lambda uses the conjugate update \\alpha'=\\alpha+\\sum N_i, \\beta'=\\beta+\\sum \\Delta_i (for piecewise-constant rates), so the predictive count is negative-binomial with pmf NB(r=\\alpha',p=\\beta'/(\\beta'+\\Delta)).",
+        "variables": [
+          {
+            "name": "N(t)",
+            "meaning": "cumulative goal count of the team up to time t",
+            "unit": "goals (dimensionless count)"
+          },
+          {
+            "name": "\\lambda(t\\mid\\mathcal{F}_{t^-})",
+            "meaning": "conditional goal intensity given match history",
+            "unit": "goals per minute"
+          },
+          {
+            "name": "\\Delta",
+            "meaning": "prediction horizon (e.g. 10 minutes)",
+            "unit": "minutes"
+          },
+          {
+            "name": "\\Lambda(t,\\Delta)",
+            "meaning": "expected number of goals in the horizon",
+            "unit": "goals (dimensionless)"
+          },
+          {
+            "name": "\\mathcal{F}_t",
+            "meaning": "filtration: all match information observed up to t",
+            "unit": "—"
+          }
+        ],
+        "statistical_assumptions": [
+          "Conditional on the covariate path, goals follow a point process with bounded intensity.",
+          "Non-explosion: \\Lambda(t,\\Delta) is finite over the horizon.",
+          "Intensity piecewise constant or smooth on the horizon (so the integral is well defined).",
+          "For multi-team joint models, conditional independence or an explicitly specified dependence structure (e.g. bivariate Poisson with shared component)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify the intensity \\lambda(t\\mid\\mathcal{F}_{t^-}) through a log-linear or piecewise-constant form in time and state covariates.",
+          "2. Place priors on baseline and covariate parameters; write the posterior given the observed past event history.",
+          "3. At time t, compute the posterior-predictive distribution of \\Lambda(t,\\Delta)=\\int_t^{t+\\Delta}\\lambda(s)\\,ds, integrating over parameter uncertainty.",
+          "4. Convert to the event probability P(\\geq 1\\text{ goal})=1-\\mathbb{E}[e^{-\\Lambda}] (Gamma-mixed Poisson gives closed form via negative binomial).",
+          "5. Update the intensity whenever a state change (goal, card, substitution) occurs, using the filtration.",
+          "6. Report the predictive probability with its posterior credible interval."
+        ],
+        "required_data": [
+          "Time-stamped goal events per team and match.",
+          "Score state and match-minute covariates.",
+          "Contextual variables such as red cards and stoppage time, as theoretical covariates."
+        ],
+        "applicability_conditions": [
+          "Horizon short relative to the stationarity scale of the intensity.",
+          "Enough historical events to make the Gamma posterior informative."
+        ],
+        "edge_cases": [
+          "Zero-event history: posterior reduces to the prior, producing wide intervals.",
+          "Score-state effects produce non-monotone intensity; piecewise specification required.",
+          "Stoppage time extends the effective horizon beyond the nominal 10 minutes."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Baseline intensity \\lambda=0.03 goals/min, horizon \\Delta=10 min, no covariates.",
+            "steps": "\\Lambda=0.03\\times 10=0.30. P(\\ge1)=1-e^{-0.30}=1-0.7408=0.2592.",
+            "expected": "Approximately 25.9% probability of at least one goal in the next 10 minutes."
+          },
+          {
+            "setup": "Gamma prior \\alpha=2, \\beta=60 min; observed 3 goals over 120 min of history.",
+            "steps": "\\alpha'=2+3=5, \\beta'=60+120=180. Posterior mean rate =5/180=0.0278 goals/min. \\Lambda_{10}=0.278; P(\\ge1)=1-(\\beta'/(\\beta'+10))^{\\alpha'}=1-(180/190)^5\\approx 0.2468.",
+            "expected": "About 24.7% predictive probability, slightly below the baseline due to shrinkage."
+          }
+        ],
+        "variants": [
+          "Piecewise-constant Poisson with minute-level bins (discrete approximation).",
+          "Bivariate Poisson (Dixon-Coles type) for simultaneous two-team goal processes.",
+          "Negative-binomial (overdispersed) predictive instead of pure Poisson."
+        ],
+        "limitations": [
+          "Goals are rare; the event probability is sensitive to the baseline rate.",
+          "Intensity dependence on live state is hard to estimate from limited events.",
+          "Conditional-independence assumption ignores tactical correlation between teams."
+        ],
+        "sources": [
+          "title",
+          "Point Processes: Theory and Applications (Point Processes and Queues)",
+          "authors",
+          "Pierre Brémaud",
+          "year",
+          "doi",
+          "10.1007/978-1-4612-5947-1",
+          "url",
+          "https://link.springer.com/book/10.1007/978-1-4612-5947-1",
+          "title",
+          "Modelling Association Football Scores and Inefficiencies in the Football Betting Market",
+          "authors",
+          "Mark J. Dixon, Stuart G. Coles",
+          "year",
+          "doi",
+          "10.1111/1467-9876.00065",
+          "url",
+          "https://doi.org/10.1111/1467-9876.00065",
+          "title",
+          "Bayesian Data Analysis, 3rd ed.",
+          "authors",
+          "Andrew Gelman et al.",
+          "year",
+          "doi",
+          "10.1201/b16018",
+          "url",
+          "https://doi.org/10.1201/b16018"
+        ],
+        "dependencies": [
+          "Poisson process theory",
+          "Gamma–Poisson conjugacy",
+          "Filtration and intensity-based point processes",
+          "Dixon–Coles time-decay models"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How should stoppage time be modelled within a fixed-length horizon?",
+          "Appropriate dependence structure between the two teams' goal processes under score-state changes."
+        ]
+      },
+      {
+        "slot_id": "84",
+        "formula_name": "Goal Next 15 Minutes — same intensity family over a 15-minute horizon",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "P(N_{[t,t+15)}\\ge 1\\mid\\mathcal{F}_t)=1-\\exp\\!\\left(-\\int_t^{t+15}\\lambda(s\\mid\\mathcal{F}_{s^-})\\,ds\\right),\\qquad \\Lambda_{15}=\\tfrac{15}{10}\\,\\Lambda_{10}\\ \\text{(constant-rate case)}",
+        "derivation_latex": "The derivation is identical to slot 83 with \\Delta=15 instead of 10. Under a piecewise-constant intensity \\lambda_k on intervals I_k of length \\ell_k, \\Lambda_{15}=\\sum_k \\lambda_k\\,\\ell_k over the subintervals covering [t,t+15). The Gamma-mixed predictive becomes P(\\ge1)=1-\\big(\\beta'/(\\beta'+15)\\big)^{\\alpha'} by the negative-binomial zero-probability. Because the horizon is longer, the posterior intensity may change within the window, so the time-varying integral must be computed rather than assumed constant.",
+        "variables": [
+          {
+            "name": "\\Delta",
+            "meaning": "horizon length (15 minutes)",
+            "unit": "minutes"
+          },
+          {
+            "name": "\\Lambda_{15}",
+            "meaning": "expected goal count over 15 minutes",
+            "unit": "goals"
+          },
+          {
+            "name": "\\lambda_k",
+            "meaning": "piecewise-constant intensity on interval k",
+            "unit": "goals per minute"
+          },
+          {
+            "name": "\\ell_k",
+            "meaning": "length of interval k",
+            "unit": "minutes"
+          }
+        ],
+        "statistical_assumptions": [
+          "Same as slot 83, with the added requirement that the intensity is stable enough over 15 minutes to justify the chosen discretisation.",
+          "Conditional independence of goal processes between teams, unless a joint model is specified."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Partition the 15-minute horizon into bins consistent with the intensity specification.",
+          "2. Compute \\Lambda_{15}=\\sum_k\\lambda_k\\ell_k using the current posterior mean or posterior draws.",
+          "3. Obtain P(\\ge1)=1-\\mathbb{E}[e^{-\\Lambda_{15}}] over parameter uncertainty.",
+          "4. Use the closed form 1-(\\beta'/(\\beta'+15))^{\\alpha'} when the rate is constant within the window.",
+          "5. Re-evaluate at every state change within the window."
+        ],
+        "required_data": [
+          "Same as slot 83",
+          "Intensity-bin definitions for the 15-minute window"
+        ],
+        "applicability_conditions": [
+          "Intensity assumed approximately stable or explicitly modelled across the 15-minute window."
+        ],
+        "edge_cases": [
+          "Substitutions or tactical changes within the window invalidate constant-rate approximation.",
+          "Near end of regulation time, horizon truncated by match end."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Constant \\lambda=0.03 goals/min, horizon 15 min.",
+            "steps": "\\Lambda_{15}=0.45; P(\\ge1)=1-e^{-0.45}=1-0.6376=0.3624.",
+            "expected": "About 36.2% probability of at least one goal in the next 15 minutes."
+          },
+          {
+            "setup": "Gamma posterior \\alpha'=5, \\beta'=180 min (as in slot 83).",
+            "steps": "P(\\ge1)=1-(180/195)^5=1-0.6774^{...}\\approx 1-0.6584\\approx 0.3416.",
+            "expected": "About 34.2% predictive probability over 15 minutes."
+          }
+        ],
+        "variants": [
+          "Time-varying piecewise-constant intensity with interval-specific rates.",
+          "Bivariate Poisson joint model producing joint probabilities for both teams over 15 minutes."
+        ],
+        "limitations": [
+          "Longer horizon increases exposure to unmodelled state changes.",
+          "Constant-rate closed form is an approximation when covariates change within the window."
+        ],
+        "sources": [
+          "title",
+          "Point Processes: Theory and Applications (Point Processes and Queues)",
+          "authors",
+          "Pierre Brémaud",
+          "year",
+          "doi",
+          "10.1007/978-1-4612-5947-1",
+          "url",
+          "https://link.springer.com/book/10.1007/978-1-4612-5947-1",
+          "title",
+          "Modelling Association Football Scores and Inefficiencies in the Football Betting Market",
+          "authors",
+          "Mark J. Dixon, Stuart G. Coles",
+          "year",
+          "doi",
+          "10.1111/1467-9876.00065",
+          "url",
+          "https://doi.org/10.1111/1467-9876.00065"
+        ],
+        "dependencies": [
+          "Slot 83 intensity model",
+          "Gamma–Poisson conjugacy"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal bin width trading off bias from discretisation against variance of intensity estimates over 15 minutes.",
+          "Whether the 15-minute window benefits from a hierarchical time-varying prior."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062032-u4fVqRtPvVcdPGrb4PBx",
+    "provider_usage": {
+      "prompt_tokens": 1754,
+      "completion_tokens": 5298,
+      "total_tokens": 7052,
+      "cost": 0.0028244,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0028244,
+        "upstream_inference_prompt_cost": 0.0001754,
+        "upstream_inference_completions_cost": 0.002649
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1754,
+    "output": 5298,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00282440",
+  "cache_fingerprint": "00714386f0514cbc8d54f655082762e6efa27bd305f0783af5fb70566d700901",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

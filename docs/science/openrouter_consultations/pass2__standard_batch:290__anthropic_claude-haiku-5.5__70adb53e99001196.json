@@ -1,0 +1,244 @@
+{
+  "consultation_id": "pass2__standard_batch:290__anthropic_claude-haiku-5.5__70adb53e99001196",
+  "batch_id": "standard_batch:290",
+  "slot_ids": [
+    "290"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:13:25.861687+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:13:25.861687+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Validazione statistica\",\n  \"batch_id\": \"standard_batch:290\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"290\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione statistica\",\n      \"name\": \"Reliability Diagram\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"290\",\n      \"formula_name\": \"Reliability Diagram (Calibration Curve) with Expected Calibration Error\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{For } M \\\\text{ bins } B_m=\\\\{i:\\\\, \\\\hat p_i \\\\in (\\\\tfrac{m-1}{M},\\\\tfrac{m}{M}]\\\\}:\\\\quad \\\\mathrm{acc}(B_m)=\\\\frac{1}{|B_m|}\\\\sum_{i\\\\in B_m} y_i,\\\\quad \\\\mathrm{conf}(B_m)=\\\\frac{1}{|B_m|}\\\\sum_{i\\\\in B_m}\\\\hat p_i,\\\\quad \\\\mathrm{ECE}=\\\\sum_{m=1}^{M}\\\\frac{|B_m|}{N}\\\\,\\\\bigl|\\\\mathrm{acc}(B_m)-\\\\mathrm{conf}(B_m)\\\\bigr|\",\n      \"derivation_latex\": \"Let (\\\\hat p_i, y_i), i=1..N, be predicted probabilities for a binary event and outcomes y_i\\\\in\\\\{0,1\\\\}. Perfect calibration means \\\\Pr(Y=1\\\\mid \\\\hat P=p)=p for all p. Partitioning [0,1] into M equal-width intervals and replacing the conditional expectation by its empirical bin average gives \\\\mathrm{acc}(B_m)\\\\approx\\\\mathrm{conf}(B_m) under calibration. The reliability diagram plots \\\\mathrm{acc}(B_m) against \\\\mathrm{conf}(B_m) for each non-empty bin; the diagonal is the calibration identity. ECE is the weighted L1 deviation of the diagram from the diagonal, a discrete approximation of E_{\\\\hat P}\\\\bigl|\\\\Pr(Y=1\\\\mid\\\\hat P)-\\\\hat P\\\\bigr|. Weighting by |B_m|/N makes ECE the expectation of the bin-level miscalibration under the empirical distribution of \\\\hat P. Binning bias: the bin-averaged estimate of the conditional expectation is consistent as N\\\\to\\\\infty for fixed M, but for finite N the within-bin variance of \\\\hat p contributes a systematic term that makes ECE biased upward when M is large relative to N.\",\n      \"variables\": [\n        {\"name\": \"N\", \"meaning\": \"number of forecast-outcome pairs\", \"unit\": \"count (dimensionless)\"},\n        {\"name\": \"\\\\hat p_i\", \"meaning\": \"predicted probability of the event for case i\", \"unit\": \"probability (dimensionless, in [0,1])\"},\n        {\"name\": \"y_i\", \"meaning\": \"observed binary outcome for case i\", \"unit\": \"indicator in {0,1}\"},\n        {\"name\": \"M\", \"meaning\": \"number of equal-width bins\", \"unit\": \"count\"},\n        {\"name\": \"B_m\", \"meaning\": \"set of indices falling in bin m\", \"unit\": \"set of integers\"},\n        {\"name\": \"acc(B_m)\", \"meaning\": \"observed event frequency in bin m\", \"unit\": \"probability (dimensionless)\"},\n        {\"name\": \"conf(B_m)\", \"meaning\": \"mean predicted probability in bin m\", \"unit\": \"probability (dimensionless)\"},\n        {\"name\": \"ECE\", \"meaning\": \"expected calibration error, weighted mean absolute bin gap\", \"unit\": \"probability (dimensionless)\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"M (bin count)\", \"role\": \"controls resolution vs. variance of the diagram; larger M gives finer curves but noisier bin estimates\", \"typical_range\": \"10–20 most common; 5–15 for small samples\"},\n        {\"name\": \"binning scheme\", \"role\": \"equal-width vs. equal-mass (quantile) bins; quantile bins equalise |B_m| and stabilise variance\", \"typical_range\": \"equal-width or equal-frequency\"},\n        {\"name\": \"minimum bin count\", \"role\": \"bins below a threshold are unreliable and are typically merged or flagged\", \"typical_range\": \"|B_m| >= 30 as rule of thumb\"},\n        {\"name\": \"confidence band level\", \"role\": \"width of pointwise binomial intervals around acc(B_m)\", \"typical_range\": \"95% (alpha=0.05)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Forecast-outcome pairs are exchangeable or at least approximately i.i.d. within the evaluation window; temporal dependence inflates apparent precision.\",\n        \"Outcomes within a bin are Bernoulli with common success probability, so |B_m|\\\\cdot\\\\mathrm{acc}(B_m)\\\\sim\\\\mathrm{Bin}(|B_m|,\\\\pi_m) under the null of calibration.\",\n        \"Bin assignment is a deterministic function of \\\\hat p_i and does not depend on y_i (no look-ahead or outcome-based binning).\",\n        \"Pointwise bin intervals can be constructed from the binomial or Wilson score interval; simultaneous bands require a multiplicity correction.\",\n        \"ECE is a biased but consistent estimator of the population calibration error only under fixed M and growing N.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Collect the N pairs (\\\\hat p_i, y_i) from forecasts whose outcomes are fully resolved.\",\n        \"2. Choose the binning scheme and M; if using quantile bins, compute the cut-points as empirical quantiles of \\\\hat p.\",\n        \"3. Assign each index i to its bin B_m according to \\\\hat p_i.\",\n        \"4. For each non-empty bin compute |B_m|, acc(B_m) and conf(B_m).\",\n        \"5. Compute pointwise intervals for acc(B_m), for example Wilson intervals with level 1-\\\\alpha.\",\n        \"6. Plot acc(B_m) against conf(B_m) with the diagonal as reference; mark bin sizes or histogram of \\\\hat p underneath.\",\n        \"7. Compute ECE as the |B_m|/N-weighted sum of absolute gaps.\",\n        \"8. Optionally compute a significance statement: under calibration the standardised gap z_m=(acc-conf)/\\\\sqrt{conf(1-conf)/|B_m|} is approximately N(0,1).\"\n      ],\n      \"required_data\": [\n        \"Predicted probabilities for a binary event, each in [0,1].\",\n        \"Realised binary outcomes aligned index-by-index with the predictions.\",\n        \"A sufficiently large sample to populate bins (N of several hundred or more recommended).\"\n      ],\n      \"applicability_conditions\": [\n        \"Binary or one-vs-rest event probabilities; for multiclass, apply per class or use a multiclass extension.\",\n        \"Forecasts must be out-of-sample or otherwise free of in-sample fitting leakage.\",\n        \"Predictions must be genuine probabilities, not scores, unless a calibration map has been fitted separately.\"\n      ],\n      \"edge_cases\": [\n        \"Empty bins: they contribute zero weight and must not produce NaN; exclude them from the plot.\",\n        \"Predictions concentrated in a narrow range: equal-width bins leave most mass in few bins; switch to quantile bins.\",\n        \"Predictions exactly 0 or 1: boundary inclusion convention must be fixed (left-open versus closed) to avoid misassignment.\",\n        \"Very small |B_m|: acc estimates are unstable; interval width dominates and gap interpretation is unreliable.\",\n        \"Class imbalance: a diagram can look well calibrated while resolution is poor; reliability must be read alongside the base rate.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"N=1000 forecasts, M=5 equal-width bins, bin counts |B_1..5| = 200, 200, 200, 200, 200.\",\n          \"steps\": \"Bin 3 (p in (0.4,0.6]): conf=0.52, observed acc=0.45, gap=0.07. Bin 5 (p in (0.8,1.0]): conf=0.90, acc=0.93, gap=0.03. Remaining gaps 0.02, 0.01, 0.04. ECE = (200/1000)(0.02+0.03+0.07+0.01+0.04) = 0.2·0.17 = 0.034.\",\n          \"expected\": \"ECE ≈ 0.034; the diagram shows a mild over-prediction in the 0.4–0.6 range; overall miscalibration is small but bin 3 gap of 0.07 with SE ≈ sqrt(0.52·0.48/200)≈0.035 is about 2 SE, borderline significant.\"\n        }\n      ],\n      \"variants\": [\n        \"Maximum calibration error (MCE): max_m |acc(B_m)-conf(B_m)|, sensitive to worst bin.\",\n        \"Adaptive/equal-mass ECE (Nixon et al. 2019): quantile bins, reduces bias from unequal bin populations.\",\n        \"Kernel or isotonic-smoothed reliability curves (Niculescu-Mizil and Caruana 2005): avoids discrete binning artefacts.\",\n        \"Static calibration error (SCE) and classwise ECE for multiclass settings (Nixon et al. 2019; Kull et al. 2019).\",\n        \"Brier score decomposition into reliability, resolution and uncertainty (Murphy 1973) gives an alternative calibration quantity.\"\n      ],\n      \"limitations\": [\n        \"ECE depends on M and binning scheme; comparisons across papers are only valid with identical settings.\",\n        \"A reliability diagram does not measure resolution or discrimination; a constant forecast at the base rate is perfectly calibrated.\",\n        \"Pointwise bands ignore multiplicity across bins; apparent deviations in one bin may be chance.\",\n        \"The diagram summarises marginal calibration; conditional calibration on covariates requires additional diagnostics.\",\n        \"Finite-sample bias of ECE is positive and grows with M; small-sample ECE values are not directly comparable to large-sample ones.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Predicting Good Probabilities with Supervised Learning\", \"authors\": \"Niculescu-Mizil, A.; Caruana, R.\", \"year\": 2005, \"doi\": \"10.1145/1102351.1102430\", \"url\": \"https://doi.org/10.1145/1102351.1102430\"},\n        {\"title\": \"Measuring Calibration in Deep Learning\", \"authors\": \"Nixon, J.; Dusenberry, M.W.; Zhang, L.; Jerfel, G.; Tran, D.\", \"year\": 2019, \"doi\": \"\", \"url\": \"https://arxiv.org/abs/1904.01685\"},\n        {\"title\": \"A New Vector Partition of the Probability Score\", \"authors\": \"Murphy, A.H.\", \"year\": 1973, \"doi\": \"10.1175/1520-0450(1973)012<0595:ANVPOT>2.0.CO;2\", \"url\": \"https://doi.org/10.1175/1520-0450(1973)012<0595:ANVPOT>2.0.CO;2\"},\n        {\"title\": \"Beyond temperature scaling: Obtaining well-calibrated multiclass probabilities with Dirichlet calibration\", \"authors\": \"Kull, M.; Perello-Nieto, M.; Kängsepp, M.; Silva Filho, T.; Song, H.; Flach, P.\", \"year\": 2019, \"doi\": \"\", \"url\": \"https://arxiv.org/abs/1910.12656\"},\n        {\"title\": \"Probabilistic forecasting\", \"authors\": \"Gneiting, T.; Katzfuss, M.\", \"year\": 2014, \"doi\": \"10.1146/annurev-statistics-062713-085831\", \"url\": \"https://doi.org/10.1146/annurev-statistics-062713-085831\"},\n        {\"title\": \"Wilson score interval for a binomial proportion\", \"authors\": \"Wilson, E.B.\", \"year\": 1927, \"doi\": \"10.1080/01621459.1927.10502953\", \"url\": \"https://doi.org/10.1080/01621459.1927.10502953\"}\n      ],\n      \"dependencies\": [\n        \"Binomial and Wilson score confidence intervals for proportions.\",\n        \"Brier score and its Murphy decomposition for complementary calibration/resolution analysis.\",\n        \"Empirical quantile estimation for equal-mass binning.\",\n        \"Proper scoring rule theory (Gneiting and Raftery 2007) for justifying calibration as a desideratum.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal bin count as a function of N under a stated loss is not closed-form; data-driven choices (e.g., Scott or Freedman-Diaconis-type rules adapted to proportions) remain debated.\",\n        \"Joint simultaneous confidence bands for the full reliability curve under dependence are not standardised.\",\n        \"Calibration under temporal drift in LIVE settings requires a sequential or windowed version whose theory is less established.\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "290",
+        "formula_name": "Reliability Diagram (Calibration Curve) with Expected Calibration Error",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{For } M \\text{ bins } B_m=\\{i:\\, \\hat p_i \\in (\\tfrac{m-1}{M},\\tfrac{m}{M}]\\}:\\quad \\mathrm{acc}(B_m)=\\frac{1}{|B_m|}\\sum_{i\\in B_m} y_i,\\quad \\mathrm{conf}(B_m)=\\frac{1}{|B_m|}\\sum_{i\\in B_m}\\hat p_i,\\quad \\mathrm{ECE}=\\sum_{m=1}^{M}\\frac{|B_m|}{N}\\,\\bigl|\\mathrm{acc}(B_m)-\\mathrm{conf}(B_m)\\bigr|",
+        "derivation_latex": "Let (\\hat p_i, y_i), i=1..N, be predicted probabilities for a binary event and outcomes y_i\\in\\{0,1\\}. Perfect calibration means \\Pr(Y=1\\mid \\hat P=p)=p for all p. Partitioning [0,1] into M equal-width intervals and replacing the conditional expectation by its empirical bin average gives \\mathrm{acc}(B_m)\\approx\\mathrm{conf}(B_m) under calibration. The reliability diagram plots \\mathrm{acc}(B_m) against \\mathrm{conf}(B_m) for each non-empty bin; the diagonal is the calibration identity. ECE is the weighted L1 deviation of the diagram from the diagonal, a discrete approximation of E_{\\hat P}\\bigl|\\Pr(Y=1\\mid\\hat P)-\\hat P\\bigr|. Weighting by |B_m|/N makes ECE the expectation of the bin-level miscalibration under the empirical distribution of \\hat P. Binning bias: the bin-averaged estimate of the conditional expectation is consistent as N\\to\\infty for fixed M, but for finite N the within-bin variance of \\hat p contributes a systematic term that makes ECE biased upward when M is large relative to N.",
+        "variables": [
+          {
+            "name": "N",
+            "meaning": "number of forecast-outcome pairs",
+            "unit": "count (dimensionless)"
+          },
+          {
+            "name": "\\hat p_i",
+            "meaning": "predicted probability of the event for case i",
+            "unit": "probability (dimensionless, in [0,1])"
+          },
+          {
+            "name": "y_i",
+            "meaning": "observed binary outcome for case i",
+            "unit": "indicator in {0,1}"
+          },
+          {
+            "name": "M",
+            "meaning": "number of equal-width bins",
+            "unit": "count"
+          },
+          {
+            "name": "B_m",
+            "meaning": "set of indices falling in bin m",
+            "unit": "set of integers"
+          },
+          {
+            "name": "acc(B_m)",
+            "meaning": "observed event frequency in bin m",
+            "unit": "probability (dimensionless)"
+          },
+          {
+            "name": "conf(B_m)",
+            "meaning": "mean predicted probability in bin m",
+            "unit": "probability (dimensionless)"
+          },
+          {
+            "name": "ECE",
+            "meaning": "expected calibration error, weighted mean absolute bin gap",
+            "unit": "probability (dimensionless)"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "M (bin count)",
+            "role": "controls resolution vs. variance of the diagram; larger M gives finer curves but noisier bin estimates",
+            "typical_range": "10–20 most common; 5–15 for small samples"
+          },
+          {
+            "name": "binning scheme",
+            "role": "equal-width vs. equal-mass (quantile) bins; quantile bins equalise |B_m| and stabilise variance",
+            "typical_range": "equal-width or equal-frequency"
+          },
+          {
+            "name": "minimum bin count",
+            "role": "bins below a threshold are unreliable and are typically merged or flagged",
+            "typical_range": "|B_m| >= 30 as rule of thumb"
+          },
+          {
+            "name": "confidence band level",
+            "role": "width of pointwise binomial intervals around acc(B_m)",
+            "typical_range": "95% (alpha=0.05)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Forecast-outcome pairs are exchangeable or at least approximately i.i.d. within the evaluation window; temporal dependence inflates apparent precision.",
+          "Outcomes within a bin are Bernoulli with common success probability, so |B_m|\\cdot\\mathrm{acc}(B_m)\\sim\\mathrm{Bin}(|B_m|,\\pi_m) under the null of calibration.",
+          "Bin assignment is a deterministic function of \\hat p_i and does not depend on y_i (no look-ahead or outcome-based binning).",
+          "Pointwise bin intervals can be constructed from the binomial or Wilson score interval; simultaneous bands require a multiplicity correction.",
+          "ECE is a biased but consistent estimator of the population calibration error only under fixed M and growing N."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Collect the N pairs (\\hat p_i, y_i) from forecasts whose outcomes are fully resolved.",
+          "2. Choose the binning scheme and M; if using quantile bins, compute the cut-points as empirical quantiles of \\hat p.",
+          "3. Assign each index i to its bin B_m according to \\hat p_i.",
+          "4. For each non-empty bin compute |B_m|, acc(B_m) and conf(B_m).",
+          "5. Compute pointwise intervals for acc(B_m), for example Wilson intervals with level 1-\\alpha.",
+          "6. Plot acc(B_m) against conf(B_m) with the diagonal as reference; mark bin sizes or histogram of \\hat p underneath.",
+          "7. Compute ECE as the |B_m|/N-weighted sum of absolute gaps.",
+          "8. Optionally compute a significance statement: under calibration the standardised gap z_m=(acc-conf)/\\sqrt{conf(1-conf)/|B_m|} is approximately N(0,1)."
+        ],
+        "required_data": [
+          "Predicted probabilities for a binary event, each in [0,1].",
+          "Realised binary outcomes aligned index-by-index with the predictions.",
+          "A sufficiently large sample to populate bins (N of several hundred or more recommended)."
+        ],
+        "applicability_conditions": [
+          "Binary or one-vs-rest event probabilities; for multiclass, apply per class or use a multiclass extension.",
+          "Forecasts must be out-of-sample or otherwise free of in-sample fitting leakage.",
+          "Predictions must be genuine probabilities, not scores, unless a calibration map has been fitted separately."
+        ],
+        "edge_cases": [
+          "Empty bins: they contribute zero weight and must not produce NaN; exclude them from the plot.",
+          "Predictions concentrated in a narrow range: equal-width bins leave most mass in few bins; switch to quantile bins.",
+          "Predictions exactly 0 or 1: boundary inclusion convention must be fixed (left-open versus closed) to avoid misassignment.",
+          "Very small |B_m|: acc estimates are unstable; interval width dominates and gap interpretation is unreliable.",
+          "Class imbalance: a diagram can look well calibrated while resolution is poor; reliability must be read alongside the base rate."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "N=1000 forecasts, M=5 equal-width bins, bin counts |B_1..5| = 200, 200, 200, 200, 200.",
+            "steps": "Bin 3 (p in (0.4,0.6]): conf=0.52, observed acc=0.45, gap=0.07. Bin 5 (p in (0.8,1.0]): conf=0.90, acc=0.93, gap=0.03. Remaining gaps 0.02, 0.01, 0.04. ECE = (200/1000)(0.02+0.03+0.07+0.01+0.04) = 0.2·0.17 = 0.034.",
+            "expected": "ECE ≈ 0.034; the diagram shows a mild over-prediction in the 0.4–0.6 range; overall miscalibration is small but bin 3 gap of 0.07 with SE ≈ sqrt(0.52·0.48/200)≈0.035 is about 2 SE, borderline significant."
+          }
+        ],
+        "variants": [
+          "Maximum calibration error (MCE): max_m |acc(B_m)-conf(B_m)|, sensitive to worst bin.",
+          "Adaptive/equal-mass ECE (Nixon et al. 2019): quantile bins, reduces bias from unequal bin populations.",
+          "Kernel or isotonic-smoothed reliability curves (Niculescu-Mizil and Caruana 2005): avoids discrete binning artefacts.",
+          "Static calibration error (SCE) and classwise ECE for multiclass settings (Nixon et al. 2019; Kull et al. 2019).",
+          "Brier score decomposition into reliability, resolution and uncertainty (Murphy 1973) gives an alternative calibration quantity."
+        ],
+        "limitations": [
+          "ECE depends on M and binning scheme; comparisons across papers are only valid with identical settings.",
+          "A reliability diagram does not measure resolution or discrimination; a constant forecast at the base rate is perfectly calibrated.",
+          "Pointwise bands ignore multiplicity across bins; apparent deviations in one bin may be chance.",
+          "The diagram summarises marginal calibration; conditional calibration on covariates requires additional diagnostics.",
+          "Finite-sample bias of ECE is positive and grows with M; small-sample ECE values are not directly comparable to large-sample ones."
+        ],
+        "sources": [
+          {
+            "title": "Predicting Good Probabilities with Supervised Learning",
+            "authors": "Niculescu-Mizil, A.; Caruana, R.",
+            "year": 2005,
+            "doi": "10.1145/1102351.1102430",
+            "url": "https://doi.org/10.1145/1102351.1102430"
+          },
+          {
+            "title": "Measuring Calibration in Deep Learning",
+            "authors": "Nixon, J.; Dusenberry, M.W.; Zhang, L.; Jerfel, G.; Tran, D.",
+            "year": 2019,
+            "doi": "",
+            "url": "https://arxiv.org/abs/1904.01685"
+          },
+          {
+            "title": "A New Vector Partition of the Probability Score",
+            "authors": "Murphy, A.H.",
+            "year": 1973,
+            "doi": "10.1175/1520-0450(1973)012<0595:ANVPOT>2.0.CO;2",
+            "url": "https://doi.org/10.1175/1520-0450(1973)012<0595:ANVPOT>2.0.CO;2"
+          },
+          {
+            "title": "Beyond temperature scaling: Obtaining well-calibrated multiclass probabilities with Dirichlet calibration",
+            "authors": "Kull, M.; Perello-Nieto, M.; Kängsepp, M.; Silva Filho, T.; Song, H.; Flach, P.",
+            "year": 2019,
+            "doi": "",
+            "url": "https://arxiv.org/abs/1910.12656"
+          },
+          {
+            "title": "Probabilistic forecasting",
+            "authors": "Gneiting, T.; Katzfuss, M.",
+            "year": 2014,
+            "doi": "10.1146/annurev-statistics-062713-085831",
+            "url": "https://doi.org/10.1146/annurev-statistics-062713-085831"
+          },
+          {
+            "title": "Wilson score interval for a binomial proportion",
+            "authors": "Wilson, E.B.",
+            "year": 1927,
+            "doi": "10.1080/01621459.1927.10502953",
+            "url": "https://doi.org/10.1080/01621459.1927.10502953"
+          }
+        ],
+        "dependencies": [
+          "Binomial and Wilson score confidence intervals for proportions.",
+          "Brier score and its Murphy decomposition for complementary calibration/resolution analysis.",
+          "Empirical quantile estimation for equal-mass binning.",
+          "Proper scoring rule theory (Gneiting and Raftery 2007) for justifying calibration as a desideratum."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal bin count as a function of N under a stated loss is not closed-form; data-driven choices (e.g., Scott or Freedman-Diaconis-type rules adapted to proportions) remain debated.",
+          "Joint simultaneous confidence bands for the full reliability curve under dependence are not standardised.",
+          "Calibration under temporal drift in LIVE settings requires a sequential or windowed version whose theory is less established."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062386-HAGUfoBYLER59lXxoM8y",
+    "provider_usage": {
+      "prompt_tokens": 1639,
+      "completion_tokens": 4480,
+      "total_tokens": 6119,
+      "cost": 0.0024039,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0024039,
+        "upstream_inference_prompt_cost": 0.0001639,
+        "upstream_inference_completions_cost": 0.00224
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1639,
+    "output": 4480,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00240390",
+  "cache_fingerprint": "70adb53e990011968f143a8d9ed47e5edffd410839ad1137750a6ff672b72da2",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

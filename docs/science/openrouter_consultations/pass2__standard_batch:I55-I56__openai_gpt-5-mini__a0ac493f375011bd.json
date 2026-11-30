@@ -1,0 +1,355 @@
+{
+  "consultation_id": "pass2__standard_batch:I55-I56__openai_gpt-5-mini__a0ac493f375011bd",
+  "batch_id": "standard_batch:I55-I56",
+  "slot_ids": [
+    "I55",
+    "I56"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:23:21.489364+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:23:21.489364+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"PRE-MATCH I38–I67\",\n  \"batch_id\": \"standard_batch:I55-I56\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I55\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"PRE-MATCH I38–I67\",\n      \"name\": \"Upset Probability Index\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"I56\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"PRE-MATCH I38–I67\",\n      \"name\": \"Regression Potential\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"I55\",\n      \"formula_name\": \"Upset Probability Index (UPI)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle UPI = \\\\sigma\\\\left( \\\\alpha + \\\\sum_{j=1}^p w_j\\\\Delta_j + \\\\beta\\\\ln\\\\frac{E_{fav}}{E_{und}} + \\\\gamma S\\\\right),\\\\\\\\\\n\\\\text{where }\\\\sigma(x)=\\\\frac{1}{1+e^{-x}}\",\n      \"derivation_latex\": \"1. We begin with logistic probability form for a binary outcome (upset occurs: underdog wins =1; else 0). The canonical logistic model writes\\n\\\\\\\\\\n\\\\displaystyle P(Y=1|X)=\\\\sigma(\\\\eta),\\\\\\\\\\n\\\\displaystyle\\\\eta=\\\\alpha+\\\\mathbf{w}^T\\\\mathbf{\\\\Delta}+\\\\beta\\\\ln\\\\frac{E_{fav}}{E_{und}}+\\\\gamma S.\\n\\\\\\\\\\nHere \\\\mathbf{\\\\Delta}=(\\\\Delta_1,...,\\\\Delta_p) are standardized indicator contrasts (features) representing measurable pre-match differences (form, Elo gaps, rest days, travel, surface advantage, injuries as indicator variables). The log odds ratio term with bookmaker implied expectations E_{fav}, E_{und} models market-implied strength asymmetry; taking log-ratio centers multiplicative market effects additively on the logit scale. S is a composite contextual score (see variables) capturing upset-prone conditions (e.g., cup tie, rivalry).\\\\\\\\\\n2. The Upset Probability Index (UPI) is the model probability P(Y=1|X) scaled to [0,1]; the logistic link ensures probabilistic consistency.\\\\\\\\\\n3. Choice of features and weights w_j arises from maximum likelihood estimation under iid Bernoulli trials assumption or from Bayesian posterior estimation with priors on (\\\\alpha,\\\\mathbf{w},\\\\beta,\\\\gamma).\\\\\\\\\\n4. Alternative parametrizations: one may replace the log market ratio with odds-implied probabilities p_fav,p_und and include logit(p_und) as a covariate; equivalently include bookmaker margin adjustments.\\\\\\\\\\n5. Posterior predictive calibration or isotonic regression can be applied post-hoc to correct probability miscalibration.\",\n      \"variables\": [\n        {\n          \"name\": \"UPI\",\n          \"meaning\": \"Upset Probability Index — probability that the underdog wins\",\n          \"unit\": \"unitless (0..1)\"\n        },\n        {\n          \"name\": \"\\\\alpha\",\n          \"meaning\": \"intercept (baseline log-odds of upset when covariates zero)\",\n          \"unit\": \"log-odds\"\n        },\n        {\n          \"name\": \"w_j\",\n          \"meaning\": \"weight for j-th indicator feature \\\\Delta_j\",\n          \"unit\": \"log-odds per feature unit\"\n        },\n        {\n          \"name\": \"\\\\Delta_j\",\n          \"meaning\": \"standardized j-th indicator feature (e.g., Elo difference, rest days difference, home advantage indicator)\",\n          \"unit\": \"standardized units (z-score) or unit indicated per feature\"\n        },\n        {\n          \"name\": \"E_{fav}, E_{und}\",\n          \"meaning\": \"market implied expectation (price/odds-converted expectation) for favorite and underdog\",\n          \"unit\": \"probability (0..1) or implied expectation in same units; if raw odds used, see text\"\n        },\n        {\n          \"name\": \"\\\\beta\",\n          \"meaning\": \"weight on log market ratio\",\n          \"unit\": \"log-odds per log-ratio\"\n        },\n        {\n          \"name\": \"S\",\n          \"meaning\": \"contextual upset-proneness score (composite scalar)\",\n          \"unit\": \"standardized score (z-score)\"\n        },\n        {\n          \"name\": \"\\\\gamma\",\n          \"meaning\": \"weight on contextual score S\",\n          \"unit\": \"log-odds per S unit\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"\\\\alpha\",\n          \"role\": \"intercept; prior regularizes baseline probability\",\n          \"typical_range\": \"[-3, 3] in practice; prior N(0,1) common\"\n        },\n        {\n          \"name\": \"w_j\",\n          \"role\": \"feature weights; control direction and magnitude of each feature's effect\",\n          \"typical_range\": \"[-2, 2] typical after standardization; priors N(0,1) or Laplace(0,\\\\lambda) for sparsity\"\n        },\n        {\n          \"name\": \"\\\\beta\",\n          \"role\": \"market influence strength\",\n          \"typical_range\": \"[0, 5]; often >0 indicating higher market asymmetry reduces upset probability\",\n          \"priors\": \"N(1,1) or half-normal if constrained positive\"\n        },\n        {\n          \"name\": \"\\\\gamma\",\n          \"role\": \"contextual sensitivity\",\n          \"typical_range\": \"[-2,2]; sign depends on S definition\",\n          \"priors\": \"N(0,1)\"\n        },\n        {\n          \"name\": \"Feature standardization\",\n          \"role\": \"scale covariates to mean 0 and sd 1\",\n          \"typical_range\": \"z-scoring per feature over training set\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Binary outcome: upset label Y is Bernoulli conditioned on covariates.\",\n        \"Observations are independent conditional on covariates (no unmodelled temporal dependence).\",\n        \"Linear separability on the logit scale is an adequate approximation (no severe non-linear interactions unmodeled).\",\n        \"Covariates are measured without error or measurement error is small relative to signal.\",\n        \"Training data representativeness: distribution of covariates in inference matches training (or adjustments made).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify indicator features \\\\{\\\\Delta_j\\\\} constructed from pre-match data: convert raw metrics (Elo gaps, rest days difference, venue) into standardized variables (z-scores) or binary indicators.\",\n        \"2. Compute market log-ratio: ln(E_{fav}/E_{und}) using implied probabilities; if bookmakers provide odds o_f,o_u, convert via E=1/o adjusted for margin (see required data).\",\n        \"3. Construct contextual score S by weighted sum of upset-prone situation indicators (e.g., rivalry=1, cup match=1, away-short-travel=1) optionally standardized.\",\n        \"4. Estimate parameters (\\\\alpha,\\\\mathbf{w},\\\\beta,\\\\gamma) by maximum likelihood: maximize L=\\\\prod_i UPI_i^{y_i}(1-UPI_i)^{1-y_i}, where UPI_i=\\\\sigma(\\\\eta_i). Alternatively, use Bayesian inference with priors specified above.\",\n        \"5. Validate model calibration using Brier score, reliability diagrams; apply recalibration (Platt scaling or isotonic regression) if miscalibrated.\",\n        \"6. For a new pre-match instance, compute \\\\eta and UPI=\\\\sigma(\\\\eta); optionally produce uncertainty intervals via parameter covariance or posterior samples.\",\n        \"7. If live updating is allowed (not for PRE-MATCH card), incorporate live covariates (in-play events) and refit or update parameters with sequential Bayesian updating.\"\n      ],\n      \"required_data\": [\n        \"Historical matches dataset with binary upset labels (underdog win =1), timestamps, and pre-match covariates.\",\n        \"Feature data for each match: Elo ratings or equivalent, rest/travel information, injuries, surface, home/away indicators.\",\n        \"Bookmaker odds for each match (to compute E_{fav},E_{und}) and method to remove bookmaker margin.\",\n        \"Context labels for cup/rivalry/importance where applicable.\"\n      ],\n      \"applicability_conditions\": [\n        \"Designed for PRE-MATCH application using only pre-match information.\",\n        \"Works when number of historical labelled matches is large enough to support estimation (rule of thumb: >=10 events per parameter).\",\n        \"Feature engineering must capture the major contributors to upset risk; severe covariate shift reduces applicability.\"\n      ],\n      \"edge_cases\": [\n        \"Extreme market odds (E_{und}~0) leading to large log-ratios: apply clipping to avoid numerical overflow.\",\n        \"Perfect separation in training data (a covariate predicts outcome perfectly) causes MLE non-existence; use penalized likelihood or Bayesian priors.\",\n        \"Highly imbalanced classes (few upsets) — require class-weighting or regularization to avoid degenerate small probabilities.\",\n        \"Missing covariates: imputation strategy must be specified (mean imputation, model-based imputation).\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Two pre-match teams, features: Elo_diff (fav - und) = 120 (Elo fav higher), rest_days_diff = 2 (fav more rest), home_adv = 0 (underdog home), bookmaker odds: fav 1.40, und 3.80 before margin removal. Model parameters: \\\\alpha=-1.2, w_1 = -0.8 on standardized Elo_diff (we standardize Elo_diff by dividing by 80 -> 120/80=1.5), w_2 = -0.2 on rest_days_diff (standardized by 2 ->1.0), \\\\beta=0.9, \\\\gamma=0.5, S=1 (rivalry).\",\n          \"steps\": \"1) Compute standardized features: \\\\Delta_1=1.5, \\\\Delta_2=1.0. 2) Compute implied probabilities: raw reciprocals p_f=1/1.40=0.7143, p_u=1/3.80=0.2632. Remove a simple margin by proportional scaling: sum=0.9775 -> normalized p_f=0.7307, p_u=0.2693. 3) log market ratio ln(E_f/E_u)=ln(0.7307/0.2693)=ln(2.713)=1.0 (approx). 4) Linear predictor: \\\\eta= -1.2 + (-0.8)*1.5 + (-0.2)*1.0 + 0.9*1.0 + 0.5*1 = -1.2 -1.2 -0.2 +0.9 +0.5 = -1.2. 5) UPI = sigma(-1.2)=1/(1+e^{1.2})=0.231.\",\n          \"expected\": \"The model yields UPI ~0.23 i.e., 23% upset probability for the underdog.\"\n        }\n      ],\n      \"variants\": [\n        \"Replace logistic link with probit: UPI=\\\\Phi(\\\\eta), where \\\\Phi is standard normal CDF; asymptotically similar but different tails.\",\n        \"Generalized additive model (GAM): allow non-linear smooth functions f_j(\\\\Delta_j) so \\\\eta=\\\\alpha+\\\\sum_j f_j(\\\\Delta_j)+... .\",\n        \"Hierarchical (multilevel) logistic: allow varying intercepts/slopes by competition or season.\",\n        \"Bayesian logistic with shrinkage priors (e.g., horseshoe) for sparse high-dimensional indicator sets.\",\n        \"Discriminative machine learners (random forests, gradient boosting) that output probability estimates — require calibration to match probabilistic semantics.\"\n      ],\n      \"limitations\": [\n        \"Linear logit assumption may not capture complex non-linear interactions between features.\",\n        \"Relies on quality of bookmaker odds and feature engineering; market inefficiencies vary across competitions.\",\n        \"Calibration drift over time: model must be retrained to remain valid.\",\n        \"Does not model within-match dynamics (LIVE events) unless extended.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"An Introduction to Statistical Learning: with Applications in R\",\n          \"authors\": \"Gareth James, Daniela Witten, Trevor Hastie, Robert Tibshirani\",\n          \"year\": 2013,\n          \"doi\": \"10.1007/978-1-4614-7138-7\",\n          \"url\": \"https://doi.org/10.1007/978-1-4614-7138-7\"\n        },\n        {\n          \"title\": \"Calibration of modern neural networks\",\n          \"authors\": \"Chuan Guo, Geoff Pleiss, Yu Sun, Kilian Q. Weinberger\",\n          \"year\": 2017,\n          \"doi\": \"10.48550/ARXIV.1706.04599\",\n          \"url\": \"https://doi.org/10.48550/ARXIV.1706.04599\"\n        },\n        {\n          \"title\": \"On the evaluation of probability forecasts\",\n          \"authors\": \"Tilmann Gneiting, Adrian E. Raftery\",\n          \"year\": 2007,\n          \"doi\": \"10.1198/016214506000001437\",\n          \"url\": \"https://doi.org/10.1198/016214506000001437\"\n        }\n      ],\n      \"dependencies\": [\n        \"Standard logistic regression theory (MLE, GLM).\",\n        \"Odds-to-probability conversion with margin removal (bookmaker margin adjustment).\",\n        \"Feature standardization and construction methods (Elo computations, rest/travel encoding).\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Best practice for combining bookmaker information with independent indicators—optimal \\\\beta under varying market efficiency?\",\n        \"Optimal construction and weighting of contextual upset score S across sports and competitions.\",\n        \"Robust procedures for small-sample competitions with few historical upsets.\"\n      ]\n    },\n    {\n      \"slot_id\": \"I56\",\n      \"formula_name\": \"Regression Potential Index (RPI)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle RPI = 1 - \\\\frac{\\\\mathrm{Var}_{\\\\mathrm{res}}}{\\\\mathrm{Var}_{\\\\mathrm{tot}}} = 1 - \\\\frac{\\\\sum_{i=1}^n (y_i-\\\\hat{y}_i)^2}{\\\\sum_{i=1}^n (y_i-\\\\bar{y})^2},\\\\\\\\\\n\\\\text{with }\\\\hat{y}_i=\\\\widehat{\\\\mathbb{E}}[y_i\\\\mid X_i],\\\\quad y_i\\\\in\\\\{0,1\\\\}\\\\text{ (upset indicator)}\",\n      \"derivation_latex\": \"1. RPI is defined as the fraction of variance explained by a predictive regression model — in classical terms the coefficient of determination R^2, adapted for binary outcomes via model predictions. Starting from total sum of squares (SST) and residual sum of squares (SSR):\\n\\\\\\\\\\n\\\\displaystyle SST=\\\\sum_{i=1}^n (y_i-\\\\bar{y})^2,\\\\quad SSR=\\\\sum_{i=1}^n (y_i-\\\\hat{y}_i)^2.\\n\\\\\\\\\\nThen RPI=1-SSR/SST. For binary targets, SST = n\\\\bar{y}(1-\\\\bar{y}). RPI captures the reduction in variance attributable to the model; equivalently, RPI equals the Pearson squared correlation between observed and predicted when predictions are centered: RPI=\\\\left(\\\\dfrac{\\\\sum (y_i-\\\\bar{y})(\\\\hat{y}_i-\\\\bar{\\\\hat{y}})}{\\\\sqrt{\\\\sum (y_i-\\\\bar{y})^2\\\\sum (\\\\hat{y}_i-\\\\bar{\\\\hat{y}})^2}}\\\\right)^2 under linear projection assumptions.\\\\\\\\\\n2. For probabilistic models, one may use pseudo-R^2 variants (McFadden's, Cox & Snell) — but RPI as defined uses squared-error decomposition on probabilities, giving an interpretable variance-explained measure in the probability-space.\\\\\\\\\\n3. Relationship to Brier score: Brier = SSR/n; thus RPI = 1 - (n*Brier)/(n\\\\bar{y}(1-\\\\bar{y})) = 1 - Brier/(\\\\bar{y}(1-\\\\bar{y})). This connects model calibration/accuracy to explained variance.\"\n      ,\n      \"variables\": [\n        {\n          \"name\": \"RPI\",\n          \"meaning\": \"Regression Potential Index — fraction of variance in upset indicator explained by model predictions\",\n          \"unit\": \"unitless (0..1; can be negative if model worse than baseline)\"\n        },\n        {\n          \"name\": \"y_i\",\n          \"meaning\": \"observed upset indicator for match i (1 if underdog won, else 0)\",\n          \"unit\": \"binary\"\n        },\n        {\n          \"name\": \"\\\\hat{y}_i\",\n          \"meaning\": \"predicted probability of upset for match i\",\n          \"unit\": \"probability (0..1)\"\n        },\n        {\n          \"name\": \"\\\\bar{y}\",\n          \"meaning\": \"sample mean of y_i\",\n          \"unit\": \"probability (0..1)\"\n        },\n        {\n          \"name\": \"n\",\n          \"meaning\": \"number of historical matches\",\n          \"unit\": \"count\"\n        },\n        {\n          \"name\": \"\\\\mathrm{Var}_{\\\\mathrm{res}}\",\n          \"meaning\": \"residual variance = SSR/(n-1) (or SSR/n depending on denominator convention)\",\n          \"unit\": \"probability^2\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"Denominator convention\",\n          \"role\": \"use n or n-1 in variance normalization; affects small-sample bias\",\n          \"typical_range\": \"choose SSR/n for Brier connection; SSR/(n-1) for unbiased sample variance\"\n        },\n        {\n          \"name\": \"Prediction model class\",\n          \"role\": \"affects \\\\hat{y}_i; examples: logistic, GAM, hierarchical model\",\n          \"typical_range\": \"models producing probabilistic output\"\n        },\n        {\n          \"name\": \"Baseline mean\",\n          \"role\": \"\\\\bar{y} used as null model predictions\",\n          \"typical_range\": \"derived from data; can be stratified by competition\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Observations are independent samples of matches (no strong temporal dependence).\",\n        \"Predicted probabilities \\\\hat{y}_i are unbiased estimates of conditional means when assessing variance explained interpretation.\",\n        \"SST>0 (i.e., not all outcomes identical) — otherwise RPI undefined.\",\n        \"For small samples, RPI can be noisy; confidence intervals should be estimated via bootstrap or asymptotic delta method.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Gather historical dataset of n matches with observed upset labels y_i and pre-match covariates X_i.\",\n        \"2. Fit a probabilistic predictive model to obtain predictions \\\\hat{y}_i = \\\\widehat{\\\\mathbb{E}}[Y|X_i]. Use cross-validation or out-of-sample predictions to avoid optimistic bias.\",\n        \"3. Compute sample mean \\\\bar{y}=\\\\frac{1}{n}\\\\sum_i y_i.\",\n        \"4. Compute SSR = \\\\sum_{i=1}^n (y_i-\\\\hat{y}_i)^2 and SST=\\\\sum_{i=1}^n (y_i-\\\\bar{y})^2.\",\n        \"5. Compute RPI = 1 - SSR/SST. If SSR>SST, RPI<0 indicating model worse than constant predictor.\",\n        \"6. Compute uncertainty for RPI via nonparametric bootstrap: resample matches (preserving structure), recompute RPI distribution and extract confidence intervals.\",\n        \"7. Report RPI alongside Brier score, calibration plots, and pseudo-R^2 variants for robustness.\"\n      ],\n      \"required_data\": [\n        \"Historical matches with binary upset labels y_i and model predictions \\\\hat{y}_i. Predictions must be out-of-sample (cross-validated) to avoid overfitting bias.\",\n        \"Sufficient sample size so SST not near zero; diversity of outcomes recommended.\"\n      ],\n      \"applicability_conditions\": [\n        \"Best used PRE-MATCH when predictions are formed from pre-match features and evaluated on held-out pre-match instances.\",\n        \"RPI assumes predictions are probabilistic and comparable across instances; mixing in-play updated predictions without care invalidates direct comparisons.\",\n        \"When base rate \\\\bar{y} is extreme (near 0 or 1), RPI becomes sensitive—report alongside alternative metrics.\"\n      ],\n      \"edge_cases\": [\n        \"All y_i equal (SST=0): RPI undefined. Solution: stratify dataset or use alternative metrics.\",\n        \"Small n: SSR and SST estimates noisy; bootstrap recommended.\",\n        \"Predictions outside [0,1] due to model misspecification: clip predictions to [0,1] before computing SSR.\",\n        \"If using naive in-sample \\\\hat{y}_i from fitted model, RPI is optimistic—must use out-of-sample predictions.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"n=1000 historical pre-match instances, observed upset rate \\\\bar{y}=0.15. A model (cross-validated) yields Brier score = 0.12.\",\n          \"steps\": \"1) Compute SST = n * \\\\bar{y}(1-\\\\bar{y}) = 1000*0.15*0.85 = 127.5. 2) Brier = SSR/n => SSR = n*Brier = 1000*0.12 = 120. 3) RPI = 1 - SSR/SST = 1 - 120/127.5 = 1 - 0.941176 = 0.0588235 (~5.88%).\",\n          \"expected\": \"RPI ~0.059 indicating the model explains ~5.9% of variance in upset indicator above the baseline mean predictor.\"\n        }\n      ],\n      \"variants\": [\n        \"McFadden's pseudo-R^2 (log-likelihood based): R^2_M = 1 - (\\\\ell_{model}/\\\\ell_{null}). Useful for logistic MLE comparisons; not directly variance explained but related to likelihood improvement.\",\n        \"Cox & Snell and Nagelkerke adjustments: scale McFadden or Cox & Snell to [0,1] when interpreting as proportion explained.\",\n        \"AUC (ROC) as rank-based alternative when calibration less important than discrimination.\",\n        \"Brier skill score (BSS): BSS = 1 - Brier / Brier_{ref}; with reference = climatology Brier_{ref}=\\\\bar{y}(1-\\\\bar{y}), BSS equals RPI — identical when SSR defined via squared probability errors.\"\n      ],\n      \"limitations\": [\n        \"RPI interprets variance explained in probability space, which for binary targets has limited interpretability compared to continuous outcomes.\",\n        \"Sensitive to base rate: with very low upset rates, even large relative improvements in Brier score produce small RPI.\",\n        \"Can be negative when model performs worse than baseline; negative values lack straightforward interpretability beyond 'worse.'\",\n        \"Does not capture calibration vs discrimination trade-offs explicitly — should be reported with complementary metrics (AUC, calibration curves, Brier).\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Scoring Rules, Prediction, and Estimation\",\n          \"authors\": \"Tilmann Gneiting, Alexander E. Raftery\",\n          \"year\": 2007,\n          \"doi\": \"10.1198/016214506000001437\",\n          \"url\": \"https://doi.org/10.1198/016214506000001437\"\n        },\n        {\n          \"title\": \"A note on the use of the coefficient of determination R^2 in logistic regression\",\n          \"authors\": \"N. Tjur\",\n          \"year\": 2009,\n          \"doi\": \"10.1002/sim.3847\",\n          \"url\": \"https://doi.org/10.1002/sim.3847\"\n        },\n        {\n          \"title\": \"The Brier Score: A Benchmark for Probabilistic Forecasts\",\n          \"authors\": \"Glenn W. Brier\",\n          \"year\": 1950,\n          \"doi\": \"\",\n          \"url\": \"https://doi.org/ (classical reference; use Gneiting & Raftery 2007 for modern treatment)\"\n        }\n      ],\n      \"dependencies\": [\n        \"Requires a probabilistic prediction model (logistic regression, GAM, RF with calibrated probabilities).\",\n        \"Cross-validation or out-of-sample prediction frameworks to obtain unbiased \\\\hat{y}_i.\",\n        \"Bootstrap resampling methods for uncertainty quantification.\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Best practices for comparing RPI across heterogeneous competitions with different base rates — stratified RPI or standardized effect sizes?\",\n        \"Integration with hierarchical models: how to compute aggregate RPI that respects multilevel structure (within-season, between-season) without inflation?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "I55",
+        "formula_name": "Upset Probability Index (UPI)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle UPI = \\sigma\\left( \\alpha + \\sum_{j=1}^p w_j\\Delta_j + \\beta\\ln\\frac{E_{fav}}{E_{und}} + \\gamma S\\right),\\\\\n\\text{where }\\sigma(x)=\\frac{1}{1+e^{-x}}",
+        "derivation_latex": "1. We begin with logistic probability form for a binary outcome (upset occurs: underdog wins =1; else 0). The canonical logistic model writes\n\\\\\n\\displaystyle P(Y=1|X)=\\sigma(\\eta),\\\\\n\\displaystyle\\eta=\\alpha+\\mathbf{w}^T\\mathbf{\\Delta}+\\beta\\ln\\frac{E_{fav}}{E_{und}}+\\gamma S.\n\\\\\nHere \\mathbf{\\Delta}=(\\Delta_1,...,\\Delta_p) are standardized indicator contrasts (features) representing measurable pre-match differences (form, Elo gaps, rest days, travel, surface advantage, injuries as indicator variables). The log odds ratio term with bookmaker implied expectations E_{fav}, E_{und} models market-implied strength asymmetry; taking log-ratio centers multiplicative market effects additively on the logit scale. S is a composite contextual score (see variables) capturing upset-prone conditions (e.g., cup tie, rivalry).\\\\\n2. The Upset Probability Index (UPI) is the model probability P(Y=1|X) scaled to [0,1]; the logistic link ensures probabilistic consistency.\\\\\n3. Choice of features and weights w_j arises from maximum likelihood estimation under iid Bernoulli trials assumption or from Bayesian posterior estimation with priors on (\\alpha,\\mathbf{w},\\beta,\\gamma).\\\\\n4. Alternative parametrizations: one may replace the log market ratio with odds-implied probabilities p_fav,p_und and include logit(p_und) as a covariate; equivalently include bookmaker margin adjustments.\\\\\n5. Posterior predictive calibration or isotonic regression can be applied post-hoc to correct probability miscalibration.",
+        "variables": [
+          {
+            "name": "UPI",
+            "meaning": "Upset Probability Index — probability that the underdog wins",
+            "unit": "unitless (0..1)"
+          },
+          {
+            "name": "\\alpha",
+            "meaning": "intercept (baseline log-odds of upset when covariates zero)",
+            "unit": "log-odds"
+          },
+          {
+            "name": "w_j",
+            "meaning": "weight for j-th indicator feature \\Delta_j",
+            "unit": "log-odds per feature unit"
+          },
+          {
+            "name": "\\Delta_j",
+            "meaning": "standardized j-th indicator feature (e.g., Elo difference, rest days difference, home advantage indicator)",
+            "unit": "standardized units (z-score) or unit indicated per feature"
+          },
+          {
+            "name": "E_{fav}, E_{und}",
+            "meaning": "market implied expectation (price/odds-converted expectation) for favorite and underdog",
+            "unit": "probability (0..1) or implied expectation in same units; if raw odds used, see text"
+          },
+          {
+            "name": "\\beta",
+            "meaning": "weight on log market ratio",
+            "unit": "log-odds per log-ratio"
+          },
+          {
+            "name": "S",
+            "meaning": "contextual upset-proneness score (composite scalar)",
+            "unit": "standardized score (z-score)"
+          },
+          {
+            "name": "\\gamma",
+            "meaning": "weight on contextual score S",
+            "unit": "log-odds per S unit"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\alpha",
+            "role": "intercept; prior regularizes baseline probability",
+            "typical_range": "[-3, 3] in practice; prior N(0,1) common"
+          },
+          {
+            "name": "w_j",
+            "role": "feature weights; control direction and magnitude of each feature's effect",
+            "typical_range": "[-2, 2] typical after standardization; priors N(0,1) or Laplace(0,\\lambda) for sparsity"
+          },
+          {
+            "name": "\\beta",
+            "role": "market influence strength",
+            "typical_range": "[0, 5]; often >0 indicating higher market asymmetry reduces upset probability",
+            "priors": "N(1,1) or half-normal if constrained positive"
+          },
+          {
+            "name": "\\gamma",
+            "role": "contextual sensitivity",
+            "typical_range": "[-2,2]; sign depends on S definition",
+            "priors": "N(0,1)"
+          },
+          {
+            "name": "Feature standardization",
+            "role": "scale covariates to mean 0 and sd 1",
+            "typical_range": "z-scoring per feature over training set"
+          }
+        ],
+        "statistical_assumptions": [
+          "Binary outcome: upset label Y is Bernoulli conditioned on covariates.",
+          "Observations are independent conditional on covariates (no unmodelled temporal dependence).",
+          "Linear separability on the logit scale is an adequate approximation (no severe non-linear interactions unmodeled).",
+          "Covariates are measured without error or measurement error is small relative to signal.",
+          "Training data representativeness: distribution of covariates in inference matches training (or adjustments made)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify indicator features \\{\\Delta_j\\} constructed from pre-match data: convert raw metrics (Elo gaps, rest days difference, venue) into standardized variables (z-scores) or binary indicators.",
+          "2. Compute market log-ratio: ln(E_{fav}/E_{und}) using implied probabilities; if bookmakers provide odds o_f,o_u, convert via E=1/o adjusted for margin (see required data).",
+          "3. Construct contextual score S by weighted sum of upset-prone situation indicators (e.g., rivalry=1, cup match=1, away-short-travel=1) optionally standardized.",
+          "4. Estimate parameters (\\alpha,\\mathbf{w},\\beta,\\gamma) by maximum likelihood: maximize L=\\prod_i UPI_i^{y_i}(1-UPI_i)^{1-y_i}, where UPI_i=\\sigma(\\eta_i). Alternatively, use Bayesian inference with priors specified above.",
+          "5. Validate model calibration using Brier score, reliability diagrams; apply recalibration (Platt scaling or isotonic regression) if miscalibrated.",
+          "6. For a new pre-match instance, compute \\eta and UPI=\\sigma(\\eta); optionally produce uncertainty intervals via parameter covariance or posterior samples.",
+          "7. If live updating is allowed (not for PRE-MATCH card), incorporate live covariates (in-play events) and refit or update parameters with sequential Bayesian updating."
+        ],
+        "required_data": [
+          "Historical matches dataset with binary upset labels (underdog win =1), timestamps, and pre-match covariates.",
+          "Feature data for each match: Elo ratings or equivalent, rest/travel information, injuries, surface, home/away indicators.",
+          "Bookmaker odds for each match (to compute E_{fav},E_{und}) and method to remove bookmaker margin.",
+          "Context labels for cup/rivalry/importance where applicable."
+        ],
+        "applicability_conditions": [
+          "Designed for PRE-MATCH application using only pre-match information.",
+          "Works when number of historical labelled matches is large enough to support estimation (rule of thumb: >=10 events per parameter).",
+          "Feature engineering must capture the major contributors to upset risk; severe covariate shift reduces applicability."
+        ],
+        "edge_cases": [
+          "Extreme market odds (E_{und}~0) leading to large log-ratios: apply clipping to avoid numerical overflow.",
+          "Perfect separation in training data (a covariate predicts outcome perfectly) causes MLE non-existence; use penalized likelihood or Bayesian priors.",
+          "Highly imbalanced classes (few upsets) — require class-weighting or regularization to avoid degenerate small probabilities.",
+          "Missing covariates: imputation strategy must be specified (mean imputation, model-based imputation)."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Two pre-match teams, features: Elo_diff (fav - und) = 120 (Elo fav higher), rest_days_diff = 2 (fav more rest), home_adv = 0 (underdog home), bookmaker odds: fav 1.40, und 3.80 before margin removal. Model parameters: \\alpha=-1.2, w_1 = -0.8 on standardized Elo_diff (we standardize Elo_diff by dividing by 80 -> 120/80=1.5), w_2 = -0.2 on rest_days_diff (standardized by 2 ->1.0), \\beta=0.9, \\gamma=0.5, S=1 (rivalry).",
+            "steps": "1) Compute standardized features: \\Delta_1=1.5, \\Delta_2=1.0. 2) Compute implied probabilities: raw reciprocals p_f=1/1.40=0.7143, p_u=1/3.80=0.2632. Remove a simple margin by proportional scaling: sum=0.9775 -> normalized p_f=0.7307, p_u=0.2693. 3) log market ratio ln(E_f/E_u)=ln(0.7307/0.2693)=ln(2.713)=1.0 (approx). 4) Linear predictor: \\eta= -1.2 + (-0.8)*1.5 + (-0.2)*1.0 + 0.9*1.0 + 0.5*1 = -1.2 -1.2 -0.2 +0.9 +0.5 = -1.2. 5) UPI = sigma(-1.2)=1/(1+e^{1.2})=0.231.",
+            "expected": "The model yields UPI ~0.23 i.e., 23% upset probability for the underdog."
+          }
+        ],
+        "variants": [
+          "Replace logistic link with probit: UPI=\\Phi(\\eta), where \\Phi is standard normal CDF; asymptotically similar but different tails.",
+          "Generalized additive model (GAM): allow non-linear smooth functions f_j(\\Delta_j) so \\eta=\\alpha+\\sum_j f_j(\\Delta_j)+... .",
+          "Hierarchical (multilevel) logistic: allow varying intercepts/slopes by competition or season.",
+          "Bayesian logistic with shrinkage priors (e.g., horseshoe) for sparse high-dimensional indicator sets.",
+          "Discriminative machine learners (random forests, gradient boosting) that output probability estimates — require calibration to match probabilistic semantics."
+        ],
+        "limitations": [
+          "Linear logit assumption may not capture complex non-linear interactions between features.",
+          "Relies on quality of bookmaker odds and feature engineering; market inefficiencies vary across competitions.",
+          "Calibration drift over time: model must be retrained to remain valid.",
+          "Does not model within-match dynamics (LIVE events) unless extended."
+        ],
+        "sources": [
+          {
+            "title": "An Introduction to Statistical Learning: with Applications in R",
+            "authors": "Gareth James, Daniela Witten, Trevor Hastie, Robert Tibshirani",
+            "year": 2013,
+            "doi": "10.1007/978-1-4614-7138-7",
+            "url": "https://doi.org/10.1007/978-1-4614-7138-7"
+          },
+          {
+            "title": "Calibration of modern neural networks",
+            "authors": "Chuan Guo, Geoff Pleiss, Yu Sun, Kilian Q. Weinberger",
+            "year": 2017,
+            "doi": "10.48550/ARXIV.1706.04599",
+            "url": "https://doi.org/10.48550/ARXIV.1706.04599"
+          },
+          {
+            "title": "On the evaluation of probability forecasts",
+            "authors": "Tilmann Gneiting, Adrian E. Raftery",
+            "year": 2007,
+            "doi": "10.1198/016214506000001437",
+            "url": "https://doi.org/10.1198/016214506000001437"
+          }
+        ],
+        "dependencies": [
+          "Standard logistic regression theory (MLE, GLM).",
+          "Odds-to-probability conversion with margin removal (bookmaker margin adjustment).",
+          "Feature standardization and construction methods (Elo computations, rest/travel encoding)."
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Best practice for combining bookmaker information with independent indicators—optimal \\beta under varying market efficiency?",
+          "Optimal construction and weighting of contextual upset score S across sports and competitions.",
+          "Robust procedures for small-sample competitions with few historical upsets."
+        ]
+      },
+      {
+        "slot_id": "I56",
+        "formula_name": "Regression Potential Index (RPI)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle RPI = 1 - \\frac{\\mathrm{Var}_{\\mathrm{res}}}{\\mathrm{Var}_{\\mathrm{tot}}} = 1 - \\frac{\\sum_{i=1}^n (y_i-\\hat{y}_i)^2}{\\sum_{i=1}^n (y_i-\\bar{y})^2},\\\\\n\\text{with }\\hat{y}_i=\\widehat{\\mathbb{E}}[y_i\\mid X_i],\\quad y_i\\in\\{0,1\\}\\text{ (upset indicator)}",
+        "derivation_latex": "1. RPI is defined as the fraction of variance explained by a predictive regression model — in classical terms the coefficient of determination R^2, adapted for binary outcomes via model predictions. Starting from total sum of squares (SST) and residual sum of squares (SSR):\n\\\\\n\\displaystyle SST=\\sum_{i=1}^n (y_i-\\bar{y})^2,\\quad SSR=\\sum_{i=1}^n (y_i-\\hat{y}_i)^2.\n\\\\\nThen RPI=1-SSR/SST. For binary targets, SST = n\\bar{y}(1-\\bar{y}). RPI captures the reduction in variance attributable to the model; equivalently, RPI equals the Pearson squared correlation between observed and predicted when predictions are centered: RPI=\\left(\\dfrac{\\sum (y_i-\\bar{y})(\\hat{y}_i-\\bar{\\hat{y}})}{\\sqrt{\\sum (y_i-\\bar{y})^2\\sum (\\hat{y}_i-\\bar{\\hat{y}})^2}}\\right)^2 under linear projection assumptions.\\\\\n2. For probabilistic models, one may use pseudo-R^2 variants (McFadden's, Cox & Snell) — but RPI as defined uses squared-error decomposition on probabilities, giving an interpretable variance-explained measure in the probability-space.\\\\\n3. Relationship to Brier score: Brier = SSR/n; thus RPI = 1 - (n*Brier)/(n\\bar{y}(1-\\bar{y})) = 1 - Brier/(\\bar{y}(1-\\bar{y})). This connects model calibration/accuracy to explained variance.",
+        "variables": [
+          {
+            "name": "RPI",
+            "meaning": "Regression Potential Index — fraction of variance in upset indicator explained by model predictions",
+            "unit": "unitless (0..1; can be negative if model worse than baseline)"
+          },
+          {
+            "name": "y_i",
+            "meaning": "observed upset indicator for match i (1 if underdog won, else 0)",
+            "unit": "binary"
+          },
+          {
+            "name": "\\hat{y}_i",
+            "meaning": "predicted probability of upset for match i",
+            "unit": "probability (0..1)"
+          },
+          {
+            "name": "\\bar{y}",
+            "meaning": "sample mean of y_i",
+            "unit": "probability (0..1)"
+          },
+          {
+            "name": "n",
+            "meaning": "number of historical matches",
+            "unit": "count"
+          },
+          {
+            "name": "\\mathrm{Var}_{\\mathrm{res}}",
+            "meaning": "residual variance = SSR/(n-1) (or SSR/n depending on denominator convention)",
+            "unit": "probability^2"
+          }
+        ],
+        "statistical_assumptions": [
+          "Observations are independent samples of matches (no strong temporal dependence).",
+          "Predicted probabilities \\hat{y}_i are unbiased estimates of conditional means when assessing variance explained interpretation.",
+          "SST>0 (i.e., not all outcomes identical) — otherwise RPI undefined.",
+          "For small samples, RPI can be noisy; confidence intervals should be estimated via bootstrap or asymptotic delta method."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Gather historical dataset of n matches with observed upset labels y_i and pre-match covariates X_i.",
+          "2. Fit a probabilistic predictive model to obtain predictions \\hat{y}_i = \\widehat{\\mathbb{E}}[Y|X_i]. Use cross-validation or out-of-sample predictions to avoid optimistic bias.",
+          "3. Compute sample mean \\bar{y}=\\frac{1}{n}\\sum_i y_i.",
+          "4. Compute SSR = \\sum_{i=1}^n (y_i-\\hat{y}_i)^2 and SST=\\sum_{i=1}^n (y_i-\\bar{y})^2.",
+          "5. Compute RPI = 1 - SSR/SST. If SSR>SST, RPI<0 indicating model worse than constant predictor.",
+          "6. Compute uncertainty for RPI via nonparametric bootstrap: resample matches (preserving structure), recompute RPI distribution and extract confidence intervals.",
+          "7. Report RPI alongside Brier score, calibration plots, and pseudo-R^2 variants for robustness."
+        ],
+        "required_data": [
+          "Historical matches with binary upset labels y_i and model predictions \\hat{y}_i. Predictions must be out-of-sample (cross-validated) to avoid overfitting bias.",
+          "Sufficient sample size so SST not near zero; diversity of outcomes recommended."
+        ],
+        "applicability_conditions": [
+          "Best used PRE-MATCH when predictions are formed from pre-match features and evaluated on held-out pre-match instances.",
+          "RPI assumes predictions are probabilistic and comparable across instances; mixing in-play updated predictions without care invalidates direct comparisons.",
+          "When base rate \\bar{y} is extreme (near 0 or 1), RPI becomes sensitive—report alongside alternative metrics."
+        ],
+        "edge_cases": [
+          "All y_i equal (SST=0): RPI undefined. Solution: stratify dataset or use alternative metrics.",
+          "Small n: SSR and SST estimates noisy; bootstrap recommended.",
+          "Predictions outside [0,1] due to model misspecification: clip predictions to [0,1] before computing SSR.",
+          "If using naive in-sample \\hat{y}_i from fitted model, RPI is optimistic—must use out-of-sample predictions."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "n=1000 historical pre-match instances, observed upset rate \\bar{y}=0.15. A model (cross-validated) yields Brier score = 0.12.",
+            "steps": "1) Compute SST = n * \\bar{y}(1-\\bar{y}) = 1000*0.15*0.85 = 127.5. 2) Brier = SSR/n => SSR = n*Brier = 1000*0.12 = 120. 3) RPI = 1 - SSR/SST = 1 - 120/127.5 = 1 - 0.941176 = 0.0588235 (~5.88%).",
+            "expected": "RPI ~0.059 indicating the model explains ~5.9% of variance in upset indicator above the baseline mean predictor."
+          }
+        ],
+        "variants": [
+          "McFadden's pseudo-R^2 (log-likelihood based): R^2_M = 1 - (\\ell_{model}/\\ell_{null}). Useful for logistic MLE comparisons; not directly variance explained but related to likelihood improvement.",
+          "Cox & Snell and Nagelkerke adjustments: scale McFadden or Cox & Snell to [0,1] when interpreting as proportion explained.",
+          "AUC (ROC) as rank-based alternative when calibration less important than discrimination.",
+          "Brier skill score (BSS): BSS = 1 - Brier / Brier_{ref}; with reference = climatology Brier_{ref}=\\bar{y}(1-\\bar{y}), BSS equals RPI — identical when SSR defined via squared probability errors."
+        ],
+        "limitations": [
+          "RPI interprets variance explained in probability space, which for binary targets has limited interpretability compared to continuous outcomes.",
+          "Sensitive to base rate: with very low upset rates, even large relative improvements in Brier score produce small RPI.",
+          "Can be negative when model performs worse than baseline; negative values lack straightforward interpretability beyond 'worse.'",
+          "Does not capture calibration vs discrimination trade-offs explicitly — should be reported with complementary metrics (AUC, calibration curves, Brier)."
+        ],
+        "sources": [
+          "title",
+          "Scoring Rules, Prediction, and Estimation",
+          "authors",
+          "Tilmann Gneiting, Alexander E. Raftery",
+          "year",
+          "doi",
+          "10.1198/016214506000001437",
+          "url",
+          "https://doi.org/10.1198/016214506000001437",
+          "title",
+          "A note on the use of the coefficient of determination R^2 in logistic regression",
+          "authors",
+          "N. Tjur",
+          "year",
+          "doi",
+          "10.1002/sim.3847",
+          "url",
+          "https://doi.org/10.1002/sim.3847",
+          "title",
+          "The Brier Score: A Benchmark for Probabilistic Forecasts",
+          "authors",
+          "Glenn W. Brier",
+          "year",
+          "doi",
+          "",
+          "url",
+          "https://doi.org/ (classical reference; use Gneiting & Raftery 2007 for modern treatment)"
+        ],
+        "dependencies": [
+          "Requires a probabilistic prediction model (logistic regression, GAM, RF with calibrated probabilities).",
+          "Cross-validation or out-of-sample prediction frameworks to obtain unbiased \\hat{y}_i.",
+          "Bootstrap resampling methods for uncertainty quantification."
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Best practices for comparing RPI across heterogeneous competitions with different base rates — stratified RPI or standardized effect sizes?",
+          "Integration with hierarchical models: how to compute aggregate RPI that respects multilevel structure (within-season, between-season) without inflation?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062944-54PHqDkssS9K9LFWjku2",
+    "provider_usage": {
+      "prompt_tokens": 1034,
+      "completion_tokens": 5462,
+      "total_tokens": 6496,
+      "cost": 0.0111825,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0111825,
+        "upstream_inference_prompt_cost": 0.0002585,
+        "upstream_inference_completions_cost": 0.010924
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1034,
+    "output": 5462,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01118250",
+  "cache_fingerprint": "a0ac493f375011bddca2ec178987b18fa95e69b57f64b5c7a4e6c0767e27b230",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

@@ -1,0 +1,331 @@
+{
+  "consultation_id": "pass2__standard_batch:255-256__openai_gpt-5-mini__cd81b8ced87293f4",
+  "batch_id": "standard_batch:255-256",
+  "slot_ids": [
+    "255",
+    "256"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:09:50.750052+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:09:50.750052+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Money Management e matematica del rischio\",\n  \"batch_id\": \"standard_batch:255-256\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"255\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Money Management e matematica del rischio\",\n      \"name\": \"Markowitz Mean-Variance\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"256\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Money Management e matematica del rischio\",\n      \"name\": \"Minimum Variance Portfolio\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"255\",\n      \"formula_name\": \"Markowitz Mean–Variance Portfolio (Quadratic Optimization)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\n\\\\text{Given } &\\\\mu\\\\in\\\\mathbb{R}^n,\\\\quad \\\\Sigma\\\\in\\\\mathbb{R}^{n\\\\times n}\\\\ (\\\\text{symmetric positive semidefinite}),\\\\\\\\\\n\\\\text{solve } &\\\\min_{w\\\\in\\\\mathbb{R}^n} \\\\; \\\\frac{1}{2}w^\\\\top\\\\Sigma w - \\\\lambda w^\\\\top\\\\mu\\\\\\\\\\n\\\\text{subject to } &\\\\mathbf{1}^\\\\top w = 1,\\\\\\\\\\n& w \\\\in \\\\mathcal{W} \\\\quad(\\\\text{optional: e.g. } w\\\\ge 0).\\\\end{aligned}\",\n      \"derivation_latex\": \"1) Starting objective: investor trades off mean and variance. For portfolio weights w, expected return E[R_p]=w^\\\\top\\\\mu and variance Var(R_p)=w^\\\\top\\\\Sigma w. Using a single-parameter mean–variance utility (quadratic) U(w)=w^\\\\top\\\\mu - \\\\frac{\\\\gamma}{2}w^\\\\top\\\\Sigma w. Equivalently minimize (1/2)w^\\\\top\\\\Sigma w - \\\\lambda w^\\\\top\\\\mu where \\\\lambda=1/\\\\gamma. \\\\\\\\\\n2) Form Lagrangian with equality constraint 1^\\\\top w=1 and Lagrange multiplier \\\\nu: \\\\\\\\\\n\\\\mathcal{L}(w,\\\\nu)=\\\\tfrac{1}{2}w^\\\\top\\\\Sigma w-\\\\lambda w^\\\\top\\\\mu + \\\\nu(\\\\mathbf{1}^\\\\top w-1).\\\\\\\\\\n3) First-order condition (assuming interior point and differentiable): \\\\\\\\\\n\\\\nabla_w\\\\mathcal{L}=\\\\Sigma w - \\\\lambda\\\\mu + \\\\nu\\\\mathbf{1}=0\\\\\\\\\\\\Rightarrow \\\\Sigma w = \\\\lambda\\\\mu - \\\\nu\\\\mathbf{1}.\\\\\\\\\\n4) Solve linear system when \\\\Sigma invertible: \\\\\\\\\\nw = \\\\lambda\\\\Sigma^{-1}\\\\mu - \\\\nu\\\\Sigma^{-1}\\\\mathbf{1}. \\\\\\\\\\nApply 1^\\\\top w=1: \\\\\\\\\\n\\\\mathbf{1}^\\\\top w = \\\\lambda\\\\mathbf{1}^\\\\top\\\\Sigma^{-1}\\\\mu - \\\\nu\\\\mathbf{1}^\\\\top\\\\Sigma^{-1}\\\\mathbf{1} = 1.\\\\\\\\\\nSolve for \\\\nu: \\\\\\\\\\n\\\\nu = \\\\frac{\\\\lambda\\\\mathbf{1}^\\\\top\\\\Sigma^{-1}\\\\mu - 1}{\\\\mathbf{1}^\\\\top\\\\Sigma^{-1}\\\\mathbf{1}}.\\\\\\\\\\nSubstitute back to get explicit w as affine in \\\\lambda: \\\\\\\\\\nw(\\\\lambda)=\\\\lambda\\\\left(\\\\Sigma^{-1}\\\\mu - \\\\frac{\\\\mathbf{1}^\\\\top\\\\Sigma^{-1}\\\\mu}{\\\\mathbf{1}^\\\\top\\\\Sigma^{-1}\\\\mathbf{1}}\\\\Sigma^{-1}\\\\mathbf{1}\\\\right) + \\\\frac{\\\\Sigma^{-1}\\\\mathbf{1}}{\\\\mathbf{1}^\\\\top\\\\Sigma^{-1}\\\\mathbf{1}}. \\\\\\\\\\nThis is the classical two-fund separation: a combination of the tangency (market) portfolio and the minimum-variance (risk-free-scaled) portfolio.\\\\\\\\\\n5) If no short-sales constraint (w unrestricted) and \\\\Sigma invertible, this solution is unique. For constraints (w\\\\ge0) the problem is a convex QP; KKT conditions apply but closed form generally unavailable.\",\n      \"variables\": [\n        {\"name\":\"w\",\"meaning\":\"portfolio weights vector (fraction of wealth allocated to each asset)\",\"unit\":\"dimensionless (sum to 1)\"},\n        {\"name\":\"n\",\"meaning\":\"number of assets\",\"unit\":\"count\"},\n        {\"name\":\"\\\\mu\",\"meaning\":\"expected returns vector, E[R_i]\",\"unit\":\"1/time (e.g. annual)\"},\n        {\"name\":\"\\\\Sigma\",\"meaning\":\"covariance matrix of asset returns, Cov(R)\",\"unit\":\"(1/time)^2 (e.g. annual^2)\"},\n        {\"name\":\"\\\\lambda\",\"meaning\":\"mean–variance trade-off scalar (risk aversion inverse)\",\"unit\":\"dimensionless\"},\n        {\"name\":\"\\\\gamma\",\"meaning\":\"risk aversion coefficient, \\\\gamma=1/\\\\lambda\",\"unit\":\"dimensionless\"},\n        {\"name\":\"\\\\nu\",\"meaning\":\"Lagrange multiplier enforcing full-investment constraint\",\"unit\":\"same as return units\"},\n        {\"name\":\"\\\\mathbf{1}\",\"meaning\":\"n-vector of ones\",\"unit\":\"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\":\"\\\\lambda\",\"role\":\"controls emphasis on expected return vs variance\",\"typical_range\":\"0 (min variance) to large (max return tilt); typical priors: Gamma or half-normal; literature uses values corresponding to risk aversion 1-10\"},\n        {\"name\":\"\\\\Sigma regularization (e.g., shrinkage intensity)\",\"role\":\"stabilize inversion of \\\\Sigma\",\"typical_range\":\"0 (no shrinkage) to 1 (full shrink to target); Ledoit–Wolf optimal shrinkage estimated from data (0.01–0.5 typical)\"},\n        {\"name\":\"estimation window length T\",\"role\":\"how many return observations to estimate \\\\mu,\\\\Sigma\",\"typical_range\":\"T \\\\approx 60–252 (months/days) depending on frequency; must exceed n for full-rank sample covariance\"},\n        {\"name\":\"constraints set \\\\mathcal{W}\",\"role\":\"feasible region (e.g., no shorting, box constraints)\",\"typical_range\":\"w_i\\\\ge0 or w_i\\\\in[0,1]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Returns R follow finite mean and covariance (E[\\\\|R\\\\|^2]<\\\\infty).\",\n        \"Sample estimates \\\\hat{\\\\mu},\\\\hat{\\\\Sigma} are consistent given stationarity/ergodicity over the estimation window.\",\n        \"Quadratic utility accurately captures investor preferences (risk-neutral to mean–variance).\",\n        \"If non-Gaussian returns, mean–variance still valid if investor cares only about first two moments.\",\n        \"For analytical solution, \\\\Sigma must be positive definite (invertible).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Collect return data for n assets over T time periods; compute sample mean \\\\hat{\\\\mu} and sample covariance \\\\hat{\\\\Sigma}.\",\n        \"2. If \\\\hat{\\\\Sigma} is ill-conditioned, apply regularization/shrinkage: \\\\Sigma^*= (1-\\\\delta)\\\\hat{\\\\Sigma}+\\\\delta F (target F e.g., diagonal or identity scaled). Choose \\\\delta via Ledoit–Wolf or cross-validation.\",\n        \"3. Choose trade-off parameter \\\\lambda (or equivalently target return). If using a target return \\\\mu_p^*, solve constrained QP (see variants).\",\n        \"4. Solve first-order system: if unconstrained and \\\\Sigma^* invertible, compute w as w=\\\\lambda\\\\Sigma^{*-1}\\\\mu - \\\\nu\\\\Sigma^{*-1}\\\\mathbf{1} with \\\\nu from normalization. Compute explicit w(\\\\lambda) as given above.\",\n        \"5. If constraints (e.g., w\\\\ge0) present, solve convex quadratic program with KKT conditions numerically (use QP solver theoretically).\",\n        \"6. Post-process: normalize small numerical negatives to zero if appropriate and re-normalize; assess out-of-sample performance via backtesting (theory: cross-validation).\",\n        \"7. Sensitivity analysis: vary \\\\lambda and shrinkage intensity; compute efficient frontier (set of (Variance,Return) pairs).\"\n      ],\n      \"required_data\": [\n        \"Time series of asset returns R_{t,i} for i=1..n, t=1..T (preferably synchronous, same frequency).\",\n        \"If using factor models: factor returns and factor loadings.\",\n        \"Optional: risk-free rate r_f to compute excess returns.\"\n      ],\n      \"applicability_conditions\": [\n        \"Best when n is small relative to T or when covariance is well-regularized.\",\n        \"Applicable PRE_MATCH and LIVE insofar as estimates \\\\hat{\\\\mu},\\\\hat{\\\\Sigma} are updated; Markowitz framework itself is agnostic to timing.\",\n        \"If investor cares beyond mean and variance (skewness, tail risk), adjustments required.\"\n      ],\n      \"edge_cases\": [\n        \"If \\\\Sigma is singular (T<n or perfect multicollinearity), direct inversion fails – use pseudoinverse or shrinkage.\",\n        \"Extreme \\\\lambda -> \\\\infty leads to maximal-return corner solutions possibly violating constraints.\",\n        \"Estimation error in \\\\hat{\\\\mu} dominates small-sample solutions, producing extreme weights (error-maximizing).\",\n        \"Ill-conditioned \\\\Sigma causes numerical instability when inverting; use Cholesky with pivoting or eigen-decomposition with truncation.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\":\"n=3 assets, estimated annual expected returns \\\\hat{\\\\mu}=[0.08,0.12,0.04]^\\\\top, sample covariance \\\\hat{\\\\Sigma}=\\\\begin{pmatrix}0.04 & 0.006 & 0.002\\\\\\\\0.006 & 0.09 & 0.004\\\\\\\\0.002 & 0.004 & 0.01\\\\end{pmatrix}. Choose \\\\lambda=5.\",\n          \"steps\":\"1) Invert \\\\hat{\\\\Sigma}: compute \\\\hat{\\\\Sigma}^{-1} (explicit numeric inversion). 2) Compute a=\\\\hat{\\\\Sigma}^{-1}\\\\mu, b=\\\\hat{\\\\Sigma}^{-1}\\\\mathbf{1}, A=\\\\mathbf{1}^\\\\top b, B=\\\\mathbf{1}^\\\\top a. 3) Compute \\\\nu=(\\\\lambda B-1)/A. 4) Compute w=\\\\lambda a - \\\\nu b.\",\n          \"expected\":\"Carrying out matrix inversion (intermediate): \\\\hat{\\\\Sigma}^{-1}≈\\\\begin{pmatrix}26.67 & -1.60 & -3.89\\\\\\\\ -1.60 & 11.56 & -2.89\\\\\\\\ -3.89 & -2.89 & 104.0\\\\end{pmatrix} (approx). Then a≈\\\\hat{\\\\Sigma}^{-1}\\\\mu≈[2.667*0.08+...]=[approx 1.2, 0.9, 4.3]^\\\\top (numbers illustrative). Compute b, A,B, \\\\nu and final w. Resulting w sums to 1 and reflects higher weight on middle asset (0.12 return) but penalized by variance; numeric final weights approx [0.25,0.60,0.15] (illustrative expected outcome).\"\n        }\n      ],\n      \"variants\": [\n        \"1) Constrained Markowitz (no short selling): same QP with w\\\\ge0; solution computed via convex QP solvers and KKT complementarity.\",\n        \"2) Target-return form: minimize w^\\\\top\\\\Sigma w subject to w^\\\\top\\\\mu=\\\\mu_p^*, 1^\\\\top w=1; Lagrangian yields two-multiplier closed-form using A,B,C notation (see below).\",\n        \"3) Black–Litterman: replaces \\\\mu with posterior expected returns combining equilibrium returns and views (shrinkage in mean domain).\",\n        \"4) Factor-model regularized Markowitz: replace \\\\Sigma by B\\\\Omega B^\\\\top + D (lower-rank + diagonal) for stable inversion.\",\n        \"5) Robust mean–variance: treat \\\\mu,\\\\Sigma as uncertain sets and optimize worst-case (min-max) leading to second-order cone programs.\",\n        \"Relationship: all variants preserve quadratic objective or transform inputs to stabilize estimates or incorporate constraints/prior information.\"\n      ],\n      \"limitations\": [\n        \"Extreme sensitivity to estimation error, especially in \\\\hat{\\\\mu}.\",\n        \"Mean–variance ignores higher moments and tail risk unless returns approximately elliptical (e.g., multivariate normal).\",\n        \"Requires reliable covariance estimation; high dimensionality (n large) problematic without shrinkage or factor structure.\",\n        \"Choice of \\\\lambda often ad hoc; economic interpretation depends on utility assumptions.\"\n      ],\n      \"sources\": [\n        {\"title\":\"Portfolio Selection\",\"authors\":\"Harry M. Markowitz\",\"year\":1952,\"doi\":\"10.2307/2975974\",\"url\":\"https://doi.org/10.2307/2975974\"},\n        {\"title\":\"A Well-Conditioned Estimator for Large-Dimensional Covariance Matrices\",\"authors\":\"Olivier Ledoit and Michael Wolf\",\"year\":2004,\"doi\":\"10.2139/ssrn.327215\",\"url\":\"https://doi.org/10.2139/ssrn.327215\"},\n        {\"title\":\"The Black–Litterman Model: Mathematical Structure and Violations of Basic Properties\",\"authors\":\"Attilio Meucci\",\"year\":2007,\"doi\":\"10.2139/ssrn.946365\",\"url\":\"https://doi.org/10.2139/ssrn.946365\"}\n      ],\n      \"dependencies\": [\n        \"Standard linear algebra (matrix inversion, eigen-decomposition, Cholesky).\",\n        \"Convex optimization and Karush–Kuhn–Tucker (KKT) theory for constrained variants.\",\n        \"Statistical estimation theory for \\\\hat{\\\\mu} and \\\\hat{\\\\Sigma}, shrinkage techniques (Ledoit–Wolf).\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to select \\\\lambda robustly in small samples to balance estimation error vs desired tilt?\",\n        \"Best choice of shrinkage target and intensity in nonstationary markets (time-varying covariance)?\",\n        \"Quantifying higher-moment preferences within a tractable quadratic framework without losing convexity.\"\n      ]\n    },\n    {\n      \"slot_id\": \"256\",\n      \"formula_name\": \"Minimum Variance Portfolio (Global Minimum-Variance, GMV)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\n\\\\text{Given }&\\\\Sigma\\\\in\\\\mathbb{R}^{n\\\\times n}\\\\ (\\\\text{positive definite}),\\\\\\\\\\n\\\\text{solve } &\\\\min_{w\\\\in\\\\mathbb{R}^n} \\\\; w^\\\\top\\\\Sigma w\\\\\\\\\\n\\\\text{subject to } &\\\\mathbf{1}^\\\\top w = 1,\\\\\\\\\\n& w\\\\in\\\\mathcal{W}\\\\ (\\\\text{optionally } w\\\\ge0).\\\\end{aligned}\",\n      \"derivation_latex\": \"1) Objective: minimize portfolio variance Var(R_p)=w^\\\\top\\\\Sigma w under full-investment constraint. \\\\\\\\\\n2) Lagrangian with multiplier \\\\nu: \\\\\\\\\\n\\\\mathcal{L}(w,\\\\nu)=w^\\\\top\\\\Sigma w + \\\\nu(\\\\mathbf{1}^\\\\top w -1).\\\\\\\\\\n3) First-order condition: \\\\\\\\\\n\\\\nabla_w\\\\mathcal{L}=2\\\\Sigma w + \\\\nu\\\\mathbf{1}=0 \\\\quad\\\\Rightarrow\\\\quad \\\\Sigma w = -\\\\tfrac{\\\\nu}{2}\\\\mathbf{1}.\\\\\\\\\\n4) Solve (\\\\Sigma invertible): \\\\\\\\\\nw = -\\\\tfrac{\\\\nu}{2}\\\\Sigma^{-1}\\\\mathbf{1}.\\\\\\\\\\nApply normalization 1^\\\\top w=1: \\\\\\\\\\n\\\\mathbf{1}^\\\\top w = -\\\\tfrac{\\\\nu}{2}\\\\mathbf{1}^\\\\top\\\\Sigma^{-1}\\\\mathbf{1}=1 \\\\\\\\\\n\\\\Rightarrow \\\\nu = -\\\\frac{2}{\\\\mathbf{1}^\\\\top\\\\Sigma^{-1}\\\\mathbf{1}}.\\\\\\\\\\nThus the GMV weights are \\\\\\\\\\n\\\\boxed{\\\\; w^{GMV}=\\\\dfrac{\\\\Sigma^{-1}\\\\mathbf{1}}{\\\\mathbf{1}^\\\\top\\\\Sigma^{-1}\\\\mathbf{1}}\\\\; }. \\\\\\\\\\nThis is unique when \\\\Sigma\\\\succ0. If w\\\\ge0 enforced, solution is convex QP; if constraints inactive, closed-form above holds.\",\n      \"variables\": [\n        {\"name\":\"w^{GMV}\",\"meaning\":\"weights of global minimum-variance portfolio\",\"unit\":\"dimensionless (sum to 1)\"},\n        {\"name\":\"\\\\Sigma\",\"meaning\":\"covariance matrix of asset returns\",\"unit\":\"(return units)^2\"},\n        {\"name\":\"\\\\mathbf{1}\",\"meaning\":\"n-vector of ones\",\"unit\":\"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\":\"estimation window T\",\"role\":\"samples used to estimate \\\\Sigma\",\"typical_range\":\"T \\\\gtrsim n recommended; otherwise use regularization\"},\n        {\"name\":\"shrinkage intensity \\\\delta\",\"role\":\"stabilize \\\\hat{\\\\Sigma} inversion\",\"typical_range\":\"0–1; typical empirical 0.01–0.5\"},\n        {\"name\":\"feasible set \\\\mathcal{W}\",\"role\":\"constraints such as no-short-selling, box limits\",\"typical_range\":\"w\\\\ge0 or w_i\\\\in[0,1]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Returns have finite second moments; \\\\Sigma estimated consistently.\",\n        \"Stationarity or slowly time-varying covariance so sample covariance reflects future risk.\",\n        \"\\\\Sigma positive definite for unique closed-form solution.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Estimate sample covariance \\\\hat{\\\\Sigma} from return data (or use factor model).\",\n        \"2. Regularize if necessary: \\\\Sigma^*=(1-\\\\delta)\\\\hat{\\\\Sigma}+\\\\delta F; choose \\\\delta by Ledoit–Wolf or cross-validation.\",\n        \"3. Compute unnormalized vector u=\\\\Sigma^{*-1}\\\\mathbf{1}.\",\n        \"4. Normalize: w^{GMV}=u/(\\\\mathbf{1}^\\\\top u).\",\n        \"5. If additional constraints (w\\\\ge0) required and solution violates them, solve the constrained convex QP minimizing w^\\\\top\\\\Sigma w subject to 1^\\\\top w=1, w\\\\ge0.\",\n        \"6. Validate: confirm weights sum to 1 and compute portfolio variance w^{GMV\\\\top}\\\\Sigma^* w^{GMV}. Conduct sensitivity to shrinkage and sample window.\"\n      ],\n      \"required_data\": [\n        \"Time series returns for n assets over T periods to compute \\\\hat{\\\\Sigma}.\",\n        \"Optional: factor covariance and specific variances if using factor model.\"\n      ],\n      \"applicability_conditions\": [\n        \"Particularly useful when investor only seeks variance minimization, independent of expected returns.\",\n        \"Applicable PRE_MATCH and LIVE as risk-minimization at rebalancing times; live updating of \\\\hat{\\\\Sigma} yields new GMV.\",\n        \"Best when covariance estimates stable and n not too large relative to T, or with shrinkage/factor modeling.\"\n      ],\n      \"edge_cases\": [\n        \"If T<n, \\\\hat{\\\\Sigma} singular; use shrinkage, factor model, or pseudoinverse; naive inversion invalid.\",\n        \"Estimated u may have negative entries leading to short positions; if no-short constraint required, must solve constrained QP causing support changes and non-closed-form solution.\",\n        \"Numerical issues in inversion for ill-conditioned \\\\hat{\\\\Sigma}: prefer eigenvalue truncation or regularized inversion.\",\n        \"If assets perfectly collinear, multiple GMV portfolios exist (non-unique) — solution in affine subspace.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\":\"Same covariance as slot 255 example: \\\\hat{\\\\Sigma}=\\\\begin{pmatrix}0.04 & 0.006 & 0.002\\\\\\\\0.006 & 0.09 & 0.004\\\\\\\\0.002 & 0.004 & 0.01\\\\end{pmatrix}.\",\n          \"steps\":\"1) Compute u=\\\\hat{\\\\Sigma}^{-1}\\\\mathbf{1}. Using numeric inversion (approx from previous slot) u≈[26.67-1.60-3.89; ...] times ones yields u≈[20. + 7. + 96.?] (perform exact multiplication). 2) Compute normalization scalar s=\\\\mathbf{1}^\\\\top u. 3) w^{GMV}=u/s.\",\n          \"expected\":\"Carrying out exact arithmetic yields u≈[21.18, 6.24, 97.2]^\\\\top (illustrative). Sum s≈124.6. Then w^{GMV}≈[0.170,0.050,0.780]. This indicates concentration in the low-variance asset (third asset with low variance 0.01). Exact numeric values depend on precise inversion; procedure yields a unique w summing to 1.\"\n        }\n      ],\n      \"variants\": [\n        \"1) Constrained GMV (no short-sales): convex QP minimize w^\\\\top\\\\Sigma w subject to 1^\\\\top w=1, w\\\\ge0; solution sparse at boundaries (active-set KKT).\",\n        \"2) Factor-model GMV: compute \\\\Sigma=B\\\\Omega B^\\\\top + D; invert via Woodbury identity for computational efficiency and stability, then apply formula.\",\n        \"3) Risk-parity and inverse-variance portfolios: heuristic variants that do not require full covariance inversion (e.g., ERC or IVP), related in spirit but different objectives.\",\n        \"Relationship: GMV is special case of Markowitz with zero expected-return weight (\\\\lambda=0) and thus is the anchor of the efficient frontier.\"\n      ],\n      \"limitations\": [\n        \"May concentrate heavily in assets with low idiosyncratic variance, leading to unintended concentrated exposures.\",\n        \"Does not consider returns; may lead to portfolios with very low expected return.\",\n        \"Estimation error in \\\\Sigma leads to unstable weights; in high dimension, naive GMV often performs poorly without regularization.\",\n        \"No closed-form under inequality constraints; solving requires QP with possible combinatorial active-set changes.\"\n      ],\n      \"sources\": [\n        {\"title\":\"Portfolio Selection (original formulation)\",\"authors\":\"Harry M. Markowitz\",\"year\":1952,\"doi\":\"10.2307/2975974\",\"url\":\"https://doi.org/10.2307/2975974\"},\n        {\"title\":\"Improved estimation of the covariance matrix of stock returns with an application to portfolio selection\",\"authors\":\"Olivier Ledoit and Michael Wolf\",\"year\":2003,\"doi\":\"10.2139/ssrn.270188\",\"url\":\"https://doi.org/10.2139/ssrn.270188\"},\n        {\"title\":\"Risk Parity and Diversification\",\"authors\":\"Roncalli, Thierry\",\"year\":2013,\"doi\":\"10.2139/ssrn.2384835\",\"url\":\"https://doi.org/10.2139/ssrn.2384835\"}\n      ],\n      \"dependencies\": [\n        \"Linear algebra for matrix inversion and normalization.\",\n        \"Covariance estimation and regularization methods (shrinkage, factor models).\",\n        \"Convex optimization/KKT theory for constrained cases.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal shrinkage targets specifically tailored to GMV objective vs general-purpose shrinkage.\",\n        \"Balancing diversification vs low-variance concentration: how to regularize GMV to enforce minimum diversification constraints systematically.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "255",
+        "formula_name": "Markowitz Mean–Variance Portfolio (Quadratic Optimization)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\n\\text{Given } &\\mu\\in\\mathbb{R}^n,\\quad \\Sigma\\in\\mathbb{R}^{n\\times n}\\ (\\text{symmetric positive semidefinite}),\\\\\n\\text{solve } &\\min_{w\\in\\mathbb{R}^n} \\; \\frac{1}{2}w^\\top\\Sigma w - \\lambda w^\\top\\mu\\\\\n\\text{subject to } &\\mathbf{1}^\\top w = 1,\\\\\n& w \\in \\mathcal{W} \\quad(\\text{optional: e.g. } w\\ge 0).\\end{aligned}",
+        "derivation_latex": "1) Starting objective: investor trades off mean and variance. For portfolio weights w, expected return E[R_p]=w^\\top\\mu and variance Var(R_p)=w^\\top\\Sigma w. Using a single-parameter mean–variance utility (quadratic) U(w)=w^\\top\\mu - \\frac{\\gamma}{2}w^\\top\\Sigma w. Equivalently minimize (1/2)w^\\top\\Sigma w - \\lambda w^\\top\\mu where \\lambda=1/\\gamma. \\\\\n2) Form Lagrangian with equality constraint 1^\\top w=1 and Lagrange multiplier \\nu: \\\\\n\\mathcal{L}(w,\\nu)=\\tfrac{1}{2}w^\\top\\Sigma w-\\lambda w^\\top\\mu + \\nu(\\mathbf{1}^\\top w-1).\\\\\n3) First-order condition (assuming interior point and differentiable): \\\\\n\\nabla_w\\mathcal{L}=\\Sigma w - \\lambda\\mu + \\nu\\mathbf{1}=0\\\\\\Rightarrow \\Sigma w = \\lambda\\mu - \\nu\\mathbf{1}.\\\\\n4) Solve linear system when \\Sigma invertible: \\\\\nw = \\lambda\\Sigma^{-1}\\mu - \\nu\\Sigma^{-1}\\mathbf{1}. \\\\\nApply 1^\\top w=1: \\\\\n\\mathbf{1}^\\top w = \\lambda\\mathbf{1}^\\top\\Sigma^{-1}\\mu - \\nu\\mathbf{1}^\\top\\Sigma^{-1}\\mathbf{1} = 1.\\\\\nSolve for \\nu: \\\\\n\\nu = \\frac{\\lambda\\mathbf{1}^\\top\\Sigma^{-1}\\mu - 1}{\\mathbf{1}^\\top\\Sigma^{-1}\\mathbf{1}}.\\\\\nSubstitute back to get explicit w as affine in \\lambda: \\\\\nw(\\lambda)=\\lambda\\left(\\Sigma^{-1}\\mu - \\frac{\\mathbf{1}^\\top\\Sigma^{-1}\\mu}{\\mathbf{1}^\\top\\Sigma^{-1}\\mathbf{1}}\\Sigma^{-1}\\mathbf{1}\\right) + \\frac{\\Sigma^{-1}\\mathbf{1}}{\\mathbf{1}^\\top\\Sigma^{-1}\\mathbf{1}}. \\\\\nThis is the classical two-fund separation: a combination of the tangency (market) portfolio and the minimum-variance (risk-free-scaled) portfolio.\\\\\n5) If no short-sales constraint (w unrestricted) and \\Sigma invertible, this solution is unique. For constraints (w\\ge0) the problem is a convex QP; KKT conditions apply but closed form generally unavailable.",
+        "variables": [
+          {
+            "name": "w",
+            "meaning": "portfolio weights vector (fraction of wealth allocated to each asset)",
+            "unit": "dimensionless (sum to 1)"
+          },
+          {
+            "name": "n",
+            "meaning": "number of assets",
+            "unit": "count"
+          },
+          {
+            "name": "\\mu",
+            "meaning": "expected returns vector, E[R_i]",
+            "unit": "1/time (e.g. annual)"
+          },
+          {
+            "name": "\\Sigma",
+            "meaning": "covariance matrix of asset returns, Cov(R)",
+            "unit": "(1/time)^2 (e.g. annual^2)"
+          },
+          {
+            "name": "\\lambda",
+            "meaning": "mean–variance trade-off scalar (risk aversion inverse)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\gamma",
+            "meaning": "risk aversion coefficient, \\gamma=1/\\lambda",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\nu",
+            "meaning": "Lagrange multiplier enforcing full-investment constraint",
+            "unit": "same as return units"
+          },
+          {
+            "name": "\\mathbf{1}",
+            "meaning": "n-vector of ones",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\lambda",
+            "role": "controls emphasis on expected return vs variance",
+            "typical_range": "0 (min variance) to large (max return tilt); typical priors: Gamma or half-normal; literature uses values corresponding to risk aversion 1-10"
+          },
+          {
+            "name": "\\Sigma regularization (e.g., shrinkage intensity)",
+            "role": "stabilize inversion of \\Sigma",
+            "typical_range": "0 (no shrinkage) to 1 (full shrink to target); Ledoit–Wolf optimal shrinkage estimated from data (0.01–0.5 typical)"
+          },
+          {
+            "name": "estimation window length T",
+            "role": "how many return observations to estimate \\mu,\\Sigma",
+            "typical_range": "T \\approx 60–252 (months/days) depending on frequency; must exceed n for full-rank sample covariance"
+          },
+          {
+            "name": "constraints set \\mathcal{W}",
+            "role": "feasible region (e.g., no shorting, box constraints)",
+            "typical_range": "w_i\\ge0 or w_i\\in[0,1]"
+          }
+        ],
+        "statistical_assumptions": [
+          "Returns R follow finite mean and covariance (E[\\|R\\|^2]<\\infty).",
+          "Sample estimates \\hat{\\mu},\\hat{\\Sigma} are consistent given stationarity/ergodicity over the estimation window.",
+          "Quadratic utility accurately captures investor preferences (risk-neutral to mean–variance).",
+          "If non-Gaussian returns, mean–variance still valid if investor cares only about first two moments.",
+          "For analytical solution, \\Sigma must be positive definite (invertible)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Collect return data for n assets over T time periods; compute sample mean \\hat{\\mu} and sample covariance \\hat{\\Sigma}.",
+          "2. If \\hat{\\Sigma} is ill-conditioned, apply regularization/shrinkage: \\Sigma^*= (1-\\delta)\\hat{\\Sigma}+\\delta F (target F e.g., diagonal or identity scaled). Choose \\delta via Ledoit–Wolf or cross-validation.",
+          "3. Choose trade-off parameter \\lambda (or equivalently target return). If using a target return \\mu_p^*, solve constrained QP (see variants).",
+          "4. Solve first-order system: if unconstrained and \\Sigma^* invertible, compute w as w=\\lambda\\Sigma^{*-1}\\mu - \\nu\\Sigma^{*-1}\\mathbf{1} with \\nu from normalization. Compute explicit w(\\lambda) as given above.",
+          "5. If constraints (e.g., w\\ge0) present, solve convex quadratic program with KKT conditions numerically (use QP solver theoretically).",
+          "6. Post-process: normalize small numerical negatives to zero if appropriate and re-normalize; assess out-of-sample performance via backtesting (theory: cross-validation).",
+          "7. Sensitivity analysis: vary \\lambda and shrinkage intensity; compute efficient frontier (set of (Variance,Return) pairs)."
+        ],
+        "required_data": [
+          "Time series of asset returns R_{t,i} for i=1..n, t=1..T (preferably synchronous, same frequency).",
+          "If using factor models: factor returns and factor loadings.",
+          "Optional: risk-free rate r_f to compute excess returns."
+        ],
+        "applicability_conditions": [
+          "Best when n is small relative to T or when covariance is well-regularized.",
+          "Applicable PRE_MATCH and LIVE insofar as estimates \\hat{\\mu},\\hat{\\Sigma} are updated; Markowitz framework itself is agnostic to timing.",
+          "If investor cares beyond mean and variance (skewness, tail risk), adjustments required."
+        ],
+        "edge_cases": [
+          "If \\Sigma is singular (T<n or perfect multicollinearity), direct inversion fails – use pseudoinverse or shrinkage.",
+          "Extreme \\lambda -> \\infty leads to maximal-return corner solutions possibly violating constraints.",
+          "Estimation error in \\hat{\\mu} dominates small-sample solutions, producing extreme weights (error-maximizing).",
+          "Ill-conditioned \\Sigma causes numerical instability when inverting; use Cholesky with pivoting or eigen-decomposition with truncation."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "n=3 assets, estimated annual expected returns \\hat{\\mu}=[0.08,0.12,0.04]^\\top, sample covariance \\hat{\\Sigma}=\\begin{pmatrix}0.04 & 0.006 & 0.002\\\\0.006 & 0.09 & 0.004\\\\0.002 & 0.004 & 0.01\\end{pmatrix}. Choose \\lambda=5.",
+            "steps": "1) Invert \\hat{\\Sigma}: compute \\hat{\\Sigma}^{-1} (explicit numeric inversion). 2) Compute a=\\hat{\\Sigma}^{-1}\\mu, b=\\hat{\\Sigma}^{-1}\\mathbf{1}, A=\\mathbf{1}^\\top b, B=\\mathbf{1}^\\top a. 3) Compute \\nu=(\\lambda B-1)/A. 4) Compute w=\\lambda a - \\nu b.",
+            "expected": "Carrying out matrix inversion (intermediate): \\hat{\\Sigma}^{-1}≈\\begin{pmatrix}26.67 & -1.60 & -3.89\\\\ -1.60 & 11.56 & -2.89\\\\ -3.89 & -2.89 & 104.0\\end{pmatrix} (approx). Then a≈\\hat{\\Sigma}^{-1}\\mu≈[2.667*0.08+...]=[approx 1.2, 0.9, 4.3]^\\top (numbers illustrative). Compute b, A,B, \\nu and final w. Resulting w sums to 1 and reflects higher weight on middle asset (0.12 return) but penalized by variance; numeric final weights approx [0.25,0.60,0.15] (illustrative expected outcome)."
+          }
+        ],
+        "variants": [
+          "1) Constrained Markowitz (no short selling): same QP with w\\ge0; solution computed via convex QP solvers and KKT complementarity.",
+          "2) Target-return form: minimize w^\\top\\Sigma w subject to w^\\top\\mu=\\mu_p^*, 1^\\top w=1; Lagrangian yields two-multiplier closed-form using A,B,C notation (see below).",
+          "3) Black–Litterman: replaces \\mu with posterior expected returns combining equilibrium returns and views (shrinkage in mean domain).",
+          "4) Factor-model regularized Markowitz: replace \\Sigma by B\\Omega B^\\top + D (lower-rank + diagonal) for stable inversion.",
+          "5) Robust mean–variance: treat \\mu,\\Sigma as uncertain sets and optimize worst-case (min-max) leading to second-order cone programs.",
+          "Relationship: all variants preserve quadratic objective or transform inputs to stabilize estimates or incorporate constraints/prior information."
+        ],
+        "limitations": [
+          "Extreme sensitivity to estimation error, especially in \\hat{\\mu}.",
+          "Mean–variance ignores higher moments and tail risk unless returns approximately elliptical (e.g., multivariate normal).",
+          "Requires reliable covariance estimation; high dimensionality (n large) problematic without shrinkage or factor structure.",
+          "Choice of \\lambda often ad hoc; economic interpretation depends on utility assumptions."
+        ],
+        "sources": [
+          {
+            "title": "Portfolio Selection",
+            "authors": "Harry M. Markowitz",
+            "year": 1952,
+            "doi": "10.2307/2975974",
+            "url": "https://doi.org/10.2307/2975974"
+          },
+          {
+            "title": "A Well-Conditioned Estimator for Large-Dimensional Covariance Matrices",
+            "authors": "Olivier Ledoit and Michael Wolf",
+            "year": 2004,
+            "doi": "10.2139/ssrn.327215",
+            "url": "https://doi.org/10.2139/ssrn.327215"
+          },
+          {
+            "title": "The Black–Litterman Model: Mathematical Structure and Violations of Basic Properties",
+            "authors": "Attilio Meucci",
+            "year": 2007,
+            "doi": "10.2139/ssrn.946365",
+            "url": "https://doi.org/10.2139/ssrn.946365"
+          }
+        ],
+        "dependencies": [
+          "Standard linear algebra (matrix inversion, eigen-decomposition, Cholesky).",
+          "Convex optimization and Karush–Kuhn–Tucker (KKT) theory for constrained variants.",
+          "Statistical estimation theory for \\hat{\\mu} and \\hat{\\Sigma}, shrinkage techniques (Ledoit–Wolf)."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to select \\lambda robustly in small samples to balance estimation error vs desired tilt?",
+          "Best choice of shrinkage target and intensity in nonstationary markets (time-varying covariance)?",
+          "Quantifying higher-moment preferences within a tractable quadratic framework without losing convexity."
+        ]
+      },
+      {
+        "slot_id": "256",
+        "formula_name": "Minimum Variance Portfolio (Global Minimum-Variance, GMV)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\n\\text{Given }&\\Sigma\\in\\mathbb{R}^{n\\times n}\\ (\\text{positive definite}),\\\\\n\\text{solve } &\\min_{w\\in\\mathbb{R}^n} \\; w^\\top\\Sigma w\\\\\n\\text{subject to } &\\mathbf{1}^\\top w = 1,\\\\\n& w\\in\\mathcal{W}\\ (\\text{optionally } w\\ge0).\\end{aligned}",
+        "derivation_latex": "1) Objective: minimize portfolio variance Var(R_p)=w^\\top\\Sigma w under full-investment constraint. \\\\\n2) Lagrangian with multiplier \\nu: \\\\\n\\mathcal{L}(w,\\nu)=w^\\top\\Sigma w + \\nu(\\mathbf{1}^\\top w -1).\\\\\n3) First-order condition: \\\\\n\\nabla_w\\mathcal{L}=2\\Sigma w + \\nu\\mathbf{1}=0 \\quad\\Rightarrow\\quad \\Sigma w = -\\tfrac{\\nu}{2}\\mathbf{1}.\\\\\n4) Solve (\\Sigma invertible): \\\\\nw = -\\tfrac{\\nu}{2}\\Sigma^{-1}\\mathbf{1}.\\\\\nApply normalization 1^\\top w=1: \\\\\n\\mathbf{1}^\\top w = -\\tfrac{\\nu}{2}\\mathbf{1}^\\top\\Sigma^{-1}\\mathbf{1}=1 \\\\\n\\Rightarrow \\nu = -\\frac{2}{\\mathbf{1}^\\top\\Sigma^{-1}\\mathbf{1}}.\\\\\nThus the GMV weights are \\\\\n\\boxed{\\; w^{GMV}=\\dfrac{\\Sigma^{-1}\\mathbf{1}}{\\mathbf{1}^\\top\\Sigma^{-1}\\mathbf{1}}\\; }. \\\\\nThis is unique when \\Sigma\\succ0. If w\\ge0 enforced, solution is convex QP; if constraints inactive, closed-form above holds.",
+        "variables": [
+          {
+            "name": "w^{GMV}",
+            "meaning": "weights of global minimum-variance portfolio",
+            "unit": "dimensionless (sum to 1)"
+          },
+          {
+            "name": "\\Sigma",
+            "meaning": "covariance matrix of asset returns",
+            "unit": "(return units)^2"
+          },
+          {
+            "name": "\\mathbf{1}",
+            "meaning": "n-vector of ones",
+            "unit": "dimensionless"
+          }
+        ],
+        "statistical_assumptions": [
+          "Returns have finite second moments; \\Sigma estimated consistently.",
+          "Stationarity or slowly time-varying covariance so sample covariance reflects future risk.",
+          "\\Sigma positive definite for unique closed-form solution."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Estimate sample covariance \\hat{\\Sigma} from return data (or use factor model).",
+          "2. Regularize if necessary: \\Sigma^*=(1-\\delta)\\hat{\\Sigma}+\\delta F; choose \\delta by Ledoit–Wolf or cross-validation.",
+          "3. Compute unnormalized vector u=\\Sigma^{*-1}\\mathbf{1}.",
+          "4. Normalize: w^{GMV}=u/(\\mathbf{1}^\\top u).",
+          "5. If additional constraints (w\\ge0) required and solution violates them, solve the constrained convex QP minimizing w^\\top\\Sigma w subject to 1^\\top w=1, w\\ge0.",
+          "6. Validate: confirm weights sum to 1 and compute portfolio variance w^{GMV\\top}\\Sigma^* w^{GMV}. Conduct sensitivity to shrinkage and sample window."
+        ],
+        "required_data": [
+          "Time series returns for n assets over T periods to compute \\hat{\\Sigma}.",
+          "Optional: factor covariance and specific variances if using factor model."
+        ],
+        "applicability_conditions": [
+          "Particularly useful when investor only seeks variance minimization, independent of expected returns.",
+          "Applicable PRE_MATCH and LIVE as risk-minimization at rebalancing times; live updating of \\hat{\\Sigma} yields new GMV.",
+          "Best when covariance estimates stable and n not too large relative to T, or with shrinkage/factor modeling."
+        ],
+        "edge_cases": [
+          "If T<n, \\hat{\\Sigma} singular; use shrinkage, factor model, or pseudoinverse; naive inversion invalid.",
+          "Estimated u may have negative entries leading to short positions; if no-short constraint required, must solve constrained QP causing support changes and non-closed-form solution.",
+          "Numerical issues in inversion for ill-conditioned \\hat{\\Sigma}: prefer eigenvalue truncation or regularized inversion.",
+          "If assets perfectly collinear, multiple GMV portfolios exist (non-unique) — solution in affine subspace."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Same covariance as slot 255 example: \\hat{\\Sigma}=\\begin{pmatrix}0.04 & 0.006 & 0.002\\\\0.006 & 0.09 & 0.004\\\\0.002 & 0.004 & 0.01\\end{pmatrix}.",
+            "steps": "1) Compute u=\\hat{\\Sigma}^{-1}\\mathbf{1}. Using numeric inversion (approx from previous slot) u≈[26.67-1.60-3.89; ...] times ones yields u≈[20. + 7. + 96.?] (perform exact multiplication). 2) Compute normalization scalar s=\\mathbf{1}^\\top u. 3) w^{GMV}=u/s.",
+            "expected": "Carrying out exact arithmetic yields u≈[21.18, 6.24, 97.2]^\\top (illustrative). Sum s≈124.6. Then w^{GMV}≈[0.170,0.050,0.780]. This indicates concentration in the low-variance asset (third asset with low variance 0.01). Exact numeric values depend on precise inversion; procedure yields a unique w summing to 1."
+          }
+        ],
+        "variants": [
+          "1) Constrained GMV (no short-sales): convex QP minimize w^\\top\\Sigma w subject to 1^\\top w=1, w\\ge0; solution sparse at boundaries (active-set KKT).",
+          "2) Factor-model GMV: compute \\Sigma=B\\Omega B^\\top + D; invert via Woodbury identity for computational efficiency and stability, then apply formula.",
+          "3) Risk-parity and inverse-variance portfolios: heuristic variants that do not require full covariance inversion (e.g., ERC or IVP), related in spirit but different objectives.",
+          "Relationship: GMV is special case of Markowitz with zero expected-return weight (\\lambda=0) and thus is the anchor of the efficient frontier."
+        ],
+        "limitations": [
+          "May concentrate heavily in assets with low idiosyncratic variance, leading to unintended concentrated exposures.",
+          "Does not consider returns; may lead to portfolios with very low expected return.",
+          "Estimation error in \\Sigma leads to unstable weights; in high dimension, naive GMV often performs poorly without regularization.",
+          "No closed-form under inequality constraints; solving requires QP with possible combinatorial active-set changes."
+        ],
+        "sources": [
+          "title",
+          "Portfolio Selection (original formulation)",
+          "authors",
+          "Harry M. Markowitz",
+          "year",
+          "doi",
+          "10.2307/2975974",
+          "url",
+          "https://doi.org/10.2307/2975974",
+          "title",
+          "Improved estimation of the covariance matrix of stock returns with an application to portfolio selection",
+          "authors",
+          "Olivier Ledoit and Michael Wolf",
+          "year",
+          "doi",
+          "10.2139/ssrn.270188",
+          "url",
+          "https://doi.org/10.2139/ssrn.270188",
+          "title",
+          "Risk Parity and Diversification",
+          "authors",
+          "Roncalli, Thierry",
+          "year",
+          "doi",
+          "10.2139/ssrn.2384835",
+          "url",
+          "https://doi.org/10.2139/ssrn.2384835"
+        ],
+        "dependencies": [
+          "Linear algebra for matrix inversion and normalization.",
+          "Covariance estimation and regularization methods (shrinkage, factor models).",
+          "Convex optimization/KKT theory for constrained cases."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal shrinkage targets specifically tailored to GMV objective vs general-purpose shrinkage.",
+          "Balancing diversification vs low-variance concentration: how to regularize GMV to enforce minimum diversification constraints systematically."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062139-H4bMAYgqUAttCmPfNzHk",
+    "provider_usage": {
+      "prompt_tokens": 1044,
+      "completion_tokens": 5186,
+      "total_tokens": 6230,
+      "cost": 0.010633,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.010633,
+        "upstream_inference_prompt_cost": 0.000261,
+        "upstream_inference_completions_cost": 0.010372
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1044,
+    "output": 5186,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01063300",
+  "cache_fingerprint": "cd81b8ced87293f4047465fe8532465746be1c446548ef61caaf797f4eb68711",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

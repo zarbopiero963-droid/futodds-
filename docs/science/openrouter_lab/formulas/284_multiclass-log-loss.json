@@ -1,0 +1,143 @@
+{
+  "slot_id": "284",
+  "formula_name": "Multiclass Log Loss (Cross-Entropy)",
+  "equation": "\\mathcal{L}_{\\text{CE}} = - \\sum_{i=1}^{N} \\sum_{c=1}^{C} y_{i,c} \\log(\\hat{y}_{i,c})",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Deep Learning",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Goodfellow, I.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Bengio, Y.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Courville, A.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "978-0-262-03561-3",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "https://www.deeplearningbook.org/",
+      "doi": "",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1fix__fix:standard_batch:284-285__qwen_qwen3.7-flash__fbb6b6e99f92c478"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1135,
+    "output": 2728,
+    "reasoning": 0
+  },
+  "cost_usd": "0.00038869",
+  "variables": [
+    {
+      "name": "N",
+      "meaning": "Number of samples in the batch or dataset",
+      "unit": "count"
+    },
+    {
+      "name": "C",
+      "meaning": "Number of mutually exclusive classes",
+      "unit": "count"
+    },
+    {
+      "name": "y_{i,c}",
+      "meaning": "Ground truth indicator: 1 if sample i belongs to class c, else 0",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "\\hat{y}_{i,c}",
+      "meaning": "Predicted probability for sample i belonging to class c",
+      "unit": "probability [0,1]"
+    }
+  ],
+  "hypotheses": [
+    "Classes are mutually exclusive (single-label classification).",
+    "Predictions $\\hat{y}$ represent calibrated probabilities.",
+    "The model output layer uses Softmax activation."
+  ],
+  "applicability_conditions": [
+    "Requires valid probability outputs (sum to 1).",
+    "Sensitive to class imbalance; often requires weighting or sampling adjustments."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "The derivation stems from Maximum Likelihood Estimation (MLE) for a Multinomial distribution. Let $y_i$ be the true label vector for instance $i$, where $y_{i,c}=1$ if class $c$ is correct and 0 otherwise. Let $\\hat{y}_{i,c}$ be the predicted probability for class $c$. The likelihood of observing the true labels given the model parameters is $P(Y|X) = \\prod_{i=1}^N \\prod_{c=1}^C \\hat{y}_{i,c}^{y_{i,c}}$. To simplify optimization, we take the negative logarithm of the likelihood: $\\mathcal{L} = -\\log(P(Y|X)) = -\\sum_{i=1}^N \\sum_{c=1}^C y_{i,c} \\log(\\hat{y}_{i,c})$. This convex function penalizes confident wrong predictions exponentially.",
+  "theoretical_algorithm_steps": [
+    "1. Obtain raw logits $z_{i,c}$ from the neural network or model.",
+    "2. Apply Softmax function: $\\hat{y}_{i,c} = \\frac{e^{z_{i,c}}}{\\sum_{k=1}^{C} e^{z_{i,k}}}$.",
+    "3. For each sample $i$, identify the true class index $c^*$ such that $y_{i,c^*}=1$.",
+    "4. Compute the loss contribution for sample $i$: $l_i = -\\log(\\hat{y}_{i,c^*})$.",
+    "5. Average over all $N$ samples: $\\mathcal{L}_{\\text{CE}} = \\frac{1}{N} \\sum_{i=1}^{N} l_i$."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Binary case (C=2). True label: Class 1 ($y=[0,1]$). Predicted probs: $\\hat{y}=[0.2, 0.8]$.",
+      "steps": "Identify true class index 1. Calculate $-\\log(0.8)$. Using natural log: $\\ln(0.8) \\approx -0.2231$. Loss $= -(-0.2231) = 0.2231$.",
+      "expected": "0.2231"
+    }
+  ],
+  "limitations": [
+    "Does not account for ordinal relationships between classes.",
+    "Can produce poorly calibrated probabilities if the model is overconfident."
+  ],
+  "variants": [
+    "Weighted Cross-Entropy: $\\mathcal{L} = -\\sum w_c y \\log(\\hat{y})$.",
+    "Focal Loss: Modulates CE by $(1-\\hat{y}_t)^\\gamma$ to focus on hard examples."
+  ],
+  "prematch_live_applicability": "PRE_MATCH",
+  "alternative_formulas": []
+}

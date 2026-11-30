@@ -1,0 +1,220 @@
+{
+  "slot_id": "190",
+  "formula_name": "Gumbel Copula",
+  "equation": "\\( C(u_1, \\dots, u_d; \\theta) = \\exp\\left( -\\left( \\sum_{i=1}^d (-\\log u_i)^\\theta \\right)^{1/\\theta} \\right) \\)",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "An Introduction to Copulas",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Nelsen, R.B.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1007/978-0-387-24474-3",
+      "doi": "10.1007/978-0-387-24474-3",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Roger B. Nelsen",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1007/0-387-28678-0",
+      "doi": "10.1007/0-387-28678-0",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Modelling dependence with copulas",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Harry Joe",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1201/9781482253072",
+      "doi": "10.1201/9781482253072",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash",
+    "google/gemini-2.5-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash",
+    "google/gemini-2.5-flash"
+  ],
+  "original_responses": [
+    "pass1fix__fix:standard_batch:190-191__qwen_qwen3.7-flash__107c6fbd381bae26",
+    "pass2__standard_batch:190-191__google_gemini-2.5-flash__85fc7f70b96d03cc"
+  ],
+  "divergences": [
+    {
+      "field": "equation",
+      "severity": "major",
+      "values": {
+        "qwen/qwen3.7-flash": "c(uv\\theta)=\\exp(-[(-\\lnu)^{\\theta}+(-\\lnv)^{\\theta}]^{1/\\theta})\\quad\\theta\\in[1\\infty)",
+        "google/gemini-2.5-flash": "\\(c(u_1\\dotsu_d\\theta)=\\exp(-(sum_{i=1}^d(-\\logu_i)^\\theta)^{1/\\theta})\\)"
+      }
+    },
+    {
+      "field": "variables",
+      "severity": "major",
+      "values": {
+        "qwen/qwen3.7-flash": [
+          "\\theta",
+          "u",
+          "v"
+        ],
+        "google/gemini-2.5-flash": [
+          "\\(d\\)",
+          "\\(u_i\\)"
+        ]
+      }
+    },
+    {
+      "field": "sources",
+      "severity": "minor",
+      "values": {
+        "qwen/qwen3.7-flash": [
+          "10.1007/978-0-387-24474-3",
+          "anintroductiontocopulas",
+          "authors",
+          "doi",
+          "https://link.springer.com/book/10.1007/978-0-387-24474-3",
+          "nelsenr.b.",
+          "title",
+          "url",
+          "year"
+        ],
+        "google/gemini-2.5-flash": [
+          "10.1007/0-387-28678-0",
+          "10.1201/9781482253072",
+          "anintroductiontocopulas",
+          "authors",
+          "doi",
+          "harryjoe",
+          "https://doi.org/10.1007/0-387-28678-0",
+          "https://doi.org/10.1201/9781482253072",
+          "modellingdependencewithcopulas",
+          "rogerb.nelsen",
+          "title",
+          "url",
+          "year"
+        ]
+      }
+    },
+    {
+      "field": "numerical_examples.expected",
+      "severity": "major",
+      "values": {
+        "qwen/qwen3.7-flash": "Joint CDF value $C(0.9, 0.9; 3) \\approx 0.8756$.",
+        "google/gemini-2.5-flash": "The joint probability \\( C(0.7, 0.8; 2) \\approx 0.6565 \\)."
+      }
+    }
+  ],
+  "scientific_resolution": "Multi-AI consensus is not a mathematical proof and does not by itself confer SCIENTIFICALLY_VALIDATED status. Numerical examples differ across consultants. Major divergence detected; escalate one tier (max Tier 3).",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 2298,
+    "output": 10224,
+    "reasoning": 0
+  },
+  "cost_usd": "0.01713117",
+  "variables": [
+    {
+      "name": "\\( u_i \\)",
+      "meaning": "Cumulative distribution function (CDF) value for the i-th marginal variable, \\( u_i = F_i(x_i) \\)",
+      "unit": "Dimensionless (probability, \\( u_i \\in [0,1] \\))"
+    },
+    {
+      "name": "\\( d \\)",
+      "meaning": "Number of marginal variables (dimension of the copula)",
+      "unit": "Dimensionless (integer)"
+    }
+  ],
+  "hypotheses": [
+    "The marginal distributions \\( F_i(x_i) \\) are continuous. If they are discrete, a continuous approximation or rank-based transformation is often applied.",
+    "The dependence structure is asymmetric, exhibiting stronger dependence in the upper tail (positive extreme events) than in the lower tail (negative extreme events).",
+    "The variables are exchangeable if the same \\( \\theta \\) is used for all pairs in a multivariate setting, though extensions exist for non-exchangeable cases."
+  ],
+  "applicability_conditions": [
+    "Suitable for modeling dependence where extreme positive events are more likely to occur together than extreme negative events (upper tail dependence).",
+    "Requires continuous marginal distributions or appropriate transformations for discrete data.",
+    "The dependence parameter \\( \\theta \\) must be \\( \\ge 1 \\)."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "The Gumbel copula is an Archimedean copula, characterized by its generator function. For a d-dimensional Gumbel copula, the generator function is given by \\( \\phi(t) = (-\\log t)^\\theta \\) for \\( t \\in (0, 1] \\) and \\( \\theta \\ge 1 \\). The inverse generator is \\( \\phi^{-1}(t) = \\exp(-t^{1/\\theta}) \\). \\n\\nFor an Archimedean copula, the general form is \\( C(u_1, \\dots, u_d) = \\phi^{-1}(\\phi(u_1) + \\dots + \\phi(u_d)) \\). \\n\\nSubstituting the Gumbel generator function: \\n\\n\\( C(u_1, \\dots, u_d; \\theta) = \\phi^{-1}\\left( \\sum_{i=1}^d \\phi(u_i) \\right) \\) \\n\\n\\( = \\phi^{-1}\\left( \\sum_{i=1}^d (-\\log u_i)^\\theta \\right) \\) \\n\\n\\( = \\exp\\left( -\\left( \\sum_{i=1}^d (-\\log u_i)^\\theta \\right)^{1/\\theta} \\right) \\) \\n\\nThis derivation shows how the Gumbel copula is constructed from its specific generator function within the broader class of Archimedean copulas. The parameter \\( \\theta \\) controls the strength of dependence.",
+  "theoretical_algorithm_steps": [
+    "1. **Define Marginal CDFs:** Obtain the cumulative distribution functions \\( F_1(x_1), \\dots, F_d(x_d) \\) for each of the \\( d \\) random variables. These can be empirical or theoretical.",
+    "2. **Transform to Uniform Margins:** Apply the probability integral transform to each variable: \\( u_i = F_i(x_i) \\). This transforms the original data to values in \\( [0,1] \\).",
+    "3. **Estimate Dependence Parameter \\( \\theta \\):** Estimate the parameter \\( \\theta \\) from the transformed uniform data. Common methods include maximum likelihood estimation (MLE), inference functions for margins (IFM), or method of moments (e.g., based on Kendall's \\( \\tau \\) or Spearman's \\( \\rho \\)). For a bivariate Gumbel copula, \\( \\theta = 1 / (1 - \\tau) \\) where \\( \\tau \\) is Kendall's rank correlation coefficient.",
+    "4. **Construct the Copula Function:** Substitute the estimated \\( \\theta \\) and the uniform margins \\( u_i \\) into the Gumbel copula formula to obtain the joint CDF \\( C(u_1, \\dots, u_d; \\hat{\\theta}) \\).",
+    "5. **Sampling (if needed):** To generate samples from the Gumbel copula, one can use the conditional distribution method or the inverse transform sampling method, often involving numerical root-finding for higher dimensions."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Consider a bivariate Gumbel copula for two variables, \\( X_1 \\) and \\( X_2 \\), with a dependence parameter \\( \\theta = 2 \\). We want to find the joint probability \\( P(X_1 \\le x_1, X_2 \\le x_2) \\) when \\( F_1(x_1) = 0.7 \\) and \\( F_2(x_2) = 0.8 \\).",
+      "steps": "1. Identify the uniform margins: \\( u_1 = 0.7 \\) and \\( u_2 = 0.8 \\). \\n2. Apply the Gumbel copula formula: \\n   \\( C(0.7, 0.8; 2) = \\exp\\left( -\\left( (-\\log 0.7)^2 + (-\\log 0.8)^2 \\right)^{1/2} \\right) \\) \\n3. Calculate intermediate values: \\n   \\( -\\log 0.7 \\approx 0.35667 \\) \\n   \\( -\\log 0.8 \\approx 0.22314 \\) \\n   \\( (-\\log 0.7)^2 \\approx (0.35667)^2 \\approx 0.12721 \\) \\n   \\( (-\\log 0.8)^2 \\approx (0.22314)^2 \\approx 0.04979 \\) \\n   \\( 0.12721 + 0.04979 = 0.17700 \\) \\n   \\( (0.17700)^{1/2} \\approx 0.42071 \\) \\n4. Final calculation: \\n   \\( C(0.7, 0.8; 2) = \\exp(-0.42071) \\approx 0.6565 \\)",
+      "expected": "The joint probability \\( C(0.7, 0.8; 2) \\approx 0.6565 \\)."
+    }
+  ],
+  "limitations": [
+    "**Asymmetric Tail Dependence:** The Gumbel copula only models upper tail dependence. It assumes no lower tail dependence (or very weak lower tail dependence). This makes it unsuitable for situations where extreme negative events are strongly correlated.",
+    "**Single Parameter:** In its basic form, it has only one parameter \\( \\theta \\) to control dependence, which might be too restrictive for complex multivariate structures.",
+    "**Computational Complexity:** For high dimensions, parameter estimation and sampling can become computationally intensive.",
+    "**Exchangeability Assumption:** The standard multivariate Gumbel copula assumes exchangeability, meaning the dependence structure is the same for all pairs of variables. This is often not realistic in financial or sporting contexts."
+  ],
+  "variants": [
+    "**Rotated Gumbel Copula:** To model lower tail dependence, the Gumbel copula can be rotated by 90, 180, or 270 degrees. A 180-degree rotation (survival Gumbel copula) models lower tail dependence and is given by \\( C^{180}(u_1, u_2) = u_1 + u_2 - 1 + C(1-u_1, 1-u_2) \\).",
+    "**Hierarchical Gumbel Copula:** For higher dimensions, a hierarchical structure can be used where Gumbel copulas are nested to model different levels of dependence among subsets of variables.",
+    "**Mixed Gumbel Copula:** A convex combination of Gumbel copulas with different parameters can be used to capture more complex dependence structures."
+  ],
+  "prematch_live_applicability": "BOTH",
+  "alternative_formulas": [
+    {
+      "model_id": "google/gemini-2.5-flash",
+      "equation_latex": "\\( C(u_1, \\dots, u_d; \\theta) = \\exp\\left( -\\left( \\sum_{i=1}^d (-\\log u_i)^\\theta \\right)^{1/\\theta} \\right) \\)",
+      "formula_name": "Gumbel Copula"
+    }
+  ]
+}

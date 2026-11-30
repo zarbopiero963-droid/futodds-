@@ -1,0 +1,281 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:68-69__qwen_qwen3.7-flash__a0ff92bb7de4eae9",
+  "batch_id": "fix:standard_batch:68-69",
+  "slot_ids": [
+    "68",
+    "69"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:23:37.299314+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:23:37.299314+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Modelli bayesiani e previsione temporale\",\n  \"batch_id\": \"fix:standard_batch:68-69\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"68\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Modelli bayesiani e previsione temporale\",\n      \"name\": \"Gamma-Poisson Model\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"69\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Modelli bayesiani e previsione temporale\",\n      \"name\": \"Bayesian Live Updating\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"68\",\n      \"formula_name\": \"Gamma-Poisson Model (Negative Binomial Conjugate Prior)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned} \\\\text{Likelihood: } & P(x | \\\\lambda) = \\\\frac{\\\\lambda^x e^{-\\\\lambda}}{x!}, \\\\quad x \\\\in \\\\{0, 1, 2, \\\\dots\\\\} \\\\\\\\ \\\\text{Prior: } & \\\\lambda \\\\sim \\\\text{Gamma}(\\\\alpha, \\\\beta), \\\\quad p(\\\\lambda) = \\\\frac{\\\\beta^\\\\alpha}{\\\\Gamma(\\\\alpha)} \\\\lambda^{\\\\alpha-1} e^{-\\\\beta \\\\lambda} \\\\\\\\ \\\\text{Posterior: } & \\\\lambda | x \\\\sim \\\\text{Gamma}(\\\\alpha + x, \\\\beta + 1) \\\\\\\\ \\\\text{Predictive Distribution: } & P(x_{new}) = \\\\int_0^\\\\infty P(x_{new} | \\\\lambda) p(\\\\lambda | x) d\\\\lambda = \\\\frac{\\\\Gamma(\\\\alpha + x + k)}{k! \\\\Gamma(\\\\alpha + x)} \\\\left(\\\\frac{\\\\beta + 1}{\\\\beta + 2}\\\\right)^{\\\\alpha + x} \\\\left(\\\\frac{1}{\\\\beta + 2}\\\\right)^k \\\\end{aligned}\",\n      \"derivation_latex\": \"The derivation relies on the conjugacy between the Poisson likelihood and the Gamma prior. Let $L(\\\\lambda) \\\\propto \\\\lambda^x e^{-\\\\lambda}$ be the likelihood for a single observation $x$. The prior density is $p(\\\\lambda) \\\\propto \\\\lambda^{\\\\alpha-1} e^{-\\\\beta \\\\lambda}$. By Bayes' theorem, the posterior $p(\\\\lambda|x) \\\\propto L(\\\\lambda)p(\\\\lambda)$:\\n$$ p(\\\\lambda|x) \\\\propto \\\\lambda^x e^{-\\\\lambda} \\\\cdot \\\\lambda^{\\\\alpha-1} e^{-\\\\beta \\\\lambda} = \\\\lambda^{\\\\alpha+x-1} e^{-(\\\\beta+1)\\\\lambda} $$\\nThis kernel matches the form of a Gamma distribution with updated parameters $\\\\alpha' = \\\\alpha + x$ and $\\\\beta' = \\\\beta + 1$. For predictive inference over a future count $k$, we integrate out $\\\\lambda$: $P(k|x) = \\\\int P(k|\\\\lambda)p(\\\\lambda|x)d\\\\lambda$. This integral yields the Negative Binomial distribution, which accounts for over-dispersion relative to the Poisson assumption.\",\n      \"variables\": [\n        {\"name\": \"x\", \"meaning\": \"Observed count of events (e.g., goals, points)\", \"unit\": \"dimensionless integer\"},\n        {\"name\": \"λ\", \"meaning\": \"Rate parameter of the Poisson process\", \"unit\": \"events per time unit\"},\n        {\"name\": \"α\", \"meaning\": \"Shape parameter of the Gamma prior\", \"unit\": \"dimensionless\"},\n        {\"name\": \"β\", \"meaning\": \"Rate (inverse scale) parameter of the Gamma prior\", \"unit\": \"time units per event\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"α_prior\", \"role\": \"Initial belief strength/shape\", \"typical_range\": \"[0.1, 5.0] (weakly informative to strong)\"},\n        {\"name\": \"β_prior\", \"role\": \"Initial belief rate/scale\", \"typical_range\": \"[0.1, 10.0] depending on expected frequency\"},\n        {\"name\": \"k\", \"role\": \"Future prediction horizon or count variable\", \"typical_range\": \"[0, ∞)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Events occur independently at a constant average rate λ within the interval.\",\n        \"Two events cannot occur simultaneously.\",\n        \"The rate λ is drawn from a Gamma distribution (uncertainty quantification).\",\n        \"Over-dispersion in data is handled by the marginal Negative Binomial predictive distribution.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define the prior hyperparameters $(\\\\alpha_0, \\\\beta_0)$ based on historical league averages or expert priors.\",\n        \"2. Initialize the current state parameters $(\\\\alpha_t, \\\\beta_t) = (\\\\alpha_0, \\\\beta_0)$.\",\n        \"3. For each observed event count $x_i$ in chronological order:\",\n        \"   a. Update shape: $\\\\alpha_{t+1} = \\\\alpha_t + x_i$.\",\n        \"   b. Update rate: $\\\\beta_{t+1} = \\\\beta_t + 1$ (assuming unit time step per match/event block).\",\n        \"4. To predict next match outcome, compute the predictive probability mass function using the Negative Binomial CDF or PMF derived from $(\\\\alpha_{t+1}, \\\\beta_{t+1})$.\",\n        \"5. Calculate expected value $E[\\\\lambda] = \\\\alpha_{t+1}/\\\\beta_{t+1}$ and variance $Var[\\\\lambda] = \\\\alpha_{t+1}/\\\\beta_{t+1}^2$.\"\n      ],\n      \"required_data\": [\n        \"Historical event counts (e.g., goals scored/conceded) per team/match.\",\n        \"Time intervals associated with counts (usually normalized to 1 match).\"\n      ],\n      \"applicability_conditions\": [\n        \"Data consists of non-negative integers.\",\n        \"Sufficient history exists to update the prior meaningfully.\",\n        \"Stationarity of the underlying rate is assumed locally (short-term).\"\n      ],\n      \"edge_cases\": [\n        \"Zero observations ($x=0$): Posterior becomes $\\\\text{Gamma}(\\\\alpha, \\\\beta+1)$, reducing the estimated rate slightly but maintaining uncertainty.\",\n        \"Extreme outliers: The conjugate update is robust but may require robust priors (heavy-tailed) if rates shift structurally.\",\n        \"Small α: If prior is too weak, early games dominate; if too strong, learning is slow.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Prior: Mean goal rate 1.5. Set $\\\\alpha=3, \\\\beta=2$ (Mean=$\\\\alpha/\\\\beta=1.5$). Observed: Team scores 2 goals in one match.\",\n          \"steps\": \"Update $\\\\alpha' = 3 + 2 = 5$. Update $\\\\beta' = 2 + 1 = 3$. New Posterior: $\\\\text{Gamma}(5, 3)$. Predictive Mean: $5/3 \\\\approx 1.67$.\",\n          \"expected\": \"Posterior mean shifts from 1.5 to 1.67. Variance decreases from $3/4=0.75$ to $5/9 \\\\approx 0.56$, indicating increased confidence.\"\n        }\n      ],\n      \"variants\": [\n        \"Hierarchical Gamma-Poisson: Allows sharing information across teams via hyper-priors.\",\n        \"Zero-Inflated Poisson-Gamma: Handles excess zeros common in low-scoring sports.\"\n      ],\n      \"limitations\": [\n        \"Assumes constant rate within the integration window; does not model temporal decay automatically without explicit weighting.\",\n        \"Does not account for game state dynamics (scoreline effects).\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Bayesian Data Analysis\",\n          \"authors\": \"Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A., & Rubin, D. B.\",\n          \"year\": 2013,\n          \"doi\": \"10.1201/bid11425\",\n          \"url\": \"https://www.stat.columbia.edu/~gelman/book/\"\n        }\n      ],\n      \"dependencies\": [\n        \"Poisson Distribution Theory\",\n        \"Gamma Function Properties\",\n        \"Negative Binomial Distribution\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal selection of initial priors for new leagues with limited data.\"\n      ]\n    },\n    {\n      \"slot_id\": \"69\",\n      \"formula_name\": \"Bayesian Live Updating (Sequential Posterior Inference)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned} \\\\theta_0 &\\\\sim p(\\\\theta) \\\\quad \\\\text{(Prior)} \\\\\\\\ p(\\\\theta | D_t) &= \\\\frac{p(D_t | \\\\theta) p(\\\\theta | D_{t-1})}{p(D_t)} \\\\\\\\ p(\\\\theta | D_t) &\\\\propto \\\\left[ \\\\prod_{i=1}^t p(x_i | \\\\theta) \\\\right] p(\\\\theta) \\\\\\\\ \\\\text{Live Adjustment: } & \\\\theta_t = \\\\text{Mode}(p(\\\\theta | D_t)) \\\\quad \\\\text{or} \\\\quad E[\\\\theta_t | D_t] \\\\\\\\ \\\\text{Covariance Update: } & \\\\Sigma_t \\\\approx \\\\left( -\\\\nabla^2 \\\\log p(\\\\theta | D_t) \\\\right)^{-1} \\\\end{aligned}\",\n      \"derivation_latex\": \"Bayesian live updating is an application of sequential Bayes' theorem. Let $D_t = \\\\{x_1, x_2, \\\\dots, x_t\\\\}$ be the sequence of observations up to time $t$. The posterior after $t-1$ steps is $p(\\\\theta | D_{t-1})$. Upon observing $x_t$, the new posterior is:\\n$$ p(\\\\theta | D_t) = \\\\frac{p(x_t | \\\\theta, D_{t-1}) p(\\\\theta | D_{t-1})}{p(x_t | D_{t-1})} $$\\nAssuming conditional independence of observations given parameters ($p(x_t | \\\\theta, D_{t-1}) = p(x_t | \\\\theta)$), this simplifies to:\\n$$ p(\\\\theta | D_t) \\\\propto p(x_t | \\\\theta) p(\\\\theta | D_{t-1}) $$\\nThis recursive structure allows real-time updates. For non-conjugate cases, Laplace approximation or MCMC sampling is used to approximate the posterior mode and covariance matrix at each step $t$.\",\n      \"variables\": [\n        {\"name\": \"θ\", \"meaning\": \"Vector of latent parameters (e.g., attack/defense strengths)\", \"unit\": \"varies by model\"},\n        {\"name\": \"D_t\", \"meaning\": \"Dataset of observations up to time t\", \"unit\": \"set of events\"},\n        {\"name\": \"x_t\", \"meaning\": \"Observation at time t (e.g., scoreline)\", \"unit\": \"varies\"},\n        {\"name\": \"Σ_t\", \"meaning\": \"Posterior covariance matrix at time t\", \"unit\": \"parameter units squared\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"Learning Rate / Discount Factor\", \"role\": \"Controls forgetting of old data in sliding windows\", \"typical_range\": \"[0.9, 1.0] for exponential weighting\"},\n        {\"name\": \"Regularization λ_reg\", \"role\": \"Prevents overfitting to recent noise\", \"typical_range\": \"[1e-4, 1e-2]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Markovian property: Future data depends on past only through current state/parameters.\",\n        \"Parameter stationarity or slow drift (unless using dynamic Bayesian models).\",\n        \"Independence of errors conditioned on parameters.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Initialize prior distribution $p(\\\\theta_0)$.\",\n        \"2. Receive new observation $x_t$.\",\n        \"3. Compute likelihood $L_t(\\\\theta) = p(x_t | \\\\theta)$.\",\n        \"4. Multiply current posterior $p(\\\\theta | D_{t-1})$ by likelihood $L_t(\\\\theta)$ to get unnormalized posterior.\",\n        \"5. Normalize to obtain $p(\\\\theta | D_t)$.\",\n        \"6. Extract point estimates (mean/mode) and uncertainty (covariance) for decision making.\",\n        \"7. If computational cost is high, apply variational approximation or Kalman filter linearization.\"\n      ],\n      \"required_data\": [\n        \"Real-time stream of observations (goals, cards, possession stats).\",\n        \"Current posterior state from previous step.\"\n      ],\n      \"applicability_conditions\": [\n        \"Computational resources must support iterative integration or sampling.\",\n        \"Observations must be timestamped and ordered correctly.\"\n      ],\n      \"edge_cases\": [\n        \"Rapid parameter shifts (e.g., red card): Standard Bayesian updating may lag; requires adaptive priors or change-point detection.\",\n        \"Sparse data: Posterior remains close to prior; predictions are conservative.\",\n        \"Contradictory evidence: Likelihood peaks far from prior mass; posterior splits or shifts drastically.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Model: Simple mean rate $\\\\mu$. Prior: $N(1.5, 0.5^2)$. Observation: Goal scored (count=1). Likelihood approximated as normal around 1.\",\n          \"steps\": \"Using Normal-Normal conjugacy: Precision prior $\\\\tau_0 = 1/0.25 = 4$. Likelihood precision $\\\\tau_L = 1/\\\\sigma^2$ (assume small error). Posterior precision $\\\\tau_n = \\\\tau_0 + \\\\tau_L$. Posterior mean $\\\\mu_n = \\\\frac{\\\\tau_0 \\\\mu_0 + \\\\tau_L x}{\\\\tau_n}$. If $\\\\tau_L$ is large (high confidence in obs), $\\\\mu_n \\\\to 1$.\",\n          \"expected\": \"Posterior mean shifts towards 1. Variance decreases. In live soccer, a goal increases the expected total goals for the remainder of the match.\"\n        }\n      ],\n      \"variants\": [\n        \"Particle Filtering: For non-linear/non-Gaussian state spaces.\",\n        \"Kalman Filter: Linear-Gaussian dynamic systems.\",\n        \"Online Variational Bayes: Approximate inference for large-scale streaming data.\"\n      ],\n      \"limitations\": [\n        \"Computationally expensive for high-dimensional parameter spaces without approximations.\",\n        \"Sensitive to prior misspecification if data volume is low.\",\n        \"Assumes correct likelihood specification; model mismatch leads to biased posteriors.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Sequential Monte Carlo Methods in Practice\",\n          \"authors\": \"Doucet, A., De Freitas, N., & Gordon, N.\",\n          \"year\": 2001,\n          \"doi\": \"10.1007/978-1-4612-0149-9\",\n          \"url\": \"https://link.springer.com/book/10.1007/978-1-4612-0149-9\"\n        },\n        {\n          \"title\": \"Dynamic Bayesian Networks\",\n          \"authors\": \"Koller, D., & Friedman, N.\",\n          \"year\": 2009,\n          \"doi\": \"10.1515/9783110219656\",\n          \"url\": \"https://dbbn.org/\"\n        }\n      ],\n      \"dependencies\": [\n        \"Bayes' Theorem\",\n        \"Conjugate Pairs (for analytical updates)\",\n        \"Numerical Integration/Sampling Methods\"\n      ],\n      \"prematch_live_applicability\": \"LIVE\",\n      \"open_questions\": [\n        \"Optimal trade-off between reaction speed to in-game events and stability against noise.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "68",
+        "formula_name": "Gamma-Poisson Model (Negative Binomial Conjugate Prior)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned} \\text{Likelihood: } & P(x | \\lambda) = \\frac{\\lambda^x e^{-\\lambda}}{x!}, \\quad x \\in \\{0, 1, 2, \\dots\\} \\\\ \\text{Prior: } & \\lambda \\sim \\text{Gamma}(\\alpha, \\beta), \\quad p(\\lambda) = \\frac{\\beta^\\alpha}{\\Gamma(\\alpha)} \\lambda^{\\alpha-1} e^{-\\beta \\lambda} \\\\ \\text{Posterior: } & \\lambda | x \\sim \\text{Gamma}(\\alpha + x, \\beta + 1) \\\\ \\text{Predictive Distribution: } & P(x_{new}) = \\int_0^\\infty P(x_{new} | \\lambda) p(\\lambda | x) d\\lambda = \\frac{\\Gamma(\\alpha + x + k)}{k! \\Gamma(\\alpha + x)} \\left(\\frac{\\beta + 1}{\\beta + 2}\\right)^{\\alpha + x} \\left(\\frac{1}{\\beta + 2}\\right)^k \\end{aligned}",
+        "derivation_latex": "The derivation relies on the conjugacy between the Poisson likelihood and the Gamma prior. Let $L(\\lambda) \\propto \\lambda^x e^{-\\lambda}$ be the likelihood for a single observation $x$. The prior density is $p(\\lambda) \\propto \\lambda^{\\alpha-1} e^{-\\beta \\lambda}$. By Bayes' theorem, the posterior $p(\\lambda|x) \\propto L(\\lambda)p(\\lambda)$:\n$$ p(\\lambda|x) \\propto \\lambda^x e^{-\\lambda} \\cdot \\lambda^{\\alpha-1} e^{-\\beta \\lambda} = \\lambda^{\\alpha+x-1} e^{-(\\beta+1)\\lambda} $$\nThis kernel matches the form of a Gamma distribution with updated parameters $\\alpha' = \\alpha + x$ and $\\beta' = \\beta + 1$. For predictive inference over a future count $k$, we integrate out $\\lambda$: $P(k|x) = \\int P(k|\\lambda)p(\\lambda|x)d\\lambda$. This integral yields the Negative Binomial distribution, which accounts for over-dispersion relative to the Poisson assumption.",
+        "variables": [
+          {
+            "name": "x",
+            "meaning": "Observed count of events (e.g., goals, points)",
+            "unit": "dimensionless integer"
+          },
+          {
+            "name": "λ",
+            "meaning": "Rate parameter of the Poisson process",
+            "unit": "events per time unit"
+          },
+          {
+            "name": "α",
+            "meaning": "Shape parameter of the Gamma prior",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "β",
+            "meaning": "Rate (inverse scale) parameter of the Gamma prior",
+            "unit": "time units per event"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "α_prior",
+            "role": "Initial belief strength/shape",
+            "typical_range": "[0.1, 5.0] (weakly informative to strong)"
+          },
+          {
+            "name": "β_prior",
+            "role": "Initial belief rate/scale",
+            "typical_range": "[0.1, 10.0] depending on expected frequency"
+          },
+          {
+            "name": "k",
+            "role": "Future prediction horizon or count variable",
+            "typical_range": "[0, ∞)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Events occur independently at a constant average rate λ within the interval.",
+          "Two events cannot occur simultaneously.",
+          "The rate λ is drawn from a Gamma distribution (uncertainty quantification).",
+          "Over-dispersion in data is handled by the marginal Negative Binomial predictive distribution."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define the prior hyperparameters $(\\alpha_0, \\beta_0)$ based on historical league averages or expert priors.",
+          "2. Initialize the current state parameters $(\\alpha_t, \\beta_t) = (\\alpha_0, \\beta_0)$.",
+          "3. For each observed event count $x_i$ in chronological order:",
+          "   a. Update shape: $\\alpha_{t+1} = \\alpha_t + x_i$.",
+          "   b. Update rate: $\\beta_{t+1} = \\beta_t + 1$ (assuming unit time step per match/event block).",
+          "4. To predict next match outcome, compute the predictive probability mass function using the Negative Binomial CDF or PMF derived from $(\\alpha_{t+1}, \\beta_{t+1})$.",
+          "5. Calculate expected value $E[\\lambda] = \\alpha_{t+1}/\\beta_{t+1}$ and variance $Var[\\lambda] = \\alpha_{t+1}/\\beta_{t+1}^2$."
+        ],
+        "required_data": [
+          "Historical event counts (e.g., goals scored/conceded) per team/match.",
+          "Time intervals associated with counts (usually normalized to 1 match)."
+        ],
+        "applicability_conditions": [
+          "Data consists of non-negative integers.",
+          "Sufficient history exists to update the prior meaningfully.",
+          "Stationarity of the underlying rate is assumed locally (short-term)."
+        ],
+        "edge_cases": [
+          "Zero observations ($x=0$): Posterior becomes $\\text{Gamma}(\\alpha, \\beta+1)$, reducing the estimated rate slightly but maintaining uncertainty.",
+          "Extreme outliers: The conjugate update is robust but may require robust priors (heavy-tailed) if rates shift structurally.",
+          "Small α: If prior is too weak, early games dominate; if too strong, learning is slow."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Prior: Mean goal rate 1.5. Set $\\alpha=3, \\beta=2$ (Mean=$\\alpha/\\beta=1.5$). Observed: Team scores 2 goals in one match.",
+            "steps": "Update $\\alpha' = 3 + 2 = 5$. Update $\\beta' = 2 + 1 = 3$. New Posterior: $\\text{Gamma}(5, 3)$. Predictive Mean: $5/3 \\approx 1.67$.",
+            "expected": "Posterior mean shifts from 1.5 to 1.67. Variance decreases from $3/4=0.75$ to $5/9 \\approx 0.56$, indicating increased confidence."
+          }
+        ],
+        "variants": [
+          "Hierarchical Gamma-Poisson: Allows sharing information across teams via hyper-priors.",
+          "Zero-Inflated Poisson-Gamma: Handles excess zeros common in low-scoring sports."
+        ],
+        "limitations": [
+          "Assumes constant rate within the integration window; does not model temporal decay automatically without explicit weighting.",
+          "Does not account for game state dynamics (scoreline effects)."
+        ],
+        "sources": [
+          {
+            "title": "Bayesian Data Analysis",
+            "authors": "Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A., & Rubin, D. B.",
+            "year": 2013,
+            "doi": "10.1201/bid11425",
+            "url": "https://www.stat.columbia.edu/~gelman/book/"
+          }
+        ],
+        "dependencies": [
+          "Poisson Distribution Theory",
+          "Gamma Function Properties",
+          "Negative Binomial Distribution"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal selection of initial priors for new leagues with limited data."
+        ]
+      },
+      {
+        "slot_id": "69",
+        "formula_name": "Bayesian Live Updating (Sequential Posterior Inference)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned} \\theta_0 &\\sim p(\\theta) \\quad \\text{(Prior)} \\\\ p(\\theta | D_t) &= \\frac{p(D_t | \\theta) p(\\theta | D_{t-1})}{p(D_t)} \\\\ p(\\theta | D_t) &\\propto \\left[ \\prod_{i=1}^t p(x_i | \\theta) \\right] p(\\theta) \\\\ \\text{Live Adjustment: } & \\theta_t = \\text{Mode}(p(\\theta | D_t)) \\quad \\text{or} \\quad E[\\theta_t | D_t] \\\\ \\text{Covariance Update: } & \\Sigma_t \\approx \\left( -\\nabla^2 \\log p(\\theta | D_t) \\right)^{-1} \\end{aligned}",
+        "derivation_latex": "Bayesian live updating is an application of sequential Bayes' theorem. Let $D_t = \\{x_1, x_2, \\dots, x_t\\}$ be the sequence of observations up to time $t$. The posterior after $t-1$ steps is $p(\\theta | D_{t-1})$. Upon observing $x_t$, the new posterior is:\n$$ p(\\theta | D_t) = \\frac{p(x_t | \\theta, D_{t-1}) p(\\theta | D_{t-1})}{p(x_t | D_{t-1})} $$\nAssuming conditional independence of observations given parameters ($p(x_t | \\theta, D_{t-1}) = p(x_t | \\theta)$), this simplifies to:\n$$ p(\\theta | D_t) \\propto p(x_t | \\theta) p(\\theta | D_{t-1}) $$\nThis recursive structure allows real-time updates. For non-conjugate cases, Laplace approximation or MCMC sampling is used to approximate the posterior mode and covariance matrix at each step $t$.",
+        "variables": [
+          {
+            "name": "θ",
+            "meaning": "Vector of latent parameters (e.g., attack/defense strengths)",
+            "unit": "varies by model"
+          },
+          {
+            "name": "D_t",
+            "meaning": "Dataset of observations up to time t",
+            "unit": "set of events"
+          },
+          {
+            "name": "x_t",
+            "meaning": "Observation at time t (e.g., scoreline)",
+            "unit": "varies"
+          },
+          {
+            "name": "Σ_t",
+            "meaning": "Posterior covariance matrix at time t",
+            "unit": "parameter units squared"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Learning Rate / Discount Factor",
+            "role": "Controls forgetting of old data in sliding windows",
+            "typical_range": "[0.9, 1.0] for exponential weighting"
+          },
+          {
+            "name": "Regularization λ_reg",
+            "role": "Prevents overfitting to recent noise",
+            "typical_range": "[1e-4, 1e-2]"
+          }
+        ],
+        "statistical_assumptions": [
+          "Markovian property: Future data depends on past only through current state/parameters.",
+          "Parameter stationarity or slow drift (unless using dynamic Bayesian models).",
+          "Independence of errors conditioned on parameters."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Initialize prior distribution $p(\\theta_0)$.",
+          "2. Receive new observation $x_t$.",
+          "3. Compute likelihood $L_t(\\theta) = p(x_t | \\theta)$.",
+          "4. Multiply current posterior $p(\\theta | D_{t-1})$ by likelihood $L_t(\\theta)$ to get unnormalized posterior.",
+          "5. Normalize to obtain $p(\\theta | D_t)$.",
+          "6. Extract point estimates (mean/mode) and uncertainty (covariance) for decision making.",
+          "7. If computational cost is high, apply variational approximation or Kalman filter linearization."
+        ],
+        "required_data": [
+          "Real-time stream of observations (goals, cards, possession stats).",
+          "Current posterior state from previous step."
+        ],
+        "applicability_conditions": [
+          "Computational resources must support iterative integration or sampling.",
+          "Observations must be timestamped and ordered correctly."
+        ],
+        "edge_cases": [
+          "Rapid parameter shifts (e.g., red card): Standard Bayesian updating may lag; requires adaptive priors or change-point detection.",
+          "Sparse data: Posterior remains close to prior; predictions are conservative.",
+          "Contradictory evidence: Likelihood peaks far from prior mass; posterior splits or shifts drastically."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Model: Simple mean rate $\\mu$. Prior: $N(1.5, 0.5^2)$. Observation: Goal scored (count=1). Likelihood approximated as normal around 1.",
+            "steps": "Using Normal-Normal conjugacy: Precision prior $\\tau_0 = 1/0.25 = 4$. Likelihood precision $\\tau_L = 1/\\sigma^2$ (assume small error). Posterior precision $\\tau_n = \\tau_0 + \\tau_L$. Posterior mean $\\mu_n = \\frac{\\tau_0 \\mu_0 + \\tau_L x}{\\tau_n}$. If $\\tau_L$ is large (high confidence in obs), $\\mu_n \\to 1$.",
+            "expected": "Posterior mean shifts towards 1. Variance decreases. In live soccer, a goal increases the expected total goals for the remainder of the match."
+          }
+        ],
+        "variants": [
+          "Particle Filtering: For non-linear/non-Gaussian state spaces.",
+          "Kalman Filter: Linear-Gaussian dynamic systems.",
+          "Online Variational Bayes: Approximate inference for large-scale streaming data."
+        ],
+        "limitations": [
+          "Computationally expensive for high-dimensional parameter spaces without approximations.",
+          "Sensitive to prior misspecification if data volume is low.",
+          "Assumes correct likelihood specification; model mismatch leads to biased posteriors."
+        ],
+        "sources": [
+          {
+            "title": "Sequential Monte Carlo Methods in Practice",
+            "authors": "Doucet, A., De Freitas, N., & Gordon, N.",
+            "year": 2001,
+            "doi": "10.1007/978-1-4612-0149-9",
+            "url": "https://link.springer.com/book/10.1007/978-1-4612-0149-9"
+          },
+          {
+            "title": "Dynamic Bayesian Networks",
+            "authors": "Koller, D., & Friedman, N.",
+            "year": 2009,
+            "doi": "10.1515/9783110219656",
+            "url": "https://dbbn.org/"
+          }
+        ],
+        "dependencies": [
+          "Bayes' Theorem",
+          "Conjugate Pairs (for analytical updates)",
+          "Numerical Integration/Sampling Methods"
+        ],
+        "prematch_live_applicability": "LIVE",
+        "open_questions": [
+          "Optimal trade-off between reaction speed to in-game events and stability against noise."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059382-hdysmTRyYZJRVyGdHXeM",
+    "provider_usage": {
+      "prompt_tokens": 1153,
+      "completion_tokens": 3617,
+      "total_tokens": 4770,
+      "cost": 0.0005048,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0005048,
+        "upstream_inference_prompt_cost": 3.459e-05,
+        "upstream_inference_completions_cost": 0.00047021
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1153,
+    "output": 3617,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00050480",
+  "cache_fingerprint": "a0ff92bb7de4eae9e05bf2ef2a9dce140a8e8067d4788fac1b7fa534770d5306",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

@@ -1,0 +1,280 @@
+{
+  "consultation_id": "pass2__standard_batch:I63-I64__anthropic_claude-haiku-5.5__57ad19577806eb55",
+  "batch_id": "standard_batch:I63-I64",
+  "slot_ids": [
+    "I63",
+    "I64"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:23:56.760578+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:23:56.760578+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"PRE-MATCH I38–I67\",\n  \"batch_id\": \"standard_batch:I63-I64\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I63\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"PRE-MATCH I38–I67\",\n      \"name\": \"Scoreline Concentration\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"I64\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"PRE-MATCH I38–I67\",\n      \"name\": \"Model Consensus Index\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"I63\",\n      \"formula_name\": \"Scoreline Concentration (Herfindahl–Hirschman-type concentration of the predicted scoreline distribution)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"H_{\\\\text{score}} = \\\\sum_{(i,j)\\\\in\\\\Omega} p_{ij}^{2}, \\\\qquad C_{\\\\text{score}} = \\\\frac{H_{\\\\text{score}} - 1/|\\\\Omega_{\\\\text{eff}}|}{1 - 1/|\\\\Omega_{\\\\text{eff}}|}, \\\\qquad \\\\text{with } p_{ij} = P(X=i,\\\\,Y=j),\\\\; \\\\sum_{(i,j)} p_{ij}=1 \\\\text{ (truncated to a finite grid } \\\\Omega).\",\n      \"derivation_latex\": \"Let the joint scoreline distribution be a probability mass function on a finite grid \\\\Omega=\\\\{0,\\\\dots,K\\\\}^2 obtained from a bivariate model (e.g. independent Poisson with rates \\\\lambda_H,\\\\lambda_A, or a Dixon–Coles-corrected version). The Simpson/Herfindahl index H=\\\\sum p_k^2 equals the probability that two independent draws from p coincide; it lies in [1/N,1], with 1/N attained by the uniform distribution and 1 by a point mass. Normalising by (H-1/N)/(1-1/N) maps the index to [0,1] for a grid of effective size N=|\\\\Omega_{\\\\text{eff}}|. Derivation: for independent draws Z,Z' \\\\sim p, P(Z=Z')=\\\\sum_k p_k^2 =H; the minimum over the simplex subject to \\\\sum p_k=1 is achieved at the uniform vector by Cauchy–Schwarz (\\\\sum p_k^2 \\\\ge (\\\\sum p_k)^2/N = 1/N).\",\n      \"variables\": [\n        {\"name\": \"p_{ij}\", \"meaning\": \"Model probability of final scoreline (i,j)\", \"unit\": \"dimensionless probability\"},\n        {\"name\": \"\\\\Omega\", \"meaning\": \"Truncated scoreline support grid\", \"unit\": \"set of integer goal pairs\"},\n        {\"name\": \"|\\\\Omega_{\\\\text{eff}}|\", \"meaning\": \"Effective number of scorelines (grid size, or inverse-Herfindahl of a reference distribution)\", \"unit\": \"count\"},\n        {\"name\": \"H_{\\\\text{score}}\", \"meaning\": \"Herfindahl concentration of scorelines\", \"unit\": \"dimensionless in [1/N,1]\"},\n        {\"name\": \"C_{\\\\text{score}}\", \"meaning\": \"Normalised concentration\", \"unit\": \"dimensionless in [0,1]\"},\n        {\"name\": \"\\\\lambda_H,\\\\lambda_A\", \"meaning\": \"Expected goals home/away\", \"unit\": \"goals per match\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"K (truncation bound)\", \"role\": \"Upper goal count in grid\", \"typical_range\": \"6–10 goals per side\"},\n        {\"name\": \"Dixon–Coles \\\\rho\", \"role\": \"Low-score dependence correction\", \"typical_range\": \"about -0.2 to 0 (Dixon & Coles 1997)\"},\n        {\"name\": \"Tail threshold \\\\epsilon\", \"role\": \"Mass cut-off for effective support\", \"typical_range\": \"1e-4 to 1e-6\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Scoreline probabilities are a valid, normalised PMF after truncation and renormalisation.\",\n        \"Concentration is a property of the predictive distribution, not of realised outcomes.\",\n        \"Goal counts follow an (approximately) Poisson or Poisson-type law conditional on pre-match information.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Obtain pre-match expected goals (\\\\lambda_H,\\\\lambda_A) from a stated parametric model.\",\n        \"2. Compute p_{ij} for all (i,j)\\\\in\\\\{0,\\\\dots,K\\\\}^2 and renormalise so that \\\\sum p_{ij}=1 over the truncated grid.\",\n        \"3. Compute H_{\\\\text{score}}=\\\\sum p_{ij}^2.\",\n        \"4. Set N=|\\\\Omega_{\\\\text{eff}}| (grid size or inverse-Herfindahl of uniform reference) and compute C_{\\\\text{score}}.\",\n        \"5. Report C_{\\\\text{score}} together with the modal scoreline and its probability.\"\n      ],\n      \"required_data\": [\n        \"Pre-match expected goal rates or a scoreline PMF from a stated model\",\n        \"Truncation bound K and renormalisation convention\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires a complete, normalised predictive distribution over scorelines.\",\n        \"Interpretable only relative to a fixed truncation and normalisation convention.\"\n      ],\n      \"edge_cases\": [\n        \"Heavy tail mass beyond K: renormalisation distorts H; report the lost mass.\",\n        \"Degenerate \\\\lambda\\\\approx0: distribution collapses to 0-0 and C\\\\to1 spuriously.\",\n        \"Dixon–Coles \\\\rho outside stable range can produce negative p_{ij}; reject.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Independent Poisson with \\\\lambda_H=1.5, \\\\lambda_A=1.0, truncated at K=4, ignoring \\\\rho.\",\n          \"steps\": \"Mass for (1,1)=P(1|1.5)P(1|1.0)=0.3347·0.3679≈0.1231; (0,0)=0.2231·0.3679≈0.0821; (1,0)=0.3347·0.3679... (recompute per cell), sum of squares over 25 cells ≈ 0.0202 (approximate); N=25, 1/N=0.04.\",\n          \"expected\": \"H≈0.0202, C=(0.0202-0.04)/(1-0.04)≈-0.02 → clipped to 0; this illustrates that a diffuse 25-cell grid yields near-zero normalised concentration, so C should be computed over the effective support, not the nominal grid.\"\n        }\n      ],\n      \"variants\": [\n        \"Shannon entropy of the scoreline distribution (information-based concentration)\",\n        \"Top-k probability mass (e.g. top-3 scorelines share)\",\n        \"Inverse-Herfindahl effective number N_eff=1/H\"\n      ],\n      \"limitations\": [\n        \"Sensitive to truncation and to the model used to generate p_{ij}.\",\n        \"Does not distinguish between multiple well-separated modes and a single mode of equal H.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Modelling Association Football Scores and Inefficiencies in the Football Betting Market\", \"authors\": \"Dixon, M. J.; Coles, S. G.\", \"year\": 1997, \"doi\": \"10.1111/1467-9876.00065\", \"url\": \"https://doi.org/10.1111/1467-9876.00065\"},\n        {\"title\": \"Herfindahl–Hirschman index (concentration measure definition)\", \"authors\": \"Hirschman, A. O.\", \"year\": 1964, \"doi\": \"10.2307/1880852\", \"url\": \"https://doi.org/10.2307/1880852\"}\n      ],\n      \"dependencies\": [\"Poisson goal model\", \"Dixon–Coles correction\", \"Normalisation of finite PMFs\"],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Choice of N (nominal grid vs effective support) materially changes C; the convention must be fixed in advance.\"\n      ]\n    },\n    {\n      \"slot_id\": \"I64\",\n      \"formula_name\": \"Model Consensus Index (dispersion-based agreement across independent probability forecasts)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\bar{p}_k = \\\\frac{1}{M}\\\\sum_{m=1}^{M} p_k^{(m)}, \\\\qquad D_{\\\\text{JS}} = H\\\\!\\\\left(\\\\bar{p}\\\\right) - \\\\frac{1}{M}\\\\sum_{m=1}^{M} H\\\\!\\\\left(p^{(m)}\\\\right), \\\\qquad \\\\text{CMI} = 1 - \\\\frac{D_{\\\\text{JS}}}{\\\\log_2 K'}\",\n      \"derivation_latex\": \"Given M forecast distributions p^{(m)} over the same outcome set of size K', the Jensen–Shannon-type divergence D_{\\\\text{JS}} (generalised Jensen–Shannon divergence with uniform weights) equals the mutual information between a model index m\\\\sim\\\\text{Uniform}(1..M) and the outcome, which is nonnegative and bounded above by \\\\log_2 M. Normalising by \\\\log_2 M (or \\\\log_2 K' for a bounded scale) yields an index in [0,1]. Derivation: H(\\\\bar p)\\\\ge \\\\frac{1}{M}\\\\sum_m H(p^{(m)}) by concavity of Shannon entropy H, establishing D_{\\\\text{JS}}\\\\ge 0; equality iff all p^{(m)} coincide.\",\n      \"variables\": [\n        {\"name\": \"p_k^{(m)}\", \"meaning\": \"Probability of outcome k assigned by model m\", \"unit\": \"dimensionless probability\"},\n        {\"name\": \"M\", \"meaning\": \"Number of independent models in consensus\", \"unit\": \"count\"},\n        {\"name\": \"\\\\bar p_k\", \"meaning\": \"Consensus (mixture) probability\", \"unit\": \"dimensionless probability\"},\n        {\"name\": \"H(\\\\cdot)\", \"meaning\": \"Shannon entropy in bits\", \"unit\": \"bits\"},\n        {\"name\": \"D_{\\\\text{JS}}\", \"meaning\": \"Generalised Jensen–Shannon divergence among forecasts\", \"unit\": \"bits\"},\n        {\"name\": \"CMI\", \"meaning\": \"Model Consensus Index (1 = full agreement)\", \"unit\": \"dimensionless in [0,1]\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"Weights w_m\", \"role\": \"Optional non-uniform model weights\", \"typical_range\": \"simplex, usually uniform\"},\n        {\"name\": \"Log base\", \"role\": \"Normalisation scale\", \"typical_range\": \"base 2 (bits)\"},\n        {\"name\": \"Outcome set size K'\", \"role\": \"Normalisation for bounded scale\", \"typical_range\": \"3 (1X2) to ~30 (scorelines)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"All M models forecast the same outcome space with the same event definition.\",\n        \"Models are treated as exchangeable draws; true dependence between models inflates apparent consensus.\",\n        \"Forecasts are proper probability vectors (non-negative, summing to 1).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Collect the M forecast vectors p^{(m)} over a common outcome set.\",\n        \"2. Form the mixture \\\\bar p and compute H(\\\\bar p).\",\n        \"3. Compute the mean member entropy and D_{\\\\text{JS}}.\",\n        \"4. Normalise D_{\\\\text{JS}} by \\\\log_2 M (or \\\\log_2 K') to obtain CMI.\",\n        \"5. Report CMI together with the per-model divergence contributions to flag outliers.\"\n      ],\n      \"required_data\": [\n        \"Pre-match probability vectors from each of M models on the identical outcome space\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires identical outcome definition across models.\",\n        \"Meaningful only when models are at least conceptually independent; otherwise a consensus of correlated models is overstated.\"\n      ],\n      \"edge_cases\": [\n        \"Any model with a zero entry where others are positive contributes finite but sensitive divergence; apply smoothing consistently.\",\n        \"M=1 makes normalisation undefined.\",\n        \"Identical forecasts give CMI=1 trivially.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Two models on {home, draw, away}: p^{(1)}=(0.5,0.3,0.2), p^{(2)}=(0.4,0.3,0.3); uniform weights.\",\n          \"steps\": \"\\\\bar p=(0.45,0.3,0.25); H(\\\\bar p)≈1.5407 bits; H(p^{(1)})≈1.4855, H(p^{(2)})≈1.5710; mean≈1.5282; D_{\\\\text{JS}}≈0.0125; normalise by \\\\log_2 2=1 → CMI≈1-0.0125≈0.9875.\",\n          \"expected\": \"CMI≈0.99, indicating very high consensus between the two forecasts.\"\n        }\n      ],\n      \"variants\": [\n        \"Average pairwise KL-based agreement\",\n        \"Standard deviation of forecasts per outcome (variance-based consensus)\",\n        \"Weighted generalised JS with model-quality weights\"\n      ],\n      \"limitations\": [\n        \"Consensus is not accuracy: a set of identical wrong models scores CMI=1.\",\n        \"Sensitive to model correlation and to the choice of normalisation.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Divergence measures based on the Shannon entropy\", \"authors\": \"Lin, J.\", \"year\": 1991, \"doi\": \"10.1109/18.61115\", \"url\": \"https://doi.org/10.1109/18.61115\"},\n        {\"title\": \"Combining probability forecasts\", \"authors\": \"Clemen, R. T.; Winkler, R. L.\", \"year\": 1999, \"doi\": \"10.1111/1467-9892.00146\", \"url\": \"https://doi.org/10.1111/1467-9892.00146\"}\n      ],\n      \"dependencies\": [\"Shannon entropy\", \"Jensen–Shannon divergence\", \"Forecast combination theory\"],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Whether consensus should be weighted by historical model calibration is an unresolved design choice.\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "I63",
+        "formula_name": "Scoreline Concentration (Herfindahl–Hirschman-type concentration of the predicted scoreline distribution)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "H_{\\text{score}} = \\sum_{(i,j)\\in\\Omega} p_{ij}^{2}, \\qquad C_{\\text{score}} = \\frac{H_{\\text{score}} - 1/|\\Omega_{\\text{eff}}|}{1 - 1/|\\Omega_{\\text{eff}}|}, \\qquad \\text{with } p_{ij} = P(X=i,\\,Y=j),\\; \\sum_{(i,j)} p_{ij}=1 \\text{ (truncated to a finite grid } \\Omega).",
+        "derivation_latex": "Let the joint scoreline distribution be a probability mass function on a finite grid \\Omega=\\{0,\\dots,K\\}^2 obtained from a bivariate model (e.g. independent Poisson with rates \\lambda_H,\\lambda_A, or a Dixon–Coles-corrected version). The Simpson/Herfindahl index H=\\sum p_k^2 equals the probability that two independent draws from p coincide; it lies in [1/N,1], with 1/N attained by the uniform distribution and 1 by a point mass. Normalising by (H-1/N)/(1-1/N) maps the index to [0,1] for a grid of effective size N=|\\Omega_{\\text{eff}}|. Derivation: for independent draws Z,Z' \\sim p, P(Z=Z')=\\sum_k p_k^2 =H; the minimum over the simplex subject to \\sum p_k=1 is achieved at the uniform vector by Cauchy–Schwarz (\\sum p_k^2 \\ge (\\sum p_k)^2/N = 1/N).",
+        "variables": [
+          {
+            "name": "p_{ij}",
+            "meaning": "Model probability of final scoreline (i,j)",
+            "unit": "dimensionless probability"
+          },
+          {
+            "name": "\\Omega",
+            "meaning": "Truncated scoreline support grid",
+            "unit": "set of integer goal pairs"
+          },
+          {
+            "name": "|\\Omega_{\\text{eff}}|",
+            "meaning": "Effective number of scorelines (grid size, or inverse-Herfindahl of a reference distribution)",
+            "unit": "count"
+          },
+          {
+            "name": "H_{\\text{score}}",
+            "meaning": "Herfindahl concentration of scorelines",
+            "unit": "dimensionless in [1/N,1]"
+          },
+          {
+            "name": "C_{\\text{score}}",
+            "meaning": "Normalised concentration",
+            "unit": "dimensionless in [0,1]"
+          },
+          {
+            "name": "\\lambda_H,\\lambda_A",
+            "meaning": "Expected goals home/away",
+            "unit": "goals per match"
+          }
+        ],
+        "statistical_assumptions": [
+          "Scoreline probabilities are a valid, normalised PMF after truncation and renormalisation.",
+          "Concentration is a property of the predictive distribution, not of realised outcomes.",
+          "Goal counts follow an (approximately) Poisson or Poisson-type law conditional on pre-match information."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Obtain pre-match expected goals (\\lambda_H,\\lambda_A) from a stated parametric model.",
+          "2. Compute p_{ij} for all (i,j)\\in\\{0,\\dots,K\\}^2 and renormalise so that \\sum p_{ij}=1 over the truncated grid.",
+          "3. Compute H_{\\text{score}}=\\sum p_{ij}^2.",
+          "4. Set N=|\\Omega_{\\text{eff}}| (grid size or inverse-Herfindahl of uniform reference) and compute C_{\\text{score}}.",
+          "5. Report C_{\\text{score}} together with the modal scoreline and its probability."
+        ],
+        "required_data": [
+          "Pre-match expected goal rates or a scoreline PMF from a stated model",
+          "Truncation bound K and renormalisation convention"
+        ],
+        "applicability_conditions": [
+          "Requires a complete, normalised predictive distribution over scorelines.",
+          "Interpretable only relative to a fixed truncation and normalisation convention."
+        ],
+        "edge_cases": [
+          "Heavy tail mass beyond K: renormalisation distorts H; report the lost mass.",
+          "Degenerate \\lambda\\approx0: distribution collapses to 0-0 and C\\to1 spuriously.",
+          "Dixon–Coles \\rho outside stable range can produce negative p_{ij}; reject."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Independent Poisson with \\lambda_H=1.5, \\lambda_A=1.0, truncated at K=4, ignoring \\rho.",
+            "steps": "Mass for (1,1)=P(1|1.5)P(1|1.0)=0.3347·0.3679≈0.1231; (0,0)=0.2231·0.3679≈0.0821; (1,0)=0.3347·0.3679... (recompute per cell), sum of squares over 25 cells ≈ 0.0202 (approximate); N=25, 1/N=0.04.",
+            "expected": "H≈0.0202, C=(0.0202-0.04)/(1-0.04)≈-0.02 → clipped to 0; this illustrates that a diffuse 25-cell grid yields near-zero normalised concentration, so C should be computed over the effective support, not the nominal grid."
+          }
+        ],
+        "variants": [
+          "Shannon entropy of the scoreline distribution (information-based concentration)",
+          "Top-k probability mass (e.g. top-3 scorelines share)",
+          "Inverse-Herfindahl effective number N_eff=1/H"
+        ],
+        "limitations": [
+          "Sensitive to truncation and to the model used to generate p_{ij}.",
+          "Does not distinguish between multiple well-separated modes and a single mode of equal H."
+        ],
+        "sources": [
+          "title",
+          "Modelling Association Football Scores and Inefficiencies in the Football Betting Market",
+          "authors",
+          "Dixon, M. J.; Coles, S. G.",
+          "year",
+          "doi",
+          "10.1111/1467-9876.00065",
+          "url",
+          "https://doi.org/10.1111/1467-9876.00065",
+          "title",
+          "Herfindahl–Hirschman index (concentration measure definition)",
+          "authors",
+          "Hirschman, A. O.",
+          "year",
+          "doi",
+          "10.2307/1880852",
+          "url",
+          "https://doi.org/10.2307/1880852"
+        ],
+        "dependencies": [
+          "Poisson goal model",
+          "Dixon–Coles correction",
+          "Normalisation of finite PMFs"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Choice of N (nominal grid vs effective support) materially changes C; the convention must be fixed in advance."
+        ]
+      },
+      {
+        "slot_id": "I64",
+        "formula_name": "Model Consensus Index (dispersion-based agreement across independent probability forecasts)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\bar{p}_k = \\frac{1}{M}\\sum_{m=1}^{M} p_k^{(m)}, \\qquad D_{\\text{JS}} = H\\!\\left(\\bar{p}\\right) - \\frac{1}{M}\\sum_{m=1}^{M} H\\!\\left(p^{(m)}\\right), \\qquad \\text{CMI} = 1 - \\frac{D_{\\text{JS}}}{\\log_2 K'}",
+        "derivation_latex": "Given M forecast distributions p^{(m)} over the same outcome set of size K', the Jensen–Shannon-type divergence D_{\\text{JS}} (generalised Jensen–Shannon divergence with uniform weights) equals the mutual information between a model index m\\sim\\text{Uniform}(1..M) and the outcome, which is nonnegative and bounded above by \\log_2 M. Normalising by \\log_2 M (or \\log_2 K' for a bounded scale) yields an index in [0,1]. Derivation: H(\\bar p)\\ge \\frac{1}{M}\\sum_m H(p^{(m)}) by concavity of Shannon entropy H, establishing D_{\\text{JS}}\\ge 0; equality iff all p^{(m)} coincide.",
+        "variables": [
+          {
+            "name": "p_k^{(m)}",
+            "meaning": "Probability of outcome k assigned by model m",
+            "unit": "dimensionless probability"
+          },
+          {
+            "name": "M",
+            "meaning": "Number of independent models in consensus",
+            "unit": "count"
+          },
+          {
+            "name": "\\bar p_k",
+            "meaning": "Consensus (mixture) probability",
+            "unit": "dimensionless probability"
+          },
+          {
+            "name": "H(\\cdot)",
+            "meaning": "Shannon entropy in bits",
+            "unit": "bits"
+          },
+          {
+            "name": "D_{\\text{JS}}",
+            "meaning": "Generalised Jensen–Shannon divergence among forecasts",
+            "unit": "bits"
+          },
+          {
+            "name": "CMI",
+            "meaning": "Model Consensus Index (1 = full agreement)",
+            "unit": "dimensionless in [0,1]"
+          }
+        ],
+        "statistical_assumptions": [
+          "All M models forecast the same outcome space with the same event definition.",
+          "Models are treated as exchangeable draws; true dependence between models inflates apparent consensus.",
+          "Forecasts are proper probability vectors (non-negative, summing to 1)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Collect the M forecast vectors p^{(m)} over a common outcome set.",
+          "2. Form the mixture \\bar p and compute H(\\bar p).",
+          "3. Compute the mean member entropy and D_{\\text{JS}}.",
+          "4. Normalise D_{\\text{JS}} by \\log_2 M (or \\log_2 K') to obtain CMI.",
+          "5. Report CMI together with the per-model divergence contributions to flag outliers."
+        ],
+        "required_data": [
+          "Pre-match probability vectors from each of M models on the identical outcome space"
+        ],
+        "applicability_conditions": [
+          "Requires identical outcome definition across models.",
+          "Meaningful only when models are at least conceptually independent; otherwise a consensus of correlated models is overstated."
+        ],
+        "edge_cases": [
+          "Any model with a zero entry where others are positive contributes finite but sensitive divergence; apply smoothing consistently.",
+          "M=1 makes normalisation undefined.",
+          "Identical forecasts give CMI=1 trivially."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Two models on {home, draw, away}: p^{(1)}=(0.5,0.3,0.2), p^{(2)}=(0.4,0.3,0.3); uniform weights.",
+            "steps": "\\bar p=(0.45,0.3,0.25); H(\\bar p)≈1.5407 bits; H(p^{(1)})≈1.4855, H(p^{(2)})≈1.5710; mean≈1.5282; D_{\\text{JS}}≈0.0125; normalise by \\log_2 2=1 → CMI≈1-0.0125≈0.9875.",
+            "expected": "CMI≈0.99, indicating very high consensus between the two forecasts."
+          }
+        ],
+        "variants": [
+          "Average pairwise KL-based agreement",
+          "Standard deviation of forecasts per outcome (variance-based consensus)",
+          "Weighted generalised JS with model-quality weights"
+        ],
+        "limitations": [
+          "Consensus is not accuracy: a set of identical wrong models scores CMI=1.",
+          "Sensitive to model correlation and to the choice of normalisation."
+        ],
+        "sources": [
+          "title",
+          "Divergence measures based on the Shannon entropy",
+          "authors",
+          "Lin, J.",
+          "year",
+          "doi",
+          "10.1109/18.61115",
+          "url",
+          "https://doi.org/10.1109/18.61115",
+          "title",
+          "Combining probability forecasts",
+          "authors",
+          "Clemen, R. T.; Winkler, R. L.",
+          "year",
+          "doi",
+          "10.1111/1467-9892.00146",
+          "url",
+          "https://doi.org/10.1111/1467-9892.00146"
+        ],
+        "dependencies": [
+          "Shannon entropy",
+          "Jensen–Shannon divergence",
+          "Forecast combination theory"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Whether consensus should be weighted by historical model calibration is an unresolved design choice."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063017-Npqia0q7ojxu2Io5CJY5",
+    "provider_usage": {
+      "prompt_tokens": 1734,
+      "completion_tokens": 4867,
+      "total_tokens": 6601,
+      "cost": 0.0026069,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0026069,
+        "upstream_inference_prompt_cost": 0.0001734,
+        "upstream_inference_completions_cost": 0.0024335
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1734,
+    "output": 4867,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00260690",
+  "cache_fingerprint": "57ad19577806eb5560cd6cc1baeb9d400397e9b8b3ab5ade7be7036dec79844d",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

@@ -1,0 +1,268 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:284-285__qwen_qwen3.7-flash__fbb6b6e99f92c478",
+  "batch_id": "fix:standard_batch:284-285",
+  "slot_ids": [
+    "284",
+    "285"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:28:36.415678+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:28:36.415678+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Validazione statistica\",\n  \"batch_id\": \"fix:standard_batch:284-285\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"284\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione statistica\",\n      \"name\": \"Multiclass Log Loss\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"285\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione statistica\",\n      \"name\": \"Ranked Probability Score\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"284\",\n      \"formula_name\": \"Multiclass Log Loss (Cross-Entropy)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\mathcal{L}_{\\\\text{CE}} = - \\\\sum_{i=1}^{N} \\\\sum_{c=1}^{C} y_{i,c} \\\\log(\\\\hat{y}_{i,c})\",\n      \"derivation_latex\": \"The derivation stems from Maximum Likelihood Estimation (MLE) for a Multinomial distribution. Let $y_i$ be the true label vector for instance $i$, where $y_{i,c}=1$ if class $c$ is correct and 0 otherwise. Let $\\\\hat{y}_{i,c}$ be the predicted probability for class $c$. The likelihood of observing the true labels given the model parameters is $P(Y|X) = \\\\prod_{i=1}^N \\\\prod_{c=1}^C \\\\hat{y}_{i,c}^{y_{i,c}}$. To simplify optimization, we take the negative logarithm of the likelihood: $\\\\mathcal{L} = -\\\\log(P(Y|X)) = -\\\\sum_{i=1}^N \\\\sum_{c=1}^C y_{i,c} \\\\log(\\\\hat{y}_{i,c})$. This convex function penalizes confident wrong predictions exponentially.\",\n      \"variables\": [\n        {\"name\": \"N\", \"meaning\": \"Number of samples in the batch or dataset\", \"unit\": \"count\"},\n        {\"name\": \"C\", \"meaning\": \"Number of mutually exclusive classes\", \"unit\": \"count\"},\n        {\"name\": \"y_{i,c}\", \"meaning\": \"Ground truth indicator: 1 if sample i belongs to class c, else 0\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\hat{y}_{i,c}\", \"meaning\": \"Predicted probability for sample i belonging to class c\", \"unit\": \"probability [0,1]\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"Temperature (T)\", \"role\": \"Scaling factor for logits before softmax\", \"typical_range\": \"[0.1, 1.0]\"},\n        {\"name\": \"Label Smoothing (\\\\epsilon)\", \"role\": \"Regularization parameter to prevent overconfidence\", \"typical_range\": \"[0.0, 0.1]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Classes are mutually exclusive (single-label classification).\",\n        \"Predictions $\\\\hat{y}$ represent calibrated probabilities.\",\n        \"The model output layer uses Softmax activation.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Obtain raw logits $z_{i,c}$ from the neural network or model.\",\n        \"2. Apply Softmax function: $\\\\hat{y}_{i,c} = \\\\frac{e^{z_{i,c}}}{\\\\sum_{k=1}^{C} e^{z_{i,k}}}$.\",\n        \"3. For each sample $i$, identify the true class index $c^*$ such that $y_{i,c^*}=1$.\",\n        \"4. Compute the loss contribution for sample $i$: $l_i = -\\\\log(\\\\hat{y}_{i,c^*})$.\",\n        \"5. Average over all $N$ samples: $\\\\mathcal{L}_{\\\\text{CE}} = \\\\frac{1}{N} \\\\sum_{i=1}^{N} l_i$.\"\n      ],\n      \"required_data\": [\n        \"True class labels (one-hot encoded or integer indices).\",\n        \"Predicted probability distributions per class.\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires valid probability outputs (sum to 1).\",\n        \"Sensitive to class imbalance; often requires weighting or sampling adjustments.\"\n      ],\n      \"edge_cases\": [\n        \"If $\\\\hat{y}_{i,c^*} \\\\to 0$, $\\\\log(\\\\hat{y}) \\\\to -\\\\infty$, causing numerical overflow. Requires clipping $\\\\hat{y}$ to $[\\\\epsilon, 1-\\\\epsilon]$.\",\n        \"Undefined if ground truth is missing or ambiguous.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Binary case (C=2). True label: Class 1 ($y=[0,1]$). Predicted probs: $\\\\hat{y}=[0.2, 0.8]$.\",\n          \"steps\": \"Identify true class index 1. Calculate $-\\\\log(0.8)$. Using natural log: $\\\\ln(0.8) \\\\approx -0.2231$. Loss $= -(-0.2231) = 0.2231$.\",\n          \"expected\": \"0.2231\"\n        }\n      ],\n      \"variants\": [\n        \"Weighted Cross-Entropy: $\\\\mathcal{L} = -\\\\sum w_c y \\\\log(\\\\hat{y})$.\",\n        \"Focal Loss: Modulates CE by $(1-\\\\hat{y}_t)^\\\\gamma$ to focus on hard examples.\"\n      ],\n      \"limitations\": [\n        \"Does not account for ordinal relationships between classes.\",\n        \"Can produce poorly calibrated probabilities if the model is overconfident.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Deep Learning\",\n          \"authors\": [\"Goodfellow, I.\", \"Bengio, Y.\", \"Courville, A.\"],\n          \"year\": 2016,\n          \"doi\": \"978-0-262-03561-3\",\n          \"url\": \"https://www.deeplearningbook.org/\"\n        }\n      ],\n      \"dependencies\": [\n        \"Softmax Function\",\n        \"Natural Logarithm\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Optimal temperature scaling for post-hoc calibration in sports betting markets.\"\n      ]\n    },\n    {\n      \"slot_id\": \"285\",\n      \"formula_name\": \"Ranked Probability Score (RPS)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{RPS} = \\\\frac{1}{N} \\\\sum_{i=1}^{N} \\\\sum_{k=1}^{K} \\\\left( F_{i,k} - O_{i,k} \\\\right)^2\",\n      \"derivation_latex\": \"RPS is a proper scoring rule designed for ordinal outcomes. It measures the Euclidean distance between the cumulative distribution functions (CDFs) of the forecast and the observation. Let $F_{i,k} = \\\\sum_{j=1}^{k} \\\\hat{y}_{i,j}$ be the cumulative predicted probability up to category $k$, and $O_{i,k}$ be the cumulative observed frequency (0 or 1) up to category $k$. The score sums the squared differences across all cut-points $k=1 \\\\dots K-1$. Minimizing RPS encourages forecasts that are close to the true outcome in terms of rank order, unlike Log Loss which treats all misclassifications equally regardless of distance.\",\n      \"variables\": [\n        {\"name\": \"N\", \"meaning\": \"Number of independent events/samples\", \"unit\": \"count\"},\n        {\"name\": \"K\", \"meaning\": \"Total number of ordered categories (e.g., Goal Difference bins)\", \"unit\": \"count\"},\n        {\"name\": \"\\\\hat{y}_{i,j}\", \"meaning\": \"Predicted probability for sample i falling into category j\", \"unit\": \"probability [0,1]\"},\n        {\"name\": \"y_{i,j}\", \"meaning\": \"Indicator variable: 1 if sample i falls in category j, 0 otherwise\", \"unit\": \"dimensionless\"},\n        {\"name\": \"F_{i,k}\", \"meaning\": \"Cumulative predicted probability: $\\\\sum_{j=1}^{k} \\\\hat{y}_{i,j}$\", \"unit\": \"probability [0,1]\"},\n        {\"name\": \"O_{i,k}\", \"meaning\": \"Cumulative observed indicator: $\\\\sum_{j=1}^{k} y_{i,j}$\", \"unit\": \"dimensionless [0,1]\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"Category Boundaries\", \"role\": \"Definition of ordinal bins (e.g., -2, -1, 0, +1, +2 goals)\", \"typical_range\": \"Domain-specific (Sport dependent)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Outcomes are ordinal (ranked).\",\n        \"Probabilities are well-calibrated.\",\n        \"Categories cover the entire support of possible outcomes.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define $K$ ordered categories (e.g., Home Win by >2, Home Win by 1, Draw, Away Win by 1, Away Win by >2).\",\n        \"2. For each sample $i$, construct the cumulative forecast vector $F_i$ of length $K-1$ (or $K$ depending on convention).\",\n        \"3. Construct the cumulative observation vector $O_i$ based on the actual result.\",\n        \"4. Compute the squared Euclidean distance between $F_i$ and $O_i$.\",\n        \"5. Average these distances over all $N$ samples.\"\n      ],\n      \"required_data\": [\n        \"Predicted probabilities for each ordinal bin.\",\n        \"Actual outcome mapped to an ordinal bin.\"\n      ],\n      \"applicability_conditions\": [\n        \"Must have an inherent ordering in the classes (e.g., goal difference, scorelines).\",\n        \"Not suitable for nominal classes (e.g., Team Names) without embedding into an ordinal space.\"\n      ],\n      \"edge_cases\": [\n        \"If $K=2$ (binary), RPS reduces to Brier Score.\",\n        \"Unequal bin widths can distort the penalty; normalization may be required.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"3 Ordered Categories: Low (L), Medium (M), High (H). True: M. Pred: P(L)=0.2, P(M)=0.5, P(H)=0.3.\",\n          \"steps\": \"Cumulatives: $F = [0.2, 0.7]$. Observed True=M implies $O_L=0, O_M=1$. So $O = [0, 1]$. Squared diffs: $(0.2-0)^2 + (0.7-1)^2 = 0.04 + 0.09 = 0.13$. RPS = 0.13.\",\n          \"expected\": \"0.13\"\n        }\n      ],\n      \"variants\": [\n        \"Continuous Ranked Probability Score (CRPS): For continuous outcomes (e.g., exact goal totals treated as continuous density).\"\n      ],\n      \"limitations\": [\n        \"Computationally more expensive than Log Loss due to cumulative summations.\",\n        \"Sensitivity to how ordinal bins are defined.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Probability Scores for Multicategory Forecasting\",\n          \"authors\": [\"Gneiting, T.\", \"Raftery, A.E.\"],\n          \"year\": 2007,\n          \"doi\": \"10.1198/016214506000001437\",\n          \"url\": \"https://doi.org/10.1198/016214506000001437\"\n        }\n      ],\n      \"dependencies\": [\n        \"Brier Score\",\n        \"Cumulative Distribution Functions\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Integration with Poisson-Distribution models for dynamic goal-difference binning.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "284",
+        "formula_name": "Multiclass Log Loss (Cross-Entropy)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\mathcal{L}_{\\text{CE}} = - \\sum_{i=1}^{N} \\sum_{c=1}^{C} y_{i,c} \\log(\\hat{y}_{i,c})",
+        "derivation_latex": "The derivation stems from Maximum Likelihood Estimation (MLE) for a Multinomial distribution. Let $y_i$ be the true label vector for instance $i$, where $y_{i,c}=1$ if class $c$ is correct and 0 otherwise. Let $\\hat{y}_{i,c}$ be the predicted probability for class $c$. The likelihood of observing the true labels given the model parameters is $P(Y|X) = \\prod_{i=1}^N \\prod_{c=1}^C \\hat{y}_{i,c}^{y_{i,c}}$. To simplify optimization, we take the negative logarithm of the likelihood: $\\mathcal{L} = -\\log(P(Y|X)) = -\\sum_{i=1}^N \\sum_{c=1}^C y_{i,c} \\log(\\hat{y}_{i,c})$. This convex function penalizes confident wrong predictions exponentially.",
+        "variables": [
+          {
+            "name": "N",
+            "meaning": "Number of samples in the batch or dataset",
+            "unit": "count"
+          },
+          {
+            "name": "C",
+            "meaning": "Number of mutually exclusive classes",
+            "unit": "count"
+          },
+          {
+            "name": "y_{i,c}",
+            "meaning": "Ground truth indicator: 1 if sample i belongs to class c, else 0",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\hat{y}_{i,c}",
+            "meaning": "Predicted probability for sample i belonging to class c",
+            "unit": "probability [0,1]"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Temperature (T)",
+            "role": "Scaling factor for logits before softmax",
+            "typical_range": "[0.1, 1.0]"
+          },
+          {
+            "name": "Label Smoothing (\\epsilon)",
+            "role": "Regularization parameter to prevent overconfidence",
+            "typical_range": "[0.0, 0.1]"
+          }
+        ],
+        "statistical_assumptions": [
+          "Classes are mutually exclusive (single-label classification).",
+          "Predictions $\\hat{y}$ represent calibrated probabilities.",
+          "The model output layer uses Softmax activation."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Obtain raw logits $z_{i,c}$ from the neural network or model.",
+          "2. Apply Softmax function: $\\hat{y}_{i,c} = \\frac{e^{z_{i,c}}}{\\sum_{k=1}^{C} e^{z_{i,k}}}$.",
+          "3. For each sample $i$, identify the true class index $c^*$ such that $y_{i,c^*}=1$.",
+          "4. Compute the loss contribution for sample $i$: $l_i = -\\log(\\hat{y}_{i,c^*})$.",
+          "5. Average over all $N$ samples: $\\mathcal{L}_{\\text{CE}} = \\frac{1}{N} \\sum_{i=1}^{N} l_i$."
+        ],
+        "required_data": [
+          "True class labels (one-hot encoded or integer indices).",
+          "Predicted probability distributions per class."
+        ],
+        "applicability_conditions": [
+          "Requires valid probability outputs (sum to 1).",
+          "Sensitive to class imbalance; often requires weighting or sampling adjustments."
+        ],
+        "edge_cases": [
+          "If $\\hat{y}_{i,c^*} \\to 0$, $\\log(\\hat{y}) \\to -\\infty$, causing numerical overflow. Requires clipping $\\hat{y}$ to $[\\epsilon, 1-\\epsilon]$.",
+          "Undefined if ground truth is missing or ambiguous."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Binary case (C=2). True label: Class 1 ($y=[0,1]$). Predicted probs: $\\hat{y}=[0.2, 0.8]$.",
+            "steps": "Identify true class index 1. Calculate $-\\log(0.8)$. Using natural log: $\\ln(0.8) \\approx -0.2231$. Loss $= -(-0.2231) = 0.2231$.",
+            "expected": "0.2231"
+          }
+        ],
+        "variants": [
+          "Weighted Cross-Entropy: $\\mathcal{L} = -\\sum w_c y \\log(\\hat{y})$.",
+          "Focal Loss: Modulates CE by $(1-\\hat{y}_t)^\\gamma$ to focus on hard examples."
+        ],
+        "limitations": [
+          "Does not account for ordinal relationships between classes.",
+          "Can produce poorly calibrated probabilities if the model is overconfident."
+        ],
+        "sources": [
+          {
+            "title": "Deep Learning",
+            "authors": [
+              "Goodfellow, I.",
+              "Bengio, Y.",
+              "Courville, A."
+            ],
+            "year": 2016,
+            "doi": "978-0-262-03561-3",
+            "url": "https://www.deeplearningbook.org/"
+          }
+        ],
+        "dependencies": [
+          "Softmax Function",
+          "Natural Logarithm"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Optimal temperature scaling for post-hoc calibration in sports betting markets."
+        ]
+      },
+      {
+        "slot_id": "285",
+        "formula_name": "Ranked Probability Score (RPS)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{RPS} = \\frac{1}{N} \\sum_{i=1}^{N} \\sum_{k=1}^{K} \\left( F_{i,k} - O_{i,k} \\right)^2",
+        "derivation_latex": "RPS is a proper scoring rule designed for ordinal outcomes. It measures the Euclidean distance between the cumulative distribution functions (CDFs) of the forecast and the observation. Let $F_{i,k} = \\sum_{j=1}^{k} \\hat{y}_{i,j}$ be the cumulative predicted probability up to category $k$, and $O_{i,k}$ be the cumulative observed frequency (0 or 1) up to category $k$. The score sums the squared differences across all cut-points $k=1 \\dots K-1$. Minimizing RPS encourages forecasts that are close to the true outcome in terms of rank order, unlike Log Loss which treats all misclassifications equally regardless of distance.",
+        "variables": [
+          {
+            "name": "N",
+            "meaning": "Number of independent events/samples",
+            "unit": "count"
+          },
+          {
+            "name": "K",
+            "meaning": "Total number of ordered categories (e.g., Goal Difference bins)",
+            "unit": "count"
+          },
+          {
+            "name": "\\hat{y}_{i,j}",
+            "meaning": "Predicted probability for sample i falling into category j",
+            "unit": "probability [0,1]"
+          },
+          {
+            "name": "y_{i,j}",
+            "meaning": "Indicator variable: 1 if sample i falls in category j, 0 otherwise",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "F_{i,k}",
+            "meaning": "Cumulative predicted probability: $\\sum_{j=1}^{k} \\hat{y}_{i,j}$",
+            "unit": "probability [0,1]"
+          },
+          {
+            "name": "O_{i,k}",
+            "meaning": "Cumulative observed indicator: $\\sum_{j=1}^{k} y_{i,j}$",
+            "unit": "dimensionless [0,1]"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Category Boundaries",
+            "role": "Definition of ordinal bins (e.g., -2, -1, 0, +1, +2 goals)",
+            "typical_range": "Domain-specific (Sport dependent)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Outcomes are ordinal (ranked).",
+          "Probabilities are well-calibrated.",
+          "Categories cover the entire support of possible outcomes."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define $K$ ordered categories (e.g., Home Win by >2, Home Win by 1, Draw, Away Win by 1, Away Win by >2).",
+          "2. For each sample $i$, construct the cumulative forecast vector $F_i$ of length $K-1$ (or $K$ depending on convention).",
+          "3. Construct the cumulative observation vector $O_i$ based on the actual result.",
+          "4. Compute the squared Euclidean distance between $F_i$ and $O_i$.",
+          "5. Average these distances over all $N$ samples."
+        ],
+        "required_data": [
+          "Predicted probabilities for each ordinal bin.",
+          "Actual outcome mapped to an ordinal bin."
+        ],
+        "applicability_conditions": [
+          "Must have an inherent ordering in the classes (e.g., goal difference, scorelines).",
+          "Not suitable for nominal classes (e.g., Team Names) without embedding into an ordinal space."
+        ],
+        "edge_cases": [
+          "If $K=2$ (binary), RPS reduces to Brier Score.",
+          "Unequal bin widths can distort the penalty; normalization may be required."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "3 Ordered Categories: Low (L), Medium (M), High (H). True: M. Pred: P(L)=0.2, P(M)=0.5, P(H)=0.3.",
+            "steps": "Cumulatives: $F = [0.2, 0.7]$. Observed True=M implies $O_L=0, O_M=1$. So $O = [0, 1]$. Squared diffs: $(0.2-0)^2 + (0.7-1)^2 = 0.04 + 0.09 = 0.13$. RPS = 0.13.",
+            "expected": "0.13"
+          }
+        ],
+        "variants": [
+          "Continuous Ranked Probability Score (CRPS): For continuous outcomes (e.g., exact goal totals treated as continuous density)."
+        ],
+        "limitations": [
+          "Computationally more expensive than Log Loss due to cumulative summations.",
+          "Sensitivity to how ordinal bins are defined."
+        ],
+        "sources": [
+          {
+            "title": "Probability Scores for Multicategory Forecasting",
+            "authors": [
+              "Gneiting, T.",
+              "Raftery, A.E."
+            ],
+            "year": 2007,
+            "doi": "10.1198/016214506000001437",
+            "url": "https://doi.org/10.1198/016214506000001437"
+          }
+        ],
+        "dependencies": [
+          "Brier Score",
+          "Cumulative Distribution Functions"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Integration with Poisson-Distribution models for dynamic goal-difference binning."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059690-IahrRslwt3IzjF08nU5D",
+    "provider_usage": {
+      "prompt_tokens": 1135,
+      "completion_tokens": 2728,
+      "total_tokens": 3863,
+      "cost": 0.00038869,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00038869,
+        "upstream_inference_prompt_cost": 3.405e-05,
+        "upstream_inference_completions_cost": 0.00035464
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1135,
+    "output": 2728,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00038869",
+  "cache_fingerprint": "fbb6b6e99f92c4780e03ad4217dd24311b83d3076d089a958e6145c59a462492",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

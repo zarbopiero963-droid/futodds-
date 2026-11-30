@@ -1,0 +1,345 @@
+{
+  "consultation_id": "pass2__standard_batch:I65-I66__anthropic_claude-haiku-5.5__36a58d9feac2fe6a",
+  "batch_id": "standard_batch:I65-I66",
+  "slot_ids": [
+    "I65",
+    "I66"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:24:01.870353+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:24:01.870353+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"PRE-MATCH I38–I67\",\n  \"batch_id\": \"standard_batch:I65-I66\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I65\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"PRE-MATCH I38–I67\",\n      \"name\": \"Prediction Stability Index\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"I66\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"PRE-MATCH I38–I67\",\n      \"name\": \"Historical Similarity Score\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"I65\",\n      \"formula_name\": \"Prediction Stability Index (PSI)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\mathrm{PSI}_{t} = 1 - \\\\frac{\\\\sigma_{t}}{\\\\bar{\\\\mu}_{t} + \\\\varepsilon} \\\\quad\\\\text{with}\\\\quad \\\\sigma_{t}^{2} = \\\\frac{1}{K}\\\\sum_{k=1}^{K}\\\\left(\\\\hat{p}^{(k)}_{t} - \\\\bar{p}_{t}\\\\right)^{2}, \\\\quad \\\\bar{p}_{t} = \\\\frac{1}{K}\\\\sum_{k=1}^{K}\\\\hat{p}^{(k)}_{t}\",\n      \"derivation_latex\": \"Let \\\\{\\\\hat{p}^{(k)}_t\\\\}_{k=1}^{K} be K probability estimates for the same event at time t, produced by K perturbed or resampled versions of a fixed model (bootstrap, dropout ensemble, or input-noise replicas). Dispersion is measured by the sample standard deviation \\\\sigma_t. Normalising by the mean level \\\\bar{\\\\mu}_t (the mean of \\\\hat{p}^{(k)}_t, or the mean of the probability complement for symmetry) makes the quantity scale-aware: a dispersion of 0.02 is large near p=0.02 but small near p=0.5. The mapping PSI = 1 - CV yields a bounded-above index equal to 1 at perfect agreement. Because CV can exceed 1 for skewed low-mean distributions, the index can be negative; a clip to [0,1] is a documented convention, not a theorem. The coefficient of variation is the Pearson-type dispersion ratio (Pearson, 1896 origin of CV as a scale-free dispersion measure).\",\n      \"variables\": [\n        {\"name\": \"\\\\hat{p}^{(k)}_t\", \"meaning\": \"k-th model probability estimate for the target outcome at time t\", \"unit\": \"dimensionless probability in [0,1]\"},\n        {\"name\": \"K\", \"meaning\": \"number of perturbed replicas or ensemble members\", \"unit\": \"count (integer >= 2)\"},\n        {\"name\": \"\\\\bar{p}_t\", \"meaning\": \"ensemble mean probability\", \"unit\": \"dimensionless in [0,1]\"},\n        {\"name\": \"\\\\sigma_t\", \"meaning\": \"ensemble sample standard deviation of probabilities\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\bar{\\\\mu}_t\", \"meaning\": \"normalising level (ensemble mean, or mean of p and 1-p)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\varepsilon\", \"meaning\": \"numerical guard against division by zero\", \"unit\": \"dimensionless, typically 1e-9\"},\n        {\"name\": \"t\", \"meaning\": \"pre-match information timestamp\", \"unit\": \"time index (hours before kickoff)\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"K\", \"role\": \"ensemble size controlling Monte Carlo error of sigma_t (error ~ 1/sqrt(K))\", \"typical_range\": \"20-500\"},\n        {\"name\": \"perturbation scale\", \"role\": \"magnitude of input noise or dropout rate defining replica distribution\", \"typical_range\": \"1%-10% of feature std; dropout 0.05-0.2\"},\n        {\"name\": \"clip bounds\", \"role\": \"truncation of PSI to [0,1]\", \"typical_range\": \"fixed [0,1] convention\"},\n        {\"name\": \"epsilon\", \"role\": \"numerical stabiliser\", \"typical_range\": \"1e-12 to 1e-6\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Replicas are exchangeable draws from a well-defined perturbation distribution.\",\n        \"Dispersion is interpreted as epistemic/model-sensitivity variance, not outcome variance.\",\n        \"Scale normalisation by the mean is meaningful only for mu bounded away from 0.\",\n        \"For Bernoulli-type targets the replica variance is not the predictive variance; the index measures stability, not calibration.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Fix a model f_theta and a perturbation distribution D over inputs or parameters.\",\n        \"2. At information time t, draw K independent perturbed evaluations producing p^(k)_t.\",\n        \"3. Compute the ensemble mean bar{p}_t and sample standard deviation sigma_t with the 1/K (or 1/(K-1)) convention stated explicitly.\",\n        \"4. Form the normalising level mu_t and the ratio sigma_t/(mu_t + epsilon).\",\n        \"5. Compute PSI_t = 1 - ratio and clip to [0,1] if a bounded index is required.\",\n        \"6. Track PSI_t across time to obtain a stability trajectory for the same event.\"\n      ],\n      \"required_data\": [\n        \"Trained model parameters (fixed) and the input feature vector at each time t\",\n        \"Specification of the perturbation distribution D\",\n        \"Time-stamped probability outputs for the same event across pre-match horizons\"\n      ],\n      \"applicability_conditions\": [\n        \"Model is fixed between replicas; only perturbations vary.\",\n        \"Mean probability is away from 0 and 1 so the CV is finite and interpretable.\"\n      ],\n      \"edge_cases\": [\n        \"bar{p}_t near 0 or 1 inflates CV; PSI may saturate to negative values, justifying clipping or an alternative normalisation.\",\n        \"K too small gives unstable sigma_t; the index then has high Monte Carlo variance.\",\n        \"Perfectly correlated replicas (e.g. deterministic model) give PSI = 1 trivially and convey no information.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"K=5 replicas with probabilities 0.52, 0.55, 0.49, 0.53, 0.51; epsilon=1e-9.\",\n          \"steps\": \"bar p = (0.52+0.55+0.49+0.53+0.51)/5 = 0.52; deviations squared sum = 0.0000+0.0009+0.0009+0.0001+0.0001=0.0020; sigma^2 (1/K) = 0.0004, sigma = 0.02; mu = 0.52; CV = 0.02/0.52 = 0.0385; PSI = 1-0.0385 = 0.9615.\",\n          \"expected\": \"PSI approximately 0.96, indicating high stability of the prediction.\"\n        },\n        {\n          \"setup\": \"Same K=5 but probabilities 0.20, 0.35, 0.10, 0.30, 0.25 (mean 0.24).\",\n          \"steps\": \"sigma approx 0.0939; CV = 0.0939/0.24 = 0.391; PSI = 0.609.\",\n          \"expected\": \"PSI approximately 0.61, showing materially lower stability despite similar absolute spread.\"\n        }\n      ],\n      \"variants\": [\n        \"Standard-deviation-to-mean (CV) form as above.\",\n        \"Logit-scale dispersion: sigma of logit(p^(k)), which removes boundary effects.\",\n        \"Entropy-based stability: 1 - H(bar p)/log2 of replica disagreement.\",\n        \"Interquartile variant replacing sigma with IQR/median for robustness to outliers.\"\n      ],\n      \"limitations\": [\n        \"Measures model-sensitivity to perturbation, not whether the prediction is correct.\",\n        \"Depends heavily on the chosen perturbation distribution D, which is an unvalidated modelling choice.\",\n        \"Clipping and normalisation conventions change numerical values; comparisons require identical conventions.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Bootstrap Methods: Another Look at the Jackknife\", \"authors\": \"Efron, B.\", \"year\": 1979, \"doi\": \"10.1214/aos/1176344552\", \"url\": \"https://doi.org/10.1214/aos/1176344552\"},\n        {\"title\": \"Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning\", \"authors\": \"Gal, Y., Ghahramani, Z.\", \"year\": 2016, \"doi\": \"10.48550/arXiv.1506.02142\", \"url\": \"https://arxiv.org/abs/1506.02142\"},\n        {\"title\": \"Mathematical Contributions to the Theory of Evolution. On the Law of Reproduction\", \"authors\": \"Pearson, K.\", \"year\": 1896, \"doi\": \"10.1098/rspl.1895.0041\", \"url\": \"https://doi.org/10.1098/rspl.1895.0041\"}\n      ],\n      \"dependencies\": [\"Ensemble and bootstrap resampling theory\", \"Coefficient of variation\", \"Probability calibration basics\"],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Which perturbation distribution D is most meaningful for pre-match inputs?\",\n        \"Is a logit-scale variant preferable for probabilities near the boundaries?\"\n      ]\n    },\n    {\n      \"slot_id\": \"I66\",\n      \"formula_name\": \"Historical Similarity Score (HSS)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\mathrm{HSS}(x^{*}) = \\\\frac{\\\\sum_{i=1}^{N} w_i\\\\, \\\\mathbf{1}\\\\{y_i = y^{*}\\\\}}{\\\\sum_{i=1}^{N} w_i}, \\\\qquad w_i = \\\\exp\\\\!\\\\left(-\\\\frac{d_W(x^{*},x_i)^{2}}{2h^{2}}\\\\right)\",\n      \"derivation_latex\": \"Let x^* be the pre-match feature vector of the current fixture and \\\\{(x_i,y_i)\\\\}_{i=1}^{N} a historical reference set with outcome labels y_i. A Gaussian kernel converts a distance d_W(x^*,x_i)=\\\\sqrt{(x^*-x_i)^\\\\top W (x^*-x_i)} into a similarity weight; W is a positive-definite metric matrix (e.g. diagonal inverse variances). The Nadaraya-Watson-type estimator of P(Y=y^*|X=x^*) is the weighted frequency above, which is the kernel-smoothed conditional probability. Under standard regularity (bounded density, h -> 0 with N h^d -> infinity), this estimator is consistent for the conditional probability (Nadaraya 1964; Watson 1964). Thus HSS is the local frequency estimator of the conditional outcome probability given similar historical conditions.\",\n      \"variables\": [\n        {\"name\": \"x^*\", \"meaning\": \"feature vector of the current pre-match fixture\", \"unit\": \"mixed (rating points, rates, counts; standardised recommended)\"},\n        {\"name\": \"x_i\", \"meaning\": \"feature vector of historical match i\", \"unit\": \"same as x^*\"},\n        {\"name\": \"y_i, y^*\", \"meaning\": \"historical outcome label and target outcome\", \"unit\": \"categorical\"},\n        {\"name\": \"W\", \"meaning\": \"positive-definite metric matrix weighting features\", \"unit\": \"inverse squared feature units\"},\n        {\"name\": \"d_W\", \"meaning\": \"Mahalanobis-type distance\", \"unit\": \"dimensionless after standardisation\"},\n        {\"name\": \"h\", \"meaning\": \"kernel bandwidth\", \"unit\": \"dimensionless\"},\n        {\"name\": \"w_i\", \"meaning\": \"kernel weight of historical match i\", \"unit\": \"dimensionless in (0,1]\"},\n        {\"name\": \"N\", \"meaning\": \"size of historical reference set\", \"unit\": \"count\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"h\", \"role\": \"kernel bandwidth controlling locality versus variance\", \"typical_range\": \"0.1-1.0 in standardised units; chosen by cross-validation or Silverman rule\"},\n        {\"name\": \"W\", \"role\": \"feature weighting metric\", \"typical_range\": \"diagonal inverse variances or learned metric\"},\n        {\"name\": \"kernel\", \"role\": \"similarity function choice\", \"typical_range\": \"Gaussian (default), Epanechnikov alternative\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Historical outcomes are conditionally identically distributed given similar features.\",\n        \"Feature space is standardised so that distances are comparable.\",\n        \"Local smoothness of P(Y|X) within the bandwidth neighbourhood.\",\n        \"Sufficient historical density near x^*; otherwise estimates are high-variance.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Standardise all features using reference-set moments and fix a metric W.\",\n        \"2. For the current fixture x^*, compute d_W(x^*, x_i) for all historical matches i.\",\n        \"3. Compute kernel weights w_i = exp(-d_W^2/(2h^2)).\",\n        \"4. Sum weights over matches whose outcome equals y^*, divide by total weight.\",\n        \"5. Report HSS(x^*) and, optionally, the effective sample size (sum w_i)^2 / sum w_i^2 as a confidence diagnostic.\"\n      ],\n      \"required_data\": [\n        \"Historical feature vectors and labelled outcomes for a comparable competition\",\n        \"Feature standardisation parameters computed on the reference set only\"\n      ],\n      \"applicability_conditions\": [\n        \"Reference set is representative of the target fixture distribution.\",\n        \"Effective sample size is adequate for the chosen h.\"\n      ],\n      \"edge_cases\": [\n        \"Very small h produces few effective neighbours and noisy estimates; very large h approaches the unconditional base rate.\",\n        \"Curse of dimensionality: distances concentrate in high dimensions, degrading locality.\",\n        \"Non-stationarity over seasons violates the identically distributed assumption.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Three historical matches with weights computed from distances d=0.5, 1.0, 1.5 and h=1.0; outcomes y=home, away, home; target y*=home.\",\n          \"steps\": \"w = exp(-0.125)=0.8825, exp(-0.5)=0.6065, exp(-1.125)=0.3247; numerator = 0.8825+0.3247=1.2072; denominator = 1.8137; HSS = 1.2072/1.8137 = 0.6656.\",\n          \"expected\": \"HSS approximately 0.67 for the home outcome, reflecting weighted local frequency.\"\n        }\n      ],\n      \"variants\": [\n        \"Gaussian-kernel Nadaraya-Watson classifier (main form).\",\n        \"k-nearest-neighbour frequency estimator with uniform weights.\",\n        \"Epanechnikov or tricube kernel for compact support.\",\n        \"Mahalanobis metric learned via metric learning rather than fixed W.\"\n      ],\n      \"limitations\": [\n        \"Purely descriptive similarity; does not establish causal or predictive validity.\",\n        \"Sensitive to choice of features, metric and bandwidth.\",\n        \"Historical reference may not reflect current squad or market conditions.\"\n      ],\n      \"sources\": [\n        {\"title\": \"On Estimating Regression\", \"authors\": \"Nadaraya, E. A.\", \"year\": 1964, \"doi\": \"10.1137/1109020\", \"url\": \"https://doi.org/10.1137/1109020\"},\n        {\"title\": \"Smooth Regression Analysis\", \"authors\": \"Watson, G. S.\", \"year\": 1964, \"doi\": \"10.2307/1266770\", \"url\": \"https://doi.org/10.2307/1266770\"},\n        {\"title\": \"Density Estimation for Statistics and Data Analysis\", \"authors\": \"Silverman, B. W.\", \"year\": 1986, \"doi\": \"10.1007/978-1-4899-3324-9\", \"url\": \"https://doi.org/10.1007/978-1-4899-3324-9\"}\n      ],\n      \"dependencies\": [\"Kernel density and regression smoothing\", \"Mahalanobis distance\", \"Effective sample size diagnostics\"],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"What is the optimal metric W for heterogeneous football features?\",\n        \"How should non-stationarity across seasons be weighted?\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "I65",
+        "formula_name": "Prediction Stability Index (PSI)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\mathrm{PSI}_{t} = 1 - \\frac{\\sigma_{t}}{\\bar{\\mu}_{t} + \\varepsilon} \\quad\\text{with}\\quad \\sigma_{t}^{2} = \\frac{1}{K}\\sum_{k=1}^{K}\\left(\\hat{p}^{(k)}_{t} - \\bar{p}_{t}\\right)^{2}, \\quad \\bar{p}_{t} = \\frac{1}{K}\\sum_{k=1}^{K}\\hat{p}^{(k)}_{t}",
+        "derivation_latex": "Let \\{\\hat{p}^{(k)}_t\\}_{k=1}^{K} be K probability estimates for the same event at time t, produced by K perturbed or resampled versions of a fixed model (bootstrap, dropout ensemble, or input-noise replicas). Dispersion is measured by the sample standard deviation \\sigma_t. Normalising by the mean level \\bar{\\mu}_t (the mean of \\hat{p}^{(k)}_t, or the mean of the probability complement for symmetry) makes the quantity scale-aware: a dispersion of 0.02 is large near p=0.02 but small near p=0.5. The mapping PSI = 1 - CV yields a bounded-above index equal to 1 at perfect agreement. Because CV can exceed 1 for skewed low-mean distributions, the index can be negative; a clip to [0,1] is a documented convention, not a theorem. The coefficient of variation is the Pearson-type dispersion ratio (Pearson, 1896 origin of CV as a scale-free dispersion measure).",
+        "variables": [
+          {
+            "name": "\\hat{p}^{(k)}_t",
+            "meaning": "k-th model probability estimate for the target outcome at time t",
+            "unit": "dimensionless probability in [0,1]"
+          },
+          {
+            "name": "K",
+            "meaning": "number of perturbed replicas or ensemble members",
+            "unit": "count (integer >= 2)"
+          },
+          {
+            "name": "\\bar{p}_t",
+            "meaning": "ensemble mean probability",
+            "unit": "dimensionless in [0,1]"
+          },
+          {
+            "name": "\\sigma_t",
+            "meaning": "ensemble sample standard deviation of probabilities",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\bar{\\mu}_t",
+            "meaning": "normalising level (ensemble mean, or mean of p and 1-p)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\varepsilon",
+            "meaning": "numerical guard against division by zero",
+            "unit": "dimensionless, typically 1e-9"
+          },
+          {
+            "name": "t",
+            "meaning": "pre-match information timestamp",
+            "unit": "time index (hours before kickoff)"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "K",
+            "role": "ensemble size controlling Monte Carlo error of sigma_t (error ~ 1/sqrt(K))",
+            "typical_range": "20-500"
+          },
+          {
+            "name": "perturbation scale",
+            "role": "magnitude of input noise or dropout rate defining replica distribution",
+            "typical_range": "1%-10% of feature std; dropout 0.05-0.2"
+          },
+          {
+            "name": "clip bounds",
+            "role": "truncation of PSI to [0,1]",
+            "typical_range": "fixed [0,1] convention"
+          },
+          {
+            "name": "epsilon",
+            "role": "numerical stabiliser",
+            "typical_range": "1e-12 to 1e-6"
+          }
+        ],
+        "statistical_assumptions": [
+          "Replicas are exchangeable draws from a well-defined perturbation distribution.",
+          "Dispersion is interpreted as epistemic/model-sensitivity variance, not outcome variance.",
+          "Scale normalisation by the mean is meaningful only for mu bounded away from 0.",
+          "For Bernoulli-type targets the replica variance is not the predictive variance; the index measures stability, not calibration."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Fix a model f_theta and a perturbation distribution D over inputs or parameters.",
+          "2. At information time t, draw K independent perturbed evaluations producing p^(k)_t.",
+          "3. Compute the ensemble mean bar{p}_t and sample standard deviation sigma_t with the 1/K (or 1/(K-1)) convention stated explicitly.",
+          "4. Form the normalising level mu_t and the ratio sigma_t/(mu_t + epsilon).",
+          "5. Compute PSI_t = 1 - ratio and clip to [0,1] if a bounded index is required.",
+          "6. Track PSI_t across time to obtain a stability trajectory for the same event."
+        ],
+        "required_data": [
+          "Trained model parameters (fixed) and the input feature vector at each time t",
+          "Specification of the perturbation distribution D",
+          "Time-stamped probability outputs for the same event across pre-match horizons"
+        ],
+        "applicability_conditions": [
+          "Model is fixed between replicas; only perturbations vary.",
+          "Mean probability is away from 0 and 1 so the CV is finite and interpretable."
+        ],
+        "edge_cases": [
+          "bar{p}_t near 0 or 1 inflates CV; PSI may saturate to negative values, justifying clipping or an alternative normalisation.",
+          "K too small gives unstable sigma_t; the index then has high Monte Carlo variance.",
+          "Perfectly correlated replicas (e.g. deterministic model) give PSI = 1 trivially and convey no information."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "K=5 replicas with probabilities 0.52, 0.55, 0.49, 0.53, 0.51; epsilon=1e-9.",
+            "steps": "bar p = (0.52+0.55+0.49+0.53+0.51)/5 = 0.52; deviations squared sum = 0.0000+0.0009+0.0009+0.0001+0.0001=0.0020; sigma^2 (1/K) = 0.0004, sigma = 0.02; mu = 0.52; CV = 0.02/0.52 = 0.0385; PSI = 1-0.0385 = 0.9615.",
+            "expected": "PSI approximately 0.96, indicating high stability of the prediction."
+          },
+          {
+            "setup": "Same K=5 but probabilities 0.20, 0.35, 0.10, 0.30, 0.25 (mean 0.24).",
+            "steps": "sigma approx 0.0939; CV = 0.0939/0.24 = 0.391; PSI = 0.609.",
+            "expected": "PSI approximately 0.61, showing materially lower stability despite similar absolute spread."
+          }
+        ],
+        "variants": [
+          "Standard-deviation-to-mean (CV) form as above.",
+          "Logit-scale dispersion: sigma of logit(p^(k)), which removes boundary effects.",
+          "Entropy-based stability: 1 - H(bar p)/log2 of replica disagreement.",
+          "Interquartile variant replacing sigma with IQR/median for robustness to outliers."
+        ],
+        "limitations": [
+          "Measures model-sensitivity to perturbation, not whether the prediction is correct.",
+          "Depends heavily on the chosen perturbation distribution D, which is an unvalidated modelling choice.",
+          "Clipping and normalisation conventions change numerical values; comparisons require identical conventions."
+        ],
+        "sources": [
+          {
+            "title": "Bootstrap Methods: Another Look at the Jackknife",
+            "authors": "Efron, B.",
+            "year": 1979,
+            "doi": "10.1214/aos/1176344552",
+            "url": "https://doi.org/10.1214/aos/1176344552"
+          },
+          {
+            "title": "Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning",
+            "authors": "Gal, Y., Ghahramani, Z.",
+            "year": 2016,
+            "doi": "10.48550/arXiv.1506.02142",
+            "url": "https://arxiv.org/abs/1506.02142"
+          },
+          {
+            "title": "Mathematical Contributions to the Theory of Evolution. On the Law of Reproduction",
+            "authors": "Pearson, K.",
+            "year": 1896,
+            "doi": "10.1098/rspl.1895.0041",
+            "url": "https://doi.org/10.1098/rspl.1895.0041"
+          }
+        ],
+        "dependencies": [
+          "Ensemble and bootstrap resampling theory",
+          "Coefficient of variation",
+          "Probability calibration basics"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Which perturbation distribution D is most meaningful for pre-match inputs?",
+          "Is a logit-scale variant preferable for probabilities near the boundaries?"
+        ]
+      },
+      {
+        "slot_id": "I66",
+        "formula_name": "Historical Similarity Score (HSS)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\mathrm{HSS}(x^{*}) = \\frac{\\sum_{i=1}^{N} w_i\\, \\mathbf{1}\\{y_i = y^{*}\\}}{\\sum_{i=1}^{N} w_i}, \\qquad w_i = \\exp\\!\\left(-\\frac{d_W(x^{*},x_i)^{2}}{2h^{2}}\\right)",
+        "derivation_latex": "Let x^* be the pre-match feature vector of the current fixture and \\{(x_i,y_i)\\}_{i=1}^{N} a historical reference set with outcome labels y_i. A Gaussian kernel converts a distance d_W(x^*,x_i)=\\sqrt{(x^*-x_i)^\\top W (x^*-x_i)} into a similarity weight; W is a positive-definite metric matrix (e.g. diagonal inverse variances). The Nadaraya-Watson-type estimator of P(Y=y^*|X=x^*) is the weighted frequency above, which is the kernel-smoothed conditional probability. Under standard regularity (bounded density, h -> 0 with N h^d -> infinity), this estimator is consistent for the conditional probability (Nadaraya 1964; Watson 1964). Thus HSS is the local frequency estimator of the conditional outcome probability given similar historical conditions.",
+        "variables": [
+          {
+            "name": "x^*",
+            "meaning": "feature vector of the current pre-match fixture",
+            "unit": "mixed (rating points, rates, counts; standardised recommended)"
+          },
+          {
+            "name": "x_i",
+            "meaning": "feature vector of historical match i",
+            "unit": "same as x^*"
+          },
+          {
+            "name": "y_i, y^*",
+            "meaning": "historical outcome label and target outcome",
+            "unit": "categorical"
+          },
+          {
+            "name": "W",
+            "meaning": "positive-definite metric matrix weighting features",
+            "unit": "inverse squared feature units"
+          },
+          {
+            "name": "d_W",
+            "meaning": "Mahalanobis-type distance",
+            "unit": "dimensionless after standardisation"
+          },
+          {
+            "name": "h",
+            "meaning": "kernel bandwidth",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "w_i",
+            "meaning": "kernel weight of historical match i",
+            "unit": "dimensionless in (0,1]"
+          },
+          {
+            "name": "N",
+            "meaning": "size of historical reference set",
+            "unit": "count"
+          }
+        ],
+        "statistical_assumptions": [
+          "Historical outcomes are conditionally identically distributed given similar features.",
+          "Feature space is standardised so that distances are comparable.",
+          "Local smoothness of P(Y|X) within the bandwidth neighbourhood.",
+          "Sufficient historical density near x^*; otherwise estimates are high-variance."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Standardise all features using reference-set moments and fix a metric W.",
+          "2. For the current fixture x^*, compute d_W(x^*, x_i) for all historical matches i.",
+          "3. Compute kernel weights w_i = exp(-d_W^2/(2h^2)).",
+          "4. Sum weights over matches whose outcome equals y^*, divide by total weight.",
+          "5. Report HSS(x^*) and, optionally, the effective sample size (sum w_i)^2 / sum w_i^2 as a confidence diagnostic."
+        ],
+        "required_data": [
+          "Historical feature vectors and labelled outcomes for a comparable competition",
+          "Feature standardisation parameters computed on the reference set only"
+        ],
+        "applicability_conditions": [
+          "Reference set is representative of the target fixture distribution.",
+          "Effective sample size is adequate for the chosen h."
+        ],
+        "edge_cases": [
+          "Very small h produces few effective neighbours and noisy estimates; very large h approaches the unconditional base rate.",
+          "Curse of dimensionality: distances concentrate in high dimensions, degrading locality.",
+          "Non-stationarity over seasons violates the identically distributed assumption."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Three historical matches with weights computed from distances d=0.5, 1.0, 1.5 and h=1.0; outcomes y=home, away, home; target y*=home.",
+            "steps": "w = exp(-0.125)=0.8825, exp(-0.5)=0.6065, exp(-1.125)=0.3247; numerator = 0.8825+0.3247=1.2072; denominator = 1.8137; HSS = 1.2072/1.8137 = 0.6656.",
+            "expected": "HSS approximately 0.67 for the home outcome, reflecting weighted local frequency."
+          }
+        ],
+        "variants": [
+          "Gaussian-kernel Nadaraya-Watson classifier (main form).",
+          "k-nearest-neighbour frequency estimator with uniform weights.",
+          "Epanechnikov or tricube kernel for compact support.",
+          "Mahalanobis metric learned via metric learning rather than fixed W."
+        ],
+        "limitations": [
+          "Purely descriptive similarity; does not establish causal or predictive validity.",
+          "Sensitive to choice of features, metric and bandwidth.",
+          "Historical reference may not reflect current squad or market conditions."
+        ],
+        "sources": [
+          "title",
+          "On Estimating Regression",
+          "authors",
+          "Nadaraya, E. A.",
+          "year",
+          "doi",
+          "10.1137/1109020",
+          "url",
+          "https://doi.org/10.1137/1109020",
+          "title",
+          "Smooth Regression Analysis",
+          "authors",
+          "Watson, G. S.",
+          "year",
+          "doi",
+          "10.2307/1266770",
+          "url",
+          "https://doi.org/10.2307/1266770",
+          "title",
+          "Density Estimation for Statistics and Data Analysis",
+          "authors",
+          "Silverman, B. W.",
+          "year",
+          "doi",
+          "10.1007/978-1-4899-3324-9",
+          "url",
+          "https://doi.org/10.1007/978-1-4899-3324-9"
+        ],
+        "dependencies": [
+          "Kernel density and regression smoothing",
+          "Mahalanobis distance",
+          "Effective sample size diagnostics"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "What is the optimal metric W for heterogeneous football features?",
+          "How should non-stationarity across seasons be weighted?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063018-qcMsgIjhvKrgnq7uBC0i",
+    "provider_usage": {
+      "prompt_tokens": 1731,
+      "completion_tokens": 5605,
+      "total_tokens": 7336,
+      "cost": 0.0029756,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0029756,
+        "upstream_inference_prompt_cost": 0.0001731,
+        "upstream_inference_completions_cost": 0.0028025
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1731,
+    "output": 5605,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00297560",
+  "cache_fingerprint": "36a58d9feac2fe6a74624bc37a9f842952aaa046034ec9a2ca1427e40c402437",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

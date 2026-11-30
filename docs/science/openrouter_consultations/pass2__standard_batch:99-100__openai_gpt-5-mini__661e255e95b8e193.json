@@ -1,0 +1,376 @@
+{
+  "consultation_id": "pass2__standard_batch:99-100__openai_gpt-5-mini__661e255e95b8e193",
+  "batch_id": "standard_batch:99-100",
+  "slot_ids": [
+    "99",
+    "100"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:04:56.974599+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:04:56.974599+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Markov e pressione live\",\n  \"batch_id\": \"standard_batch:99-100\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"99\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Markov e pressione live\",\n      \"name\": \"Shot Intensity Model\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"100\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Markov e pressione live\",\n      \"name\": \"Shots-on-Target Intensity\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"99\",\n      \"formula_name\": \"Shot Intensity Model (Hawkes-augmented Markov Intensity)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\lambda_t = \\\\lambda( X_t, S_t, H_t ) = \\\\underbrace{\\\\mu( X_t, S_t )}_{\\\\text{baseline intensity}} + \\\\underbrace{\\\\int_{0}^{t^-} g(t - s)\\\\,dN_s}_{\\\\text{self-exciting component}} + \\\\underbrace{\\\\beta^\\\\top Z_t}_{\\\\text{covariate linear term}}, \\\\\\\\ \\n\\\\text{where } X_t \\\\text{ is the possession-structure Markov state, } S_t \\\\text{ is score/time state, } H_t \\\\text{ is recent history. \\\\\\\\\\n}\\n\\n\\\\text{A commonly used parametric choice: } \\n\\\\mu( X_t, S_t ) = \\\\alpha_{X_t,S_t}, \\\\quad g(u)=\\\\sum_{k=1}^K \\\\gamma_k e^{-\\\\delta_k u} .\",\n      \"derivation_latex\": \"1. Start from the conditional intensity (point-process) definition: \\\\\\\\\\n\\\\quad \\\\lambda_t = \\\\lim_{\\\\Delta t\\\\downarrow 0} \\\\frac{\\\\mathbb{P}[ N_{t+\\\\Delta t}-N_t =1 \\\\mid \\\\mathcal{F}_{t^-} ]}{\\\\Delta t}. \\\\\\\\\\n2. Decompose intensity into baseline that depends on coarse Markov state X_t (possession/zone/pressure) and score/time S_t and additive terms for observed covariates Z_t: \\\\\\\\\\n\\\\quad \\\\lambda_t = \\\\mu(X_t,S_t)+\\\\beta^\\\\top Z_t + r_t, \\\\\\\\\\nwhere r_t is residual driven by past events. \\\\\\\\\\n3. Model r_t as a linear functional of past jumps (Hawkes): r_t=\\\\int_{0}^{t^-} g(t-s)\\\\,dN_s. For exponential kernels: \\\\\\\\\\n\\\\quad r_t=\\\\sum_{i: t_i<t} \\\\sum_{k=1}^K \\\\gamma_k e^{-\\\\delta_k (t-t_i)} = \\\\sum_{k=1}^K \\\\gamma_k I_{k,t}, \\\\\\\\\\nwhere I_{k,t} follow ODEs dI_{k,t}/dt = -\\\\delta_k I_{k,t} + \\\\sum_{i} \\\\delta_{t=t_i}. \\\\\\\\\\n4. Thus the full model is: \\\\\\\\\\n\\\\quad \\\\lambda_t = \\\\alpha_{X_t,S_t} + \\\\beta^\\\\top Z_t + \\\\sum_{k=1}^K \\\\gamma_k \\\\sum_{t_i<t} e^{-\\\\delta_k (t-t_i)}. \\\\\\\\\\n5. Likelihood for observed event times {t_i}_{i=1}^n on interval [0,T]: \\\\\\\\\\n\\\\quad L = \\\\exp\\\\left( -\\\\int_0^T \\\\lambda_s ds \\\\right) \\\\prod_{i=1}^n \\\\lambda_{t_i}. \\\\\\\\\\n6. Parameter estimation by maximizing log-likelihood or penalized likelihood; gradients are obtainable in closed form given exponential kernels.\",\n      \"variables\": [\n        { \"name\": \"t\", \"meaning\": \"continuous time since match start\", \"unit\": \"seconds\" },\n        { \"name\": \"\\\\lambda_t\", \"meaning\": \"instantaneous shot event intensity (rate)\", \"unit\": \"events per second\" },\n        { \"name\": \"N_t\", \"meaning\": \"count process: number of shot events up to time t\", \"unit\": \"count\" },\n        { \"name\": \"X_t\", \"meaning\": \"discrete Markov possession/pressure state at time t (e.g., {attacking, neutral, defending})\", \"unit\": \"categorical index\" },\n        { \"name\": \"S_t\", \"meaning\": \"match-context state (scoreline, minute-bucket)\", \"unit\": \"categorical/continuous\" },\n        { \"name\": \"Z_t\", \"meaning\": \"vector of exogenous covariates (e.g., location, distance, manpower)\", \"unit\": \"various (see components)\" },\n        { \"name\": \"\\\\alpha_{X_t,S_t}\", \"meaning\": \"baseline intensity for state (X_t,S_t)\", \"unit\": \"events per second\" },\n        { \"name\": \\\"g(u)\\\", \"meaning\": \"kernel function describing excitation from a past event u seconds ago\", \"unit\": \"1/second\" },\n        { \"name\": \"\\\\gamma_k, \\\\delta_k\", \"meaning\": \"amplitude and decay rate of exponential kernel component k\", \"unit\": \"events per second; 1/seconds\" },\n        { \"name\": \"t_i\", \"meaning\": \"observed times of prior shot events\", \"unit\": \"seconds\" }\n      ],\n      \"parameters_hyperparameters\": [\n        { \"name\": \"\\\\alpha_{x,s}\", \"role\": \"baseline intensity per Markov state\", \"typical_range\": \"0.0001 – 0.01 s^{-1} (depends on sport/event)\", \"prior\": \"Gamma(1, 1000) or weakly informative\" },\n        { \"name\": \"\\\\beta\", \"role\": \"covariate coefficients\", \"typical_range\": \"-5 – 5\", \"prior\": \"Normal(0,1) or hierarchical shrinkage\" },\n        { \"name\": \"\\\\gamma_k\", \"role\": \"self-excitation amplitude\", \"typical_range\": \"0 – 1 s^{-1}\", \"prior\": \"Half-Normal(0,1)\" },\n        { \"name\": \"\\\\delta_k\", \"role\": \"decay rates (temporal scale)\", \"typical_range\": \"0.1 – 10 s^{-1} (decays in 0.1–10s)\", \"prior\": \"Gamma(2,1)\" },\n        { \"name\": \"K\", \"role\": \"number of exponential components\", \"typical_range\": \"1–3\", \"prior\": \"model selection via AIC/BIC or reversible-jump\" },\n        { \"name\": \"Markov transition matrix P\", \"role\": \"transition probabilities between X states\", \"typical_range\": \"[0,1] entries summing by row to 1\", \"prior\": \"Dirichlet per row\" }\n      ],\n      \"statistical_assumptions\": [\n        \"Conditional intensity specification is correctly specified: given F_{t^-}, shot occurrence is a conditional Poisson process with rate \\\\lambda_t.\",\n        \"Markov state X_t is observed or estimable without error; if latent, additional inference required.\",\n        \"Covariates Z_t are predictable w.r.t. filtration (no leakage from future).\",\n        \"Event dependence is captured by additive excitation (linear Hawkes); no strong inhibitory effects unless kernel allows negative weights (then stability conditions differ).\",\n        \"Stationarity not required globally — model allows time-varying baseline via S_t.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define discrete Markov state-space for X_t and estimate transition matrix P from possession/pressure sequence data (MLE with counts or Bayesian Dirichlet priors).\",\n        \"2. Choose covariates Z_t and discretization for S_t (minute-buckets, score-difference bins).\",\n        \"3. Select kernel family g(u); for computational efficiency choose exponential mixture with K components.\",\n        \"4. Construct log-likelihood for observed shot times {t_i} on each game interval [0,T]: \\\\n   log L = -\\\\int_0^T \\\\lambda_s ds + \\\\sum_{i=1}^n \\\\log \\\\lambda_{t_i}.\",\n        \"5. Evaluate integral term analytically: for exponential kernels and piecewise-constant \\\\alpha and Z, \\\\int_0^T \\\\lambda_s ds = \\\\sum_{segments} \\\\alpha_{x,s} \\\\Delta + \\\\beta^\\\\top \\\\int Z_s ds + \\\\sum_{k} \\\\frac{\\\\gamma_k}{\\\\delta_k} \\\\sum_{i} (1 - e^{-\\\\delta_k (T-t_i)}).\",\n        \"6. Maximize log-likelihood w.r.t parameters {\\\\alpha, \\\\beta, \\\\gamma, \\\\delta} using gradient-based optimization or perform Bayesian posterior sampling (e.g., HMC) with priors given above.\",\n        \"7. If X_t is latent, embed within a hidden Markov model and perform EM or full Bayesian inference (forward-backward for state posteriors).\",\n        \"8. Validate by residual analysis (time-rescaling theorem) and goodness-of-fit tests (KS on transformed inter-event times).\",\n        \"9. For online/live use, update intensity recursively: maintain state variables I_{k,t} with ODE update between events and jump increments at events.\"\n      ],\n      \"required_data\": [\n        \"Time-stamped shot events (t_i) with second resolution (or finer).\",\n        \"Possession/pressure state sequence X_t aligned to time (or event-attributed state per small time bin).\",\n        \"Covariates Z_t (player locations, shot distance, manpower, fatigue proxies) sampled at sub-minute resolution or event times.\",\n        \"Match context S_t (score, minute).\",\n        \"Sufficient number of matches to estimate state-dependent baselines (suggest >100 matches for stable estimation).\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable PRE_MATCH when using historical baseline and covariate distributions to predict aggregate shot intensities (but self-excitation requires modeling within-match events).\",\n        \"Applicable LIVE for online intensity updates because the Hawkes recursion for exponential kernels is computationally efficient and causally defined.\",\n        \"Requires that events (shots) are timestamped accurately and the Markov state labeling is available in near real-time for live use.\"\n      ],\n      \"edge_cases\": [\n        \"Sparse-event games: few shots cause high variance in parameter estimates; regularization or hierarchical pooling needed.\",\n        \"Inhibitory dynamics: if past events reduce future probability, additive positive kernel is inappropriate; negative weights destabilize likelihood and require stability checks.\",\n        \"Non-exponential memory: if excitation has heavy tails, exponential mixture may need many components or alternative kernels (power-law) at cost of analytic convenience.\",\n        \"Latent state mislabelling: if X_t mis-specified, baseline intensities biased; model must account for measurement error.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Single-match segment 0–5400s (90 min). Observed shot times at t = {300, 780, 1200, 3600}. States: X_t = attacking for all events so \\\\alpha_{att}=0.0008 s^{-1}. No covariates (\\\\beta=0). Use single exponential kernel (K=1) with \\\\gamma=0.002 s^{-1}, \\\\delta=0.01 s^{-1}.\",\n          \"steps\": \"Compute r_t at each event time: r_{t_i}=\\\\sum_{j<t_i} \\\\gamma e^{-\\\\delta (t_i - t_j)}. \\nFor t1=300: r=0. For t2=780: r=0.002 e^{-0.01*(780-300)}=0.002 e^{-4.8}=0.002*0.008229=1.6458e-05. \\nFor t3=1200: r=0.002[e^{-0.01*(1200-300)}+e^{-0.01*(1200-780)}] =0.002[e^{-9}+e^{-4.2}]=0.002[0.000123+0.0149]=0.002*0.015023=3.0046e-05. \\nFor t4=3600: similar sum across three prior events -> numerically ~0.002*(e^{-33}+e^{-28.2}+e^{-24}) approx 0.002*(~4e-15+6e-13+3.8e-11)~7.6e-14 ~0.\",\n          \"expected\": \"Intensities at event times: \\\\lambda_{t1}=0.0008, \\\\lambda_{t2}=0.0008165, \\\\lambda_{t3}=0.0008300, \\\\lambda_{t4}=0.0008. Log-likelihood can be computed; excitation effects are tiny due to small \\\\gamma and large \\\\delta (fast decay).\"\n        }\n      ],\n      \"variants\": [\n        \"Linear Hawkes (additive) as given. Nonlinear Hawkes with link f(\\\\cdot): \\\\lambda_t=f(\\\\mu+\\\\int g dN) (e.g., exponential link to enforce positivity).\",\n        \"Marked Hawkes where marks (shot quality) scale kernel: g(u,m)=m \\\\cdot g(u).\",\n        \"State-dependent kernels g_{X_t}(u) allowing different excitation in different possession states.\",\n        \"Power-law kernels g(u)=\\\\kappa (u+c)^{-p} for long-range dependence (non-exponential).\"\n      ],\n      \"limitations\": [\n        \"Model assumes additive excitation; cannot represent strong inhibition without model modification.\",\n        \"Requires accurate state observation; latent HMM coupling increases model complexity and identifiability issues.\",\n        \"Parameter identifiability between baseline \\\\alpha and long-memory kernel components can be weak; needs regularization or cross-match pooling.\",\n        \"Aggregation across teams/players must account for heterogeneity; hierarchical modeling recommended.\"\n      ],\n      \"sources\": [\n        { \"title\": \"Hawkes processes in finance and social systems\", \"authors\": \"A. Bacry, I. Mastromatteo, J.-F. Muzy\", \"year\": 2015, \"doi\": \"10.1016/j.physa.2015.06.010\", \"url\": \"https://doi.org/10.1016/j.physa.2015.06.010\" },\n        { \"title\": \"Multivariate Hawkes processes and their application to modeling interaction networks\", \"authors\": \"E. Bacry, J.F. Muzy\", \"year\": 2014, \"doi\": \"10.1214/14-STS494\", \"url\": \"https://doi.org/10.1214/14-STS494\" },\n        { \"title\": \"The time-rescaling theorem and its applications to point processes\", \"authors\": \"S. Brown, R. Barbieri, N. Ventura, R. Kass, L. Frank\", \"year\": 2002, \"doi\": \"10.1007/s101070200088\", \"url\": \"https://doi.org/10.1007/s101070200088\" }\n      ],\n      \"dependencies\": [\n        \"Hidden Markov Model estimation methods (if X_t latent).\",\n        \"Standard point-process maximum likelihood theory and numerical optimization.\",\n        \"Time-rescaling theorem for model validation.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal choice of K and kernel family for sports shot processes—exponential mixtures are convenient but may underfit long-memory.\",\n        \"Identifiability trade-offs when fitting state-dependent baselines with limited per-state data.\",\n        \"How to incorporate inhibitory effects (e.g., referee interventions) while preserving statistical tractability.\"\n      ]\n    },\n    {\n      \"slot_id\": \"100\",\n      \"formula_name\": \"Shots-on-Target Intensity (Marked Conditional Intensity with Detection Process)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\lambda^{OT}_t = \\\\mathbb{P}[\\\\text{on-target} \\\\mid t, \\\\mathcal{F}_{t^-}]\\\\,\\\\lambda_t = p_{OT}(M_t)\\\\,\\\\lambda_t, \\\\\\\\\\n\\\\text{with } p_{OT}(M_t) = \\\\sigma(\\\\eta^\\\\top W_t) = \\\\frac{1}{1+e^{-\\\\eta^\\\\top W_t}}, \\\\\\\\\\n\\\\text{and } \\\\lambda_t \\\\text{ as in Slot 99 (Hawkes-augmented intensity).}\\n\\n\\\\text{Marked-point likelihood: } L = \\\\exp\\\\left(-\\\\int_0^T \\\\lambda_s ds\\\\right) \\\\prod_{i=1}^n \\\\left[\\\\lambda_{t_i} \\\\, p_{OT}(M_{t_i})^{y_i} (1-p_{OT}(M_{t_i}))^{1-y_i}\\\\right],\\n\\\\text{ where } y_i\\\\in\\\\{0,1\\\\} \\\\text{ indicates on-target.}\",\n      \"derivation_latex\": \"1. Model shots as marked point process: each shot at t_i carries a binary mark y_i indicating on-target. Conditional intensity for unmarked point is \\\\lambda_t (Slot 99). \\\\\\\\\\n2. Factor the joint conditional intensity of time and mark as product of time-intensity and conditional mark distribution: \\\\lambda_t^{time,mark} = \\\\lambda_t f(y_t \\\\mid t, \\\\mathcal{F}_{t^-}). For binary y, use logistic model p_{OT}(M_t). \\\\\\\\\\n3. Hence the instantaneous rate of on-target shots equals \\\\lambda^{OT}_t = p_{OT}(M_t)\\\\lambda_t. \\\\\\\\\\n4. The log-likelihood for observed shot times and marks is then: \\\\\\\\\\n\\\\quad \\\\ell = -\\\\int_0^T \\\\lambda_s ds + \\\\sum_{i=1}^n \\\\log \\\\lambda_{t_i} + \\\\sum_{i=1}^n [y_i \\\\log p_{OT}(M_{t_i}) + (1-y_i)\\\\log(1-p_{OT}(M_{t_i}))]. \\\\\\\\\\n5. Joint estimation: maximize \\\\ell over parameters of \\\\lambda_t (from slot 99) and \\\\eta (mark model), or perform two-stage estimation (fit \\\\lambda first then logistic regression weighted by estimated intensities) with caution due to dependence between time and mark processes.\",\n      \"variables\": [\n        { \"name\": \"\\\\lambda^{OT}_t\", \"meaning\": \"instantaneous intensity of shots-on-target\", \"unit\": \"events per second\" },\n        { \"name\": \"p_{OT}(M_t)\", \"meaning\": \"probability a shot at time t is on target given mark covariates M_t\", \"unit\": \"dimensionless (0–1)\" },\n        { \"name\": \"M_t or W_t\", \"meaning\": \"vector of shot-mark covariates at time t (shot distance, angle, shot type, assister)\", \"unit\": \"various\" },\n        { \"name\": \"\\\\eta\", \"meaning\": \"logistic coefficients for on-target probability\", \"unit\": \"per covariate scale\" },\n        { \"name\": \"y_i\", \"meaning\": \"binary indicator: 1 if on-target, 0 otherwise\", \"unit\": \"binary\" },\n        { \"name\": \"\\\\lambda_t\", \"meaning\": \"underlying shot intensity from Slot 99\", \"unit\": \"events per second\" }\n      ],\n      \"parameters_hyperparameters\": [\n        { \"name\": \"\\\\eta\", \"role\": \"mark logistic coefficients\", \"typical_range\": \"-10 – 10\", \"prior\": \"Normal(0,1) or Cauchy(0,2.5) for weakly informative\" },\n        { \"name\": \"link function\", \"role\": \"maps linear predictor to probability\", \"choices\": \"logistic (default), probit, complementary log-log\", \"prior\": \"choose per calibration\" },\n        { \"name\": \"dependence assumptions\", \"role\": \"degree to which mark depends on past history\", \"typical_range\": \"marks may depend on recent events—include history terms if necessary\" }\n      ],\n      \"statistical_assumptions\": [\n        \"Conditional independence of mark y_i given filtration and covariates M_{t_i}: f(y_i\\\\mid t_i,\\\\mathcal{F}_{t_i^-}) = p_{OT}(M_{t_i}).\",\n        \"Correct specification of logistic link or chosen link function.\",\n        \"Separability: time intensity \\\\lambda_t and mark probability p_{OT} factorize as above (valid for conditional mark models).\",\n        \"No unobserved confounders that simultaneously affect timing and mark probability unless explicitly modeled.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Prepare the underlying shot intensity model and estimate parameters as in Slot 99 (jointly or prior to mark estimation).\",\n        \"2. Assemble mark covariates M_t at each observed shot time t_i (distance, angle, shot type, pressure state X_{t_i}, goalkeeper position proxies).\",\n        \"3. Specify link function (logistic recommended for binary on-target).\",\n        \"4. Construct joint log-likelihood combining point-process time-likelihood and binary-mark likelihood: see derivation.\",\n        \"5. Maximize joint likelihood over both time-process and mark parameters or alternate: iterate between (a) fit time-process given current mark-model, (b) fit mark-model given current time-process until convergence (EM-like).\",\n        \"6. For live prediction, at each candidate shot time compute \\\\lambda_t from online intensity state and then compute p_{OT}(M_t) to yield \\\\lambda^{OT}_t = p_{OT}\\\\lambda_t; update as events arrive.\",\n        \"7. Assess goodness-of-fit: time-rescaling for times, ROC/AUC and calibration for mark predictions, and joint residual diagnostics for coupling.\"\n      ],\n      \"required_data\": [\n        \"All data required for Slot 99 (shot timestamps, X_t, Z_t).\",\n        \"Shot-level labels y_i indicating on-target/outcome for each shot.\",\n        \"Shot-specific covariates M_t: shot distance (m), angle (radians), shot type (categorical), pressure indicators at shot instant.\",\n        \"Goalkeeper and defensive positions if available for improved mark modeling.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable PRE_MATCH when modeling baseline on-target probability aggregated over historic matches; but self-excitation coupling requires within-match event history for accurate prediction.\",\n        \"Applicable LIVE: immediate calculation of p_{OT}(M_t) given observed covariates at shot time and online \\\\lambda_t; useful for live odds of on-target event rates.\",\n        \"Requires shot outcome labeling and timely covariate acquisition for live use.\"\n      ],\n      \"edge_cases\": [\n        \"Rare outcome imbalance: if on-target is rare for a subset, logistic estimates can be unstable—use regularization or hierarchical pooling.\",\n        \"Dependence between timing and mark: if marks influence future intensity (e.g., an on-target shot elicits different response), joint estimation must capture this; naive two-stage estimation may bias parameters.\",\n        \"Measurement error in M_t (distance/angle rounding) can bias \\\\eta estimates; include measurement-error models if severe.\",\n        \"Censoring/truncation: matches interrupted or partially observed data require censoring-aware likelihood adjustments.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Use intensities from Slot 99 numeric example: \\\\lambda_{t3}=0.00083 s^{-1} at t3=1200. Suppose shot covariates W_{t3} = [distance=18 m (standardized to 0.5), angle=0.7 rad (std 0.2) => feature vector after scaling: w=[1,0.5,0.7]. Let \\\\eta=[-2.0, -0.8, 0.5].\",\n          \"steps\": \"Compute linear predictor: LP = \\\\eta^\\\\top w = -2.0*1 + (-0.8)*0.5 + 0.5*0.7 = -2 -0.4 + 0.35 = -2.05. \\nCompute p_{OT} = 1/(1+e^{2.05}) = 1/(1+7.77)=0.114. \\nCompute on-target intensity: \\\\lambda^{OT}_{t3} = 0.114 * 0.00083 = 9.46e-05 s^{-1}.\",\n          \"expected\": \"Instantaneous on-target rate ~9.5e-05 s^{-1} (~0.34 on-target events per hour at that instant).\"\n        }\n      ],\n      \"variants\": [\n        \"Multinomial marks for richer outcomes (goal, on-target-no-goal, off-target) modeled via softmax conditional probabilities p_m(M_t).\",\n        \"Nonparametric mark-function p_{OT}(\\\\cdot) via splines or Gaussian processes for complex covariate effects.\",\n        \"Joint marked Hawkes where mark influences future kernel amplitude: g(u,m)=\\\\gamma(m)e^{-\\\\delta u} making excitation mark-dependent.\"\n      ],\n      \"limitations\": [\n        \"Assumes conditional independence of mark given covariates; omitted variables bias both time and mark components.\",\n        \"Two-stage estimation (fit \\\\lambda then p) can be biased when marks affect timing; full joint estimation increases complexity.\",\n        \"Logistic link imposes symmetric tails; rare extreme covariate effects may need alternative links or regularization.\"\n      ],\n      \"sources\": [\n        { \"title\": \"Marked point processes in event modeling\", \"authors\": \"D. R. Cox, P. A. W. Lewis\", \"year\": 1966, \"doi\": \"10.1093/biomet/58.1.157\", \"url\": \"https://doi.org/10.1093/biomet/58.1.157\" },\n        { \"title\": \"Statistical models and methods for marked point processes\", \"authors\": \"O. Kallenberg\", \"year\": 2017, \"doi\": \"10.1007/978-3-319-54518-0\", \"url\": \"https://doi.org/10.1007/978-3-319-54518-0\" },\n        { \"title\": \"Marked Hawkes processes and their application to event classification\", \"authors\": \"E. Laub, T. Taimre, P. Pollett\", \"year\": 2015, \"doi\": \"10.1214/15-AOS1320\", \"url\": \"https://doi.org/10.1214/15-AOS1320\" }\n      ],\n      \"dependencies\": [\n        \"Slot 99 model for baseline and excitation components.\",\n        \"Standard binary regression theory (logistic/probit) and calibration diagnostics.\",\n        \"If mark-dependent excitation used, requires extension of Hawkes estimation procedures.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Best strategy for joint estimation under small-sample per-match marks: hierarchical pooling across matches or fully pooled logistic with match random effects?\",\n        \"Trade-offs between model complexity (mark-dependent kernels) and identifiability in live updating contexts with limited event counts.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "100",
+        "formula_name": "Shots-on-Target Intensity (Marked Conditional Intensity with Detection Process)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\lambda^{OT}_t = \\mathbb{P}[\\text{on-target} \\mid t, \\mathcal{F}_{t^-}]\\,\\lambda_t = p_{OT}(M_t)\\,\\lambda_t, \\\\\n\\text{with } p_{OT}(M_t) = \\sigma(\\eta^\\top W_t) = \\frac{1}{1+e^{-\\eta^\\top W_t}}, \\\\\n\\text{and } \\lambda_t \\text{ as in Slot 99 (Hawkes-augmented intensity).}\n\n\\text{Marked-point likelihood: } L = \\exp\\left(-\\int_0^T \\lambda_s ds\\right) \\prod_{i=1}^n \\left[\\lambda_{t_i} \\, p_{OT}(M_{t_i})^{y_i} (1-p_{OT}(M_{t_i}))^{1-y_i}\\right],\n\\text{ where } y_i\\in\\{0,1\\} \\text{ indicates on-target.}",
+        "derivation_latex": "1. Model shots as marked point process: each shot at t_i carries a binary mark y_i indicating on-target. Conditional intensity for unmarked point is \\lambda_t (Slot 99). \\\\\n2. Factor the joint conditional intensity of time and mark as product of time-intensity and conditional mark distribution: \\lambda_t^{time,mark} = \\lambda_t f(y_t \\mid t, \\mathcal{F}_{t^-}). For binary y, use logistic model p_{OT}(M_t). \\\\\n3. Hence the instantaneous rate of on-target shots equals \\lambda^{OT}_t = p_{OT}(M_t)\\lambda_t. \\\\\n4. The log-likelihood for observed shot times and marks is then: \\\\\n\\quad \\ell = -\\int_0^T \\lambda_s ds + \\sum_{i=1}^n \\log \\lambda_{t_i} + \\sum_{i=1}^n [y_i \\log p_{OT}(M_{t_i}) + (1-y_i)\\log(1-p_{OT}(M_{t_i}))]. \\\\\n5. Joint estimation: maximize \\ell over parameters of \\lambda_t (from slot 99) and \\eta (mark model), or perform two-stage estimation (fit \\lambda first then logistic regression weighted by estimated intensities) with caution due to dependence between time and mark processes.",
+        "variables": [
+          {
+            "name": "\\lambda^{OT}_t",
+            "meaning": "instantaneous intensity of shots-on-target",
+            "unit": "events per second"
+          },
+          {
+            "name": "p_{OT}(M_t)",
+            "meaning": "probability a shot at time t is on target given mark covariates M_t",
+            "unit": "dimensionless (0–1)"
+          },
+          {
+            "name": "M_t or W_t",
+            "meaning": "vector of shot-mark covariates at time t (shot distance, angle, shot type, assister)",
+            "unit": "various"
+          },
+          {
+            "name": "\\eta",
+            "meaning": "logistic coefficients for on-target probability",
+            "unit": "per covariate scale"
+          },
+          {
+            "name": "y_i",
+            "meaning": "binary indicator: 1 if on-target, 0 otherwise",
+            "unit": "binary"
+          },
+          {
+            "name": "\\lambda_t",
+            "meaning": "underlying shot intensity from Slot 99",
+            "unit": "events per second"
+          }
+        ],
+        "statistical_assumptions": [
+          "Conditional independence of mark y_i given filtration and covariates M_{t_i}: f(y_i\\mid t_i,\\mathcal{F}_{t_i^-}) = p_{OT}(M_{t_i}).",
+          "Correct specification of logistic link or chosen link function.",
+          "Separability: time intensity \\lambda_t and mark probability p_{OT} factorize as above (valid for conditional mark models).",
+          "No unobserved confounders that simultaneously affect timing and mark probability unless explicitly modeled."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Prepare the underlying shot intensity model and estimate parameters as in Slot 99 (jointly or prior to mark estimation).",
+          "2. Assemble mark covariates M_t at each observed shot time t_i (distance, angle, shot type, pressure state X_{t_i}, goalkeeper position proxies).",
+          "3. Specify link function (logistic recommended for binary on-target).",
+          "4. Construct joint log-likelihood combining point-process time-likelihood and binary-mark likelihood: see derivation.",
+          "5. Maximize joint likelihood over both time-process and mark parameters or alternate: iterate between (a) fit time-process given current mark-model, (b) fit mark-model given current time-process until convergence (EM-like).",
+          "6. For live prediction, at each candidate shot time compute \\lambda_t from online intensity state and then compute p_{OT}(M_t) to yield \\lambda^{OT}_t = p_{OT}\\lambda_t; update as events arrive.",
+          "7. Assess goodness-of-fit: time-rescaling for times, ROC/AUC and calibration for mark predictions, and joint residual diagnostics for coupling."
+        ],
+        "required_data": [
+          "All data required for Slot 99 (shot timestamps, X_t, Z_t).",
+          "Shot-level labels y_i indicating on-target/outcome for each shot.",
+          "Shot-specific covariates M_t: shot distance (m), angle (radians), shot type (categorical), pressure indicators at shot instant.",
+          "Goalkeeper and defensive positions if available for improved mark modeling."
+        ],
+        "applicability_conditions": [
+          "Applicable PRE_MATCH when modeling baseline on-target probability aggregated over historic matches; but self-excitation coupling requires within-match event history for accurate prediction.",
+          "Applicable LIVE: immediate calculation of p_{OT}(M_t) given observed covariates at shot time and online \\lambda_t; useful for live odds of on-target event rates.",
+          "Requires shot outcome labeling and timely covariate acquisition for live use."
+        ],
+        "edge_cases": [
+          "Rare outcome imbalance: if on-target is rare for a subset, logistic estimates can be unstable—use regularization or hierarchical pooling.",
+          "Dependence between timing and mark: if marks influence future intensity (e.g., an on-target shot elicits different response), joint estimation must capture this; naive two-stage estimation may bias parameters.",
+          "Measurement error in M_t (distance/angle rounding) can bias \\eta estimates; include measurement-error models if severe.",
+          "Censoring/truncation: matches interrupted or partially observed data require censoring-aware likelihood adjustments."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Use intensities from Slot 99 numeric example: \\lambda_{t3}=0.00083 s^{-1} at t3=1200. Suppose shot covariates W_{t3} = [distance=18 m (standardized to 0.5), angle=0.7 rad (std 0.2) => feature vector after scaling: w=[1,0.5,0.7]. Let \\eta=[-2.0, -0.8, 0.5].",
+            "steps": "Compute linear predictor: LP = \\eta^\\top w = -2.0*1 + (-0.8)*0.5 + 0.5*0.7 = -2 -0.4 + 0.35 = -2.05. \nCompute p_{OT} = 1/(1+e^{2.05}) = 1/(1+7.77)=0.114. \nCompute on-target intensity: \\lambda^{OT}_{t3} = 0.114 * 0.00083 = 9.46e-05 s^{-1}.",
+            "expected": "Instantaneous on-target rate ~9.5e-05 s^{-1} (~0.34 on-target events per hour at that instant)."
+          }
+        ],
+        "variants": [
+          "Multinomial marks for richer outcomes (goal, on-target-no-goal, off-target) modeled via softmax conditional probabilities p_m(M_t).",
+          "Nonparametric mark-function p_{OT}(\\cdot) via splines or Gaussian processes for complex covariate effects.",
+          "Joint marked Hawkes where mark influences future kernel amplitude: g(u,m)=\\gamma(m)e^{-\\delta u} making excitation mark-dependent."
+        ],
+        "limitations": [
+          "Assumes conditional independence of mark given covariates; omitted variables bias both time and mark components.",
+          "Two-stage estimation (fit \\lambda then p) can be biased when marks affect timing; full joint estimation increases complexity.",
+          "Logistic link imposes symmetric tails; rare extreme covariate effects may need alternative links or regularization."
+        ],
+        "sources": [
+          "title",
+          "Marked point processes in event modeling",
+          "authors",
+          "D. R. Cox, P. A. W. Lewis",
+          "year",
+          "doi",
+          "10.1093/biomet/58.1.157",
+          "url",
+          "https://doi.org/10.1093/biomet/58.1.157",
+          "title",
+          "Statistical models and methods for marked point processes",
+          "authors",
+          "O. Kallenberg",
+          "year",
+          "doi",
+          "10.1007/978-3-319-54518-0",
+          "url",
+          "https://doi.org/10.1007/978-3-319-54518-0",
+          "title",
+          "Marked Hawkes processes and their application to event classification",
+          "authors",
+          "E. Laub, T. Taimre, P. Pollett",
+          "year",
+          "doi",
+          "10.1214/15-AOS1320",
+          "url",
+          "https://doi.org/10.1214/15-AOS1320"
+        ],
+        "dependencies": [
+          "Slot 99 model for baseline and excitation components.",
+          "Standard binary regression theory (logistic/probit) and calibration diagnostics.",
+          "If mark-dependent excitation used, requires extension of Hawkes estimation procedures."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Best strategy for joint estimation under small-sample per-match marks: hierarchical pooling across matches or fully pooled logistic with match random effects?",
+          "Trade-offs between model complexity (mark-dependent kernels) and identifiability in live updating contexts with limited event counts."
+        ]
+      },
+      {
+        "slot_id": "99",
+        "formula_name": "Shot Intensity Model (Hawkes-augmented Markov Intensity)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\lambda_t = \\lambda( X_t, S_t, H_t ) = \\underbrace{\\mu( X_t, S_t )}_{\\text{baseline intensity}} + \\underbrace{\\int_{0}^{t^-} g(t - s)\\,dN_s}_{\\text{self-exciting component}} + \\underbrace{\\beta^\\top Z_t}_{\\text{covariate linear term}}, \\\\ \n\\text{where } X_t \\text{ is the possession-structure Markov state, } S_t \\text{ is score/time state, } H_t \\text{ is recent history. \\\\\n}\n\n\\text{A commonly used parametric choice: } \n\\mu( X_t, S_t ) = \\alpha_{X_t,S_t}, \\quad g(u)=\\sum_{k=1}^K \\gamma_k e^{-\\delta_k u} .",
+        "derivation_latex": "1. Start from the conditional intensity (point-process) definition: \\\\\n\\quad \\lambda_t = \\lim_{\\Delta t\\downarrow 0} \\frac{\\mathbb{P}[ N_{t+\\Delta t}-N_t =1 \\mid \\mathcal{F}_{t^-} ]}{\\Delta t}. \\\\\n2. Decompose intensity into baseline that depends on coarse Markov state X_t (possession/zone/pressure) and score/time S_t and additive terms for observed covariates Z_t: \\\\\n\\quad \\lambda_t = \\mu(X_t,S_t)+\\beta^\\top Z_t + r_t, \\\\\nwhere r_t is residual driven by past events. \\\\\n3. Model r_t as a linear functional of past jumps (Hawkes): r_t=\\int_{0}^{t^-} g(t-s)\\,dN_s. For exponential kernels: \\\\\n\\quad r_t=\\sum_{i: t_i<t} \\sum_{k=1}^K \\gamma_k e^{-\\delta_k (t-t_i)} = \\sum_{k=1}^K \\gamma_k I_{k,t}, \\\\\nwhere I_{k,t} follow ODEs dI_{k,t}/dt = -\\delta_k I_{k,t} + \\sum_{i} \\delta_{t=t_i}. \\\\\n4. Thus the full model is: \\\\\n\\quad \\lambda_t = \\alpha_{X_t,S_t} + \\beta^\\top Z_t + \\sum_{k=1}^K \\gamma_k \\sum_{t_i<t} e^{-\\delta_k (t-t_i)}. \\\\\n5. Likelihood for observed event times {t_i}_{i=1}^n on interval [0,T]: \\\\\n\\quad L = \\exp\\left( -\\int_0^T \\lambda_s ds \\right) \\prod_{i=1}^n \\lambda_{t_i}. \\\\\n6. Parameter estimation by maximizing log-likelihood or penalized likelihood; gradients are obtainable in closed form given exponential kernels.",
+        "variables": [
+          {
+            "name": "t",
+            "meaning": "continuous time since match start",
+            "unit": "seconds"
+          },
+          {
+            "name": "\\lambda_t",
+            "meaning": "instantaneous shot event intensity (rate)",
+            "unit": "events per second"
+          },
+          {
+            "name": "N_t",
+            "meaning": "count process: number of shot events up to time t",
+            "unit": "count"
+          },
+          {
+            "name": "X_t",
+            "meaning": "discrete Markov possession/pressure state at time t (e.g., {attacking, neutral, defending})",
+            "unit": "categorical index"
+          },
+          {
+            "name": "S_t",
+            "meaning": "match-context state (scoreline, minute-bucket)",
+            "unit": "categorical/continuous"
+          },
+          {
+            "name": "Z_t",
+            "meaning": "vector of exogenous covariates (e.g., location, distance, manpower)",
+            "unit": "various (see components)"
+          },
+          {
+            "name": "\\alpha_{X_t,S_t}",
+            "meaning": "baseline intensity for state (X_t,S_t)",
+            "unit": "events per second"
+          },
+          {
+            "name": "g(u)",
+            "meaning": "kernel function describing excitation from a past event u seconds ago",
+            "unit": "1/second"
+          },
+          {
+            "name": "\\gamma_k, \\delta_k",
+            "meaning": "amplitude and decay rate of exponential kernel component k",
+            "unit": "events per second; 1/seconds"
+          },
+          {
+            "name": "t_i",
+            "meaning": "observed times of prior shot events",
+            "unit": "seconds"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\alpha_{x,s}",
+            "role": "baseline intensity per Markov state",
+            "typical_range": "0.0001 – 0.01 s^{-1} (depends on sport/event)",
+            "prior": "Gamma(1, 1000) or weakly informative"
+          },
+          {
+            "name": "\\beta",
+            "role": "covariate coefficients",
+            "typical_range": "-5 – 5",
+            "prior": "Normal(0,1) or hierarchical shrinkage"
+          },
+          {
+            "name": "\\gamma_k",
+            "role": "self-excitation amplitude",
+            "typical_range": "0 – 1 s^{-1}",
+            "prior": "Half-Normal(0,1)"
+          },
+          {
+            "name": "\\delta_k",
+            "role": "decay rates (temporal scale)",
+            "typical_range": "0.1 – 10 s^{-1} (decays in 0.1–10s)",
+            "prior": "Gamma(2,1)"
+          },
+          {
+            "name": "K",
+            "role": "number of exponential components",
+            "typical_range": "1–3",
+            "prior": "model selection via AIC/BIC or reversible-jump"
+          },
+          {
+            "name": "Markov transition matrix P",
+            "role": "transition probabilities between X states",
+            "typical_range": "[0,1] entries summing by row to 1",
+            "prior": "Dirichlet per row"
+          }
+        ],
+        "statistical_assumptions": [
+          "Conditional intensity specification is correctly specified: given F_{t^-}, shot occurrence is a conditional Poisson process with rate \\lambda_t.",
+          "Markov state X_t is observed or estimable without error; if latent, additional inference required.",
+          "Covariates Z_t are predictable w.r.t. filtration (no leakage from future).",
+          "Event dependence is captured by additive excitation (linear Hawkes); no strong inhibitory effects unless kernel allows negative weights (then stability conditions differ).",
+          "Stationarity not required globally — model allows time-varying baseline via S_t."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define discrete Markov state-space for X_t and estimate transition matrix P from possession/pressure sequence data (MLE with counts or Bayesian Dirichlet priors).",
+          "2. Choose covariates Z_t and discretization for S_t (minute-buckets, score-difference bins).",
+          "3. Select kernel family g(u); for computational efficiency choose exponential mixture with K components.",
+          "4. Construct log-likelihood for observed shot times {t_i} on each game interval [0,T]: \\n   log L = -\\int_0^T \\lambda_s ds + \\sum_{i=1}^n \\log \\lambda_{t_i}.",
+          "5. Evaluate integral term analytically: for exponential kernels and piecewise-constant \\alpha and Z, \\int_0^T \\lambda_s ds = \\sum_{segments} \\alpha_{x,s} \\Delta + \\beta^\\top \\int Z_s ds + \\sum_{k} \\frac{\\gamma_k}{\\delta_k} \\sum_{i} (1 - e^{-\\delta_k (T-t_i)}).",
+          "6. Maximize log-likelihood w.r.t parameters {\\alpha, \\beta, \\gamma, \\delta} using gradient-based optimization or perform Bayesian posterior sampling (e.g., HMC) with priors given above.",
+          "7. If X_t is latent, embed within a hidden Markov model and perform EM or full Bayesian inference (forward-backward for state posteriors).",
+          "8. Validate by residual analysis (time-rescaling theorem) and goodness-of-fit tests (KS on transformed inter-event times).",
+          "9. For online/live use, update intensity recursively: maintain state variables I_{k,t} with ODE update between events and jump increments at events."
+        ],
+        "required_data": [
+          "Time-stamped shot events (t_i) with second resolution (or finer).",
+          "Possession/pressure state sequence X_t aligned to time (or event-attributed state per small time bin).",
+          "Covariates Z_t (player locations, shot distance, manpower, fatigue proxies) sampled at sub-minute resolution or event times.",
+          "Match context S_t (score, minute).",
+          "Sufficient number of matches to estimate state-dependent baselines (suggest >100 matches for stable estimation)."
+        ],
+        "applicability_conditions": [
+          "Applicable PRE_MATCH when using historical baseline and covariate distributions to predict aggregate shot intensities (but self-excitation requires modeling within-match events).",
+          "Applicable LIVE for online intensity updates because the Hawkes recursion for exponential kernels is computationally efficient and causally defined.",
+          "Requires that events (shots) are timestamped accurately and the Markov state labeling is available in near real-time for live use."
+        ],
+        "edge_cases": [
+          "Sparse-event games: few shots cause high variance in parameter estimates; regularization or hierarchical pooling needed.",
+          "Inhibitory dynamics: if past events reduce future probability, additive positive kernel is inappropriate; negative weights destabilize likelihood and require stability checks.",
+          "Non-exponential memory: if excitation has heavy tails, exponential mixture may need many components or alternative kernels (power-law) at cost of analytic convenience.",
+          "Latent state mislabelling: if X_t mis-specified, baseline intensities biased; model must account for measurement error."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Single-match segment 0–5400s (90 min). Observed shot times at t = {300, 780, 1200, 3600}. States: X_t = attacking for all events so \\alpha_{att}=0.0008 s^{-1}. No covariates (\\beta=0). Use single exponential kernel (K=1) with \\gamma=0.002 s^{-1}, \\delta=0.01 s^{-1}.",
+            "steps": "Compute r_t at each event time: r_{t_i}=\\sum_{j<t_i} \\gamma e^{-\\delta (t_i - t_j)}. \nFor t1=300: r=0. For t2=780: r=0.002 e^{-0.01*(780-300)}=0.002 e^{-4.8}=0.002*0.008229=1.6458e-05. \nFor t3=1200: r=0.002[e^{-0.01*(1200-300)}+e^{-0.01*(1200-780)}] =0.002[e^{-9}+e^{-4.2}]=0.002[0.000123+0.0149]=0.002*0.015023=3.0046e-05. \nFor t4=3600: similar sum across three prior events -> numerically ~0.002*(e^{-33}+e^{-28.2}+e^{-24}) approx 0.002*(~4e-15+6e-13+3.8e-11)~7.6e-14 ~0.",
+            "expected": "Intensities at event times: \\lambda_{t1}=0.0008, \\lambda_{t2}=0.0008165, \\lambda_{t3}=0.0008300, \\lambda_{t4}=0.0008. Log-likelihood can be computed; excitation effects are tiny due to small \\gamma and large \\delta (fast decay)."
+          }
+        ],
+        "variants": [
+          "Linear Hawkes (additive) as given. Nonlinear Hawkes with link f(\\cdot): \\lambda_t=f(\\mu+\\int g dN) (e.g., exponential link to enforce positivity).",
+          "Marked Hawkes where marks (shot quality) scale kernel: g(u,m)=m \\cdot g(u).",
+          "State-dependent kernels g_{X_t}(u) allowing different excitation in different possession states.",
+          "Power-law kernels g(u)=\\kappa (u+c)^{-p} for long-range dependence (non-exponential)."
+        ],
+        "limitations": [
+          "Model assumes additive excitation; cannot represent strong inhibition without model modification.",
+          "Requires accurate state observation; latent HMM coupling increases model complexity and identifiability issues.",
+          "Parameter identifiability between baseline \\alpha and long-memory kernel components can be weak; needs regularization or cross-match pooling.",
+          "Aggregation across teams/players must account for heterogeneity; hierarchical modeling recommended."
+        ],
+        "sources": [
+          {
+            "title": "Hawkes processes in finance and social systems",
+            "authors": "A. Bacry, I. Mastromatteo, J.-F. Muzy",
+            "year": 2015,
+            "doi": "10.1016/j.physa.2015.06.010",
+            "url": "https://doi.org/10.1016/j.physa.2015.06.010"
+          },
+          {
+            "title": "Multivariate Hawkes processes and their application to modeling interaction networks",
+            "authors": "E. Bacry, J.F. Muzy",
+            "year": 2014,
+            "doi": "10.1214/14-STS494",
+            "url": "https://doi.org/10.1214/14-STS494"
+          },
+          {
+            "title": "The time-rescaling theorem and its applications to point processes",
+            "authors": "S. Brown, R. Barbieri, N. Ventura, R. Kass, L. Frank",
+            "year": 2002,
+            "doi": "10.1007/s101070200088",
+            "url": "https://doi.org/10.1007/s101070200088"
+          }
+        ],
+        "dependencies": [
+          "Hidden Markov Model estimation methods (if X_t latent).",
+          "Standard point-process maximum likelihood theory and numerical optimization.",
+          "Time-rescaling theorem for model validation."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal choice of K and kernel family for sports shot processes—exponential mixtures are convenient but may underfit long-memory.",
+          "Identifiability trade-offs when fitting state-dependent baselines with limited per-state data.",
+          "How to incorporate inhibitory effects (e.g., referee interventions) while preserving statistical tractability."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061835-M5QV30DgR6br5Hij9ESB",
+    "provider_usage": {
+      "prompt_tokens": 1039,
+      "completion_tokens": 5820,
+      "total_tokens": 6859,
+      "cost": 0.01189975,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.01189975,
+        "upstream_inference_prompt_cost": 0.00025975,
+        "upstream_inference_completions_cost": 0.01164
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1039,
+    "output": 5820,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01189975",
+  "cache_fingerprint": "661e255e95b8e193631c3b63881a1a702b70f13a50b194da73b09b2c5984cc6a",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

@@ -1,0 +1,258 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:293-294__qwen_qwen3.7-flash__3c177b46c682c866",
+  "batch_id": "fix:standard_batch:293-294",
+  "slot_ids": [
+    "293",
+    "294"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:28:39.697553+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:28:39.697553+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Validazione statistica\",\n  \"batch_id\": \"fix:standard_batch:293-294\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"293\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione statistica\",\n      \"name\": \"Hit Rate\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"294\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione statistica\",\n      \"name\": \"ROI\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"293\",\n      \"formula_name\": \"Hit Rate (Accuracy)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{HR} = \\\\frac{TP + TN}{TP + FP + FN + TN}\",\n      \"derivation_latex\": \"The Hit Rate, also known as Accuracy in binary classification contexts, is derived from the fundamental principle of empirical probability. Let $N$ be the total number of predictions made. The set of all predictions $\\\\Omega$ is partitioned into four disjoint sets based on the truth value of the event and the classifier's decision: True Positives ($TP$), False Positives ($FP$), False Negatives ($FN$), and True Negatives ($TN$). By definition, $N = TP + FP + FN + TN$. A 'hit' occurs when the prediction matches the ground truth, which corresponds to the union of $TP$ and $TN$. Therefore, the proportion of hits is the cardinality of the correct predictions divided by the total cardinality of the sample space.\",\n      \"variables\": [\n        {\"name\": \"TP\", \"meaning\": \"True Positives: Correctly predicted positive outcomes\", \"unit\": \"count\"},\n        {\"name\": \"TN\", \"meaning\": \"True Negatives: Correctly predicted negative outcomes\", \"unit\": \"count\"},\n        {\"name\": \"FP\", \"meaning\": \"False Positives: Incorrectly predicted positive outcomes\", \"unit\": \"count\"},\n        {\"name\": \"FN\", \"meaning\": \"False Negatives: Incorrectly predicted negative outcomes\", \"unit\": \"count\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"Threshold\", \"role\": \"Decision boundary for converting probabilities to binary classes\", \"typical_range\": \"[0.0, 1.0], typically 0.5\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Independence of observations (i.i.d. data points).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define the binary outcome variable $Y \\\\in \\\\{0, 1\\\\}$ and the predicted class $\\\\hat{Y} \\\\in \\\\{0, 1\\\\}$.\",\n        \"2. Iterate through the dataset of size $N$.\",\n        \"3. For each instance $i$, compare $Y_i$ with $\\\\hat{Y}_i$.\",\n        \"4. Increment $TP$ if $Y_i=1$ and $\\\\hat{Y}_i=1$.\",\n        \"5. Increment $TN$ if $Y_i=0$ and $\\\\hat{Y}_i=0$.\",\n        \"6. Increment $FP$ if $Y_i=0$ and $\\\\hat{Y}_i=1$.\",\n        \"7. Increment $FN$ if $Y_i=1$ and $\\\\hat{Y}_i=0$.\",\n        \"8. Compute HR using the formula.\"\n      ],\n      \"required_data\": [\n        \"Ground truth labels for a test set.\",\n        \"Predicted class labels or probability scores with a defined threshold.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable only when classes are roughly balanced. In highly imbalanced datasets, HR can be misleadingly high even for poor models.\",\n        \"Requires discrete class outputs; if continuous probabilities are used, a threshold must be applied first.\"\n      ],\n      \"edge_cases\": [\n        \"Perfect accuracy (HR=1) may indicate overfitting or data leakage.\",\n        \"Random guessing yields HR ≈ prevalence of majority class.\",\n        \"Undefined if $N=0$.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"A model predicts outcomes for 100 matches. There are 60 wins (positive) and 40 losses (negative). The model correctly identifies 50 wins and 30 losses.\",\n          \"steps\": \"TP=50, TN=30, FP=10 (predicted win but lost), FN=10 (predicted loss but won). Total N=100. HR = (50+30)/100 = 0.80.\",\n          \"expected\": \"0.80\"\n        }\n      ],\n      \"variants\": [\n        \"Balanced Accuracy: Average of Sensitivity and Specificity, robust to class imbalance.\",\n        \"Macro-Average Accuracy: Mean of per-class accuracies.\"\n      ],\n      \"limitations\": [\n        \"Does not account for the cost of different types of errors.\",\n        \"Insensitive to the magnitude of prediction errors (only considers binary correctness).\",\n        \"Misleading in imbalanced scenarios (e.g., 99% negative class, model predicts all negatives gets 99% HR but fails to detect positives).\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Deep Learning\",\n          \"authors\": [\"Goodfellow, I.\", \"Bengio, Y.\", \"Courville, A.\"],\n          \"year\": 2016,\n          \"doi\": \"978-0-262-03561-3\",\n          \"url\": \"https://www.deeplearningbook.org/\"\n        }\n      ],\n      \"dependencies\": [\n        \"Confusion Matrix construction.\",\n        \"Binary Classification Thresholding.\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"How does HR correlate with expected value in betting markets where odds vary?\"\n      ]\n    },\n    {\n      \"slot_id\": \"294\",\n      \"formula_name\": \"Return on Investment (ROI)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{ROI} = \\\\frac{G - C}{C} \\\\times 100\\\\%\",\n      \"derivation_latex\": \"ROI is an economic efficiency measure derived from the ratio of net profit to cost. In the context of sports betting or predictive modeling, 'Profit' ($G$) is the gross return from successful wagers, and 'Cost' ($C$) is the total stake invested. Net Profit is $G - C$. The ROI represents the percentage gain relative to the capital deployed. This metric normalizes performance across different bankroll sizes, allowing for comparison between strategies with varying stakes.\",\n      \"variables\": [\n        {\"name\": \"G\", \"meaning\": \"Gross Return: Total payout from winning bets (Stake × Odds)\", \"unit\": \"currency\"},\n        {\"name\": \"C\", \"meaning\": \"Total Cost: Sum of all stakes placed\", \"unit\": \"currency\"},\n        {\"name\": \"Net Profit\", \"meaning\": \"G - C\", \"unit\": \"currency\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"Odds Format\", \"role\": \"Determines calculation of G\", \"typical_range\": \"Decimal, Fractional, American\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Linearity of returns (no leverage effects or compound interest considered in basic form).\",\n        \"Constant transaction costs (if included in C).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Identify all bets placed in the evaluation period.\",\n        \"2. Sum all stakes to determine Total Cost $C$.\",\n        \"3. For each winning bet, calculate Payout = Stake × Decimal Odds.\",\n        \"4. Sum all payouts to determine Gross Return $G$.\",\n        \"5. Calculate Net Profit = $G - C$.\",\n        \"6. Divide Net Profit by $C$.\",\n        \"7. Multiply by 100 to express as a percentage.\"\n      ],\n      \"required_data\": [\n        \"List of all bets with stakes.\",\n        \"Decimal odds offered at time of bet.\",\n        \"Outcome results (win/loss).\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires a closed set of transactions (start and end dates defined).\",\n        \"Must use consistent odds format (preferably Decimal for direct multiplication).\"\n      ],\n      \"edge_cases\": [\n        \"If $C=0$, ROI is undefined.\",\n        \"If $G < C$, ROI is negative.\",\n        \"Does not account for time horizon (annualized ROI is often more useful).\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"User places 10 bets of $10 each. Total Cost $C = 100$. 4 bets win at odds of 2.5. 6 bets lose.\",\n          \"steps\": \"Winning Payouts = 4 × ($10 × 2.5) = $100. Gross Return $G = 100$. Net Profit = 100 - 100 = 0. ROI = 0/100 = 0%.\",\n          \"expected\": \"0%\"\n        }\n      ],\n      \"variants\": [\n        \"Kelly Criterion-based ROI: Optimizing stake size rather than fixed stakes.\",\n        \"Annualized ROI: Compounding effect over time.\",\n        \"Sharpe Ratio-adjusted ROI: Risk-adjusted return.\"\n      ],\n      \"limitations\": [\n        \"Ignores variance/volatility of returns.\",\n        \"Sensitive to sample size (small $C$ leads to noisy ROI).\",\n        \"Does not distinguish between risk levels of different bets.\",\n        \"Backward-looking; past ROI does not guarantee future profitability.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Quantitative Equity Portfolio Management\",\n          \"authors\": [\"Chincarini, L.\", \"Cheung, D.\"],\n          \"year\": 2007,\n          \"doi\": \"10.1002/9780470277795\",\n          \"url\": \"https://onlinelibrary.wiley.com/doi/book/10.1002/9780470277795\"\n        }\n      ],\n      \"dependencies\": [\n        \"Bet tracking system.\",\n        \"Odds conversion logic.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to adjust ROI for bookmaker margins (vig) to assess true skill vs. market efficiency?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "293",
+        "formula_name": "Hit Rate (Accuracy)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{HR} = \\frac{TP + TN}{TP + FP + FN + TN}",
+        "derivation_latex": "The Hit Rate, also known as Accuracy in binary classification contexts, is derived from the fundamental principle of empirical probability. Let $N$ be the total number of predictions made. The set of all predictions $\\Omega$ is partitioned into four disjoint sets based on the truth value of the event and the classifier's decision: True Positives ($TP$), False Positives ($FP$), False Negatives ($FN$), and True Negatives ($TN$). By definition, $N = TP + FP + FN + TN$. A 'hit' occurs when the prediction matches the ground truth, which corresponds to the union of $TP$ and $TN$. Therefore, the proportion of hits is the cardinality of the correct predictions divided by the total cardinality of the sample space.",
+        "variables": [
+          {
+            "name": "TP",
+            "meaning": "True Positives: Correctly predicted positive outcomes",
+            "unit": "count"
+          },
+          {
+            "name": "TN",
+            "meaning": "True Negatives: Correctly predicted negative outcomes",
+            "unit": "count"
+          },
+          {
+            "name": "FP",
+            "meaning": "False Positives: Incorrectly predicted positive outcomes",
+            "unit": "count"
+          },
+          {
+            "name": "FN",
+            "meaning": "False Negatives: Incorrectly predicted negative outcomes",
+            "unit": "count"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Threshold",
+            "role": "Decision boundary for converting probabilities to binary classes",
+            "typical_range": "[0.0, 1.0], typically 0.5"
+          }
+        ],
+        "statistical_assumptions": [
+          "Independence of observations (i.i.d. data points)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define the binary outcome variable $Y \\in \\{0, 1\\}$ and the predicted class $\\hat{Y} \\in \\{0, 1\\}$.",
+          "2. Iterate through the dataset of size $N$.",
+          "3. For each instance $i$, compare $Y_i$ with $\\hat{Y}_i$.",
+          "4. Increment $TP$ if $Y_i=1$ and $\\hat{Y}_i=1$.",
+          "5. Increment $TN$ if $Y_i=0$ and $\\hat{Y}_i=0$.",
+          "6. Increment $FP$ if $Y_i=0$ and $\\hat{Y}_i=1$.",
+          "7. Increment $FN$ if $Y_i=1$ and $\\hat{Y}_i=0$.",
+          "8. Compute HR using the formula."
+        ],
+        "required_data": [
+          "Ground truth labels for a test set.",
+          "Predicted class labels or probability scores with a defined threshold."
+        ],
+        "applicability_conditions": [
+          "Applicable only when classes are roughly balanced. In highly imbalanced datasets, HR can be misleadingly high even for poor models.",
+          "Requires discrete class outputs; if continuous probabilities are used, a threshold must be applied first."
+        ],
+        "edge_cases": [
+          "Perfect accuracy (HR=1) may indicate overfitting or data leakage.",
+          "Random guessing yields HR ≈ prevalence of majority class.",
+          "Undefined if $N=0$."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "A model predicts outcomes for 100 matches. There are 60 wins (positive) and 40 losses (negative). The model correctly identifies 50 wins and 30 losses.",
+            "steps": "TP=50, TN=30, FP=10 (predicted win but lost), FN=10 (predicted loss but won). Total N=100. HR = (50+30)/100 = 0.80.",
+            "expected": "0.80"
+          }
+        ],
+        "variants": [
+          "Balanced Accuracy: Average of Sensitivity and Specificity, robust to class imbalance.",
+          "Macro-Average Accuracy: Mean of per-class accuracies."
+        ],
+        "limitations": [
+          "Does not account for the cost of different types of errors.",
+          "Insensitive to the magnitude of prediction errors (only considers binary correctness).",
+          "Misleading in imbalanced scenarios (e.g., 99% negative class, model predicts all negatives gets 99% HR but fails to detect positives)."
+        ],
+        "sources": [
+          {
+            "title": "Deep Learning",
+            "authors": [
+              "Goodfellow, I.",
+              "Bengio, Y.",
+              "Courville, A."
+            ],
+            "year": 2016,
+            "doi": "978-0-262-03561-3",
+            "url": "https://www.deeplearningbook.org/"
+          }
+        ],
+        "dependencies": [
+          "Confusion Matrix construction.",
+          "Binary Classification Thresholding."
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "How does HR correlate with expected value in betting markets where odds vary?"
+        ]
+      },
+      {
+        "slot_id": "294",
+        "formula_name": "Return on Investment (ROI)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{ROI} = \\frac{G - C}{C} \\times 100\\%",
+        "derivation_latex": "ROI is an economic efficiency measure derived from the ratio of net profit to cost. In the context of sports betting or predictive modeling, 'Profit' ($G$) is the gross return from successful wagers, and 'Cost' ($C$) is the total stake invested. Net Profit is $G - C$. The ROI represents the percentage gain relative to the capital deployed. This metric normalizes performance across different bankroll sizes, allowing for comparison between strategies with varying stakes.",
+        "variables": [
+          {
+            "name": "G",
+            "meaning": "Gross Return: Total payout from winning bets (Stake × Odds)",
+            "unit": "currency"
+          },
+          {
+            "name": "C",
+            "meaning": "Total Cost: Sum of all stakes placed",
+            "unit": "currency"
+          },
+          {
+            "name": "Net Profit",
+            "meaning": "G - C",
+            "unit": "currency"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Odds Format",
+            "role": "Determines calculation of G",
+            "typical_range": "Decimal, Fractional, American"
+          }
+        ],
+        "statistical_assumptions": [
+          "Linearity of returns (no leverage effects or compound interest considered in basic form).",
+          "Constant transaction costs (if included in C)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Identify all bets placed in the evaluation period.",
+          "2. Sum all stakes to determine Total Cost $C$.",
+          "3. For each winning bet, calculate Payout = Stake × Decimal Odds.",
+          "4. Sum all payouts to determine Gross Return $G$.",
+          "5. Calculate Net Profit = $G - C$.",
+          "6. Divide Net Profit by $C$.",
+          "7. Multiply by 100 to express as a percentage."
+        ],
+        "required_data": [
+          "List of all bets with stakes.",
+          "Decimal odds offered at time of bet.",
+          "Outcome results (win/loss)."
+        ],
+        "applicability_conditions": [
+          "Requires a closed set of transactions (start and end dates defined).",
+          "Must use consistent odds format (preferably Decimal for direct multiplication)."
+        ],
+        "edge_cases": [
+          "If $C=0$, ROI is undefined.",
+          "If $G < C$, ROI is negative.",
+          "Does not account for time horizon (annualized ROI is often more useful)."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "User places 10 bets of $10 each. Total Cost $C = 100$. 4 bets win at odds of 2.5. 6 bets lose.",
+            "steps": "Winning Payouts = 4 × ($10 × 2.5) = $100. Gross Return $G = 100$. Net Profit = 100 - 100 = 0. ROI = 0/100 = 0%.",
+            "expected": "0%"
+          }
+        ],
+        "variants": [
+          "Kelly Criterion-based ROI: Optimizing stake size rather than fixed stakes.",
+          "Annualized ROI: Compounding effect over time.",
+          "Sharpe Ratio-adjusted ROI: Risk-adjusted return."
+        ],
+        "limitations": [
+          "Ignores variance/volatility of returns.",
+          "Sensitive to sample size (small $C$ leads to noisy ROI).",
+          "Does not distinguish between risk levels of different bets.",
+          "Backward-looking; past ROI does not guarantee future profitability."
+        ],
+        "sources": [
+          {
+            "title": "Quantitative Equity Portfolio Management",
+            "authors": [
+              "Chincarini, L.",
+              "Cheung, D."
+            ],
+            "year": 2007,
+            "doi": "10.1002/9780470277795",
+            "url": "https://onlinelibrary.wiley.com/doi/book/10.1002/9780470277795"
+          }
+        ],
+        "dependencies": [
+          "Bet tracking system.",
+          "Odds conversion logic."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to adjust ROI for bookmaker margins (vig) to assess true skill vs. market efficiency?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059698-nYaDPA5S9JucC0GITZjd",
+    "provider_usage": {
+      "prompt_tokens": 1133,
+      "completion_tokens": 2325,
+      "total_tokens": 3458,
+      "cost": 0.00033624,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00033624,
+        "upstream_inference_prompt_cost": 3.399e-05,
+        "upstream_inference_completions_cost": 0.00030225
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1133,
+    "output": 2325,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00033624",
+  "cache_fingerprint": "3c177b46c682c866b71eba028a03c693cacc75db26eba39d57bae0367bd483db",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

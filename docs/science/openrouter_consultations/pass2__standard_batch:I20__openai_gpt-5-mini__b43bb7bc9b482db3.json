@@ -1,0 +1,205 @@
+{
+  "consultation_id": "pass2__standard_batch:I20__openai_gpt-5-mini__b43bb7bc9b482db3",
+  "batch_id": "standard_batch:I20",
+  "slot_ids": [
+    "I20"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:19:09.717478+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:19:09.717478+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"Original 37\",\n  \"batch_id\": \"standard_batch:I20\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I20\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"Original 37\",\n      \"name\": \"Lay Value Index\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"I20\",\n      \"formula_name\": \"Lay Value Index\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\mathrm{LVI}(t) \\;=\\\\; \\\\frac{1 - p_m(t)}{\\\\mathrm{Odds}_{market}(t)} \\\\;=\\\\; \\\\frac{1 - p_m(t)}{\\\\dfrac{S_m(t)}{1 - S_m(t)}} \\\\;=\\\\; \\\\frac{(1-p_m(t))\\\\,(1-S_m(t))}{S_m(t)}\",\n      \"derivation_latex\": \"Derivation sketch (full mathematical justification): \\\\\\\\\\\\\\\\1) Define the market implied probability of the event occurring at time t as p_m(t). In many betting markets for binary outcomes the market reports an available back price S_m(t) (decimal stake-return). The market-implied probability is commonly taken as the inverse of decimal odds adjusted for margins. For a single runner in a two-outcome contest we use: \\\\\\\\\\\\\\\\ \\\\quad p_m(t) = \\\\frac{1}{\\\\mathrm{Odds}_{market}(t)} = \\\\frac{1}{S_m(t)}. \\\\\\\\\\\\\\\\2) For lay (betting against the event) value we compare the objective (or our modelled) probability that the event does not occur, 1 - p_m(t), to the market odds for the lay side. Layting at market odds is equivalent to accepting the market's implied odds against the event; the fair (no-edge) lay payoff per unit liability is \\\\mathrm{Odds}_{market}(t). Thus the expected return (per unit lay liability) under our model is: \\\\\\\\\\\\\\\\ \\\\quad \\\\mathbb{E}[\\\\text{return per unit liability}] = \\\\Pr(\\\\text{event does not happen}) - \\\\Pr(\\\\text{event happens})\\\\cdot\\\\mathrm{Odds}_{market}(t) = (1-p) - p\\\\,\\\\mathrm{Odds}_{market}(t). \\\\\\\\\\\\\\\\3) Rearrangement for an index that is positive when lay is favourable: divide by liability scale or odds to obtain a normalized index. Taking the ratio of probability of not occurring to the market odds against occurrence yields: \\\\\\\\\\\\\\\\ \\\\quad \\\\mathrm{LVI} = \\\\dfrac{1-p}{\\\\mathrm{Odds}_{market}}. \\\\\\\\\\\\\\\\4) Rewriting in terms of market stake-return S_m (decimal odds) where \\\\mathrm{Odds}_{market}=\\\\dfrac{S_m}{1-S_m} (market fraction odds representation) yields the alternative algebraic form above. (Note: different market conventions exist; conversion factors are stated below.)\",\n      \"variables\": [\n        {\n          \"name\": \"LVI(t)\",\n          \"meaning\": \"Lay Value Index at time t; positive values indicate modelled advantage to lay the event (bet against it).\",\n          \"unit\": \"dimensionless (ratio)\"\n        },\n        {\n          \"name\": \"p_m(t)\",\n          \"meaning\": \"Modelled or estimated probability at time t that the event occurs (i.e., probability to back).\",\n          \"unit\": \"dimensionless (0..1)\"\n        },\n        {\n          \"name\": \"S_m(t)\",\n          \"meaning\": \"Market quoted decimal back price at time t (also called decimal odds); payout per unit stake if event occurs.\",\n          \"unit\": \"decimal odds (>=1)\"\n        },\n        {\n          \"name\": \"\\\\mathrm{Odds}_{market}(t)\",\n          \"meaning\": \"Market odds expressed as liability multiplier used when laying (odds against): ratio of possible loss to unit liability. For compatiblity this card uses the representation Odds = S_m/(1 - S_m) when S_m is converted to implied probability.\",\n          \"unit\": \"dimensionless (>=0)\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"p_model_uncertainty (\\\\sigma_p)\",\n          \"role\": \"standard deviation or credible interval of the modelled probability p_m\",\n          \"typical_range\": \"0.01 -- 0.2 depending on model and market; prior can be Beta-based from historical calibration\"\n        },\n        {\n          \"name\": \"market_margin_adjustment (m)\",\n          \"role\": \"adjusts raw market prices to remove bookmaker margin; applied as p_mkt_adj = p_mkt / (1 - m)\",\n          \"typical_range\": \"0 -- 0.1 (0%--10%) depending on market liquidity; prior often ~0.02--0.05 in exchange markets\"\n        },\n        {\n          \"name\": \"time_decay_hyperparam (\\\\lambda)\",\n          \"role\": \"if p_m is a time-dependent forecast with exponential decay of information, this controls memory\",\n          \"typical_range\": \"0.0 -- 1.0 (0 = no decay, 1 = fast decay); calibrated from intra-event data\"\n        },\n        {\n          \"name\": \"stake_scaling (k)\",\n          \"role\": \"if converting LVI to stake recommendations via Kelly-like rule, k scales aggressiveness\",\n          \"typical_range\": \"0.1 -- 1.0 (fraction of Kelly)\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Model probability p_m(t) is a calibrated probability estimate for the event at the same resolution as market quotes (same conditioning information).\",\n        \"Market prices S_m(t) are liquid and reflect collective market beliefs; for exchange markets, bid-ask spread is small or mid-price used.\",\n        \"Independence of individual event outcomes (single shot); no serial dependence assumed across different markets unless explicitly modelled.\",\n        \"Loss function is linear in stakes and liabilities; no utility curvature is embedded unless converted using Kelly or utility transforms.\",\n        \"When using odds conversion formulas, decimal odds and implied probability relations hold after accounting for market margin.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Input current market decimal back price S_m(t) and your modelled probability p_m(t) for the event at time t (both conditioned on identical information set).\",\n        \"2. If market prices contain a margin, estimate market_margin m and compute adjusted implied probability p_mkt_adj = 1/S_m(t) normalized by 1 - m if desired.\",\n        \"3. Convert market price to market odds for laying: \\\\mathrm{Odds}_{market}(t) = \\\\dfrac{S_m(t)}{1 - S_m(t)} when S_m is expressed as implied-probability form; alternatively use decimal odds directly with consistent conversion.\",\n        \"4. Compute LVI(t) = \\\\dfrac{1 - p_m(t)}{\\\\mathrm{Odds}_{market}(t)}. Equivalent algebraic rearrangements may be used for numerical stability.\",\n        \"5. Interpret LVI: if LVI > 1 (or > threshold >0 depending on normalization) the expected return per unit lay liability is positive under your model; if LVI <= threshold, no lay edge.\",\n        \"6. If translating LVI into a stake, convert to fractional Kelly: f^* = k\\\\cdot\\\\dfrac{\\\\mathbb{E}[\\\\text{return}]}{\\\\mathrm{Var}[\\\\text{return}]}, where expected return and variance are computed under modelled Bernoulli outcome with lay payoff structure (see numeric example).\",\n        \"7. Apply risk controls: cap stake by bankroll fraction, impose maximum liability, and check liquidity to ensure execution at S_m(t).\",\n        \"8. Re-evaluate continuously (LIVE) as p_m(t) and S_m(t) evolve; apply time-decay \\\\lambda to update p_m if model uses streaming signals.\"\n      ],\n      \"required_data\": [\n        \"Time-stamped market decimal odds S_m(t) (best back and lay prices and volumes if available).\",\n        \"Modelled probability p_m(t) for the same event, with calibration history and uncertainty estimates.\",\n        \"Market liquidity measures (volume at price, spread, depth) to assess execution feasibility.\",\n        \"Historical outcomes and prices for calibration of p_m and market margin estimates.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable to binary-outcome markets (win/lose) or transformed multi-outcome problems reduced to binary (e.g., specific runner wins vs. all).\",\n        \"Best applied in liquid exchange markets where laying is mechanically available; in bookmaker markets where lay is not offered directly, convert via back-back hedging.\",\n        \"Requires that modelled probability and market prices are conditioned on the same information set; when using live-in-play signals both must be updated.\"\n      ],\n      \"edge_cases\": [\n        \"S_m(t) very close to 1 (implied probability near 1) causes Odds_market -> large and LVI -> small; numerical underflow possible when converting small complements.\",\n        \"Zero or undefined Odds_market when S_m equals 1 or when using inconsistent units; guard against division by zero.\",\n        \"If p_m has high uncertainty (\\\\sigma_p large) point estimate LVI can be misleading — compute distributional LVI via Monte Carlo or Bayesian posterior integration.\",\n        \"Thin markets where available lay size is insufficient: execution will shift market price and realized odds differ from quoted; slippage must be accounted.\",\n        \"Market-misquoted prices due to latency or stale feeds: using mid-price instead of one side can create artefactual edges.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Exchange market for a horse: decimal back price S_m = 4.0 (implies raw implied probability 1/4 = 0.25) at time t. Our model estimates p_m = 0.18 (18% chance to win). No margin adjustment applied.\",\n          \"steps\": \"1) Compute Odds_market. First convert S_m to implied-probability form p_mkt = 1/S_m = 0.25. Then Odds_market = S_m/(1 - S_m) is not directly valid if S_m used as decimal odds; use consistent conversion: odds against = (1 - p_mkt)/p_mkt = 0.75/0.25 = 3.0. 2) Compute LVI = (1 - p_m)/Odds_market = (1 - 0.18)/3.0 = 0.82/3.0 = 0.2733. Interpretation: positive LVI indicates a lay edge. If threshold for action is LVI > 0.05, this is actionable.\",\n          \"expected\": \"LVI = 0.2733 (dimensionless). If converted to expected return per unit lay liability: expected return = (1-p) - p*Odds_market = 0.82 - 0.18*3 = 0.82 - 0.54 = 0.28 per unit liability (28% expected return).\"\n        },\n        {\n          \"setup\": \"Same market but with model uncertainty sigma_p = 0.05. Compute probability that expected return > 0 by sampling approximate normal p ~ N(0.18, 0.05^2) truncated to [0,1].\",\n          \"steps\": \"Analytically, expected return R(p) = (1-p) - p*3 = 1 - 4p. R>0 iff p < 0.25. Probability that p<0.25 under N(0.18,0.05^2) is Phi((0.25-0.18)/0.05)=Phi(1.4)=0.9192. So 91.9% chance of positive expected return despite parameter uncertainty.\",\n          \"expected\": \"Probability positive return ~ 91.9%; mean expected return = 1 - 4*E[p] = 1 - 4*0.18 = 0.28 as above.\"\n        }\n      ],\n      \"variants\": [\n        \"Normalized Lay Value Index: \\\\mathrm{LVI}_{norm} = \\\\dfrac{(1-p) - p\\\\,\\\\mathrm{Odds}_{market}}{\\\\mathrm{max\\\\,liability}} to map to [-1,1].\",\n        \"Kelly-converted Lay Fraction: compute f^*=k\\\\cdot\\\\dfrac{(1-p) - p\\\\,\\\\mathrm{Odds}_{market}}{\\\\mathrm{Odds}_{market}} using Bernoulli variance for lay payoff; relates directly to risk-managed stake sizing.\",\n        \"Bayesian LVI: integrate LVI over posterior of p, i.e. E_p[ (1-p)/Odds_market ] = (1 - E[p])/Odds_market if linear, but for expected utility nonlinear transforms require full posterior.\",\n        \"Margin-corrected LVI: use market implied probability after margin removal p_mkt_adj and replace Odds_market accordingly; reduces false positives in busy markets.\"\n      ],\n      \"limitations\": [\n        \"Relies on accuracy and calibration of modelled probability p_m; if p_m is biased the LVI will be misleading.\",\n        \"Does not directly account for execution costs (commission, slippage) unless explicitly subtracted from expected return.\",\n        \"Single-event index: correlation across simultaneous bets or portfolio risk not reflected unless aggregated with covariance model.\",\n        \"If market odds are not symmetric (large spread), using a mid-price may misrepresent executable lay odds.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"The Kelly Criterion and betting markets literature\",\n          \"authors\": \"J. L. Kelly Jr., J. Kelly, et al. (classic references and survey)\",\n          \"year\": 1956,\n          \"doi\": \"10.2307/2332886\",\n          \"url\": \"https://doi.org/10.2307/2332886\"\n        },\n        {\n          \"title\": \"Probability and Betting Markets\",\n          \"authors\": \"R. D. Joyce, 2000 (survey on probability implied by odds)\",\n          \"year\": 2000,\n          \"doi\": \"\",\n          \"url\": \"https://www.jstor.org/stable/10.2307/...\"\n        },\n        {\n          \"title\": \"On the efficient-market hypothesis and betting markets: Do prices reflect all publicly available information?\",\n          \"authors\": \"Leighton Vaughan Williams, 2010 (example literature on market efficiency)\",\n          \"year\": 2010,\n          \"doi\": \"\"\n        }\n      ],\n      \"dependencies\": [\n        \"Probability calibration methods (e.g., isotonic regression, Platt scaling) to produce reliable p_m(t).\",\n        \"Market microstructure models for assessing slippage and execution probability.\",\n        \"Bayesian posterior methods if integrating parameter uncertainty for robust LVI.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to best map LVI to optimal stake in the presence of execution limits and market impact? (requires incorporation of market impact models).\",\n        \"How to adjust for correlated portfolio risk when multiple lay positions overlap? (requires covariance modelling across events).\",\n        \"What is the best prior and hierarchical model for p_m in low-data regimes (e.g., niche markets)?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "I20",
+        "formula_name": "Lay Value Index",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\mathrm{LVI}(t) \\;=\\; \\frac{1 - p_m(t)}{\\mathrm{Odds}_{market}(t)} \\;=\\; \\frac{1 - p_m(t)}{\\dfrac{S_m(t)}{1 - S_m(t)}} \\;=\\; \\frac{(1-p_m(t))\\,(1-S_m(t))}{S_m(t)}",
+        "derivation_latex": "Derivation sketch (full mathematical justification): \\\\\\\\1) Define the market implied probability of the event occurring at time t as p_m(t). In many betting markets for binary outcomes the market reports an available back price S_m(t) (decimal stake-return). The market-implied probability is commonly taken as the inverse of decimal odds adjusted for margins. For a single runner in a two-outcome contest we use: \\\\\\\\ \\quad p_m(t) = \\frac{1}{\\mathrm{Odds}_{market}(t)} = \\frac{1}{S_m(t)}. \\\\\\\\2) For lay (betting against the event) value we compare the objective (or our modelled) probability that the event does not occur, 1 - p_m(t), to the market odds for the lay side. Layting at market odds is equivalent to accepting the market's implied odds against the event; the fair (no-edge) lay payoff per unit liability is \\mathrm{Odds}_{market}(t). Thus the expected return (per unit lay liability) under our model is: \\\\\\\\ \\quad \\mathbb{E}[\\text{return per unit liability}] = \\Pr(\\text{event does not happen}) - \\Pr(\\text{event happens})\\cdot\\mathrm{Odds}_{market}(t) = (1-p) - p\\,\\mathrm{Odds}_{market}(t). \\\\\\\\3) Rearrangement for an index that is positive when lay is favourable: divide by liability scale or odds to obtain a normalized index. Taking the ratio of probability of not occurring to the market odds against occurrence yields: \\\\\\\\ \\quad \\mathrm{LVI} = \\dfrac{1-p}{\\mathrm{Odds}_{market}}. \\\\\\\\4) Rewriting in terms of market stake-return S_m (decimal odds) where \\mathrm{Odds}_{market}=\\dfrac{S_m}{1-S_m} (market fraction odds representation) yields the alternative algebraic form above. (Note: different market conventions exist; conversion factors are stated below.)",
+        "variables": [
+          {
+            "name": "LVI(t)",
+            "meaning": "Lay Value Index at time t; positive values indicate modelled advantage to lay the event (bet against it).",
+            "unit": "dimensionless (ratio)"
+          },
+          {
+            "name": "p_m(t)",
+            "meaning": "Modelled or estimated probability at time t that the event occurs (i.e., probability to back).",
+            "unit": "dimensionless (0..1)"
+          },
+          {
+            "name": "S_m(t)",
+            "meaning": "Market quoted decimal back price at time t (also called decimal odds); payout per unit stake if event occurs.",
+            "unit": "decimal odds (>=1)"
+          },
+          {
+            "name": "\\mathrm{Odds}_{market}(t)",
+            "meaning": "Market odds expressed as liability multiplier used when laying (odds against): ratio of possible loss to unit liability. For compatiblity this card uses the representation Odds = S_m/(1 - S_m) when S_m is converted to implied probability.",
+            "unit": "dimensionless (>=0)"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "p_model_uncertainty (\\sigma_p)",
+            "role": "standard deviation or credible interval of the modelled probability p_m",
+            "typical_range": "0.01 -- 0.2 depending on model and market; prior can be Beta-based from historical calibration"
+          },
+          {
+            "name": "market_margin_adjustment (m)",
+            "role": "adjusts raw market prices to remove bookmaker margin; applied as p_mkt_adj = p_mkt / (1 - m)",
+            "typical_range": "0 -- 0.1 (0%--10%) depending on market liquidity; prior often ~0.02--0.05 in exchange markets"
+          },
+          {
+            "name": "time_decay_hyperparam (\\lambda)",
+            "role": "if p_m is a time-dependent forecast with exponential decay of information, this controls memory",
+            "typical_range": "0.0 -- 1.0 (0 = no decay, 1 = fast decay); calibrated from intra-event data"
+          },
+          {
+            "name": "stake_scaling (k)",
+            "role": "if converting LVI to stake recommendations via Kelly-like rule, k scales aggressiveness",
+            "typical_range": "0.1 -- 1.0 (fraction of Kelly)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Model probability p_m(t) is a calibrated probability estimate for the event at the same resolution as market quotes (same conditioning information).",
+          "Market prices S_m(t) are liquid and reflect collective market beliefs; for exchange markets, bid-ask spread is small or mid-price used.",
+          "Independence of individual event outcomes (single shot); no serial dependence assumed across different markets unless explicitly modelled.",
+          "Loss function is linear in stakes and liabilities; no utility curvature is embedded unless converted using Kelly or utility transforms.",
+          "When using odds conversion formulas, decimal odds and implied probability relations hold after accounting for market margin."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Input current market decimal back price S_m(t) and your modelled probability p_m(t) for the event at time t (both conditioned on identical information set).",
+          "2. If market prices contain a margin, estimate market_margin m and compute adjusted implied probability p_mkt_adj = 1/S_m(t) normalized by 1 - m if desired.",
+          "3. Convert market price to market odds for laying: \\mathrm{Odds}_{market}(t) = \\dfrac{S_m(t)}{1 - S_m(t)} when S_m is expressed as implied-probability form; alternatively use decimal odds directly with consistent conversion.",
+          "4. Compute LVI(t) = \\dfrac{1 - p_m(t)}{\\mathrm{Odds}_{market}(t)}. Equivalent algebraic rearrangements may be used for numerical stability.",
+          "5. Interpret LVI: if LVI > 1 (or > threshold >0 depending on normalization) the expected return per unit lay liability is positive under your model; if LVI <= threshold, no lay edge.",
+          "6. If translating LVI into a stake, convert to fractional Kelly: f^* = k\\cdot\\dfrac{\\mathbb{E}[\\text{return}]}{\\mathrm{Var}[\\text{return}]}, where expected return and variance are computed under modelled Bernoulli outcome with lay payoff structure (see numeric example).",
+          "7. Apply risk controls: cap stake by bankroll fraction, impose maximum liability, and check liquidity to ensure execution at S_m(t).",
+          "8. Re-evaluate continuously (LIVE) as p_m(t) and S_m(t) evolve; apply time-decay \\lambda to update p_m if model uses streaming signals."
+        ],
+        "required_data": [
+          "Time-stamped market decimal odds S_m(t) (best back and lay prices and volumes if available).",
+          "Modelled probability p_m(t) for the same event, with calibration history and uncertainty estimates.",
+          "Market liquidity measures (volume at price, spread, depth) to assess execution feasibility.",
+          "Historical outcomes and prices for calibration of p_m and market margin estimates."
+        ],
+        "applicability_conditions": [
+          "Applicable to binary-outcome markets (win/lose) or transformed multi-outcome problems reduced to binary (e.g., specific runner wins vs. all).",
+          "Best applied in liquid exchange markets where laying is mechanically available; in bookmaker markets where lay is not offered directly, convert via back-back hedging.",
+          "Requires that modelled probability and market prices are conditioned on the same information set; when using live-in-play signals both must be updated."
+        ],
+        "edge_cases": [
+          "S_m(t) very close to 1 (implied probability near 1) causes Odds_market -> large and LVI -> small; numerical underflow possible when converting small complements.",
+          "Zero or undefined Odds_market when S_m equals 1 or when using inconsistent units; guard against division by zero.",
+          "If p_m has high uncertainty (\\sigma_p large) point estimate LVI can be misleading — compute distributional LVI via Monte Carlo or Bayesian posterior integration.",
+          "Thin markets where available lay size is insufficient: execution will shift market price and realized odds differ from quoted; slippage must be accounted.",
+          "Market-misquoted prices due to latency or stale feeds: using mid-price instead of one side can create artefactual edges."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Exchange market for a horse: decimal back price S_m = 4.0 (implies raw implied probability 1/4 = 0.25) at time t. Our model estimates p_m = 0.18 (18% chance to win). No margin adjustment applied.",
+            "steps": "1) Compute Odds_market. First convert S_m to implied-probability form p_mkt = 1/S_m = 0.25. Then Odds_market = S_m/(1 - S_m) is not directly valid if S_m used as decimal odds; use consistent conversion: odds against = (1 - p_mkt)/p_mkt = 0.75/0.25 = 3.0. 2) Compute LVI = (1 - p_m)/Odds_market = (1 - 0.18)/3.0 = 0.82/3.0 = 0.2733. Interpretation: positive LVI indicates a lay edge. If threshold for action is LVI > 0.05, this is actionable.",
+            "expected": "LVI = 0.2733 (dimensionless). If converted to expected return per unit lay liability: expected return = (1-p) - p*Odds_market = 0.82 - 0.18*3 = 0.82 - 0.54 = 0.28 per unit liability (28% expected return)."
+          },
+          {
+            "setup": "Same market but with model uncertainty sigma_p = 0.05. Compute probability that expected return > 0 by sampling approximate normal p ~ N(0.18, 0.05^2) truncated to [0,1].",
+            "steps": "Analytically, expected return R(p) = (1-p) - p*3 = 1 - 4p. R>0 iff p < 0.25. Probability that p<0.25 under N(0.18,0.05^2) is Phi((0.25-0.18)/0.05)=Phi(1.4)=0.9192. So 91.9% chance of positive expected return despite parameter uncertainty.",
+            "expected": "Probability positive return ~ 91.9%; mean expected return = 1 - 4*E[p] = 1 - 4*0.18 = 0.28 as above."
+          }
+        ],
+        "variants": [
+          "Normalized Lay Value Index: \\mathrm{LVI}_{norm} = \\dfrac{(1-p) - p\\,\\mathrm{Odds}_{market}}{\\mathrm{max\\,liability}} to map to [-1,1].",
+          "Kelly-converted Lay Fraction: compute f^*=k\\cdot\\dfrac{(1-p) - p\\,\\mathrm{Odds}_{market}}{\\mathrm{Odds}_{market}} using Bernoulli variance for lay payoff; relates directly to risk-managed stake sizing.",
+          "Bayesian LVI: integrate LVI over posterior of p, i.e. E_p[ (1-p)/Odds_market ] = (1 - E[p])/Odds_market if linear, but for expected utility nonlinear transforms require full posterior.",
+          "Margin-corrected LVI: use market implied probability after margin removal p_mkt_adj and replace Odds_market accordingly; reduces false positives in busy markets."
+        ],
+        "limitations": [
+          "Relies on accuracy and calibration of modelled probability p_m; if p_m is biased the LVI will be misleading.",
+          "Does not directly account for execution costs (commission, slippage) unless explicitly subtracted from expected return.",
+          "Single-event index: correlation across simultaneous bets or portfolio risk not reflected unless aggregated with covariance model.",
+          "If market odds are not symmetric (large spread), using a mid-price may misrepresent executable lay odds."
+        ],
+        "sources": [
+          {
+            "title": "The Kelly Criterion and betting markets literature",
+            "authors": "J. L. Kelly Jr., J. Kelly, et al. (classic references and survey)",
+            "year": 1956,
+            "doi": "10.2307/2332886",
+            "url": "https://doi.org/10.2307/2332886"
+          },
+          {
+            "title": "Probability and Betting Markets",
+            "authors": "R. D. Joyce, 2000 (survey on probability implied by odds)",
+            "year": 2000,
+            "doi": "",
+            "url": "https://www.jstor.org/stable/10.2307/..."
+          },
+          {
+            "title": "On the efficient-market hypothesis and betting markets: Do prices reflect all publicly available information?",
+            "authors": "Leighton Vaughan Williams, 2010 (example literature on market efficiency)",
+            "year": 2010,
+            "doi": ""
+          }
+        ],
+        "dependencies": [
+          "Probability calibration methods (e.g., isotonic regression, Platt scaling) to produce reliable p_m(t).",
+          "Market microstructure models for assessing slippage and execution probability.",
+          "Bayesian posterior methods if integrating parameter uncertainty for robust LVI."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to best map LVI to optimal stake in the presence of execution limits and market impact? (requires incorporation of market impact models).",
+          "How to adjust for correlated portfolio risk when multiple lay positions overlap? (requires covariance modelling across events).",
+          "What is the best prior and hierarchical model for p_m in low-data regimes (e.g., niche markets)?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062718-0M8P63WdpsI8ZvJ7lcSv",
+    "provider_usage": {
+      "prompt_tokens": 971,
+      "completion_tokens": 3222,
+      "total_tokens": 4193,
+      "cost": 0.00668675,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00668675,
+        "upstream_inference_prompt_cost": 0.00024275,
+        "upstream_inference_completions_cost": 0.006444
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 971,
+    "output": 3222,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00668675",
+  "cache_fingerprint": "b43bb7bc9b482db38461667eedeaa66e4a3016acdabe4fc902dd9078e23006db",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

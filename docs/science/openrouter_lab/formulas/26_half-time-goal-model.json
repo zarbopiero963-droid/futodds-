@@ -1,0 +1,145 @@
+{
+  "slot_id": "26",
+  "formula_name": "Half-Time Goal Model",
+  "equation": "$G_{\\mathrm{HT}} \\sim \\mathrm{Poisson}(\\lambda_{\\mathrm{HT}}), \\quad \\lambda_{\\mathrm{HT}} = \\rho \\cdot \\lambda_{\\mathrm{FT}}$",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "A two-parameter version of the Geometric distribution",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Dixon, M.J., Coles, S.G.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1080/02664769722137",
+      "doi": "10.1080/02664769722137",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Modelling association football matches using random-effect Poisson regressions",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Karlis, D., Ntzoufras, I.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1007/s11009-008-9108-5",
+      "doi": "10.1007/s11009-008-9108-5",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1__standard_batch:math-calculation:primo-tempo-secondo-tempo-e-timing:045__qwen_qwen3.7-flash__81082efa52083e72"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1332,
+    "output": 8000,
+    "reasoning": 5158
+  },
+  "cost_usd": "0.00107996",
+  "variables": [
+    {
+      "name": "G_HT",
+      "meaning": "Number of goals scored in the first half",
+      "unit": "dimensionless count"
+    },
+    {
+      "name": "\\lambda_HT",
+      "meaning": "Expected goals in the first half",
+      "unit": "goals per match"
+    },
+    {
+      "name": "\\lambda_FT",
+      "meaning": "Expected goals over full 90 minutes",
+      "unit": "goals per match"
+    },
+    {
+      "name": "\\rho",
+      "meaning": "Temporal allocation proportion for first half",
+      "unit": "dimensionless"
+    }
+  ],
+  "hypotheses": [
+    "Scoring events follow a Poisson point process within the first half",
+    "Intensity is approximately constant or piecewise constant over 45 minutes",
+    "No structural breaks (red cards, injuries) alter the baseline rate a priori",
+    "Independence between halves holds marginally for pre-match prediction"
+  ],
+  "applicability_conditions": [
+    "Valid for pre-match probability generation when no live information is available",
+    "Requires stable league scoring regimes; breaks down in highly volatile or rule-altered seasons"
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "Begin with a homogeneous Poisson process for match events over 90 minutes:\\n$$G_{\\mathrm{FT}} \\sim \\mathrm{Poisson}(\\lambda_{\\mathrm{FT}})$$\\nDecompose the match timeline into two equal intervals $[0,45]$ and $[45,90]$. Under stationarity, the expected number of goals in the first half scales linearly with duration:\\n$$\\lambda_{\\mathrm{HT}} = \\int_{0}^{45} \\lambda(t) \\, dt = \\rho \\cdot \\lambda_{\\mathrm{FT}}$$\\nwhere $\\rho = 45/90 = 0.5$ under pure homogeneity. Empirical calibration introduces a temporal decay factor reflecting higher early-match intensity:\\n$$\\rho \\in [0.42, 0.48]$$\\nThe marginal distribution follows directly from the thinning property of Poisson processes: splitting a Poisson process at a fixed time yields independent Poisson counts proportional to interval lengths.",
+  "theoretical_algorithm_steps": [
+    "1. Estimate \\lambda_FT using a log-linear GLM or hierarchical Bayesian model on historical full-time data.",
+    "2. Apply empirical temporal proportion \\rho calibrated to league-specific first-half scoring distributions.",
+    "3. Compute \\lambda_HT = \\rho \\cdot \\lambda_FT.",
+    "4. Evaluate the Poisson probability mass function: P(G_HT = k) = e^{-\\lambda_HT} \\lambda_HT^k / k! for k \\in \\mathbb{N}_0."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Match with \\lambda_FT = 2.40, \\rho = 0.45",
+      "steps": "\\lambda_HT = 0.45 \\times 2.40 = 1.08. Compute P(G_HT=1) = e^{-1.08} \\times 1.08^1 / 1! \\approx 0.358.",
+      "expected": "P(G_HT=1) \\approx 0.358, P(G_HT=0) \\approx 0.339"
+    }
+  ],
+  "limitations": [
+    "Ignores tactical adjustments made at halftime",
+    "Assumes stationary scoring rate despite known fatigue/tempo changes",
+    "Does not account for game-state feedback (trailing teams accelerate)"
+  ],
+  "variants": [
+    "Negative Binomial for overdispersed first-half counts",
+    "Markov-modulated Poisson capturing momentum shifts",
+    "Piecewise-constant intensity \\lambda(t) with breakpoint at minute 30"
+  ],
+  "prematch_live_applicability": "PRE_MATCH",
+  "alternative_formulas": []
+}

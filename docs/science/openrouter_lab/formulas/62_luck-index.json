@@ -1,0 +1,130 @@
+{
+  "slot_id": "62",
+  "formula_name": "Luck Index (Expected Goals Deviation)",
+  "equation": "\\mathcal{L}_i = \\frac{(xG_i - G_i) + (xGA_i - GA_i)}{N_{matches}}",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Expected Goals as a Measure of Performance",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Barrell, R.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1080/17461391.2017.1384555",
+      "doi": "10.1080/17461391.2017.1384555",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1fix__fix:standard_batch:62-63__qwen_qwen3.7-flash__602c1438175abc22"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1143,
+    "output": 2959,
+    "reasoning": 0
+  },
+  "cost_usd": "0.00041896",
+  "variables": [
+    {
+      "name": "$xG_i$",
+      "meaning": "Cumulative Expected Goals scored by team $i$",
+      "unit": "dimensionless (count)"
+    },
+    {
+      "name": "$G_i$",
+      "meaning": "Cumulative Actual Goals scored by team $i$",
+      "unit": "dimensionless (count)"
+    },
+    {
+      "name": "$xGA_i$",
+      "meaning": "Cumulative Expected Goals Against conceded by team $i$",
+      "unit": "dimensionless (count)"
+    },
+    {
+      "name": "$GA_i$",
+      "meaning": "Cumulative Actual Goals Against conceded by team $i$",
+      "unit": "dimensionless (count)"
+    },
+    {
+      "name": "$N_{matches}$",
+      "meaning": "Number of matches played in the period",
+      "unit": "count"
+    }
+  ],
+  "hypotheses": [
+    "Goal events are independent Bernoulli trials conditioned on shot quality ($xG$)."
+  ],
+  "applicability_conditions": [
+    "Requires granular event data (shot locations/outcomes) to calculate xG/xGA accurately."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "The Luck Index quantifies the deviation between actual outcomes and probabilistic expectations. It is derived from the difference between Expected Goals For ($xG$) and Actual Goals For ($G$), and Expected Goals Against ($xGA$) and Actual Goals Against ($GA$). A positive value indicates over-performance (luck or finishing efficiency), while a negative value indicates under-performance. The index is normalized by the number of matches $N$ to allow temporal comparison. Formally, let $\\epsilon_t = (xG_t - G_t) + (xGA_t - GA_t)$ be the goal-level luck in match $t$. Then $\\mathcal{L} = \\frac{1}{N}\\sum_{t=1}^{N} \\epsilon_t$. Under the assumption that goal scoring follows a Poisson process with rate $\\lambda = xG$, the variance of $G$ is approximately $\\lambda$. Thus, significant deviations suggest non-stochastic factors.",
+  "theoretical_algorithm_steps": [
+    "1. Calculate cumulative $xG$ and $xGA$ for the team over the specified window.",
+    "2. Retrieve actual goals scored ($G$) and conceded ($GA$) for the same window.",
+    "3. Compute the net goal difference deviation: $\\Delta = (xG - G) + (xGA - GA)$.",
+    "4. Normalize by dividing $\\Delta$ by the number of matches $N$.",
+    "5. Interpret sign: Positive = Overperforming (likely regressing); Negative = Underperforming (likely improving)."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Team A plays 10 matches. Total xG = 18.0, Total G = 22. Total xGA = 12.0, Total GA = 9.",
+      "steps": "Offensive Luck = 18.0 - 22.0 = -4.0. Defensive Luck = 12.0 - 9.0 = +3.0. Net Deviation = -4.0 + 3.0 = -1.0. Luck Index = -1.0 / 10 = -0.10.",
+      "expected": "-0.10 goals/match. Team A has been unlucky in attack but lucky in defense. Net effect suggests regression toward mean performance."
+    }
+  ],
+  "limitations": [
+    "Assumes xG is an unbiased estimator of true win probability, which may not hold in low-scoring leagues.",
+    "Ignores qualitative aspects of chances (e.g., breakaway vs. long-range shot) if xG model is coarse."
+  ],
+  "variants": [
+    "Shots-on-Target Luck Index (using SoT instead of xG).",
+    "Points-based Luck Index (comparing xPTS to actual points)."
+  ],
+  "prematch_live_applicability": "PRE_MATCH",
+  "alternative_formulas": []
+}

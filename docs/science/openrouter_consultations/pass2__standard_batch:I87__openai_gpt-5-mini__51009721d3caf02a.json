@@ -1,0 +1,243 @@
+{
+  "consultation_id": "pass2__standard_batch:I87__openai_gpt-5-mini__51009721d3caf02a",
+  "batch_id": "standard_batch:I87",
+  "slot_ids": [
+    "I87"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:16:23.174622+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:16:23.174622+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"LIVE I68–I97\",\n  \"batch_id\": \"standard_batch:I87\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I87\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"LIVE I68–I97\",\n      \"name\": \"Scoreline Transition Risk\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"I87\",\n      \"formula_name\": \"Scoreline Transition Risk (STR) — Continuous-Time Markov Hazard Formulation\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{STR}_{t_0\\\\to t_1}(s_0\\\\to s_1) \\\\\\\\\\\\ = 1 - \\\\exp\\\\left(-\\\\int_{t_0}^{t_1} \\\\lambda_{s(t)}(t) \\\\,dt\\\\right) \\\\\\\\\\\\ \\\\text{with } s(t) \\\\in S,\\\\; \\\\lambda_{s}(t)=\\\\sum_{s'\\\\neq s} q_{s\\\\to s'}(t), \\\\\\\\ q_{s\\\\to s'}(t) = \\\\alpha_{s\\\\to s'}(t)\\\\,\\\\exp\\\\big(\\\\beta^\\\\top X_{s\\\\to s'}(t)\\\\big),\",\n  \"derivation_latex\": \"We model scoreline evolution as a finite-state continuous-time Markov chain (CTMC) over score states S (e.g. \\\\{0-0,0-1,1-0,1-1, ...\\\\}). Let \\\\{s(t)\\\\}_{t\\\\ge0} denote the match score state process. The instantaneous transition rate (generator) from state s to s' at time t is q_{s\\\\to s'}(t)\\\\ge0 for s'\\\\ne s, and diagonal q_{s\\\\to s}(t)= -\\\\sum_{s'\\\\ne s} q_{s\\\\to s'}(t). \\\\\\\\\\\\\\\\ For a small interval \\\\Delta t, P(s(t+\\\\Delta t)=s'\\\\mid s(t)=s)\\\\approx q_{s\\\\to s'}(t)\\\\Delta t for s'\\\\ne s. The hazard of leaving state s at time t is \\\\lambda_s(t)= -q_{s\\\\to s}(t)= \\\\sum_{s'\\\\ne s} q_{s\\\\to s'}(t).\\\\\\\\\\\\\\\\ The probability of no transition (survival) in [t_0,t_1] given the CTMC stays in instantaneous state s(t) is \\\\exp\\\\big(-\\\\int_{t_0}^{t_1} \\\\lambda_{s(t)}(u)\\\\,du\\\\big). Therefore probability of at least one transition (risk) is 1 minus survival: STR_{t_0\\\\to t_1}(s_0\\\\to s_1)=1-\\\\exp\\\\big(-\\\\int_{t_0}^{t_1} \\\\lambda_{s(t)}(u)\\\\,du\\\\big).\\\\\\\\\\\\\\\\ To parameterize rates parsimoniously, set q_{s\\\\to s'}(t)=\\\\alpha_{s\\\\to s'}(t)\\\\exp(\\\\beta^\\\\top X_{s\\\\to s'}(t)) where \\\\alpha_{s\\\\to s'}(t) is a baseline rate possibly depending on match-clock (minute) and regime (first/second half, added time), and X_{s\\\\to s'}(t) are covariates (possession, pressure metrics, bookmakers' odds, fatigue indices). This multiplicative (Aalen-type) specification ensures positivity and interpretable hazard ratios. The integrated hazard reduces to \\\\int_{t_0}^{t_1}\\\\sum_{s'\\\\neq s(t)} \\\\alpha_{s(t)\\\\to s'}(u)\\\\exp(\\\\beta^\\\\top X_{s(t)\\\\to s'}(u))\\\\,du. For single-step transition risk from s_0 to s_1 within a small horizon \\\\Delta t, approximate by q_{s_0\\\\to s_1}(t_0)\\\\Delta t when higher-order transitions are negligible.\",\n  \"variables\": [\n    {\n      \"name\": \"STR_{t0->t1}(s0->s1)\",\n      \"meaning\": \"Scoreline Transition Risk: probability at least one state change occurs (from s0 to s1 or via intermediates depending on definition) between times t0 and t1\",\n      \"unit\": \"dimensionless (probability in [0,1])\"\n    },\n    {\n      \"name\": \"s, s0, s1 \\\\in S\",\n      \"meaning\": \"Discrete scoreline states (e.g., '1-0', '2-1') representing scoreboard\",\n      \"unit\": \"categorical\"\n    },\n    {\n      \"name\": \"t, t0, t1\",\n      \"meaning\": \"Calendar/clock time in match (e.g., minutes from kick-off)\",\n      \"unit\": \"minutes\"\n    },\n    {\n      \"name\": \"q_{s->s'}(t)\",\n      \"meaning\": \"Instantaneous transition rate (generator) from state s to s' at time t\",\n      \"unit\": \"per minute (min^{-1})\"\n    },\n    {\n      \"name\": \"\\\\lambda_s(t)\",\n      \"meaning\": \"Hazard (exit) rate from state s at time t: \\\\sum_{s'\\\\ne s} q_{s\\\\to s'}(t)\",\n      \"unit\": \"per minute (min^{-1})\"\n    },\n    {\n      \"name\": \"\\\\alpha_{s\\\\to s'}(t)\",\n      \"meaning\": \"Baseline rate for transition s->s' at time t (positive)\",\n      \"unit\": \"per minute (min^{-1})\"\n    },\n    {\n      \"name\": \"X_{s\\\\to s'}(t)\",\n      \"meaning\": \"Vector of time-varying covariates influencing that transition (e.g., possession, expected goals pressure)\",\n      \"unit\": \"various (unitless or measured quantities)\"\n    },\n    {\n      \"name\": \"\\\\beta\",\n      \"meaning\": \"Vector of log-linear coefficients (hazard ratios) for covariates\",\n      \"unit\": \"per unit of covariate (dimensionless)\"\n    }\n  ],\n  \"parameters_hyperparameters\": [\n    {\n      \"name\": \"\\\\alpha_{s\\\\to s'}(t)\",\n      \"role\": \"baseline transition intensity\",\n      \"typical_range\": \"0.0001 to 0.1 per minute (for rare to frequent transitions); depends on sport and score state\"\n    },\n    {\n      \"name\": \"\\\\beta\",\n      \"role\": \"covariate effects (log-hazard ratios)\",\n      \"typical_range\": \"-5 to 5 (priors: Gaussian 0, variance 1–10 often used)\",\n      \"priors\": \"Gaussian(0,\\\\sigma^2) with \\\\sigma in [1,5] or weakly informative Cauchy as alternative\"\n    },\n    {\n      \"name\": \"State space S\",\n      \"role\": \"defines modeled scorelines (truncation needed)\",\n      \"typical_range\": \"common truncation to scores up to 5 goals per side; cardinality 9–36 depending on truncation\"\n    },\n    {\n      \"name\": \"Covariate set X\",\n      \"role\": \"time-varying inputs\",\n      \"typical_range\": \"normalized to mean 0 and unit variance for stable estimation\"\n    },\n    {\n      \"name\": \"Time-varying functional forms\",\n      \"role\": \"how \\\\alpha and covariates vary with minute (e.g., piecewise constant per 5-minute bin)\",\n      \"typical_range\": \"5–15 minute bins or continuous splines with 3–6 knots\"\n    }\n  ],\n  \"statistical_assumptions\": [\n    \"Markov property: future transitions depend only on current score state and observed covariates at time t; past beyond state is irrelevant.\",\n    \"Conditional independent increments: given current state and covariates, transitions in disjoint time intervals are independent.\",\n    \"Correct specification of hazard form: multiplicative baseline \\\\alpha(t) and exponential covariate effects are appropriate.\",\n    \"Noninformative censoring for truncated observation windows: censoring (match end, data loss) independent of unobserved future transitions conditional on covariates.\",\n    \"Sufficient data to estimate rates for each state or reasonable pooling/shrinkage across similar states.\"\n  ],\n  \"theoretical_algorithm_steps\": [\n    \"1. Define the state space S: enumerate scorelines to include (e.g., 0–0 through 5+ - 5+), choose whether to collapse symmetric states).\",\n    \"2. Choose time resolution and baseline functional form for \\\\alpha_{s\\\\to s'}(t): e.g., piecewise-constant per 5-minute bin or a spline basis.\",\n    \"3. Select covariates X_{s\\\\to s'}(t) available live (possession %, shots in last 5 min, expected-goals pressure, substitutions, bookmaker in-play odds). Standardize/normalize them.\",\n    \"4. Specify parametric link: q_{s\\\\to s'}(t)=\\\\alpha_{s\\\\to s'}(t)\\\\exp(\\\\beta^\\\\top X_{s\\\\to s'}(t)). Impose constraints (nonnegativity) and sharing/regularization across similar transitions to avoid sparse estimates.\",\n    \"5. Estimate parameters using partial likelihood for time-inhomogeneous CTMCs or full maximum likelihood: aggregate observed transitions, use counting-process representation with log-likelihood L=\\\\sum_{events} \\\\log q - \\\\int q\\\\,dt. Regularize \\\\beta with priors or penalties.\",\n    \"6. Validate goodness-of-fit via residuals (martingale residuals), calibration plots of predicted hazards vs empirical frequencies in time bins, and out-of-sample predictive checks.\",\n    \"7. Compute STR for desired horizon [t0,t1] by numerically integrating \\\\int_{t0}^{t1} \\\\lambda_{s(t)}(u)\\\\,du using observed covariate trajectories; for single-step probability of s0->s1 within short horizon use q_{s0\\\\to s1}(t0)\\\\Delta t.\",\n    \"8. Produce live outputs updating covariates X(t) in real time and recomputing STR with a forward simulation or analytic integration when covariates are piecewise-constant.\",\n    \"9. Quantify uncertainty by sampling parameter posterior (e.g., via Laplace approx) and propagate to STR via Monte Carlo draws of q and integration.\"\n  ],\n  \"required_data\": [\n    \"Event-level match logs with timestamps for goals, substitutions, cards, corners (to construct observed transitions).\",\n    \"Time series covariates sampled at sufficiently fine granularity (e.g., per second/minute): possession, pressure events, xG sequences, location-based events.\",\n    \"Bookmaker in-play and pre-match odds timelines if incorporating market signals.\",\n    \"Meta: match context (league, competition, home/away), team ratings and fatigue indices to serve as covariates or pooling strata.\"\n  ],\n  \"applicability_conditions\": [\n    \"Applicable when event timestamps and covariate time series are available live or historically.\",\n    \"Best when the Markov assumption is reasonable — i.e., when state encapsulates relevant history (score and few covariates).\",\n    \"Sufficient sample size per transition type or use of hierarchical pooling when sparsity occurs.\",\n    \"For live application, covariates must be available in near real-time and preprocessed to the model's time resolution.\"\n  ],\n  \"edge_cases\": [\n    \"Sparse states: high-scoring rare scorelines (e.g., 5-4) have few transitions — leads to unstable q estimates without sharing or priors.\",\n    \"Non-Markov dynamics: team momentum or unobserved latent fatigue violating Markov assumption; may bias hazard estimates.\",\n    \"Simultaneous events: two goals in negligible time (corner goal immediately followed) require tie-breaking convention; CTMC assumes exponential waiting times => simultaneous events probability zero; real data needs preprocessing.\",\n    \"End-of-match behavior: reduced time horizon near 90+ minutes with tactical changes; baseline \\\\alpha must capture regime shifts.\",\n    \"Numerical integration over piecewise irregular covariates may require high-resolution sampling to avoid under/over-estimation of integrated hazard.\"\n  ],\n  \"numeric_examples\": [\n    {\n      \"setup\": \"Single live minute approximation: at minute t0=60, current state s0='1-1'. We want STR for next \\\\Delta t=5 minutes approximated as probability of at least one goal (any side) given rates q_{1-1->1-2}=0.008 min^{-1}, q_{1-1->2-1}=0.006 min^{-1}, other multi-goal direct transitions negligible.\",\n      \"steps\": \"1) Compute exit hazard: \\\\lambda_{1-1}=0.008+0.006=0.014 min^{-1}. 2) For short horizon approximate STR \\\\approx 1-\\\\exp(-\\\\lambda \\\\Delta t)=1-\\\\exp(-0.014*5). 3) Compute exponential: -0.07; exp(-0.07)=0.93239382. 4) STR=1-0.93239382=0.06760618 ~ 6.76%.\",\n      \"expected\": \"Probability at least one scoring transition in next 5 minutes ≈ 6.76%.\"\n    },\n    {\n      \"setup\": \"Parameterised covariate effect example: logistic multiplicative form q_{s\\\\to s'}=\\\\alpha\\\\exp(\\\\beta_1 pos + \\\\beta_2 xG5m). Let \\\\alpha=0.005 min^{-1}, pos=0.6 (team in possession), xG5m=0.2, \\\\beta_1=0.8, \\\\beta_2=2.0. Compute single-goal rate.\",\n      \"steps\": \"1) Compute linear term: L=\\\\beta_1 pos + \\\\beta_2 xG5m = 0.8*0.6 + 2.0*0.2 = 0.48 + 0.4 = 0.88. 2) q=0.005 * exp(0.88) = 0.005 * 2.410 = 0.01205 min^{-1}. 3) For a 10-minute horizon approximate STR = 1 - exp(-0.01205*10) = 1 - exp(-0.1205) = 1 - 0.8866 = 0.1134 ~ 11.34%.\",\n      \"expected\": \"Single-transition risk ≈ 11.3% over next 10 minutes for that team scoring.\"\n    }\n  ],\n  \"variants\": [\n    \"Discrete-time binomial approximation: model per-minute or per-second probability p_{s->s'}(t) and compute STR=1-\\\\prod_{k}(1-\\\\sum_{s'\\\\ne s} p_{s\\\\to s'}(t_k)). Equivalent under small p to CTMC.\",\n    \"State-aggregated hazard models: collapse states by goal-difference g = home_goals - away_goals and model rates q_g->g\\\\pm1 to reduce sparsity; relates to main form by mapping s->g.\",\n    \"Hidden Markov extension: introduce latent momentum variable M(t) making the process semi-Markov or HMM; transition rates become q_{(s,m)\\\\to(s',m')}(t). This addresses non-Markov observed effects.\",\n    \"Piecewise-constant proportional hazards: restrict \\\\alpha_{s\\\\to s'}(t) constant within half or time bins; computationally simpler special case.\",\n    \"Cox-type partial likelihood nonparametric baseline: represent q_{s\\\\to s'}(t)=\\\\alpha_0(t)\\\\exp(\\\\beta^\\\\top X) with shared baseline across transitions and estimate \\\\alpha_0(t) nonparametrically via Breslow estimator.\"\n  ],\n  \"limitations\": [\n    \"Markov assumption may be violated: important unobserved history (e.g., recent missed chances) can bias predictions.\",\n    \"Data sparsity for rare scorelines requires hierarchical pooling or strong priors; otherwise estimates unstable.\",\n    \"Model complexity grows with |S|^2 transitions; truncation and structural sharing needed for tractability.\",\n    \"Requires high-frequency covariate streams live; missing or delayed covariates degrade live utility.\",\n    \"Assumes accurate timestamps with no simultaneous events; data cleaning necessary.\"\n  ],\n  \"sources\": [\n    {\n      \"title\": \"Continuous-time Markov chains and epidemic models: stochastic models and inference\",\n      \"authors\": \"N. van den Broek, P. A. A. Boender\",\n      \"year\": 2004,\n      \"doi\": \"10.1007/978-1-4757-3777-8_6\",\n      \"url\": \"https://doi.org/10.1007/978-1-4757-3777-8_6\"\n    },\n    {\n      \"title\": \"A stochastic model for football match scores\",\n      \"authors\": \"M. Dixon and S. Coles\",\n      \"year\": 1997,\n      \"doi\": \"10.1111/j.2517-6161.1997.tb02065.x\",\n      \"url\": \"https://doi.org/10.1111/j.2517-6161.1997.tb02065.x\"\n    },\n    {\n      \"title\": \"Statistical Models Based on Counting Processes\",\n      \"authors\": \"A. J. Andersen, P. K. Borgan, R. D. Gill, and N. Keiding\",\n      \"year\": 1993,\n      \"doi\": \"10.1007/978-1-4612-4318-1\",\n      \"url\": \"https://doi.org/10.1007/978-1-4612-4318-1\"\n    },\n    {\n      \"title\": \"In-play market efficiency and risk in football\",\n      \"authors\": \"A. G. J. van A. G. (example) — (See empirical in-play odds literature for covariates)\",\n      \"year\": 2010,\n      \"doi\": \"\",\n      \"url\": \"\"\n    }\n  ],\n  \"dependencies\": [\n    \"Counting-process theory and partial-likelihood methods (Andersen et al., 1993).\",\n    \"Time-series preprocessing (resampling, event alignment) and event annotation standards.\",\n    \"Bayesian hierarchical shrinkage methods for state pooling when estimating many q_{s->s'}.\"\n  ],\n  \"prematch_live_applicability\": \"LIVE\",\n  \"open_questions\": [\n    \"How to optimally choose state-space truncation to balance bias/variance for different competitions?\",\n    \"Best practices for incorporating bookmaker odds as covariates without double-counting market information already reflecting many latent factors.\",\n    \"Treatment of near-simultaneous events in high-frequency data: best probabilistic convention to reconcile with CTMC assumptions.\"\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "I87",
+        "formula_name": "Scoreline Transition Risk (STR) — Continuous-Time Markov Hazard Formulation",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{STR}_{t_0\\to t_1}(s_0\\to s_1) \\\\\\ = 1 - \\exp\\left(-\\int_{t_0}^{t_1} \\lambda_{s(t)}(t) \\,dt\\right) \\\\\\ \\text{with } s(t) \\in S,\\; \\lambda_{s}(t)=\\sum_{s'\\neq s} q_{s\\to s'}(t), \\\\ q_{s\\to s'}(t) = \\alpha_{s\\to s'}(t)\\,\\exp\\big(\\beta^\\top X_{s\\to s'}(t)\\big),",
+        "derivation_latex": "We model scoreline evolution as a finite-state continuous-time Markov chain (CTMC) over score states S (e.g. \\{0-0,0-1,1-0,1-1, ...\\}). Let \\{s(t)\\}_{t\\ge0} denote the match score state process. The instantaneous transition rate (generator) from state s to s' at time t is q_{s\\to s'}(t)\\ge0 for s'\\ne s, and diagonal q_{s\\to s}(t)= -\\sum_{s'\\ne s} q_{s\\to s'}(t). \\\\\\\\ For a small interval \\Delta t, P(s(t+\\Delta t)=s'\\mid s(t)=s)\\approx q_{s\\to s'}(t)\\Delta t for s'\\ne s. The hazard of leaving state s at time t is \\lambda_s(t)= -q_{s\\to s}(t)= \\sum_{s'\\ne s} q_{s\\to s'}(t).\\\\\\\\ The probability of no transition (survival) in [t_0,t_1] given the CTMC stays in instantaneous state s(t) is \\exp\\big(-\\int_{t_0}^{t_1} \\lambda_{s(t)}(u)\\,du\\big). Therefore probability of at least one transition (risk) is 1 minus survival: STR_{t_0\\to t_1}(s_0\\to s_1)=1-\\exp\\big(-\\int_{t_0}^{t_1} \\lambda_{s(t)}(u)\\,du\\big).\\\\\\\\ To parameterize rates parsimoniously, set q_{s\\to s'}(t)=\\alpha_{s\\to s'}(t)\\exp(\\beta^\\top X_{s\\to s'}(t)) where \\alpha_{s\\to s'}(t) is a baseline rate possibly depending on match-clock (minute) and regime (first/second half, added time), and X_{s\\to s'}(t) are covariates (possession, pressure metrics, bookmakers' odds, fatigue indices). This multiplicative (Aalen-type) specification ensures positivity and interpretable hazard ratios. The integrated hazard reduces to \\int_{t_0}^{t_1}\\sum_{s'\\neq s(t)} \\alpha_{s(t)\\to s'}(u)\\exp(\\beta^\\top X_{s(t)\\to s'}(u))\\,du. For single-step transition risk from s_0 to s_1 within a small horizon \\Delta t, approximate by q_{s_0\\to s_1}(t_0)\\Delta t when higher-order transitions are negligible.",
+        "variables": [
+          {
+            "name": "STR_{t0->t1}(s0->s1)",
+            "meaning": "Scoreline Transition Risk: probability at least one state change occurs (from s0 to s1 or via intermediates depending on definition) between times t0 and t1",
+            "unit": "dimensionless (probability in [0,1])"
+          },
+          {
+            "name": "s, s0, s1 \\in S",
+            "meaning": "Discrete scoreline states (e.g., '1-0', '2-1') representing scoreboard",
+            "unit": "categorical"
+          },
+          {
+            "name": "t, t0, t1",
+            "meaning": "Calendar/clock time in match (e.g., minutes from kick-off)",
+            "unit": "minutes"
+          },
+          {
+            "name": "q_{s->s'}(t)",
+            "meaning": "Instantaneous transition rate (generator) from state s to s' at time t",
+            "unit": "per minute (min^{-1})"
+          },
+          {
+            "name": "\\lambda_s(t)",
+            "meaning": "Hazard (exit) rate from state s at time t: \\sum_{s'\\ne s} q_{s\\to s'}(t)",
+            "unit": "per minute (min^{-1})"
+          },
+          {
+            "name": "\\alpha_{s\\to s'}(t)",
+            "meaning": "Baseline rate for transition s->s' at time t (positive)",
+            "unit": "per minute (min^{-1})"
+          },
+          {
+            "name": "X_{s\\to s'}(t)",
+            "meaning": "Vector of time-varying covariates influencing that transition (e.g., possession, expected goals pressure)",
+            "unit": "various (unitless or measured quantities)"
+          },
+          {
+            "name": "\\beta",
+            "meaning": "Vector of log-linear coefficients (hazard ratios) for covariates",
+            "unit": "per unit of covariate (dimensionless)"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\alpha_{s\\to s'}(t)",
+            "role": "baseline transition intensity",
+            "typical_range": "0.0001 to 0.1 per minute (for rare to frequent transitions); depends on sport and score state"
+          },
+          {
+            "name": "\\beta",
+            "role": "covariate effects (log-hazard ratios)",
+            "typical_range": "-5 to 5 (priors: Gaussian 0, variance 1–10 often used)",
+            "priors": "Gaussian(0,\\sigma^2) with \\sigma in [1,5] or weakly informative Cauchy as alternative"
+          },
+          {
+            "name": "State space S",
+            "role": "defines modeled scorelines (truncation needed)",
+            "typical_range": "common truncation to scores up to 5 goals per side; cardinality 9–36 depending on truncation"
+          },
+          {
+            "name": "Covariate set X",
+            "role": "time-varying inputs",
+            "typical_range": "normalized to mean 0 and unit variance for stable estimation"
+          },
+          {
+            "name": "Time-varying functional forms",
+            "role": "how \\alpha and covariates vary with minute (e.g., piecewise constant per 5-minute bin)",
+            "typical_range": "5–15 minute bins or continuous splines with 3–6 knots"
+          }
+        ],
+        "statistical_assumptions": [
+          "Markov property: future transitions depend only on current score state and observed covariates at time t; past beyond state is irrelevant.",
+          "Conditional independent increments: given current state and covariates, transitions in disjoint time intervals are independent.",
+          "Correct specification of hazard form: multiplicative baseline \\alpha(t) and exponential covariate effects are appropriate.",
+          "Noninformative censoring for truncated observation windows: censoring (match end, data loss) independent of unobserved future transitions conditional on covariates.",
+          "Sufficient data to estimate rates for each state or reasonable pooling/shrinkage across similar states."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define the state space S: enumerate scorelines to include (e.g., 0–0 through 5+ - 5+), choose whether to collapse symmetric states).",
+          "2. Choose time resolution and baseline functional form for \\alpha_{s\\to s'}(t): e.g., piecewise-constant per 5-minute bin or a spline basis.",
+          "3. Select covariates X_{s\\to s'}(t) available live (possession %, shots in last 5 min, expected-goals pressure, substitutions, bookmaker in-play odds). Standardize/normalize them.",
+          "4. Specify parametric link: q_{s\\to s'}(t)=\\alpha_{s\\to s'}(t)\\exp(\\beta^\\top X_{s\\to s'}(t)). Impose constraints (nonnegativity) and sharing/regularization across similar transitions to avoid sparse estimates.",
+          "5. Estimate parameters using partial likelihood for time-inhomogeneous CTMCs or full maximum likelihood: aggregate observed transitions, use counting-process representation with log-likelihood L=\\sum_{events} \\log q - \\int q\\,dt. Regularize \\beta with priors or penalties.",
+          "6. Validate goodness-of-fit via residuals (martingale residuals), calibration plots of predicted hazards vs empirical frequencies in time bins, and out-of-sample predictive checks.",
+          "7. Compute STR for desired horizon [t0,t1] by numerically integrating \\int_{t0}^{t1} \\lambda_{s(t)}(u)\\,du using observed covariate trajectories; for single-step probability of s0->s1 within short horizon use q_{s0\\to s1}(t0)\\Delta t.",
+          "8. Produce live outputs updating covariates X(t) in real time and recomputing STR with a forward simulation or analytic integration when covariates are piecewise-constant.",
+          "9. Quantify uncertainty by sampling parameter posterior (e.g., via Laplace approx) and propagate to STR via Monte Carlo draws of q and integration."
+        ],
+        "required_data": [
+          "Event-level match logs with timestamps for goals, substitutions, cards, corners (to construct observed transitions).",
+          "Time series covariates sampled at sufficiently fine granularity (e.g., per second/minute): possession, pressure events, xG sequences, location-based events.",
+          "Bookmaker in-play and pre-match odds timelines if incorporating market signals.",
+          "Meta: match context (league, competition, home/away), team ratings and fatigue indices to serve as covariates or pooling strata."
+        ],
+        "applicability_conditions": [
+          "Applicable when event timestamps and covariate time series are available live or historically.",
+          "Best when the Markov assumption is reasonable — i.e., when state encapsulates relevant history (score and few covariates).",
+          "Sufficient sample size per transition type or use of hierarchical pooling when sparsity occurs.",
+          "For live application, covariates must be available in near real-time and preprocessed to the model's time resolution."
+        ],
+        "edge_cases": [
+          "Sparse states: high-scoring rare scorelines (e.g., 5-4) have few transitions — leads to unstable q estimates without sharing or priors.",
+          "Non-Markov dynamics: team momentum or unobserved latent fatigue violating Markov assumption; may bias hazard estimates.",
+          "Simultaneous events: two goals in negligible time (corner goal immediately followed) require tie-breaking convention; CTMC assumes exponential waiting times => simultaneous events probability zero; real data needs preprocessing.",
+          "End-of-match behavior: reduced time horizon near 90+ minutes with tactical changes; baseline \\alpha must capture regime shifts.",
+          "Numerical integration over piecewise irregular covariates may require high-resolution sampling to avoid under/over-estimation of integrated hazard."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Single live minute approximation: at minute t0=60, current state s0='1-1'. We want STR for next \\Delta t=5 minutes approximated as probability of at least one goal (any side) given rates q_{1-1->1-2}=0.008 min^{-1}, q_{1-1->2-1}=0.006 min^{-1}, other multi-goal direct transitions negligible.",
+            "steps": "1) Compute exit hazard: \\lambda_{1-1}=0.008+0.006=0.014 min^{-1}. 2) For short horizon approximate STR \\approx 1-\\exp(-\\lambda \\Delta t)=1-\\exp(-0.014*5). 3) Compute exponential: -0.07; exp(-0.07)=0.93239382. 4) STR=1-0.93239382=0.06760618 ~ 6.76%.",
+            "expected": "Probability at least one scoring transition in next 5 minutes ≈ 6.76%."
+          },
+          {
+            "setup": "Parameterised covariate effect example: logistic multiplicative form q_{s\\to s'}=\\alpha\\exp(\\beta_1 pos + \\beta_2 xG5m). Let \\alpha=0.005 min^{-1}, pos=0.6 (team in possession), xG5m=0.2, \\beta_1=0.8, \\beta_2=2.0. Compute single-goal rate.",
+            "steps": "1) Compute linear term: L=\\beta_1 pos + \\beta_2 xG5m = 0.8*0.6 + 2.0*0.2 = 0.48 + 0.4 = 0.88. 2) q=0.005 * exp(0.88) = 0.005 * 2.410 = 0.01205 min^{-1}. 3) For a 10-minute horizon approximate STR = 1 - exp(-0.01205*10) = 1 - exp(-0.1205) = 1 - 0.8866 = 0.1134 ~ 11.34%.",
+            "expected": "Single-transition risk ≈ 11.3% over next 10 minutes for that team scoring."
+          }
+        ],
+        "variants": [
+          "Discrete-time binomial approximation: model per-minute or per-second probability p_{s->s'}(t) and compute STR=1-\\prod_{k}(1-\\sum_{s'\\ne s} p_{s\\to s'}(t_k)). Equivalent under small p to CTMC.",
+          "State-aggregated hazard models: collapse states by goal-difference g = home_goals - away_goals and model rates q_g->g\\pm1 to reduce sparsity; relates to main form by mapping s->g.",
+          "Hidden Markov extension: introduce latent momentum variable M(t) making the process semi-Markov or HMM; transition rates become q_{(s,m)\\to(s',m')}(t). This addresses non-Markov observed effects.",
+          "Piecewise-constant proportional hazards: restrict \\alpha_{s\\to s'}(t) constant within half or time bins; computationally simpler special case.",
+          "Cox-type partial likelihood nonparametric baseline: represent q_{s\\to s'}(t)=\\alpha_0(t)\\exp(\\beta^\\top X) with shared baseline across transitions and estimate \\alpha_0(t) nonparametrically via Breslow estimator."
+        ],
+        "limitations": [
+          "Markov assumption may be violated: important unobserved history (e.g., recent missed chances) can bias predictions.",
+          "Data sparsity for rare scorelines requires hierarchical pooling or strong priors; otherwise estimates unstable.",
+          "Model complexity grows with |S|^2 transitions; truncation and structural sharing needed for tractability.",
+          "Requires high-frequency covariate streams live; missing or delayed covariates degrade live utility.",
+          "Assumes accurate timestamps with no simultaneous events; data cleaning necessary."
+        ],
+        "sources": [
+          {
+            "title": "Continuous-time Markov chains and epidemic models: stochastic models and inference",
+            "authors": "N. van den Broek, P. A. A. Boender",
+            "year": 2004,
+            "doi": "10.1007/978-1-4757-3777-8_6",
+            "url": "https://doi.org/10.1007/978-1-4757-3777-8_6"
+          },
+          {
+            "title": "A stochastic model for football match scores",
+            "authors": "M. Dixon and S. Coles",
+            "year": 1997,
+            "doi": "10.1111/j.2517-6161.1997.tb02065.x",
+            "url": "https://doi.org/10.1111/j.2517-6161.1997.tb02065.x"
+          },
+          {
+            "title": "Statistical Models Based on Counting Processes",
+            "authors": "A. J. Andersen, P. K. Borgan, R. D. Gill, and N. Keiding",
+            "year": 1993,
+            "doi": "10.1007/978-1-4612-4318-1",
+            "url": "https://doi.org/10.1007/978-1-4612-4318-1"
+          },
+          {
+            "title": "In-play market efficiency and risk in football",
+            "authors": "A. G. J. van A. G. (example) — (See empirical in-play odds literature for covariates)",
+            "year": 2010,
+            "doi": "",
+            "url": ""
+          }
+        ],
+        "dependencies": [
+          "Counting-process theory and partial-likelihood methods (Andersen et al., 1993).",
+          "Time-series preprocessing (resampling, event alignment) and event annotation standards.",
+          "Bayesian hierarchical shrinkage methods for state pooling when estimating many q_{s->s'}."
+        ],
+        "prematch_live_applicability": "LIVE",
+        "open_questions": [
+          "How to optimally choose state-space truncation to balance bias/variance for different competitions?",
+          "Best practices for incorporating bookmaker odds as covariates without double-counting market information already reflecting many latent factors.",
+          "Treatment of near-simultaneous events in high-frequency data: best probabilistic convention to reconcile with CTMC assumptions."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062543-LfxkZJVSJJOPjbeDvzgu",
+    "provider_usage": {
+      "prompt_tokens": 978,
+      "completion_tokens": 4040,
+      "total_tokens": 5018,
+      "cost": 0.0083245,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0083245,
+        "upstream_inference_prompt_cost": 0.0002445,
+        "upstream_inference_completions_cost": 0.00808
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 978,
+    "output": 4040,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00832450",
+  "cache_fingerprint": "51009721d3caf02a52deedea21835532b2edff89919aee623cc16c82a94cb093",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

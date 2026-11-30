@@ -1,0 +1,147 @@
+{
+  "slot_id": "38",
+  "formula_name": "Time-Decayed Elo (Exponential Moving Average Variant)",
+  "equation": "S_t = \\alpha R_t + (1 - \\alpha) S_{t-1}",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "The Rating of Chess Players Past and Present",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Arpad E. Elo",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "N/A (Book)",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "https://en.wikipedia.org/wiki/Elo_rating_system",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Exponential Smoothing: The State of the Art",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Hyndman, R.J., et al.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1007/s10463-008-0178-y",
+      "doi": "10.1007/s10463-008-0178-y",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1fix__fix:standard_batch:38-39__qwen_qwen3.7-flash__31c1c44e6a3b2939"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1143,
+    "output": 3438,
+    "reasoning": 0
+  },
+  "cost_usd": "0.00048123",
+  "variables": [
+    {
+      "name": "S_t",
+      "meaning": "Current time-decayed strength estimate",
+      "unit": "dimensionless (rating points)"
+    },
+    {
+      "name": "R_t",
+      "meaning": "Raw Elo score updated after match t",
+      "unit": "dimensionless (rating points)"
+    },
+    {
+      "name": "S_{t-1}",
+      "meaning": "Previous time-decayed strength estimate",
+      "unit": "dimensionless (rating points)"
+    },
+    {
+      "name": "\\alpha",
+      "meaning": "Smoothing factor / learning rate",
+      "unit": "dimensionless"
+    }
+  ],
+  "hypotheses": [
+    "The underlying team strength follows a random walk with drift or mean-reverting process.",
+    "Errors in Elo prediction are uncorrelated over short horizons relative to the decay window."
+  ],
+  "applicability_conditions": [
+    "Requires sequential data processing.",
+    "Assumes matches occur frequently enough to justify the decay assumption."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "The standard Elo rating system updates a player's or team's strength $R$ after each match based on the expected score $E$ and actual score $S_{actual}$: $R' = R + K(S_{actual} - E)$. This is a stochastic approximation of the true underlying strength. To account for temporal non-stationarity (team form changes), we treat the Elo rating not as a static parameter but as a state variable in an exponential smoothing filter. Let $S_t$ be the estimated strength at time $t$. The update rule becomes a weighted average of the most recent observed performance metric (or updated Elo score $R_t$) and the previous estimate $S_{t-1}$. The weight $\\alpha$ determines the memory decay rate. If $\\alpha$ is high, the model reacts quickly to recent changes; if low, it retains historical stability.",
+  "theoretical_algorithm_steps": [
+    "1. Initialize $S_0$ using the baseline Elo rating of the team.",
+    "2. For each completed match $t$, calculate the raw Elo update $\\Delta R_t = K(S_{actual} - E)$.",
+    "3. Update the raw score: $R_t = R_{t-1} + \\Delta R_t$.",
+    "4. Apply exponential smoothing: $S_t = \\alpha R_t + (1 - \\alpha) S_{t-1}$.",
+    "5. Use $S_t$ as the input strength feature for subsequent probability models."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Team A has $S_{t-1} = 1500$. Raw Elo update $R_t$ increases by 10 points due to a win, so $R_t = 1510$. Let $\\alpha = 0.2$.",
+      "steps": "$S_t = 0.2(1510) + 0.8(1500) = 302 + 1200 = 1502$.",
+      "expected": "New smoothed strength $S_t = 1502$."
+    }
+  ],
+  "limitations": [
+    "Does not explicitly model home advantage within the smoothing step unless $R_t$ includes it.",
+    "Sensitive to the choice of $\\alpha$; no automatic adaptation to volatility."
+  ],
+  "variants": [
+    "Linear Decay Elo: Uses a fixed number of recent games instead of exponential weighting.",
+    "Kalman Filter Elo: Treats strength as a latent state with Gaussian noise, providing optimal linear estimation."
+  ],
+  "prematch_live_applicability": "PRE_MATCH",
+  "alternative_formulas": []
+}

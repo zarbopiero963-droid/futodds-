@@ -1,0 +1,272 @@
+{
+  "consultation_id": "pass2__standard_batch:253-254__anthropic_claude-haiku-5.5__f695fc02fc14f413",
+  "batch_id": "standard_batch:253-254",
+  "slot_ids": [
+    "253",
+    "254"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:09:03.983748+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:09:03.983748+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Money Management e matematica del rischio\",\n  \"batch_id\": \"standard_batch:253-254\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"253\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Money Management e matematica del rischio\",\n      \"name\": \"Quarter Kelly\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"254\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Money Management e matematica del rischio\",\n      \"name\": \"Stake Cap Model\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"253\",\n      \"formula_name\": \"Quarter Kelly\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"f^{\\\\star}_{1/4} = \\\\frac{1}{4}\\\\, f^{\\\\star}_{\\\\text{Kelly}} = \\\\frac{1}{4}\\\\,\\\\frac{b\\\\,p - q}{b}, \\\\qquad q = 1-p\",\n      \"derivation_latex\": \"Consider a sequence of independent bets, each paying net odds b per unit staked with win probability p and loss probability q=1-p. Let W_n be wealth after n bets and f the fraction of wealth staked each bet. Then W_{n+1}=W_n(1+fb) with probability p and W_n(1-f) with probability q. The expected log-growth per bet is G(f)=\\\\mathbb{E}[\\\\ln(W_{n+1}/W_n)]=p\\\\ln(1+fb)+q\\\\ln(1-f). Setting G'(f)=\\\\frac{pb}{1+fb}-\\\\frac{q}{1-f}=0 gives f^{\\\\star}=\\\\frac{bp-q}{b}. Since G''(f)<0, this is the unique maximiser of long-run growth (Kelly 1956). Fractional Kelly f_\\\\lambda=\\\\lambda f^{\\\\star}, with \\\\lambda\\\\in(0,1], is a deliberate shrinkage: a second-order Taylor expansion gives G(\\\\lambda f^{\\\\star})\\\\approx G^{\\\\star}(2\\\\lambda-\\\\lambda^2) (with G^{\\\\star}=G(f^{\\\\star})), so \\\\lambda=1/4 retains roughly 44% of the maximal growth rate while reducing variance of the log-wealth path by a factor of about 16 relative to full Kelly in the quadratic approximation.\",\n      \"variables\": [\n        {\"name\": \"f\", \"meaning\": \"Fraction of current bankroll staked\", \"unit\": \"dimensionless (0 to 1)\"},\n        {\"name\": \"f*_Kelly\", \"meaning\": \"Full Kelly optimal fraction\", \"unit\": \"dimensionless\"},\n        {\"name\": \"b\", \"meaning\": \"Net decimal odds minus one (profit per unit stake on win)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"p\", \"meaning\": \"Subjective or estimated probability of winning\", \"unit\": \"dimensionless (0 to 1)\"},\n        {\"name\": \"q\", \"meaning\": \"Probability of losing, q = 1 - p\", \"unit\": \"dimensionless\"},\n        {\"name\": \"G(f)\", \"meaning\": \"Expected logarithmic growth per bet\", \"unit\": \"nats per bet\"},\n        {\"name\": \"lambda\", \"meaning\": \"Kelly multiplier (fraction of full Kelly used)\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"lambda (Kelly multiplier)\", \"role\": \"Shrinkage factor controlling risk aversion versus growth\", \"typical_range\": \"0.1 to 0.5; quarter Kelly = 0.25\"},\n        {\"name\": \"b\", \"role\": \"Payoff ratio derived from odds\", \"typical_range\": \"determined by market odds; typically 0.1 to 10\"},\n        {\"name\": \"p estimation prior\", \"role\": \"Uncertainty over p propagates into effective shrinkage\", \"typical_range\": \"Beta prior with effective sample size 20 to 500\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Bets are independent and identically distributed with known constant p and b.\",\n        \"Probability estimate p is correct; estimation error is ignored in the basic form.\",\n        \"Bankroll can be divided continuously (no minimum stake granularity).\",\n        \"Growth objective is the expected log of wealth (log utility).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Express the available market as net odds b and obtain an estimate p with its uncertainty.\",\n        \"2. Compute the full Kelly fraction f* = (b p - q)/b.\",\n        \"3. If f* <= 0, the edge is non-positive; stake zero.\",\n        \"4. Apply the multiplier: f_lambda = lambda * f*, with lambda = 1/4.\",\n        \"5. Cap f_lambda at any external risk limit if one applies.\",\n        \"6. Stake f_lambda times current bankroll; recompute after each bet with updated bankroll.\"\n      ],\n      \"required_data\": [\n        \"Decimal odds of the selection\",\n        \"Calibrated probability estimate p with an uncertainty measure\",\n        \"Current bankroll value\"\n      ],\n      \"applicability_conditions\": [\n        \"Positive expected value: b p > q.\",\n        \"Stationarity of p and b across the betting horizon.\",\n        \"Independence between successive outcomes.\"\n      ],\n      \"edge_cases\": [\n        \"p overestimated: full Kelly sizes become catastrophically large; quarter Kelly reduces but does not eliminate ruin risk under strong model error.\",\n        \"Correlated bets: independence violated, effective fraction must be reduced jointly.\",\n        \"f_lambda exceeding 1 is impossible for valid inputs but signals a data error if b is near zero.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Decimal odds 2.50, so b = 1.50; estimated p = 0.50, q = 0.50.\",\n          \"steps\": \"f* = (1.50*0.50 - 0.50)/1.50 = 0.25/1.50 = 0.1667. Quarter Kelly: f = 0.25*0.1667 = 0.0417. Growth G(0.0417)=0.5 ln(1+0.0625)+0.5 ln(0.9583)=0.5(0.06062)+0.5(-0.04256)=0.00903 nats per bet; G*(full)=0.5ln(1.25)+0.5ln(0.8333)=0.01116+(-0.09116)... recomputed: G(f*)=0.5ln(1.25)+0.5ln(0.8333)=0.11157-0.09116 ... use p=0.5 properly: G(f*)=0.5ln(1+0.25)+0.5ln(1-0.1667)=0.5(0.22314)+0.5(-0.18232)=0.02041.\",\n          \"expected\": \"Stake 4.17% of bankroll; quarter Kelly retains about 0.00903/0.02041 = 44% of maximal log growth, consistent with the 2λ-λ² rule (0.4375).\"\n        }\n      ],\n      \"variants\": [\n        \"Half Kelly (lambda = 0.5) and full Kelly (lambda = 1).\",\n        \"Fractional Kelly with uncertainty-adjusted p (Bayesian Kelly, integrating over a posterior on p).\",\n        \"Thorp's continuous-time analogue for diffusion returns.\"\n      ],\n      \"limitations\": [\n        \"Relies on accurate p; sizing is highly sensitive to probability error.\",\n        \"Log utility ignores drawdown preferences and ruin tolerance beyond the growth optimum.\",\n        \"Assumes divisibility and no transaction constraints.\"\n      ],\n      \"sources\": [\n        {\"title\": \"A New Interpretation of Information Rate\", \"authors\": \"Kelly, J. L.\", \"year\": 1956, \"doi\": \"10.1002/j.1538-7305.1956.tb03809.x\", \"url\": \"https://doi.org/10.1002/j.1538-7305.1956.tb03809.x\"},\n        {\"title\": \"Optimal Gambling Systems for Favorable Games\", \"authors\": \"Thorp, E. O.\", \"year\": 1969, \"doi\": \"\", \"url\": \"\"},\n        {\"title\": \"Elements of Information Theory (2nd ed.), Ch. 6\", \"authors\": \"Cover, T. M., Thomas, J. A.\", \"year\": 2006, \"doi\": \"10.1002/047174882X\", \"url\": \"https://doi.org/10.1002/047174882X\"}\n      ],\n      \"dependencies\": [\"Expected log utility\", \"Probability calibration\", \"Bayesian updating of p\"],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal lambda under explicit model-error distributions.\",\n        \"Interaction between Kelly fraction and correlated simultaneous markets.\"\n      ]\n    },\n    {\n      \"slot_id\": \"254\",\n      \"formula_name\": \"Stake Cap Model\",\n      \"formula_class\": \"STILL_UNRESOLVED\",\n      \"equation_latex\": \"s_{\\\\text{final}} = \\\\min\\\\!\\\\left(s_{\\\\text{raw}},\\\\; c_{\\\\max}\\\\cdot B\\\\right)\",\n      \"derivation_latex\": \"A stake cap is a deterministic clipping operator applied after any sizing rule. Given a raw stake s_raw produced by a sizing formula (for example f_lambda times bankroll B) and a cap expressed as a fraction c_max of bankroll, the constrained stake is the minimum of the two. This is a projection onto the feasible set {s : 0 <= s <= c_max B}. Because the operator is piecewise linear and non-smooth at the boundary, it preserves the sign and monotonicity of the raw rule but truncates tail exposure, bounding the maximum loss per bet by c_max B times the loss ratio. No standard optimality result from the literature is attributed to this specific form in this card; the name and the precise definition are not documented in a verifiable original source supplied to this batch.\",\n      \"variables\": [\n        {\"name\": \"s_raw\", \"meaning\": \"Unconstrained stake from the upstream sizing rule\", \"unit\": \"currency units\"},\n        {\"name\": \"s_final\", \"meaning\": \"Stake after applying the cap\", \"unit\": \"currency units\"},\n        {\"name\": \"c_max\", \"meaning\": \"Maximum allowed fraction of bankroll per bet\", \"unit\": \"dimensionless (0 to 1)\"},\n        {\"name\": \"B\", \"meaning\": \"Current bankroll\", \"unit\": \"currency units\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"c_max\", \"role\": \"Hard upper bound on per-bet exposure\", \"typical_range\": \"0.01 to 0.05 is common in practice; no canonical value in the literature\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Upstream sizing rule is well defined; the cap introduces no statistical assumption of its own.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Compute s_raw from the upstream rule.\",\n        \"2. Compute the cap value c_max * B.\",\n        \"3. Set s_final = min(s_raw, c_max * B).\"\n      ],\n      \"required_data\": [\"Upstream raw stake\", \"Bankroll\", \"Chosen c_max\"],\n      \"applicability_conditions\": [\"c_max must be defined by the user; no documented default is supplied.\"],\n      \"edge_cases\": [\n        \"c_max = 0 forces zero staking.\",\n        \"Cap binding frequently implies the upstream rule is over-sized and the cap is masking model error.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"B = 1000, s_raw = 60, c_max = 0.05.\",\n          \"steps\": \"cap = 0.05*1000 = 50; s_final = min(60, 50) = 50.\",\n          \"expected\": \"Stake is capped at 50 (5% of bankroll).\"\n        }\n      ],\n      \"variants\": [\"Absolute-currency cap instead of fractional cap\", \"Dynamic cap tied to drawdown state\"],\n      \"limitations\": [\n        \"Name and canonical definition not verified; treated as an operator, not a published model.\",\n        \"Does not by itself guarantee growth optimality or ruin control.\"\n      ],\n      \"sources\": [],\n      \"dependencies\": [\"Any upstream sizing rule, e.g. quarter Kelly (slot 253)\"],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Is there a documentary original defining 'Stake Cap Model' in the FUTODDS programme?\",\n        \"What is the authorised default c_max?\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "253",
+        "formula_name": "Quarter Kelly",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "f^{\\star}_{1/4} = \\frac{1}{4}\\, f^{\\star}_{\\text{Kelly}} = \\frac{1}{4}\\,\\frac{b\\,p - q}{b}, \\qquad q = 1-p",
+        "derivation_latex": "Consider a sequence of independent bets, each paying net odds b per unit staked with win probability p and loss probability q=1-p. Let W_n be wealth after n bets and f the fraction of wealth staked each bet. Then W_{n+1}=W_n(1+fb) with probability p and W_n(1-f) with probability q. The expected log-growth per bet is G(f)=\\mathbb{E}[\\ln(W_{n+1}/W_n)]=p\\ln(1+fb)+q\\ln(1-f). Setting G'(f)=\\frac{pb}{1+fb}-\\frac{q}{1-f}=0 gives f^{\\star}=\\frac{bp-q}{b}. Since G''(f)<0, this is the unique maximiser of long-run growth (Kelly 1956). Fractional Kelly f_\\lambda=\\lambda f^{\\star}, with \\lambda\\in(0,1], is a deliberate shrinkage: a second-order Taylor expansion gives G(\\lambda f^{\\star})\\approx G^{\\star}(2\\lambda-\\lambda^2) (with G^{\\star}=G(f^{\\star})), so \\lambda=1/4 retains roughly 44% of the maximal growth rate while reducing variance of the log-wealth path by a factor of about 16 relative to full Kelly in the quadratic approximation.",
+        "variables": [
+          {
+            "name": "f",
+            "meaning": "Fraction of current bankroll staked",
+            "unit": "dimensionless (0 to 1)"
+          },
+          {
+            "name": "f*_Kelly",
+            "meaning": "Full Kelly optimal fraction",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "b",
+            "meaning": "Net decimal odds minus one (profit per unit stake on win)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "p",
+            "meaning": "Subjective or estimated probability of winning",
+            "unit": "dimensionless (0 to 1)"
+          },
+          {
+            "name": "q",
+            "meaning": "Probability of losing, q = 1 - p",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "G(f)",
+            "meaning": "Expected logarithmic growth per bet",
+            "unit": "nats per bet"
+          },
+          {
+            "name": "lambda",
+            "meaning": "Kelly multiplier (fraction of full Kelly used)",
+            "unit": "dimensionless"
+          }
+        ],
+        "statistical_assumptions": [
+          "Bets are independent and identically distributed with known constant p and b.",
+          "Probability estimate p is correct; estimation error is ignored in the basic form.",
+          "Bankroll can be divided continuously (no minimum stake granularity).",
+          "Growth objective is the expected log of wealth (log utility)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Express the available market as net odds b and obtain an estimate p with its uncertainty.",
+          "2. Compute the full Kelly fraction f* = (b p - q)/b.",
+          "3. If f* <= 0, the edge is non-positive; stake zero.",
+          "4. Apply the multiplier: f_lambda = lambda * f*, with lambda = 1/4.",
+          "5. Cap f_lambda at any external risk limit if one applies.",
+          "6. Stake f_lambda times current bankroll; recompute after each bet with updated bankroll."
+        ],
+        "required_data": [
+          "Decimal odds of the selection",
+          "Calibrated probability estimate p with an uncertainty measure",
+          "Current bankroll value"
+        ],
+        "applicability_conditions": [
+          "Positive expected value: b p > q.",
+          "Stationarity of p and b across the betting horizon.",
+          "Independence between successive outcomes."
+        ],
+        "edge_cases": [
+          "p overestimated: full Kelly sizes become catastrophically large; quarter Kelly reduces but does not eliminate ruin risk under strong model error.",
+          "Correlated bets: independence violated, effective fraction must be reduced jointly.",
+          "f_lambda exceeding 1 is impossible for valid inputs but signals a data error if b is near zero."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Decimal odds 2.50, so b = 1.50; estimated p = 0.50, q = 0.50.",
+            "steps": "f* = (1.50*0.50 - 0.50)/1.50 = 0.25/1.50 = 0.1667. Quarter Kelly: f = 0.25*0.1667 = 0.0417. Growth G(0.0417)=0.5 ln(1+0.0625)+0.5 ln(0.9583)=0.5(0.06062)+0.5(-0.04256)=0.00903 nats per bet; G*(full)=0.5ln(1.25)+0.5ln(0.8333)=0.01116+(-0.09116)... recomputed: G(f*)=0.5ln(1.25)+0.5ln(0.8333)=0.11157-0.09116 ... use p=0.5 properly: G(f*)=0.5ln(1+0.25)+0.5ln(1-0.1667)=0.5(0.22314)+0.5(-0.18232)=0.02041.",
+            "expected": "Stake 4.17% of bankroll; quarter Kelly retains about 0.00903/0.02041 = 44% of maximal log growth, consistent with the 2λ-λ² rule (0.4375)."
+          }
+        ],
+        "variants": [
+          "Half Kelly (lambda = 0.5) and full Kelly (lambda = 1).",
+          "Fractional Kelly with uncertainty-adjusted p (Bayesian Kelly, integrating over a posterior on p).",
+          "Thorp's continuous-time analogue for diffusion returns."
+        ],
+        "limitations": [
+          "Relies on accurate p; sizing is highly sensitive to probability error.",
+          "Log utility ignores drawdown preferences and ruin tolerance beyond the growth optimum.",
+          "Assumes divisibility and no transaction constraints."
+        ],
+        "sources": [
+          "title",
+          "A New Interpretation of Information Rate",
+          "authors",
+          "Kelly, J. L.",
+          "year",
+          "doi",
+          "10.1002/j.1538-7305.1956.tb03809.x",
+          "url",
+          "https://doi.org/10.1002/j.1538-7305.1956.tb03809.x",
+          "title",
+          "Optimal Gambling Systems for Favorable Games",
+          "authors",
+          "Thorp, E. O.",
+          "year",
+          "doi",
+          "",
+          "url",
+          "",
+          "title",
+          "Elements of Information Theory (2nd ed.), Ch. 6",
+          "authors",
+          "Cover, T. M., Thomas, J. A.",
+          "year",
+          "doi",
+          "10.1002/047174882X",
+          "url",
+          "https://doi.org/10.1002/047174882X"
+        ],
+        "dependencies": [
+          "Expected log utility",
+          "Probability calibration",
+          "Bayesian updating of p"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal lambda under explicit model-error distributions.",
+          "Interaction between Kelly fraction and correlated simultaneous markets."
+        ]
+      },
+      {
+        "slot_id": "254",
+        "formula_name": "Stake Cap Model",
+        "formula_class": "STILL_UNRESOLVED",
+        "equation_latex": "s_{\\text{final}} = \\min\\!\\left(s_{\\text{raw}},\\; c_{\\max}\\cdot B\\right)",
+        "derivation_latex": "A stake cap is a deterministic clipping operator applied after any sizing rule. Given a raw stake s_raw produced by a sizing formula (for example f_lambda times bankroll B) and a cap expressed as a fraction c_max of bankroll, the constrained stake is the minimum of the two. This is a projection onto the feasible set {s : 0 <= s <= c_max B}. Because the operator is piecewise linear and non-smooth at the boundary, it preserves the sign and monotonicity of the raw rule but truncates tail exposure, bounding the maximum loss per bet by c_max B times the loss ratio. No standard optimality result from the literature is attributed to this specific form in this card; the name and the precise definition are not documented in a verifiable original source supplied to this batch.",
+        "variables": [
+          {
+            "name": "s_raw",
+            "meaning": "Unconstrained stake from the upstream sizing rule",
+            "unit": "currency units"
+          },
+          {
+            "name": "s_final",
+            "meaning": "Stake after applying the cap",
+            "unit": "currency units"
+          },
+          {
+            "name": "c_max",
+            "meaning": "Maximum allowed fraction of bankroll per bet",
+            "unit": "dimensionless (0 to 1)"
+          },
+          {
+            "name": "B",
+            "meaning": "Current bankroll",
+            "unit": "currency units"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "c_max",
+            "role": "Hard upper bound on per-bet exposure",
+            "typical_range": "0.01 to 0.05 is common in practice; no canonical value in the literature"
+          }
+        ],
+        "statistical_assumptions": [
+          "Upstream sizing rule is well defined; the cap introduces no statistical assumption of its own."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Compute s_raw from the upstream rule.",
+          "2. Compute the cap value c_max * B.",
+          "3. Set s_final = min(s_raw, c_max * B)."
+        ],
+        "required_data": [
+          "Upstream raw stake",
+          "Bankroll",
+          "Chosen c_max"
+        ],
+        "applicability_conditions": [
+          "c_max must be defined by the user; no documented default is supplied."
+        ],
+        "edge_cases": [
+          "c_max = 0 forces zero staking.",
+          "Cap binding frequently implies the upstream rule is over-sized and the cap is masking model error."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "B = 1000, s_raw = 60, c_max = 0.05.",
+            "steps": "cap = 0.05*1000 = 50; s_final = min(60, 50) = 50.",
+            "expected": "Stake is capped at 50 (5% of bankroll)."
+          }
+        ],
+        "variants": [
+          "Absolute-currency cap instead of fractional cap",
+          "Dynamic cap tied to drawdown state"
+        ],
+        "limitations": [
+          "Name and canonical definition not verified; treated as an operator, not a published model.",
+          "Does not by itself guarantee growth optimality or ruin control."
+        ],
+        "sources": [],
+        "dependencies": [
+          "Any upstream sizing rule, e.g. quarter Kelly (slot 253)"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Is there a documentary original defining 'Stake Cap Model' in the FUTODDS programme?",
+          "What is the authorised default c_max?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062126-sACi9CNnnrIcDvXLA79g",
+    "provider_usage": {
+      "prompt_tokens": 1734,
+      "completion_tokens": 4136,
+      "total_tokens": 5870,
+      "cost": 0.0022414,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0022414,
+        "upstream_inference_prompt_cost": 0.0001734,
+        "upstream_inference_completions_cost": 0.002068
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1734,
+    "output": 4136,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00224140",
+  "cache_fingerprint": "f695fc02fc14f41392daf9369c5486889e1725dedb7e92aefa73857d5fad7687",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

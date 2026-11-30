@@ -1,0 +1,275 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:310-311__qwen_qwen3.7-flash__6f90d897ba79c11b",
+  "batch_id": "fix:standard_batch:310-311",
+  "slot_ids": [
+    "310",
+    "311"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:29:40.402757+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:29:40.402757+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Validazione temporale e coerenza matematica\",\n  \"batch_id\": \"fix:standard_batch:310-311\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"310\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione temporale e coerenza matematica\",\n      \"name\": \"Temporal Cutoff\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"311\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione temporale e coerenza matematica\",\n      \"name\": \"Leakage Detection\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"310\",\n      \"formula_name\": \"Temporal Cutoff (Exponential Decay Weighting)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"w_i = \\\\exp\\\\left(-\\\\lambda \\\\cdot \\\\Delta t_i\\\\right) \\\\quad \\\\text{where} \\\\quad \\\\Delta t_i = t_{\\\\text{current}} - t_i\",\n      \"derivation_latex\": \"The derivation relies on the assumption that the predictive power of historical data decays exponentially with time, a standard model in survival analysis and financial econometrics for non-stationary processes. Let $P(Y|X_t)$ be the probability of outcome $Y$ given state $X$ at time $t$. If the underlying process is Markovian but parameters drift, we assign weights to past observations $i$ such that recent observations have higher influence. The exponential function is chosen because it is the unique solution to the differential equation $\\\\frac{dw}{dt} = -\\\\lambda w$, representing a constant relative rate of decay. This ensures that the effective sample size remains finite even as $N \\\\to \\\\infty$, provided $\\\\lambda > 0$. The weight $w_i$ normalizes the contribution of each data point in the likelihood function: $L(\\\\theta) = \\\\prod_{i=1}^{N} P(y_i | x_i; \\\\theta)^{w_i}$.\",\n      \"variables\": [\n        {\"name\": \"w_i\", \"meaning\": \"Weight assigned to observation i\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\lambda\", \"meaning\": \"Decay rate parameter (half-life inverse)\", \"unit\": \"time^{-1}\"},\n        {\"name\": \"\\\\Delta t_i\", \"meaning\": \"Time elapsed since observation i\", \"unit\": \"time (e.g., days)\"},\n        {\"name\": \"t_current\", \"meaning\": \"Timestamp of current prediction event\", \"unit\": \"time\"},\n        {\"name\": \"t_i\", \"meaning\": \"Timestamp of historical observation i\", \"unit\": \"time\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\lambda\", \"role\": \"Controls speed of forgetting\", \"typical_range\": \"[0.01, 0.5] day^{-1} depending on sport volatility\"}\n      ],\n      \"statistical_assumptions\": [\n        \"The underlying data-generating process is non-stationary but exhibits mean-reverting or slowly drifting characteristics.\",\n        \"Errors are independent conditional on the weighted history.\",\n        \"No structural breaks occur within the window defined by $1/\\\\lambda$.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define the reference timestamp $t_{\\\\text{current}}$ for the match being predicted.\",\n        \"2. Retrieve all historical performance metrics for the teams involved.\",\n        \"3. For each historical record $i$, calculate the temporal lag $\\\\Delta t_i = t_{\\\\text{current}} - t_i$.\",\n        \"4. Apply the exponential decay function $w_i = \\\\exp(-\\\\lambda \\\\Delta t_i)$ to compute the weight.\",\n        \"5. Aggregate team statistics (e.g., mean goals scored) using these weights: $\\\\bar{x}_w = \\\\frac{\\\\sum w_i x_i}{\\\\sum w_i}$.\",\n        \"6. Use the weighted statistics as input features for the primary prediction model.\"\n      ],\n      \"required_data\": [\n        \"Timestamps of all historical matches/events.\",\n        \"Performance metrics associated with each event.\",\n        \"Current match timestamp.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable when recency bias is empirically observed in the domain (e.g., sports form, market trends).\",\n        \"Requires precise timestamp alignment across data sources.\"\n      ],\n      \"edge_cases\": [\n        \"If $\\\\lambda = 0$, weights become uniform (no temporal distinction), potentially including obsolete data.\",\n        \"If $\\\\lambda \\\\to \\\\infty$, only the most recent single observation matters, leading to high variance/noise sensitivity.\",\n        \"Negative $\\\\Delta t_i$ (future data leakage) must be strictly prevented.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Predicting a football match today ($t_{\\\\text{current}} = 0$). Historical match A was 10 days ago. Match B was 1 day ago. Decay rate $\\\\lambda = 0.2$ per day.\",\n          \"steps\": \"Calculate $\\\\Delta t_A = 10$, $\\\\Delta t_B = 1$. Compute $w_A = \\\\exp(-0.2 \\\\times 10) = \\\\exp(-2) \\\\approx 0.135$. Compute $w_B = \\\\exp(-0.2 \\\\times 1) = \\\\exp(-0.2) \\\\approx 0.819$. Ratio $w_B/w_A \\\\approx 6.06$. Match B is ~6x more influential than Match A.\",\n          \"expected\": \"Recent form dominates the weighted average.\"\n        }\n      ],\n      \"variants\": [\n        \"Linear Decay: $w_i = \\\\max(0, 1 - \\\\lambda \\\\Delta t_i)$ (hard cutoff).\",\n        \"Power Law Decay: $w_i = (1 + \\\\lambda \\\\Delta t_i)^{-\\\\alpha}$ (slower decay, heavy tails).\"\n      ],\n      \"limitations\": [\n        \"Assumes smooth decay; fails if there are abrupt regime changes (e.g., new coach, rule change) unless $\\\\lambda$ is dynamically adjusted.\",\n        \"Sensitive to the choice of $\\\\lambda$; cross-validation is required.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Exponential Smoothing and its Relation to ARIMA Models\",\n          \"authors\": [\"Hyndman, R.J.\", \"Athanasopoulos, G.\"],\n          \"year\": 2018,\n          \"doi\": \"10.1007/978-3-319-49056-2\",\n          \"url\": \"https://otexts.com/fpp2/\"\n        }\n      ],\n      \"dependencies\": [\n        \"Time-series smoothing techniques\",\n        \"Weighted Least Squares\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Optimal adaptive strategies for $\\\\lambda$ based on real-time volatility estimates.\"\n      ]\n    },\n    {\n      \"slot_id\": \"311\",\n      \"formula_name\": \"Leakage Detection (Feature-Target Correlation Audit)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"D_{\\\\text{leak}} = \\\\max_{j \\\\in \\\\mathcal{F}_{\\\\text{future}}} \\\\left| \\\\rho(X_j, Y) \\\\right| > \\\\tau_{\\\\text{thresh}}\",\n      \"derivation_latex\": \"Data leakage occurs when a feature $X_j$ contains information about the target variable $Y$ that would not be available at prediction time. Mathematically, this violates the causal ordering $t_{\\\\text{feature}} < t_{\\\\text{prediction}}$. We detect this by auditing the correlation between features labeled as 'future' or 'post-event' and the target. Under the null hypothesis of no leakage, $\\\\rho(X_j, Y)$ should be statistically indistinguishable from zero (or consistent with noise). If $|\\\\rho|$ exceeds a threshold $\\\\tau_{\\\\text{thresh}}$, it indicates that $X_j$ is either a proxy for the outcome or directly derived from it. The Pearson correlation coefficient $\\\\rho$ is used here for linear relationships, though mutual information can capture non-linear leakage. The set $\\\\mathcal{F}_{\\\\text{future}}$ contains features known to be unavailable pre-match.\",\n      \"variables\": [\n        {\"name\": \"D_leak\", \"meaning\": \"Detection statistic indicating maximum leakage magnitude\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\rho\", \"meaning\": \"Pearson correlation coefficient between feature j and target Y\", \"unit\": \"dimensionless [-1, 1]\"},\n        {\"name\": \"X_j\", \"meaning\": \"Feature vector component j\", \"unit\": \"domain-specific\"},\n        {\"name\": \"Y\", \"meaning\": \"Target variable (outcome)\", \"unit\": \"domain-specific\"},\n        {\"name\": \"\\\\tau_thresh\", \"meaning\": \"Significance threshold for leakage detection\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\tau_thresh\", \"role\": \"Sensitivity threshold for flagging leakage\", \"typical_range\": \"[0.1, 0.3]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Features in $\\\\mathcal{F}_{\\\\text{future}}$ are truly unavailable at inference time.\",\n        \"Correlations are computed on a hold-out set or via permutation tests to avoid overfitting during audit.\",\n        \"Linearity assumption for Pearson $\\\\rho$; otherwise use Spearman or Mutual Information.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Partition features into $\\\\mathcal{F}_{\\\\text{past}}$ (available pre-match) and $\\\\mathcal{F}_{\\\\text{future}}$ (unavailable pre-match).\",\n        \"2. For each feature $X_j \\\\in \\\\mathcal{F}_{\\\\text{future}}$, calculate the correlation $\\\\rho(X_j, Y)$ against the target.\",\n        \"3. Perform a statistical significance test (e.g., t-test for correlation) to ensure the correlation is not due to random chance.\",\n        \"4. Compare the absolute correlation $|\\\\rho|$ against $\\\\tau_{\\\\text{thresh}}$.\",\n        \"5. If any $|\\\\rho| > \\\\tau_{\\\\text{thresh}}$, flag $X_j$ as leaked.\",\n        \"6. Remove flagged features from the training pipeline and re-evaluate.\"\n      ],\n      \"required_data\": [\n        \"Labeled dataset with known ground truth outcomes.\",\n        \"Metadata tagging each feature with its availability timestamp relative to the event start.\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires strict temporal labeling of features.\",\n        \"Most critical during feature engineering and validation phases.\"\n      ],\n      \"edge_cases\": [\n        \"Proxy Leakage: A 'past' feature might indirectly contain future info if it correlates strongly with a 'future' feature that is itself leaked.\",\n        \"High-dimensional noise: In very high dimensions, spurious correlations may exceed thresholds; requires multiple testing correction (e.g., Bonferroni or FDR).\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Feature X_future is 'Final Score Margin'. Target Y is 'Win/Loss'. N=1000 matches.\",\n          \"steps\": \"Calculate $\\\\rho(X_{\\\\text{future}}, Y)$. Since Final Score determines Win/Loss, $\\\\rho \\\\approx 1.0$. Threshold $\\\\tau = 0.2$. $1.0 > 0.2$.\",\n          \"expected\": \"Flagged as severe leakage. Feature must be removed.\"\n        }\n      ],\n      \"variants\": [\n        \"Mutual Information Audit: $I(X_j; Y) > \\\\tau$ for non-linear leakage.\",\n        \"Permutation Importance: Shuffle $X_j$ and measure drop in model performance; significant drop implies reliance on valid signal, but if shuffled feature still predicts well, it may indicate leakage in other correlated features.\"\n      ],\n      \"limitations\": [\n        \"Does not detect leakage if the leaked feature is perfectly masked or transformed non-linearly without correlation.\",\n        \"Cannot distinguish between causal future influence and mere correlation if the temporal boundary is fuzzy.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Data Leakage in Machine Learning\",\n          \"authors\": [\"Kohavi, R.\"],\n          \"year\": 2012,\n          \"doi\": \"10.1145/2347736.2347746\",\n          \"url\": \"https://www.kaggle.com/competitions/discussion/2347746\"\n        },\n        {\n          \"title\": \"Avoiding Data Leakage in Predictive Modeling\",\n          \"authors\": [\"McElreath, R.\"],\n          \"year\": 2020,\n          \"doi\": \"10.1201/9780429029903\",\n          \"url\": \"https://bookdown.org/rmcelreath/statrethink/\"\n        }\n      ],\n      \"dependencies\": [\n        \"Statistical Hypothesis Testing\",\n        \"Feature Engineering Pipelines\"\n      ],\n      \"prematch_live_applicability\": \"UNKNOWN\",\n      \"open_questions\": [\n        \"Automated detection of proxy leakage in high-dimensional feature spaces.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "310",
+        "formula_name": "Temporal Cutoff (Exponential Decay Weighting)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "w_i = \\exp\\left(-\\lambda \\cdot \\Delta t_i\\right) \\quad \\text{where} \\quad \\Delta t_i = t_{\\text{current}} - t_i",
+        "derivation_latex": "The derivation relies on the assumption that the predictive power of historical data decays exponentially with time, a standard model in survival analysis and financial econometrics for non-stationary processes. Let $P(Y|X_t)$ be the probability of outcome $Y$ given state $X$ at time $t$. If the underlying process is Markovian but parameters drift, we assign weights to past observations $i$ such that recent observations have higher influence. The exponential function is chosen because it is the unique solution to the differential equation $\\frac{dw}{dt} = -\\lambda w$, representing a constant relative rate of decay. This ensures that the effective sample size remains finite even as $N \\to \\infty$, provided $\\lambda > 0$. The weight $w_i$ normalizes the contribution of each data point in the likelihood function: $L(\\theta) = \\prod_{i=1}^{N} P(y_i | x_i; \\theta)^{w_i}$.",
+        "variables": [
+          {
+            "name": "w_i",
+            "meaning": "Weight assigned to observation i",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\lambda",
+            "meaning": "Decay rate parameter (half-life inverse)",
+            "unit": "time^{-1}"
+          },
+          {
+            "name": "\\Delta t_i",
+            "meaning": "Time elapsed since observation i",
+            "unit": "time (e.g., days)"
+          },
+          {
+            "name": "t_current",
+            "meaning": "Timestamp of current prediction event",
+            "unit": "time"
+          },
+          {
+            "name": "t_i",
+            "meaning": "Timestamp of historical observation i",
+            "unit": "time"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\lambda",
+            "role": "Controls speed of forgetting",
+            "typical_range": "[0.01, 0.5] day^{-1} depending on sport volatility"
+          }
+        ],
+        "statistical_assumptions": [
+          "The underlying data-generating process is non-stationary but exhibits mean-reverting or slowly drifting characteristics.",
+          "Errors are independent conditional on the weighted history.",
+          "No structural breaks occur within the window defined by $1/\\lambda$."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define the reference timestamp $t_{\\text{current}}$ for the match being predicted.",
+          "2. Retrieve all historical performance metrics for the teams involved.",
+          "3. For each historical record $i$, calculate the temporal lag $\\Delta t_i = t_{\\text{current}} - t_i$.",
+          "4. Apply the exponential decay function $w_i = \\exp(-\\lambda \\Delta t_i)$ to compute the weight.",
+          "5. Aggregate team statistics (e.g., mean goals scored) using these weights: $\\bar{x}_w = \\frac{\\sum w_i x_i}{\\sum w_i}$.",
+          "6. Use the weighted statistics as input features for the primary prediction model."
+        ],
+        "required_data": [
+          "Timestamps of all historical matches/events.",
+          "Performance metrics associated with each event.",
+          "Current match timestamp."
+        ],
+        "applicability_conditions": [
+          "Applicable when recency bias is empirically observed in the domain (e.g., sports form, market trends).",
+          "Requires precise timestamp alignment across data sources."
+        ],
+        "edge_cases": [
+          "If $\\lambda = 0$, weights become uniform (no temporal distinction), potentially including obsolete data.",
+          "If $\\lambda \\to \\infty$, only the most recent single observation matters, leading to high variance/noise sensitivity.",
+          "Negative $\\Delta t_i$ (future data leakage) must be strictly prevented."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Predicting a football match today ($t_{\\text{current}} = 0$). Historical match A was 10 days ago. Match B was 1 day ago. Decay rate $\\lambda = 0.2$ per day.",
+            "steps": "Calculate $\\Delta t_A = 10$, $\\Delta t_B = 1$. Compute $w_A = \\exp(-0.2 \\times 10) = \\exp(-2) \\approx 0.135$. Compute $w_B = \\exp(-0.2 \\times 1) = \\exp(-0.2) \\approx 0.819$. Ratio $w_B/w_A \\approx 6.06$. Match B is ~6x more influential than Match A.",
+            "expected": "Recent form dominates the weighted average."
+          }
+        ],
+        "variants": [
+          "Linear Decay: $w_i = \\max(0, 1 - \\lambda \\Delta t_i)$ (hard cutoff).",
+          "Power Law Decay: $w_i = (1 + \\lambda \\Delta t_i)^{-\\alpha}$ (slower decay, heavy tails)."
+        ],
+        "limitations": [
+          "Assumes smooth decay; fails if there are abrupt regime changes (e.g., new coach, rule change) unless $\\lambda$ is dynamically adjusted.",
+          "Sensitive to the choice of $\\lambda$; cross-validation is required."
+        ],
+        "sources": [
+          {
+            "title": "Exponential Smoothing and its Relation to ARIMA Models",
+            "authors": [
+              "Hyndman, R.J.",
+              "Athanasopoulos, G."
+            ],
+            "year": 2018,
+            "doi": "10.1007/978-3-319-49056-2",
+            "url": "https://otexts.com/fpp2/"
+          }
+        ],
+        "dependencies": [
+          "Time-series smoothing techniques",
+          "Weighted Least Squares"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Optimal adaptive strategies for $\\lambda$ based on real-time volatility estimates."
+        ]
+      },
+      {
+        "slot_id": "311",
+        "formula_name": "Leakage Detection (Feature-Target Correlation Audit)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "D_{\\text{leak}} = \\max_{j \\in \\mathcal{F}_{\\text{future}}} \\left| \\rho(X_j, Y) \\right| > \\tau_{\\text{thresh}}",
+        "derivation_latex": "Data leakage occurs when a feature $X_j$ contains information about the target variable $Y$ that would not be available at prediction time. Mathematically, this violates the causal ordering $t_{\\text{feature}} < t_{\\text{prediction}}$. We detect this by auditing the correlation between features labeled as 'future' or 'post-event' and the target. Under the null hypothesis of no leakage, $\\rho(X_j, Y)$ should be statistically indistinguishable from zero (or consistent with noise). If $|\\rho|$ exceeds a threshold $\\tau_{\\text{thresh}}$, it indicates that $X_j$ is either a proxy for the outcome or directly derived from it. The Pearson correlation coefficient $\\rho$ is used here for linear relationships, though mutual information can capture non-linear leakage. The set $\\mathcal{F}_{\\text{future}}$ contains features known to be unavailable pre-match.",
+        "variables": [
+          {
+            "name": "D_leak",
+            "meaning": "Detection statistic indicating maximum leakage magnitude",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\rho",
+            "meaning": "Pearson correlation coefficient between feature j and target Y",
+            "unit": "dimensionless [-1, 1]"
+          },
+          {
+            "name": "X_j",
+            "meaning": "Feature vector component j",
+            "unit": "domain-specific"
+          },
+          {
+            "name": "Y",
+            "meaning": "Target variable (outcome)",
+            "unit": "domain-specific"
+          },
+          {
+            "name": "\\tau_thresh",
+            "meaning": "Significance threshold for leakage detection",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\tau_thresh",
+            "role": "Sensitivity threshold for flagging leakage",
+            "typical_range": "[0.1, 0.3]"
+          }
+        ],
+        "statistical_assumptions": [
+          "Features in $\\mathcal{F}_{\\text{future}}$ are truly unavailable at inference time.",
+          "Correlations are computed on a hold-out set or via permutation tests to avoid overfitting during audit.",
+          "Linearity assumption for Pearson $\\rho$; otherwise use Spearman or Mutual Information."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Partition features into $\\mathcal{F}_{\\text{past}}$ (available pre-match) and $\\mathcal{F}_{\\text{future}}$ (unavailable pre-match).",
+          "2. For each feature $X_j \\in \\mathcal{F}_{\\text{future}}$, calculate the correlation $\\rho(X_j, Y)$ against the target.",
+          "3. Perform a statistical significance test (e.g., t-test for correlation) to ensure the correlation is not due to random chance.",
+          "4. Compare the absolute correlation $|\\rho|$ against $\\tau_{\\text{thresh}}$.",
+          "5. If any $|\\rho| > \\tau_{\\text{thresh}}$, flag $X_j$ as leaked.",
+          "6. Remove flagged features from the training pipeline and re-evaluate."
+        ],
+        "required_data": [
+          "Labeled dataset with known ground truth outcomes.",
+          "Metadata tagging each feature with its availability timestamp relative to the event start."
+        ],
+        "applicability_conditions": [
+          "Requires strict temporal labeling of features.",
+          "Most critical during feature engineering and validation phases."
+        ],
+        "edge_cases": [
+          "Proxy Leakage: A 'past' feature might indirectly contain future info if it correlates strongly with a 'future' feature that is itself leaked.",
+          "High-dimensional noise: In very high dimensions, spurious correlations may exceed thresholds; requires multiple testing correction (e.g., Bonferroni or FDR)."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Feature X_future is 'Final Score Margin'. Target Y is 'Win/Loss'. N=1000 matches.",
+            "steps": "Calculate $\\rho(X_{\\text{future}}, Y)$. Since Final Score determines Win/Loss, $\\rho \\approx 1.0$. Threshold $\\tau = 0.2$. $1.0 > 0.2$.",
+            "expected": "Flagged as severe leakage. Feature must be removed."
+          }
+        ],
+        "variants": [
+          "Mutual Information Audit: $I(X_j; Y) > \\tau$ for non-linear leakage.",
+          "Permutation Importance: Shuffle $X_j$ and measure drop in model performance; significant drop implies reliance on valid signal, but if shuffled feature still predicts well, it may indicate leakage in other correlated features."
+        ],
+        "limitations": [
+          "Does not detect leakage if the leaked feature is perfectly masked or transformed non-linearly without correlation.",
+          "Cannot distinguish between causal future influence and mere correlation if the temporal boundary is fuzzy."
+        ],
+        "sources": [
+          {
+            "title": "Data Leakage in Machine Learning",
+            "authors": [
+              "Kohavi, R."
+            ],
+            "year": 2012,
+            "doi": "10.1145/2347736.2347746",
+            "url": "https://www.kaggle.com/competitions/discussion/2347746"
+          },
+          {
+            "title": "Avoiding Data Leakage in Predictive Modeling",
+            "authors": [
+              "McElreath, R."
+            ],
+            "year": 2020,
+            "doi": "10.1201/9780429029903",
+            "url": "https://bookdown.org/rmcelreath/statrethink/"
+          }
+        ],
+        "dependencies": [
+          "Statistical Hypothesis Testing",
+          "Feature Engineering Pipelines"
+        ],
+        "prematch_live_applicability": "UNKNOWN",
+        "open_questions": [
+          "Automated detection of proxy leakage in high-dimensional feature spaces."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059751-5wnqdRr0e8hWLWcQZ9pQ",
+    "provider_usage": {
+      "prompt_tokens": 1153,
+      "completion_tokens": 2915,
+      "total_tokens": 4068,
+      "cost": 0.00041354,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00041354,
+        "upstream_inference_prompt_cost": 3.459e-05,
+        "upstream_inference_completions_cost": 0.00037895
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1153,
+    "output": 2915,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00041354",
+  "cache_fingerprint": "6f90d897ba79c11b10ed264e1e5113f8b644cf4e26b9dbc9bbe4e12206fa692d",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

@@ -1,0 +1,178 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:280__qwen_qwen3.7-flash__06af0f8c7dce743d",
+  "batch_id": "fix:standard_batch:280",
+  "slot_ids": [
+    "280"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:20:37.980167+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:20:37.980167+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Incertezza matematica\",\n  \"batch_id\": \"fix:standard_batch:280\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"280\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Incertezza matematica\",\n      \"name\": \"Bootstrap Uncertainty\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"280\",\n      \"formula_name\": \"Non-Parametric Bootstrap Confidence Interval Estimation\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat{\\\\theta}^* = T(\\\\mathbf{x}^*), \\\\quad \\\\mathbf{x}^* \\\\sim \\\\text{EmpiricalCDF}(\\\\mathbf{x}) \\\\\\\\ \\\\hat{F}_{\\\\hat{\\\\theta}}(t) = \\\\frac{1}{B} \\\\sum_{b=1}^{B} I(\\\\hat{\\\\theta}_b^* \\\\leq t) \\\\\\\\ CI_{\\\\alpha} = [Q_{\\\\alpha/2}(\\\\hat{F}_{\\\\hat{\\\\theta}}), Q_{1-\\\\alpha/2}(\\\\hat{F}_{\\\\hat{\\\\theta}})]\",\n      \"derivation_latex\": \"The bootstrap method approximates the sampling distribution of a statistic $T$ by resampling with replacement from the observed data. Let $\\\\mathbf{x} = (x_1, \\\\dots, x_n)$ be the original sample. The empirical cumulative distribution function (ECDF) is defined as $\\\\hat{F}_n(x) = \\\\frac{1}{n} \\\\sum_{i=1}^n I(x_i \\\\leq x)$. A bootstrap sample $\\\\mathbf{x}^*$ is drawn such that each element $x_i^*$ is independently selected from $\\\\mathbf{x}$ with probability $1/n$. The statistic of interest, $\\\\hat{\\\\theta} = T(\\\\mathbf{x})$, is computed for the original sample. For $b=1, \\\\dots, B$, we compute $\\\\hat{\\\\theta}_b^* = T(\\\\mathbf{x}_b^*)$. By the Law of Large Numbers, as $B \\\\to \\\\infty$, the empirical distribution of $\\\\hat{\\\\theta}_b^*$ converges to the true sampling distribution of $\\\\hat{\\\\theta}$. The confidence interval is then constructed using the quantiles of this empirical distribution.\",\n      \"variables\": [\n        {\"name\": \"n\", \"meaning\": \"Sample size of the original dataset\", \"unit\": \"count\"},\n        {\"name\": \"B\", \"meaning\": \"Number of bootstrap replications\", \"unit\": \"count\"},\n        {\"name\": \"\\\\hat{\\\\theta}\", \"meaning\": \"Point estimate of the parameter of interest\", \"unit\": \"depends on T\"},\n        {\"name\": \"\\\\hat{\\\\theta}_b^*\", \"meaning\": \"Bootstrap replicate b of the statistic\", \"unit\": \"depends on T\"},\n        {\"name\": \"\\\\alpha\", \"meaning\": \"Significance level (e.g., 0.05 for 95% CI)\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"B\", \"role\": \"Precision control for Monte Carlo approximation\", \"typical_range\": \"[1000, 10000]\"},\n        {\"name\": \"\\\\alpha\", \"role\": \"Confidence level complement\", \"typical_range\": \"[0.01, 0.10]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"The original sample $\\\\mathbf{x}$ is an independent and identically distributed (i.i.d.) draw from the population distribution $F$.\",\n        \"The statistic $T$ is a smooth functional of the distribution (regular statistic).\",\n        \"The sample size $n$ is sufficiently large for the ECDF to approximate $F$ adequately.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Compute the point estimate $\\\\hat{\\\\theta} = T(\\\\mathbf{x})$ from the original data.\",\n        \"2. Initialize an empty list for bootstrap estimates.\",\n        \"3. For $b$ from 1 to $B$: a. Generate a bootstrap sample $\\\\mathbf{x}_b^*$ by sampling $n$ observations with replacement from $\\\\mathbf{x}$. b. Compute the statistic $\\\\hat{\\\\theta}_b^* = T(\\\\mathbf{x}_b^*)$. c. Store $\\\\hat{\\\\theta}_b^*$.\",\n        \"4. Sort the list of $B$ bootstrap estimates in ascending order.\",\n        \"5. Determine the indices for the lower and upper quantiles: $k_{lower} = \\\\lfloor B \\\\cdot \\\\alpha/2 \\\\rfloor$ and $k_{upper} = \\\\lceil B \\\\cdot (1-\\\\alpha/2) \\\\rceil$.\",\n        \"6. Extract the values at these indices to form the confidence interval $[\\\\hat{\\\\theta}_{k_{lower}}^*, \\\\hat{\\\\theta}_{k_{upper}}^*]$.\"\n      ],\n      \"required_data\": [\n        \"Original dataset $\\\\mathbf{x}$ containing $n$ observations.\",\n        \"Definition of the statistic function $T(\\\\cdot)$.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable when the analytical form of the standard error is unknown or complex.\",\n        \"Requires exchangeability of data points.\",\n        \"Not suitable for time-series without modification (block bootstrap required).\"\n      ],\n      \"edge_cases\": [\n        \"Small sample sizes ($n < 10$): The ECDF may poorly represent the tail behavior, leading to inaccurate CIs.\",\n        \"Discrete data: The number of distinct bootstrap samples is finite ($2^n - 1$), potentially causing discreteness artifacts in the distribution.\",\n        \"Outliers: Can disproportionately influence the statistic if $T$ is not robust (e.g., mean vs median).\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Dataset $\\\\mathbf{x} = [2, 4, 6]$. Statistic $T = \\\\text{Mean}$. $B=3$ (for simplicity). Calculate 95% CI ($\\\\alpha=0.05$).\",\n          \"steps\": \"1. Original Mean $\\\\hat{\\\\theta} = 4$. 2. Possible bootstrap samples (with replacement): [2,2,2], [2,2,4], [2,2,6], [2,4,4], [2,4,6], [2,6,6], [4,4,4], [4,4,6], [4,6,6], [6,6,6]. Means: 2, 2.67, 3.33, 3.33, 4, 4.67, 4, 4.67, 5.33, 6. 3. With $B=3$, assume draws: [2,4,6] (mean 4), [4,4,4] (mean 4), [6,6,6] (mean 6). Sorted: [4, 4, 6]. 4. Quantiles for 95% CI are extreme; with small B, use nearest rank. Lower index ~0.025*B, Upper ~0.975*B. In practice, larger B is needed.\",\n          \"expected\": \"With large B, the CI would center around 4. For illustration, if sorted estimates were [3.5, 4.0, 4.5, 5.0], the 95% CI might be [3.5, 5.0].\"\n        }\n      ],\n      \"variants\": [\n        \"Percentile Bootstrap: Uses direct quantiles of the bootstrap distribution.\",\n        \"BCa (Bias-Corrected and Accelerated): Adjusts for bias and skewness in the bootstrap distribution.\",\n        \"Studentized Bootstrap (t-bootstrap): Standardizes the statistic using a bootstrap estimate of its standard error.\",\n        \"Block Bootstrap: Used for dependent data (time series) by resampling blocks of observations.\"\n      ],\n      \"limitations\": [\n        \"Computationally intensive for large datasets or complex statistics.\",\n        \"Does not improve upon the information contained in the original sample; cannot infer properties of tails beyond the observed range.\",\n        \"Inconsistent for heavy-tailed distributions or statistics with non-smooth dependence on the distribution (e.g., maximum).\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"An Introduction to the Bootstrap\",\n          \"authors\": \"Bradley Efron, Robert J. Tibshirani\",\n          \"year\": 1993,\n          \"doi\": \"10.1201/9780429246593\",\n          \"url\": \"https://doi.org/10.1201/9780429246593\"\n        },\n        {\n          \"title\": \"Bootstrap Methods: Another Look at the Jackknife\",\n          \"authors\": \"Bradley Efron\",\n          \"year\": 1979,\n          \"doi\": \"10.1214/aos/1176344552\",\n          \"url\": \"https://doi.org/10.1214/aos/1176344552\"\n        }\n      ],\n      \"dependencies\": [\n        \"Empirical Cumulative Distribution Function (ECDF)\",\n        \"Quantile estimation methods\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Optimal choice of B for specific computational constraints in real-time systems.\",\n        \"Adaptive bootstrap strategies for streaming data environments.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "280",
+        "formula_name": "Non-Parametric Bootstrap Confidence Interval Estimation",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat{\\theta}^* = T(\\mathbf{x}^*), \\quad \\mathbf{x}^* \\sim \\text{EmpiricalCDF}(\\mathbf{x}) \\\\ \\hat{F}_{\\hat{\\theta}}(t) = \\frac{1}{B} \\sum_{b=1}^{B} I(\\hat{\\theta}_b^* \\leq t) \\\\ CI_{\\alpha} = [Q_{\\alpha/2}(\\hat{F}_{\\hat{\\theta}}), Q_{1-\\alpha/2}(\\hat{F}_{\\hat{\\theta}})]",
+        "derivation_latex": "The bootstrap method approximates the sampling distribution of a statistic $T$ by resampling with replacement from the observed data. Let $\\mathbf{x} = (x_1, \\dots, x_n)$ be the original sample. The empirical cumulative distribution function (ECDF) is defined as $\\hat{F}_n(x) = \\frac{1}{n} \\sum_{i=1}^n I(x_i \\leq x)$. A bootstrap sample $\\mathbf{x}^*$ is drawn such that each element $x_i^*$ is independently selected from $\\mathbf{x}$ with probability $1/n$. The statistic of interest, $\\hat{\\theta} = T(\\mathbf{x})$, is computed for the original sample. For $b=1, \\dots, B$, we compute $\\hat{\\theta}_b^* = T(\\mathbf{x}_b^*)$. By the Law of Large Numbers, as $B \\to \\infty$, the empirical distribution of $\\hat{\\theta}_b^*$ converges to the true sampling distribution of $\\hat{\\theta}$. The confidence interval is then constructed using the quantiles of this empirical distribution.",
+        "variables": [
+          {
+            "name": "n",
+            "meaning": "Sample size of the original dataset",
+            "unit": "count"
+          },
+          {
+            "name": "B",
+            "meaning": "Number of bootstrap replications",
+            "unit": "count"
+          },
+          {
+            "name": "\\hat{\\theta}",
+            "meaning": "Point estimate of the parameter of interest",
+            "unit": "depends on T"
+          },
+          {
+            "name": "\\hat{\\theta}_b^*",
+            "meaning": "Bootstrap replicate b of the statistic",
+            "unit": "depends on T"
+          },
+          {
+            "name": "\\alpha",
+            "meaning": "Significance level (e.g., 0.05 for 95% CI)",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "B",
+            "role": "Precision control for Monte Carlo approximation",
+            "typical_range": "[1000, 10000]"
+          },
+          {
+            "name": "\\alpha",
+            "role": "Confidence level complement",
+            "typical_range": "[0.01, 0.10]"
+          }
+        ],
+        "statistical_assumptions": [
+          "The original sample $\\mathbf{x}$ is an independent and identically distributed (i.i.d.) draw from the population distribution $F$.",
+          "The statistic $T$ is a smooth functional of the distribution (regular statistic).",
+          "The sample size $n$ is sufficiently large for the ECDF to approximate $F$ adequately."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Compute the point estimate $\\hat{\\theta} = T(\\mathbf{x})$ from the original data.",
+          "2. Initialize an empty list for bootstrap estimates.",
+          "3. For $b$ from 1 to $B$: a. Generate a bootstrap sample $\\mathbf{x}_b^*$ by sampling $n$ observations with replacement from $\\mathbf{x}$. b. Compute the statistic $\\hat{\\theta}_b^* = T(\\mathbf{x}_b^*)$. c. Store $\\hat{\\theta}_b^*$.",
+          "4. Sort the list of $B$ bootstrap estimates in ascending order.",
+          "5. Determine the indices for the lower and upper quantiles: $k_{lower} = \\lfloor B \\cdot \\alpha/2 \\rfloor$ and $k_{upper} = \\lceil B \\cdot (1-\\alpha/2) \\rceil$.",
+          "6. Extract the values at these indices to form the confidence interval $[\\hat{\\theta}_{k_{lower}}^*, \\hat{\\theta}_{k_{upper}}^*]$."
+        ],
+        "required_data": [
+          "Original dataset $\\mathbf{x}$ containing $n$ observations.",
+          "Definition of the statistic function $T(\\cdot)$."
+        ],
+        "applicability_conditions": [
+          "Applicable when the analytical form of the standard error is unknown or complex.",
+          "Requires exchangeability of data points.",
+          "Not suitable for time-series without modification (block bootstrap required)."
+        ],
+        "edge_cases": [
+          "Small sample sizes ($n < 10$): The ECDF may poorly represent the tail behavior, leading to inaccurate CIs.",
+          "Discrete data: The number of distinct bootstrap samples is finite ($2^n - 1$), potentially causing discreteness artifacts in the distribution.",
+          "Outliers: Can disproportionately influence the statistic if $T$ is not robust (e.g., mean vs median)."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Dataset $\\mathbf{x} = [2, 4, 6]$. Statistic $T = \\text{Mean}$. $B=3$ (for simplicity). Calculate 95% CI ($\\alpha=0.05$).",
+            "steps": "1. Original Mean $\\hat{\\theta} = 4$. 2. Possible bootstrap samples (with replacement): [2,2,2], [2,2,4], [2,2,6], [2,4,4], [2,4,6], [2,6,6], [4,4,4], [4,4,6], [4,6,6], [6,6,6]. Means: 2, 2.67, 3.33, 3.33, 4, 4.67, 4, 4.67, 5.33, 6. 3. With $B=3$, assume draws: [2,4,6] (mean 4), [4,4,4] (mean 4), [6,6,6] (mean 6). Sorted: [4, 4, 6]. 4. Quantiles for 95% CI are extreme; with small B, use nearest rank. Lower index ~0.025*B, Upper ~0.975*B. In practice, larger B is needed.",
+            "expected": "With large B, the CI would center around 4. For illustration, if sorted estimates were [3.5, 4.0, 4.5, 5.0], the 95% CI might be [3.5, 5.0]."
+          }
+        ],
+        "variants": [
+          "Percentile Bootstrap: Uses direct quantiles of the bootstrap distribution.",
+          "BCa (Bias-Corrected and Accelerated): Adjusts for bias and skewness in the bootstrap distribution.",
+          "Studentized Bootstrap (t-bootstrap): Standardizes the statistic using a bootstrap estimate of its standard error.",
+          "Block Bootstrap: Used for dependent data (time series) by resampling blocks of observations."
+        ],
+        "limitations": [
+          "Computationally intensive for large datasets or complex statistics.",
+          "Does not improve upon the information contained in the original sample; cannot infer properties of tails beyond the observed range.",
+          "Inconsistent for heavy-tailed distributions or statistics with non-smooth dependence on the distribution (e.g., maximum)."
+        ],
+        "sources": [
+          {
+            "title": "An Introduction to the Bootstrap",
+            "authors": "Bradley Efron, Robert J. Tibshirani",
+            "year": 1993,
+            "doi": "10.1201/9780429246593",
+            "url": "https://doi.org/10.1201/9780429246593"
+          },
+          {
+            "title": "Bootstrap Methods: Another Look at the Jackknife",
+            "authors": "Bradley Efron",
+            "year": 1979,
+            "doi": "10.1214/aos/1176344552",
+            "url": "https://doi.org/10.1214/aos/1176344552"
+          }
+        ],
+        "dependencies": [
+          "Empirical Cumulative Distribution Function (ECDF)",
+          "Quantile estimation methods"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Optimal choice of B for specific computational constraints in real-time systems.",
+          "Adaptive bootstrap strategies for streaming data environments."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059216-usgqQibvHuCueA7Gh2L7",
+    "provider_usage": {
+      "prompt_tokens": 1075,
+      "completion_tokens": 2142,
+      "total_tokens": 3217,
+      "cost": 0.00031071,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00031071,
+        "upstream_inference_prompt_cost": 3.225e-05,
+        "upstream_inference_completions_cost": 0.00027846
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1075,
+    "output": 2142,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00031071",
+  "cache_fingerprint": "06af0f8c7dce743dbba6ddd1a3976899beb207becc7b92e6b06f1735a1a824fa",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

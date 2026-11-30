@@ -1,0 +1,311 @@
+{
+  "consultation_id": "pass2__standard_batch:I85-I86__openai_gpt-5-mini__793b47594f040dae",
+  "batch_id": "standard_batch:I85-I86",
+  "slot_ids": [
+    "I85",
+    "I86"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:16:22.097211+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:16:22.097211+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"LIVE I68–I97\",\n  \"batch_id\": \"standard_batch:I85-I86\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I85\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"LIVE I68–I97\",\n      \"name\": \"Bayesian Belief Shift\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"I86\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"LIVE I68–I97\",\n      \"name\": \"Remaining Goal Entropy\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"I85\",\n      \"formula_name\": \"Bayesian Belief Shift (BBS)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{BBS}_{t \\\\to t+\\\\Delta t} = D_{\\\\mathrm{KL}}\\\\big( p_{t+\\\\Delta t}(G\\\\mid\\\\mathcal{H}_{t+\\\\Delta t}) \\\\;\\\\|\\\\; p_t(G\\\\mid\\\\mathcal{H}_t) \\\\big) = \\\\sum_{g\\\\in\\\\mathcal{G}} p_{t+\\\\Delta t}(g\\\\mid\\\\mathcal{H}_{t+\\\\Delta t})\\\\,\\\\log\\\\frac{p_{t+\\\\Delta t}(g\\\\mid\\\\mathcal{H}_{t+\\\\Delta t})}{p_t(g\\\\mid\\\\mathcal{H}_t)}\",\n  \"derivation_latex\": \"Starting point: we measure change in the belief distribution over mutually exclusive goals G\\\\in\\\\mathcal{G} between two times t and t+\\\\Delta t. The Kullback–Leibler (KL) divergence is the canonical information-theoretic asymmetric measure of change. Let prior at time t be p_t(g)=p_t(g\\\\mid\\\\mathcal{H}_t) and posterior/updated distribution at t+\\\\Delta t be p_{t+\\\\Delta t}(g)=p_{t+\\\\Delta t}(g\\\\mid\\\\mathcal{H}_{t+\\\\Delta t}). Then define BBS as the KL divergence\\n\\nD_{\\\\mathrm{KL}}(p_{t+\\\\Delta t}\\\\|p_t)=\\\\sum_g p_{t+\\\\Delta t}(g)\\\\log\\\\frac{p_{t+\\\\Delta t}(g)}{p_t(g)}.\\n\\nIf G is continuous with density p(g) then\\n\\n\\\\text{BBS}_{t\\\\to t+\\\\Delta t}=\\\\int p_{t+\\\\Delta t}(g)\\\\log\\\\frac{p_{t+\\\\Delta t}(g)}{p_t(g)}\\\\,dg.\\n\\nAlternative symmetric form (if required) is Jensen–Shannon divergence\\n\\\\mathrm{JS}(p_{t+\\\\Delta t},p_t)=\\\\tfrac12 D_{\\\\mathrm{KL}}(p_{t+\\\\Delta t}\\\\|m)+\\\\tfrac12D_{\\\\mathrm{KL}}(p_t\\\\|m),\\\\; m=\\\\tfrac12(p_{t+\\\\Delta t}+p_t).\",\n  \"variables\": [\n    { \"name\": \"t\", \"meaning\": \"current time index\", \"unit\": \"s (seconds) or arbitrary time unit\" },\n    { \"name\": \"\\\\Delta t\", \"meaning\": \"time increment between belief observations\", \"unit\": \"s\" },\n    { \"name\": \"G\", \"meaning\": \"random variable representing goal/class label set\", \"unit\": \"dimensionless set index\" },\n    { \"name\": \"\\\\mathcal{G}\", \"meaning\": \"finite or countable set of mutually exclusive goals\", \"unit\": \"set\" },\n    { \"name\": \"\\\\mathcal{H}_t\", \"meaning\": \"history/observations up to time t used to form belief p_t\", \"unit\": \"data (events, actions)\" },\n    { \"name\": \"p_t(g\\\\mid\\\\mathcal{H}_t)\", \"meaning\": \"probability of goal g at time t given history\", \"unit\": \"unitless (probability)\" },\n    { \"name\": \"D_{\\\\mathrm{KL}}(\\\\cdot\\\\|\\\\cdot)\", \"meaning\": \"Kullback–Leibler divergence\", \"unit\": \"nats (if natural log) or bits (if log base 2)\" }\n  ],\n  \"parameters_hyperparameters\": [\n    { \"name\": \"\\\\Delta t\", \"role\": \"time resolution of belief comparison\", \"typical_range\": \"milliseconds to minutes depending on live setting; prior: problem dependent\" },\n    { \"name\": \"smoothing/regularizer \\\\epsilon\", \"role\": \"additive Laplace smoothing to avoid zero probabilities\", \"typical_range\": \"1e-9 to 1e-2\" },\n    { \"name\": \"choice of log base\", \"role\": \"units for divergence (nats vs bits)\", \"typical_range\": \"natural log or log2\" },\n    { \"name\": \"aggregation window W\", \"role\": \"if computing cumulative shift over multiple steps, number of steps\", \"typical_range\": \"1..100\" }\n  ],\n  \"statistical_assumptions\": [\n    \"Belief distributions p_t and p_{t+\\\\Delta t} are defined on the same measurable space \\\\mathcal{G} and share support after smoothing.\",\n    \"Observations in \\\\mathcal{H}_{t+\\\\Delta t}\\\\setminus\\\\mathcal{H}_t drive Bayesian updates from p_t to p_{t+\\\\Delta t}.\",\n    \"KL divergence is meaningful only when p_t(g)>0 for any g with p_{t+\\\\Delta t}(g)>0; implement smoothing to satisfy absolute continuity.\",\n    \"Temporal stationarity is not required; nonstationary processes are admissible but interpretation must account for variable update rates.\"\n  ],\n  \"theoretical_algorithm_steps\": [\n    \"1. Specify goal space \\\\mathcal{G} (finite discrete labels or continuous parameterization).\",\n    \"2. Choose time increment \\\\Delta t appropriate for LIVE setting (e.g., 1s, 5s).\",\n    \"3. At time t, compute belief distribution p_t(g\\\\mid\\\\mathcal{H}_t) via Bayes' rule or model-derived posterior.\",\n    \"4. At time t+\\\\Delta t, collect new observations and compute updated belief p_{t+\\\\Delta t}(g\\\\mid\\\\mathcal{H}_{t+\\\\Delta t}).\",\n    \"5. Apply smoothing: p'_t(g)=\\\\tfrac{p_t(g)+\\\\epsilon}{1+\\\\epsilon|\\\\mathcal{G}|}, p'_{t+\\\\Delta t}(g)=\\\\tfrac{p_{t+\\\\Delta t}(g)+\\\\epsilon}{1+\\\\epsilon|\\\\mathcal{G}|}.\",\n    \"6. Evaluate BBS = \\\\sum_g p'_{t+\\\\Delta t}(g) \\\\log\\\\frac{p'_{t+\\\\Delta t}(g)}{p'_t(g)}. Use natural log for nats.\",\n    \"7. (Optional) For interpretability, normalize by log|\\\\mathcal{G}| or compute JS divergence for symmetry and boundedness.\",\n    \"8. Report sign (always nonnegative), magnitude, and optionally per-goal contributions: c(g)=p_{t+\\\\Delta t}(g)\\\\log(p_{t+\\\\Delta t}(g)/p_t(g)).\"\n  ],\n  \"required_data\": [\n    \"A model or mechanism to produce p_t(g\\\\mid\\\\mathcal{H}_t) and p_{t+\\\\Delta t}(g\\\\mid\\\\mathcal{H}_{t+\\\\Delta t}).\",\n    \"Sequence of observations/events between t and t+\\\\Delta t used in updating (actions, scores, timestamps).\",\n    \"Definition of goal space \\\\mathcal{G} and any mapping from raw events to goal likelihoods.\"\n  ],\n  \"applicability_conditions\": [\n    \"Applicable LIVE when beliefs are updated online and immediate measurement of shift is needed.\",\n    \"Valid PRE-MATCH if belief distributions across hypothetical scenarios at two planning times are compared; ensure comparable conditioning information.\",\n    \"Best for categorical goal spaces or low-dimensional continuous goals with tractable densities.\"\n  ],\n  \"edge_cases\": [\n    \"Zero-probability events: if p_t(g)=0 but p_{t+\\\\Delta t}(g)>0, raw KL is infinite. Use smoothing or bounded divergence measures like JS.\",\n    \"High-dimensional continuous goals: numerical integration required; can be intractable without parametric assumption.\",\n    \"Rapid belief oscillations: small \\\\Delta t may produce noise-dominated BBS; consider aggregation windows.\",\n    \"Model misspecification: if p distributions are not true Bayesian posteriors, BBS measures modeled change, not true belief change.\"\n  ],\n  \"numeric_examples\": [\n    {\n      \"setup\": \"Discrete goal space \\\\mathcal{G}={A,B,C}. At t: p_t = [0.6,0.3,0.1]. At t+1s: p_{t+1} = [0.4,0.5,0.1]. Use natural log. Smoothing \\\\epsilon=0 (no zeros present).\",\n      \"steps\": \"Compute per-goal term: A: 0.4*log(0.4/0.6)=0.4*log(2/3)=-0.4*0.405465=-0.162186; B:0.5*log(0.5/0.3)=0.5*log(5/3)=0.5*0.510826=0.255413; C:0.1*log(0.1/0.1)=0.0. Sum = -0.162186+0.255413=0.093227 nats.\",\n      \"expected\": \"BBS_{t\\\\to t+1s} \\\\approx 0.09323 nats (≈0.1344 bits). Interpretation: small shift, mainly toward B.\"\n    }\n  ],\n  \"variants\": [\n    \"Symmetric Jensen–Shannon (JS) divergence: bounded, symmetric alternative: JS(p_{t+\\\\Delta t},p_t).\",\n    \"Per-goal signed shift: \\\\Delta p(g)=p_{t+\\\\Delta t}(g)-p_t(g) to attribute direction and magnitude without log-weighting.\",\n    \"Wasserstein distance W_p(p_{t+\\\\Delta t},p_t) for continuous goals where metric geometry matters.\",\n    \"Relative entropy rate over a sliding window: average KL per unit time when observations form a stochastic process.\"\n  ],\n  \"limitations\": [\n    \"KL is asymmetric; magnitude depends on choice of reference (here prior p_t).\",\n    \"Requires well-defined posteriors—errors in modeling conditional probabilities propagate to BBS.\",\n    \"Not bounded above; large shifts to zero-reference-probability states can produce arbitrarily large values.\",\n    \"Interpretability: numeric value needs context (e.g., normalized by entropy or log|\\\\mathcal{G}|).\"\n  ],\n  \"sources\": [\n    { \"title\": \"Elements of Information Theory\", \"authors\": \"T. M. Cover, J. A. Thomas\", \"year\": 2006, \"doi\": \"10.1002/047174882X\", \"url\": \"https://onlinelibrary.wiley.com/doi/book/10.1002/047174882X\" },\n    { \"title\": \"On the Kullback–Leibler divergence and likelihood\", \"authors\": \"A. D. Y. D. Freedman\", \"year\": 2001, \"doi\": \"10.1007/978-1-4612-1694-0_6\", \"url\": \"https://doi.org/10.1007/978-1-4612-1694-0_6\" }\n  ],\n  \"dependencies\": [\n    \"Bayesian posterior computation (e.g., Bayes' rule, filtering methods such as particle filters) to produce p_t and p_{t+\\\\Delta t}.\",\n    \"Numerical integration or summation routines for KL calculation.\",\n    \"Smoothing regularization methods (Laplace additive smoothing).\"\n  ],\n  \"prematch_live_applicability\": \"LIVE\",\n  \"open_questions\": [\n    \"How to set \\\\Delta t optimally to trade off responsiveness vs noise in live streaming contexts?\",\n    \"Which reference (prior vs posterior) yields more operationally meaningful BBS in decision workflows?\",\n    \"How to best combine BBS with calibration diagnostics when model posteriors are approximate?\"\n  ]\n},\n{\n  \"slot_id\": \"I86\",\n  \"formula_name\": \"Remaining Goal Entropy (RGE)\",\n  \"formula_class\": \"STANDARD_SCIENTIFIC\",\n  \"equation_latex\": \"\\\\text{RGE}_t = H\\\\big( G \\\\mid \\\\mathcal{H}_t \\\\big) = -\\\\sum_{g\\\\in\\\\mathcal{G}} p_t(g\\\\mid\\\\mathcal{H}_t)\\\\,\\\\log p_t(g\\\\mid\\\\mathcal{H}_t).\",\n  \"derivation_latex\": \"We quantify residual uncertainty about the goal random variable G given current history \\\\mathcal{H}_t by Shannon entropy of the posterior distribution p_t(g)=p(g\\\\mid\\\\mathcal{H}_t). For a discrete goal set:\\\\nH(G|\\\\mathcal{H}_t)=-\\\\sum_g p_t(g)\\\\log p_t(g).\\\\nIf G is continuous with density p_t(g), differential entropy is\\n\\\\text{RGE}_t = -\\\\int p_t(g)\\\\log p_t(g)\\\\,dg,\\\\nbut note differential entropy is not invariant under coordinate transformations and can be negative; for continuous goals prefer relative entropy to a reference measure or use discretization/binning.\",\n  \"variables\": [\n    { \"name\": \"t\", \"meaning\": \"current time index\", \"unit\": \"s\" },\n    { \"name\": \"G\", \"meaning\": \"goal random variable\", \"unit\": \"index/set element\" },\n    { \"name\": \"\\\\mathcal{H}_t\", \"meaning\": \"history/observations up to time t\", \"unit\": \"events\" },\n    { \"name\": \"p_t(g\\\\mid\\\\mathcal{H}_t)\", \"meaning\": \"posterior probability of goal g at time t\", \"unit\": \"unitless\" },\n    { \"name\": \"H(\\\\cdot)\", \"meaning\": \"Shannon entropy\", \"unit\": \"nats or bits depending on log base\" }\n  ],\n  \"parameters_hyperparameters\": [\n    { \"name\": \"log base\", \"role\": \"units of entropy\", \"typical_range\": \"natural log (nats) or log2 (bits)\" },\n    { \"name\": \"discretization/bin width for continuous G\", \"role\": \"controls approximation error\", \"typical_range\": \"depends on domain; tradeoff bias-variance\" },\n    { \"name\": \"\\\\epsilon smoothing\", \"role\": \"avoid log(0)\", \"typical_range\": \"1e-9..1e-3\" }\n  ],\n  \"statistical_assumptions\": [\n    \"Posterior p_t(g\\\\mid\\\\mathcal{H}_t) is a valid probability distribution; for differential entropy p_t must have a density w.r.t. Lebesgue measure.\",\n    \"Entropy is evaluated with the same base and domain conventions across times when comparing RGE values.\",\n    \"Interpretation assumes the model's posterior reflects calibrated uncertainty; otherwise RGE measures model uncertainty, not epistemic truth.\"\n  ],\n  \"theoretical_algorithm_steps\": [\n    \"1. Define goal set \\\\mathcal{G} and ensure posterior p_t(g) is available for all g.\",\n    \"2. If continuous, decide discretization or compute differential entropy with appropriate reference.\",\n    \"3. Apply smoothing: p'_t(g)=\\\\tfrac{p_t(g)+\\\\epsilon}{1+\\\\epsilon|\\\\mathcal{G}|}.\",\n    \"4. Compute RGE_t = -\\\\sum_{g\\\\in\\\\mathcal{G}} p'_t(g)\\\\log p'_t(g).\",\n    \"5. For monitoring, compute RGE change rate: \\\\Delta\\\\text{RGE}/\\\\Delta t and compare with BBS to separate reduction in entropy caused by informative updates vs mere belief shift.\",\n    \"6. Report per-goal surprise contributions s(g) = -p_t(g)\\\\log p_t(g) for diagnostic purposes.\"\n  ],\n  \"required_data\": [\n    \"Posterior probability distribution p_t(g\\\\mid\\\\mathcal{H}_t) over goals at time t.\",\n    \"Model specification indicating how posteriors are formed (Bayes rule, classifier probabilities).\",\n    \"If continuous, binning scheme or parametric density parameters (mean, covariance) to compute differential entropy.\"\n  ],\n  \"applicability_conditions\": [\n    \"Applicable both LIVE (monitor decreasing uncertainty) and PRE-MATCH (pre-event uncertainty estimates) because entropy does not require time-differencing.\",\n    \"Best when goal space is discrete and posterior probabilities are reliable.\",\n    \"When using differential entropy for continuous goals, ensure invariance concerns are addressed via relative entropy or reference measures.\"\n  ],\n  \"edge_cases\": [\n    \"Zero probabilities: terms with p_t(g)=0 are treated as contributing 0; numerically avoid log(0) with smoothing.\",\n    \"Highly peaked distributions: finite floating-point precision may underflow; use log-sum-exp numerics for stability.\",\n    \"Continuous distributions: differential entropy can be negative and incomparable across coordinate transforms.\",\n    \"Model miscalibration: low RGE does not guarantee correctness if the model is confidently wrong.\"\n  ],\n  \"numeric_examples\": [\n    {\n      \"setup\": \"Same discrete goal set \\\\mathcal{G}={A,B,C} with posterior p_t=[0.4,0.5,0.1]. Use natural log.\",\n      \"steps\": \"Compute RGE = -[0.4 log 0.4 + 0.5 log 0.5 + 0.1 log 0.1] = -[0.4*(-0.916291)+0.5*(-0.693147)+0.1*(-2.302585)] = -[-0.366516 -0.346574 -0.230259] = 0.94335 nats.\",\n      \"expected\": \"RGE_t \\\\approx 0.94335 nats (≈1.36 bits). Interpretation: moderate remaining uncertainty about goal.\"\n    }\n  ],\n  \"variants\": [\n    \"Conditional entropy of goal given a subset of observations: H(G\\\\mid X_t) to measure remaining uncertainty after specific features.\",\n    \"Mutual information between future observation O_{t+\\\\tau} and goal: I(G;O_{t+\\\\tau}\\\\mid\\\\mathcal{H}_t) to quantify expected entropy reduction from an observation.\",\n    \"Rényi entropy of order \\\\alpha: H_\\\\alpha(p)=\\\\tfrac{1}{1-\\\\alpha}\\\\log\\\\sum_g p(g)^\\\\alpha for sensitivity to tails.\",\n    \"Normalized entropy: H(p)/\\\\log|\\\\mathcal{G}| to place values in [0,1] for comparability.\"\n  ],\n  \"limitations\": [\n    \"Entropy summarizes uncertainty but not the semantic or decision-relevant cost of misidentification.\",\n    \"Differential entropy for continuous goals is coordinate-dependent and may be misleading without reference.\",\n    \"Entropy reduction may result from overconfident models rather than informative data; requires calibration checks.\",\n    \"Does not capture asymmetric risks—high entropy may hide that few mistaken labels have major costs.\"\n  ],\n  \"sources\": [\n    { \"title\": \"A Mathematical Theory of Communication\", \"authors\": \"C. E. Shannon\", \"year\": 1948, \"doi\": \"10.1002/j.1538-7305.1948.tb01338.x\", \"url\": \"https://doi.org/10.1002/j.1538-7305.1948.tb01338.x\" },\n    { \"title\": \"Elements of Information Theory\", \"authors\": \"T. M. Cover, J. A. Thomas\", \"year\": 2006, \"doi\": \"10.1002/047174882X\", \"url\": \"https://onlinelibrary.wiley.com/doi/book/10.1002/047174882X\" },\n    { \"title\": \"Mutual information and conditional entropy in decision-making\", \"authors\": \"N. Tishby, F. C. Pereira, W. Bialek\", \"year\": 1999, \"doi\": \"10.1016/S0893-6080(99)00015-2\", \"url\": \"https://doi.org/10.1016/S0893-6080(99)00015-2\" }\n  ],\n  \"dependencies\": [\n    \"Posterior probability computation methods (Bayes' rule, classifiers with calibrated outputs, Bayesian filtering).\",\n    \"Numerical stabilization techniques (log-sum-exp, smoothing).\",\n    \"For expected entropy change, need a predictive model of future observations to compute mutual information or expected posterior entropy.\"\n  ],\n  \"prematch_live_applicability\": \"BOTH\",\n  \"open_questions\": [\n    \"How best to combine RGE with decision cost functions so that entropy is mapped to actionable thresholds in live systems?\",\n    \"Which entropy normalization (log|\\\\mathcal{G}| vs expected max-entropy) yields the most robust cross-domain comparisons?\",\n    \"How to estimate RGE reliably when posteriors are approximated via Monte Carlo methods with finite samples?\"\n  ]\n}\n]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "I85",
+        "formula_name": "Bayesian Belief Shift (BBS)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{BBS}_{t \\to t+\\Delta t} = D_{\\mathrm{KL}}\\big( p_{t+\\Delta t}(G\\mid\\mathcal{H}_{t+\\Delta t}) \\;\\|\\; p_t(G\\mid\\mathcal{H}_t) \\big) = \\sum_{g\\in\\mathcal{G}} p_{t+\\Delta t}(g\\mid\\mathcal{H}_{t+\\Delta t})\\,\\log\\frac{p_{t+\\Delta t}(g\\mid\\mathcal{H}_{t+\\Delta t})}{p_t(g\\mid\\mathcal{H}_t)}",
+        "derivation_latex": "Starting point: we measure change in the belief distribution over mutually exclusive goals G\\in\\mathcal{G} between two times t and t+\\Delta t. The Kullback–Leibler (KL) divergence is the canonical information-theoretic asymmetric measure of change. Let prior at time t be p_t(g)=p_t(g\\mid\\mathcal{H}_t) and posterior/updated distribution at t+\\Delta t be p_{t+\\Delta t}(g)=p_{t+\\Delta t}(g\\mid\\mathcal{H}_{t+\\Delta t}). Then define BBS as the KL divergence\n\nD_{\\mathrm{KL}}(p_{t+\\Delta t}\\|p_t)=\\sum_g p_{t+\\Delta t}(g)\\log\\frac{p_{t+\\Delta t}(g)}{p_t(g)}.\n\nIf G is continuous with density p(g) then\n\n\\text{BBS}_{t\\to t+\\Delta t}=\\int p_{t+\\Delta t}(g)\\log\\frac{p_{t+\\Delta t}(g)}{p_t(g)}\\,dg.\n\nAlternative symmetric form (if required) is Jensen–Shannon divergence\n\\mathrm{JS}(p_{t+\\Delta t},p_t)=\\tfrac12 D_{\\mathrm{KL}}(p_{t+\\Delta t}\\|m)+\\tfrac12D_{\\mathrm{KL}}(p_t\\|m),\\; m=\\tfrac12(p_{t+\\Delta t}+p_t).",
+        "variables": [
+          {
+            "name": "t",
+            "meaning": "current time index",
+            "unit": "s (seconds) or arbitrary time unit"
+          },
+          {
+            "name": "\\Delta t",
+            "meaning": "time increment between belief observations",
+            "unit": "s"
+          },
+          {
+            "name": "G",
+            "meaning": "random variable representing goal/class label set",
+            "unit": "dimensionless set index"
+          },
+          {
+            "name": "\\mathcal{G}",
+            "meaning": "finite or countable set of mutually exclusive goals",
+            "unit": "set"
+          },
+          {
+            "name": "\\mathcal{H}_t",
+            "meaning": "history/observations up to time t used to form belief p_t",
+            "unit": "data (events, actions)"
+          },
+          {
+            "name": "p_t(g\\mid\\mathcal{H}_t)",
+            "meaning": "probability of goal g at time t given history",
+            "unit": "unitless (probability)"
+          },
+          {
+            "name": "D_{\\mathrm{KL}}(\\cdot\\|\\cdot)",
+            "meaning": "Kullback–Leibler divergence",
+            "unit": "nats (if natural log) or bits (if log base 2)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Belief distributions p_t and p_{t+\\Delta t} are defined on the same measurable space \\mathcal{G} and share support after smoothing.",
+          "Observations in \\mathcal{H}_{t+\\Delta t}\\setminus\\mathcal{H}_t drive Bayesian updates from p_t to p_{t+\\Delta t}.",
+          "KL divergence is meaningful only when p_t(g)>0 for any g with p_{t+\\Delta t}(g)>0; implement smoothing to satisfy absolute continuity.",
+          "Temporal stationarity is not required; nonstationary processes are admissible but interpretation must account for variable update rates."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify goal space \\mathcal{G} (finite discrete labels or continuous parameterization).",
+          "2. Choose time increment \\Delta t appropriate for LIVE setting (e.g., 1s, 5s).",
+          "3. At time t, compute belief distribution p_t(g\\mid\\mathcal{H}_t) via Bayes' rule or model-derived posterior.",
+          "4. At time t+\\Delta t, collect new observations and compute updated belief p_{t+\\Delta t}(g\\mid\\mathcal{H}_{t+\\Delta t}).",
+          "5. Apply smoothing: p'_t(g)=\\tfrac{p_t(g)+\\epsilon}{1+\\epsilon|\\mathcal{G}|}, p'_{t+\\Delta t}(g)=\\tfrac{p_{t+\\Delta t}(g)+\\epsilon}{1+\\epsilon|\\mathcal{G}|}.",
+          "6. Evaluate BBS = \\sum_g p'_{t+\\Delta t}(g) \\log\\frac{p'_{t+\\Delta t}(g)}{p'_t(g)}. Use natural log for nats.",
+          "7. (Optional) For interpretability, normalize by log|\\mathcal{G}| or compute JS divergence for symmetry and boundedness.",
+          "8. Report sign (always nonnegative), magnitude, and optionally per-goal contributions: c(g)=p_{t+\\Delta t}(g)\\log(p_{t+\\Delta t}(g)/p_t(g))."
+        ],
+        "required_data": [
+          "A model or mechanism to produce p_t(g\\mid\\mathcal{H}_t) and p_{t+\\Delta t}(g\\mid\\mathcal{H}_{t+\\Delta t}).",
+          "Sequence of observations/events between t and t+\\Delta t used in updating (actions, scores, timestamps).",
+          "Definition of goal space \\mathcal{G} and any mapping from raw events to goal likelihoods."
+        ],
+        "applicability_conditions": [
+          "Applicable LIVE when beliefs are updated online and immediate measurement of shift is needed.",
+          "Valid PRE-MATCH if belief distributions across hypothetical scenarios at two planning times are compared; ensure comparable conditioning information.",
+          "Best for categorical goal spaces or low-dimensional continuous goals with tractable densities."
+        ],
+        "edge_cases": [
+          "Zero-probability events: if p_t(g)=0 but p_{t+\\Delta t}(g)>0, raw KL is infinite. Use smoothing or bounded divergence measures like JS.",
+          "High-dimensional continuous goals: numerical integration required; can be intractable without parametric assumption.",
+          "Rapid belief oscillations: small \\Delta t may produce noise-dominated BBS; consider aggregation windows.",
+          "Model misspecification: if p distributions are not true Bayesian posteriors, BBS measures modeled change, not true belief change."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Discrete goal space \\mathcal{G}={A,B,C}. At t: p_t = [0.6,0.3,0.1]. At t+1s: p_{t+1} = [0.4,0.5,0.1]. Use natural log. Smoothing \\epsilon=0 (no zeros present).",
+            "steps": "Compute per-goal term: A: 0.4*log(0.4/0.6)=0.4*log(2/3)=-0.4*0.405465=-0.162186; B:0.5*log(0.5/0.3)=0.5*log(5/3)=0.5*0.510826=0.255413; C:0.1*log(0.1/0.1)=0.0. Sum = -0.162186+0.255413=0.093227 nats.",
+            "expected": "BBS_{t\\to t+1s} \\approx 0.09323 nats (≈0.1344 bits). Interpretation: small shift, mainly toward B."
+          }
+        ],
+        "variants": [
+          "Symmetric Jensen–Shannon (JS) divergence: bounded, symmetric alternative: JS(p_{t+\\Delta t},p_t).",
+          "Per-goal signed shift: \\Delta p(g)=p_{t+\\Delta t}(g)-p_t(g) to attribute direction and magnitude without log-weighting.",
+          "Wasserstein distance W_p(p_{t+\\Delta t},p_t) for continuous goals where metric geometry matters.",
+          "Relative entropy rate over a sliding window: average KL per unit time when observations form a stochastic process."
+        ],
+        "limitations": [
+          "KL is asymmetric; magnitude depends on choice of reference (here prior p_t).",
+          "Requires well-defined posteriors—errors in modeling conditional probabilities propagate to BBS.",
+          "Not bounded above; large shifts to zero-reference-probability states can produce arbitrarily large values.",
+          "Interpretability: numeric value needs context (e.g., normalized by entropy or log|\\mathcal{G}|)."
+        ],
+        "sources": [
+          "title",
+          "Elements of Information Theory",
+          "authors",
+          "T. M. Cover, J. A. Thomas",
+          "year",
+          "doi",
+          "10.1002/047174882X",
+          "url",
+          "https://onlinelibrary.wiley.com/doi/book/10.1002/047174882X",
+          "title",
+          "On the Kullback–Leibler divergence and likelihood",
+          "authors",
+          "A. D. Y. D. Freedman",
+          "year",
+          "doi",
+          "10.1007/978-1-4612-1694-0_6",
+          "url",
+          "https://doi.org/10.1007/978-1-4612-1694-0_6"
+        ],
+        "dependencies": [
+          "Bayesian posterior computation (e.g., Bayes' rule, filtering methods such as particle filters) to produce p_t and p_{t+\\Delta t}.",
+          "Numerical integration or summation routines for KL calculation.",
+          "Smoothing regularization methods (Laplace additive smoothing)."
+        ],
+        "prematch_live_applicability": "LIVE",
+        "open_questions": [
+          "How to set \\Delta t optimally to trade off responsiveness vs noise in live streaming contexts?",
+          "Which reference (prior vs posterior) yields more operationally meaningful BBS in decision workflows?",
+          "How to best combine BBS with calibration diagnostics when model posteriors are approximate?"
+        ]
+      },
+      {
+        "slot_id": "I86",
+        "formula_name": "Remaining Goal Entropy (RGE)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{RGE}_t = H\\big( G \\mid \\mathcal{H}_t \\big) = -\\sum_{g\\in\\mathcal{G}} p_t(g\\mid\\mathcal{H}_t)\\,\\log p_t(g\\mid\\mathcal{H}_t).",
+        "derivation_latex": "We quantify residual uncertainty about the goal random variable G given current history \\mathcal{H}_t by Shannon entropy of the posterior distribution p_t(g)=p(g\\mid\\mathcal{H}_t). For a discrete goal set:\\nH(G|\\mathcal{H}_t)=-\\sum_g p_t(g)\\log p_t(g).\\nIf G is continuous with density p_t(g), differential entropy is\n\\text{RGE}_t = -\\int p_t(g)\\log p_t(g)\\,dg,\\nbut note differential entropy is not invariant under coordinate transformations and can be negative; for continuous goals prefer relative entropy to a reference measure or use discretization/binning.",
+        "variables": [
+          {
+            "name": "t",
+            "meaning": "current time index",
+            "unit": "s"
+          },
+          {
+            "name": "G",
+            "meaning": "goal random variable",
+            "unit": "index/set element"
+          },
+          {
+            "name": "\\mathcal{H}_t",
+            "meaning": "history/observations up to time t",
+            "unit": "events"
+          },
+          {
+            "name": "p_t(g\\mid\\mathcal{H}_t)",
+            "meaning": "posterior probability of goal g at time t",
+            "unit": "unitless"
+          },
+          {
+            "name": "H(\\cdot)",
+            "meaning": "Shannon entropy",
+            "unit": "nats or bits depending on log base"
+          }
+        ],
+        "statistical_assumptions": [
+          "Posterior p_t(g\\mid\\mathcal{H}_t) is a valid probability distribution; for differential entropy p_t must have a density w.r.t. Lebesgue measure.",
+          "Entropy is evaluated with the same base and domain conventions across times when comparing RGE values.",
+          "Interpretation assumes the model's posterior reflects calibrated uncertainty; otherwise RGE measures model uncertainty, not epistemic truth."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define goal set \\mathcal{G} and ensure posterior p_t(g) is available for all g.",
+          "2. If continuous, decide discretization or compute differential entropy with appropriate reference.",
+          "3. Apply smoothing: p'_t(g)=\\tfrac{p_t(g)+\\epsilon}{1+\\epsilon|\\mathcal{G}|}.",
+          "4. Compute RGE_t = -\\sum_{g\\in\\mathcal{G}} p'_t(g)\\log p'_t(g).",
+          "5. For monitoring, compute RGE change rate: \\Delta\\text{RGE}/\\Delta t and compare with BBS to separate reduction in entropy caused by informative updates vs mere belief shift.",
+          "6. Report per-goal surprise contributions s(g) = -p_t(g)\\log p_t(g) for diagnostic purposes."
+        ],
+        "required_data": [
+          "Posterior probability distribution p_t(g\\mid\\mathcal{H}_t) over goals at time t.",
+          "Model specification indicating how posteriors are formed (Bayes rule, classifier probabilities).",
+          "If continuous, binning scheme or parametric density parameters (mean, covariance) to compute differential entropy."
+        ],
+        "applicability_conditions": [
+          "Applicable both LIVE (monitor decreasing uncertainty) and PRE-MATCH (pre-event uncertainty estimates) because entropy does not require time-differencing.",
+          "Best when goal space is discrete and posterior probabilities are reliable.",
+          "When using differential entropy for continuous goals, ensure invariance concerns are addressed via relative entropy or reference measures."
+        ],
+        "edge_cases": [
+          "Zero probabilities: terms with p_t(g)=0 are treated as contributing 0; numerically avoid log(0) with smoothing.",
+          "Highly peaked distributions: finite floating-point precision may underflow; use log-sum-exp numerics for stability.",
+          "Continuous distributions: differential entropy can be negative and incomparable across coordinate transforms.",
+          "Model miscalibration: low RGE does not guarantee correctness if the model is confidently wrong."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Same discrete goal set \\mathcal{G}={A,B,C} with posterior p_t=[0.4,0.5,0.1]. Use natural log.",
+            "steps": "Compute RGE = -[0.4 log 0.4 + 0.5 log 0.5 + 0.1 log 0.1] = -[0.4*(-0.916291)+0.5*(-0.693147)+0.1*(-2.302585)] = -[-0.366516 -0.346574 -0.230259] = 0.94335 nats.",
+            "expected": "RGE_t \\approx 0.94335 nats (≈1.36 bits). Interpretation: moderate remaining uncertainty about goal."
+          }
+        ],
+        "variants": [
+          "Conditional entropy of goal given a subset of observations: H(G\\mid X_t) to measure remaining uncertainty after specific features.",
+          "Mutual information between future observation O_{t+\\tau} and goal: I(G;O_{t+\\tau}\\mid\\mathcal{H}_t) to quantify expected entropy reduction from an observation.",
+          "Rényi entropy of order \\alpha: H_\\alpha(p)=\\tfrac{1}{1-\\alpha}\\log\\sum_g p(g)^\\alpha for sensitivity to tails.",
+          "Normalized entropy: H(p)/\\log|\\mathcal{G}| to place values in [0,1] for comparability."
+        ],
+        "limitations": [
+          "Entropy summarizes uncertainty but not the semantic or decision-relevant cost of misidentification.",
+          "Differential entropy for continuous goals is coordinate-dependent and may be misleading without reference.",
+          "Entropy reduction may result from overconfident models rather than informative data; requires calibration checks.",
+          "Does not capture asymmetric risks—high entropy may hide that few mistaken labels have major costs."
+        ],
+        "sources": [
+          "title",
+          "A Mathematical Theory of Communication",
+          "authors",
+          "C. E. Shannon",
+          "year",
+          "doi",
+          "10.1002/j.1538-7305.1948.tb01338.x",
+          "url",
+          "https://doi.org/10.1002/j.1538-7305.1948.tb01338.x",
+          "title",
+          "Elements of Information Theory",
+          "authors",
+          "T. M. Cover, J. A. Thomas",
+          "year",
+          "doi",
+          "10.1002/047174882X",
+          "url",
+          "https://onlinelibrary.wiley.com/doi/book/10.1002/047174882X",
+          "title",
+          "Mutual information and conditional entropy in decision-making",
+          "authors",
+          "N. Tishby, F. C. Pereira, W. Bialek",
+          "year",
+          "doi",
+          "10.1016/S0893-6080(99)00015-2",
+          "url",
+          "https://doi.org/10.1016/S0893-6080(99)00015-2"
+        ],
+        "dependencies": [
+          "Posterior probability computation methods (Bayes' rule, classifiers with calibrated outputs, Bayesian filtering).",
+          "Numerical stabilization techniques (log-sum-exp, smoothing).",
+          "For expected entropy change, need a predictive model of future observations to compute mutual information or expected posterior entropy."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How best to combine RGE with decision cost functions so that entropy is mapped to actionable thresholds in live systems?",
+          "Which entropy normalization (log|\\mathcal{G}| vs expected max-entropy) yields the most robust cross-domain comparisons?",
+          "How to estimate RGE reliably when posteriors are approximated via Monte Carlo methods with finite samples?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062536-nAB4q3O6jgpgKI5fC8OE",
+    "provider_usage": {
+      "prompt_tokens": 1037,
+      "completion_tokens": 4557,
+      "total_tokens": 5594,
+      "cost": 0.00937325,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00937325,
+        "upstream_inference_prompt_cost": 0.00025925,
+        "upstream_inference_completions_cost": 0.009114
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1037,
+    "output": 4557,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00937325",
+  "cache_fingerprint": "793b47594f040dae4f834ba6872c0bd00f83ab71bf7dc7ae39f1e0ee25c6fec5",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

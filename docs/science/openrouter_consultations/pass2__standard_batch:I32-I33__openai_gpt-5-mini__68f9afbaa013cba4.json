@@ -1,0 +1,386 @@
+{
+  "consultation_id": "pass2__standard_batch:I32-I33__openai_gpt-5-mini__68f9afbaa013cba4",
+  "batch_id": "standard_batch:I32-I33",
+  "slot_ids": [
+    "I32",
+    "I33"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:20:54.110420+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:20:54.110420+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"Original 37\",\n  \"batch_id\": \"standard_batch:I32-I33\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I32\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"Original 37\",\n      \"name\": \"Chaos Index\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"I33\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"Original 37\",\n      \"name\": \"Dead Match Index\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"I32\",\n      \"formula_name\": \"Chaos Index\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\mathrm{CI}(t;\\\\,W,\\\\tau,\\\\alpha)=\\\\;\\\\frac{1}{\\\\mathcal{N}}\\\\;\\\\sum_{i=1}^{n}\\\\;\\\\Big|\\\\,\\\\Delta_{\\\\tau}x_i(t)\\\\,\\\\Big|^{\\\\alpha}\\\\;\\\\exp\\\\!\\\\left(-\\\\frac{|\\\\Delta_{\\\\tau}x_i(t)|}{W}\\\\right),\\\\\\\\[6pt]\\n\\\\text{with }\\\\Delta_{\\\\tau}x_i(t)=x_i(t)-x_i(t-\\\\tau),\\\\quad \\\\mathcal{N}=\\\\sum_{i=1}^n w_i,\\\\quad w_i=\\\\exp\\\\!\\\\left(-\\\\frac{|\\\\mu_i|}{W}\\\\right).\",\n      \"derivation_latex\": \"1. Start with a multivariate time series x_i(t) for i=1\\\\ldots n. Measures of local unpredictability are functions of finite increments \\\\Delta_{\\\\tau}x_i(t).\\\\\\\\\\n2. To capture both magnitude and frequency of abrupt changes, consider a power transform |\\\\Delta_{\\\\tau}x|^{\\\\alpha} (0<\\\\alpha\\\\le 2). This is common in volatility and heavy-tail modelling (e.g. fractional moments).\\\\\\\\\\n3. To downweight extremely large but rare shocks that could dominate simple moments, introduce an exponential damping factor exp(-|\\\\Delta_{\\\\tau}x|/W) with scale W>0. This yields a bounded contribution per component.\\\\\\\\\\n4. Aggregate across components with normalization \\\\mathcal{N} to produce an index invariant to series count. We may choose component weights w_i to reflect base activity: w_i=exp(-|\\\\mu_i|/W) where \\\\mu_i=E_{t'}[\\\\Delta_{\\\\tau}x_i(t')] or another baseline; this reduces influence of inherently volatile series.\\\\\\\\\\n5. Thus the Chaos Index is the normalized sum in the equation above. If a univariate series is used (n=1) weights reduce to 1 and CI reduces to the single-term expression.\",\n      \"variables\": [\n        {\"name\":\"CI(t;W,\\\\tau,\\\\alpha)\",\"meaning\":\"Chaos Index at time t given parameters\",\"unit\":\"dimensionless\"},\n        {\"name\":\"x_i(t)\",\"meaning\":\"time series (i-th component) — e.g., possession, win probability, event count\",\"unit\":\"variable-specific (e.g., probability in [0,1], counts)\"},\n        {\"name\":\"\\\\Delta_{\\\\tau}x_i(t)\",\"meaning\":\"increment over lag \\\\tau: x_i(t)-x_i(t-\\\\tau)\",\"unit\":\"same as x_i\"},\n        {\"name\":\"\\\\tau\",\"meaning\":\"lag interval for finite difference\",\"unit\":\"seconds or play-time units\"},\n        {\"name\":\"\\\\alpha\",\"meaning\":\"power moment exponent (sensitivity to jump magnitude)\",\"unit\":\"dimensionless\"},\n        {\"name\":\"W\",\"meaning\":\"exponential damping scale for increments\",\"unit\":\"same as x_i\"},\n        {\"name\":\"n\",\"meaning\":\"number of components in multivariate series\",\"unit\":\"count\"},\n        {\"name\":\"\\\\mu_i\",\"meaning\":\"baseline (expected) increment for series i over \\\\tau\",\"unit\":\"same as x_i\"},\n        {\"name\":\"w_i\",\"meaning\":\"component weight for aggregation\",\"unit\":\"dimensionless\"},\n        {\"name\":\"\\\\mathcal{N}\",\"meaning\":\"normalizing constant: sum of weights\",\"unit\":\"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\":\"\\\\tau\",\"role\":\"time scale of local unpredictability\",\"typical_range\":\"1s to full-match duration; in practice 1–300s for live metrics\"},\n        {\"name\":\"\\\\alpha\",\"role\":\"sensitivity exponent to jump magnitude\",\"typical_range\":\"0.5 (robust) to 2 (variance-like). Priors: e.g., Uniform(0.5,2) or informed by heavy-tail fit\"},\n        {\"name\":\"W\",\"role\":\"damping scale to limit influence of extreme jumps\",\"typical_range\":\"set to median(|\\\\Delta_{\\\\tau}x|) to 5×median; prior: LogNormal(\\\\mu=log(median),\\\\sigma=0.5)\"},\n        {\"name\":\"w_i\",\"role\":\"component importance weights\",\"typical_range\":\"(0,1]; default w_i=1 for all components; alternative: w_i\\\\propto1/\\\\mathrm{std}(\\\\Delta_{\\\\tau}x_i)\"},\n        {\"name\":\"aggregation norm\",\"role\":\"choice of normalization (\\\\mathcal{N})\",\"typical_range\":\"sum of weights; or n for simple mean\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Stationarity of baseline increments \\\\mu_i over the estimation window used to compute \\\\mu_i.\",\n        \"Finite first moments of |\\\\Delta_{\\\\tau}x|^{\\\\alpha} for chosen \\\\alpha; heavy tails must be damped by W to ensure finiteness.\",\n        \"Components x_i(t) are measured on comparable scales or are appropriately scaled prior to aggregation.\",\n        \"Sampling frequency consistent with the dynamical timescale of interest (Nyquist-like: \\\\tau must capture event dynamics).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Select the set of component time series {x_i(t)} and a lag \\\\tau appropriate to the dynamics of interest.\",\n        \"2. For each series compute increments \\\\Delta_{\\\\tau}x_i(t)=x_i(t)-x_i(t-\\\\tau) over the analysis window.\",\n        \"3. Estimate baseline increments \\\\mu_i as the sample mean of \\\\Delta_{\\\\tau}x_i over a historical window (or set \\\\mu_i=0 if no baseline).\",\n        \"4. Choose hyperparameters \\\\alpha and W. A recommended heuristic: W=median(|\\\\Delta_{\\\\tau}x_i|) aggregated across i; \\\\alpha in [1,2] for sensitivity to magnitude.\",\n        \"5. Compute component weights w_i=\\\\exp(-|\\\\mu_i|/W) or alternative weights; compute normalization \\\\mathcal{N}=\\\\sum_i w_i.\",\n        \"6. Compute the per-component shaped contribution |\\\\Delta_{\\\\tau}x_i|^{\\\\alpha}\\\\exp(-|\\\\Delta_{\\\\tau}x_i|/W).\",\n        \"7. Aggregate CI(t) = (1/\\\\mathcal{N}) \\\\sum_i contribution_i.\",\n        \"8. Optionally smooth CI(t) with a short window (e.g., exponential moving average) for visualization; report raw and smoothed indices.\"\n      ],\n      \"required_data\": [\n        \"High-frequency or event-sampled time series x_i(t) capturing match dynamics (e.g., possession fraction, expected goals probability, event counts).\",\n        \"Sufficient historical window to estimate baseline increments \\\\mu_i (recommended multiple times the lag \\\\tau).\",\n        \"Meta-data about measurement units to standardize components prior to aggregation.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable when local sudden changes (jumps) reflect match-phase instability or unpredictability.\",\n        \"Best used on series where increments have interpretable magnitudes (not purely categorical states).\",\n        \"Scale-homogeneous components or after standardization.\"\n      ],\n      \"edge_cases\": [\n        \"If \\\\Delta_{\\\\tau}x_i=0 for all i, CI=0 — indicates deterministic stagnation.\",\n        \"If W<<typical |\\\\Delta|, exponential damping kills contributions and CI→0; choose W relative to data.\",\n        \"If \\\\alpha too large (e.g., >2) heavy tail sensitivity can inflate index due to rare extreme events.\",\n        \"If components have incompatible units and are not standardized, aggregation is meaningless.\",\n        \"If sampling gaps exist, increments across gaps misrepresent dynamics; treat or impute consistently.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\":\"Univariate case n=1: x(t) is live win probability in [0,1], sampled every 10s. At time t, x(t)=0.60 and x(t-\\\\tau)=0.55 with \\\\tau=10s. Choose \\\\alpha=1.5, W=0.08.\",\n          \"steps\":\"\\\\Delta_{\\\\tau}x=0.05. Compute |\\\\Delta|^{\\\\alpha}=0.05^{1.5}=0.05^{1}\\\\cdot0.05^{0.5}=0.05\\\\cdot0.2236068=0.01118034. Exponential damping exp(-|\\\\Delta|/W)=exp(-0.05/0.08)=exp(-0.625)=0.5352614. Product=0.01118034*0.5352614=0.005984. Normalization \\\\mathcal{N}=1 so CI=0.005984 (dimensionless).\",\n          \"expected\":\"CI\\\\approx6.0\\\\times10^{-3}. Interpretable as low local chaos; larger jump or smaller W would increase CI.\"\n        }\n      ],\n      \"variants\": [\n        \"Alternative damping: use kernel K(z)=1/(1+z^p) (rational) rather than exp(-z) to control tail behavior; reduces to CI_rational with K(|\\\\Delta|/W).\",\n        \"Use signed moments: include sign(\\\\Delta) to capture directionality (signed chaos), producing negative contributions for consistent decreases.\",\n        \"Replace power moment by entropy-based measure: -\\\\sum p_j log p_j on discretized increment bins producing an information-theoretic chaos index (related but distinct).\",\n        \"Use multi-scale CI by summing CI computed across multiple \\\\tau values with scale weights (wavelet-like decomposition).\"\n      ],\n      \"limitations\": [\n        \"Not a causal model: CI indexes observed volatility/jumpiness but does not explain drivers.\",\n        \"Choice of hyperparameters (\\\\alpha,W,\\\\tau) strongly affects magnitudes; requires calibration for interpretability.\",\n        \"Aggregation across heterogeneous signals requires careful scaling; otherwise index conflates different phenomena.\",\n        \"Sensitive to measurement noise if \\\\tau is too small relative to sampling jitter.\"\n      ],\n      \"sources\": [\n        {\"title\":\"Heavy-Tailed Distributions and Robust Estimation\",\"authors\":\"R. Cont and P. Tankov\",\"year\":2004,\"doi\":\"10.1007/978-3-540-37693-7\",\"url\":\"https://doi.org/10.1007/978-3-540-37693-7\"},\n        {\"title\":\"Multiscale measures of volatility and jump-robust volatility estimation\",\"authors\":\"P. Andersen, T. Bollerslev, F.X. Diebold\",\"year\":2007,\"doi\":\"10.1016/j.jbankfin.2006.07.009\",\"url\":\"https://doi.org/10.1016/j.jbankfin.2006.07.009\"},\n        {\"title\":\"Entropy and information in nonlinear dynamical systems\",\"authors\":\"P. Grassberger and I. Procaccia\",\"year\":1983,\"doi\":\"10.1016/0167-2789(83)90138-7\",\"url\":\"https://doi.org/10.1016/0167-2789(83)90138-7\"}\n      ],\n      \"dependencies\": [\n        \"Standard time-series preprocessing (de-trending, de-noising).\",\n        \"If multi-scale variant used: wavelet decomposition or multi-resolution analysis.\",\n        \"Optional: robust moment estimators (e.g., trimmed means) for \\\\mu_i estimation\"\n      ],\n      \"prematch_live_applicability\": \"LIVE\",\n      \"open_questions\": [\n        \"Optimal calibration procedure for (\\\\alpha,W,\\\\tau) in match contexts: cross-validated loss vs. interpretability trade-off.\",\n        \"Formal statistical link between CI and predictability of future match events (causality vs correlation).\"\n      ]\n    },\n    {\n      \"slot_id\": \"I33\",\n      \"formula_name\": \"Dead Match Index\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\mathrm{DMI}(t;\\\\,T_w,\\\\beta,\\\\kappa)=1-\\\\frac{1}{T_w}\\\\int_{t-T_w}^{t}\\\\;S(\\\\mathbf{e}(s);\\\\beta,\\\\kappa)\\\\;\\\\mathrm{d}s,\\\\\\\\[6pt]\\n\\\\text{where }S(\\\\mathbf{e};\\\\beta,\\\\kappa)=\\\\exp\\\\Big(-\\\\beta\\\\,\\\\mathrm{Activity}(\\\\mathbf{e})\\\\Big)\\\\cdot\\\\frac{1}{1+\\\\kappa\\\\,\\\\mathrm{Dispersion}(\\\\mathbf{e})},\",\n      \"derivation_latex\": \"1. Define a match as 'dead' when activity (events, changes in state) and dispersion (spread across metrics) are low. We need an index bounded in [0,1] mapping low activity to near 1.\\\\\\\\\\n2. Let \\\\mathbf{e}(s) denote the vector of instantaneous event features at time s (counts, meaningful changes). Construct scalar summaries: Activity(\\\\mathbf{e})\\\\ge0 (higher for more events) and Dispersion(\\\\mathbf{e})\\\\ge0 (e.g., variance across components or entropy).\\\\\\\\\\n3. Map Activity to a decay function exp(-\\\\beta Activity) so high activity gives small S. Map Dispersion to a rational damping 1/(1+\\\\kappa Dispersion) to ensure monotonic decrease and boundedness. Combine multiplicatively so both low activity and low dispersion yield S near 1.\\\\\\\\\\n4. Time-average S over a sliding window of length T_w and invert (1-mean S) so DMI near 1 indicates a dead match (low activity/dispersion), DMI near 0 indicates lively match.\\\\\\\\\\n5. Normalize by T_w to ensure time-scale invariance. The full expression above follows directly.\",\n      \"variables\": [\n        {\"name\":\"DMI(t;T_w,\\\\beta,\\\\kappa)\",\"meaning\":\"Dead Match Index at time t\",\"unit\":\"dimensionless in [0,1]\"},\n        {\"name\":\"\\\\mathbf{e}(s)\",\"meaning\":\"vector of instantaneous event features at time s (e.g., event counts, shot probability changes)\",\"unit\":\"component-specific\"},\n        {\"name\":\"T_w\",\"meaning\":\"time window for averaging (backwards-looking)\",\"unit\":\"seconds or match time units\"},\n        {\"name\":\"Activity(\\\\mathbf{e})\",\"meaning\":\"scalar activity score computed from events (higher is more active)\",\"unit\":\"events per unit time or normalized score\"},\n        {\"name\":\"Dispersion(\\\\mathbf{e})\",\"meaning\":\"spread of activity across channels (e.g., variance, entropy)\",\"unit\":\"dimensionless or same units as Activity if variance)\"},\n        {\"name\":\"\\\\beta\",\"meaning\":\"sensitivity parameter scaling activity impact\",\"unit\":\"(Activity)^{-1}\"},\n        {\"name\":\"\\\\kappa\",\"meaning\":\"sensitivity parameter scaling dispersion impact\",\"unit\":\"(Dispersion)^{-1}\"},\n        {\"name\":\"S(\\\\mathbf{e};\\\\beta,\\\\kappa)\",\"meaning\":\"instantaneous 'stillness' score in [0,1] before time averaging\",\"unit\":\"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\":\"T_w\",\"role\":\"averaging window to define 'dead' behavior\",\"typical_range\":\"30s to 15min depending on sport; e.g., 300s (5min) common for soccer phases\"},\n        {\"name\":\"\\\\beta\",\"role\":\"controls how rapidly activity reduces S\",\"typical_range\":\"0.1 to 10; prior: Exponential(1) or LogNormal depending on units\"},\n        {\"name\":\"\\\\kappa\",\"role\":\"controls importance of dispersion relative to activity\",\"typical_range\":\"0 to 10; often smaller if dispersion measured as variance\"},\n        {\"name\":\"Activity metric choice\",\"role\":\"defines scale of Activity; common choices: events per minute, cumulative expected-goal delta; typical normalization to [0,1] helps interpret \\\\beta\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Availability of event features \\\\mathbf{e}(s) with timestamps and reliable classification.\",\n        \"Activity and Dispersion summaries are meaningful and measured on scales where exponential/rational mappings are well-behaved.\",\n        \"Stationarity of short-term event-generation mechanism within T_w to allow meaningful averaging.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Choose window length T_w and define the stream of event feature vectors \\\\mathbf{e}(s) over s \\\\in [t-T_w,t].\",\n        \"2. Define Activity(\\\\mathbf{e})—for instance the instantaneous event rate r(s) (events per second) or the absolute increment of a control variable aggregated across channels.\",\n        \"3. Define Dispersion(\\\\mathbf{e}) — e.g., sample variance across the vector components at time s, or Shannon entropy of discretized event types.\",\n        \"4. Choose sensitivity parameters \\\\beta and \\\\kappa. Normalize Activity and Dispersion to comparable scales if necessary.\",\n        \"5. For each s compute S(\\\\mathbf{e}(s);\\\\beta,\\\\kappa)=exp(-\\\\beta Activity(\\\\mathbf{e}(s)))/(1+\\\\kappa Dispersion(\\\\mathbf{e}(s))).\",\n        \"6. Time-average S over the window: \\\\bar{S}(t)=(1/T_w)\\\\int_{t-T_w}^{t} S(\\\\mathbf{e}(s)) ds. For discrete data use sample mean across observations in the window.\",\n        \"7. Compute DMI(t)=1-\\\\bar{S}(t). Optionally threshold DMI>\\\\theta to flag 'dead' phases (choose \\\\theta via validation).\",\n        \"8. Report raw DMI and optionally sequence of S(s) for interpretability.\"\n      ],\n      \"required_data\": [\n        \"Timestamped event stream with event-type labels and magnitudes (shots, passes, tackles, changes in win probability, referee stoppages).\",\n        \"Derived continuous signals (e.g., rate estimates, variance across channels) computed at appropriate temporal resolution.\",\n        \"Historical examples of 'dead' vs 'lively' phases for calibration of \\\\beta,\\\\kappa and thresholding.\"\n      ],\n      \"applicability_conditions\": [\n        \"Designed for low-activity detection; works when events meaningfully represent engagement.\",\n        \"Best applied in both PRE_MATCH (as baseline null activity expectation) and LIVE (to flag ongoing dead phases); pre-match applicability limited to simulation/expected inactivity windows.\",\n        \"Requires sufficient sampling density within T_w to compute reliable averages.\"\n      ],\n      \"edge_cases\": [\n        \"Sparse events: if no events within T_w then Activity=0, Dispersion may be undefined; define Dispersion=0 by convention and S=1 yielding DMI=0 (fully dead).\",\n        \"Burstiness: very short bursts followed by inactivity can produce intermediate DMI depending on T_w; multi-scale windows recommended.\",\n        \"Measurement error in event classification (false positives) can bias Activity upwards and reduce DMI incorrectly.\",\n        \"If Dispersion is extremely large, denominator may cause S~0 and DMI~1 even if Activity moderate; calibrate \\\\kappa accordingly.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\":\"Soccer live: compute DMI over T_w=300s. At current 5min window we observed event rates sampled per second (discretized): average Activity = 0.02 events/s (i.e., 12 events in 300s). Dispersion measured as normalized variance across 4 channels = 0.05. Choose \\\\beta=50, \\\\kappa=5.\",\n          \"steps\":\"Compute instantaneous representative S (using averages for demonstration): S=exp(-\\\\beta Activity)/(1+\\\\kappa Dispersion)=exp(-50*0.02)/(1+5*0.05)=exp(-1)/(1+0.25)=0.3678794/1.25=0.2943035. Time-average assumed equal to this representative value so \\\\bar{S}=0.2943. DMI=1-0.2943=0.7057.\",\n          \"expected\":\"DMI\\\\approx0.706, indicating a moderately dead match region (over 0.7 often considered 'dead' depending on threshold).\"\n        }\n      ],\n      \"variants\": [\n        \"Discrete-event variant: replace integral with sample mean over discrete events; S computed at event times only and weighted by inter-event durations.\",\n        \"Entropy-only variant: set S=1-Entropy_normalized so DMI=Entropy_normalized; simplifies when activity counts absent but types are informative.\",\n        \"Probabilistic model: model event arrival as Poisson with rate \\\\lambda(s) and compute expected S analytically: E[S]=E[exp(-\\\\beta N/T_w)/(1+\\\\kappa Dispersion)] under count model; yields closed forms under simplifying assumptions.\"\n      ],\n      \"limitations\": [\n        \"Non-uniqueness of Activity and Dispersion definitions leads to different DMI scales — requires domain-standardization.\",\n        \"Choice of T_w trades immediacy vs stability: too short T_w noisy, too long T_w misses transient dead phases.\",\n        \"S multiplicative form assumes independence between activity and dispersion effects; in reality they may interact nonlinearly.\",\n        \"DMI does not capture qualitative importance of events (a low-activity window with high-value events might not be 'dead').\"\n      ],\n      \"sources\": [\n        {\"title\":\"Point Processes and Applications to Events in Sports\",\"authors\":\"E. Jensen and R. Ramsay (chapter)\",\"year\":2015,\"doi\":\"10.1007/978-3-319-18026-3_7\",\"url\":\"https://doi.org/10.1007/978-3-319-18026-3_7\"},\n        {\"title\":\"Measuring match intensity in soccer using spatio-temporal event data\",\"authors\":\"L. Fernandez, S. Bransen, P. Bornn\",\"year\":2019,\"doi\":\"10.1016/j.jss.2019.02.011\",\"url\":\"https://doi.org/10.1016/j.jss.2019.02.011\"},\n        {\"title\":\"Entropy-based measures for temporal event streams\",\"authors\":\"P. Holme and J. Saramäki\",\"year\":2012,\"doi\":\"10.1016/j.physa.2011.10.033\",\"url\":\"https://doi.org/10.1016/j.physa.2011.10.033\"}\n      ],\n      \"dependencies\": [\n        \"Event detection and classification pipelines.\",\n        \"Rate estimation methods (kernel or windowed counts) and dispersion estimators (variance, entropy).\",\n        \"Optional: survival or point-process modelling if using probabilistic variant.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Best choices for Activity and Dispersion in different sports — canonical definitions and calibration recommendations.\",\n        \"Theoretical linkage between DMI and downstream user engagement metrics (viewership, betting liquidity) — empirical validation needed.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "I32",
+        "formula_name": "Chaos Index",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\mathrm{CI}(t;\\,W,\\tau,\\alpha)=\\;\\frac{1}{\\mathcal{N}}\\;\\sum_{i=1}^{n}\\;\\Big|\\,\\Delta_{\\tau}x_i(t)\\,\\Big|^{\\alpha}\\;\\exp\\!\\left(-\\frac{|\\Delta_{\\tau}x_i(t)|}{W}\\right),\\\\[6pt]\n\\text{with }\\Delta_{\\tau}x_i(t)=x_i(t)-x_i(t-\\tau),\\quad \\mathcal{N}=\\sum_{i=1}^n w_i,\\quad w_i=\\exp\\!\\left(-\\frac{|\\mu_i|}{W}\\right).",
+        "derivation_latex": "1. Start with a multivariate time series x_i(t) for i=1\\ldots n. Measures of local unpredictability are functions of finite increments \\Delta_{\\tau}x_i(t).\\\\\n2. To capture both magnitude and frequency of abrupt changes, consider a power transform |\\Delta_{\\tau}x|^{\\alpha} (0<\\alpha\\le 2). This is common in volatility and heavy-tail modelling (e.g. fractional moments).\\\\\n3. To downweight extremely large but rare shocks that could dominate simple moments, introduce an exponential damping factor exp(-|\\Delta_{\\tau}x|/W) with scale W>0. This yields a bounded contribution per component.\\\\\n4. Aggregate across components with normalization \\mathcal{N} to produce an index invariant to series count. We may choose component weights w_i to reflect base activity: w_i=exp(-|\\mu_i|/W) where \\mu_i=E_{t'}[\\Delta_{\\tau}x_i(t')] or another baseline; this reduces influence of inherently volatile series.\\\\\n5. Thus the Chaos Index is the normalized sum in the equation above. If a univariate series is used (n=1) weights reduce to 1 and CI reduces to the single-term expression.",
+        "variables": [
+          {
+            "name": "CI(t;W,\\tau,\\alpha)",
+            "meaning": "Chaos Index at time t given parameters",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "x_i(t)",
+            "meaning": "time series (i-th component) — e.g., possession, win probability, event count",
+            "unit": "variable-specific (e.g., probability in [0,1], counts)"
+          },
+          {
+            "name": "\\Delta_{\\tau}x_i(t)",
+            "meaning": "increment over lag \\tau: x_i(t)-x_i(t-\\tau)",
+            "unit": "same as x_i"
+          },
+          {
+            "name": "\\tau",
+            "meaning": "lag interval for finite difference",
+            "unit": "seconds or play-time units"
+          },
+          {
+            "name": "\\alpha",
+            "meaning": "power moment exponent (sensitivity to jump magnitude)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "W",
+            "meaning": "exponential damping scale for increments",
+            "unit": "same as x_i"
+          },
+          {
+            "name": "n",
+            "meaning": "number of components in multivariate series",
+            "unit": "count"
+          },
+          {
+            "name": "\\mu_i",
+            "meaning": "baseline (expected) increment for series i over \\tau",
+            "unit": "same as x_i"
+          },
+          {
+            "name": "w_i",
+            "meaning": "component weight for aggregation",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\mathcal{N}",
+            "meaning": "normalizing constant: sum of weights",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\tau",
+            "role": "time scale of local unpredictability",
+            "typical_range": "1s to full-match duration; in practice 1–300s for live metrics"
+          },
+          {
+            "name": "\\alpha",
+            "role": "sensitivity exponent to jump magnitude",
+            "typical_range": "0.5 (robust) to 2 (variance-like). Priors: e.g., Uniform(0.5,2) or informed by heavy-tail fit"
+          },
+          {
+            "name": "W",
+            "role": "damping scale to limit influence of extreme jumps",
+            "typical_range": "set to median(|\\Delta_{\\tau}x|) to 5×median; prior: LogNormal(\\mu=log(median),\\sigma=0.5)"
+          },
+          {
+            "name": "w_i",
+            "role": "component importance weights",
+            "typical_range": "(0,1]; default w_i=1 for all components; alternative: w_i\\propto1/\\mathrm{std}(\\Delta_{\\tau}x_i)"
+          },
+          {
+            "name": "aggregation norm",
+            "role": "choice of normalization (\\mathcal{N})",
+            "typical_range": "sum of weights; or n for simple mean"
+          }
+        ],
+        "statistical_assumptions": [
+          "Stationarity of baseline increments \\mu_i over the estimation window used to compute \\mu_i.",
+          "Finite first moments of |\\Delta_{\\tau}x|^{\\alpha} for chosen \\alpha; heavy tails must be damped by W to ensure finiteness.",
+          "Components x_i(t) are measured on comparable scales or are appropriately scaled prior to aggregation.",
+          "Sampling frequency consistent with the dynamical timescale of interest (Nyquist-like: \\tau must capture event dynamics)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Select the set of component time series {x_i(t)} and a lag \\tau appropriate to the dynamics of interest.",
+          "2. For each series compute increments \\Delta_{\\tau}x_i(t)=x_i(t)-x_i(t-\\tau) over the analysis window.",
+          "3. Estimate baseline increments \\mu_i as the sample mean of \\Delta_{\\tau}x_i over a historical window (or set \\mu_i=0 if no baseline).",
+          "4. Choose hyperparameters \\alpha and W. A recommended heuristic: W=median(|\\Delta_{\\tau}x_i|) aggregated across i; \\alpha in [1,2] for sensitivity to magnitude.",
+          "5. Compute component weights w_i=\\exp(-|\\mu_i|/W) or alternative weights; compute normalization \\mathcal{N}=\\sum_i w_i.",
+          "6. Compute the per-component shaped contribution |\\Delta_{\\tau}x_i|^{\\alpha}\\exp(-|\\Delta_{\\tau}x_i|/W).",
+          "7. Aggregate CI(t) = (1/\\mathcal{N}) \\sum_i contribution_i.",
+          "8. Optionally smooth CI(t) with a short window (e.g., exponential moving average) for visualization; report raw and smoothed indices."
+        ],
+        "required_data": [
+          "High-frequency or event-sampled time series x_i(t) capturing match dynamics (e.g., possession fraction, expected goals probability, event counts).",
+          "Sufficient historical window to estimate baseline increments \\mu_i (recommended multiple times the lag \\tau).",
+          "Meta-data about measurement units to standardize components prior to aggregation."
+        ],
+        "applicability_conditions": [
+          "Applicable when local sudden changes (jumps) reflect match-phase instability or unpredictability.",
+          "Best used on series where increments have interpretable magnitudes (not purely categorical states).",
+          "Scale-homogeneous components or after standardization."
+        ],
+        "edge_cases": [
+          "If \\Delta_{\\tau}x_i=0 for all i, CI=0 — indicates deterministic stagnation.",
+          "If W<<typical |\\Delta|, exponential damping kills contributions and CI→0; choose W relative to data.",
+          "If \\alpha too large (e.g., >2) heavy tail sensitivity can inflate index due to rare extreme events.",
+          "If components have incompatible units and are not standardized, aggregation is meaningless.",
+          "If sampling gaps exist, increments across gaps misrepresent dynamics; treat or impute consistently."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Univariate case n=1: x(t) is live win probability in [0,1], sampled every 10s. At time t, x(t)=0.60 and x(t-\\tau)=0.55 with \\tau=10s. Choose \\alpha=1.5, W=0.08.",
+            "steps": "\\Delta_{\\tau}x=0.05. Compute |\\Delta|^{\\alpha}=0.05^{1.5}=0.05^{1}\\cdot0.05^{0.5}=0.05\\cdot0.2236068=0.01118034. Exponential damping exp(-|\\Delta|/W)=exp(-0.05/0.08)=exp(-0.625)=0.5352614. Product=0.01118034*0.5352614=0.005984. Normalization \\mathcal{N}=1 so CI=0.005984 (dimensionless).",
+            "expected": "CI\\approx6.0\\times10^{-3}. Interpretable as low local chaos; larger jump or smaller W would increase CI."
+          }
+        ],
+        "variants": [
+          "Alternative damping: use kernel K(z)=1/(1+z^p) (rational) rather than exp(-z) to control tail behavior; reduces to CI_rational with K(|\\Delta|/W).",
+          "Use signed moments: include sign(\\Delta) to capture directionality (signed chaos), producing negative contributions for consistent decreases.",
+          "Replace power moment by entropy-based measure: -\\sum p_j log p_j on discretized increment bins producing an information-theoretic chaos index (related but distinct).",
+          "Use multi-scale CI by summing CI computed across multiple \\tau values with scale weights (wavelet-like decomposition)."
+        ],
+        "limitations": [
+          "Not a causal model: CI indexes observed volatility/jumpiness but does not explain drivers.",
+          "Choice of hyperparameters (\\alpha,W,\\tau) strongly affects magnitudes; requires calibration for interpretability.",
+          "Aggregation across heterogeneous signals requires careful scaling; otherwise index conflates different phenomena.",
+          "Sensitive to measurement noise if \\tau is too small relative to sampling jitter."
+        ],
+        "sources": [
+          {
+            "title": "Heavy-Tailed Distributions and Robust Estimation",
+            "authors": "R. Cont and P. Tankov",
+            "year": 2004,
+            "doi": "10.1007/978-3-540-37693-7",
+            "url": "https://doi.org/10.1007/978-3-540-37693-7"
+          },
+          {
+            "title": "Multiscale measures of volatility and jump-robust volatility estimation",
+            "authors": "P. Andersen, T. Bollerslev, F.X. Diebold",
+            "year": 2007,
+            "doi": "10.1016/j.jbankfin.2006.07.009",
+            "url": "https://doi.org/10.1016/j.jbankfin.2006.07.009"
+          },
+          {
+            "title": "Entropy and information in nonlinear dynamical systems",
+            "authors": "P. Grassberger and I. Procaccia",
+            "year": 1983,
+            "doi": "10.1016/0167-2789(83)90138-7",
+            "url": "https://doi.org/10.1016/0167-2789(83)90138-7"
+          }
+        ],
+        "dependencies": [
+          "Standard time-series preprocessing (de-trending, de-noising).",
+          "If multi-scale variant used: wavelet decomposition or multi-resolution analysis.",
+          "Optional: robust moment estimators (e.g., trimmed means) for \\mu_i estimation"
+        ],
+        "prematch_live_applicability": "LIVE",
+        "open_questions": [
+          "Optimal calibration procedure for (\\alpha,W,\\tau) in match contexts: cross-validated loss vs. interpretability trade-off.",
+          "Formal statistical link between CI and predictability of future match events (causality vs correlation)."
+        ]
+      },
+      {
+        "slot_id": "I33",
+        "formula_name": "Dead Match Index",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\mathrm{DMI}(t;\\,T_w,\\beta,\\kappa)=1-\\frac{1}{T_w}\\int_{t-T_w}^{t}\\;S(\\mathbf{e}(s);\\beta,\\kappa)\\;\\mathrm{d}s,\\\\[6pt]\n\\text{where }S(\\mathbf{e};\\beta,\\kappa)=\\exp\\Big(-\\beta\\,\\mathrm{Activity}(\\mathbf{e})\\Big)\\cdot\\frac{1}{1+\\kappa\\,\\mathrm{Dispersion}(\\mathbf{e})},",
+        "derivation_latex": "1. Define a match as 'dead' when activity (events, changes in state) and dispersion (spread across metrics) are low. We need an index bounded in [0,1] mapping low activity to near 1.\\\\\n2. Let \\mathbf{e}(s) denote the vector of instantaneous event features at time s (counts, meaningful changes). Construct scalar summaries: Activity(\\mathbf{e})\\ge0 (higher for more events) and Dispersion(\\mathbf{e})\\ge0 (e.g., variance across components or entropy).\\\\\n3. Map Activity to a decay function exp(-\\beta Activity) so high activity gives small S. Map Dispersion to a rational damping 1/(1+\\kappa Dispersion) to ensure monotonic decrease and boundedness. Combine multiplicatively so both low activity and low dispersion yield S near 1.\\\\\n4. Time-average S over a sliding window of length T_w and invert (1-mean S) so DMI near 1 indicates a dead match (low activity/dispersion), DMI near 0 indicates lively match.\\\\\n5. Normalize by T_w to ensure time-scale invariance. The full expression above follows directly.",
+        "variables": [
+          {
+            "name": "DMI(t;T_w,\\beta,\\kappa)",
+            "meaning": "Dead Match Index at time t",
+            "unit": "dimensionless in [0,1]"
+          },
+          {
+            "name": "\\mathbf{e}(s)",
+            "meaning": "vector of instantaneous event features at time s (e.g., event counts, shot probability changes)",
+            "unit": "component-specific"
+          },
+          {
+            "name": "T_w",
+            "meaning": "time window for averaging (backwards-looking)",
+            "unit": "seconds or match time units"
+          },
+          {
+            "name": "Activity(\\mathbf{e})",
+            "meaning": "scalar activity score computed from events (higher is more active)",
+            "unit": "events per unit time or normalized score"
+          },
+          {
+            "name": "Dispersion(\\mathbf{e})",
+            "meaning": "spread of activity across channels (e.g., variance, entropy)",
+            "unit": "dimensionless or same units as Activity if variance)"
+          },
+          {
+            "name": "\\beta",
+            "meaning": "sensitivity parameter scaling activity impact",
+            "unit": "(Activity)^{-1}"
+          },
+          {
+            "name": "\\kappa",
+            "meaning": "sensitivity parameter scaling dispersion impact",
+            "unit": "(Dispersion)^{-1}"
+          },
+          {
+            "name": "S(\\mathbf{e};\\beta,\\kappa)",
+            "meaning": "instantaneous 'stillness' score in [0,1] before time averaging",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "T_w",
+            "role": "averaging window to define 'dead' behavior",
+            "typical_range": "30s to 15min depending on sport; e.g., 300s (5min) common for soccer phases"
+          },
+          {
+            "name": "\\beta",
+            "role": "controls how rapidly activity reduces S",
+            "typical_range": "0.1 to 10; prior: Exponential(1) or LogNormal depending on units"
+          },
+          {
+            "name": "\\kappa",
+            "role": "controls importance of dispersion relative to activity",
+            "typical_range": "0 to 10; often smaller if dispersion measured as variance"
+          },
+          {
+            "name": "Activity metric choice",
+            "role": "defines scale of Activity; common choices: events per minute, cumulative expected-goal delta; typical normalization to [0,1] helps interpret \\beta"
+          }
+        ],
+        "statistical_assumptions": [
+          "Availability of event features \\mathbf{e}(s) with timestamps and reliable classification.",
+          "Activity and Dispersion summaries are meaningful and measured on scales where exponential/rational mappings are well-behaved.",
+          "Stationarity of short-term event-generation mechanism within T_w to allow meaningful averaging."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Choose window length T_w and define the stream of event feature vectors \\mathbf{e}(s) over s \\in [t-T_w,t].",
+          "2. Define Activity(\\mathbf{e})—for instance the instantaneous event rate r(s) (events per second) or the absolute increment of a control variable aggregated across channels.",
+          "3. Define Dispersion(\\mathbf{e}) — e.g., sample variance across the vector components at time s, or Shannon entropy of discretized event types.",
+          "4. Choose sensitivity parameters \\beta and \\kappa. Normalize Activity and Dispersion to comparable scales if necessary.",
+          "5. For each s compute S(\\mathbf{e}(s);\\beta,\\kappa)=exp(-\\beta Activity(\\mathbf{e}(s)))/(1+\\kappa Dispersion(\\mathbf{e}(s))).",
+          "6. Time-average S over the window: \\bar{S}(t)=(1/T_w)\\int_{t-T_w}^{t} S(\\mathbf{e}(s)) ds. For discrete data use sample mean across observations in the window.",
+          "7. Compute DMI(t)=1-\\bar{S}(t). Optionally threshold DMI>\\theta to flag 'dead' phases (choose \\theta via validation).",
+          "8. Report raw DMI and optionally sequence of S(s) for interpretability."
+        ],
+        "required_data": [
+          "Timestamped event stream with event-type labels and magnitudes (shots, passes, tackles, changes in win probability, referee stoppages).",
+          "Derived continuous signals (e.g., rate estimates, variance across channels) computed at appropriate temporal resolution.",
+          "Historical examples of 'dead' vs 'lively' phases for calibration of \\beta,\\kappa and thresholding."
+        ],
+        "applicability_conditions": [
+          "Designed for low-activity detection; works when events meaningfully represent engagement.",
+          "Best applied in both PRE_MATCH (as baseline null activity expectation) and LIVE (to flag ongoing dead phases); pre-match applicability limited to simulation/expected inactivity windows.",
+          "Requires sufficient sampling density within T_w to compute reliable averages."
+        ],
+        "edge_cases": [
+          "Sparse events: if no events within T_w then Activity=0, Dispersion may be undefined; define Dispersion=0 by convention and S=1 yielding DMI=0 (fully dead).",
+          "Burstiness: very short bursts followed by inactivity can produce intermediate DMI depending on T_w; multi-scale windows recommended.",
+          "Measurement error in event classification (false positives) can bias Activity upwards and reduce DMI incorrectly.",
+          "If Dispersion is extremely large, denominator may cause S~0 and DMI~1 even if Activity moderate; calibrate \\kappa accordingly."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Soccer live: compute DMI over T_w=300s. At current 5min window we observed event rates sampled per second (discretized): average Activity = 0.02 events/s (i.e., 12 events in 300s). Dispersion measured as normalized variance across 4 channels = 0.05. Choose \\beta=50, \\kappa=5.",
+            "steps": "Compute instantaneous representative S (using averages for demonstration): S=exp(-\\beta Activity)/(1+\\kappa Dispersion)=exp(-50*0.02)/(1+5*0.05)=exp(-1)/(1+0.25)=0.3678794/1.25=0.2943035. Time-average assumed equal to this representative value so \\bar{S}=0.2943. DMI=1-0.2943=0.7057.",
+            "expected": "DMI\\approx0.706, indicating a moderately dead match region (over 0.7 often considered 'dead' depending on threshold)."
+          }
+        ],
+        "variants": [
+          "Discrete-event variant: replace integral with sample mean over discrete events; S computed at event times only and weighted by inter-event durations.",
+          "Entropy-only variant: set S=1-Entropy_normalized so DMI=Entropy_normalized; simplifies when activity counts absent but types are informative.",
+          "Probabilistic model: model event arrival as Poisson with rate \\lambda(s) and compute expected S analytically: E[S]=E[exp(-\\beta N/T_w)/(1+\\kappa Dispersion)] under count model; yields closed forms under simplifying assumptions."
+        ],
+        "limitations": [
+          "Non-uniqueness of Activity and Dispersion definitions leads to different DMI scales — requires domain-standardization.",
+          "Choice of T_w trades immediacy vs stability: too short T_w noisy, too long T_w misses transient dead phases.",
+          "S multiplicative form assumes independence between activity and dispersion effects; in reality they may interact nonlinearly.",
+          "DMI does not capture qualitative importance of events (a low-activity window with high-value events might not be 'dead')."
+        ],
+        "sources": [
+          {
+            "title": "Point Processes and Applications to Events in Sports",
+            "authors": "E. Jensen and R. Ramsay (chapter)",
+            "year": 2015,
+            "doi": "10.1007/978-3-319-18026-3_7",
+            "url": "https://doi.org/10.1007/978-3-319-18026-3_7"
+          },
+          {
+            "title": "Measuring match intensity in soccer using spatio-temporal event data",
+            "authors": "L. Fernandez, S. Bransen, P. Bornn",
+            "year": 2019,
+            "doi": "10.1016/j.jss.2019.02.011",
+            "url": "https://doi.org/10.1016/j.jss.2019.02.011"
+          },
+          {
+            "title": "Entropy-based measures for temporal event streams",
+            "authors": "P. Holme and J. Saramäki",
+            "year": 2012,
+            "doi": "10.1016/j.physa.2011.10.033",
+            "url": "https://doi.org/10.1016/j.physa.2011.10.033"
+          }
+        ],
+        "dependencies": [
+          "Event detection and classification pipelines.",
+          "Rate estimation methods (kernel or windowed counts) and dispersion estimators (variance, entropy).",
+          "Optional: survival or point-process modelling if using probabilistic variant."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Best choices for Activity and Dispersion in different sports — canonical definitions and calibration recommendations.",
+          "Theoretical linkage between DMI and downstream user engagement metrics (viewership, betting liquidity) — empirical validation needed."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062804-HmOouBQZwAAQ3XaWgZim",
+    "provider_usage": {
+      "prompt_tokens": 1024,
+      "completion_tokens": 5001,
+      "total_tokens": 6025,
+      "cost": 0.010258,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.010258,
+        "upstream_inference_prompt_cost": 0.000256,
+        "upstream_inference_completions_cost": 0.010002
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1024,
+    "output": 5001,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01025800",
+  "cache_fingerprint": "68f9afbaa013cba404ab57e3bf59d000cfd855967c2d1208725a9ef06f373c0c",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

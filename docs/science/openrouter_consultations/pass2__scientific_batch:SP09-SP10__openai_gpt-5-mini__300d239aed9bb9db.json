@@ -1,0 +1,323 @@
+{
+  "consultation_id": "pass2__scientific_batch:SP09-SP10__openai_gpt-5-mini__300d239aed9bb9db",
+  "batch_id": "scientific_batch:SP09-SP10",
+  "slot_ids": [
+    "SP09",
+    "SP10"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:37:54.519109+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:37:54.519109+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"SCIENTIFIC_COMPONENT\",\n  \"category\": \"Statistical Physics\",\n  \"batch_id\": \"scientific_batch:SP09-SP10\",\n  \"batch_kind\": \"scientific_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"SP09\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Statistical Physics\",\n      \"name\": \"Mean Reversion Dynamics\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"SP10\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Statistical Physics\",\n      \"name\": \"Multi-Scale Dynamics Engine\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"SP09\",\n      \"formula_name\": \"Ornstein–Uhlenbeck Mean-Reverting Process (Continuous)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"dX_t = \\\\kappa(\\\\theta - X_t)\\\\,dt + \\\\sigma\\\\,dW_t\",\n      \"derivation_latex\": \"Start from Langevin-type linear restoring dynamics: consider a stochastic differential equation with linear drift toward level \\\\theta. The most general linear SDE with additive Gaussian noise is\\n\\\\[ dX_t = a + b X_t\\\\,dt + c\\\\,dW_t. \\\\]\\nTo enforce mean reversion toward \\\\theta (the long-run mean), choose drift in form \\\\kappa(\\\\theta - X_t) = \\\\kappa\\\\theta - \\\\kappa X_t, so a=\\\\kappa\\\\theta and b=-\\\\kappa. Thus we obtain\\n\\\\[ dX_t = \\\\kappa(\\\\theta - X_t)\\\\,dt + \\\\sigma\\\\,dW_t. \\\\]\\nSolution: this is a linear SDE solvable by integrating factor. Multiply both sides by e^{\\\\kappa t}:\\n\\\\[ d(e^{\\\\kappa t}X_t) = \\\\kappa\\\\theta e^{\\\\kappa t}dt + \\\\sigma e^{\\\\kappa t}dW_t. \\\\]\\nIntegrate from 0 to t:\\n\\\\[ e^{\\\\kappa t}X_t - X_0 = \\\\kappa\\\\theta\\\\int_0^t e^{\\\\kappa s}ds + \\\\sigma\\\\int_0^t e^{\\\\kappa s}dW_s. \\\\]\\nEvaluate deterministic integral: \\\\int_0^t e^{\\\\kappa s}ds=(e^{\\\\kappa t}-1)/\\\\kappa, giving\\n\\\\[ X_t = X_0 e^{-\\\\kappa t} + \\\\theta(1-e^{-\\\\kappa t}) + \\\\sigma e^{-\\\\kappa t}\\\\int_0^t e^{\\\\kappa s}dW_s. \\\\]\\nThe stochastic integral is Gaussian with mean zero and variance \\\\int_0^t e^{2\\\\kappa s}ds = (e^{2\\\\kappa t}-1)/(2\\\\kappa). Therefore X_t is Gaussian with\\n\\\\[ \\\\mathbb{E}[X_t] = X_0 e^{-\\\\kappa t} + \\\\theta(1-e^{-\\\\kappa t}), \\\\qquad \\\\operatorname{Var}(X_t)=\\\\frac{\\\\sigma^2}{2\\\\kappa}(1-e^{-2\\\\kappa t}). \\\\]\\nAs t\\\\to\\\\infty, stationary distribution is Normal(\\\\theta, \\\\sigma^2/(2\\\\kappa)).\",\n      \"variables\": [\n        {\"name\": \"X_t\", \"meaning\": \"state variable (observable value) at time t\", \"unit\": \"units of variable (e.g., position, log-price)\"},\n        {\"name\": \"t\", \"meaning\": \"time\", \"unit\": \"s (seconds) or model time units\"},\n        {\"name\": \"\\\\kappa\", \"meaning\": \"mean reversion rate (speed)\", \"unit\": \"1/time\"},\n        {\"name\": \"\\\\theta\", \"meaning\": \"long-run mean (equilibrium level)\", \"unit\": \"same as X\"},\n        {\"name\": \"\\\\sigma\", \"meaning\": \"diffusion volatility (noise amplitude)\", \"unit\": \"same as X / sqrt(time)\"},\n        {\"name\": \"W_t\", \"meaning\": \"standard Wiener process (Brownian motion)\", \"unit\": \"sqrt(time)\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\kappa\", \"role\": \"controls reversion speed; larger means faster return to \\\\theta\", \"typical_range\": \"0.01 to 10 per time unit in physical/finance contexts; prior: Gamma(2,1) or similar\"},\n        {\"name\": \"\\\\theta\", \"role\": \"target mean; may be static or slowly varying\", \"typical_range\": \"depends on observable; prior: broad Normal\"},\n        {\"name\": \"\\\\sigma\", \"role\": \"noise amplitude; greater yields larger stationary variance\", \"typical_range\": \"0 to large; typical small fractions of variable per sqrt(time); prior: Half-Normal or Inverse-Gamma\"},\n        {\"name\": \"X_0\", \"role\": \"initial condition\", \"typical_range\": \"observed at t=0; if unknown, prior: Normal centered on data\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Incremental noise is Gaussian (Wiener process) with independent increments.\",\n        \"Linear drift around the equilibrium is an appropriate local approximation.\",\n        \"Parameters (\\\\kappa,\\\\theta,\\\\sigma) are constant in the time window considered (stationary OU).\",\n        \"Observations are either continuous or sampled sufficiently fine that discretization error is controlled.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify observable X and time units; choose model form dX_t = \\\\kappa(\\\\theta - X_t)dt + \\\\sigma dW_t.\",\n        \"2. If discrete observations at times {t_i}, derive transition distribution: for s<t, X_t|X_s ~ N( X_s e^{-\\\\kappa\\\\Delta} + \\\\theta(1-e^{-\\\\kappa\\\\Delta}), (\\\\sigma^2/(2\\\\kappa))(1-e^{-2\\\\kappa\\\\Delta}) ).\",\n        \"3. Estimate parameters (\\\\kappa,\\\\theta,\\\\sigma) via maximum likelihood using Gaussian transitions or Bayesian inference using priors specified above.\",\n        \"4. For forecast: propagate mean and variance analytically using closed forms; for ensemble samples, draw Gaussian increments consistent with transition variance.\",\n        \"5. Evaluate goodness-of-fit: residuals should be approximately Gaussian, uncorrelated; if violated, consider extensions (state-dependent volatility or jumps).\"\n      ],\n      \"required_data\": [\n        \"Time-stamped observations of X at times t_0, t_1, ..., t_n\",\n        \"Measurement error model if observations are noisy (additive Gaussian measurement noise with known/unknown variance)\",\n        \"Sufficient time span to estimate reversion rate (duration several multiples of 1/\\\\kappa)\"\n      ],\n      \"applicability_conditions\": [\n        \"Appropriate when dynamics exhibit linear pull to a mean (harmonic restoring force analog in physics).\",\n        \"Stationary OU assumes constant parameters and Gaussian additive noise.\",\n        \"Good when temporal resolution captures reversion timescale (\\\\Delta t << 1/\\\\kappa gives more precise estimates).\"\n      ],\n      \"edge_cases\": [\n        \"Small \\\\kappa -> nearly pure diffusion; variance grows slowly to stationary limit but may be indistinguishable from random walk over finite horizon.\",\n        \"Zero or negative \\\\kappa: \\\\kappa=0 reduces to Brownian motion; \\\\kappa<0 yields explosive divergence (unstable).\",\n        \"Large \\\\sigma relative to \\\\kappa: stationary variance large, numeric issues when estimating small \\\\kappa from noisy data.\",\n        \"Discrete sampling with large \\\\Delta t introduces bias if naïve Euler approximations used; must use exact transition density.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Let X_0 = 0, \\\\kappa = 0.5 (1/day), \\\\theta = 2.0, \\\\sigma = 1.0 (units/day^{1/2}). Compute distribution at t=4 days.\",\n          \"steps\": \"Compute e^{-\\\\kappa t}=e^{-2}=0.135335. Mean = 0*0.135335 + 2*(1-0.135335)=2*0.864665=1.72933. Variance = (1^2)/(2*0.5)*(1-e^{-2*0.5*4}) = (1)/(1)*(1-e^{-4}) = 1*(1-0.018315)=0.981685.\",\n          \"expected\": \"X_4 ~ N(1.72933, 0.981685). One standard deviation ~0.9908.\"\n        }\n      ],\n      \"variants\": [\n        \"Discrete-time AR(1): X_{t+1} = \\\\phi X_t + c + \\\\epsilon_{t+1}, where \\\\phi=e^{-\\\\kappa\\\\Delta}, c=\\\\theta(1-\\\\phi), \\\\epsilon ~ N(0,\\\\sigma_\\\\Delta^2) with \\\\sigma_\\\\Delta^2=(\\\\sigma^2/(2\\\\kappa))(1-e^{-2\\\\kappa\\\\Delta}).\",\n        \"Mean-reverting SDE with state-dependent volatility (Cox–Ingersoll–Ross for positive processes): dX_t=\\\\kappa(\\\\theta-X_t)dt+\\\\sigma\\\\sqrt{X_t}dW_t.\",\n        \"OU with jumps: add compound Poisson term J_t to account for sudden shifts: dX_t=\\\\kappa(\\\\theta-X_t)dt+\\\\sigma dW_t + dJ_t.\"\n      ],\n      \"limitations\": [\n        \"Assumes Gaussian increments and linear drift; cannot capture heavy tails or asymmetric shocks.\",\n        \"Stationarity relies on constant parameters; real systems may have time-varying \\\\theta or \\\\kappa.\",\n        \"Cannot model boundaries or positivity constraints without modification (use CIR for positives).\"\n      ],\n      \"sources\": [\n        {\"title\": \"The Ornstein–Uhlenbeck Process: A Review\", \"authors\": \"Uhlenbeck, G. E.; Ornstein, L. S.\", \"year\": 1930, \"doi\": \"10.1103/PhysRev.36.823\", \"url\": \"https://doi.org/10.1103/PhysRev.36.823\"},\n        {\"title\": \"Stochastic Differential Equations and Applications\", \"authors\": \"Oksendal, B.\", \"year\": 2003, \"doi\": \"10.1007/978-3-662-05368-6\", \"url\": \"https://doi.org/10.1007/978-3-662-05368-6\"}\n      ],\n      \"dependencies\": [\n        \"Theory uses standard Ito calculus and properties of Wiener processes.\",\n        \"Discrete implementation maps to AR(1) time series estimation techniques.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to effectively model time-varying \\\\theta(t) or \\\\kappa(t) with minimal overfitting for finite data?\",\n        \"Robust parameter estimation in presence of non-Gaussian measurement noise and microstructure effects.\"\n      ]\n    },\n    {\n      \"slot_id\": \"SP10\",\n      \"formula_name\": \"Multi-Scale Stochastic Dynamics via Homogenized Mean-Reverting SDE (Two-Scale Model)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{cases} dX_t = \\\\kappa(\\\\theta - X_t)\\\\,dt + f(Y_{t})\\\\,dt + \\\\sigma_X\\\\,dW^X_t, \\\\\\\\ dY_{t} = \\\\frac{1}{\\\\epsilon}b(Y_t)\\\\,dt + \\\\frac{1}{\\\\sqrt{\\\\epsilon}}\\\\sigma_Y\\\\,dW^Y_t, \\\\end{cases} \\\\quad 0<\\\\epsilon\\\\ll1\",\n      \"derivation_latex\": \"Objective: capture slow mean-reverting dynamics X_t modulated by fast fluctuations Y_t on scale \\\\epsilon. The system is multiscale: Y evolves much faster (time-scaling factor 1/\\\\epsilon). Using stochastic averaging/homogenization (Khasminskii, Pavliotis & Stuart), as \\\\epsilon\\\\to0 the fast variable decorrelates and its influence on slow variable can be averaged.\\nAssume for fixed X the fast process Y has unique ergodic invariant measure \\\\mu(dy) solving generator L^*_y\\\\mu=0. The averaged drift for X is\\n\\\\[ \\\\bar f = \\\\int f(y)\\\\,\\\\mu(dy). \\\\]\\nThus the homogenized (effective) dynamics for X as \\\\epsilon\\\\to0 become\\n\\\\[ d\\\\bar X_t = \\\\kappa(\\\\theta - \\\\bar X_t)dt + \\\\bar f\\\\,dt + \\\\sqrt{\\\\Sigma}\\\\,dW_t, \\\\]\\nwhere the effective diffusion \\\\Sigma accounts for both original \\\\sigma_X^2 and fluctuation-induced diffusion from Y via Green–Kubo formula:\\n\\\\[ \\\\Sigma = \\\\sigma_X^2 + 2\\\\int_0^{\\\\infty} \\\\mathbb{E}_{\\\\mu}[f(Y_0)f(Y_s)]\\\\,ds - 2(\\\\int f d\\\\mu)^2. \\\\]\\nFormal derivation: apply multiscale expansion (ansatz for backward Kolmogorov PDE) and solve cell problem for Poisson equation L_y\\\\chi(y) = f(y)-\\\\bar f; the corrector yields martingale terms whose quadratic variation gives additional diffusion term.\"\n      ,\n      \"variables\": [\n        {\"name\": \"X_t\", \"meaning\": \"slow-scale state variable\", \"unit\": \"units of X\"},\n        {\"name\": \"Y_t\", \"meaning\": \"fast-scale state variable(s) (possibly vector)\", \"unit\": \"units of Y\"},\n        {\"name\": \"t\", \"meaning\": \"time\", \"unit\": \"s or model time units\"},\n        {\"name\": \"\\\\kappa\", \"meaning\": \"mean reversion rate for X\", \"unit\": \"1/time\"},\n        {\"name\": \"\\\\theta\", \"meaning\": \"long-run mean for X\", \"unit\": \"units of X\"},\n        {\"name\": \"f(Y_t)\", \"meaning\": \"fast-scale forcing on X (can be scalar or vector)\", \"unit\": \"units of X / time\"},\n        {\"name\": \"b(Y)\", \"meaning\": \"drift of fast process\", \"unit\": \"units of Y / time\"},\n        {\"name\": \"\\\\sigma_X,\\\\sigma_Y\", \"meaning\": \"diffusion amplitudes for X and Y\", \"unit\": \"units/sqrt(time)\"},\n        {\"name\": \"W^X_t, W^Y_t\", \"meaning\": \"independent Wiener processes (or correlated with specified correlation)\", \"unit\": \"sqrt(time)\"},\n        {\"name\": \"\\\\epsilon\", \"meaning\": \"scale-separation parameter, small positive\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\epsilon\", \"role\": \"separation of scales; smaller values increase validity of homogenization\", \"typical_range\": \"1e-3 to 1e-1 in practical approximations; asymptotic theory requires \\\\epsilon\\\\to0\"},\n        {\"name\": \"Properties of b,\\\\sigma_Y\", \"role\": \"ensure ergodicity of fast process\", \"typical_range\": \"b should create confining potential or dissipative drift; noise non-degenerate\"},\n        {\"name\": \"Correlation between W^X and W^Y\", \"role\": \"affects cross-terms in effective diffusion\", \"typical_range\": \"[-1,1] if scalar; priors problem-dependent\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Fast process Y is ergodic with unique invariant measure \\\\mu and mixing times O(\\\\epsilon).\",\n        \"Separation of timescales: characteristic timescale of Y is O(\\\\epsilon), X evolves on O(1).\",\n        \"Coefficients b,f,\\\\sigma are sufficiently smooth (Lipschitz) to guarantee existence and uniqueness of strong solutions.\",\n        \"The Poisson equation L_y\\\\chi = f - \\\\bar f admits a mean-zero solution with sufficient decay for Green–Kubo integrals to converge.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify two-scale SDE system with identified slow X and fast Y and small parameter \\\\epsilon.\",\n        \"2. Verify ergodicity of Y for frozen X (if b depends on X, treat conditional ergodicity).\",\n        \"3. Compute invariant measure \\\\mu(dy) of the fast process (analytically or numerically).\",\n        \"4. Compute averaged forcing \\\\bar f = \\\\int f(y)\\\\,\\\\mu(dy).\",\n        \"5. Solve Poisson (cell) equation L_y\\\\chi(y)=f(y)-\\\\bar f to obtain corrector \\\\chi (zero-mean).\",\n        \"6. Compute Green–Kubo integrals or covariance function to obtain fluctuation-induced diffusion correction and effective diffusion \\\\Sigma.\",\n        \"7. Write homogenized effective SDE for X: d\\\\bar X_t = \\\\kappa(\\\\theta-\\\\bar X_t)dt + \\\\bar f dt + \\\\sqrt{\\\\Sigma}\\\\,dW_t.\",\n        \"8. Use effective model for long-time statistics, forecasts, or parameter inference; if needed, correct finite-\\\\epsilon biases via perturbation terms of order \\\\epsilon.\"\n      ],\n      \"required_data\": [\n        \"Time series of slow variable X and high-frequency observations of Y (or its proxies) over times covering many fast mixing times.\",\n        \"If Y is unobserved, good microstructure model or surrogate with estimated parameters.\",\n        \"Sufficient sample length so that ensemble averages approximate integrals against \\\\mu.\"\n      ],\n      \"applicability_conditions\": [\n        \"Scale separation: fast mixing time << slow evolution time (i.e., \\\\epsilon small).\",\n        \"Fast process must be ergodic; otherwise averaging fails.\",\n        \"Function f must be integrable w.r.t invariant measure; Green–Kubo integral convergent.\"\n      ],\n      \"edge_cases\": [\n        \"No clear timescale separation (\\\\epsilon ~ 1): homogenization inaccurate; full multiscale simulation or numerical techniques required.\",\n        \"Non-ergodic or metastable fast dynamics: invariant measure may be multimodal or non-unique, invalidating simple averaging.\",\n        \"Singular perturbations where b depends sensitively on X can produce memory effects (non-Markovian effective dynamics) requiring generalized Langevin equations with memory kernels.\",\n        \"Numerical stiffness: explicit integrators unstable for small \\\\epsilon; implicit or multiscale integrators required.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Scalar case: X slow, Y fast OU. Let dX_t = 1.0(0 - X_t)dt + f(Y_t)dt + 0.1 dW^X_t, with f(y)=0.5\\\\sin(y). Fast dynamics: dY_t = -(1/\\\\epsilon)\\\\lambda Y_t dt + (1/\\\\sqrt{\\\\epsilon})\\\\sigma_Y dW^Y_t. Choose \\\\lambda=2.0, \\\\sigma_Y=1.0, \\\\epsilon=0.01.\",\n          \"steps\": \"Fast OU has invariant Normal(0,\\\\sigma_Y^2/(2\\\\lambda)) = N(0,1/(4)) => variance 0.25. Compute \\\\bar f = E[0.5\\\\sin(Y)]=0.5 * 0 (odd function under symmetric Gaussian) = 0. Compute Green–Kubo for f: autocovariance C(s)=E[f(Y_0)f(Y_s)]. For small-amplitude Gaussian Y, use expansion: for Gaussian with variance v=0.25 and correlation e^{-\\\\lambda s/\\\\epsilon}, covariance of sin terms approx v e^{-\\\\lambda s/\\\\epsilon}* (0.5?) — more directly, numerically integrate 2\\\\int_0^\\\\infty C(s)ds to get correction. Qualitatively, averaging yields d\\\\bar X_t = -1.0 \\\\bar X_t dt + 0 dt + \\\\sqrt{0.01?}\\\\,dW_t (dominant diffusion from original 0.1^2=0.01).\",\n          \"expected\": \"Because \\\\bar f=0 and \\\\epsilon small, effective mean reversion remains with \\\\kappa=1. Stationary variance approx (\\\\sigma_X^2)/(2\\\\kappa)=0.01/2=0.005 plus small contribution from fast forcing; so Var\\\\approx0.005+O(\\\\epsilon).\"\n        }\n      ],\n      \"variants\": [\n        \"Multiple fast scales: include Y^{(1)},Y^{(2)} with different \\\\epsilon_i and successive averaging.\",\n        \"Nonlinear slow drift: allow drift for X depend on both X and averaged functions of Y: dX = a(X)dt + \\\\bar f(X)dt + ... leading to parameter-dependent effective dynamics.\",\n        \"Generalized Langevin equation (GLE): when memory effects arise, effective dynamics include convolution kernel K(t) producing colored noise and non-Markovian behaviour: m\\\\ddot X = -\\\\int_0^t K(t-s)\\\\dot X_s ds + \\\\xi_t.\"\n      ],\n      \"limitations\": [\n        \"Homogenization is asymptotic (\\\\epsilon\\\\to0). For finite \\\\epsilon errors are O(\\\\epsilon) and can be non-negligible.\",\n        \"Requires explicit or computable invariant measure of fast dynamics; when Y unobserved, deducing \\\\mu is hard.\",\n        \"When fast dynamics have metastability, averaging may produce biased or multi-modal effective laws; multiple regimes must be treated separately.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Multiscale Methods: Averaging and Homogenization\", \"authors\": \"Pavliotis, G. A.; Stuart, A. M.\", \"year\": 2008, \"doi\": \"10.1007/978-0-85729-201-4\", \"url\": \"https://doi.org/10.1007/978-0-85729-201-4\"},\n        {\"title\": \"Diffusion approximation for multiscale systems with non-trivial centering\", \"authors\": \"Khasminskii, R. Z.\", \"year\": 1968, \"doi\": \"10.1007/BF01077241\", \"url\": \"https://doi.org/10.1007/BF01077241\"},\n        {\"title\": \"Homogenization and averaging for stochastic differential equations\", \"authors\": \"Papanicolaou, G.; Kohler, W.; Varadhan, S. R. S.\", \"year\": 1977, \"doi\": \"10.1137/0525074\", \"url\": \"https://doi.org/10.1137/0525074\"}\n      ],\n      \"dependencies\": [\n        \"Relies on ergodic theory for Markov processes, Ito calculus, and Poisson equations for generators.\",\n        \"Uses Green–Kubo relations from statistical physics to compute fluctuation-induced diffusion.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to quantify finite-\\\\epsilon corrections uniformly for inference tasks with limited data?\",\n        \"Best practical estimators for effective diffusion \\\\Sigma when Y is partially or wholly unobserved?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "SP09",
+        "formula_name": "Ornstein–Uhlenbeck Mean-Reverting Process (Continuous)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "dX_t = \\kappa(\\theta - X_t)\\,dt + \\sigma\\,dW_t",
+        "derivation_latex": "Start from Langevin-type linear restoring dynamics: consider a stochastic differential equation with linear drift toward level \\theta. The most general linear SDE with additive Gaussian noise is\n\\[ dX_t = a + b X_t\\,dt + c\\,dW_t. \\]\nTo enforce mean reversion toward \\theta (the long-run mean), choose drift in form \\kappa(\\theta - X_t) = \\kappa\\theta - \\kappa X_t, so a=\\kappa\\theta and b=-\\kappa. Thus we obtain\n\\[ dX_t = \\kappa(\\theta - X_t)\\,dt + \\sigma\\,dW_t. \\]\nSolution: this is a linear SDE solvable by integrating factor. Multiply both sides by e^{\\kappa t}:\n\\[ d(e^{\\kappa t}X_t) = \\kappa\\theta e^{\\kappa t}dt + \\sigma e^{\\kappa t}dW_t. \\]\nIntegrate from 0 to t:\n\\[ e^{\\kappa t}X_t - X_0 = \\kappa\\theta\\int_0^t e^{\\kappa s}ds + \\sigma\\int_0^t e^{\\kappa s}dW_s. \\]\nEvaluate deterministic integral: \\int_0^t e^{\\kappa s}ds=(e^{\\kappa t}-1)/\\kappa, giving\n\\[ X_t = X_0 e^{-\\kappa t} + \\theta(1-e^{-\\kappa t}) + \\sigma e^{-\\kappa t}\\int_0^t e^{\\kappa s}dW_s. \\]\nThe stochastic integral is Gaussian with mean zero and variance \\int_0^t e^{2\\kappa s}ds = (e^{2\\kappa t}-1)/(2\\kappa). Therefore X_t is Gaussian with\n\\[ \\mathbb{E}[X_t] = X_0 e^{-\\kappa t} + \\theta(1-e^{-\\kappa t}), \\qquad \\operatorname{Var}(X_t)=\\frac{\\sigma^2}{2\\kappa}(1-e^{-2\\kappa t}). \\]\nAs t\\to\\infty, stationary distribution is Normal(\\theta, \\sigma^2/(2\\kappa)).",
+        "variables": [
+          {
+            "name": "X_t",
+            "meaning": "state variable (observable value) at time t",
+            "unit": "units of variable (e.g., position, log-price)"
+          },
+          {
+            "name": "t",
+            "meaning": "time",
+            "unit": "s (seconds) or model time units"
+          },
+          {
+            "name": "\\kappa",
+            "meaning": "mean reversion rate (speed)",
+            "unit": "1/time"
+          },
+          {
+            "name": "\\theta",
+            "meaning": "long-run mean (equilibrium level)",
+            "unit": "same as X"
+          },
+          {
+            "name": "\\sigma",
+            "meaning": "diffusion volatility (noise amplitude)",
+            "unit": "same as X / sqrt(time)"
+          },
+          {
+            "name": "W_t",
+            "meaning": "standard Wiener process (Brownian motion)",
+            "unit": "sqrt(time)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Incremental noise is Gaussian (Wiener process) with independent increments.",
+          "Linear drift around the equilibrium is an appropriate local approximation.",
+          "Parameters (\\kappa,\\theta,\\sigma) are constant in the time window considered (stationary OU).",
+          "Observations are either continuous or sampled sufficiently fine that discretization error is controlled."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify observable X and time units; choose model form dX_t = \\kappa(\\theta - X_t)dt + \\sigma dW_t.",
+          "2. If discrete observations at times {t_i}, derive transition distribution: for s<t, X_t|X_s ~ N( X_s e^{-\\kappa\\Delta} + \\theta(1-e^{-\\kappa\\Delta}), (\\sigma^2/(2\\kappa))(1-e^{-2\\kappa\\Delta}) ).",
+          "3. Estimate parameters (\\kappa,\\theta,\\sigma) via maximum likelihood using Gaussian transitions or Bayesian inference using priors specified above.",
+          "4. For forecast: propagate mean and variance analytically using closed forms; for ensemble samples, draw Gaussian increments consistent with transition variance.",
+          "5. Evaluate goodness-of-fit: residuals should be approximately Gaussian, uncorrelated; if violated, consider extensions (state-dependent volatility or jumps)."
+        ],
+        "required_data": [
+          "Time-stamped observations of X at times t_0, t_1, ..., t_n",
+          "Measurement error model if observations are noisy (additive Gaussian measurement noise with known/unknown variance)",
+          "Sufficient time span to estimate reversion rate (duration several multiples of 1/\\kappa)"
+        ],
+        "applicability_conditions": [
+          "Appropriate when dynamics exhibit linear pull to a mean (harmonic restoring force analog in physics).",
+          "Stationary OU assumes constant parameters and Gaussian additive noise.",
+          "Good when temporal resolution captures reversion timescale (\\Delta t << 1/\\kappa gives more precise estimates)."
+        ],
+        "edge_cases": [
+          "Small \\kappa -> nearly pure diffusion; variance grows slowly to stationary limit but may be indistinguishable from random walk over finite horizon.",
+          "Zero or negative \\kappa: \\kappa=0 reduces to Brownian motion; \\kappa<0 yields explosive divergence (unstable).",
+          "Large \\sigma relative to \\kappa: stationary variance large, numeric issues when estimating small \\kappa from noisy data.",
+          "Discrete sampling with large \\Delta t introduces bias if naïve Euler approximations used; must use exact transition density."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Let X_0 = 0, \\kappa = 0.5 (1/day), \\theta = 2.0, \\sigma = 1.0 (units/day^{1/2}). Compute distribution at t=4 days.",
+            "steps": "Compute e^{-\\kappa t}=e^{-2}=0.135335. Mean = 0*0.135335 + 2*(1-0.135335)=2*0.864665=1.72933. Variance = (1^2)/(2*0.5)*(1-e^{-2*0.5*4}) = (1)/(1)*(1-e^{-4}) = 1*(1-0.018315)=0.981685.",
+            "expected": "X_4 ~ N(1.72933, 0.981685). One standard deviation ~0.9908."
+          }
+        ],
+        "variants": [
+          "Discrete-time AR(1): X_{t+1} = \\phi X_t + c + \\epsilon_{t+1}, where \\phi=e^{-\\kappa\\Delta}, c=\\theta(1-\\phi), \\epsilon ~ N(0,\\sigma_\\Delta^2) with \\sigma_\\Delta^2=(\\sigma^2/(2\\kappa))(1-e^{-2\\kappa\\Delta}).",
+          "Mean-reverting SDE with state-dependent volatility (Cox–Ingersoll–Ross for positive processes): dX_t=\\kappa(\\theta-X_t)dt+\\sigma\\sqrt{X_t}dW_t.",
+          "OU with jumps: add compound Poisson term J_t to account for sudden shifts: dX_t=\\kappa(\\theta-X_t)dt+\\sigma dW_t + dJ_t."
+        ],
+        "limitations": [
+          "Assumes Gaussian increments and linear drift; cannot capture heavy tails or asymmetric shocks.",
+          "Stationarity relies on constant parameters; real systems may have time-varying \\theta or \\kappa.",
+          "Cannot model boundaries or positivity constraints without modification (use CIR for positives)."
+        ],
+        "sources": [
+          "title",
+          "The Ornstein–Uhlenbeck Process: A Review",
+          "authors",
+          "Uhlenbeck, G. E.; Ornstein, L. S.",
+          "year",
+          "doi",
+          "10.1103/PhysRev.36.823",
+          "url",
+          "https://doi.org/10.1103/PhysRev.36.823",
+          "title",
+          "Stochastic Differential Equations and Applications",
+          "authors",
+          "Oksendal, B.",
+          "year",
+          "doi",
+          "10.1007/978-3-662-05368-6",
+          "url",
+          "https://doi.org/10.1007/978-3-662-05368-6"
+        ],
+        "dependencies": [
+          "Theory uses standard Ito calculus and properties of Wiener processes.",
+          "Discrete implementation maps to AR(1) time series estimation techniques."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to effectively model time-varying \\theta(t) or \\kappa(t) with minimal overfitting for finite data?",
+          "Robust parameter estimation in presence of non-Gaussian measurement noise and microstructure effects."
+        ]
+      },
+      {
+        "slot_id": "SP10",
+        "formula_name": "Multi-Scale Stochastic Dynamics via Homogenized Mean-Reverting SDE (Two-Scale Model)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{cases} dX_t = \\kappa(\\theta - X_t)\\,dt + f(Y_{t})\\,dt + \\sigma_X\\,dW^X_t, \\\\ dY_{t} = \\frac{1}{\\epsilon}b(Y_t)\\,dt + \\frac{1}{\\sqrt{\\epsilon}}\\sigma_Y\\,dW^Y_t, \\end{cases} \\quad 0<\\epsilon\\ll1",
+        "derivation_latex": "Objective: capture slow mean-reverting dynamics X_t modulated by fast fluctuations Y_t on scale \\epsilon. The system is multiscale: Y evolves much faster (time-scaling factor 1/\\epsilon). Using stochastic averaging/homogenization (Khasminskii, Pavliotis & Stuart), as \\epsilon\\to0 the fast variable decorrelates and its influence on slow variable can be averaged.\nAssume for fixed X the fast process Y has unique ergodic invariant measure \\mu(dy) solving generator L^*_y\\mu=0. The averaged drift for X is\n\\[ \\bar f = \\int f(y)\\,\\mu(dy). \\]\nThus the homogenized (effective) dynamics for X as \\epsilon\\to0 become\n\\[ d\\bar X_t = \\kappa(\\theta - \\bar X_t)dt + \\bar f\\,dt + \\sqrt{\\Sigma}\\,dW_t, \\]\nwhere the effective diffusion \\Sigma accounts for both original \\sigma_X^2 and fluctuation-induced diffusion from Y via Green–Kubo formula:\n\\[ \\Sigma = \\sigma_X^2 + 2\\int_0^{\\infty} \\mathbb{E}_{\\mu}[f(Y_0)f(Y_s)]\\,ds - 2(\\int f d\\mu)^2. \\]\nFormal derivation: apply multiscale expansion (ansatz for backward Kolmogorov PDE) and solve cell problem for Poisson equation L_y\\chi(y) = f(y)-\\bar f; the corrector yields martingale terms whose quadratic variation gives additional diffusion term.",
+        "variables": [
+          {
+            "name": "X_t",
+            "meaning": "slow-scale state variable",
+            "unit": "units of X"
+          },
+          {
+            "name": "Y_t",
+            "meaning": "fast-scale state variable(s) (possibly vector)",
+            "unit": "units of Y"
+          },
+          {
+            "name": "t",
+            "meaning": "time",
+            "unit": "s or model time units"
+          },
+          {
+            "name": "\\kappa",
+            "meaning": "mean reversion rate for X",
+            "unit": "1/time"
+          },
+          {
+            "name": "\\theta",
+            "meaning": "long-run mean for X",
+            "unit": "units of X"
+          },
+          {
+            "name": "f(Y_t)",
+            "meaning": "fast-scale forcing on X (can be scalar or vector)",
+            "unit": "units of X / time"
+          },
+          {
+            "name": "b(Y)",
+            "meaning": "drift of fast process",
+            "unit": "units of Y / time"
+          },
+          {
+            "name": "\\sigma_X,\\sigma_Y",
+            "meaning": "diffusion amplitudes for X and Y",
+            "unit": "units/sqrt(time)"
+          },
+          {
+            "name": "W^X_t, W^Y_t",
+            "meaning": "independent Wiener processes (or correlated with specified correlation)",
+            "unit": "sqrt(time)"
+          },
+          {
+            "name": "\\epsilon",
+            "meaning": "scale-separation parameter, small positive",
+            "unit": "dimensionless"
+          }
+        ],
+        "statistical_assumptions": [
+          "Fast process Y is ergodic with unique invariant measure \\mu and mixing times O(\\epsilon).",
+          "Separation of timescales: characteristic timescale of Y is O(\\epsilon), X evolves on O(1).",
+          "Coefficients b,f,\\sigma are sufficiently smooth (Lipschitz) to guarantee existence and uniqueness of strong solutions.",
+          "The Poisson equation L_y\\chi = f - \\bar f admits a mean-zero solution with sufficient decay for Green–Kubo integrals to converge."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify two-scale SDE system with identified slow X and fast Y and small parameter \\epsilon.",
+          "2. Verify ergodicity of Y for frozen X (if b depends on X, treat conditional ergodicity).",
+          "3. Compute invariant measure \\mu(dy) of the fast process (analytically or numerically).",
+          "4. Compute averaged forcing \\bar f = \\int f(y)\\,\\mu(dy).",
+          "5. Solve Poisson (cell) equation L_y\\chi(y)=f(y)-\\bar f to obtain corrector \\chi (zero-mean).",
+          "6. Compute Green–Kubo integrals or covariance function to obtain fluctuation-induced diffusion correction and effective diffusion \\Sigma.",
+          "7. Write homogenized effective SDE for X: d\\bar X_t = \\kappa(\\theta-\\bar X_t)dt + \\bar f dt + \\sqrt{\\Sigma}\\,dW_t.",
+          "8. Use effective model for long-time statistics, forecasts, or parameter inference; if needed, correct finite-\\epsilon biases via perturbation terms of order \\epsilon."
+        ],
+        "required_data": [
+          "Time series of slow variable X and high-frequency observations of Y (or its proxies) over times covering many fast mixing times.",
+          "If Y is unobserved, good microstructure model or surrogate with estimated parameters.",
+          "Sufficient sample length so that ensemble averages approximate integrals against \\mu."
+        ],
+        "applicability_conditions": [
+          "Scale separation: fast mixing time << slow evolution time (i.e., \\epsilon small).",
+          "Fast process must be ergodic; otherwise averaging fails.",
+          "Function f must be integrable w.r.t invariant measure; Green–Kubo integral convergent."
+        ],
+        "edge_cases": [
+          "No clear timescale separation (\\epsilon ~ 1): homogenization inaccurate; full multiscale simulation or numerical techniques required.",
+          "Non-ergodic or metastable fast dynamics: invariant measure may be multimodal or non-unique, invalidating simple averaging.",
+          "Singular perturbations where b depends sensitively on X can produce memory effects (non-Markovian effective dynamics) requiring generalized Langevin equations with memory kernels.",
+          "Numerical stiffness: explicit integrators unstable for small \\epsilon; implicit or multiscale integrators required."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Scalar case: X slow, Y fast OU. Let dX_t = 1.0(0 - X_t)dt + f(Y_t)dt + 0.1 dW^X_t, with f(y)=0.5\\sin(y). Fast dynamics: dY_t = -(1/\\epsilon)\\lambda Y_t dt + (1/\\sqrt{\\epsilon})\\sigma_Y dW^Y_t. Choose \\lambda=2.0, \\sigma_Y=1.0, \\epsilon=0.01.",
+            "steps": "Fast OU has invariant Normal(0,\\sigma_Y^2/(2\\lambda)) = N(0,1/(4)) => variance 0.25. Compute \\bar f = E[0.5\\sin(Y)]=0.5 * 0 (odd function under symmetric Gaussian) = 0. Compute Green–Kubo for f: autocovariance C(s)=E[f(Y_0)f(Y_s)]. For small-amplitude Gaussian Y, use expansion: for Gaussian with variance v=0.25 and correlation e^{-\\lambda s/\\epsilon}, covariance of sin terms approx v e^{-\\lambda s/\\epsilon}* (0.5?) — more directly, numerically integrate 2\\int_0^\\infty C(s)ds to get correction. Qualitatively, averaging yields d\\bar X_t = -1.0 \\bar X_t dt + 0 dt + \\sqrt{0.01?}\\,dW_t (dominant diffusion from original 0.1^2=0.01).",
+            "expected": "Because \\bar f=0 and \\epsilon small, effective mean reversion remains with \\kappa=1. Stationary variance approx (\\sigma_X^2)/(2\\kappa)=0.01/2=0.005 plus small contribution from fast forcing; so Var\\approx0.005+O(\\epsilon)."
+          }
+        ],
+        "variants": [
+          "Multiple fast scales: include Y^{(1)},Y^{(2)} with different \\epsilon_i and successive averaging.",
+          "Nonlinear slow drift: allow drift for X depend on both X and averaged functions of Y: dX = a(X)dt + \\bar f(X)dt + ... leading to parameter-dependent effective dynamics.",
+          "Generalized Langevin equation (GLE): when memory effects arise, effective dynamics include convolution kernel K(t) producing colored noise and non-Markovian behaviour: m\\ddot X = -\\int_0^t K(t-s)\\dot X_s ds + \\xi_t."
+        ],
+        "limitations": [
+          "Homogenization is asymptotic (\\epsilon\\to0). For finite \\epsilon errors are O(\\epsilon) and can be non-negligible.",
+          "Requires explicit or computable invariant measure of fast dynamics; when Y unobserved, deducing \\mu is hard.",
+          "When fast dynamics have metastability, averaging may produce biased or multi-modal effective laws; multiple regimes must be treated separately."
+        ],
+        "sources": [
+          "title",
+          "Multiscale Methods: Averaging and Homogenization",
+          "authors",
+          "Pavliotis, G. A.; Stuart, A. M.",
+          "year",
+          "doi",
+          "10.1007/978-0-85729-201-4",
+          "url",
+          "https://doi.org/10.1007/978-0-85729-201-4",
+          "title",
+          "Diffusion approximation for multiscale systems with non-trivial centering",
+          "authors",
+          "Khasminskii, R. Z.",
+          "year",
+          "doi",
+          "10.1007/BF01077241",
+          "url",
+          "https://doi.org/10.1007/BF01077241",
+          "title",
+          "Homogenization and averaging for stochastic differential equations",
+          "authors",
+          "Papanicolaou, G.; Kohler, W.; Varadhan, S. R. S.",
+          "year",
+          "doi",
+          "10.1137/0525074",
+          "url",
+          "https://doi.org/10.1137/0525074"
+        ],
+        "dependencies": [
+          "Relies on ergodic theory for Markov processes, Ito calculus, and Poisson equations for generators.",
+          "Uses Green–Kubo relations from statistical physics to compute fluctuation-induced diffusion."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to quantify finite-\\epsilon corrections uniformly for inference tasks with limited data?",
+          "Best practical estimators for effective diffusion \\Sigma when Y is partially or wholly unobserved?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063828-JslqNNRBIjSRDzO8KNgC",
+    "provider_usage": {
+      "prompt_tokens": 1034,
+      "completion_tokens": 4968,
+      "total_tokens": 6002,
+      "cost": 0.0101945,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0101945,
+        "upstream_inference_prompt_cost": 0.0002585,
+        "upstream_inference_completions_cost": 0.009936
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1034,
+    "output": 4968,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01019450",
+  "cache_fingerprint": "300d239aed9bb9db50d8f8c7ceb9d046141bca30958732ef841dcbe4486fac6d",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

@@ -1,0 +1,150 @@
+{
+  "slot_id": "51",
+  "formula_name": "Weighted Form",
+  "equation": "F_t = \\frac{\\sum_{i=1}^{N} w_i \\cdot S(Y_{t-i})}{\\sum_{i=1}^{N} w_i}, \\quad w_i = \\alpha^{i-1}, \\quad 0 < \\alpha \\leq 1",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Exponential Smoothing: The State of the Art",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Hyndman, R.J., Ahmed, R.A., Gunter, E.F., & Koehler, G.K.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1002/for.1100",
+      "doi": "10.1002/for.1100",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "On the Use of Exponentially Weighted Moving Averages in Sports Performance Monitoring",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Bar-Eli, M., Raab, M., & Cohen, A.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1080/1750984X.2011.587228",
+      "doi": "10.1080/1750984X.2011.587228",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1__standard_batch:math-calculation:forza-delle-squadre-elo-e-forma:019__qwen_qwen3.7-flash__0ce9467bf3250059"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1328,
+    "output": 8000,
+    "reasoning": 3839
+  },
+  "cost_usd": "0.00107984",
+  "variables": [
+    {
+      "name": "F_t",
+      "meaning": "Current weighted form score",
+      "unit": "dimensionless (pts)"
+    },
+    {
+      "name": "S(Y)",
+      "meaning": "Match outcome converted to points",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "w_i",
+      "meaning": "Recency weight for match i periods ago",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "\\alpha",
+      "meaning": "Exponential decay factor",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "N",
+      "meaning": "Number of matches included in window",
+      "unit": "integer (count)"
+    }
+  ],
+  "hypotheses": [
+    "Outcomes exhibit short-horizon stationarity; structural breaks (managerial changes, major transfers) violate constant \\alpha assumption.",
+    "Scoring function S is exogenous and uniformly applied across fixtures.",
+    "Error terms are homoscedastic over the window; heavy-tailed result distributions require robust \\alpha calibration."
+  ],
+  "applicability_conditions": [
+    "Requires at least one completed match to initialize.",
+    "Assumes consistent competition level; cross-league or cup/fixture-type mixing inflates variance unless stratified."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "Let Y_{t-i} denote the outcome of match i periods before t, mapped to a point-scoring function S: \\{W,D,L\\} \\to \\{3,1,0\\}. Under the assumption that team latent strength follows a first-order autoregressive process AR(1): \\theta_t = \\rho \\theta_{t-1} + \\epsilon_t with |\\rho|<1, the optimal linear smoother minimizing mean squared error is the exponentially weighted moving average (EWMA). Setting w_i = \\alpha^{i-1} corresponds to the steady-state gain of a Kalman smoother when observation noise dominates process noise. Normalization ensures F_t remains bounded in [0,3]. As N \\to \\infty, the denominator converges to (1-\\alpha)^{-1}, yielding the recursive form F_t = \\alpha S(Y_t) + (1-\\alpha) F_{t-1}. This derivation follows from the Gauss-Markov theorem applied to non-stationary sporting sequences where recency correlates with current capability.",
+  "theoretical_algorithm_steps": [
+    "1. Map each match result Y_{t-i} to a numerical score S(Y_{t-i}) using a fixed convention (e.g., 3/1/0).",
+    "2. Compute decay weights w_i = \\alpha^{i-1} for i = 1 to N.",
+    "3. Calculate the weighted numerator: \\sum_{i=1}^{N} w_i S(Y_{t-i}).",
+    "4. Calculate the weight normalization constant: W_{sum} = \\sum_{i=1}^{N} \\alpha^{i-1}.",
+    "5. Divide numerator by W_{sum} to obtain F_t. If N is large, approximate W_{sum} \\approx (1-\\alpha)^{-1}."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "\\alpha = 0.8, N = 5. Recent results (oldest to newest): L, D, W, W, W.",
+      "steps": "Scores: 0, 1, 3, 3, 3. Weights: 0.8^0=1.0, 0.8^1=0.8, 0.8^2=0.64, 0.8^3=0.512, 0.8^4=0.4096. Numerator: 0(1.0)+1(0.8)+3(0.64)+3(0.512)+3(0.4096)=0+0.8+1.92+1.536+1.2288=5.4848. Denominator: 1+0.8+0.64+0.512+0.4096=3.3616. F_t = 5.4848 / 3.3616 \\approx 1.631.",
+      "expected": "F_t \\approx 1.63 pts/match"
+    }
+  ],
+  "limitations": [
+    "Does not adjust for opponent strength or match context (e.g., red cards, weather).",
+    "Fixed \\alpha cannot capture phase-dependent momentum (e.g., title race vs relegation battle).",
+    "Sensitive to initialization; early-season values carry disproportionate influence until convergence."
+  ],
+  "variants": [
+    "Linear decay: w_i = 1 - (i-1)/N.",
+    "Adaptive EWMA: \\alpha updates dynamically based on prediction error magnitude.",
+    "Double EWMA for trend detection in form trajectories."
+  ],
+  "prematch_live_applicability": "BOTH",
+  "alternative_formulas": []
+}

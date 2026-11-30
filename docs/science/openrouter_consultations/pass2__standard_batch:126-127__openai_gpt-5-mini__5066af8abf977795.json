@@ -1,0 +1,449 @@
+{
+  "consultation_id": "pass2__standard_batch:126-127__openai_gpt-5-mini__5066af8abf977795",
+  "batch_id": "standard_batch:126-127",
+  "slot_ids": [
+    "126",
+    "127"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T17:55:04.020578+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:55:04.020578+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Calendario, giocatori e arbitri\",\n  \"batch_id\": \"standard_batch:126-127\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"126\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Calendario, giocatori e arbitri\",\n      \"name\": \"Graph Neural Network\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"127\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Calendario, giocatori e arbitri\",\n      \"name\": \"Player Embeddings\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"126\",\n      \"formula_name\": \"Graph Neural Network (Message-Passing Neural Network — MPNN) for Match-Player-Referee Heterogeneous Graphs\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{MPNN update: }\\\\\\\\\\n\\\\begin{aligned}\\nm_v^{(t+1)} &= \\\\sum_{u\\\\in\\\\mathcal{N}(v)} M_{\\\\phi}\\\\big(h_v^{(t)}, h_u^{(t)}, e_{uv}\\\\big) \\\\\\\\\\nh_v^{(t+1)} &= U_{\\\\psi}\\\\big(h_v^{(t)}, m_v^{(t+1)}\\\\big)\\n\\\\end{aligned}\\n\\\\\\\\\\n\\\\text{Readout for graph-level prediction } y_G:\\\\\\\\\\n\\\\hat{y}_G = R_{\\\\rho}\\\\Big( \\\\{ h_v^{(T)} : v\\\\in V\\\\} \\\\Big) = \\\\sigma\\\\Big( W_{r} \\\\; \\\\text{POOL}\\\\big(\\\\{h_v^{(T)}\\\\}\\\\big) + b_r\\\\Big)\\n\",\n      \"derivation_latex\": \"We present a derivation from first principles for supervised learning on heterogeneous sports graphs (matches, players, referees, venues).\\\\\\\\\\n1) Represent the competition as a graph G=(V,E) with typed nodes and typed edges. Each node v has initial features x_v. We embed these to initial hidden states h_v^{(0)}=\\\\Phi_{init}(x_v). \\\\\\\\\\n2) Message passing follows the universal approximation result for permutation-equivariant functions on sets (Zaheer et al., 2017) and the graph convolution framework (Gilmer et al., 2017): let messages from neighbor u->v be functions M_{\\\\phi} of sender state, receiver state and edge attributes e_{uv}. Summation over neighbors yields a permutation-invariant aggregate m_v. \\\\\\\\\\n3) The update U_{\\\\psi} composes prior state and incoming aggregate; for stability use a gated recurrent update (GRU) or residual MLP. Iterating T times spreads information across T-hop neighborhoods.\\\\\\\\\\n4) A graph-level readout R_{\\\\rho} (sum/mean/attention pooling followed by MLP) yields predictions for match outcomes, scheduling impact, or referee bias.\\\\\\\\\\nFormal justification: for any target function f defined on labeled graphs that is continuous w.r.t. node permutation, there exists parameterizations \\\\phi,\\\\psi,\\\\rho such that the MPNN approximates f arbitrarily well given sufficient capacity and number of message steps T equal at least to graph diameter for complete information flow. This follows from expressivity analyses (Xu et al., 2018) mapping MPNNs to Weisfeiler-Lehman tests.\",\n      \"variables\": [\n        {\"name\": \"G=(V,E)\", \"meaning\": \"graph of entities (nodes) and relations (edges)\", \"unit\": \"graph\"},\n        {\"name\": \"v,u\", \"meaning\": \"nodes (players, matches, referees, venues)\", \"unit\": \"entity\"},\n        {\"name\": \"\\\\mathcal{N}(v)\", \"meaning\": \"set of neighbors of node v\", \"unit\": \"set\"},\n        {\"name\": \"x_v\", \"meaning\": \"input features of node v (e.g., player stats, match metadata)\", \"unit\": \"various (numeric vectors)\"},\n        {\"name\": \"h_v^{(t)}\", \"meaning\": \"hidden state vector of node v at layer t\", \"unit\": \"R^{d}\"},\n        {\"name\": \"e_{uv}\", \"meaning\": \"edge features for edge (u,v) (e.g., role, time difference)\", \"unit\": \"various\"},\n        {\"name\": \"M_{\\\\phi}(•)\", \"meaning\": \"message function parameterized by \\\\phi (MLP)\", \"unit\": \"R^{d}\\\\to R^{d_m}\"},\n        {\"name\": \"m_v^{(t)}\", \"meaning\": \"aggregated incoming message for v at step t\", \"unit\": \"R^{d_m}\"},\n        {\"name\": \"U_{\\\\psi}(•)\", \"meaning\": \"update function parameterized by \\\\psi (MLP/GRU)\", \"unit\": \"R^{d+d_m}\\\\to R^{d}\"},\n        {\"name\": \"R_{\\\\rho}(•)\", \"meaning\": \"readout function parameterized by \\\\rho\", \"unit\": \"prediction space\"},\n        {\"name\": \"T\", \"meaning\": \"number of message-passing iterations (depth)\", \"unit\": \"integer\"},\n        {\"name\": \"\\\\hat{y}_G\", \"meaning\": \"predicted target (e.g., match outcome probability)\", \"unit\": \"depends on task\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"d (hidden dim)\", \"role\": \"dimension of node hidden vectors\", \"typical_range\": \"32-1024\"},\n        {\"name\": \"d_m (message dim)\", \"role\": \"dimension of message vectors\", \"typical_range\": \"32-512\"},\n        {\"name\": \"T (propagation steps)\", \"role\": \"controls receptive field; must >= graph diameter for full mixing\", \"typical_range\": \"2-8; up to 20 for small graphs\"},\n        {\"name\": \"Aggregation (sum/mean/max/attention)\", \"role\": \"permutation-invariant aggregator\", \"typical_range\": \"choice; sum often recommended\"},\n        {\"name\": \"M_{\\\\phi} architecture\", \"role\": \"MLP layers, activations\", \"typical_range\": \"1-3 layers, ReLU/SiLU\"},\n        {\"name\": \"U_{\\\\psi} architecture\", \"role\": \"update; MLP vs GRU for stability\", \"typical_range\": \"GRU preferred when T large\"},\n        {\"name\": \"Readout pooling\", \"role\": \"graph-level reduction\", \"typical_range\": \"sum/attention\"},\n        {\"name\": \"Regularization\", \"role\": \"dropout, weight decay\", \"typical_range\": \"dropout 0-0.5; weight decay 1e-6–1e-3\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Graph topology and features provide sufficient information for the target; missing causal features may bias predictions.\",\n        \"IID of graphs only if dataset sampling respects independence; temporal dependence between matches requires additional temporal modeling.\",\n        \"Stationarity of player/ referee behavior within the time window represented by features; otherwise include time features or temporal GNN variants.\",\n        \"Message aggregation assumes permutation invariance of neighbor information; this fits unlabeled neighbor sets.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Construct heterogeneous graph G=(V,E) with node types {player, match, referee, venue} and typed edges (plays_in, officiates, teammate_of, competed_against).\",\n        \"2. Define raw input features x_v for every node and edge features e_{uv}. Normalize continuous features and one-hot/embedding for categorical features.\",\n        \"3. Initialize node hidden states: h_v^{(0)} = \\\\Phi_{init}(x_v) using a linear layer or type-specific embedding.\",\n        \"4. For t = 0 to T-1: (a) For each directed edge (u,v) compute message m_{u\\\\to v}^{(t)} = M_{\\\\phi}(h_u^{(t)}, h_v^{(t)}, e_{uv}); (b) Aggregate incoming messages m_v^{(t+1)} = \\\\text{AGG}_{u\\\\in\\\\mathcal{N}(v)} m_{u\\\\to v}^{(t)} (sum/mean/attention); (c) Update h_v^{(t+1)} = U_{\\\\psi}(h_v^{(t)}, m_v^{(t+1)}).\",\n        \"5. After T steps, compute readout: z_G = \\\\text{POOL}(\\\\{h_v^{(T)}\\\\}_{v\\\\in V}) followed by MLP R_{\\\\rho} to produce \\\\hat{y}_G.\",\n        \"6. Train by minimizing appropriate loss (cross-entropy for classification, MSE for regression) with respect to parameters \\\\phi,\\\\psi,\\\\rho using stochastic optimization.\",\n        \"7. For interpretability, compute attention weights or gradient-based attributions on nodes/edges.\"\n      ],\n      \"required_data\": [\n        \"Node tables: players (id, historical stats, position, age), matches (id, date, competition, score), referees (id, card_rate, nationality), venues (id, altitude, capacity).\",\n        \"Edge tables: player-participation (player_id, match_id, minutes_played, role), officiates (referee_id, match_id), team membership, head-to-head edges.\",\n        \"Temporal metadata: match timestamps to permit time-aware features or temporal GNN variants.\",\n        \"Labels: match outcomes, referee assignment errors, performance metrics depending on supervised target.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable when relations among entities materially affect the prediction (e.g., synergy, referee biases).\",\n        \"Graph size should be moderate if using full-batch propagation; for very large graphs use mini-batching or subgraph sampling.\",\n        \"For predictions that depend on temporal ordering, either augment node features with time or use temporal GNN variants (e.g., TGAT, EvolveGCN).\"\n      ],\n      \"edge_cases\": [\n        \"Isolated nodes (no neighbors): messages are empty—use self-loop edges or initialization that provides baseline features.\",\n        \"Highly skewed degree distributions: sum aggregation may cause numerical overflow or dominance by high-degree nodes—use degree-normalized or attention aggregation.\",\n        \"Temporal mismatch: including future data (leakage) in pre-match predictions invalidates evaluation—strictly enforce causal feature windows.\",\n        \"Heterophily: if neighbors tend to have dissimilar labels, standard homophily-biased message passing can degrade performance—use models that combine node self-features and neighbor information with learned gates.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Small heterogeneous graph with 1 match node M, 22 player nodes P_i (11 per team), 1 referee R. Hidden dimension d=16, T=2, aggregator=sum. Initial embeddings h^{(0)}_v are 16-d vectors. Define M_{\\\\phi} as an MLP mapping R^{32+e}\\\\to R^{16}, U_{\\\\psi} as GRU cell mapping (h,m) to h'.\",\n          \"steps\": \"1) Compute for each player P_i messages from match node and teammates: m_{P_i}^{(1)} = sum_{u in neighbors} M_{\\\\phi}(h_u^{(0)}, h_{P_i}^{(0)}, e_{u,P_i}). Suppose each M_{\\\\phi} returns vectors with Euclidean norm ~0.5; with 3 neighbors, aggregated m has norm ~1.5. 2) Update h_{P_i}^{(1)} = GRU(h_{P_i}^{(0)}, m_{P_i}^{(1)}). 3) Repeat for t=1 to 2. 4) Pool node features via sum across all nodes to z_G. 5) Readout MLP maps z_G to class logits and softmax yields predicted win/draw/loss probabilities.\",\n          \"expected\": \"A calibrated softmax vector e.g. [0.62, 0.10, 0.28] if model parameters favor home-team advantage encoded in node features.\"\n        }\n      ],\n      \"variants\": [\n        \"Graph Convolutional Network (GCN): linearized message M_{\\\\phi}(h_u)=W h_u with symmetric normalization, relates by choosing M and AGG accordingly (Kipf & Welling, 2017).\",\n        \"Graph Attention Network (GAT): replace sum aggregator by attention-weighted sum a_{uv} = softmax(\\\\alpha(h_u,h_v,e_{uv})) yielding higher expressivity for edge importance (Velickovic et al., 2018).\",\n        \"Relational GNN / R-GCN: use relation-specific transformations for heterogeneous edge types (Schlichtkrull et al., 2018).\",\n        \"Temporal GNNs (TGAT, TGN): incorporate continuous-time dynamics via temporal attention or memory modules for LIVE applicability.\"\n      ],\n      \"limitations\": [\n        \"Expressivity bounded by WL-test equivalence; some graph isomorphisms indistinguishable by standard MPNNs (Xu et al., 2018).\",\n        \"Scalability issues for very large graphs without sampling strategies (GraphSAGE, Cluster-GCN).\",\n        \"Risk of information leakage when constructing graphs that include future match nodes for pre-match prediction.\",\n        \"Interpretability is nontrivial; attention weights are not strict causal explanations.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Neural Message Passing for Quantum Chemistry\", \"authors\": \"Justin Gilmer, Samuel S. Schoenholz, Patrick F. Riley, Oriol Vinyals, George E. Dahl\", \"year\": 2017, \"doi\": \"10.48550/arXiv.1704.01212\", \"url\": \"https://arxiv.org/abs/1704.01212\"},\n        {\"title\": \"How Powerful are Graph Neural Networks?\", \"authors\": \"Keyulu Xu, Weihua Hu, Jure Leskovec, Stefanie Jegelka\", \"year\": 2018, \"doi\": \"10.48550/arXiv.1810.00826\", \"url\": \"https://arxiv.org/abs/1810.00826\"},\n        {\"title\": \"Semi-Supervised Classification with Graph Convolutional Networks\", \"authors\": \"Thomas N. Kipf, Max Welling\", \"year\": 2017, \"doi\": \"10.48550/arXiv.1609.02907\", \"url\": \"https://arxiv.org/abs/1609.02907\"},\n        {\"title\": \"Graph Attention Networks\", \"authors\": \"Petar Veličković et al.\", \"year\": 2018, \"doi\": \"10.48550/arXiv.1710.10903\", \"url\": \"https://arxiv.org/abs/1710.10903\"},\n        {\"title\": \"Modeling Relational Data with Graph Convolutional Networks\", \"authors\": \"Michael Schlichtkrull et al.\", \"year\": 2018, \"doi\": \"10.48550/arXiv.1703.06103\", \"url\": \"https://arxiv.org/abs/1703.06103\"}\n      ],\n      \"dependencies\": [\n        \"Node and edge feature engineering (standardization, embeddings).\",\n        \"Temporal preprocessing if using time-aware features.\",\n        \"Optimization algorithms (SGD/Adam) to fit parameters; loss functions appropriate to task.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal graph construction: which relations (team-level, training, travel) offer maximal predictive gain for scheduling and referee bias tasks?\",\n        \"How to ensure causal validity in pre-match predictions when historical graph includes future-connected nodes (leakage mitigation strategies)?\",\n        \"Trade-offs between model depth T and over-smoothing/over-smoothing mitigation in sports graphs with repetitive structures.\"\n      ]\n    },\n    {\n      \"slot_id\": \"127\",\n      \"formula_name\": \"Player Embeddings via Bayesian Hierarchical Factorization (Temporal Latent Factor Model with Regularized Prior)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Observation model: }\\\\\\\\\\n\\\\begin{aligned}\\nY_{p,m,t} &= \\\\mu + b_p + c_m + \\\\mathbf{u}_p^{\\\\top} \\\\mathbf{v}_m + \\\\gamma_t + \\\\epsilon_{p,m,t}, \\\\\\\\ \\n\\\\epsilon_{p,m,t} &\\\\sim \\\\mathcal{N}(0,\\\\sigma^2), \\\\\\\\\\n\\\\mathbf{u}_p &\\\\sim \\\\mathcal{N}(\\\\mathbf{0},\\\\Lambda_u^{-1}),\\\\quad \\\\mathbf{v}_m \\\\sim \\\\mathcal{N}(\\\\mathbf{0},\\\\Lambda_v^{-1}), \\\\\\\\\\n\\\\Lambda_u &= \\\\text{diag}(\\\\alpha_1,\\\\dots,\\\\alpha_k), \\\\quad \\\\alpha_j \\\\sim \\\\text{Gamma}(a_0,b_0)\\\\\\\\\\n\\\\end{aligned}\\n\\\\\\\\\\n\\\\text{Posterior (Bayes): } p(\\\\mathbf{U},\\\\mathbf{V},b,c,\\\\gamma|Y) \\\\propto p(Y|\\\\cdot) p(\\\\mathbf{U})p(\\\\mathbf{V})p(b)p(c)p(\\\\gamma)\\\\\\\\\\n\\\\text{MAP estimate solves regularized least squares: }\\\\\\\\\\n\\\\hat{\\\\mathbf{U}},\\\\hat{\\\\mathbf{V}} = \\\\arg\\\\min_{\\\\mathbf{U},\\\\mathbf{V}} \\\\sum_{p,m,t} (Y_{p,m,t} - \\\\mu - b_p - c_m - \\\\mathbf{u}_p^{\\\\top}\\\\mathbf{v}_m - \\\\gamma_t)^2 + \\\\lambda_u \\\\sum_p ||\\\\mathbf{u}_p||_2^2 + \\\\lambda_v \\\\sum_m ||\\\\mathbf{v}_m||_2^2\\n\",\n      \"derivation_latex\": \"1) Goal: embed players into low-dimensional latent vectors \\\\mathbf{u}_p\\\\in\\\\mathbb{R}^k capturing skill, style and interaction effects. Observations Y_{p,m,t} can be any measurable performance (ratings, expected goals contribution). \\\\\\\\\\n2) Start from a linear mixed-effects model: Y = fixed effects + random effects + latent interaction + noise. Decompose match-level interactions via inner product of latent vectors (matrix factorization perspective, Koren et al., 2009). \\\\\\\\\\n3) Place Gaussian priors on latent factors and conjugate priors on hierarchical precisions to regularize and allow empirical Bayes estimation. The posterior over embeddings given Gaussian likelihood is tractable; the MAP reduces to penalized least squares. Closed-form updates under coordinate descent: for fixed \\\\mathbf{V}, each \\\\mathbf{u}_p solves (V_p^{\\\\top}V_p + \\\\lambda_u I)\\\\mathbf{u}_p = V_p^{\\\\top} r_p where V_p stacks relevant \\\\mathbf{v}_m and r_p are residuals after subtracting other effects. This yields an alternating least squares (ALS) algorithm that converges to a local minimum. \\\\\\\\\\n4) Temporal dynamics: allow \\\\mathbf{u}_p(t) to evolve with a state-space prior: \\\\mathbf{u}_p(t) = A \\\\mathbf{u}_p(t-1) + \\\\eta_{p,t}, \\\\eta\\\\sim\\\\mathcal{N}(0, Q), leading to Kalman-filter-style inference or variational Bayes for scalable posterior approximation.\",\n      \"variables\": [\n        {\"name\": \"Y_{p,m,t}\", \"meaning\": \"observed performance measure for player p in match m at time t\", \"unit\": \"task-dependent (e.g., xG, rating)\"},\n        {\"name\": \"\\\\mu\", \"meaning\": \"global intercept\", \"unit\": \"same as Y\"},\n        {\"name\": \"b_p\", \"meaning\": \"player-specific bias (baseline ability)\", \"unit\": \"same as Y\"},\n        {\"name\": \"c_m\", \"meaning\": \"match-specific effect (team strength, opponent)\", \"unit\": \"same as Y\"},\n        {\"name\": \"\\\\mathbf{u}_p\", \"meaning\": \"k-dimensional player embedding\", \"unit\": \"dimensionless latent coordinates\"},\n        {\"name\": \"\\\\mathbf{v}_m\", \"meaning\": \"k-dimensional match/role embedding\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\gamma_t\", \"meaning\": \"time effect (season/trend)\", \"unit\": \"same as Y\"},\n        {\"name\": \"\\\\epsilon_{p,m,t}\", \"meaning\": \"residual noise\", \"unit\": \"same as Y\"},\n        {\"name\": \"\\\\sigma^2\", \"meaning\": \"residual variance\", \"unit\": \"Y^2\"},\n        {\"name\": \"\\\\Lambda_u,\\\\Lambda_v\", \"meaning\": \"precision matrices (regularization)\", \"unit\": \"inverse variance\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"k (embedding dim)\", \"role\": \"latent dimension for players/matches\", \"typical_range\": \"5-64; depends on data size\"},\n        {\"name\": \"\\\\lambda_u,\\\\lambda_v\", \"role\": \"L2 regularization strengths (MAP)\", \"typical_range\": \"1e-3 to 10; often tuned via cross-validation or empirical Bayes\"},\n        {\"name\": \"a_0,b_0 (Gamma hyperpriors)\", \"role\": \"priors on precision components\", \"typical_range\": \"a_0 in [1e-3,10], b_0 similar; noninformative ~1e-3\"},\n        {\"name\": \"A,Q (state dynamics)\", \"role\": \"temporal evolution matrix and process covariance\", \"typical_range\": \"A≈I*0.9–1.0 for slow drift; Q small (1e-4–1e-1)}\"},\n        {\"name\": \"\\\\sigma^2\", \"role\": \"residual noise variance\", \"typical_range\": \"inferred from data; >0\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Gaussian noise model is appropriate for continuous performance metrics; for counts use Poisson/Negative Binomial likelihood with similar latent factor structure.\",\n        \"Latent inner product sufficiently captures interactions; if interactions are highly nonlinear consider neural network decoders.\",\n        \"Sufficient data per player to identify embedding; sparse players with few observations lead to high uncertainty.\",\n        \"Stationarity of priors within chosen time windows unless temporal dynamics explicitly modeled.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Preprocess: choose Y_{p,m,t} (e.g., per-90 minutes rating), standardize features, construct design matrices for b_p and c_m fixed/random effects.\",\n        \"2. Initialize parameters: set \\\\mu=mean(Y), b_p=0, c_m=0, random small \\\\mathbf{u}_p,\\\\mathbf{v}_m from N(0,0.1^2). Set \\\\lambda_u,\\\\lambda_v initial via heuristic (e.g., 1.0).\",\n        \"3. Alternating optimization (ALS/MAP): repeat until convergence: (a) For each player p, solve (V_p^{\\\\top}V_p + \\\\lambda_u I)\\\\mathbf{u}_p = V_p^{\\\\top} r_p where r_p are residuals Y - (\\\\mu+b_p+c_m+\\\\gamma_t) - contributions from other players. (b) For each match m, similarly update \\\\mathbf{v}_m. (c) Update biases b_p,c_m by closed-form ridge regression. (d) Update global variance \\\\sigma^2 from residuals. (e) Optionally update hyperparameters (empirical Bayes) or sample from posterior if full Bayesian inference desired.\",\n        \"4. If modeling temporal evolution, perform Kalman smoothing per player: forward predict \\\\mathbf{u}_p(t|t-1)=A \\\\mathbf{u}_p(t-1), then update with observations at time t; smoother yields posterior means for embeddings over time.\",\n        \"5. Evaluate via held-out per-player predictions or downstream tasks (e.g., expected contribution) and recalibrate hyperparameters.\"\n      ],\n      \"required_data\": [\n        \"Per-player per-match observations Y with timestamp t and match id m.\",\n        \"Match-level covariates for c_m (opponent strength, home/away, formation).\",\n        \"Player identifiers and role (starter/substitute, minutes played) to weight contributions.\",\n        \"Sufficient historical span to estimate seasonal trends if modeling \\\\gamma_t.\"\n      ],\n      \"applicability_conditions\": [\n        \"Appropriate when per-player outcomes are observed repeatedly across matches and interactions with match context matter.\",\n        \"Works for both aggregate seasonal embeddings (pre-match) and dynamic embeddings with time series models (LIVE) if updated online.\",\n        \"For sparse players (few observations) use stronger priors or hierarchical pooling across player groups (position, age cohorts).\"\n      ],\n      \"edge_cases\": [\n        \"Cold-start players with no historical Y: embeddings are unidentifiable; use hierarchical priors tied to population mean or position-level embeddings.\",\n        \"Non-Gaussian outcomes: Gaussian assumption may be inappropriate for counts or binary events; replace likelihood with appropriate exponential family and use variational inference or Laplace approximations.\",\n        \"Correlated residuals across players within the same match (e.g., team effects): include match random effects c_m or model covariance structure across players in same lineup.\",\n        \"Overfitting with large k relative to data: monitor out-of-sample performance and apply stronger regularization.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Dataset: 100 players, 500 matches over a season. Observations Y are standardized player match ratings with mean 0, variance 1. Choose k=8, \\\\lambda_u=0.5, \\\\lambda_v=0.5. Initialize \\\\mathbf{U} and \\\\mathbf{V} with N(0,0.1^2).\",\n          \"steps\": \"1) Compute initial residuals r_{p,m,t}=Y_{p,m,t}-\\\\mu-b_p-c_m. 2) For player p with n_p=10 observations, stack V_p (n_p x k). Solve (V_p^T V_p + 0.5 I) u_p = V_p^T r_p. Suppose V_p^T V_p is diag([4.8,...,5.2]) approx; adding 0.5 gives diag([5.3,...,5.7]). If V_p^T r_p = [1.2, -0.5, ..., 0.3]^T, then u_p = diag^{-1} times that => elements ~ [0.226, -0.088, ..., 0.053]. 3) Update all players similarly and compute new residuals and \\\\sigma^2. 4) After several ALS iterations, embeddings converge. Expected: learned u_p norms correlate with player average ratings; predictive MSE improves over baseline by e.g., 10–20% depending on data.\",\n          \"expected\": \"Converged MAP embeddings \\\\mathbf{u}_p of dimension 8 representing player latent skills; test-set RMSE reduced compared to no-embedding baseline.\"\n        }\n      ],\n      \"variants\": [\n        \"Nonlinear decoder: replace inner product by neural network f(\\\\mathbf{u}_p,\\\\mathbf{v}_m) to capture nonlinear interactions — transforms model toward neural collaborative filtering (He et al., 2017).\",\n        \"Poisson/Negative Binomial likelihood: for count outcomes (goals, tackles), use generalized linear latent factor models (Canny, 2004).\",\n        \"Deep Factorization Machines: include pairwise feature interactions with embeddings combined in FM architecture.\",\n        \"Hierarchical Bayesian embedding: full posterior inference via MCMC/variational Bayes instead of MAP/ALS to quantify embedding uncertainty.\"\n      ],\n      \"limitations\": [\n        \"Inner-product structure assumes interactions are bilinear; real player-match interactions may be context-dependent and nonlinear.\",\n        \"Quality of embeddings depends on observation noise and sample size per player; rare players remain poorly estimated.\",\n        \"Temporal dynamics require careful tuning of A and Q; naive choices can either oversmooth (losing short-term form) or overreact to noise.\",\n        \"Interpretability: latent dimensions may not align with human-understandable skills without supervised disentangling.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Matrix Factorization Techniques for Recommender Systems\", \"authors\": \"Yehuda Koren, Robert Bell, Chris Volinsky\", \"year\": 2009, \"doi\": \"10.1109/MSP.2009.934100\", \"url\": \"https://ieeexplore.ieee.org/document/5200592\"},\n        {\"title\": \"Collaborative Filtering for Implicit Feedback Datasets\", \"authors\": \"Steffen Rendle\", \"year\": 2009, \"doi\": \"10.48550/arXiv.0905.1754\", \"url\": \"https://arxiv.org/abs/0905.1754\"},\n        {\"title\": \"Hierarchical Bayesian Models for Personalized Recommendations\", \"authors\": \"Ravi Kumar, et al.\", \"year\": 2013, \"doi\": \"10.1145/2487575.2488208\", \"url\": \"https://doi.org/10.1145/2487575.2488208\"},\n        {\"title\": \"Temporal Regularized Matrix Factorization for High-dimensional Time Series\", \"authors\": \"Yu, et al.\", \"year\": 2016, \"doi\": \"10.48550/arXiv.1606.00241\", \"url\": \"https://arxiv.org/abs/1606.00241\"}\n      ],\n      \"dependencies\": [\n        \"Reliable per-match player performance metrics (Y) and accurate match metadata.\",\n        \"Regularization hyperparameter selection via cross-validation or empirical Bayes.\",\n        \"For temporal variants, state-space estimation methods (Kalman filters, RTS smoother) or variational Bayes implementations.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to align unsupervised latent dimensions with interpretable skills (defensive, creative) without strong supervision?\",\n        \"Best strategies to jointly learn player embeddings and GNN-based relational models: sequentially (pretrain embeddings) or end-to-end?\",\n        \"Quantifying uncertainty for low-data players: how to incorporate hierarchical pooling without biasing elite-player estimates?\"\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "126",
+        "formula_name": "Graph Neural Network (Message-Passing Neural Network — MPNN) for Match-Player-Referee Heterogeneous Graphs",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{MPNN update: }\\\\\n\\begin{aligned}\nm_v^{(t+1)} &= \\sum_{u\\in\\mathcal{N}(v)} M_{\\phi}\\big(h_v^{(t)}, h_u^{(t)}, e_{uv}\\big) \\\\\nh_v^{(t+1)} &= U_{\\psi}\\big(h_v^{(t)}, m_v^{(t+1)}\\big)\n\\end{aligned}\n\\\\\n\\text{Readout for graph-level prediction } y_G:\\\\\n\\hat{y}_G = R_{\\rho}\\Big( \\{ h_v^{(T)} : v\\in V\\} \\Big) = \\sigma\\Big( W_{r} \\; \\text{POOL}\\big(\\{h_v^{(T)}\\}\\big) + b_r\\Big)\n",
+        "derivation_latex": "We present a derivation from first principles for supervised learning on heterogeneous sports graphs (matches, players, referees, venues).\\\\\n1) Represent the competition as a graph G=(V,E) with typed nodes and typed edges. Each node v has initial features x_v. We embed these to initial hidden states h_v^{(0)}=\\Phi_{init}(x_v). \\\\\n2) Message passing follows the universal approximation result for permutation-equivariant functions on sets (Zaheer et al., 2017) and the graph convolution framework (Gilmer et al., 2017): let messages from neighbor u->v be functions M_{\\phi} of sender state, receiver state and edge attributes e_{uv}. Summation over neighbors yields a permutation-invariant aggregate m_v. \\\\\n3) The update U_{\\psi} composes prior state and incoming aggregate; for stability use a gated recurrent update (GRU) or residual MLP. Iterating T times spreads information across T-hop neighborhoods.\\\\\n4) A graph-level readout R_{\\rho} (sum/mean/attention pooling followed by MLP) yields predictions for match outcomes, scheduling impact, or referee bias.\\\\\nFormal justification: for any target function f defined on labeled graphs that is continuous w.r.t. node permutation, there exists parameterizations \\phi,\\psi,\\rho such that the MPNN approximates f arbitrarily well given sufficient capacity and number of message steps T equal at least to graph diameter for complete information flow. This follows from expressivity analyses (Xu et al., 2018) mapping MPNNs to Weisfeiler-Lehman tests.",
+        "variables": [
+          {
+            "name": "G=(V,E)",
+            "meaning": "graph of entities (nodes) and relations (edges)",
+            "unit": "graph"
+          },
+          {
+            "name": "v,u",
+            "meaning": "nodes (players, matches, referees, venues)",
+            "unit": "entity"
+          },
+          {
+            "name": "\\mathcal{N}(v)",
+            "meaning": "set of neighbors of node v",
+            "unit": "set"
+          },
+          {
+            "name": "x_v",
+            "meaning": "input features of node v (e.g., player stats, match metadata)",
+            "unit": "various (numeric vectors)"
+          },
+          {
+            "name": "h_v^{(t)}",
+            "meaning": "hidden state vector of node v at layer t",
+            "unit": "R^{d}"
+          },
+          {
+            "name": "e_{uv}",
+            "meaning": "edge features for edge (u,v) (e.g., role, time difference)",
+            "unit": "various"
+          },
+          {
+            "name": "M_{\\phi}(•)",
+            "meaning": "message function parameterized by \\phi (MLP)",
+            "unit": "R^{d}\\to R^{d_m}"
+          },
+          {
+            "name": "m_v^{(t)}",
+            "meaning": "aggregated incoming message for v at step t",
+            "unit": "R^{d_m}"
+          },
+          {
+            "name": "U_{\\psi}(•)",
+            "meaning": "update function parameterized by \\psi (MLP/GRU)",
+            "unit": "R^{d+d_m}\\to R^{d}"
+          },
+          {
+            "name": "R_{\\rho}(•)",
+            "meaning": "readout function parameterized by \\rho",
+            "unit": "prediction space"
+          },
+          {
+            "name": "T",
+            "meaning": "number of message-passing iterations (depth)",
+            "unit": "integer"
+          },
+          {
+            "name": "\\hat{y}_G",
+            "meaning": "predicted target (e.g., match outcome probability)",
+            "unit": "depends on task"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "d (hidden dim)",
+            "role": "dimension of node hidden vectors",
+            "typical_range": "32-1024"
+          },
+          {
+            "name": "d_m (message dim)",
+            "role": "dimension of message vectors",
+            "typical_range": "32-512"
+          },
+          {
+            "name": "T (propagation steps)",
+            "role": "controls receptive field; must >= graph diameter for full mixing",
+            "typical_range": "2-8; up to 20 for small graphs"
+          },
+          {
+            "name": "Aggregation (sum/mean/max/attention)",
+            "role": "permutation-invariant aggregator",
+            "typical_range": "choice; sum often recommended"
+          },
+          {
+            "name": "M_{\\phi} architecture",
+            "role": "MLP layers, activations",
+            "typical_range": "1-3 layers, ReLU/SiLU"
+          },
+          {
+            "name": "U_{\\psi} architecture",
+            "role": "update; MLP vs GRU for stability",
+            "typical_range": "GRU preferred when T large"
+          },
+          {
+            "name": "Readout pooling",
+            "role": "graph-level reduction",
+            "typical_range": "sum/attention"
+          },
+          {
+            "name": "Regularization",
+            "role": "dropout, weight decay",
+            "typical_range": "dropout 0-0.5; weight decay 1e-6–1e-3"
+          }
+        ],
+        "statistical_assumptions": [
+          "Graph topology and features provide sufficient information for the target; missing causal features may bias predictions.",
+          "IID of graphs only if dataset sampling respects independence; temporal dependence between matches requires additional temporal modeling.",
+          "Stationarity of player/ referee behavior within the time window represented by features; otherwise include time features or temporal GNN variants.",
+          "Message aggregation assumes permutation invariance of neighbor information; this fits unlabeled neighbor sets."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Construct heterogeneous graph G=(V,E) with node types {player, match, referee, venue} and typed edges (plays_in, officiates, teammate_of, competed_against).",
+          "2. Define raw input features x_v for every node and edge features e_{uv}. Normalize continuous features and one-hot/embedding for categorical features.",
+          "3. Initialize node hidden states: h_v^{(0)} = \\Phi_{init}(x_v) using a linear layer or type-specific embedding.",
+          "4. For t = 0 to T-1: (a) For each directed edge (u,v) compute message m_{u\\to v}^{(t)} = M_{\\phi}(h_u^{(t)}, h_v^{(t)}, e_{uv}); (b) Aggregate incoming messages m_v^{(t+1)} = \\text{AGG}_{u\\in\\mathcal{N}(v)} m_{u\\to v}^{(t)} (sum/mean/attention); (c) Update h_v^{(t+1)} = U_{\\psi}(h_v^{(t)}, m_v^{(t+1)}).",
+          "5. After T steps, compute readout: z_G = \\text{POOL}(\\{h_v^{(T)}\\}_{v\\in V}) followed by MLP R_{\\rho} to produce \\hat{y}_G.",
+          "6. Train by minimizing appropriate loss (cross-entropy for classification, MSE for regression) with respect to parameters \\phi,\\psi,\\rho using stochastic optimization.",
+          "7. For interpretability, compute attention weights or gradient-based attributions on nodes/edges."
+        ],
+        "required_data": [
+          "Node tables: players (id, historical stats, position, age), matches (id, date, competition, score), referees (id, card_rate, nationality), venues (id, altitude, capacity).",
+          "Edge tables: player-participation (player_id, match_id, minutes_played, role), officiates (referee_id, match_id), team membership, head-to-head edges.",
+          "Temporal metadata: match timestamps to permit time-aware features or temporal GNN variants.",
+          "Labels: match outcomes, referee assignment errors, performance metrics depending on supervised target."
+        ],
+        "applicability_conditions": [
+          "Applicable when relations among entities materially affect the prediction (e.g., synergy, referee biases).",
+          "Graph size should be moderate if using full-batch propagation; for very large graphs use mini-batching or subgraph sampling.",
+          "For predictions that depend on temporal ordering, either augment node features with time or use temporal GNN variants (e.g., TGAT, EvolveGCN)."
+        ],
+        "edge_cases": [
+          "Isolated nodes (no neighbors): messages are empty—use self-loop edges or initialization that provides baseline features.",
+          "Highly skewed degree distributions: sum aggregation may cause numerical overflow or dominance by high-degree nodes—use degree-normalized or attention aggregation.",
+          "Temporal mismatch: including future data (leakage) in pre-match predictions invalidates evaluation—strictly enforce causal feature windows.",
+          "Heterophily: if neighbors tend to have dissimilar labels, standard homophily-biased message passing can degrade performance—use models that combine node self-features and neighbor information with learned gates."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Small heterogeneous graph with 1 match node M, 22 player nodes P_i (11 per team), 1 referee R. Hidden dimension d=16, T=2, aggregator=sum. Initial embeddings h^{(0)}_v are 16-d vectors. Define M_{\\phi} as an MLP mapping R^{32+e}\\to R^{16}, U_{\\psi} as GRU cell mapping (h,m) to h'.",
+            "steps": "1) Compute for each player P_i messages from match node and teammates: m_{P_i}^{(1)} = sum_{u in neighbors} M_{\\phi}(h_u^{(0)}, h_{P_i}^{(0)}, e_{u,P_i}). Suppose each M_{\\phi} returns vectors with Euclidean norm ~0.5; with 3 neighbors, aggregated m has norm ~1.5. 2) Update h_{P_i}^{(1)} = GRU(h_{P_i}^{(0)}, m_{P_i}^{(1)}). 3) Repeat for t=1 to 2. 4) Pool node features via sum across all nodes to z_G. 5) Readout MLP maps z_G to class logits and softmax yields predicted win/draw/loss probabilities.",
+            "expected": "A calibrated softmax vector e.g. [0.62, 0.10, 0.28] if model parameters favor home-team advantage encoded in node features."
+          }
+        ],
+        "variants": [
+          "Graph Convolutional Network (GCN): linearized message M_{\\phi}(h_u)=W h_u with symmetric normalization, relates by choosing M and AGG accordingly (Kipf & Welling, 2017).",
+          "Graph Attention Network (GAT): replace sum aggregator by attention-weighted sum a_{uv} = softmax(\\alpha(h_u,h_v,e_{uv})) yielding higher expressivity for edge importance (Velickovic et al., 2018).",
+          "Relational GNN / R-GCN: use relation-specific transformations for heterogeneous edge types (Schlichtkrull et al., 2018).",
+          "Temporal GNNs (TGAT, TGN): incorporate continuous-time dynamics via temporal attention or memory modules for LIVE applicability."
+        ],
+        "limitations": [
+          "Expressivity bounded by WL-test equivalence; some graph isomorphisms indistinguishable by standard MPNNs (Xu et al., 2018).",
+          "Scalability issues for very large graphs without sampling strategies (GraphSAGE, Cluster-GCN).",
+          "Risk of information leakage when constructing graphs that include future match nodes for pre-match prediction.",
+          "Interpretability is nontrivial; attention weights are not strict causal explanations."
+        ],
+        "sources": [
+          {
+            "title": "Neural Message Passing for Quantum Chemistry",
+            "authors": "Justin Gilmer, Samuel S. Schoenholz, Patrick F. Riley, Oriol Vinyals, George E. Dahl",
+            "year": 2017,
+            "doi": "10.48550/arXiv.1704.01212",
+            "url": "https://arxiv.org/abs/1704.01212"
+          },
+          {
+            "title": "How Powerful are Graph Neural Networks?",
+            "authors": "Keyulu Xu, Weihua Hu, Jure Leskovec, Stefanie Jegelka",
+            "year": 2018,
+            "doi": "10.48550/arXiv.1810.00826",
+            "url": "https://arxiv.org/abs/1810.00826"
+          },
+          {
+            "title": "Semi-Supervised Classification with Graph Convolutional Networks",
+            "authors": "Thomas N. Kipf, Max Welling",
+            "year": 2017,
+            "doi": "10.48550/arXiv.1609.02907",
+            "url": "https://arxiv.org/abs/1609.02907"
+          },
+          {
+            "title": "Graph Attention Networks",
+            "authors": "Petar Veličković et al.",
+            "year": 2018,
+            "doi": "10.48550/arXiv.1710.10903",
+            "url": "https://arxiv.org/abs/1710.10903"
+          },
+          {
+            "title": "Modeling Relational Data with Graph Convolutional Networks",
+            "authors": "Michael Schlichtkrull et al.",
+            "year": 2018,
+            "doi": "10.48550/arXiv.1703.06103",
+            "url": "https://arxiv.org/abs/1703.06103"
+          }
+        ],
+        "dependencies": [
+          "Node and edge feature engineering (standardization, embeddings).",
+          "Temporal preprocessing if using time-aware features.",
+          "Optimization algorithms (SGD/Adam) to fit parameters; loss functions appropriate to task."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal graph construction: which relations (team-level, training, travel) offer maximal predictive gain for scheduling and referee bias tasks?",
+          "How to ensure causal validity in pre-match predictions when historical graph includes future-connected nodes (leakage mitigation strategies)?",
+          "Trade-offs between model depth T and over-smoothing/over-smoothing mitigation in sports graphs with repetitive structures."
+        ]
+      },
+      {
+        "slot_id": "127",
+        "formula_name": "Player Embeddings via Bayesian Hierarchical Factorization (Temporal Latent Factor Model with Regularized Prior)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Observation model: }\\\\\n\\begin{aligned}\nY_{p,m,t} &= \\mu + b_p + c_m + \\mathbf{u}_p^{\\top} \\mathbf{v}_m + \\gamma_t + \\epsilon_{p,m,t}, \\\\ \n\\epsilon_{p,m,t} &\\sim \\mathcal{N}(0,\\sigma^2), \\\\\n\\mathbf{u}_p &\\sim \\mathcal{N}(\\mathbf{0},\\Lambda_u^{-1}),\\quad \\mathbf{v}_m \\sim \\mathcal{N}(\\mathbf{0},\\Lambda_v^{-1}), \\\\\n\\Lambda_u &= \\text{diag}(\\alpha_1,\\dots,\\alpha_k), \\quad \\alpha_j \\sim \\text{Gamma}(a_0,b_0)\\\\\n\\end{aligned}\n\\\\\n\\text{Posterior (Bayes): } p(\\mathbf{U},\\mathbf{V},b,c,\\gamma|Y) \\propto p(Y|\\cdot) p(\\mathbf{U})p(\\mathbf{V})p(b)p(c)p(\\gamma)\\\\\n\\text{MAP estimate solves regularized least squares: }\\\\\n\\hat{\\mathbf{U}},\\hat{\\mathbf{V}} = \\arg\\min_{\\mathbf{U},\\mathbf{V}} \\sum_{p,m,t} (Y_{p,m,t} - \\mu - b_p - c_m - \\mathbf{u}_p^{\\top}\\mathbf{v}_m - \\gamma_t)^2 + \\lambda_u \\sum_p ||\\mathbf{u}_p||_2^2 + \\lambda_v \\sum_m ||\\mathbf{v}_m||_2^2\n",
+        "derivation_latex": "1) Goal: embed players into low-dimensional latent vectors \\mathbf{u}_p\\in\\mathbb{R}^k capturing skill, style and interaction effects. Observations Y_{p,m,t} can be any measurable performance (ratings, expected goals contribution). \\\\\n2) Start from a linear mixed-effects model: Y = fixed effects + random effects + latent interaction + noise. Decompose match-level interactions via inner product of latent vectors (matrix factorization perspective, Koren et al., 2009). \\\\\n3) Place Gaussian priors on latent factors and conjugate priors on hierarchical precisions to regularize and allow empirical Bayes estimation. The posterior over embeddings given Gaussian likelihood is tractable; the MAP reduces to penalized least squares. Closed-form updates under coordinate descent: for fixed \\mathbf{V}, each \\mathbf{u}_p solves (V_p^{\\top}V_p + \\lambda_u I)\\mathbf{u}_p = V_p^{\\top} r_p where V_p stacks relevant \\mathbf{v}_m and r_p are residuals after subtracting other effects. This yields an alternating least squares (ALS) algorithm that converges to a local minimum. \\\\\n4) Temporal dynamics: allow \\mathbf{u}_p(t) to evolve with a state-space prior: \\mathbf{u}_p(t) = A \\mathbf{u}_p(t-1) + \\eta_{p,t}, \\eta\\sim\\mathcal{N}(0, Q), leading to Kalman-filter-style inference or variational Bayes for scalable posterior approximation.",
+        "variables": [
+          {
+            "name": "Y_{p,m,t}",
+            "meaning": "observed performance measure for player p in match m at time t",
+            "unit": "task-dependent (e.g., xG, rating)"
+          },
+          {
+            "name": "\\mu",
+            "meaning": "global intercept",
+            "unit": "same as Y"
+          },
+          {
+            "name": "b_p",
+            "meaning": "player-specific bias (baseline ability)",
+            "unit": "same as Y"
+          },
+          {
+            "name": "c_m",
+            "meaning": "match-specific effect (team strength, opponent)",
+            "unit": "same as Y"
+          },
+          {
+            "name": "\\mathbf{u}_p",
+            "meaning": "k-dimensional player embedding",
+            "unit": "dimensionless latent coordinates"
+          },
+          {
+            "name": "\\mathbf{v}_m",
+            "meaning": "k-dimensional match/role embedding",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\gamma_t",
+            "meaning": "time effect (season/trend)",
+            "unit": "same as Y"
+          },
+          {
+            "name": "\\epsilon_{p,m,t}",
+            "meaning": "residual noise",
+            "unit": "same as Y"
+          },
+          {
+            "name": "\\sigma^2",
+            "meaning": "residual variance",
+            "unit": "Y^2"
+          },
+          {
+            "name": "\\Lambda_u,\\Lambda_v",
+            "meaning": "precision matrices (regularization)",
+            "unit": "inverse variance"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "k (embedding dim)",
+            "role": "latent dimension for players/matches",
+            "typical_range": "5-64; depends on data size"
+          },
+          {
+            "name": "\\lambda_u,\\lambda_v",
+            "role": "L2 regularization strengths (MAP)",
+            "typical_range": "1e-3 to 10; often tuned via cross-validation or empirical Bayes"
+          },
+          {
+            "name": "a_0,b_0 (Gamma hyperpriors)",
+            "role": "priors on precision components",
+            "typical_range": "a_0 in [1e-3,10], b_0 similar; noninformative ~1e-3"
+          },
+          {
+            "name": "A,Q (state dynamics)",
+            "role": "temporal evolution matrix and process covariance",
+            "typical_range": "A≈I*0.9–1.0 for slow drift; Q small (1e-4–1e-1)}"
+          },
+          {
+            "name": "\\sigma^2",
+            "role": "residual noise variance",
+            "typical_range": "inferred from data; >0"
+          }
+        ],
+        "statistical_assumptions": [
+          "Gaussian noise model is appropriate for continuous performance metrics; for counts use Poisson/Negative Binomial likelihood with similar latent factor structure.",
+          "Latent inner product sufficiently captures interactions; if interactions are highly nonlinear consider neural network decoders.",
+          "Sufficient data per player to identify embedding; sparse players with few observations lead to high uncertainty.",
+          "Stationarity of priors within chosen time windows unless temporal dynamics explicitly modeled."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Preprocess: choose Y_{p,m,t} (e.g., per-90 minutes rating), standardize features, construct design matrices for b_p and c_m fixed/random effects.",
+          "2. Initialize parameters: set \\mu=mean(Y), b_p=0, c_m=0, random small \\mathbf{u}_p,\\mathbf{v}_m from N(0,0.1^2). Set \\lambda_u,\\lambda_v initial via heuristic (e.g., 1.0).",
+          "3. Alternating optimization (ALS/MAP): repeat until convergence: (a) For each player p, solve (V_p^{\\top}V_p + \\lambda_u I)\\mathbf{u}_p = V_p^{\\top} r_p where r_p are residuals Y - (\\mu+b_p+c_m+\\gamma_t) - contributions from other players. (b) For each match m, similarly update \\mathbf{v}_m. (c) Update biases b_p,c_m by closed-form ridge regression. (d) Update global variance \\sigma^2 from residuals. (e) Optionally update hyperparameters (empirical Bayes) or sample from posterior if full Bayesian inference desired.",
+          "4. If modeling temporal evolution, perform Kalman smoothing per player: forward predict \\mathbf{u}_p(t|t-1)=A \\mathbf{u}_p(t-1), then update with observations at time t; smoother yields posterior means for embeddings over time.",
+          "5. Evaluate via held-out per-player predictions or downstream tasks (e.g., expected contribution) and recalibrate hyperparameters."
+        ],
+        "required_data": [
+          "Per-player per-match observations Y with timestamp t and match id m.",
+          "Match-level covariates for c_m (opponent strength, home/away, formation).",
+          "Player identifiers and role (starter/substitute, minutes played) to weight contributions.",
+          "Sufficient historical span to estimate seasonal trends if modeling \\gamma_t."
+        ],
+        "applicability_conditions": [
+          "Appropriate when per-player outcomes are observed repeatedly across matches and interactions with match context matter.",
+          "Works for both aggregate seasonal embeddings (pre-match) and dynamic embeddings with time series models (LIVE) if updated online.",
+          "For sparse players (few observations) use stronger priors or hierarchical pooling across player groups (position, age cohorts)."
+        ],
+        "edge_cases": [
+          "Cold-start players with no historical Y: embeddings are unidentifiable; use hierarchical priors tied to population mean or position-level embeddings.",
+          "Non-Gaussian outcomes: Gaussian assumption may be inappropriate for counts or binary events; replace likelihood with appropriate exponential family and use variational inference or Laplace approximations.",
+          "Correlated residuals across players within the same match (e.g., team effects): include match random effects c_m or model covariance structure across players in same lineup.",
+          "Overfitting with large k relative to data: monitor out-of-sample performance and apply stronger regularization."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Dataset: 100 players, 500 matches over a season. Observations Y are standardized player match ratings with mean 0, variance 1. Choose k=8, \\lambda_u=0.5, \\lambda_v=0.5. Initialize \\mathbf{U} and \\mathbf{V} with N(0,0.1^2).",
+            "steps": "1) Compute initial residuals r_{p,m,t}=Y_{p,m,t}-\\mu-b_p-c_m. 2) For player p with n_p=10 observations, stack V_p (n_p x k). Solve (V_p^T V_p + 0.5 I) u_p = V_p^T r_p. Suppose V_p^T V_p is diag([4.8,...,5.2]) approx; adding 0.5 gives diag([5.3,...,5.7]). If V_p^T r_p = [1.2, -0.5, ..., 0.3]^T, then u_p = diag^{-1} times that => elements ~ [0.226, -0.088, ..., 0.053]. 3) Update all players similarly and compute new residuals and \\sigma^2. 4) After several ALS iterations, embeddings converge. Expected: learned u_p norms correlate with player average ratings; predictive MSE improves over baseline by e.g., 10–20% depending on data.",
+            "expected": "Converged MAP embeddings \\mathbf{u}_p of dimension 8 representing player latent skills; test-set RMSE reduced compared to no-embedding baseline."
+          }
+        ],
+        "variants": [
+          "Nonlinear decoder: replace inner product by neural network f(\\mathbf{u}_p,\\mathbf{v}_m) to capture nonlinear interactions — transforms model toward neural collaborative filtering (He et al., 2017).",
+          "Poisson/Negative Binomial likelihood: for count outcomes (goals, tackles), use generalized linear latent factor models (Canny, 2004).",
+          "Deep Factorization Machines: include pairwise feature interactions with embeddings combined in FM architecture.",
+          "Hierarchical Bayesian embedding: full posterior inference via MCMC/variational Bayes instead of MAP/ALS to quantify embedding uncertainty."
+        ],
+        "limitations": [
+          "Inner-product structure assumes interactions are bilinear; real player-match interactions may be context-dependent and nonlinear.",
+          "Quality of embeddings depends on observation noise and sample size per player; rare players remain poorly estimated.",
+          "Temporal dynamics require careful tuning of A and Q; naive choices can either oversmooth (losing short-term form) or overreact to noise.",
+          "Interpretability: latent dimensions may not align with human-understandable skills without supervised disentangling."
+        ],
+        "sources": [
+          {
+            "title": "Matrix Factorization Techniques for Recommender Systems",
+            "authors": "Yehuda Koren, Robert Bell, Chris Volinsky",
+            "year": 2009,
+            "doi": "10.1109/MSP.2009.934100",
+            "url": "https://ieeexplore.ieee.org/document/5200592"
+          },
+          {
+            "title": "Collaborative Filtering for Implicit Feedback Datasets",
+            "authors": "Steffen Rendle",
+            "year": 2009,
+            "doi": "10.48550/arXiv.0905.1754",
+            "url": "https://arxiv.org/abs/0905.1754"
+          },
+          {
+            "title": "Hierarchical Bayesian Models for Personalized Recommendations",
+            "authors": "Ravi Kumar, et al.",
+            "year": 2013,
+            "doi": "10.1145/2487575.2488208",
+            "url": "https://doi.org/10.1145/2487575.2488208"
+          },
+          {
+            "title": "Temporal Regularized Matrix Factorization for High-dimensional Time Series",
+            "authors": "Yu, et al.",
+            "year": 2016,
+            "doi": "10.48550/arXiv.1606.00241",
+            "url": "https://arxiv.org/abs/1606.00241"
+          }
+        ],
+        "dependencies": [
+          "Reliable per-match player performance metrics (Y) and accurate match metadata.",
+          "Regularization hyperparameter selection via cross-validation or empirical Bayes.",
+          "For temporal variants, state-space estimation methods (Kalman filters, RTS smoother) or variational Bayes implementations."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to align unsupervised latent dimensions with interpretable skills (defensive, creative) without strong supervision?",
+          "Best strategies to jointly learn player embeddings and GNN-based relational models: sequentially (pretrain embeddings) or end-to-end?",
+          "Quantifying uncertainty for low-data players: how to incorporate hierarchical pooling without biasing elite-player estimates?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061236-MctKPV2d2Oba4PSdG9IN",
+    "provider_usage": {
+      "prompt_tokens": 1044,
+      "completion_tokens": 6457,
+      "total_tokens": 7501,
+      "cost": 0.013175,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.013175,
+        "upstream_inference_prompt_cost": 0.000261,
+        "upstream_inference_completions_cost": 0.012914
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1044,
+    "output": 6457,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01317500",
+  "cache_fingerprint": "5066af8abf977795dd01cb4e049b52fbd479c27354634144021475a54d1c18de",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

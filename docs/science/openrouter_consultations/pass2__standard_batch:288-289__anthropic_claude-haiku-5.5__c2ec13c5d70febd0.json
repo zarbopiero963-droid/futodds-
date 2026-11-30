@@ -1,0 +1,359 @@
+{
+  "consultation_id": "pass2__standard_batch:288-289__anthropic_claude-haiku-5.5__c2ec13c5d70febd0",
+  "batch_id": "standard_batch:288-289",
+  "slot_ids": [
+    "288",
+    "289"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:13:23.543100+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:13:23.543100+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Validazione statistica\",\n  \"batch_id\": \"standard_batch:288-289\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"288\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione statistica\",\n      \"name\": \"Calibration Slope\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"289\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione statistica\",\n      \"name\": \"Calibration Intercept\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"288\",\n      \"formula_name\": \"Calibration Slope (logistic recalibration slope, Cox–Miller calibration slope)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{logit}\\\\,\\\\hat{p}_i \\\\;=\\\\; \\\\alpha + \\\\beta\\\\,\\\\eta_i, \\\\qquad \\\\eta_i = \\\\text{logit}\\\\,p_i^{\\\\text{model}},\\\\qquad \\\\hat{\\\\beta} = \\\\arg\\\\max_{\\\\beta}\\\\ell(\\\\beta)\\\\ \\\\text{with}\\\\ \\\\ell(\\\\alpha,\\\\beta)=\\\\sum_{i=1}^{n}\\\\left[y_i(\\\\alpha+\\\\beta\\\\eta_i)-\\\\log\\\\left(1+e^{\\\\alpha+\\\\beta\\\\eta_i}\\\\right)\\\\right]\",\n      \"derivation_latex\": \"Let y_i\\\\in\\\\{0,1\\\\} be observed binary outcomes and p_i^{model} the predicted probability from a fitted prediction model. Define the linear predictor \\\\eta_i=\\\\text{logit}(p_i^{model}). Regressing y_i on \\\\eta_i via logistic regression yields \\\\hat\\\\beta. Score equations: \\\\partial\\\\ell/\\\\partial\\\\beta=\\\\sum_i \\\\eta_i(y_i-\\\\pi_i)=0 with \\\\pi_i=\\\\text{expit}(\\\\alpha+\\\\beta\\\\eta_i). Under a well-calibrated model, the true population relation is \\\\alpha=0,\\\\beta=1. Expanding around this point, a Newton step gives \\\\hat\\\\beta\\\\approx \\\\beta_0 + I^{-1}U, with information I=\\\\sum_i \\\\pi_i(1-\\\\pi_i)\\\\eta_i^2 and score U. The asymptotic variance is \\\\widehat{\\\\text{Var}}(\\\\hat\\\\beta)=[\\\\mathbf{I}^{-1}]_{\\\\beta\\\\beta} from the joint 2\\\\times2 information matrix, enabling Wald intervals. A slope \\\\hat\\\\beta<1 indicates overfitting (predictions too extreme); \\\\hat\\\\beta>1 indicates underconfidence.\",\n      \"variables\": [\n        {\"name\": \"y_i\", \"meaning\": \"observed binary outcome for subject i\", \"unit\": \"dimensionless (0/1)\"},\n        {\"name\": \"p_i^{model}\", \"meaning\": \"model-predicted probability for subject i\", \"unit\": \"dimensionless (0,1)\"},\n        {\"name\": \"\\\\eta_i\", \"meaning\": \"linear predictor (logit of model probability)\", \"unit\": \"dimensionless (log-odds)\"},\n        {\"name\": \"\\\\alpha\", \"meaning\": \"calibration intercept (logistic recalibration)\", \"unit\": \"dimensionless (log-odds)\"},\n        {\"name\": \"\\\\beta\", \"meaning\": \"calibration slope\", \"unit\": \"dimensionless\"},\n        {\"name\": \"n\", \"meaning\": \"sample size of validation set\", \"unit\": \"count\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"target value beta_0\", \"role\": \"ideal calibration slope reference\", \"typical_range\": \"exactly 1\"},\n        {\"name\": \"confidence level 1-alpha\", \"role\": \"Wald CI construction\", \"typical_range\": \"0.90–0.95\"},\n        {\"name\": \"events per variable (EPV)\", \"role\": \"stability of slope estimate\", \"typical_range\": \">=10–20 events per candidate predictor\"},\n        {\"name\": \"shrinkage factor (optional)\", \"role\": \"reference for heuristic shrinkage criterion\", \"typical_range\": \"0.8–1.0 expected\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Observations are independent conditional on predictors (no clustering unless accounted for).\",\n        \"Linear predictor is correctly specified as a linear function of the logit of model output on the logit scale.\",\n        \"Model was fitted on a development sample distinct from the validation sample used for estimation (out-of-sample assessment).\",\n        \"Large-sample asymptotic normality of the MLE holds (adequate events, non-separation).\",\n        \"Outcome is binary and assessed over a fixed horizon.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Compute predicted probabilities p_i^{model} from the fixed development model on the validation sample.\",\n        \"2. Transform to linear predictor eta_i = logit(p_i^{model}); guard boundary values away from 0 and 1.\",\n        \"3. Fit the logistic model logit P(y_i=1) = alpha + beta * eta_i by maximum likelihood (Fisher scoring / Newton-Raphson).\",\n        \"4. Extract beta-hat and its standard error from the inverse observed information matrix.\",\n        \"5. Form a Wald interval beta-hat +- z_{1-alpha/2} * SE(beta-hat).\",\n        \"6. Interpret: beta-hat < 1 indicates overfitting; beta-hat > 1 indicates underfitting of extremes.\",\n        \"7. Optionally test H0: beta = 1 with a likelihood-ratio or Wald statistic.\"\n      ],\n      \"required_data\": [\n        \"Binary outcomes y_i for a validation sample independent of model development\",\n        \"Model-predicted probabilities p_i^{model} for the same subjects\",\n        \"Sample size and event count sufficient for stable MLE\"\n      ],\n      \"applicability_conditions\": [\n        \"Predictions are probabilities strictly inside (0,1) after clipping or handling of 0/1.\",\n        \"Calibration assessed on a validation or temporally separate sample.\",\n        \"Outcome well defined over the prediction horizon.\"\n      ],\n      \"edge_cases\": [\n        \"Perfect separation or zero/one events in a predicted-probability stratum makes the MLE diverge; slope and SE become unreliable.\",\n        \"Predicted probabilities exactly 0 or 1 yield infinite logit; requires clipping with documented epsilon.\",\n        \"Very few events (EPV small) produces large SE and biased slope.\",\n        \"Clustered or repeated observations violate independence; use cluster-robust (sandwich) variance.\",\n        \"Slope estimated in-sample (same data as development) is optimistically biased toward 1.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Validation sample n=500, 100 events; model outputs eta_i spanning [-3,2]; fitted logistic recalibration gives beta-hat=0.82, SE=0.09, alpha-hat=0.10.\",\n          \"steps\": \"Wald 95% CI: 0.82 +- 1.96*0.09 = [0.644, 0.996]. Test H0: beta=1 gives z=(0.82-1)/0.09=-2.0, p approx 0.046.\",\n          \"expected\": \"Slope below 1 with CI excluding or touching 1 indicates mild overfitting; model predictions too extreme and recalibration shrinkage of about 0.82 recommended.\"\n        }\n      ],\n      \"variants\": [\n        \"Cox (1958) recalibration with fixed slope 1 estimating intercept only (calibration-in-the-large).\",\n        \"Flexible calibration curves via loess or restricted cubic splines (Van Calster et al.).\",\n        \"Bayesian calibration slope with informative prior on beta.\",\n        \"Multinomial/ordinal generalizations of calibration slope.\"\n      ],\n      \"limitations\": [\n        \"Linear-on-logit assumption can miss non-linear miscalibration; slope alone may hide local miscalibration.\",\n        \"Sensitive to outcome prevalence shifts and case-mix differences.\",\n        \"Does not measure discrimination (AUC is unaffected by slope).\"\n      ],\n      \"sources\": [\n        {\"title\": \"Calibration of Prognostic Models: Assessment of Calibration\", \"authors\": \"Steyerberg E.W., Vickers A.J., Cook N.R., et al.\", \"year\": 2010, \"doi\": \"10.1097/EDE.0b013e3181c30fb2\", \"url\": \"https://doi.org/10.1097/EDE.0b013e3181c30fb2\"},\n        {\"title\": \"Calibration: the Achilles heel of predictive analytics\", \"authors\": \"Van Calster B., McLernon D.J., van Smeden M., et al.\", \"year\": 2019, \"doi\": \"10.1186/s12916-019-1466-7\", \"url\": \"https://doi.org/10.1186/s12916-019-1466-7\"},\n        {\"title\": \"Assessing the calibration of dichotomous outcome models\", \"authors\": \"Cox D.R.\", \"year\": 1958, \"doi\": \"10.2307/2983296\", \"url\": \"https://doi.org/10.2307/2983296\"},\n        {\"title\": \"Regression Modeling Strategies (2nd ed.)\", \"authors\": \"Harrell F.E.\", \"year\": 2015, \"doi\": \"10.1007/978-3-319-19425-7\", \"url\": \"https://doi.org/10.1007/978-3-319-19425-7\"}\n      ],\n      \"dependencies\": [\n        \"Logistic regression and maximum likelihood estimation\",\n        \"Wald and likelihood-ratio inference\",\n        \"Logit transformation\",\n        \"Sandwich (robust) variance estimation for clustered data\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal handling of predicted probabilities at 0/1 boundaries for slope stability.\",\n        \"Joint interpretation of slope with calibration-in-the-large in small validation samples.\"\n      ]\n    },\n    {\n      \"slot_id\": \"289\",\n      \"formula_name\": \"Calibration Intercept (calibration-in-the-large, logistic recalibration intercept)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat\\\\alpha = \\\\arg\\\\max_{\\\\alpha}\\\\ \\\\sum_{i=1}^{n}\\\\left[y_i(\\\\alpha+\\\\hat\\\\beta\\\\eta_i)-\\\\log\\\\left(1+e^{\\\\alpha+\\\\hat\\\\beta\\\\eta_i}\\\\right)\\\\right], \\\\qquad \\\\text{CITL: } \\\\hat\\\\alpha_{\\\\text{CITL}}\\\\ \\\\text{with}\\\\ \\\\beta\\\\equiv 1\",\n      \"derivation_latex\": \"Fix the slope at its ideal value beta=1 (offset model): logit P(y_i=1)=eta_i+alpha. Score equation: sum_i (y_i - expit(eta_i+alpha))=0, giving sum_i pi_i(alpha) = sum_i y_i, i.e. the mean predicted probability under the recalibrated alpha equals the observed event rate. Solving via Newton iteration: alpha^{(k+1)} = alpha^{(k)} + [sum_i pi_i(1-pi_i)]^{-1} sum_i (y_i - pi_i). When the slope is estimated jointly, the intercept is obtained from the bivariate MLE; its variance is [I^{-1}]_{alpha alpha} with I = sum_i pi_i(1-pi_i) [1, eta_i; eta_i, eta_i^2]. Alpha = 0 with beta = 1 indicates perfect mean calibration; alpha > 0 signals systematic underprediction, alpha < 0 overprediction. Note: the joint-model intercept depends on the centering of eta; centering eta at its mean makes alpha the log-odds of observed vs predicted average.\",\n      \"variables\": [\n        {\"name\": \"alpha-hat\", \"meaning\": \"estimated calibration intercept (log-odds offset)\", \"unit\": \"dimensionless (log-odds)\"},\n        {\"name\": \"eta_i\", \"meaning\": \"linear predictor (logit of model probability)\", \"unit\": \"dimensionless (log-odds)\"},\n        {\"name\": \"beta-hat\", \"meaning\": \"estimated calibration slope (fixed at 1 for CITL)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"pi_i\", \"meaning\": \"recalibrated predicted probability expit(alpha+beta*eta_i)\", \"unit\": \"dimensionless (0,1)\"},\n        {\"name\": \"y_i\", \"meaning\": \"observed binary outcome\", \"unit\": \"dimensionless (0/1)\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"target value alpha_0\", \"role\": \"ideal intercept reference\", \"typical_range\": \"exactly 0\"},\n        {\"name\": \"centering of eta\", \"role\": \"interpretability of intercept\", \"typical_range\": \"mean-centered or raw logit\"},\n        {\"name\": \"confidence level 1-alpha\", \"role\": \"Wald CI\", \"typical_range\": \"0.90–0.95\"},\n        {\"name\": \"minimum events\", \"role\": \"numerical stability\", \"typical_range\": \">=10–20 events\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Same independence and out-of-sample assumptions as calibration slope.\",\n        \"Under CITL, slope fixed at 1 is correctly specified (offset model).\",\n        \"Asymptotic normality of intercept estimate for adequate sample size.\",\n        \"Stable event prevalence across the validation population.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Compute eta_i = logit(p_i^{model}) on the validation sample.\",\n        \"2. Option A (CITL): fit logistic regression with offset eta_i, estimating alpha only.\",\n        \"3. Option B (joint): fit logit P(y)=alpha+beta*eta and read alpha-hat from the joint MLE.\",\n        \"4. Obtain SE(alpha-hat) from the inverse information matrix.\",\n        \"5. Build Wald CI alpha-hat +- z*SE and test H0: alpha=0.\",\n        \"6. Interpret sign: positive alpha means underprediction; negative means overprediction on average.\"\n      ],\n      \"required_data\": [\n        \"Binary outcomes and model predicted probabilities on a validation sample\",\n        \"Event count to confirm estimability\"\n      ],\n      \"applicability_conditions\": [\n        \"Validation sample independent of development.\",\n        \"Predictions strictly inside (0,1) after clipping.\",\n        \"Outcome prevalence adequate for estimation.\"\n      ],\n      \"edge_cases\": [\n        \"Extreme outcome prevalence (near 0 or 1) inflates SE and drives intercept to large magnitude.\",\n        \"Intercept interpretation depends on whether eta is centered; uncentered intercept is not the mean-calibration measure.\",\n        \"Joint estimation with slope can produce strong negative correlation between alpha and beta, complicating interpretation.\",\n        \"Perfect separation causes divergence of the MLE.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"n=400, 60 events; mean predicted probability 0.20 while observed rate is 0.15; CITL fit yields alpha-hat = -0.38, SE = 0.11.\",\n          \"steps\": \"Check: logit(0.15)-logit(0.20)=-1.735+1.386=-0.349, consistent with CITL estimate. Wald 95% CI: -0.38 +- 0.216 = [-0.596, -0.164]; z=-3.45.\",\n          \"expected\": \"Negative intercept significantly different from 0: the model overpredicts risk on average; a recalibration shift of about -0.38 on the log-odds scale is indicated.\"\n        }\n      ],\n      \"variants\": [\n        \"Calibration-in-the-large via offset (beta=1 fixed) versus joint intercept with estimated slope.\",\n        \"Mean-centered linear predictor intercept (interpretable as log-odds of mean calibration).\",\n        \"Bayesian intercept with informative prior from external event rate.\"\n      ],\n      \"limitations\": [\n        \"Intercept captures only average miscalibration and can be zero while local miscalibration is large.\",\n        \"Intercept is sensitive to the centering convention and to case-mix shifts.\",\n        \"Does not inform about discrimination or the shape of the calibration curve.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Calibration of Prognostic Models: Assessment of Calibration\", \"authors\": \"Steyerberg E.W., Vickers A.J., Cook N.R., et al.\", \"year\": 2010, \"doi\": \"10.1097/EDE.0b013e3181c30fb2\", \"url\": \"https://doi.org/10.1097/EDE.0b013e3181c30fb2\"},\n        {\"title\": \"A calibration hierarchy for risk models was defined: from utopia to empirical data\", \"authors\": \"Van Calster B., Nieboer D., Vergouwe Y., et al.\", \"year\": 2016, \"doi\": \"10.1016/j.jclinepi.2015.12.005\", \"url\": \"https://doi.org/10.1016/j.jclinepi.2015.12.005\"},\n        {\"title\": \"Calibration: the Achilles heel of predictive analytics\", \"authors\": \"Van Calster B., McLernon D.J., van Smeden M., et al.\", \"year\": 2019, \"doi\": \"10.1186/s12916-019-1466-7\", \"url\": \"https://doi.org/10.1186/s12916-019-1466-7\"},\n        {\"title\": \"Regression Modeling Strategies (2nd ed.)\", \"authors\": \"Harrell F.E.\", \"year\": 2015, \"doi\": \"10.1007/978-3-319-19425-7\", \"url\": \"https://doi.org/10.1007/978-3-319-19425-7\"}\n      ],\n      \"dependencies\": [\n        \"Logistic regression with offset term\",\n        \"Maximum likelihood and Newton-Raphson iteration\",\n        \"Wald inference and information matrix inversion\",\n        \"Logit transformation\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal centering convention for reporting intercept across heterogeneous validation settings.\",\n        \"Stability of CITL estimates under rapid prevalence drift in LIVE settings.\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "288",
+        "formula_name": "Calibration Slope (logistic recalibration slope, Cox–Miller calibration slope)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{logit}\\,\\hat{p}_i \\;=\\; \\alpha + \\beta\\,\\eta_i, \\qquad \\eta_i = \\text{logit}\\,p_i^{\\text{model}},\\qquad \\hat{\\beta} = \\arg\\max_{\\beta}\\ell(\\beta)\\ \\text{with}\\ \\ell(\\alpha,\\beta)=\\sum_{i=1}^{n}\\left[y_i(\\alpha+\\beta\\eta_i)-\\log\\left(1+e^{\\alpha+\\beta\\eta_i}\\right)\\right]",
+        "derivation_latex": "Let y_i\\in\\{0,1\\} be observed binary outcomes and p_i^{model} the predicted probability from a fitted prediction model. Define the linear predictor \\eta_i=\\text{logit}(p_i^{model}). Regressing y_i on \\eta_i via logistic regression yields \\hat\\beta. Score equations: \\partial\\ell/\\partial\\beta=\\sum_i \\eta_i(y_i-\\pi_i)=0 with \\pi_i=\\text{expit}(\\alpha+\\beta\\eta_i). Under a well-calibrated model, the true population relation is \\alpha=0,\\beta=1. Expanding around this point, a Newton step gives \\hat\\beta\\approx \\beta_0 + I^{-1}U, with information I=\\sum_i \\pi_i(1-\\pi_i)\\eta_i^2 and score U. The asymptotic variance is \\widehat{\\text{Var}}(\\hat\\beta)=[\\mathbf{I}^{-1}]_{\\beta\\beta} from the joint 2\\times2 information matrix, enabling Wald intervals. A slope \\hat\\beta<1 indicates overfitting (predictions too extreme); \\hat\\beta>1 indicates underconfidence.",
+        "variables": [
+          {
+            "name": "y_i",
+            "meaning": "observed binary outcome for subject i",
+            "unit": "dimensionless (0/1)"
+          },
+          {
+            "name": "p_i^{model}",
+            "meaning": "model-predicted probability for subject i",
+            "unit": "dimensionless (0,1)"
+          },
+          {
+            "name": "\\eta_i",
+            "meaning": "linear predictor (logit of model probability)",
+            "unit": "dimensionless (log-odds)"
+          },
+          {
+            "name": "\\alpha",
+            "meaning": "calibration intercept (logistic recalibration)",
+            "unit": "dimensionless (log-odds)"
+          },
+          {
+            "name": "\\beta",
+            "meaning": "calibration slope",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "n",
+            "meaning": "sample size of validation set",
+            "unit": "count"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "target value beta_0",
+            "role": "ideal calibration slope reference",
+            "typical_range": "exactly 1"
+          },
+          {
+            "name": "confidence level 1-alpha",
+            "role": "Wald CI construction",
+            "typical_range": "0.90–0.95"
+          },
+          {
+            "name": "events per variable (EPV)",
+            "role": "stability of slope estimate",
+            "typical_range": ">=10–20 events per candidate predictor"
+          },
+          {
+            "name": "shrinkage factor (optional)",
+            "role": "reference for heuristic shrinkage criterion",
+            "typical_range": "0.8–1.0 expected"
+          }
+        ],
+        "statistical_assumptions": [
+          "Observations are independent conditional on predictors (no clustering unless accounted for).",
+          "Linear predictor is correctly specified as a linear function of the logit of model output on the logit scale.",
+          "Model was fitted on a development sample distinct from the validation sample used for estimation (out-of-sample assessment).",
+          "Large-sample asymptotic normality of the MLE holds (adequate events, non-separation).",
+          "Outcome is binary and assessed over a fixed horizon."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Compute predicted probabilities p_i^{model} from the fixed development model on the validation sample.",
+          "2. Transform to linear predictor eta_i = logit(p_i^{model}); guard boundary values away from 0 and 1.",
+          "3. Fit the logistic model logit P(y_i=1) = alpha + beta * eta_i by maximum likelihood (Fisher scoring / Newton-Raphson).",
+          "4. Extract beta-hat and its standard error from the inverse observed information matrix.",
+          "5. Form a Wald interval beta-hat +- z_{1-alpha/2} * SE(beta-hat).",
+          "6. Interpret: beta-hat < 1 indicates overfitting; beta-hat > 1 indicates underfitting of extremes.",
+          "7. Optionally test H0: beta = 1 with a likelihood-ratio or Wald statistic."
+        ],
+        "required_data": [
+          "Binary outcomes y_i for a validation sample independent of model development",
+          "Model-predicted probabilities p_i^{model} for the same subjects",
+          "Sample size and event count sufficient for stable MLE"
+        ],
+        "applicability_conditions": [
+          "Predictions are probabilities strictly inside (0,1) after clipping or handling of 0/1.",
+          "Calibration assessed on a validation or temporally separate sample.",
+          "Outcome well defined over the prediction horizon."
+        ],
+        "edge_cases": [
+          "Perfect separation or zero/one events in a predicted-probability stratum makes the MLE diverge; slope and SE become unreliable.",
+          "Predicted probabilities exactly 0 or 1 yield infinite logit; requires clipping with documented epsilon.",
+          "Very few events (EPV small) produces large SE and biased slope.",
+          "Clustered or repeated observations violate independence; use cluster-robust (sandwich) variance.",
+          "Slope estimated in-sample (same data as development) is optimistically biased toward 1."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Validation sample n=500, 100 events; model outputs eta_i spanning [-3,2]; fitted logistic recalibration gives beta-hat=0.82, SE=0.09, alpha-hat=0.10.",
+            "steps": "Wald 95% CI: 0.82 +- 1.96*0.09 = [0.644, 0.996]. Test H0: beta=1 gives z=(0.82-1)/0.09=-2.0, p approx 0.046.",
+            "expected": "Slope below 1 with CI excluding or touching 1 indicates mild overfitting; model predictions too extreme and recalibration shrinkage of about 0.82 recommended."
+          }
+        ],
+        "variants": [
+          "Cox (1958) recalibration with fixed slope 1 estimating intercept only (calibration-in-the-large).",
+          "Flexible calibration curves via loess or restricted cubic splines (Van Calster et al.).",
+          "Bayesian calibration slope with informative prior on beta.",
+          "Multinomial/ordinal generalizations of calibration slope."
+        ],
+        "limitations": [
+          "Linear-on-logit assumption can miss non-linear miscalibration; slope alone may hide local miscalibration.",
+          "Sensitive to outcome prevalence shifts and case-mix differences.",
+          "Does not measure discrimination (AUC is unaffected by slope)."
+        ],
+        "sources": [
+          {
+            "title": "Calibration of Prognostic Models: Assessment of Calibration",
+            "authors": "Steyerberg E.W., Vickers A.J., Cook N.R., et al.",
+            "year": 2010,
+            "doi": "10.1097/EDE.0b013e3181c30fb2",
+            "url": "https://doi.org/10.1097/EDE.0b013e3181c30fb2"
+          },
+          {
+            "title": "Calibration: the Achilles heel of predictive analytics",
+            "authors": "Van Calster B., McLernon D.J., van Smeden M., et al.",
+            "year": 2019,
+            "doi": "10.1186/s12916-019-1466-7",
+            "url": "https://doi.org/10.1186/s12916-019-1466-7"
+          },
+          {
+            "title": "Assessing the calibration of dichotomous outcome models",
+            "authors": "Cox D.R.",
+            "year": 1958,
+            "doi": "10.2307/2983296",
+            "url": "https://doi.org/10.2307/2983296"
+          },
+          {
+            "title": "Regression Modeling Strategies (2nd ed.)",
+            "authors": "Harrell F.E.",
+            "year": 2015,
+            "doi": "10.1007/978-3-319-19425-7",
+            "url": "https://doi.org/10.1007/978-3-319-19425-7"
+          }
+        ],
+        "dependencies": [
+          "Logistic regression and maximum likelihood estimation",
+          "Wald and likelihood-ratio inference",
+          "Logit transformation",
+          "Sandwich (robust) variance estimation for clustered data"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal handling of predicted probabilities at 0/1 boundaries for slope stability.",
+          "Joint interpretation of slope with calibration-in-the-large in small validation samples."
+        ]
+      },
+      {
+        "slot_id": "289",
+        "formula_name": "Calibration Intercept (calibration-in-the-large, logistic recalibration intercept)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat\\alpha = \\arg\\max_{\\alpha}\\ \\sum_{i=1}^{n}\\left[y_i(\\alpha+\\hat\\beta\\eta_i)-\\log\\left(1+e^{\\alpha+\\hat\\beta\\eta_i}\\right)\\right], \\qquad \\text{CITL: } \\hat\\alpha_{\\text{CITL}}\\ \\text{with}\\ \\beta\\equiv 1",
+        "derivation_latex": "Fix the slope at its ideal value beta=1 (offset model): logit P(y_i=1)=eta_i+alpha. Score equation: sum_i (y_i - expit(eta_i+alpha))=0, giving sum_i pi_i(alpha) = sum_i y_i, i.e. the mean predicted probability under the recalibrated alpha equals the observed event rate. Solving via Newton iteration: alpha^{(k+1)} = alpha^{(k)} + [sum_i pi_i(1-pi_i)]^{-1} sum_i (y_i - pi_i). When the slope is estimated jointly, the intercept is obtained from the bivariate MLE; its variance is [I^{-1}]_{alpha alpha} with I = sum_i pi_i(1-pi_i) [1, eta_i; eta_i, eta_i^2]. Alpha = 0 with beta = 1 indicates perfect mean calibration; alpha > 0 signals systematic underprediction, alpha < 0 overprediction. Note: the joint-model intercept depends on the centering of eta; centering eta at its mean makes alpha the log-odds of observed vs predicted average.",
+        "variables": [
+          {
+            "name": "alpha-hat",
+            "meaning": "estimated calibration intercept (log-odds offset)",
+            "unit": "dimensionless (log-odds)"
+          },
+          {
+            "name": "eta_i",
+            "meaning": "linear predictor (logit of model probability)",
+            "unit": "dimensionless (log-odds)"
+          },
+          {
+            "name": "beta-hat",
+            "meaning": "estimated calibration slope (fixed at 1 for CITL)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "pi_i",
+            "meaning": "recalibrated predicted probability expit(alpha+beta*eta_i)",
+            "unit": "dimensionless (0,1)"
+          },
+          {
+            "name": "y_i",
+            "meaning": "observed binary outcome",
+            "unit": "dimensionless (0/1)"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "target value alpha_0",
+            "role": "ideal intercept reference",
+            "typical_range": "exactly 0"
+          },
+          {
+            "name": "centering of eta",
+            "role": "interpretability of intercept",
+            "typical_range": "mean-centered or raw logit"
+          },
+          {
+            "name": "confidence level 1-alpha",
+            "role": "Wald CI",
+            "typical_range": "0.90–0.95"
+          },
+          {
+            "name": "minimum events",
+            "role": "numerical stability",
+            "typical_range": ">=10–20 events"
+          }
+        ],
+        "statistical_assumptions": [
+          "Same independence and out-of-sample assumptions as calibration slope.",
+          "Under CITL, slope fixed at 1 is correctly specified (offset model).",
+          "Asymptotic normality of intercept estimate for adequate sample size.",
+          "Stable event prevalence across the validation population."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Compute eta_i = logit(p_i^{model}) on the validation sample.",
+          "2. Option A (CITL): fit logistic regression with offset eta_i, estimating alpha only.",
+          "3. Option B (joint): fit logit P(y)=alpha+beta*eta and read alpha-hat from the joint MLE.",
+          "4. Obtain SE(alpha-hat) from the inverse information matrix.",
+          "5. Build Wald CI alpha-hat +- z*SE and test H0: alpha=0.",
+          "6. Interpret sign: positive alpha means underprediction; negative means overprediction on average."
+        ],
+        "required_data": [
+          "Binary outcomes and model predicted probabilities on a validation sample",
+          "Event count to confirm estimability"
+        ],
+        "applicability_conditions": [
+          "Validation sample independent of development.",
+          "Predictions strictly inside (0,1) after clipping.",
+          "Outcome prevalence adequate for estimation."
+        ],
+        "edge_cases": [
+          "Extreme outcome prevalence (near 0 or 1) inflates SE and drives intercept to large magnitude.",
+          "Intercept interpretation depends on whether eta is centered; uncentered intercept is not the mean-calibration measure.",
+          "Joint estimation with slope can produce strong negative correlation between alpha and beta, complicating interpretation.",
+          "Perfect separation causes divergence of the MLE."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "n=400, 60 events; mean predicted probability 0.20 while observed rate is 0.15; CITL fit yields alpha-hat = -0.38, SE = 0.11.",
+            "steps": "Check: logit(0.15)-logit(0.20)=-1.735+1.386=-0.349, consistent with CITL estimate. Wald 95% CI: -0.38 +- 0.216 = [-0.596, -0.164]; z=-3.45.",
+            "expected": "Negative intercept significantly different from 0: the model overpredicts risk on average; a recalibration shift of about -0.38 on the log-odds scale is indicated."
+          }
+        ],
+        "variants": [
+          "Calibration-in-the-large via offset (beta=1 fixed) versus joint intercept with estimated slope.",
+          "Mean-centered linear predictor intercept (interpretable as log-odds of mean calibration).",
+          "Bayesian intercept with informative prior from external event rate."
+        ],
+        "limitations": [
+          "Intercept captures only average miscalibration and can be zero while local miscalibration is large.",
+          "Intercept is sensitive to the centering convention and to case-mix shifts.",
+          "Does not inform about discrimination or the shape of the calibration curve."
+        ],
+        "sources": [
+          {
+            "title": "Calibration of Prognostic Models: Assessment of Calibration",
+            "authors": "Steyerberg E.W., Vickers A.J., Cook N.R., et al.",
+            "year": 2010,
+            "doi": "10.1097/EDE.0b013e3181c30fb2",
+            "url": "https://doi.org/10.1097/EDE.0b013e3181c30fb2"
+          },
+          {
+            "title": "A calibration hierarchy for risk models was defined: from utopia to empirical data",
+            "authors": "Van Calster B., Nieboer D., Vergouwe Y., et al.",
+            "year": 2016,
+            "doi": "10.1016/j.jclinepi.2015.12.005",
+            "url": "https://doi.org/10.1016/j.jclinepi.2015.12.005"
+          },
+          {
+            "title": "Calibration: the Achilles heel of predictive analytics",
+            "authors": "Van Calster B., McLernon D.J., van Smeden M., et al.",
+            "year": 2019,
+            "doi": "10.1186/s12916-019-1466-7",
+            "url": "https://doi.org/10.1186/s12916-019-1466-7"
+          },
+          {
+            "title": "Regression Modeling Strategies (2nd ed.)",
+            "authors": "Harrell F.E.",
+            "year": 2015,
+            "doi": "10.1007/978-3-319-19425-7",
+            "url": "https://doi.org/10.1007/978-3-319-19425-7"
+          }
+        ],
+        "dependencies": [
+          "Logistic regression with offset term",
+          "Maximum likelihood and Newton-Raphson iteration",
+          "Wald inference and information matrix inversion",
+          "Logit transformation"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal centering convention for reporting intercept across heterogeneous validation settings.",
+          "Stability of CITL estimates under rapid prevalence drift in LIVE settings."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062378-bNk0RDR7wPalTD7oP3f0",
+    "provider_usage": {
+      "prompt_tokens": 1722,
+      "completion_tokens": 6147,
+      "total_tokens": 7869,
+      "cost": 0.0032457,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0032457,
+        "upstream_inference_prompt_cost": 0.0001722,
+        "upstream_inference_completions_cost": 0.0030735
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1722,
+    "output": 6147,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00324570",
+  "cache_fingerprint": "c2ec13c5d70febd05fb60322b1d49d10bb22b1d7e5af5975557be6de7e1a1055",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

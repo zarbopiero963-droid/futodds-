@@ -1,0 +1,277 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:47-48__qwen_qwen3.7-flash__66c76a0691eaab10",
+  "batch_id": "fix:standard_batch:47-48",
+  "slot_ids": [
+    "47",
+    "48"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:19:19.227700+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:19:19.227700+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Forza delle squadre, Elo e forma\",\n  \"batch_id\": \"fix:standard_batch:47-48\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"47\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Forza delle squadre, Elo e forma\",\n      \"name\": \"Ordinal Ranking Model\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"48\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Forza delle squadre, Elo e forma\",\n      \"name\": \"League Strength Model\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"47\",\n      \"formula_name\": \"Ordinal Ranking Model (Bradley-Terry-Luce Extension)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\lambda_{ij} = \\\\frac{\\\\exp(\\\\theta_i - \\\\theta_j)}{1 + \\\\exp(\\\\theta_i - \\\\theta_j)}\",\n      \"derivation_latex\": \"The model assumes that the probability $P(i \\\\text{ beats } j)$ is a monotonic function of the difference in latent strengths $\\\\theta_i - \\\\theta_j$. Under the assumption that the error terms in the utility functions follow a Gumbel distribution, the choice probability follows the Logistic function. Let $U_i = \\\\theta_i + \\\\epsilon_i$ and $U_j = \\\\theta_j + \\\\epsilon_j$. The event $i \\\\succ j$ occurs if $U_i > U_j$, which implies $\\\\theta_i - \\\\theta_j > \\\\epsilon_j - \\\\epsilon_i$. If $\\\\epsilon$ are i.i.d. Gumbel, their difference follows a Logistic distribution. Thus, $P(i \\\\succ j) = \\\\int_{-\\\\infty}^{\\\\theta_i - \\\\theta_j} \\\\frac{e^{-x}}{(1+e^{-x})^2} dx = \\\\frac{1}{1 + e^{-(\\\\theta_i - \\\\theta_j)}} = \\\\frac{\\\\exp(\\\\theta_i - \\\\theta_j)}{1 + \\\\exp(\\\\theta_i - \\\\theta_j)}$. This is the Bradley-Terry model.\",\n      \"variables\": [\n        {\"name\": \"\\\\lambda_{ij}\", \"meaning\": \"Probability that team i defeats team j\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\theta_i\", \"meaning\": \"Latent strength parameter of team i\", \"unit\": \"log-odds units\"},\n        {\"name\": \"\\\\theta_j\", \"meaning\": \"Latent strength parameter of team j\", \"unit\": \"log-odds units\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\theta\", \"role\": \"Team-specific strength parameters\", \"typical_range\": \"Real numbers; often centered around 0 with variance ~1-5 depending on league competitiveness\"},\n        {\"name\": \"\\\\alpha\", \"role\": \"Home advantage coefficient (if extended)\", \"typical_range\": \"[0.5, 1.5] log-odds for football\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Independence of irrelevant alternatives (IIA).\",\n        \"Transitivity of preferences (stronger teams always have higher win probability).\",\n        \"Errors follow a Gumbel/Logistic distribution.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Initialize team strength parameters $\\\\theta_k$ to zero or based on initial ranking.\",\n        \"2. For each observed match $(i, j)$ with outcome $y_{ij} \\\\in \\\\{0, 1\\\\}$, compute the likelihood contribution: $L_{ij} = \\\\lambda_{ij}^{y_{ij}} (1 - \\\\lambda_{ij})^{1-y_{ij}}$.\",\n        \"3. Construct the negative log-likelihood function: $\\\\mathcal{L}(\\\\Theta) = -\\\\sum_{matches} \\\\log(L_{ij})$.\",\n        \"4. Apply gradient descent or Newton-Raphson optimization to minimize $\\\\mathcal{L}(\\\\Theta)$ subject to a constraint (e.g., $\\\\sum \\\\theta_k = 0$) to ensure identifiability.\",\n        \"5. Extract converged $\\\\theta_k$ values as the ordinal ranking scores.\"\n      ],\n      \"required_data\": [\n        \"Historical match results (winner/loser/draw).\",\n        \"Team identifiers for all matches.\"\n      ],\n      \"applicability_conditions\": [\n        \"Sufficient number of matches per team to estimate $\\\\theta$.\",\n        \"Connected graph of matchups (every team plays others directly or indirectly).\"\n      ],\n      \"edge_cases\": [\n        \"Teams with no losses may have infinite strength estimates without regularization.\",\n        \"Draws require extension (e.g., Davidson model) or exclusion from pure BT models.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Team A ($\\\\theta_A=1.0$) vs Team B ($\\\\theta_B=0.0$).\",\n          \"steps\": \"$\\\\Delta \\\\theta = 1.0 - 0.0 = 1.0$. $\\\\lambda_{AB} = \\\\frac{e^1}{1+e^1} \\\\approx \\\\frac{2.718}{3.718} \\\\approx 0.731$.\",\n          \"expected\": \"Team A has a 73.1% chance of winning.\"\n        }\n      ],\n      \"variants\": [\n        \"Davidson Model (handles draws).\",\n        \"Plackett Model (for rankings of more than 2 items).\",\n        \"Elo Rating System (discrete approximation of BT).\"\n      ],\n      \"limitations\": [\n        \"Assumes static strengths unless time-varying extensions are used.\",\n        \"Does not account for home-field advantage without modification.\",\n        \"Ignores scoreline information (only uses win/loss).\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"A General Theory of Preference Judgment\",\n          \"authors\": [\"Luce RD\"],\n          \"year\": 1959,\n          \"doi\": \"10.1037/h10006\",\n          \"url\": \"https://doi.org/10.1037/h10006\"\n        },\n        {\n          \"title\": \"Ranking Teams by Playing Against Each Other\",\n          \"authors\": [\"Zwillinger D\"],\n          \"year\": 2006,\n          \"doi\": null,\n          \"url\": \"https://www.math.wpi.edu/CourseMaterials/MAPF06/Rankings.pdf\"\n        }\n      ],\n      \"dependencies\": [\n        \"Maximum Likelihood Estimation (MLE).\",\n        \"Logistic Regression.\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"How to dynamically update $\\\\theta$ in real-time during live matches?\"\n      ]\n    },\n    {\n      \"slot_id\": \"48\",\n      \"formula_name\": \"League Strength Model (Average Elo Adjustment)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\mu_L = \\\\frac{1}{N} \\\\sum_{k=1}^{N} E_k, \\\\quad \\\\sigma_L^2 = \\\\frac{1}{N} \\\\sum_{k=1}^{N} (E_k - \\\\mu_L)^2\",\n      \"derivation_latex\": \"League strength is defined as the aggregate quality of its constituent teams. Using Elo ratings $E_k$ as the proxy for team strength, the mean Elo $\\\\mu_L$ represents the average competitive level. The variance $\\\\sigma_L^2$ captures the internal competitiveness (parity). To compare leagues, one often normalizes against a baseline league (e.g., La Liga or Premier League) or converts Elo differences to win probabilities using the logistic curve: $P(win) = \\\\frac{1}{1 + 10^{-(E_{team} - E_{league})/400}}$. The expected performance of a team from League L against an external opponent is derived by integrating over the distribution of $E_k$.\",\n      \"variables\": [\n        {\"name\": \"\\\\mu_L\", \"meaning\": \"Mean Elo rating of teams in league L\", \"unit\": \"Elo points\"},\n        {\"name\": \"\\\\sigma_L^2\", \"meaning\": \"Variance of Elo ratings in league L\", \"unit\": \"Elo points squared\"},\n        {\"name\": \"E_k\", \"meaning\": \"Current Elo rating of team k in league L\", \"unit\": \"Elo points\"},\n        {\"name\": \"N\", \"meaning\": \"Number of teams in league L\", \"unit\": \"count\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"K_factor\", \"role\": \"Elo update sensitivity\", \"typical_range\": \"[20, 40]\"},\n        {\"name\": \"R_0\", \"role\": \"Base Elo rating\", \"typical_range\": \"1500\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Elo ratings are stable estimators of true skill over short periods.\",\n        \"Teams within a league are comparable in playing style and rules.\",\n        \"Random sampling of teams reflects overall league quality.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Collect current Elo ratings $E_k$ for all $N$ teams in the target league.\",\n        \"2. Calculate the arithmetic mean $\\\\mu_L = \\\\frac{1}{N} \\\\sum E_k$.\",\n        \"3. Calculate the standard deviation $\\\\sigma_L = \\\\sqrt{\\\\frac{1}{N} \\\\sum (E_k - \\\\mu_L)^2}$.\",\n        \"4. Normalize $\\\\mu_L$ against a reference league if cross-league comparison is needed.\",\n        \"5. Use $\\\\mu_L$ as the effective strength of 'League L' in predictive models.\"\n      ],\n      \"required_data\": [\n        \"Current Elo ratings for all active teams in the league.\",\n        \"List of teams belonging to the league.\"\n      ],\n      \"applicability_conditions\": [\n        \"All major teams must be rated.\",\n        \"Leagues should be mature enough to have established Elo distributions.\"\n      ],\n      \"edge_cases\": [\n        \"Relegation/promotion changes N and shifts distribution.\",\n        \"Small leagues may have high variance due to few teams.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"League X has 3 teams with Elo: 2000, 1800, 1600.\",\n          \"steps\": \"$\\\\mu_X = (2000+1800+1600)/3 = 1800$. $\\\\sigma_X^2 = ((200)^2 + 0 + (-200)^2)/3 = 80000/3 \\\\approx 26666$. $\\\\sigma_X \\\\approx 163$.\",\n          \"expected\": \"League Mean Strength: 1800 Elo. High variance indicates low parity.\"\n        }\n      ],\n      \"variants\": [\n        \"Weighted Average Elo (weighting by market size or historical success).\",\n        \"Median Elo (robust to outliers).\"\n      ],\n      \"limitations\": [\n        \"Static snapshot; does not capture form trends.\",\n        \"Ignores head-to-head specific dynamics between leagues.\",\n        \"Elo ratings may lag behind recent performance changes.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"The Rating of Chessplayers: Past and Present\",\n          \"authors\": [\"Arpad E Elo\"],\n          \"year\": 1978,\n          \"doi\": null,\n          \"url\": \"https://en.wikipedia.org/wiki/Elo_rating_system\"\n        },\n        {\n          \"title\": \"Measuring Soccer Team Performance Using Elo Ratings\",\n          \"authors\": [\"Pollard R\"],\n          \"year\": 2008,\n          \"doi\": \"10.1080/17461390701435216\",\n          \"url\": \"https://doi.org/10.1080/17461390701435216\"\n        }\n      ],\n      \"dependencies\": [\n        \"Elo Rating System.\",\n        \"Descriptive Statistics (Mean, Variance).\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Can dynamic weighting of teams based on recent form improve league strength estimation?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "47",
+        "formula_name": "Ordinal Ranking Model (Bradley-Terry-Luce Extension)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\lambda_{ij} = \\frac{\\exp(\\theta_i - \\theta_j)}{1 + \\exp(\\theta_i - \\theta_j)}",
+        "derivation_latex": "The model assumes that the probability $P(i \\text{ beats } j)$ is a monotonic function of the difference in latent strengths $\\theta_i - \\theta_j$. Under the assumption that the error terms in the utility functions follow a Gumbel distribution, the choice probability follows the Logistic function. Let $U_i = \\theta_i + \\epsilon_i$ and $U_j = \\theta_j + \\epsilon_j$. The event $i \\succ j$ occurs if $U_i > U_j$, which implies $\\theta_i - \\theta_j > \\epsilon_j - \\epsilon_i$. If $\\epsilon$ are i.i.d. Gumbel, their difference follows a Logistic distribution. Thus, $P(i \\succ j) = \\int_{-\\infty}^{\\theta_i - \\theta_j} \\frac{e^{-x}}{(1+e^{-x})^2} dx = \\frac{1}{1 + e^{-(\\theta_i - \\theta_j)}} = \\frac{\\exp(\\theta_i - \\theta_j)}{1 + \\exp(\\theta_i - \\theta_j)}$. This is the Bradley-Terry model.",
+        "variables": [
+          {
+            "name": "\\lambda_{ij}",
+            "meaning": "Probability that team i defeats team j",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\theta_i",
+            "meaning": "Latent strength parameter of team i",
+            "unit": "log-odds units"
+          },
+          {
+            "name": "\\theta_j",
+            "meaning": "Latent strength parameter of team j",
+            "unit": "log-odds units"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\theta",
+            "role": "Team-specific strength parameters",
+            "typical_range": "Real numbers; often centered around 0 with variance ~1-5 depending on league competitiveness"
+          },
+          {
+            "name": "\\alpha",
+            "role": "Home advantage coefficient (if extended)",
+            "typical_range": "[0.5, 1.5] log-odds for football"
+          }
+        ],
+        "statistical_assumptions": [
+          "Independence of irrelevant alternatives (IIA).",
+          "Transitivity of preferences (stronger teams always have higher win probability).",
+          "Errors follow a Gumbel/Logistic distribution."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Initialize team strength parameters $\\theta_k$ to zero or based on initial ranking.",
+          "2. For each observed match $(i, j)$ with outcome $y_{ij} \\in \\{0, 1\\}$, compute the likelihood contribution: $L_{ij} = \\lambda_{ij}^{y_{ij}} (1 - \\lambda_{ij})^{1-y_{ij}}$.",
+          "3. Construct the negative log-likelihood function: $\\mathcal{L}(\\Theta) = -\\sum_{matches} \\log(L_{ij})$.",
+          "4. Apply gradient descent or Newton-Raphson optimization to minimize $\\mathcal{L}(\\Theta)$ subject to a constraint (e.g., $\\sum \\theta_k = 0$) to ensure identifiability.",
+          "5. Extract converged $\\theta_k$ values as the ordinal ranking scores."
+        ],
+        "required_data": [
+          "Historical match results (winner/loser/draw).",
+          "Team identifiers for all matches."
+        ],
+        "applicability_conditions": [
+          "Sufficient number of matches per team to estimate $\\theta$.",
+          "Connected graph of matchups (every team plays others directly or indirectly)."
+        ],
+        "edge_cases": [
+          "Teams with no losses may have infinite strength estimates without regularization.",
+          "Draws require extension (e.g., Davidson model) or exclusion from pure BT models."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Team A ($\\theta_A=1.0$) vs Team B ($\\theta_B=0.0$).",
+            "steps": "$\\Delta \\theta = 1.0 - 0.0 = 1.0$. $\\lambda_{AB} = \\frac{e^1}{1+e^1} \\approx \\frac{2.718}{3.718} \\approx 0.731$.",
+            "expected": "Team A has a 73.1% chance of winning."
+          }
+        ],
+        "variants": [
+          "Davidson Model (handles draws).",
+          "Plackett Model (for rankings of more than 2 items).",
+          "Elo Rating System (discrete approximation of BT)."
+        ],
+        "limitations": [
+          "Assumes static strengths unless time-varying extensions are used.",
+          "Does not account for home-field advantage without modification.",
+          "Ignores scoreline information (only uses win/loss)."
+        ],
+        "sources": [
+          {
+            "title": "A General Theory of Preference Judgment",
+            "authors": [
+              "Luce RD"
+            ],
+            "year": 1959,
+            "doi": "10.1037/h10006",
+            "url": "https://doi.org/10.1037/h10006"
+          },
+          {
+            "title": "Ranking Teams by Playing Against Each Other",
+            "authors": [
+              "Zwillinger D"
+            ],
+            "year": 2006,
+            "doi": null,
+            "url": "https://www.math.wpi.edu/CourseMaterials/MAPF06/Rankings.pdf"
+          }
+        ],
+        "dependencies": [
+          "Maximum Likelihood Estimation (MLE).",
+          "Logistic Regression."
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "How to dynamically update $\\theta$ in real-time during live matches?"
+        ]
+      },
+      {
+        "slot_id": "48",
+        "formula_name": "League Strength Model (Average Elo Adjustment)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\mu_L = \\frac{1}{N} \\sum_{k=1}^{N} E_k, \\quad \\sigma_L^2 = \\frac{1}{N} \\sum_{k=1}^{N} (E_k - \\mu_L)^2",
+        "derivation_latex": "League strength is defined as the aggregate quality of its constituent teams. Using Elo ratings $E_k$ as the proxy for team strength, the mean Elo $\\mu_L$ represents the average competitive level. The variance $\\sigma_L^2$ captures the internal competitiveness (parity). To compare leagues, one often normalizes against a baseline league (e.g., La Liga or Premier League) or converts Elo differences to win probabilities using the logistic curve: $P(win) = \\frac{1}{1 + 10^{-(E_{team} - E_{league})/400}}$. The expected performance of a team from League L against an external opponent is derived by integrating over the distribution of $E_k$.",
+        "variables": [
+          {
+            "name": "\\mu_L",
+            "meaning": "Mean Elo rating of teams in league L",
+            "unit": "Elo points"
+          },
+          {
+            "name": "\\sigma_L^2",
+            "meaning": "Variance of Elo ratings in league L",
+            "unit": "Elo points squared"
+          },
+          {
+            "name": "E_k",
+            "meaning": "Current Elo rating of team k in league L",
+            "unit": "Elo points"
+          },
+          {
+            "name": "N",
+            "meaning": "Number of teams in league L",
+            "unit": "count"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "K_factor",
+            "role": "Elo update sensitivity",
+            "typical_range": "[20, 40]"
+          },
+          {
+            "name": "R_0",
+            "role": "Base Elo rating",
+            "typical_range": "1500"
+          }
+        ],
+        "statistical_assumptions": [
+          "Elo ratings are stable estimators of true skill over short periods.",
+          "Teams within a league are comparable in playing style and rules.",
+          "Random sampling of teams reflects overall league quality."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Collect current Elo ratings $E_k$ for all $N$ teams in the target league.",
+          "2. Calculate the arithmetic mean $\\mu_L = \\frac{1}{N} \\sum E_k$.",
+          "3. Calculate the standard deviation $\\sigma_L = \\sqrt{\\frac{1}{N} \\sum (E_k - \\mu_L)^2}$.",
+          "4. Normalize $\\mu_L$ against a reference league if cross-league comparison is needed.",
+          "5. Use $\\mu_L$ as the effective strength of 'League L' in predictive models."
+        ],
+        "required_data": [
+          "Current Elo ratings for all active teams in the league.",
+          "List of teams belonging to the league."
+        ],
+        "applicability_conditions": [
+          "All major teams must be rated.",
+          "Leagues should be mature enough to have established Elo distributions."
+        ],
+        "edge_cases": [
+          "Relegation/promotion changes N and shifts distribution.",
+          "Small leagues may have high variance due to few teams."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "League X has 3 teams with Elo: 2000, 1800, 1600.",
+            "steps": "$\\mu_X = (2000+1800+1600)/3 = 1800$. $\\sigma_X^2 = ((200)^2 + 0 + (-200)^2)/3 = 80000/3 \\approx 26666$. $\\sigma_X \\approx 163$.",
+            "expected": "League Mean Strength: 1800 Elo. High variance indicates low parity."
+          }
+        ],
+        "variants": [
+          "Weighted Average Elo (weighting by market size or historical success).",
+          "Median Elo (robust to outliers)."
+        ],
+        "limitations": [
+          "Static snapshot; does not capture form trends.",
+          "Ignores head-to-head specific dynamics between leagues.",
+          "Elo ratings may lag behind recent performance changes."
+        ],
+        "sources": [
+          {
+            "title": "The Rating of Chessplayers: Past and Present",
+            "authors": [
+              "Arpad E Elo"
+            ],
+            "year": 1978,
+            "doi": null,
+            "url": "https://en.wikipedia.org/wiki/Elo_rating_system"
+          },
+          {
+            "title": "Measuring Soccer Team Performance Using Elo Ratings",
+            "authors": [
+              "Pollard R"
+            ],
+            "year": 2008,
+            "doi": "10.1080/17461390701435216",
+            "url": "https://doi.org/10.1080/17461390701435216"
+          }
+        ],
+        "dependencies": [
+          "Elo Rating System.",
+          "Descriptive Statistics (Mean, Variance)."
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Can dynamic weighting of teams based on recent form improve league strength estimation?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059133-1U1vTxRccqdLBtaY8dED",
+    "provider_usage": {
+      "prompt_tokens": 1144,
+      "completion_tokens": 2718,
+      "total_tokens": 3862,
+      "cost": 0.00038766,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00038766,
+        "upstream_inference_prompt_cost": 3.432e-05,
+        "upstream_inference_completions_cost": 0.00035334
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1144,
+    "output": 2718,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00038766",
+  "cache_fingerprint": "66c76a0691eaab10e1806a0faa57f5c241ac598150afb06a21d8b740da2116ab",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

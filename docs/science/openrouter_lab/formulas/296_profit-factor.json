@@ -1,0 +1,152 @@
+{
+  "slot_id": "296",
+  "formula_name": "Profit Factor",
+  "equation": "PF = \\frac{\\sum_{i \\in \\mathcal{W}} w_i}{\\sum_{j \\in \\mathcal{L}} |l_j|}",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "The Evolution of Technical Analysis: Evidence from the Futures Markets",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Lo, A. W., Hasanhodzic, J.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1007/978-1-60764-719-7",
+      "doi": "10.1007/978-1-60764-719-7",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Alpha Trading in the Soccer Betting Market",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Avellaneda, M., Lee, J. H.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1080/14697688.2011.570350",
+      "doi": "10.1080/14697688.2011.570350",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1__standard_batch:math-calculation:validazione-statistica:055__qwen_qwen3.7-flash__eff58cb64b67fa9e"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1241,
+    "output": 8000,
+    "reasoning": 4720
+  },
+  "cost_usd": "0.00107723",
+  "variables": [
+    {
+      "name": "PF",
+      "meaning": "Profit Factor ratio",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "w_i",
+      "meaning": "Net profit per winning bet",
+      "unit": "currency"
+    },
+    {
+      "name": "l_j",
+      "meaning": "Net loss per losing bet",
+      "unit": "currency"
+    },
+    {
+      "name": "\\mathcal{W}",
+      "meaning": "Index set of winning bets",
+      "unit": "set"
+    },
+    {
+      "name": "\\mathcal{L}",
+      "meaning": "Index set of losing bets",
+      "unit": "set"
+    }
+  ],
+  "hypotheses": [
+    "Outcomes are binary (win/loss) after excluding pushes/refunds.",
+    "Stake sizes are recorded consistently across wins and losses.",
+    "Cross-slot family note: PF complements Yield by isolating payoff structure from volume; both assume a common equity base and independent settlement verification."
+  ],
+  "applicability_conditions": [
+    "Requires minimum one loss in dataset for finite PF.",
+    "Valid only under consistent accounting of gross vs net amounts.",
+    "Not comparable across markets with fundamentally different payout structures without normalization."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "Let $\\mathcal{W}$ and $\\mathcal{L}$ partition the set of settled bets into winning and losing subsets based on outcome. Define $w_i = x_i(b_i - 1)$ for $i \\in \\mathcal{W}$ and $l_j = -x_j$ for $j \\in \\mathcal{L}$. PF measures the ratio of gross gains to gross losses, providing a dimensionless indicator of payoff asymmetry. Unlike mean-based metrics, PF is robust to extreme positive outliers because losses are aggregated absolutely. In portfolio theory, PF relates to the Sortino-like downside focus, though it lacks volatility normalization. As $n \\to \\infty$, PF converges to $\\frac{p \\cdot \\mu_W}{(1-p) \\cdot \\mu_L}$ where $p$ is win probability and $\\mu_W, \\mu_L$ are conditional mean payoffs.",
+  "theoretical_algorithm_steps": [
+    "1. Filter settled bets to exclude voids, refunds, and partial cashouts.",
+    "2. Partition bets into $\\mathcal{W}$ (net profit > 0) and $\\mathcal{L}$ (net profit < 0).",
+    "3. Compute numerator $N = \\sum_{i \\in \\mathcal{W}} w_i$.",
+    "4. Compute denominator $D = \\sum_{j \\in \\mathcal{L}} |l_j|$.",
+    "5. Evaluate $PF = N/D$. If $D=0$, assign $PF = +\\infty$ (all-win regime).",
+    "6. Apply logarithmic transformation $\\log(PF)$ for symmetric scaling if required by downstream models."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "30 settled bets: 12 wins totaling €1500 gross profit, 18 losses totaling €900 gross loss.",
+      "steps": "N = €1500, D = €900. PF = 1500 / 900 = 1.666... Log-PF ≈ 0.511.",
+      "expected": "1.67"
+    }
+  ],
+  "limitations": [
+    "Ignores win frequency; a strategy with 10% win rate and massive payouts can yield high PF but poor reliability.",
+    "Non-stationary markets cause PF drift unrelated to skill degradation.",
+    "Does not incorporate time value of money or opportunity cost."
+  ],
+  "variants": [
+    "Modified Profit Factor: excludes pushes from both numerator and denominator.",
+    "Expectancy Ratio: PF normalized by average stake size.",
+    "Tail-Adjusted PF: caps extreme losses to reduce outlier sensitivity."
+  ],
+  "prematch_live_applicability": "BOTH",
+  "alternative_formulas": []
+}

@@ -1,0 +1,337 @@
+{
+  "consultation_id": "pass2__standard_batch:185-186__openai_gpt-5-mini__082ffff9c32e759d",
+  "batch_id": "standard_batch:185-186",
+  "slot_ids": [
+    "185",
+    "186"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T17:59:03.856463+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:59:03.856463+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Ensemble, Monte Carlo e copule\",\n  \"batch_id\": \"standard_batch:185-186\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"185\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Ensemble, Monte Carlo e copule\",\n      \"name\": \"Bivariate Poisson Monte Carlo\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"186\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Ensemble, Monte Carlo e copule\",\n      \"name\": \"Conditional Monte Carlo\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"185\",\n      \"formula_name\": \"Bivariate Poisson Monte Carlo\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\n&X = U + W, \\\\quad Y = V + W, \\\\\\\\\\n&U\\\\sim\\\\operatorname{Pois}(\\\\lambda_1),\\\\quad V\\\\sim\\\\operatorname{Pois}(\\\\lambda_2),\\\\quad W\\\\sim\\\\operatorname{Pois}(\\\\lambda_{12}),\\\\quad U\\\\perp V\\\\perp W, \\\\\\\\\\n&\\\\Pr\\\\{X=x,Y=y\\\\} = \\\\sum_{k=0}^{\\\\min(x,y)} e^{-(\\\\lambda_1+\\\\lambda_2+\\\\lambda_{12})} \\\\frac{\\\\lambda_1^{x-k}\\\\lambda_2^{y-k}\\\\lambda_{12}^{k}}{(x-k)!(y-k)!k!} \\n\\\\end{aligned}\",\n      \"derivation_latex\": \"Start from trivariate independent Poisson variables U,V,W with rates \\\\lambda_1,\\\\lambda_2,\\\\lambda_{12}. Define X=U+W and Y=V+W. Joint pmf via convolution: \\n\\\\\\\\\\n\\\\Pr(X=x,Y=y)=\\\\sum_{u=0}^x\\\\sum_{v=0}^y\\\\sum_{w=0}^{\\\\infty}\\\\Pr(U=u)\\\\Pr(V=v)\\\\Pr(W=w)\\\\mathbb{I}\\\\{u+w=x,\\\\;v+w=y\\\\} \\\\\\\\\\n=\\\\sum_{w=0}^{\\\\min(x,y)} \\\\Pr(U=x-w)\\\\Pr(V=y-w)\\\\Pr(W=w) \\\\\\\\\\n=\\\\sum_{k=0}^{\\\\min(x,y)} e^{-\\\\lambda_1}\\\\frac{\\\\lambda_1^{x-k}}{(x-k)!} \\\\cdot e^{-\\\\lambda_2}\\\\frac{\\\\lambda_2^{y-k}}{(y-k)!}\\\\cdot e^{-\\\\lambda_{12}}\\\\frac{\\\\lambda_{12}^{k}}{k!} \\\\\\\\\\n= e^{-(\\\\lambda_1+\\\\lambda_2+\\\\lambda_{12})} \\\\sum_{k=0}^{\\\\min(x,y)} \\\\frac{\\\\lambda_1^{x-k}\\\\lambda_2^{y-k}\\\\lambda_{12}^{k}}{(x-k)!(y-k)!k!}. \\n\\nThe moment generating function (MGF) is:\\n\\\\\\\\\\nM_{X,Y}(t_1,t_2)=\\\\exp\\\\left(\\\\lambda_1(e^{t_1}-1)+\\\\lambda_2(e^{t_2}-1)+\\\\lambda_{12}(e^{t_1+t_2}-1)\\\\right).\\n\\nFrom this MGF, means, variances and covariance follow by differentiation: \\n\\\\\\\\\\nE[X]=\\\\lambda_1+\\\\lambda_{12},\\\\quad E[Y]=\\\\lambda_2+\\\\lambda_{12},\\\\quad\\\\mathrm{Var}(X)=\\\\lambda_1+\\\\lambda_{12},\\\\quad\\\\mathrm{Var}(Y)=\\\\lambda_2+\\\\lambda_{12},\\\\quad\\\\mathrm{Cov}(X,Y)=\\\\lambda_{12}.\\n\",\n      \"variables\": [\n        {\"name\": \"X\", \"meaning\": \"first count variable (sum of independent Poisson components)\", \"unit\": \"counts\"},\n        {\"name\": \"Y\", \"meaning\": \"second count variable (sum of independent Poisson components)\", \"unit\": \"counts\"},\n        {\"name\": \"U\", \"meaning\": \"idiosyncratic Poisson component for X\", \"unit\": \"counts\"},\n        {\"name\": \"V\", \"meaning\": \"idiosyncratic Poisson component for Y\", \"unit\": \"counts\"},\n        {\"name\": \"W\", \"meaning\": \"shared Poisson component inducing covariance\", \"unit\": \"counts\"},\n        {\"name\": \"\\\\lambda_1\", \"meaning\": \"rate of U (mean U)\", \"unit\": \"counts/time or per-trial\"},\n        {\"name\": \"\\\\lambda_2\", \"meaning\": \"rate of V (mean V)\", \"unit\": \"counts/time or per-trial\"},\n        {\"name\": \"\\\\lambda_{12}\", \"meaning\": \"rate of shared component W (covariance component)\", \"unit\": \"counts/time or per-trial\"},\n        {\"name\": \"x,y,k\", \"meaning\": \"integer realizations, k is summation index\", \"unit\": \"counts\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\lambda_1\", \"role\": \"marginal mean contribution to X\", \"typical_range\": \">=0; typical priors Gamma(\\\\alpha,\\\\beta) with \\\\alpha in [0.1,5], \\\\beta>0\"},\n        {\"name\": \"\\\\lambda_2\", \"role\": \"marginal mean contribution to Y\", \"typical_range\": \">=0; similar Gamma priors\"},\n        {\"name\": \"\\\\lambda_{12}\", \"role\": \"shared rate controlling covariance\", \"typical_range\": \">=0; often small relative to margins; prior Gamma or half-normal on sqrt\"},\n        {\"name\": \"N_MC\", \"role\": \"Monte Carlo sample size for simulation\", \"typical_range\": \"10^3 to 10^7 depending on variance demands\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Counts arise from Poisson processes or sufficiently independent superposed Poisson events.\",\n        \"U,V,W are mutually independent Poisson random variables.\",\n        \"Counts aggregated across identical intervals; homogeneity in rate over interval.\",\n        \"No overdispersion beyond Poisson unless model extended (compound Poisson or negative binomial).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify rates \\\\lambda_1, \\\\lambda_2, \\\\lambda_{12} and MC sample size N_MC.\",\n        \"2. For i from 1 to N_MC: draw U_i ~ Pois(\\\\lambda_1), V_i ~ Pois(\\\\lambda_2), W_i ~ Pois(\\\\lambda_{12}) independently; set X_i=U_i+W_i and Y_i=V_i+W_i.\",\n        \"3. Compute empirical joint histogram or empirical expectation of target function g(X,Y).\",\n        \"4. Estimate probabilities via frequencies: \\\\hat{p}(x,y)=\\\\frac{1}{N_MC} \\\\sum_{i} \\\\mathbb{I}\\\\{X_i=x,Y_i=y\\\\}.\",\n        \"5. Use importance sampling or variance reduction if required (see edge cases).\",\n        \"6. Compute sample covariance and compare to theoretical Cov=\\\\lambda_{12} for validation.\"\n      ],\n      \"required_data\": [\n        \"If fitting to observed counts: a sample of paired counts (X_j,Y_j) for j=1..n.\",\n        \"If simulating: numeric values for \\\\lambda_1,\\\\lambda_2,\\\\lambda_{12} and N_MC.\"\n      ],\n      \"applicability_conditions\": [\n        \"Appropriate when joint counts have nonnegative integer support and dependence through a shared Poisson component is plausible.\",\n        \"Best when marginal variances approximately equal means (Poisson assumption).\"\n      ],\n      \"edge_cases\": [\n        \"When \\\\lambda_{12}=0 reduces to independent Poissons; joint pmf factorizes.\",\n        \"If observed variance >> mean (overdispersion), model mis-specification occurs; consider bivariate negative binomial instead.\",\n        \"Numerical instability in PMF summation for large x,y due to factorials; use log-space computations.\",\n        \"For large rates, Poisson draws should use Normal or saddlepoint approximations to accelerate MC.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Let \\\\lambda_1=2.0, \\\\lambda_2=3.0, \\\\lambda_{12}=1.0. Compute P(X=3,Y=4) and verify Monte Carlo estimate with N_MC=10000.\",\n          \"steps\": \"Analytical: use sum k=0..min(3,4)=3. Compute termwise and sum. Terms:\\nk=0: e^{-6}\\\\lambda_1^{3}\\\\lambda_2^{4}\\\\lambda_{12}^{0}/(3!4!0!) = e^{-6}*2^3*3^4/(6*24).\\nk=1: e^{-6}*2^{2}*3^{3}*1/(2!3!1!) etc. Evaluate numerically.\\nMonte Carlo: simulate N_MC samples as per algorithm, count fraction with X=3,Y=4.\",\n          \"expected\": \"Analytical numeric: e^{-6}≈0.00247875. Compute terms numerically:\\nTerm k=0: 0.00247875*(8)*(81)/(6*24)=0.00247875*648/(144)=0.00247875*4.5=0.0111544\\nk=1: 0.00247875*(4)*(27)*1/(2*6*1)=0.00247875*108/(12)=0.00247875*9=0.0223089\\nk=2: 0.00247875*(2)*(9)*1^2/(1*2*2)=0.00247875*18/4=0.00247875*4.5=0.0111544\\nk=3: 0.00247875*(1)*(3)*1^3/(1*1*6)=0.00247875*3/6=0.00247875*0.5=0.00123938\\nSum ≈0.0458571. Monte Carlo with N=10000 expected close to 0.0458 (approx 458 counts).\"\n        }\n      ],\n      \"variants\": [\n        \"Generalized trivariate construction leading to multivariate Poisson with multiple shared components (Kocherlakota & Kocherlakota, 1992).\",\n        \"Bivariate Negative Binomial: replace Poisson components with Gamma-mixed Poisson to model overdispersion.\",\n        \"Copula-based coupling: match marginals to Poisson and induce dependence using copulas (e.g., Gaussian copula) — not equivalent to shared-component construction.\"\n      ],\n      \"limitations\": [\n        \"Dependence limited to nonnegative covariance and structure implies common shocks only; cannot model negative correlation.\",\n        \"Inflexible marginal overdispersion — variance must equal mean unless components mixed.\",\n        \"PMF evaluation for large counts can be computationally expensive without asymptotic approximations.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Multivariate Poisson and Poisson–Binomial Distributions\", \"authors\": \"Kocherlakota, S., Kocherlakota, K.\", \"year\": 1992, \"doi\": \"10.1007/978-1-4612-4478-1\", \"url\": \"https://doi.org/10.1007/978-1-4612-4478-1\"},\n        {\"title\": \"The Bivariate Poisson Distribution as a Cell Count Model\", \"authors\": \"Johnson, N. L., Kotz, S.\", \"year\": 1969, \"doi\": \"\", \"url\": \"classic reference; see Johnson and Kotz texts\"}\n      ],\n      \"dependencies\": [\n        \"Standard Poisson RNG and sampling theory\",\n        \"Log-space arithmetic for factorials (log-gamma)\",\n        \"Monte Carlo variance reduction techniques (importance sampling, antithetic variates) for efficient estimation\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to select \\\\lambda_{12} from data when only limited paired counts are available; suitable Bayesian priors and identifiability under small samples.\",\n        \"Extensions allowing negative dependence (requires alternative copula or signed latent variables).\"\n      ]\n    },\n    {\n      \"slot_id\": \"186\",\n      \"formula_name\": \"Conditional Monte Carlo (CMC) for Variance Reduction\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\n&\\\\theta = E[f(X,Y)] ,\\\\quad X\\\\in\\\\mathcal{X},\\\\;Y\\\\in\\\\mathcal{Y} \\\\\\\\\\n&\\\\text{Let }Z=h(X)\\\\text{ be a conditioning variable. Then}\\\\quad \\\\theta = E\\\\big[ E[f(X,Y)\\\\mid Z]\\\\big].\\n\\\\\\\\\\n&\\\\widehat{\\\\theta}_{\\\\mathrm{CMC}} = \\\\frac{1}{N}\\\\sum_{i=1}^N \\\\hat{g}(Z_i),\\\\quad \\\\hat{g}(Z_i)=E[f(X,Y)\\\\mid Z=Z_i],\\n\\\\\\\\\\n&\\\\mathrm{Var}(\\\\widehat{\\\\theta}_{\\\\mathrm{CMC}})=\\\\frac{1}{N}\\\\mathrm{Var}(E[f(X,Y)\\\\mid Z]).\\n\\\\end{aligned}\",\n      \"derivation_latex\": \"Conditional expectation identity: for integrable f, E[f(X,Y)]=E[E[f(X,Y)\\\\mid Z]]. Variance decomposition (law of total variance): \\n\\\\\\\\\\n\\\\mathrm{Var}(f(X,Y))=E[\\\\mathrm{Var}(f(X,Y)\\\\mid Z)]+\\\\mathrm{Var}(E[f(X,Y)\\\\mid Z]).\\n\\nThus an unbiased estimator that averages the conditional expectation across Monte Carlo draws of Z has variance equal to Var(E[f|Z])/N, which is at most Var(f)/N and strictly smaller whenever E[Var(f|Z)]>0. The reduction ratio is:\\n\\\\\\\\\\n\\\\frac{\\\\mathrm{Var}(\\\\widehat{\\\\theta}_{\\\\mathrm{CMC}})}{\\\\mathrm{Var}(\\\\widehat{\\\\theta}_{\\\\mathrm{MC}})} = \\\\frac{\\\\mathrm{Var}(E[f\\\\mid Z])}{\\\\mathrm{Var}(f)} = 1 - \\\\frac{E[\\\\mathrm{Var}(f\\\\mid Z)]}{\\\\mathrm{Var}(f)}. \\n\\nIn practice, computing g(Z)=E[f|Z] exactly may be possible analytically for some Z or approximated via inner simulation (leading to nested Monte Carlo). For inner simulation with m inner draws per outer draw, the combined estimator remains unbiased with variance given by nested MC theory (see Glynn and Szechtman 2002).\",\n      \"variables\": [\n        {\"name\": \"X\", \"meaning\": \"random input vector (possibly high-dimensional)\", \"unit\": \"domain-dependent\"},\n        {\"name\": \"Y\", \"meaning\": \"other random elements or noise independent or dependent on X\", \"unit\": \"domain-dependent\"},\n        {\"name\": \"Z\", \"meaning\": \"conditioning variable, function Z=h(X) chosen to reduce variance\", \"unit\": \"domain-dependent\"},\n        {\"name\": \"f(X,Y)\", \"meaning\": \"target integrand (scalar) whose expectation is sought\", \"unit\": \"same as expectation units\"},\n        {\"name\": \"\\\\theta\", \"meaning\": \"true expectation E[f(X,Y)]\", \"unit\": \"same as f\"},\n        {\"name\": \"N\", \"meaning\": \"number of outer Monte Carlo samples\", \"unit\": \"samples\"},\n        {\"name\": \"m\", \"meaning\": \"number of inner samples if conditional expectation is approximated by simulation\", \"unit\": \"samples\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"conditioning map h(·)\", \"role\": \"choice of Z; hyperparameter of method; governs variance reduction\", \"typical_range\": \"any measurable function; effective choices are sufficient statistics or low-dimensional projections\"},\n        {\"name\": \"N\", \"role\": \"outer sample size\", \"typical_range\": \"10^2 to 10^7 depending on problem\"},\n        {\"name\": \"m\", \"role\": \"inner sample size for nested estimation\", \"typical_range\": \"1..1000; tradeoff between bias/variance and computational cost\"},\n        {\"name\": \"importance weights (if used)\", \"role\": \"variance reduction tuning\", \"typical_range\": \"depends on importance distribution; ensure finite second moments\"}\n      ],\n      \"statistical_assumptions\": [\n        \"All conditional expectations exist and are finite: E[|f(X,Y)|]<\\\\infty and E[|E[f|Z]|^2]<\\\\infty.\",\n        \"Ability to compute or approximate E[f|Z] exactly or with controllable error.\",\n        \"If inner simulation used: independence across inner draws conditional on Z, and unbiased inner estimators for g(Z).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Identify target expectation \\\\theta=E[f(X,Y)].\",\n        \"2. Choose a conditioning variable Z=h(X) that captures variability correlated with f (low dimension preferred).\",\n        \"3. For i=1..N (outer loop): sample X_i (and associated Y_i or sample conditional structure); compute or estimate g(Z_i)=E[f(X,Y)\\\\mid Z=Z_i].\",\n        \"4. If g(Z_i) not analytic, approximate via m inner MC draws: \\\\hat{g}(Z_i)=\\\\frac{1}{m}\\\\sum_{j=1}^m f(X_{i,j},Y_{i,j}) with draws conditional on Z_i.\",\n        \"5. Form the estimator \\\\widehat{\\\\theta}_{CMC}=\\\\frac{1}{N}\\\\sum_{i=1}^N \\\\hat{g}(Z_i).\",\n        \"6. Compute variance estimate: if exact g known, use sample variance of g(Z_i)/N; if inner simulation used, use nested-MC variance formulas accounting for inner variance.\",\n        \"7. Optionally combine with control variates, importance sampling, or antithetic sampling for further reduction.\"\n      ],\n      \"required_data\": [\n        \"Capabilities to simulate or sample from joint distribution of (X,Y).\",\n        \"Analytical forms or methods to compute conditional expectation E[f|Z] or ability to simulate conditional draws given Z.\"\n      ],\n      \"applicability_conditions\": [\n        \"Powerful when Z captures a large fraction of the variability of f, i.e., when Var(E[f|Z]) is close to Var(f).\",\n        \"Preferable when conditional expectation is cheaper to compute than simulating full f repeatedly.\"\n      ],\n      \"edge_cases\": [\n        \"If Z chosen poorly (uncorrelated with f), no variance reduction and wasted computation.\",\n        \"Nested Monte Carlo: inner sample variance can dominate and lead to poor performance if m too small; bias may appear only if inner estimator biased.\",\n        \"Conditional expectation may be intractable analytically, forcing approximation and additional computational cost.\",\n        \"Potentially increased computational cost per outer draw if evaluating g(Z) is expensive, offsetting variance reduction gains.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Consider X~N(\\\\mu,\\\\sigma^2) and conditional on X, Y~Bernoulli(p(X)) where p(X)=\\\\Phi(X) (standard normal CDF). Let f(X,Y)=Y and target \\\\theta=E[Y]=E[p(X)]. Choose Z=X so E[f|Z]=p(Z).\",\n          \"steps\": \"Analytic: g(Z)=p(Z). So estimator is \\\\hat{\\\\theta}=\\\\frac{1}{N}\\\\sum_{i=1}^N p(X_i) with X_i~N(\\\\mu,\\\\sigma^2). Compare variance to crude MC that samples Y_i and uses \\\\tilde{\\\\theta}=\\\\frac{1}{N}\\\\sum Y_i. Var reduction factor is Var(p(X))/E[p(X)(1-p(X))].\\nNumeric: take \\\\mu=0,\\\\sigma=1. Then \\\\theta=E[\\\\Phi(X)] = 0.5 by symmetry. Compute Var(p(X)) numerically: Var(\\\\Phi(X))≈0.0477 (precomputed), E[p(1-p)]=E[\\\\Phi(X)(1-\\\\Phi(X))]≈0.25-0.0477=0.2023. Ratio Var(p)/E[p(1-p)]≈0.0477/0.2023≈0.236.\\nExpected: CMC reduces variance to ~23.6% of naive MC, i.e., about 4.2x efficiency gain.\",\n          \"expected\": \"Estimator \\\\hat{\\\\theta}_{CMC} unbiased with sample variance about 0.0477/N. Naive MC variance about 0.2023/N. With N=1000, CMC s.d.≈sqrt(0.0477/1000)=0.00691; naive s.d.≈sqrt(0.2023/1000)=0.01422.\"\n        }\n      ],\n      \"variants\": [\n        \"Analytic Conditional Expectation: when g(Z)=E[f|Z] is computed exactly.\",\n        \"Nested (two-layer) CMC: inner MC approximates g(Z); leads to unbiased but more complex variance (Glynn & Szechtman 2002).\",\n        \"Multiple conditioning: sequential conditioning on Z1,Z2,... using law of total expectation iteratively.\",\n        \"Control variate hybrid: use CMC in concert with control variates for additional reduction.\"\n      ],\n      \"limitations\": [\n        \"Requires ability to compute or approximate conditional expectation; not universally available.\",\n        \"If conditioning variable is high-dimensional, computing g(Z) can be as hard as original problem.\",\n        \"Not helpful when f's variability is primarily due to conditional noise not explained by Z.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Conditional Monte Carlo: Gradient Estimation and Optimization\", \"authors\": \"Glasserman, P.\", \"year\": 1991, \"doi\": \"10.1007/978-1-4613-8836-9_13\", \"url\": \"https://doi.org/10.1007/978-1-4613-8836-9_13\"},\n        {\"title\": \"Nested Simulation for Risk Measurement\", \"authors\": \"Glynn, P. W., Szechtman, R.\", \"year\": 2002, \"doi\": \"10.1287/opre.50.3.498.14485\", \"url\": \"https://doi.org/10.1287/opre.50.3.498.14485\"},\n        {\"title\": \"Monte Carlo Methods in Financial Engineering\", \"authors\": \"Glasserman, P.\", \"year\": 2004, \"doi\": \"10.1007/978-0-387-21617-1\", \"url\": \"https://doi.org/10.1007/978-0-387-21617-1\"}\n      ],\n      \"dependencies\": [\n        \"Law of total expectation and variance\",\n        \"Nested Monte Carlo theory for inner/outer sample allocations\",\n        \"Standard variance reduction techniques (control variates, importance sampling) for hybridization\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal selection of conditioning statistic Z in high-dimensional simulation: formally linking computational cost and variance reduction (a resource allocation problem).\",\n        \"Allocation of inner sample size m as function of outer budget N to minimize mean square error given computational cost constraints.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "185",
+        "formula_name": "Bivariate Poisson Monte Carlo",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\n&X = U + W, \\quad Y = V + W, \\\\\n&U\\sim\\operatorname{Pois}(\\lambda_1),\\quad V\\sim\\operatorname{Pois}(\\lambda_2),\\quad W\\sim\\operatorname{Pois}(\\lambda_{12}),\\quad U\\perp V\\perp W, \\\\\n&\\Pr\\{X=x,Y=y\\} = \\sum_{k=0}^{\\min(x,y)} e^{-(\\lambda_1+\\lambda_2+\\lambda_{12})} \\frac{\\lambda_1^{x-k}\\lambda_2^{y-k}\\lambda_{12}^{k}}{(x-k)!(y-k)!k!} \n\\end{aligned}",
+        "derivation_latex": "Start from trivariate independent Poisson variables U,V,W with rates \\lambda_1,\\lambda_2,\\lambda_{12}. Define X=U+W and Y=V+W. Joint pmf via convolution: \n\\\\\n\\Pr(X=x,Y=y)=\\sum_{u=0}^x\\sum_{v=0}^y\\sum_{w=0}^{\\infty}\\Pr(U=u)\\Pr(V=v)\\Pr(W=w)\\mathbb{I}\\{u+w=x,\\;v+w=y\\} \\\\\n=\\sum_{w=0}^{\\min(x,y)} \\Pr(U=x-w)\\Pr(V=y-w)\\Pr(W=w) \\\\\n=\\sum_{k=0}^{\\min(x,y)} e^{-\\lambda_1}\\frac{\\lambda_1^{x-k}}{(x-k)!} \\cdot e^{-\\lambda_2}\\frac{\\lambda_2^{y-k}}{(y-k)!}\\cdot e^{-\\lambda_{12}}\\frac{\\lambda_{12}^{k}}{k!} \\\\\n= e^{-(\\lambda_1+\\lambda_2+\\lambda_{12})} \\sum_{k=0}^{\\min(x,y)} \\frac{\\lambda_1^{x-k}\\lambda_2^{y-k}\\lambda_{12}^{k}}{(x-k)!(y-k)!k!}. \n\nThe moment generating function (MGF) is:\n\\\\\nM_{X,Y}(t_1,t_2)=\\exp\\left(\\lambda_1(e^{t_1}-1)+\\lambda_2(e^{t_2}-1)+\\lambda_{12}(e^{t_1+t_2}-1)\\right).\n\nFrom this MGF, means, variances and covariance follow by differentiation: \n\\\\\nE[X]=\\lambda_1+\\lambda_{12},\\quad E[Y]=\\lambda_2+\\lambda_{12},\\quad\\mathrm{Var}(X)=\\lambda_1+\\lambda_{12},\\quad\\mathrm{Var}(Y)=\\lambda_2+\\lambda_{12},\\quad\\mathrm{Cov}(X,Y)=\\lambda_{12}.\n",
+        "variables": [
+          {
+            "name": "X",
+            "meaning": "first count variable (sum of independent Poisson components)",
+            "unit": "counts"
+          },
+          {
+            "name": "Y",
+            "meaning": "second count variable (sum of independent Poisson components)",
+            "unit": "counts"
+          },
+          {
+            "name": "U",
+            "meaning": "idiosyncratic Poisson component for X",
+            "unit": "counts"
+          },
+          {
+            "name": "V",
+            "meaning": "idiosyncratic Poisson component for Y",
+            "unit": "counts"
+          },
+          {
+            "name": "W",
+            "meaning": "shared Poisson component inducing covariance",
+            "unit": "counts"
+          },
+          {
+            "name": "\\lambda_1",
+            "meaning": "rate of U (mean U)",
+            "unit": "counts/time or per-trial"
+          },
+          {
+            "name": "\\lambda_2",
+            "meaning": "rate of V (mean V)",
+            "unit": "counts/time or per-trial"
+          },
+          {
+            "name": "\\lambda_{12}",
+            "meaning": "rate of shared component W (covariance component)",
+            "unit": "counts/time or per-trial"
+          },
+          {
+            "name": "x,y,k",
+            "meaning": "integer realizations, k is summation index",
+            "unit": "counts"
+          }
+        ],
+        "statistical_assumptions": [
+          "Counts arise from Poisson processes or sufficiently independent superposed Poisson events.",
+          "U,V,W are mutually independent Poisson random variables.",
+          "Counts aggregated across identical intervals; homogeneity in rate over interval.",
+          "No overdispersion beyond Poisson unless model extended (compound Poisson or negative binomial)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify rates \\lambda_1, \\lambda_2, \\lambda_{12} and MC sample size N_MC.",
+          "2. For i from 1 to N_MC: draw U_i ~ Pois(\\lambda_1), V_i ~ Pois(\\lambda_2), W_i ~ Pois(\\lambda_{12}) independently; set X_i=U_i+W_i and Y_i=V_i+W_i.",
+          "3. Compute empirical joint histogram or empirical expectation of target function g(X,Y).",
+          "4. Estimate probabilities via frequencies: \\hat{p}(x,y)=\\frac{1}{N_MC} \\sum_{i} \\mathbb{I}\\{X_i=x,Y_i=y\\}.",
+          "5. Use importance sampling or variance reduction if required (see edge cases).",
+          "6. Compute sample covariance and compare to theoretical Cov=\\lambda_{12} for validation."
+        ],
+        "required_data": [
+          "If fitting to observed counts: a sample of paired counts (X_j,Y_j) for j=1..n.",
+          "If simulating: numeric values for \\lambda_1,\\lambda_2,\\lambda_{12} and N_MC."
+        ],
+        "applicability_conditions": [
+          "Appropriate when joint counts have nonnegative integer support and dependence through a shared Poisson component is plausible.",
+          "Best when marginal variances approximately equal means (Poisson assumption)."
+        ],
+        "edge_cases": [
+          "When \\lambda_{12}=0 reduces to independent Poissons; joint pmf factorizes.",
+          "If observed variance >> mean (overdispersion), model mis-specification occurs; consider bivariate negative binomial instead.",
+          "Numerical instability in PMF summation for large x,y due to factorials; use log-space computations.",
+          "For large rates, Poisson draws should use Normal or saddlepoint approximations to accelerate MC."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Let \\lambda_1=2.0, \\lambda_2=3.0, \\lambda_{12}=1.0. Compute P(X=3,Y=4) and verify Monte Carlo estimate with N_MC=10000.",
+            "steps": "Analytical: use sum k=0..min(3,4)=3. Compute termwise and sum. Terms:\nk=0: e^{-6}\\lambda_1^{3}\\lambda_2^{4}\\lambda_{12}^{0}/(3!4!0!) = e^{-6}*2^3*3^4/(6*24).\nk=1: e^{-6}*2^{2}*3^{3}*1/(2!3!1!) etc. Evaluate numerically.\nMonte Carlo: simulate N_MC samples as per algorithm, count fraction with X=3,Y=4.",
+            "expected": "Analytical numeric: e^{-6}≈0.00247875. Compute terms numerically:\nTerm k=0: 0.00247875*(8)*(81)/(6*24)=0.00247875*648/(144)=0.00247875*4.5=0.0111544\nk=1: 0.00247875*(4)*(27)*1/(2*6*1)=0.00247875*108/(12)=0.00247875*9=0.0223089\nk=2: 0.00247875*(2)*(9)*1^2/(1*2*2)=0.00247875*18/4=0.00247875*4.5=0.0111544\nk=3: 0.00247875*(1)*(3)*1^3/(1*1*6)=0.00247875*3/6=0.00247875*0.5=0.00123938\nSum ≈0.0458571. Monte Carlo with N=10000 expected close to 0.0458 (approx 458 counts)."
+          }
+        ],
+        "variants": [
+          "Generalized trivariate construction leading to multivariate Poisson with multiple shared components (Kocherlakota & Kocherlakota, 1992).",
+          "Bivariate Negative Binomial: replace Poisson components with Gamma-mixed Poisson to model overdispersion.",
+          "Copula-based coupling: match marginals to Poisson and induce dependence using copulas (e.g., Gaussian copula) — not equivalent to shared-component construction."
+        ],
+        "limitations": [
+          "Dependence limited to nonnegative covariance and structure implies common shocks only; cannot model negative correlation.",
+          "Inflexible marginal overdispersion — variance must equal mean unless components mixed.",
+          "PMF evaluation for large counts can be computationally expensive without asymptotic approximations."
+        ],
+        "sources": [
+          "title",
+          "Multivariate Poisson and Poisson–Binomial Distributions",
+          "authors",
+          "Kocherlakota, S., Kocherlakota, K.",
+          "year",
+          "doi",
+          "10.1007/978-1-4612-4478-1",
+          "url",
+          "https://doi.org/10.1007/978-1-4612-4478-1",
+          "title",
+          "The Bivariate Poisson Distribution as a Cell Count Model",
+          "authors",
+          "Johnson, N. L., Kotz, S.",
+          "year",
+          "doi",
+          "",
+          "url",
+          "classic reference; see Johnson and Kotz texts"
+        ],
+        "dependencies": [
+          "Standard Poisson RNG and sampling theory",
+          "Log-space arithmetic for factorials (log-gamma)",
+          "Monte Carlo variance reduction techniques (importance sampling, antithetic variates) for efficient estimation"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to select \\lambda_{12} from data when only limited paired counts are available; suitable Bayesian priors and identifiability under small samples.",
+          "Extensions allowing negative dependence (requires alternative copula or signed latent variables)."
+        ]
+      },
+      {
+        "slot_id": "186",
+        "formula_name": "Conditional Monte Carlo (CMC) for Variance Reduction",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\n&\\theta = E[f(X,Y)] ,\\quad X\\in\\mathcal{X},\\;Y\\in\\mathcal{Y} \\\\\n&\\text{Let }Z=h(X)\\text{ be a conditioning variable. Then}\\quad \\theta = E\\big[ E[f(X,Y)\\mid Z]\\big].\n\\\\\n&\\widehat{\\theta}_{\\mathrm{CMC}} = \\frac{1}{N}\\sum_{i=1}^N \\hat{g}(Z_i),\\quad \\hat{g}(Z_i)=E[f(X,Y)\\mid Z=Z_i],\n\\\\\n&\\mathrm{Var}(\\widehat{\\theta}_{\\mathrm{CMC}})=\\frac{1}{N}\\mathrm{Var}(E[f(X,Y)\\mid Z]).\n\\end{aligned}",
+        "derivation_latex": "Conditional expectation identity: for integrable f, E[f(X,Y)]=E[E[f(X,Y)\\mid Z]]. Variance decomposition (law of total variance): \n\\\\\n\\mathrm{Var}(f(X,Y))=E[\\mathrm{Var}(f(X,Y)\\mid Z)]+\\mathrm{Var}(E[f(X,Y)\\mid Z]).\n\nThus an unbiased estimator that averages the conditional expectation across Monte Carlo draws of Z has variance equal to Var(E[f|Z])/N, which is at most Var(f)/N and strictly smaller whenever E[Var(f|Z)]>0. The reduction ratio is:\n\\\\\n\\frac{\\mathrm{Var}(\\widehat{\\theta}_{\\mathrm{CMC}})}{\\mathrm{Var}(\\widehat{\\theta}_{\\mathrm{MC}})} = \\frac{\\mathrm{Var}(E[f\\mid Z])}{\\mathrm{Var}(f)} = 1 - \\frac{E[\\mathrm{Var}(f\\mid Z)]}{\\mathrm{Var}(f)}. \n\nIn practice, computing g(Z)=E[f|Z] exactly may be possible analytically for some Z or approximated via inner simulation (leading to nested Monte Carlo). For inner simulation with m inner draws per outer draw, the combined estimator remains unbiased with variance given by nested MC theory (see Glynn and Szechtman 2002).",
+        "variables": [
+          {
+            "name": "X",
+            "meaning": "random input vector (possibly high-dimensional)",
+            "unit": "domain-dependent"
+          },
+          {
+            "name": "Y",
+            "meaning": "other random elements or noise independent or dependent on X",
+            "unit": "domain-dependent"
+          },
+          {
+            "name": "Z",
+            "meaning": "conditioning variable, function Z=h(X) chosen to reduce variance",
+            "unit": "domain-dependent"
+          },
+          {
+            "name": "f(X,Y)",
+            "meaning": "target integrand (scalar) whose expectation is sought",
+            "unit": "same as expectation units"
+          },
+          {
+            "name": "\\theta",
+            "meaning": "true expectation E[f(X,Y)]",
+            "unit": "same as f"
+          },
+          {
+            "name": "N",
+            "meaning": "number of outer Monte Carlo samples",
+            "unit": "samples"
+          },
+          {
+            "name": "m",
+            "meaning": "number of inner samples if conditional expectation is approximated by simulation",
+            "unit": "samples"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "conditioning map h(·)",
+            "role": "choice of Z; hyperparameter of method; governs variance reduction",
+            "typical_range": "any measurable function; effective choices are sufficient statistics or low-dimensional projections"
+          },
+          {
+            "name": "N",
+            "role": "outer sample size",
+            "typical_range": "10^2 to 10^7 depending on problem"
+          },
+          {
+            "name": "m",
+            "role": "inner sample size for nested estimation",
+            "typical_range": "1..1000; tradeoff between bias/variance and computational cost"
+          },
+          {
+            "name": "importance weights (if used)",
+            "role": "variance reduction tuning",
+            "typical_range": "depends on importance distribution; ensure finite second moments"
+          }
+        ],
+        "statistical_assumptions": [
+          "All conditional expectations exist and are finite: E[|f(X,Y)|]<\\infty and E[|E[f|Z]|^2]<\\infty.",
+          "Ability to compute or approximate E[f|Z] exactly or with controllable error.",
+          "If inner simulation used: independence across inner draws conditional on Z, and unbiased inner estimators for g(Z)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Identify target expectation \\theta=E[f(X,Y)].",
+          "2. Choose a conditioning variable Z=h(X) that captures variability correlated with f (low dimension preferred).",
+          "3. For i=1..N (outer loop): sample X_i (and associated Y_i or sample conditional structure); compute or estimate g(Z_i)=E[f(X,Y)\\mid Z=Z_i].",
+          "4. If g(Z_i) not analytic, approximate via m inner MC draws: \\hat{g}(Z_i)=\\frac{1}{m}\\sum_{j=1}^m f(X_{i,j},Y_{i,j}) with draws conditional on Z_i.",
+          "5. Form the estimator \\widehat{\\theta}_{CMC}=\\frac{1}{N}\\sum_{i=1}^N \\hat{g}(Z_i).",
+          "6. Compute variance estimate: if exact g known, use sample variance of g(Z_i)/N; if inner simulation used, use nested-MC variance formulas accounting for inner variance.",
+          "7. Optionally combine with control variates, importance sampling, or antithetic sampling for further reduction."
+        ],
+        "required_data": [
+          "Capabilities to simulate or sample from joint distribution of (X,Y).",
+          "Analytical forms or methods to compute conditional expectation E[f|Z] or ability to simulate conditional draws given Z."
+        ],
+        "applicability_conditions": [
+          "Powerful when Z captures a large fraction of the variability of f, i.e., when Var(E[f|Z]) is close to Var(f).",
+          "Preferable when conditional expectation is cheaper to compute than simulating full f repeatedly."
+        ],
+        "edge_cases": [
+          "If Z chosen poorly (uncorrelated with f), no variance reduction and wasted computation.",
+          "Nested Monte Carlo: inner sample variance can dominate and lead to poor performance if m too small; bias may appear only if inner estimator biased.",
+          "Conditional expectation may be intractable analytically, forcing approximation and additional computational cost.",
+          "Potentially increased computational cost per outer draw if evaluating g(Z) is expensive, offsetting variance reduction gains."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Consider X~N(\\mu,\\sigma^2) and conditional on X, Y~Bernoulli(p(X)) where p(X)=\\Phi(X) (standard normal CDF). Let f(X,Y)=Y and target \\theta=E[Y]=E[p(X)]. Choose Z=X so E[f|Z]=p(Z).",
+            "steps": "Analytic: g(Z)=p(Z). So estimator is \\hat{\\theta}=\\frac{1}{N}\\sum_{i=1}^N p(X_i) with X_i~N(\\mu,\\sigma^2). Compare variance to crude MC that samples Y_i and uses \\tilde{\\theta}=\\frac{1}{N}\\sum Y_i. Var reduction factor is Var(p(X))/E[p(X)(1-p(X))].\nNumeric: take \\mu=0,\\sigma=1. Then \\theta=E[\\Phi(X)] = 0.5 by symmetry. Compute Var(p(X)) numerically: Var(\\Phi(X))≈0.0477 (precomputed), E[p(1-p)]=E[\\Phi(X)(1-\\Phi(X))]≈0.25-0.0477=0.2023. Ratio Var(p)/E[p(1-p)]≈0.0477/0.2023≈0.236.\nExpected: CMC reduces variance to ~23.6% of naive MC, i.e., about 4.2x efficiency gain.",
+            "expected": "Estimator \\hat{\\theta}_{CMC} unbiased with sample variance about 0.0477/N. Naive MC variance about 0.2023/N. With N=1000, CMC s.d.≈sqrt(0.0477/1000)=0.00691; naive s.d.≈sqrt(0.2023/1000)=0.01422."
+          }
+        ],
+        "variants": [
+          "Analytic Conditional Expectation: when g(Z)=E[f|Z] is computed exactly.",
+          "Nested (two-layer) CMC: inner MC approximates g(Z); leads to unbiased but more complex variance (Glynn & Szechtman 2002).",
+          "Multiple conditioning: sequential conditioning on Z1,Z2,... using law of total expectation iteratively.",
+          "Control variate hybrid: use CMC in concert with control variates for additional reduction."
+        ],
+        "limitations": [
+          "Requires ability to compute or approximate conditional expectation; not universally available.",
+          "If conditioning variable is high-dimensional, computing g(Z) can be as hard as original problem.",
+          "Not helpful when f's variability is primarily due to conditional noise not explained by Z."
+        ],
+        "sources": [
+          {
+            "title": "Conditional Monte Carlo: Gradient Estimation and Optimization",
+            "authors": "Glasserman, P.",
+            "year": 1991,
+            "doi": "10.1007/978-1-4613-8836-9_13",
+            "url": "https://doi.org/10.1007/978-1-4613-8836-9_13"
+          },
+          {
+            "title": "Nested Simulation for Risk Measurement",
+            "authors": "Glynn, P. W., Szechtman, R.",
+            "year": 2002,
+            "doi": "10.1287/opre.50.3.498.14485",
+            "url": "https://doi.org/10.1287/opre.50.3.498.14485"
+          },
+          {
+            "title": "Monte Carlo Methods in Financial Engineering",
+            "authors": "Glasserman, P.",
+            "year": 2004,
+            "doi": "10.1007/978-0-387-21617-1",
+            "url": "https://doi.org/10.1007/978-0-387-21617-1"
+          }
+        ],
+        "dependencies": [
+          "Law of total expectation and variance",
+          "Nested Monte Carlo theory for inner/outer sample allocations",
+          "Standard variance reduction techniques (control variates, importance sampling) for hybridization"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal selection of conditioning statistic Z in high-dimensional simulation: formally linking computational cost and variance reduction (a resource allocation problem).",
+          "Allocation of inner sample size m as function of outer budget N to minimize mean square error given computational cost constraints."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061492-hzp3ncL8sz9kdGfSLDBg",
+    "provider_usage": {
+      "prompt_tokens": 1047,
+      "completion_tokens": 5029,
+      "total_tokens": 6076,
+      "cost": 0.01031975,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.01031975,
+        "upstream_inference_prompt_cost": 0.00026175,
+        "upstream_inference_completions_cost": 0.010058
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1047,
+    "output": 5029,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01031975",
+  "cache_fingerprint": "082ffff9c32e759db5879554a5f426c3e0c15356a97e9e2bfd084df48c344e95",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

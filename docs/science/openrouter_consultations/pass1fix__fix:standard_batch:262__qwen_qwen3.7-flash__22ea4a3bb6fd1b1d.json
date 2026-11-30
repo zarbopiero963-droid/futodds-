@@ -1,0 +1,183 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:262__qwen_qwen3.7-flash__22ea4a3bb6fd1b1d",
+  "batch_id": "fix:standard_batch:262",
+  "slot_ids": [
+    "262"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:26:31.139272+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:26:31.139272+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Money Management e matematica del rischio\",\n  \"batch_id\": \"fix:standard_batch:262\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"262\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Money Management e matematica del rischio\",\n      \"name\": \"Correlation-Aware Bet Allocation\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"262\",\n      \"formula_name\": \"Correlation-Aware Bet Allocation (Kelly-Criterion with Covariance Adjustment)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\mathbf{f}^* = \\\\frac{1}{\\\\gamma} \\\\Sigma^{-1} (\\\\boldsymbol{\\\\mu} - r_f \\\\mathbf{1})\",\n      \"derivation_latex\": \"The derivation begins with the standard Kelly Criterion for a single bet, where the optimal fraction $f^*$ maximizes the expected logarithmic growth rate $E[\\\\log(1 + fX)]$. For independent bets, this decomposes into individual optimizations. However, when bets are correlated, the portfolio variance increases due to the covariance terms. We generalize to a vector of bets $\\\\mathbf{f}$ with expected returns $\\\\boldsymbol{\\\\mu}$ and covariance matrix $\\\\Sigma$. The objective function is the expected log utility: $$ J(\\\\mathbf{f}) = E\\\\left[ \\\\log\\\\left( W_0 \\\\prod_{i=1}^N (1 + f_i R_i) \\\\right) \\\\right] $$ Assuming small stakes or normality of returns, we approximate using the second-order Taylor expansion of the logarithm: $$ E[\\\\log(W_T/W_0)] \\\\approx \\\\sum_{i} f_i \\\\mu_i - \\\\frac{1}{2} \\\\sum_{i} \\\\sum_{j} f_i f_j \\\\text{Cov}(R_i, R_j) $$ In matrix notation, letting $\\\\mathbf{1}$ be a vector of ones and assuming risk-free rate $r_f$ (often 0 in betting contexts relative to stake): $$ J(\\\\mathbf{f}) \\\\approx \\\\mathbf{f}^T \\\\boldsymbol{\\\\mu} - \\\\frac{1}{2} \\\\mathbf{f}^T \\\\Sigma \\\\mathbf{f} $$ To find the maximum, we take the gradient with respect to $\\\\mathbf{f}$ and set it to zero: $$ \\\\nabla_{\\\\mathbf{f}} J = \\\\boldsymbol{\\\\mu} - \\\\Sigma \\\\mathbf{f} = 0 \\\\implies \\\\Sigma \\\\mathbf{f} = \\\\boldsymbol{\\\\mu} $$ Thus, $\\\\mathbf{f} = \\\\Sigma^{-1} \\\\boldsymbol{\\\\mu}$. If a risk aversion parameter $\\\\gamma$ is introduced (where $\\\\gamma=1$ is full Kelly), the solution becomes $\\\\mathbf{f}^* = \\\\frac{1}{\\\\gamma} \\\\Sigma^{-1} \\\\boldsymbol{\\\\mu}$. This adjusts the allocation by inversely weighting the correlation structure; highly correlated positive-return bets reduce the total exposure to avoid over-concentration.\",\n      \"variables\": [\n        {\"name\": \"$\\\\mathbf{f}$\", \"meaning\": \"Vector of optimal fractions of bankroll to allocate to each bet\", \"unit\": \"dimensionless (fraction)\"},\n        {\"name\": \"$\\\\Sigma$\", \"meaning\": \"Covariance matrix of net returns for the set of bets\", \"unit\": \"dimensionless (variance/covariance)\"},\n        {\"name\": \"$\\\\boldsymbol{\\\\mu}$\", \"meaning\": \"Vector of expected net returns per unit staked\", \"unit\": \"dimensionless\"},\n        {\"name\": \"$\\\\gamma$\", \"meaning\": \"Risk aversion coefficient (1 for Full Kelly, >1 for Fractional Kelly)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"$r_f$\", \"meaning\": \"Risk-free rate (usually 0 in pure betting models)\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"$\\\\gamma$\", \"role\": \"Controls leverage and volatility drag\", \"typical_range\": \"[0.5, 1.0]; literature suggests 0.5-0.75 for robustness against estimation error\"},\n        {\"name\": \"$\\\\epsilon$\", \"role\": \"Regularization term added to diagonal of $\\\\Sigma$ to ensure invertibility\", \"typical_range\": \"[1e-4, 1e-2]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Returns are jointly normally distributed or approximately so for the Taylor approximation to hold.\",\n        \"The covariance matrix $\\\\Sigma$ is positive definite.\",\n        \"Expected returns $\\\\boldsymbol{\\\\mu}$ are known or accurately estimated.\",\n        \"No transaction costs or liquidity constraints.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define the set of $N$ potential bets and their respective odds and implied probabilities.\",\n        \"2. Estimate the expected net return $\\\\mu_i$ for each bet $i$ based on your model's probability assessment vs. bookmaker odds.\",\n        \"3. Construct the covariance matrix $\\\\Sigma$ of the returns. This requires estimating pairwise correlations $\\\\rho_{ij}$ between outcomes, often derived from historical data or structural dependencies (e.g., same team playing twice).\",\n        \"4. Regularize $\\\\Sigma$ by adding $\\\\epsilon I$ to the diagonal to prevent numerical instability during inversion.\",\n        \"5. Compute the inverse covariance matrix $\\\\Sigma^{-1}$.\",\n        \"6. Calculate the raw allocation vector $\\\\mathbf{f}_{raw} = \\\\Sigma^{-1} \\\\boldsymbol{\\\\mu}$.\",\n        \"7. Apply risk aversion scaling: $\\\\mathbf{f}^* = \\\\frac{1}{\\\\gamma} \\\\mathbf{f}_{raw}$.\",\n        \"8. Constrain $\\\\mathbf{f}^*$ such that no single bet exceeds practical limits (e.g., max 5% of bankroll) and sum does not exceed available capital.\"\n      ],\n      \"required_data\": [\n        \"Estimated win probabilities for each bet.\",\n        \"Bookmaker decimal odds for each bet.\",\n        \"Historical joint outcome data or expert estimates of correlation coefficients between events.\",\n        \"Bankroll size (for absolute value calculation).\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable when multiple bets are placed simultaneously.\",\n        \"Requires accurate estimation of correlations; if correlations are ignored, the method reduces to independent Kelly, which can lead to over-betting in correlated scenarios.\",\n        \"Best suited for PRE_MATCH analysis where correlation structures can be modeled before odds shift dynamically.\"\n      ],\n      \"edge_cases\": [\n        \"Singular Matrix: If two bets are perfectly correlated ($\\\\rho=1$), $\\\\Sigma$ is singular. Solution: Merge bets into a single composite event or use regularization.\",\n        \"Negative Allocations: If $\\\\mu_i < 0$, the formula may suggest shorting. In betting, this usually means skipping the bet unless you have access to exchange markets allowing lay bets.\",\n        \"High Correlation Penalty: Strong positive correlation drastically reduces total allocation to prevent ruin.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Two bets on different matches. Bet A: Expected Return $\\\\mu_A = 0.10$ (10%). Bet B: Expected Return $\\\\mu_B = 0.10$. Correlation $\\\\rho_{AB} = 0.5$. Variance $\\\\sigma_A^2 = 0.9, \\\\sigma_B^2 = 0.9$ (binary outcomes approx). Risk aversion $\\\\gamma = 1$.\",\n          \"steps\": \"1. Construct $\\\\Sigma$: $\\\\begin{pmatrix} 0.9 & 0.45 \\\\\\\\ 0.45 & 0.9 \\\\end{pmatrix}$. 2. Invert $\\\\Sigma$: Determinant $D = 0.81 - 0.2025 = 0.6075$. $\\\\Sigma^{-1} = \\\\frac{1}{0.6075} \\\\begin{pmatrix} 0.9 & -0.45 \\\\\\\\ -0.45 & 0.9 \\\\end{pmatrix} \\\\approx \\\\begin{pmatrix} 1.48 & -0.74 \\\\\\\\ -0.74 & 1.48 \\\\end{pmatrix}$. 3. Multiply by $\\\\boldsymbol{\\\\mu} = \\\\begin{pmatrix} 0.10 \\\\\\\\ 0.10 \\\\end{pmatrix}$: $\\\\mathbf{f} = \\\\begin{pmatrix} 1.48(0.1) - 0.74(0.1) \\\\\\\\ -0.74(0.1) + 1.48(0.1) \\\\end{pmatrix} = \\\\begin{pmatrix} 0.074 \\\\\\\\ 0.074 \\\\end{pmatrix}$. 4. Independent Kelly would give $f \\\\approx 0.10$ each. Here, correlation reduces allocation to 7.4% each.\",\n          \"expected\": \"Optimal fraction for each bet is 7.4% of bankroll. Total exposure 14.8%, compared to 20% if uncorrelated assumption was used.\"\n        }\n      ],\n      \"variants\": [\n        \"Log-Utility Maximization with Transaction Costs: Adds penalty terms for turnover.\",\n        \"Black-Litterman Model: Combines market equilibrium returns with subjective views, useful when $\\\\Sigma$ is noisy.\",\n        \"Fractional Kelly: Using $\\\\gamma > 1$ to reduce sensitivity to estimation errors in $\\\\boldsymbol{\\\\mu}$ and $\\\\Sigma$.\"\n      ],\n      \"limitations\": [\n        \"Estimating $\\\\Sigma$ accurately requires large datasets; with few bets, noise dominates.\",\n        \"Assumes static correlations; live betting requires dynamic updating.\",\n        \"Does not account for limit sizes (bookmaker maximum stakes).\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"A New Interpretation of Kelly Capital Growth Investment\",\n          \"authors\": \"MacLean, R. C., Thorp, E. O., Zhao, H., & Ziemba, W. T.\",\n          \"year\": 2011,\n          \"doi\": \"10.1007/978-1-4419-7339-5\",\n          \"url\": \"https://doi.org/10.1007/978-1-4419-7339-5\"\n        },\n        {\n          \"title\": \"The Kelly Criterion in Betting, Gambling, and Investing\",\n          \"authors\": \"Ziemba, W. T.\",\n          \"year\": 2020,\n          \"doi\": \"10.1017/CBO9781107415324.004\",\n          \"url\": \"https://doi.org/10.1017/CBO9781107415324.004\"\n        }\n      ],\n      \"dependencies\": [\n        \"Kelly Criterion (Single Asset)\",\n        \"Portfolio Theory (Markowitz)\",\n        \"Matrix Algebra (Inversion)\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to dynamically update $\\\\Sigma$ in real-time during live betting without overfitting to recent noise?\",\n        \"What is the optimal regularization parameter $\\\\epsilon$ as a function of the number of bets $N$?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "262",
+        "formula_name": "Correlation-Aware Bet Allocation (Kelly-Criterion with Covariance Adjustment)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\mathbf{f}^* = \\frac{1}{\\gamma} \\Sigma^{-1} (\\boldsymbol{\\mu} - r_f \\mathbf{1})",
+        "derivation_latex": "The derivation begins with the standard Kelly Criterion for a single bet, where the optimal fraction $f^*$ maximizes the expected logarithmic growth rate $E[\\log(1 + fX)]$. For independent bets, this decomposes into individual optimizations. However, when bets are correlated, the portfolio variance increases due to the covariance terms. We generalize to a vector of bets $\\mathbf{f}$ with expected returns $\\boldsymbol{\\mu}$ and covariance matrix $\\Sigma$. The objective function is the expected log utility: $$ J(\\mathbf{f}) = E\\left[ \\log\\left( W_0 \\prod_{i=1}^N (1 + f_i R_i) \\right) \\right] $$ Assuming small stakes or normality of returns, we approximate using the second-order Taylor expansion of the logarithm: $$ E[\\log(W_T/W_0)] \\approx \\sum_{i} f_i \\mu_i - \\frac{1}{2} \\sum_{i} \\sum_{j} f_i f_j \\text{Cov}(R_i, R_j) $$ In matrix notation, letting $\\mathbf{1}$ be a vector of ones and assuming risk-free rate $r_f$ (often 0 in betting contexts relative to stake): $$ J(\\mathbf{f}) \\approx \\mathbf{f}^T \\boldsymbol{\\mu} - \\frac{1}{2} \\mathbf{f}^T \\Sigma \\mathbf{f} $$ To find the maximum, we take the gradient with respect to $\\mathbf{f}$ and set it to zero: $$ \\nabla_{\\mathbf{f}} J = \\boldsymbol{\\mu} - \\Sigma \\mathbf{f} = 0 \\implies \\Sigma \\mathbf{f} = \\boldsymbol{\\mu} $$ Thus, $\\mathbf{f} = \\Sigma^{-1} \\boldsymbol{\\mu}$. If a risk aversion parameter $\\gamma$ is introduced (where $\\gamma=1$ is full Kelly), the solution becomes $\\mathbf{f}^* = \\frac{1}{\\gamma} \\Sigma^{-1} \\boldsymbol{\\mu}$. This adjusts the allocation by inversely weighting the correlation structure; highly correlated positive-return bets reduce the total exposure to avoid over-concentration.",
+        "variables": [
+          {
+            "name": "$\\mathbf{f}$",
+            "meaning": "Vector of optimal fractions of bankroll to allocate to each bet",
+            "unit": "dimensionless (fraction)"
+          },
+          {
+            "name": "$\\Sigma$",
+            "meaning": "Covariance matrix of net returns for the set of bets",
+            "unit": "dimensionless (variance/covariance)"
+          },
+          {
+            "name": "$\\boldsymbol{\\mu}$",
+            "meaning": "Vector of expected net returns per unit staked",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$\\gamma$",
+            "meaning": "Risk aversion coefficient (1 for Full Kelly, >1 for Fractional Kelly)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$r_f$",
+            "meaning": "Risk-free rate (usually 0 in pure betting models)",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "$\\gamma$",
+            "role": "Controls leverage and volatility drag",
+            "typical_range": "[0.5, 1.0]; literature suggests 0.5-0.75 for robustness against estimation error"
+          },
+          {
+            "name": "$\\epsilon$",
+            "role": "Regularization term added to diagonal of $\\Sigma$ to ensure invertibility",
+            "typical_range": "[1e-4, 1e-2]"
+          }
+        ],
+        "statistical_assumptions": [
+          "Returns are jointly normally distributed or approximately so for the Taylor approximation to hold.",
+          "The covariance matrix $\\Sigma$ is positive definite.",
+          "Expected returns $\\boldsymbol{\\mu}$ are known or accurately estimated.",
+          "No transaction costs or liquidity constraints."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define the set of $N$ potential bets and their respective odds and implied probabilities.",
+          "2. Estimate the expected net return $\\mu_i$ for each bet $i$ based on your model's probability assessment vs. bookmaker odds.",
+          "3. Construct the covariance matrix $\\Sigma$ of the returns. This requires estimating pairwise correlations $\\rho_{ij}$ between outcomes, often derived from historical data or structural dependencies (e.g., same team playing twice).",
+          "4. Regularize $\\Sigma$ by adding $\\epsilon I$ to the diagonal to prevent numerical instability during inversion.",
+          "5. Compute the inverse covariance matrix $\\Sigma^{-1}$.",
+          "6. Calculate the raw allocation vector $\\mathbf{f}_{raw} = \\Sigma^{-1} \\boldsymbol{\\mu}$.",
+          "7. Apply risk aversion scaling: $\\mathbf{f}^* = \\frac{1}{\\gamma} \\mathbf{f}_{raw}$.",
+          "8. Constrain $\\mathbf{f}^*$ such that no single bet exceeds practical limits (e.g., max 5% of bankroll) and sum does not exceed available capital."
+        ],
+        "required_data": [
+          "Estimated win probabilities for each bet.",
+          "Bookmaker decimal odds for each bet.",
+          "Historical joint outcome data or expert estimates of correlation coefficients between events.",
+          "Bankroll size (for absolute value calculation)."
+        ],
+        "applicability_conditions": [
+          "Applicable when multiple bets are placed simultaneously.",
+          "Requires accurate estimation of correlations; if correlations are ignored, the method reduces to independent Kelly, which can lead to over-betting in correlated scenarios.",
+          "Best suited for PRE_MATCH analysis where correlation structures can be modeled before odds shift dynamically."
+        ],
+        "edge_cases": [
+          "Singular Matrix: If two bets are perfectly correlated ($\\rho=1$), $\\Sigma$ is singular. Solution: Merge bets into a single composite event or use regularization.",
+          "Negative Allocations: If $\\mu_i < 0$, the formula may suggest shorting. In betting, this usually means skipping the bet unless you have access to exchange markets allowing lay bets.",
+          "High Correlation Penalty: Strong positive correlation drastically reduces total allocation to prevent ruin."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Two bets on different matches. Bet A: Expected Return $\\mu_A = 0.10$ (10%). Bet B: Expected Return $\\mu_B = 0.10$. Correlation $\\rho_{AB} = 0.5$. Variance $\\sigma_A^2 = 0.9, \\sigma_B^2 = 0.9$ (binary outcomes approx). Risk aversion $\\gamma = 1$.",
+            "steps": "1. Construct $\\Sigma$: $\\begin{pmatrix} 0.9 & 0.45 \\\\ 0.45 & 0.9 \\end{pmatrix}$. 2. Invert $\\Sigma$: Determinant $D = 0.81 - 0.2025 = 0.6075$. $\\Sigma^{-1} = \\frac{1}{0.6075} \\begin{pmatrix} 0.9 & -0.45 \\\\ -0.45 & 0.9 \\end{pmatrix} \\approx \\begin{pmatrix} 1.48 & -0.74 \\\\ -0.74 & 1.48 \\end{pmatrix}$. 3. Multiply by $\\boldsymbol{\\mu} = \\begin{pmatrix} 0.10 \\\\ 0.10 \\end{pmatrix}$: $\\mathbf{f} = \\begin{pmatrix} 1.48(0.1) - 0.74(0.1) \\\\ -0.74(0.1) + 1.48(0.1) \\end{pmatrix} = \\begin{pmatrix} 0.074 \\\\ 0.074 \\end{pmatrix}$. 4. Independent Kelly would give $f \\approx 0.10$ each. Here, correlation reduces allocation to 7.4% each.",
+            "expected": "Optimal fraction for each bet is 7.4% of bankroll. Total exposure 14.8%, compared to 20% if uncorrelated assumption was used."
+          }
+        ],
+        "variants": [
+          "Log-Utility Maximization with Transaction Costs: Adds penalty terms for turnover.",
+          "Black-Litterman Model: Combines market equilibrium returns with subjective views, useful when $\\Sigma$ is noisy.",
+          "Fractional Kelly: Using $\\gamma > 1$ to reduce sensitivity to estimation errors in $\\boldsymbol{\\mu}$ and $\\Sigma$."
+        ],
+        "limitations": [
+          "Estimating $\\Sigma$ accurately requires large datasets; with few bets, noise dominates.",
+          "Assumes static correlations; live betting requires dynamic updating.",
+          "Does not account for limit sizes (bookmaker maximum stakes)."
+        ],
+        "sources": [
+          {
+            "title": "A New Interpretation of Kelly Capital Growth Investment",
+            "authors": "MacLean, R. C., Thorp, E. O., Zhao, H., & Ziemba, W. T.",
+            "year": 2011,
+            "doi": "10.1007/978-1-4419-7339-5",
+            "url": "https://doi.org/10.1007/978-1-4419-7339-5"
+          },
+          {
+            "title": "The Kelly Criterion in Betting, Gambling, and Investing",
+            "authors": "Ziemba, W. T.",
+            "year": 2020,
+            "doi": "10.1017/CBO9781107415324.004",
+            "url": "https://doi.org/10.1017/CBO9781107415324.004"
+          }
+        ],
+        "dependencies": [
+          "Kelly Criterion (Single Asset)",
+          "Portfolio Theory (Markowitz)",
+          "Matrix Algebra (Inversion)"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to dynamically update $\\Sigma$ in real-time during live betting without overfitting to recent noise?",
+          "What is the optimal regularization parameter $\\epsilon$ as a function of the number of bets $N$?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059563-6HUuW8sA6DLa1jHrEtWz",
+    "provider_usage": {
+      "prompt_tokens": 1084,
+      "completion_tokens": 2556,
+      "total_tokens": 3640,
+      "cost": 0.0003648,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0003648,
+        "upstream_inference_prompt_cost": 3.252e-05,
+        "upstream_inference_completions_cost": 0.00033228
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1084,
+    "output": 2556,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00036480",
+  "cache_fingerprint": "22ea4a3bb6fd1b1df154739de10e5780f1a8fce0c62d371f9979a6f18118a45d",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

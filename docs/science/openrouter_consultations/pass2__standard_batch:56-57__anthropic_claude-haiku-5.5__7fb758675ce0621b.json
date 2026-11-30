@@ -1,0 +1,323 @@
+{
+  "consultation_id": "pass2__standard_batch:56-57__anthropic_claude-haiku-5.5__7fb758675ce0621b",
+  "batch_id": "standard_batch:56-57",
+  "slot_ids": [
+    "56",
+    "57"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:00:14.085627+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:00:14.085627+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Forza delle squadre, Elo e forma\",\n  \"batch_id\": \"standard_batch:56-57\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"56\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Forza delle squadre, Elo e forma\",\n      \"name\": \"Away Form\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"57\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Forza delle squadre, Elo e forma\",\n      \"name\": \"H2H Model\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"56\",\n      \"formula_name\": \"Away Form (away-specific team form, exponentially weighted)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat{F}^{A}_{i,t} = \\\\frac{\\\\sum_{k=1}^{n} w_k\\\\, p^{A}_{i,t-k}}{\\\\sum_{k=1}^{n} w_k}, \\\\qquad w_k = \\\\lambda^{\\\\,k-1},\\\\ \\\\lambda\\\\in(0,1),\\\\qquad p^{A}_{i,t-k} = \\\\begin{cases}3 & \\\\text{win}\\\\\\\\1 & \\\\text{draw}\\\\\\\\0 & \\\\text{loss}\\\\end{cases}\\\\ \\\\text{(only matches where } i \\\\text{ played away)}\",\n      \"derivation_latex\": \"Let M_i^{A} be the chronologically ordered set of away matches of team i before time t. Restricting the standard exponentially weighted moving average (EWMA) of points to M_i^{A} yields a form estimator that reacts only to away performance. Since the EWMA satisfies the recursion \\\\hat F_{new}=\\\\lambda \\\\hat F_{old}+(1-\\\\lambda)p_{new}, normalising the geometric weights gives \\\\sum_{k\\\\ge1}\\\\lambda^{k-1}=\\\\frac{1}{1-\\\\lambda} as n\\\\to\\\\infty, so the weights sum to a finite constant and the estimator is a convex combination of observed points. The effective memory length is N_{eff}=\\\\frac{1+\\\\lambda}{1-\\\\lambda}, i.e. the half-life h=\\\\ln(0.5)/\\\\ln(\\\\lambda). Using points (rather than goals) gives a bounded, ordinal-scaled signal; the normalised value lies in [0,3].\",\n      \"variables\": [\n        {\"name\": \"F^A_{i,t}\", \"meaning\": \"Estimated away form of team i at time t\", \"unit\": \"points per match (dimensionless ratio, range 0–3)\"},\n        {\"name\": \"p^A_{i,t-k}\", \"meaning\": \"Points obtained in the k-th most recent away match\", \"unit\": \"points (integer 0,1,3)\"},\n        {\"name\": \"w_k\", \"meaning\": \"Recency weight of the k-th most recent away match\", \"unit\": \"dimensionless\"},\n        {\"name\": \"n\", \"meaning\": \"Number of away matches in the window\", \"unit\": \"matches (count)\"},\n        {\"name\": \"\\\\lambda\", \"meaning\": \"Decay factor\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\lambda\", \"role\": \"Controls memory; closer to 1 = longer memory\", \"typical_range\": \"0.80–0.95 (half-life ≈3–13 away matches)\"},\n        {\"name\": \"n (window)\", \"role\": \"Truncation length of the sum\", \"typical_range\": \"6–20 away matches\"},\n        {\"name\": \"Shrinkage prior m, \\\\mu_0\", \"role\": \"Optional Bayesian shrinkage toward league mean when sample is small: \\\\hat F^{A}_{shr}=\\\\frac{\\\\sum w_k p_k + m\\\\mu_0}{\\\\sum w_k + m}\", \"typical_range\": \"m ≈ 2–5 pseudo-matches; \\\\mu_0 ≈ league average away points (≈1.3–1.5)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Match outcomes are approximately exchangeable conditional on latent strength over the window (locally stationary strength).\",\n        \"Recency weighting is a bias–variance trade-off; the exponential kernel is a convenient, not uniquely correct, choice.\",\n        \"Away form is treated as a noisy proxy of away-specific strength; its signal-to-noise ratio is low because each season contains only about 17–19 away matches per team.\",\n        \"Independence of successive outcomes is assumed for the estimator’s definition; it is not required for the descriptive use.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Build the ordered list of team i’s away matches strictly before the reference date t, most recent first.\",\n        \"2. Truncate to the last n matches (or use all available if fewer).\",\n        \"3. Map each result to points p ∈ {0,1,3}.\",\n        \"4. Compute weights w_k = λ^{k−1} for k=1..n.\",\n        \"5. Compute the weighted mean \\\\hat F^A_{i,t} = Σ w_k p_k / Σ w_k.\",\n        \"6. If the sample is short, apply the shrinkage form with prior mean μ_0 and pseudo-count m.\",\n        \"7. Return the form value and, optionally, its effective sample size N_eff = (Σw_k)^2/Σw_k^2 for downstream weighting.\"\n      ],\n      \"required_data\": [\n        \"Chronological results of all past matches with home/away designation for each team\",\n        \"Match dates (to enforce strict temporal ordering and avoid leakage)\",\n        \"League-wide away points average for the shrinkage prior\"\n      ],\n      \"applicability_conditions\": [\n        \"Strictly temporal: only matches completed before the reference timestamp may be used.\",\n        \"Requires enough away history; below ~3 away matches the shrinkage form should be used.\"\n      ],\n      \"edge_cases\": [\n        \"Team with no away matches in the window (promoted team, start of season): fall back to shrinkage toward μ_0 or to the team's overall form.\",\n        \"Postponed or abandoned matches: exclude or treat as missing; do not impute with zero points.\",\n        \"Mid-season managerial or squad change: λ-based decay adapts slowly; consider a regime-change indicator.\",\n        \"Rounding of λ and window length can change the estimate for very short histories; report sensitivity.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Team i, last 4 away results (most recent first): W, D, L, W → points p = (3,1,0,3); λ = 0.9; no truncation needed (n=4).\",\n          \"steps\": \"Weights w = (1, 0.9, 0.81, 0.729). Numerator = 3·1 + 1·0.9 + 0·0.81 + 3·0.729 = 3 + 0.9 + 0 + 2.187 = 6.087. Denominator = 1 + 0.9 + 0.81 + 0.729 = 3.439. Ratio = 6.087/3.439 ≈ 1.770.\",\n          \"expected\": \"Away form ≈ 1.77 points per match, above the typical league average (~1.4), indicating a relatively strong recent away record. With shrinkage (m=2, μ_0=1.4): (6.087+2.8)/(3.439+2) = 8.887/5.439 ≈ 1.634, illustrating mild regression to the mean.\"\n        }\n      ],\n      \"variants\": [\n        \"Unweighted rolling mean of the last n away matches (λ=1 limit within window).\",\n        \"Goal-based form (goals scored/conceded EWMA) instead of points; richer but noisier.\",\n        \"Joint home/away form using a single EWMA over all matches with venue-specific offsets.\",\n        \"Bayesian Beta-binomial variant on win proportion instead of points.\"\n      ],\n      \"limitations\": [\n        \"Points discard margin information; a 1-0 and 5-0 win are equivalent.\",\n        \"Small away samples yield high variance; the estimator is confounded with opposition quality (no adjustment).\",\n        \"Does not model strength; for opposition-adjusted assessment see Elo-type models (slot-level dependency).\"\n      ],\n      \"sources\": [\n        {\"title\": \"Dynamic Modelling and Predicting of Association Football Matches (Dixon & Coles)\", \"authors\": \"Dixon, M.J.; Coles, S.G.\", \"year\": 1997, \"doi\": \"10.1111/1467-9876.00065\", \"url\": \"https://doi.org/10.1111/1467-9876.00065\"},\n        {\"title\": \"Forecasting Exponentially Weighted Moving Averages / Holt–Winters background (Brown exponential smoothing)\", \"authors\": \"Hyndman, R.J.; Athanasopoulos, G.\", \"year\": 2021, \"doi\": \"10.1007/978-3-031-19890-1\", \"url\": \"https://otexts.com/fpp3/\"},\n        {\"title\": \"Evaluating Soccer Match Prediction Models: A Deep Learning Approach and Feature Importance Analysis\", \"authors\": \"Hubáček, O.; Šourek, G.; Železný, F.\", \"year\": 2019, \"doi\": \"10.1016/j.ijforecast.2018.12.001\", \"url\": \"https://doi.org/10.1016/j.ijforecast.2018.12.001\"}\n      ],\n      \"dependencies\": [\"Exponential smoothing (EWMA)\", \"Bayesian shrinkage / empirical Bayes\", \"Effective sample size theory\"],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Optimal λ and window length are competition-specific and should be estimated by proper out-of-sample likelihood, not fixed by convention.\",\n        \"Whether away form adds information beyond opposition-adjusted team strength is an empirical question.\"\n      ]\n    },\n    {\n      \"slot_id\": \"57\",\n      \"formula_name\": \"H2H Model (head-to-head historical adjustment)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat{\\\\theta}^{H2H}_{ij} = \\\\frac{\\\\sum_{m\\\\in\\\\mathcal{H}_{ij}} \\\\omega_m\\\\, s_m + \\\\kappa\\\\, \\\\theta_{ij}^{\\\\,prior}}{\\\\sum_{m\\\\in\\\\mathcal{H}_{ij}} \\\\omega_m + \\\\kappa}, \\\\qquad \\\\omega_m = \\\\exp\\\\!\\\\big(-\\\\beta\\\\,(t-t_m)\\\\big)\",\n      \"derivation_latex\": \"Let \\\\mathcal H_{ij} be past meetings between teams i and j with score s_m ∈ [0,1] (1 = win for i, 0.5 = draw, 0 = loss) and time stamps t_m. Treating s_m as a Bernoulli-type outcome with a conjugate Beta prior, the posterior mean of the head-to-head win probability is (α + Σω s)/(α+β+Σω), which is equivalent to the expression above with κ = α+β and θ^{prior}=α/(α+β). Exponential time decay ω_m = e^{-β(t−t_m)} discounts stale fixtures and yields a convex shrinkage of the historical rate toward the prior, which in practice is the strength-implied probability (e.g., from Elo or a Poisson model). The adjustment is then combined with the model prediction via a log-odds offset γ, p_{adj}=σ(logit(p_{base})+γ·logit(\\\\hat θ^{H2H}) − γ·logit(θ^{prior})) so that H2H only corrects the base model in proportion to deviation from prior.\",\n      \"variables\": [\n        {\"name\": \"\\\\hat θ^{H2H}_{ij}\", \"meaning\": \"Shrunken head-to-head win-rate estimate for team i versus j\", \"unit\": \"probability (dimensionless, 0–1)\"},\n        {\"name\": \"\\\\mathcal H_{ij}\", \"meaning\": \"Set of previous meetings between i and j before the reference date\", \"unit\": \"set of matches (count)\"},\n        {\"name\": \"s_m\", \"meaning\": \"Outcome of meeting m from i's perspective (1, 0.5, 0)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"ω_m\", \"meaning\": \"Time-decay weight of meeting m\", \"unit\": \"dimensionless\"},\n        {\"name\": \"t, t_m\", \"meaning\": \"Reference date and date of meeting m\", \"unit\": \"time (days or seasons)\"},\n        {\"name\": \"κ\", \"meaning\": \"Prior pseudo-sample size (strength of shrinkage)\", \"unit\": \"matches (count)\"},\n        {\"name\": \"θ^{prior}_{ij}\", \"meaning\": \"Prior probability of i beating j from the base strength model\", \"unit\": \"probability\"},\n        {\"name\": \"γ\", \"meaning\": \"Weight of the H2H log-odds adjustment in the final model\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"β\", \"role\": \"Time-decay rate of meetings\", \"typical_range\": \"0.001–0.01 per day (half-life ≈2–5 years)\"},\n        {\"name\": \"κ\", \"role\": \"Prior strength / shrinkage toward model prior\", \"typical_range\": \"3–10 pseudo-matches\"},\n        {\"name\": \"γ\", \"role\": \"Scaling of H2H correction in log-odds\", \"typical_range\": \"0–0.3 (to be estimated by out-of-sample calibration)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Head-to-head outcomes are conditionally informative beyond team strength only if matchup-specific effects exist (style, tactical mismatch); otherwise the optimal γ is near zero.\",\n        \"Meeting outcomes are treated as exchangeable after conditioning on the time decay.\",\n        \"Strength is approximately stable across the decay horizon; large regime changes violate this.\",\n        \"Shrinkage assumes the prior is correct on average; this is the main source of bias.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Collect all meetings between i and j strictly before the reference date t.\",\n        \"2. Encode each outcome s_m from team i's perspective (1, 0.5, 0).\",\n        \"3. Compute decay weights ω_m = exp(−β(t−t_m)).\",\n        \"4. Obtain the prior θ^{prior} from the base strength model (e.g., Elo or Poisson).\",\n        \"5. Compute the shrunken estimate \\\\hat θ^{H2H} using κ.\",\n        \"6. Compute the log-odds deviation d = logit(\\\\hat θ^{H2H}) − logit(θ^{prior}).\",\n        \"7. Adjust the base probability: p_adj = σ(logit(p_base) + γ d).\",\n        \"8. Calibrate γ, κ, β jointly by maximising out-of-sample log-likelihood (never on the test window).\"\n      ],\n      \"required_data\": [\n        \"Full historical match record with dates, teams, and results\",\n        \"Base strength model outputs (θ^{prior} and p_base) at each reference date\",\n        \"Competition identifiers to separate cup and league meetings if needed\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires at least a few prior meetings to have an informative signal; with zero meetings the estimate equals the prior and the adjustment is zero by construction.\",\n        \"Must respect strict temporal ordering to avoid look-ahead bias.\"\n      ],\n      \"edge_cases\": [\n        \"No prior meetings: adjustment is exactly zero; do not default to 0.5.\",\n        \"Teams that have rarely met (promoted/relegated): the historical sample may reflect a different strength regime; decay and κ reduce but do not remove this.\",\n        \"Draws: the 0.5 coding is symmetric but assumes equal value of draws across contexts.\",\n        \"Near-zero or near-one prior: logit transform is unstable; clip probabilities to [ε,1−ε] with ε≈10^{-3}.\",\n        \"Multiple competitions with different stakes: mixing them can distort the effect.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Meetings of i vs j: outcomes s = (1, 1, 0.5) with ages 0.5, 1.5, 3 years; β = 0.5 per year; κ = 4; θ^{prior} = 0.45; p_base = 0.48; γ = 0.2.\",\n          \"steps\": \"Weights ω = (e^{−0.25}, e^{−0.75}, e^{−1.5}) = (0.7788, 0.4724, 0.2231). Weighted sum Σωs = 0.7788+0.4724+0.5·0.2231 = 1.3627. Σω = 1.4743. \\\\hat θ^{H2H} = (1.3627 + 4·0.45)/(1.4743+4) = 3.1627/5.4743 ≈ 0.5778. logit(0.5778)≈0.3133; logit(0.45)≈−0.2007; d ≈ 0.5140. logit(0.48)≈−0.0800. Adjusted logit = −0.0800 + 0.2·0.5140 = 0.0228 → p_adj = σ(0.0228) ≈ 0.5057.\",\n          \"expected\": \"The H2H adjustment moves the win probability from 0.48 to ≈0.506, a modest upward correction driven by recent favourable head-to-head results, heavily shrunk by κ=4 toward the prior.\"\n        }\n      ],\n      \"variants\": [\n        \"Pure frequency estimate without shrinkage (κ=0): unstable for small samples.\",\n        \"Goal-difference H2H (Poisson-based matchup term) instead of binary outcomes.\",\n        \"Hierarchical model with a random matchup effect u_{ij} ~ N(0,σ^2) in a Bradley–Terry or Poisson framework.\",\n        \"Bradley–Terry with a pair-specific term; equivalent to logistic regression with interaction indicators.\"\n      ],\n      \"limitations\": [\n        \"Matchup-specific effects are typically small relative to team strength; the signal is weak and easily overfit.\",\n        \"Time decay and shrinkage hyperparameters interact; joint estimation is needed.\",\n        \"Ignores squad changes and manager changes between meetings.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Bayesian Analysis of Sporting Contests / Bradley-Terry Models for Paired Comparisons\", \"authors\": \"Bradley, R.A.; Terry, M.E.\", \"year\": 1952, \"doi\": \"10.2307/2334029\", \"url\": \"https://doi.org/10.2307/2334029\"},\n        {\"title\": \"Dynamic Modelling and Predicting of Association Football Matches\", \"authors\": \"Dixon, M.J.; Coles, S.G.\", \"year\": 1997, \"doi\": \"10.1111/1467-9876.00065\", \"url\": \"https://doi.org/10.1111/1467-9876.00065\"},\n        {\"title\": \"Modelling Football Match Results and the Efficiency of Fixed-Odds Betting\", \"authors\": \"Dixon, M.J.; Robinson, M.E.\", \"year\": 1998, \"doi\": \"10.1080/13504859800000002\", \"url\": \"https://doi.org/10.1080/13504859800000002\"}\n      ],\n      \"dependencies\": [\"Beta–Binomial conjugate shrinkage\", \"Bradley–Terry paired-comparison model\", \"Logit/logistic regression\", \"Exponential time decay\"],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Is there a robust, out-of-sample-validated matchup effect beyond team strength in this competition, or is γ≈0 optimal?\",\n        \"How should the decay rate β be tied to squad turnover rather than calendar time?\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "56",
+        "formula_name": "Away Form (away-specific team form, exponentially weighted)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat{F}^{A}_{i,t} = \\frac{\\sum_{k=1}^{n} w_k\\, p^{A}_{i,t-k}}{\\sum_{k=1}^{n} w_k}, \\qquad w_k = \\lambda^{\\,k-1},\\ \\lambda\\in(0,1),\\qquad p^{A}_{i,t-k} = \\begin{cases}3 & \\text{win}\\\\1 & \\text{draw}\\\\0 & \\text{loss}\\end{cases}\\ \\text{(only matches where } i \\text{ played away)}",
+        "derivation_latex": "Let M_i^{A} be the chronologically ordered set of away matches of team i before time t. Restricting the standard exponentially weighted moving average (EWMA) of points to M_i^{A} yields a form estimator that reacts only to away performance. Since the EWMA satisfies the recursion \\hat F_{new}=\\lambda \\hat F_{old}+(1-\\lambda)p_{new}, normalising the geometric weights gives \\sum_{k\\ge1}\\lambda^{k-1}=\\frac{1}{1-\\lambda} as n\\to\\infty, so the weights sum to a finite constant and the estimator is a convex combination of observed points. The effective memory length is N_{eff}=\\frac{1+\\lambda}{1-\\lambda}, i.e. the half-life h=\\ln(0.5)/\\ln(\\lambda). Using points (rather than goals) gives a bounded, ordinal-scaled signal; the normalised value lies in [0,3].",
+        "variables": [
+          {
+            "name": "F^A_{i,t}",
+            "meaning": "Estimated away form of team i at time t",
+            "unit": "points per match (dimensionless ratio, range 0–3)"
+          },
+          {
+            "name": "p^A_{i,t-k}",
+            "meaning": "Points obtained in the k-th most recent away match",
+            "unit": "points (integer 0,1,3)"
+          },
+          {
+            "name": "w_k",
+            "meaning": "Recency weight of the k-th most recent away match",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "n",
+            "meaning": "Number of away matches in the window",
+            "unit": "matches (count)"
+          },
+          {
+            "name": "\\lambda",
+            "meaning": "Decay factor",
+            "unit": "dimensionless"
+          }
+        ],
+        "statistical_assumptions": [
+          "Match outcomes are approximately exchangeable conditional on latent strength over the window (locally stationary strength).",
+          "Recency weighting is a bias–variance trade-off; the exponential kernel is a convenient, not uniquely correct, choice.",
+          "Away form is treated as a noisy proxy of away-specific strength; its signal-to-noise ratio is low because each season contains only about 17–19 away matches per team.",
+          "Independence of successive outcomes is assumed for the estimator’s definition; it is not required for the descriptive use."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Build the ordered list of team i’s away matches strictly before the reference date t, most recent first.",
+          "2. Truncate to the last n matches (or use all available if fewer).",
+          "3. Map each result to points p ∈ {0,1,3}.",
+          "4. Compute weights w_k = λ^{k−1} for k=1..n.",
+          "5. Compute the weighted mean \\hat F^A_{i,t} = Σ w_k p_k / Σ w_k.",
+          "6. If the sample is short, apply the shrinkage form with prior mean μ_0 and pseudo-count m.",
+          "7. Return the form value and, optionally, its effective sample size N_eff = (Σw_k)^2/Σw_k^2 for downstream weighting."
+        ],
+        "required_data": [
+          "Chronological results of all past matches with home/away designation for each team",
+          "Match dates (to enforce strict temporal ordering and avoid leakage)",
+          "League-wide away points average for the shrinkage prior"
+        ],
+        "applicability_conditions": [
+          "Strictly temporal: only matches completed before the reference timestamp may be used.",
+          "Requires enough away history; below ~3 away matches the shrinkage form should be used."
+        ],
+        "edge_cases": [
+          "Team with no away matches in the window (promoted team, start of season): fall back to shrinkage toward μ_0 or to the team's overall form.",
+          "Postponed or abandoned matches: exclude or treat as missing; do not impute with zero points.",
+          "Mid-season managerial or squad change: λ-based decay adapts slowly; consider a regime-change indicator.",
+          "Rounding of λ and window length can change the estimate for very short histories; report sensitivity."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Team i, last 4 away results (most recent first): W, D, L, W → points p = (3,1,0,3); λ = 0.9; no truncation needed (n=4).",
+            "steps": "Weights w = (1, 0.9, 0.81, 0.729). Numerator = 3·1 + 1·0.9 + 0·0.81 + 3·0.729 = 3 + 0.9 + 0 + 2.187 = 6.087. Denominator = 1 + 0.9 + 0.81 + 0.729 = 3.439. Ratio = 6.087/3.439 ≈ 1.770.",
+            "expected": "Away form ≈ 1.77 points per match, above the typical league average (~1.4), indicating a relatively strong recent away record. With shrinkage (m=2, μ_0=1.4): (6.087+2.8)/(3.439+2) = 8.887/5.439 ≈ 1.634, illustrating mild regression to the mean."
+          }
+        ],
+        "variants": [
+          "Unweighted rolling mean of the last n away matches (λ=1 limit within window).",
+          "Goal-based form (goals scored/conceded EWMA) instead of points; richer but noisier.",
+          "Joint home/away form using a single EWMA over all matches with venue-specific offsets.",
+          "Bayesian Beta-binomial variant on win proportion instead of points."
+        ],
+        "limitations": [
+          "Points discard margin information; a 1-0 and 5-0 win are equivalent.",
+          "Small away samples yield high variance; the estimator is confounded with opposition quality (no adjustment).",
+          "Does not model strength; for opposition-adjusted assessment see Elo-type models (slot-level dependency)."
+        ],
+        "sources": [
+          "title",
+          "Dynamic Modelling and Predicting of Association Football Matches (Dixon & Coles)",
+          "authors",
+          "Dixon, M.J.; Coles, S.G.",
+          "year",
+          "doi",
+          "10.1111/1467-9876.00065",
+          "url",
+          "https://doi.org/10.1111/1467-9876.00065",
+          "title",
+          "Forecasting Exponentially Weighted Moving Averages / Holt–Winters background (Brown exponential smoothing)",
+          "authors",
+          "Hyndman, R.J.; Athanasopoulos, G.",
+          "year",
+          "doi",
+          "10.1007/978-3-031-19890-1",
+          "url",
+          "https://otexts.com/fpp3/",
+          "title",
+          "Evaluating Soccer Match Prediction Models: A Deep Learning Approach and Feature Importance Analysis",
+          "authors",
+          "Hubáček, O.; Šourek, G.; Železný, F.",
+          "year",
+          "doi",
+          "10.1016/j.ijforecast.2018.12.001",
+          "url",
+          "https://doi.org/10.1016/j.ijforecast.2018.12.001"
+        ],
+        "dependencies": [
+          "Exponential smoothing (EWMA)",
+          "Bayesian shrinkage / empirical Bayes",
+          "Effective sample size theory"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Optimal λ and window length are competition-specific and should be estimated by proper out-of-sample likelihood, not fixed by convention.",
+          "Whether away form adds information beyond opposition-adjusted team strength is an empirical question."
+        ]
+      },
+      {
+        "slot_id": "57",
+        "formula_name": "H2H Model (head-to-head historical adjustment)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat{\\theta}^{H2H}_{ij} = \\frac{\\sum_{m\\in\\mathcal{H}_{ij}} \\omega_m\\, s_m + \\kappa\\, \\theta_{ij}^{\\,prior}}{\\sum_{m\\in\\mathcal{H}_{ij}} \\omega_m + \\kappa}, \\qquad \\omega_m = \\exp\\!\\big(-\\beta\\,(t-t_m)\\big)",
+        "derivation_latex": "Let \\mathcal H_{ij} be past meetings between teams i and j with score s_m ∈ [0,1] (1 = win for i, 0.5 = draw, 0 = loss) and time stamps t_m. Treating s_m as a Bernoulli-type outcome with a conjugate Beta prior, the posterior mean of the head-to-head win probability is (α + Σω s)/(α+β+Σω), which is equivalent to the expression above with κ = α+β and θ^{prior}=α/(α+β). Exponential time decay ω_m = e^{-β(t−t_m)} discounts stale fixtures and yields a convex shrinkage of the historical rate toward the prior, which in practice is the strength-implied probability (e.g., from Elo or a Poisson model). The adjustment is then combined with the model prediction via a log-odds offset γ, p_{adj}=σ(logit(p_{base})+γ·logit(\\hat θ^{H2H}) − γ·logit(θ^{prior})) so that H2H only corrects the base model in proportion to deviation from prior.",
+        "variables": [
+          {
+            "name": "\\hat θ^{H2H}_{ij}",
+            "meaning": "Shrunken head-to-head win-rate estimate for team i versus j",
+            "unit": "probability (dimensionless, 0–1)"
+          },
+          {
+            "name": "\\mathcal H_{ij}",
+            "meaning": "Set of previous meetings between i and j before the reference date",
+            "unit": "set of matches (count)"
+          },
+          {
+            "name": "s_m",
+            "meaning": "Outcome of meeting m from i's perspective (1, 0.5, 0)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "ω_m",
+            "meaning": "Time-decay weight of meeting m",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "t, t_m",
+            "meaning": "Reference date and date of meeting m",
+            "unit": "time (days or seasons)"
+          },
+          {
+            "name": "κ",
+            "meaning": "Prior pseudo-sample size (strength of shrinkage)",
+            "unit": "matches (count)"
+          },
+          {
+            "name": "θ^{prior}_{ij}",
+            "meaning": "Prior probability of i beating j from the base strength model",
+            "unit": "probability"
+          },
+          {
+            "name": "γ",
+            "meaning": "Weight of the H2H log-odds adjustment in the final model",
+            "unit": "dimensionless"
+          }
+        ],
+        "statistical_assumptions": [
+          "Head-to-head outcomes are conditionally informative beyond team strength only if matchup-specific effects exist (style, tactical mismatch); otherwise the optimal γ is near zero.",
+          "Meeting outcomes are treated as exchangeable after conditioning on the time decay.",
+          "Strength is approximately stable across the decay horizon; large regime changes violate this.",
+          "Shrinkage assumes the prior is correct on average; this is the main source of bias."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Collect all meetings between i and j strictly before the reference date t.",
+          "2. Encode each outcome s_m from team i's perspective (1, 0.5, 0).",
+          "3. Compute decay weights ω_m = exp(−β(t−t_m)).",
+          "4. Obtain the prior θ^{prior} from the base strength model (e.g., Elo or Poisson).",
+          "5. Compute the shrunken estimate \\hat θ^{H2H} using κ.",
+          "6. Compute the log-odds deviation d = logit(\\hat θ^{H2H}) − logit(θ^{prior}).",
+          "7. Adjust the base probability: p_adj = σ(logit(p_base) + γ d).",
+          "8. Calibrate γ, κ, β jointly by maximising out-of-sample log-likelihood (never on the test window)."
+        ],
+        "required_data": [
+          "Full historical match record with dates, teams, and results",
+          "Base strength model outputs (θ^{prior} and p_base) at each reference date",
+          "Competition identifiers to separate cup and league meetings if needed"
+        ],
+        "applicability_conditions": [
+          "Requires at least a few prior meetings to have an informative signal; with zero meetings the estimate equals the prior and the adjustment is zero by construction.",
+          "Must respect strict temporal ordering to avoid look-ahead bias."
+        ],
+        "edge_cases": [
+          "No prior meetings: adjustment is exactly zero; do not default to 0.5.",
+          "Teams that have rarely met (promoted/relegated): the historical sample may reflect a different strength regime; decay and κ reduce but do not remove this.",
+          "Draws: the 0.5 coding is symmetric but assumes equal value of draws across contexts.",
+          "Near-zero or near-one prior: logit transform is unstable; clip probabilities to [ε,1−ε] with ε≈10^{-3}.",
+          "Multiple competitions with different stakes: mixing them can distort the effect."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Meetings of i vs j: outcomes s = (1, 1, 0.5) with ages 0.5, 1.5, 3 years; β = 0.5 per year; κ = 4; θ^{prior} = 0.45; p_base = 0.48; γ = 0.2.",
+            "steps": "Weights ω = (e^{−0.25}, e^{−0.75}, e^{−1.5}) = (0.7788, 0.4724, 0.2231). Weighted sum Σωs = 0.7788+0.4724+0.5·0.2231 = 1.3627. Σω = 1.4743. \\hat θ^{H2H} = (1.3627 + 4·0.45)/(1.4743+4) = 3.1627/5.4743 ≈ 0.5778. logit(0.5778)≈0.3133; logit(0.45)≈−0.2007; d ≈ 0.5140. logit(0.48)≈−0.0800. Adjusted logit = −0.0800 + 0.2·0.5140 = 0.0228 → p_adj = σ(0.0228) ≈ 0.5057.",
+            "expected": "The H2H adjustment moves the win probability from 0.48 to ≈0.506, a modest upward correction driven by recent favourable head-to-head results, heavily shrunk by κ=4 toward the prior."
+          }
+        ],
+        "variants": [
+          "Pure frequency estimate without shrinkage (κ=0): unstable for small samples.",
+          "Goal-difference H2H (Poisson-based matchup term) instead of binary outcomes.",
+          "Hierarchical model with a random matchup effect u_{ij} ~ N(0,σ^2) in a Bradley–Terry or Poisson framework.",
+          "Bradley–Terry with a pair-specific term; equivalent to logistic regression with interaction indicators."
+        ],
+        "limitations": [
+          "Matchup-specific effects are typically small relative to team strength; the signal is weak and easily overfit.",
+          "Time decay and shrinkage hyperparameters interact; joint estimation is needed.",
+          "Ignores squad changes and manager changes between meetings."
+        ],
+        "sources": [
+          "title",
+          "Bayesian Analysis of Sporting Contests / Bradley-Terry Models for Paired Comparisons",
+          "authors",
+          "Bradley, R.A.; Terry, M.E.",
+          "year",
+          "doi",
+          "10.2307/2334029",
+          "url",
+          "https://doi.org/10.2307/2334029",
+          "title",
+          "Dynamic Modelling and Predicting of Association Football Matches",
+          "authors",
+          "Dixon, M.J.; Coles, S.G.",
+          "year",
+          "doi",
+          "10.1111/1467-9876.00065",
+          "url",
+          "https://doi.org/10.1111/1467-9876.00065",
+          "title",
+          "Modelling Football Match Results and the Efficiency of Fixed-Odds Betting",
+          "authors",
+          "Dixon, M.J.; Robinson, M.E.",
+          "year",
+          "doi",
+          "10.1080/13504859800000002",
+          "url",
+          "https://doi.org/10.1080/13504859800000002"
+        ],
+        "dependencies": [
+          "Beta–Binomial conjugate shrinkage",
+          "Bradley–Terry paired-comparison model",
+          "Logit/logistic regression",
+          "Exponential time decay"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Is there a robust, out-of-sample-validated matchup effect beyond team strength in this competition, or is γ≈0 optimal?",
+          "How should the decay rate β be tied to squad turnover rather than calendar time?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061585-ccxCFmMjsgCCohih27Xv",
+    "provider_usage": {
+      "prompt_tokens": 1738,
+      "completion_tokens": 6571,
+      "total_tokens": 8309,
+      "cost": 0.0034593,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0034593,
+        "upstream_inference_prompt_cost": 0.0001738,
+        "upstream_inference_completions_cost": 0.0032855
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1738,
+    "output": 6571,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00345930",
+  "cache_fingerprint": "7fb758675ce0621b40eff1914df5fe68d78bfd20f648bf53b28264fda6dcb742",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

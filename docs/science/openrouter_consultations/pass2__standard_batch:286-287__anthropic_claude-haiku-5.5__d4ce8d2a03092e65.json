@@ -1,0 +1,330 @@
+{
+  "consultation_id": "pass2__standard_batch:286-287__anthropic_claude-haiku-5.5__d4ce8d2a03092e65",
+  "batch_id": "standard_batch:286-287",
+  "slot_ids": [
+    "286",
+    "287"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:13:18.957888+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:13:18.957888+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Validazione statistica\",\n  \"batch_id\": \"standard_batch:286-287\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"286\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione statistica\",\n      \"name\": \"CRPS\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"287\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Validazione statistica\",\n      \"name\": \"ECE\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"286\",\n      \"formula_name\": \"Continuous Ranked Probability Score (CRPS)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\mathrm{CRPS}(F, y) = \\\\int_{-\\\\infty}^{+\\\\infty} \\\\left( F(x) - \\\\mathbb{1}\\\\{x \\\\ge y\\\\} \\\\right)^2 \\\\, dx = \\\\mathbb{E}_F|X - y| - \\\\tfrac{1}{2}\\\\mathbb{E}_F|X - X'|\",\n      \"derivation_latex\": \"Let F be a predictive CDF and y the realized observation. Define the Heaviside indicator H_y(x)=\\\\mathbb{1}\\\\{x\\\\ge y\\\\}. The integrated squared difference between the forecast CDF and the step function at y is the CRPS. Expanding: \\\\int (F-H_y)^2 dx = \\\\int F^2 dx - 2\\\\int F H_y dx + \\\\int H_y^2 dx. Splitting the integral at y and using \\\\int_{-\\\\infty}^{\\\\infty}(1-F)\\\\mathbb{1}\\\\{x\\\\ge y\\\\}... Standard manipulation (Gneiting & Raftery 2007, Eq. 21) with X,X' iid ~F yields the kernel form \\\\mathbb{E}|X-y| - \\\\tfrac12\\\\mathbb{E}|X-X'|, which is strictly proper for distributions with finite first moment. For an ensemble with members x_1..x_M the sample estimator is \\\\frac{1}{M}\\\\sum_i|x_i-y| - \\\\frac{1}{2M^2}\\\\sum_{i,j}|x_i-x_j|.\",\n      \"variables\": [\n        {\"name\": \"F\", \"meaning\": \"predictive cumulative distribution function\", \"unit\": \"dimensionless (probability)\"},\n        {\"name\": \"y\", \"meaning\": \"realized observation\", \"unit\": \"same unit as forecast variable\"},\n        {\"name\": \"X, X'\", \"meaning\": \"independent draws from F\", \"unit\": \"same unit as y\"},\n        {\"name\": \"M\", \"meaning\": \"number of ensemble members\", \"unit\": \"count\"},\n        {\"name\": \"CRPS\", \"meaning\": \"score, lower is better\", \"unit\": \"same unit as y\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"Ensemble size M\", \"role\": \"controls Monte Carlo accuracy of the kernel estimator\", \"typical_range\": \"M ≥ 20 for stable estimates; ensemble-fair variants use M-1 in denominator\"},\n        {\"name\": \"Integration grid (if CDF-based)\", \"role\": \"numerical quadrature resolution\", \"typical_range\": \"grid spacing ≤ 1/10 of forecast std\"}\n      ],\n      \"statistical_assumptions\": [\n        \"F has finite first moment (E|X| < ∞) for the kernel form to exist\",\n        \"Forecast and observation are on a common real-valued scale\",\n        \"Scoring is averaged over independent forecast cases for inference\",\n        \"Ensemble members are exchangeable for the fair estimator to be unbiased\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Obtain the predictive distribution F (parametric CDF or M ensemble members).\",\n        \"2. Compute the first term E_F|X-y| (mean absolute deviation of members from y).\",\n        \"3. Compute the spread term E_F|X-X'| over all member pairs.\",\n        \"4. Form CRPS = term1 - 0.5*term2.\",\n        \"5. Average CRPS over all forecast-observation pairs in the evaluation window.\",\n        \"6. For skill comparison, form CRPSS = 1 - mean CRPS / mean CRPS_reference.\"\n      ],\n      \"required_data\": [\n        \"Predictive distribution parameters or ensemble members per case\",\n        \"Matched realized observations\",\n        \"Reference forecast (e.g., climatology) for skill scores\"\n      ],\n      \"applicability_conditions\": [\n        \"Proper scoring rule: appropriate for probabilistic (distributional) forecasts of continuous quantities\",\n        \"Reduces to MAE when F is a point mass at a single value\"\n      ],\n      \"edge_cases\": [\n        \"Degenerate forecast (zero spread): CRPS collapses to |x-y|, the absolute error\",\n        \"Heavy-tailed F with infinite first moment: score undefined\",\n        \"Ensemble with very few members: biased spread term unless fair correction applied\",\n        \"Discrete outcomes: CRPS remains defined but properness and interpretation require care\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Gaussian forecast F = N(μ=2, σ=1), observation y = 3\",\n          \"steps\": \"Closed form (Gneiting et al. 2005): CRPS = σ[ z(2Φ(z)-1) + 2φ(z) - 1/√π ], with z=(y-μ)/σ=1, Φ(1)=0.8413, φ(1)=0.2420. Then CRPS = 1[1(0.6827) + 0.4839 - 0.5642] = 1[0.6827+0.4839-0.5642] = 0.6024.\",\n          \"expected\": \"CRPS ≈ 0.602; compared with MAE of the mean forecast |2-3|=1, CRPS is lower because it rewards the calibrated spread.\"\n        },\n        {\n          \"setup\": \"Ensemble of M=4 members {1,2,3,4}, observation y=2.5\",\n          \"steps\": \"Term1 = (|1-2.5|+|2-2.5|+|3-2.5|+|4-2.5|)/4 = (1.5+0.5+0.5+1.5)/4 = 1.0. Term2 = (1/(2·16))·Σ_{i,j}|x_i-x_j| = (1/32)·20 = 0.625 (sum over all ordered pairs of absolute differences: 2·(1+2+3+1+2+1)=20). CRPS = 1.0 - 0.5·0.625 = 0.6875.\",\n          \"expected\": \"CRPS ≈ 0.688.\"\n        }\n      ],\n      \"variants\": [\n        \"Fair (ensemble-unbiased) CRPS using denominator 2M(M-1) in the spread term\",\n        \"Threshold-weighted CRPS (twCRPS) emphasizing tails or specific regions\",\n        \"CRPS for discrete outcomes via ranked probability score (RPS) analogue\",\n        \"Energy score: the multivariate generalization using ||X-y|| kernels (Gneiting & Raftery 2007)\"\n      ],\n      \"limitations\": [\n        \"Interpretable in the units of the variable but not comparable across variables with different scales without normalization\",\n        \"Sensitive to outliers through the absolute-value kernel\",\n        \"Requires an explicit or sampled predictive distribution; point-forecast-only systems cannot be scored directly\"\n      ],\n      \"sources\": [\n        {\"title\": \"Strictly Proper Scoring Rules, Prediction, and Estimation\", \"authors\": \"Gneiting, T.; Raftery, A.E.\", \"year\": 2007, \"doi\": \"10.1198/016214506000001437\", \"url\": \"https://doi.org/10.1198/016214506000001437\"},\n        {\"title\": \"Calibrated Probabilistic Forecasting Using Ensemble Model Output Statistics and Minimum CRPS Estimation\", \"authors\": \"Gneiting, T.; Raftery, A.E.; Westveld, A.H.; Goldman, T.\", \"year\": 2005, \"doi\": \"10.1175/MWR2904.1\", \"url\": \"https://doi.org/10.1175/MWR2904.1\"},\n        {\"title\": \"Quantifying the Impact of Ensemble Size on the Quality of Ensemble Forecasts (fair CRPS)\", \"authors\": \"Ferro, C.A.T.\", \"year\": 2014, \"doi\": \"10.1002/qj.2270\", \"url\": \"https://doi.org/10.1002/qj.2270\"}\n      ],\n      \"dependencies\": [\n        \"Proper scoring rule theory\",\n        \"Empirical distribution function and ensemble estimation\",\n        \"Numerical quadrature (for CDF-based form)\",\n        \"Probability integral transform for complementary calibration checks\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal ensemble-size correction when members are not exchangeable\",\n        \"Threshold weighting choice for decision-relevant tails\"\n      ]\n    },\n    {\n      \"slot_id\": \"287\",\n      \"formula_name\": \"Expected Calibration Error (ECE)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\mathrm{ECE} = \\\\sum_{m=1}^{M} \\\\frac{|B_m|}{N}\\\\,\\\\left| \\\\mathrm{acc}(B_m) - \\\\mathrm{conf}(B_m) \\\\right|, \\\\quad \\\\mathrm{acc}(B_m)=\\\\frac{1}{|B_m|}\\\\sum_{i\\\\in B_m}\\\\mathbb{1}\\\\{\\\\hat y_i=y_i\\\\},\\\\quad \\\\mathrm{conf}(B_m)=\\\\frac{1}{|B_m|}\\\\sum_{i\\\\in B_m}\\\\hat p_i\",\n      \"derivation_latex\": \"A forecaster is perfectly calibrated when P(Y=\\\\hat y | \\\\hat p = p) = p for all p. Define the calibration gap at confidence level p as g(p)=|P(\\\\text{correct}\\\\mid \\\\hat p=p)-p|. Partition [0,1] into M equal-width bins B_m=((m-1)/M, m/M]. Replacing the conditional expectation by the within-bin empirical mean gives acc(B_m) and conf(B_m). Weighting each bin by its empirical mass |B_m|/N gives the discrete expectation E_{\\\\hat p}[g(\\\\hat p)] approximated by a binned sum, i.e., ECE. The L1 form follows directly from taking the absolute deviation before averaging.\",\n      \"variables\": [\n        {\"name\": \"N\", \"meaning\": \"total number of predictions\", \"unit\": \"count\"},\n        {\"name\": \"M\", \"meaning\": \"number of confidence bins\", \"unit\": \"count\"},\n        {\"name\": \"B_m\", \"meaning\": \"set of indices falling in bin m\", \"unit\": \"set\"},\n        {\"name\": \"acc(B_m)\", \"meaning\": \"empirical accuracy within bin m\", \"unit\": \"dimensionless in [0,1]\"},\n        {\"name\": \"conf(B_m)\", \"meaning\": \"mean predicted confidence within bin m\", \"unit\": \"dimensionless in [0,1]\"},\n        {\"name\": \"\\\\hat p_i\", \"meaning\": \"predicted probability of the chosen class for case i\", \"unit\": \"dimensionless in [0,1]\"},\n        {\"name\": \"\\\\hat y_i, y_i\", \"meaning\": \"predicted and true class labels\", \"unit\": \"categorical\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"Number of bins M\", \"role\": \"bias–variance trade-off of the estimator\", \"typical_range\": \"M = 10 to 20 (Guo et al. 2017 use M=15)\"},\n        {\"name\": \"Binning scheme\", \"role\": \"equal-width vs. equal-mass (adaptive) bins\", \"typical_range\": \"equal-mass recommended when predictions cluster near 0 or 1\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Predictions are probabilities in [0,1] for the selected class\",\n        \"Samples are approximately i.i.d. so bin estimates are unbiased\",\n        \"Each bin contains enough samples for stable acc and conf estimates\",\n        \"Calibration is evaluated on a held-out or prospectively collected set\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Collect predicted confidences \\\\hat p_i and correctness indicators for all N cases.\",\n        \"2. Partition [0,1] into M bins (equal-width or equal-mass).\",\n        \"3. For each bin B_m, compute acc(B_m) and conf(B_m).\",\n        \"4. Compute the absolute gap |acc(B_m)-conf(B_m)| per bin.\",\n        \"5. Weight by |B_m|/N and sum to obtain ECE.\",\n        \"6. Report reliability diagram alongside the scalar ECE for diagnosis.\"\n      ],\n      \"required_data\": [\n        \"Predicted probabilities for the predicted class\",\n        \"Ground-truth labels for the same cases\",\n        \"Sufficient sample size per bin for stability\"\n      ],\n      \"applicability_conditions\": [\n        \"Classification with probabilistic output\",\n        \"Interpretable as a summary of miscalibration, not a proper scoring rule by itself\"\n      ],\n      \"edge_cases\": [\n        \"Empty bins: excluded from the sum (weight zero) but their absence signals poor coverage\",\n        \"Confidences concentrated in one bin: ECE becomes nearly identical to a single-gap measure and misses structure\",\n        \"Small N: high variance; ECE can be dominated by noise\",\n        \"Multiclass: top-label ECE differs from full classwise ECE\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"N=10 predictions, M=2 bins [0,0.5] and (0.5,1]. Bin 1 has 4 cases with confidences {0.3,0.4,0.2,0.5}, 1 of 4 correct (acc=0.25). Bin 2 has 6 cases with confidences {0.8,0.9,0.7,0.85,0.75,0.9}, 5 of 6 correct (acc=0.833).\",\n          \"steps\": \"conf(B1)=(0.3+0.4+0.2+0.5)/4=0.35; gap1=|0.25-0.35|=0.10; weight1=4/10=0.4. conf(B2)=(0.8+0.9+0.7+0.85+0.75+0.9)/6=0.8167; acc(B2)=0.8333; gap2=0.0167; weight2=0.6. ECE=0.4·0.10+0.6·0.0167=0.04+0.01=0.05.\",\n          \"expected\": \"ECE = 0.05, indicating small average miscalibration, with the low-confidence bin contributing most of the gap.\"\n        }\n      ],\n      \"variants\": [\n        \"Maximum Calibration Error (MCE): max over bins instead of weighted sum\",\n        \"Adaptive/equal-mass ECE (Nixon et al. 2019): equal-count bins to reduce empty-bin bias\",\n        \"Classwise ECE: average calibration across each class (Kull et al. 2019)\",\n        \"Kernel-density or smooth calibration error avoiding binning altogether (Błasiok & Nakkiran 2023)\"\n      ],\n      \"limitations\": [\n        \"Binning-dependent: results change with M and binning scheme\",\n        \"Biased upward in finite samples even when perfectly calibrated\",\n        \"Not a strictly proper scoring rule; a model can be miscalibrated yet score low by manipulation of bins\",\n        \"Does not capture sharpness/refinement; should be paired with log-loss or Brier score\"\n      ],\n      \"sources\": [\n        {\"title\": \"On Calibration of Modern Neural Networks\", \"authors\": \"Guo, C.; Pleiss, G.; Sun, Y.; Weinberger, K.Q.\", \"year\": 2017, \"doi\": \"10.48550/arXiv.1706.04599\", \"url\": \"https://arxiv.org/abs/1706.04599\"},\n        {\"title\": \"Obtaining Well Calibrated Probabilities Using Bayesian Binning\", \"authors\": \"Naeini, M.P.; Cooper, G.F.; Hauskrecht, M.\", \"year\": 2015, \"doi\": \"10.1609/aaai.v29i1.9602\", \"url\": \"https://doi.org/10.1609/aaai.v29i1.9602\"},\n        {\"title\": \"Measuring Calibration in Deep Learning\", \"authors\": \"Nixon, J.; Dusenberry, M.W.; Zhang, L.; Jerfel, G.; Tran, D.\", \"year\": 2019, \"doi\": \"10.48550/arXiv.1904.01685\", \"url\": \"https://arxiv.org/abs/1904.01685\"},\n        {\"title\": \"A Unifying Theory of Distance from Calibration\", \"authors\": \"Błasiok, J.; Gopalan, P.; Hu, L.; Nakkiran, P.\", \"year\": 2023, \"doi\": \"10.1145/3564246.3585185\", \"url\": \"https://doi.org/10.1145/3564246.3585185\"}\n      ],\n      \"dependencies\": [\n        \"Proper scoring rules (Brier score, log-loss) as complementary metrics\",\n        \"Reliability diagram and conditional expectation estimation\",\n        \"Binomial/sampling variance for bin-level confidence intervals\",\n        \"Isotonic regression and Platt scaling as recalibration methods\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Bin-count selection that minimizes finite-sample bias jointly for ECE and sharpness\",\n        \"Consistent estimator choice for multiclass calibration with many classes\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "286",
+        "formula_name": "Continuous Ranked Probability Score (CRPS)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\mathrm{CRPS}(F, y) = \\int_{-\\infty}^{+\\infty} \\left( F(x) - \\mathbb{1}\\{x \\ge y\\} \\right)^2 \\, dx = \\mathbb{E}_F|X - y| - \\tfrac{1}{2}\\mathbb{E}_F|X - X'|",
+        "derivation_latex": "Let F be a predictive CDF and y the realized observation. Define the Heaviside indicator H_y(x)=\\mathbb{1}\\{x\\ge y\\}. The integrated squared difference between the forecast CDF and the step function at y is the CRPS. Expanding: \\int (F-H_y)^2 dx = \\int F^2 dx - 2\\int F H_y dx + \\int H_y^2 dx. Splitting the integral at y and using \\int_{-\\infty}^{\\infty}(1-F)\\mathbb{1}\\{x\\ge y\\}... Standard manipulation (Gneiting & Raftery 2007, Eq. 21) with X,X' iid ~F yields the kernel form \\mathbb{E}|X-y| - \\tfrac12\\mathbb{E}|X-X'|, which is strictly proper for distributions with finite first moment. For an ensemble with members x_1..x_M the sample estimator is \\frac{1}{M}\\sum_i|x_i-y| - \\frac{1}{2M^2}\\sum_{i,j}|x_i-x_j|.",
+        "variables": [
+          {
+            "name": "F",
+            "meaning": "predictive cumulative distribution function",
+            "unit": "dimensionless (probability)"
+          },
+          {
+            "name": "y",
+            "meaning": "realized observation",
+            "unit": "same unit as forecast variable"
+          },
+          {
+            "name": "X, X'",
+            "meaning": "independent draws from F",
+            "unit": "same unit as y"
+          },
+          {
+            "name": "M",
+            "meaning": "number of ensemble members",
+            "unit": "count"
+          },
+          {
+            "name": "CRPS",
+            "meaning": "score, lower is better",
+            "unit": "same unit as y"
+          }
+        ],
+        "statistical_assumptions": [
+          "F has finite first moment (E|X| < ∞) for the kernel form to exist",
+          "Forecast and observation are on a common real-valued scale",
+          "Scoring is averaged over independent forecast cases for inference",
+          "Ensemble members are exchangeable for the fair estimator to be unbiased"
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Obtain the predictive distribution F (parametric CDF or M ensemble members).",
+          "2. Compute the first term E_F|X-y| (mean absolute deviation of members from y).",
+          "3. Compute the spread term E_F|X-X'| over all member pairs.",
+          "4. Form CRPS = term1 - 0.5*term2.",
+          "5. Average CRPS over all forecast-observation pairs in the evaluation window.",
+          "6. For skill comparison, form CRPSS = 1 - mean CRPS / mean CRPS_reference."
+        ],
+        "required_data": [
+          "Predictive distribution parameters or ensemble members per case",
+          "Matched realized observations",
+          "Reference forecast (e.g., climatology) for skill scores"
+        ],
+        "applicability_conditions": [
+          "Proper scoring rule: appropriate for probabilistic (distributional) forecasts of continuous quantities",
+          "Reduces to MAE when F is a point mass at a single value"
+        ],
+        "edge_cases": [
+          "Degenerate forecast (zero spread): CRPS collapses to |x-y|, the absolute error",
+          "Heavy-tailed F with infinite first moment: score undefined",
+          "Ensemble with very few members: biased spread term unless fair correction applied",
+          "Discrete outcomes: CRPS remains defined but properness and interpretation require care"
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Gaussian forecast F = N(μ=2, σ=1), observation y = 3",
+            "steps": "Closed form (Gneiting et al. 2005): CRPS = σ[ z(2Φ(z)-1) + 2φ(z) - 1/√π ], with z=(y-μ)/σ=1, Φ(1)=0.8413, φ(1)=0.2420. Then CRPS = 1[1(0.6827) + 0.4839 - 0.5642] = 1[0.6827+0.4839-0.5642] = 0.6024.",
+            "expected": "CRPS ≈ 0.602; compared with MAE of the mean forecast |2-3|=1, CRPS is lower because it rewards the calibrated spread."
+          },
+          {
+            "setup": "Ensemble of M=4 members {1,2,3,4}, observation y=2.5",
+            "steps": "Term1 = (|1-2.5|+|2-2.5|+|3-2.5|+|4-2.5|)/4 = (1.5+0.5+0.5+1.5)/4 = 1.0. Term2 = (1/(2·16))·Σ_{i,j}|x_i-x_j| = (1/32)·20 = 0.625 (sum over all ordered pairs of absolute differences: 2·(1+2+3+1+2+1)=20). CRPS = 1.0 - 0.5·0.625 = 0.6875.",
+            "expected": "CRPS ≈ 0.688."
+          }
+        ],
+        "variants": [
+          "Fair (ensemble-unbiased) CRPS using denominator 2M(M-1) in the spread term",
+          "Threshold-weighted CRPS (twCRPS) emphasizing tails or specific regions",
+          "CRPS for discrete outcomes via ranked probability score (RPS) analogue",
+          "Energy score: the multivariate generalization using ||X-y|| kernels (Gneiting & Raftery 2007)"
+        ],
+        "limitations": [
+          "Interpretable in the units of the variable but not comparable across variables with different scales without normalization",
+          "Sensitive to outliers through the absolute-value kernel",
+          "Requires an explicit or sampled predictive distribution; point-forecast-only systems cannot be scored directly"
+        ],
+        "sources": [
+          "title",
+          "Strictly Proper Scoring Rules, Prediction, and Estimation",
+          "authors",
+          "Gneiting, T.; Raftery, A.E.",
+          "year",
+          "doi",
+          "10.1198/016214506000001437",
+          "url",
+          "https://doi.org/10.1198/016214506000001437",
+          "title",
+          "Calibrated Probabilistic Forecasting Using Ensemble Model Output Statistics and Minimum CRPS Estimation",
+          "authors",
+          "Gneiting, T.; Raftery, A.E.; Westveld, A.H.; Goldman, T.",
+          "year",
+          "doi",
+          "10.1175/MWR2904.1",
+          "url",
+          "https://doi.org/10.1175/MWR2904.1",
+          "title",
+          "Quantifying the Impact of Ensemble Size on the Quality of Ensemble Forecasts (fair CRPS)",
+          "authors",
+          "Ferro, C.A.T.",
+          "year",
+          "doi",
+          "10.1002/qj.2270",
+          "url",
+          "https://doi.org/10.1002/qj.2270"
+        ],
+        "dependencies": [
+          "Proper scoring rule theory",
+          "Empirical distribution function and ensemble estimation",
+          "Numerical quadrature (for CDF-based form)",
+          "Probability integral transform for complementary calibration checks"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal ensemble-size correction when members are not exchangeable",
+          "Threshold weighting choice for decision-relevant tails"
+        ]
+      },
+      {
+        "slot_id": "287",
+        "formula_name": "Expected Calibration Error (ECE)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\mathrm{ECE} = \\sum_{m=1}^{M} \\frac{|B_m|}{N}\\,\\left| \\mathrm{acc}(B_m) - \\mathrm{conf}(B_m) \\right|, \\quad \\mathrm{acc}(B_m)=\\frac{1}{|B_m|}\\sum_{i\\in B_m}\\mathbb{1}\\{\\hat y_i=y_i\\},\\quad \\mathrm{conf}(B_m)=\\frac{1}{|B_m|}\\sum_{i\\in B_m}\\hat p_i",
+        "derivation_latex": "A forecaster is perfectly calibrated when P(Y=\\hat y | \\hat p = p) = p for all p. Define the calibration gap at confidence level p as g(p)=|P(\\text{correct}\\mid \\hat p=p)-p|. Partition [0,1] into M equal-width bins B_m=((m-1)/M, m/M]. Replacing the conditional expectation by the within-bin empirical mean gives acc(B_m) and conf(B_m). Weighting each bin by its empirical mass |B_m|/N gives the discrete expectation E_{\\hat p}[g(\\hat p)] approximated by a binned sum, i.e., ECE. The L1 form follows directly from taking the absolute deviation before averaging.",
+        "variables": [
+          {
+            "name": "N",
+            "meaning": "total number of predictions",
+            "unit": "count"
+          },
+          {
+            "name": "M",
+            "meaning": "number of confidence bins",
+            "unit": "count"
+          },
+          {
+            "name": "B_m",
+            "meaning": "set of indices falling in bin m",
+            "unit": "set"
+          },
+          {
+            "name": "acc(B_m)",
+            "meaning": "empirical accuracy within bin m",
+            "unit": "dimensionless in [0,1]"
+          },
+          {
+            "name": "conf(B_m)",
+            "meaning": "mean predicted confidence within bin m",
+            "unit": "dimensionless in [0,1]"
+          },
+          {
+            "name": "\\hat p_i",
+            "meaning": "predicted probability of the chosen class for case i",
+            "unit": "dimensionless in [0,1]"
+          },
+          {
+            "name": "\\hat y_i, y_i",
+            "meaning": "predicted and true class labels",
+            "unit": "categorical"
+          }
+        ],
+        "statistical_assumptions": [
+          "Predictions are probabilities in [0,1] for the selected class",
+          "Samples are approximately i.i.d. so bin estimates are unbiased",
+          "Each bin contains enough samples for stable acc and conf estimates",
+          "Calibration is evaluated on a held-out or prospectively collected set"
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Collect predicted confidences \\hat p_i and correctness indicators for all N cases.",
+          "2. Partition [0,1] into M bins (equal-width or equal-mass).",
+          "3. For each bin B_m, compute acc(B_m) and conf(B_m).",
+          "4. Compute the absolute gap |acc(B_m)-conf(B_m)| per bin.",
+          "5. Weight by |B_m|/N and sum to obtain ECE.",
+          "6. Report reliability diagram alongside the scalar ECE for diagnosis."
+        ],
+        "required_data": [
+          "Predicted probabilities for the predicted class",
+          "Ground-truth labels for the same cases",
+          "Sufficient sample size per bin for stability"
+        ],
+        "applicability_conditions": [
+          "Classification with probabilistic output",
+          "Interpretable as a summary of miscalibration, not a proper scoring rule by itself"
+        ],
+        "edge_cases": [
+          "Empty bins: excluded from the sum (weight zero) but their absence signals poor coverage",
+          "Confidences concentrated in one bin: ECE becomes nearly identical to a single-gap measure and misses structure",
+          "Small N: high variance; ECE can be dominated by noise",
+          "Multiclass: top-label ECE differs from full classwise ECE"
+        ],
+        "numeric_examples": [
+          {
+            "setup": "N=10 predictions, M=2 bins [0,0.5] and (0.5,1]. Bin 1 has 4 cases with confidences {0.3,0.4,0.2,0.5}, 1 of 4 correct (acc=0.25). Bin 2 has 6 cases with confidences {0.8,0.9,0.7,0.85,0.75,0.9}, 5 of 6 correct (acc=0.833).",
+            "steps": "conf(B1)=(0.3+0.4+0.2+0.5)/4=0.35; gap1=|0.25-0.35|=0.10; weight1=4/10=0.4. conf(B2)=(0.8+0.9+0.7+0.85+0.75+0.9)/6=0.8167; acc(B2)=0.8333; gap2=0.0167; weight2=0.6. ECE=0.4·0.10+0.6·0.0167=0.04+0.01=0.05.",
+            "expected": "ECE = 0.05, indicating small average miscalibration, with the low-confidence bin contributing most of the gap."
+          }
+        ],
+        "variants": [
+          "Maximum Calibration Error (MCE): max over bins instead of weighted sum",
+          "Adaptive/equal-mass ECE (Nixon et al. 2019): equal-count bins to reduce empty-bin bias",
+          "Classwise ECE: average calibration across each class (Kull et al. 2019)",
+          "Kernel-density or smooth calibration error avoiding binning altogether (Błasiok & Nakkiran 2023)"
+        ],
+        "limitations": [
+          "Binning-dependent: results change with M and binning scheme",
+          "Biased upward in finite samples even when perfectly calibrated",
+          "Not a strictly proper scoring rule; a model can be miscalibrated yet score low by manipulation of bins",
+          "Does not capture sharpness/refinement; should be paired with log-loss or Brier score"
+        ],
+        "sources": [
+          "title",
+          "On Calibration of Modern Neural Networks",
+          "authors",
+          "Guo, C.; Pleiss, G.; Sun, Y.; Weinberger, K.Q.",
+          "year",
+          "doi",
+          "10.48550/arXiv.1706.04599",
+          "url",
+          "https://arxiv.org/abs/1706.04599",
+          "title",
+          "Obtaining Well Calibrated Probabilities Using Bayesian Binning",
+          "authors",
+          "Naeini, M.P.; Cooper, G.F.; Hauskrecht, M.",
+          "year",
+          "doi",
+          "10.1609/aaai.v29i1.9602",
+          "url",
+          "https://doi.org/10.1609/aaai.v29i1.9602",
+          "title",
+          "Measuring Calibration in Deep Learning",
+          "authors",
+          "Nixon, J.; Dusenberry, M.W.; Zhang, L.; Jerfel, G.; Tran, D.",
+          "year",
+          "doi",
+          "10.48550/arXiv.1904.01685",
+          "url",
+          "https://arxiv.org/abs/1904.01685",
+          "title",
+          "A Unifying Theory of Distance from Calibration",
+          "authors",
+          "Błasiok, J.; Gopalan, P.; Hu, L.; Nakkiran, P.",
+          "year",
+          "doi",
+          "10.1145/3564246.3585185",
+          "url",
+          "https://doi.org/10.1145/3564246.3585185"
+        ],
+        "dependencies": [
+          "Proper scoring rules (Brier score, log-loss) as complementary metrics",
+          "Reliability diagram and conditional expectation estimation",
+          "Binomial/sampling variance for bin-level confidence intervals",
+          "Isotonic regression and Platt scaling as recalibration methods"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Bin-count selection that minimizes finite-sample bias jointly for ECE and sharpness",
+          "Consistent estimator choice for multiclass calibration with many classes"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062374-UIknhdkbJJ1EmcMiwAJK",
+    "provider_usage": {
+      "prompt_tokens": 1714,
+      "completion_tokens": 5912,
+      "total_tokens": 7626,
+      "cost": 0.0031274,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0031274,
+        "upstream_inference_prompt_cost": 0.0001714,
+        "upstream_inference_completions_cost": 0.002956
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1714,
+    "output": 5912,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00312740",
+  "cache_fingerprint": "d4ce8d2a03092e653ad09025d3d0a304ec752b9186aaf5b64f1e71b9a41d289a",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

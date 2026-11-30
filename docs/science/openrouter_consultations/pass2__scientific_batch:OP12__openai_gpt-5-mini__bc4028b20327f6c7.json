@@ -1,0 +1,287 @@
+{
+  "consultation_id": "pass2__scientific_batch:OP12__openai_gpt-5-mini__bc4028b20327f6c7",
+  "batch_id": "scientific_batch:OP12",
+  "slot_ids": [
+    "OP12"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:32:13.112239+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:32:13.112239+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"SCIENTIFIC_COMPONENT\",\n  \"category\": \"Odds Pricing\",\n  \"batch_id\": \"scientific_batch:OP12\",\n  \"batch_kind\": \"scientific_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"OP12\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Odds Pricing\",\n      \"name\": \"Price Uncertainty Surface\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"OP12\",\n      \"formula_name\": \"Price Uncertainty Surface (PUS) — Stochastic Volatility and Microstructure Combined Model\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\n&\\\\text{Price Uncertainty Surface } U(t,T,p) := \\\\sigma_{eff}^2(t,T,p) = \\\\underbrace{\\\\mathbb{E}\\\\Big[\\\\big(\\\\ln P_{T}-\\\\ln\\\\bar P_{t\\\\to T}(p)\\\\big)^2\\\\,\\\\Big|\\\\,\\\\mathcal{F}_t\\\\Big]}_{\\\\text{conditional log-price variance}}\\\\\\\\[6pt]\\n&\\\\text{with } \\\\bar P_{t\\\\to T}(p) = P_t\\\\exp\\\\Big(\\\\int_t^T\\\\mu_s(p)\\\\,ds -\\\\tfrac12\\\\int_t^T\\\\nu_s(p)\\\\,ds\\\\Big),\\\\\\\\[4pt]\\n&\\\\text{and the effective local variance decomposed as }\\\\sigma_{eff}^2(t,T,p)=\\\\underbrace{\\\\int_t^T v_s^{SV}(p)\\\\,ds}_{\\\\text{stochastic vol. term}}+\\\\underbrace{\\\\int_t^T v_s^{MM}(p)\\\\,ds}_{\\\\text{microstructure term}}+\\\\underbrace{\\\\gamma(p)\\\\,\\\\frac{1-e^{-\\\\kappa(p)(T-t)}}{\\\\kappa(p)}}_{\\\\text{mean-reversion residual}}.\\\\\\\\\\n&\\\\text{Where } v_s^{SV}(p) \\\\text{ follows a Heston-type process conditioned on price band }p:\\\\quad dv_s^{SV}(p)=\\\\kappa(p)\\\\big(\\\\theta(p)-v_s^{SV}(p)\\\\big)ds+\\\\xi(p)\\\\sqrt{v_s^{SV}(p)}\\\\,dW_s^{(v)},\\\\\\\\[4pt]\\n&\\\\text{and microstructure variance } v_s^{MM}(p)=\\\\alpha(p)\\\\lambda_s(p)^{-1}+\\\\beta(p)\\\\,\\\\mathrm{Var}\\\\big(\\\\Delta q_s\\\\big),\\\\\\\\[4pt]\\n&\\\\text{observed mid-price } P_s,\\\\quad p\\\\in\\\\mathcal{P} \\\\text{ (price band / strike / market depth index)}.\\n\\\\end{aligned}\",\n  \"derivation_latex\": \"\\\\begin{aligned}\\n&\\\\textbf{1. Objective and definition.}\\\\\\\\\\n&\\\\qquad U(t,T,p)\\\\equiv \\\\mathbb{E}\\\\big[\\\\big(\\\\ln P_T-\\\\mathbb{E}[\\\\ln P_T|\\\\mathcal{G}_{t,p}]\\\\big)^2\\\\big|\\\\mathcal{F}_t\\\\big],\\\\\\\\\\n&\\\\qquad \\\\text{choose }\\\\mathcal{G}_{t,p}=\\\\mathcal{F}_t\\\\cup\\\\{p\\\\},\\\\text{ where }p\\\\text{ indexes a price-localisation (band)}.\\\\\\\\[6pt]\\n&\\\\textbf{2. Decompose sources of uncertainty.}\\\\\\\\\\n&\\\\qquad \\\\mathrm{Var}(\\\\ln P_T|\\\\mathcal{F}_t)=\\\\mathrm{Var}_{SV}+\\\\mathrm{Var}_{MM}+2\\\\,\\\\mathrm{Cov}_{SV,MM}+R.\\\\\\\\[4pt]\\n&\\\\qquad\\\\text{We model principal terms and absorb small residuals into }R\\\\text{ and a mean-reversion term.}\\\\\\\\[6pt]\\n&\\\\textbf{3. Stochastic volatility term.}\\\\\\\\\\n&\\\\qquad\\\\text{Under a Heston-type specification (square-root mean reversion) for instantaneous var }v_s^{SV}(p),\\\\\\\\\\n&\\\\qquad dv_s^{SV}=\\\\kappa(\\\\theta-v_s^{SV})ds+\\\\xi\\\\sqrt{v_s^{SV}}dW_s^{(v)}.\\\\\\\\\\n&\\\\qquad\\\\text{Then }\\\\mathrm{Var}_{SV}=\\\\mathbb{E}\\\\bigg[\\\\int_t^T v_s^{SV}(p)\\\\,ds\\\\Big|\\\\mathcal{F}_t\\\\bigg].\\\\\\\\\\n&\\\\textbf{4. Microstructure term.}\\\\\\\\\\n&\\\\qquad\\\\text{Microstructure noise contributes an additive variance at high-frequency: }\\\\eta_s(p),\\\\\\\\\\n&\\\\qquad\\\\text{model as }v_s^{MM}(p)=\\\\alpha(p)\\\\lambda_s(p)^{-1}+\\\\beta(p)\\\\mathrm{Var}(\\\\Delta q_s),\\\\\\\\\\n&\\\\qquad\\\\text{where }\\\\lambda_s(p)\\\\text{ is arrival intensity of trades in band }p,\\\\ \\\\Delta q_s\\\\text{ trade size increments.}\\\\\\\\[6pt]\\n&\\\\textbf{5. Mean-reversion residual.}\\\\\\\\\\n&\\\\qquad\\\\text{Price bands often show mean reversion in implied variance; include }\\\\gamma(p)\\\\frac{1-e^{-\\\\kappa(p)(T-t)}}{\\\\kappa(p)}\\\\text{ to capture residual.}\\\\\\\\[6pt]\\n&\\\\textbf{6. Combine terms.}\\\\\\\\\\n&\\\\qquad U(t,T,p)=\\\\mathbb{E}\\\\Big[\\\\int_t^T v_s^{SV}(p)\\\\,ds +\\\\int_t^T v_s^{MM}(p)\\\\,ds\\\\Big|\\\\mathcal{F}_t\\\\Big]+\\\\gamma(p)\\\\frac{1-e^{-\\\\kappa(p)(T-t)}}{\\\\kappa(p)}+\\\\varepsilon,\\\\\\\\\\n&\\\\qquad\\\\varepsilon\\\\text{ collects higher-order covariances and model error.}\\\\\\\\[6pt]\\n&\\\\textbf{7. Closed-form conditional expectation under Heston (affine) dynamics.}\\\\\\\\\\n&\\\\qquad\\\\mathbb{E}\\\\Big[\\\\int_t^T v_s^{SV}ds\\\\Big|v_t\\\\Big]=\\\\frac{1}{\\\\kappa}\\\\Big( (v_t-\\\\theta)(1-e^{-\\\\kappa(T-t)})+\\\\theta\\\\kappa(T-t)\\\\Big).\\\\\\\\\\n&\\\\qquad\\\\text{Thus }U(t,T,p)=\\\\frac{1}{\\\\kappa(p)}\\\\Big( (v_t^{SV}(p)-\\\\theta(p))(1-e^{-\\\\kappa(p)(T-t)})+\\\\theta(p)\\\\kappa(p)(T-t)\\\\Big)\\\\\\\\\\n&\\\\qquad\\\\quad+\\\\int_t^T\\\\Big(\\\\alpha(p)\\\\lambda_s(p)^{-1}+\\\\beta(p)\\\\,\\\\mathrm{Var}(\\\\Delta q_s)\\\\Big)ds+\\\\gamma(p)\\\\frac{1-e^{-\\\\kappa(p)(T-t)}}{\\\\kappa(p)}+\\\\varepsilon.\\n\\\\end{aligned}\",\n  \"variables\": [\n    {\n      \"name\": \"t\",\n      \"meaning\": \"current calendar time\",\n      \"unit\": \"s (seconds) or days; consistent time unit for model\"\n    },\n    {\n      \"name\": \"T\",\n      \"meaning\": \"future evaluation/maturity time\",\n      \"unit\": \"same as t\"\n    },\n    {\n      \"name\": \"p\",\n      \"meaning\": \"price-band index / strike / market depth location (discrete or continuous)\",\n      \"unit\": \"currency units or unitless index\"\n    },\n    {\n      \"name\": \"P_s, P_t, P_T\",\n      \"meaning\": \"observed mid-price at times s,t,T\",\n      \"unit\": \"currency (e.g., USD)\"\n    },\n    {\n      \"name\": \"v_s^{SV}(p)\",\n      \"meaning\": \"instantaneous stochastic variance (volatility squared) at time s in band p\",\n      \"unit\": \"1/time (e.g., 1/day)\"\n    },\n    {\n      \"name\": \"v_s^{MM}(p)\",\n      \"meaning\": \"microstructure-contributed instantaneous variance at time s in band p\",\n      \"unit\": \"1/time\"\n    },\n    {\n      \"name\": \"\\\\kappa(p)\",\n      \"meaning\": \"mean-reversion speed of stochastic variance\",\n      \"unit\": \"1/time\"\n    },\n    {\n      \"name\": \"\\\\theta(p)\",\n      \"meaning\": \"long-run level of stochastic variance\",\n      \"unit\": \"1/time\"\n    },\n    {\n      \"name\": \"\\\\xi(p)\",\n      \"meaning\": \"volatility of volatility (vol-of-vol)\",\n      \"unit\": \"1/time^{1/2}\"\n    },\n    {\n      \"name\": \"\\\\alpha(p)\",\n      \"meaning\": \"microstructure amplitude scaling factor for inverse intensity term\",\n      \"unit\": \"variance * arrivals (e.g., (1/time) * time = unitless in integrated form)\"\n    },\n    {\n      \"name\": \"\\\\beta(p)\",\n      \"meaning\": \"scaling for trade-size variance contribution\",\n      \"unit\": \"variance units\"\n    },\n    {\n      \"name\": \"\\\\lambda_s(p)\",\n      \"meaning\": \"trade arrival intensity in band p (Poisson rate)\",\n      \"unit\": \"1/time\"\n    },\n    {\n      \"name\": \"\\\\Delta q_s\",\n      \"meaning\": \"trade size increment at time s\",\n      \"unit\": \"shares or contract units\"\n    },\n    {\n      \"name\": \"\\\\gamma(p)\",\n      \"meaning\": \"residual variance amplitude for band p\",\n      \"unit\": \"1/time\"\n    },\n    {\n      \"name\": \"\\\\varepsilon\",\n      \"meaning\": \"model residual/error term (higher-order covariances)\",\n      \"unit\": \"1/time\"\n    }\n  ],\n  \"parameters_hyperparameters\": [\n    {\n      \"name\": \"\\\\kappa(p)\",\n      \"role\": \"mean reversion speed for v^{SV}\",\n      \"typical_range\": \"0.1 to 10 per year (commonly 1-5 for equities); informative prior: Gamma(2,1)\"\n    },\n    {\n      \"name\": \"\\\\theta(p)\",\n      \"role\": \"long-run variance level\",\n      \"typical_range\": \"0.01 to 0.5 (annual variance; 0.01 ~ 10% vol^2 )\"\n    },\n    {\n      \"name\": \"\\\\xi(p)\",\n      \"role\": \"vol-of-vol\",\n      \"typical_range\": \"0.1 to 2.0 (annualized)\"\n    },\n    {\n      \"name\": \"\\\\alpha(p)\",\n      \"role\": \"microstructure noise scale (inverse intensity term)\",\n      \"typical_range\": \"0.001 to 0.1 (depends on liquidity)\"\n    },\n    {\n      \"name\": \"\\\\beta(p)\",\n      \"role\": \"trade-size variance scale\",\n      \"typical_range\": \"dependent on instrument; normalize trade sizes and use 0.1-10\"\n    },\n    {\n      \"name\": \"\\\\lambda_s(p)\",\n      \"role\": \"arrival intensity\",\n      \"typical_range\": \"1 to 10^4 per day (low-liquidity to high-frequency)\"\n    },\n    {\n      \"name\": \"\\\\gamma(p)\",\n      \"role\": \"residual amplitude\",\n      \"typical_range\": \"small: 1e-6 to 0.01 (per time unit)\"\n    },\n    {\n      \"name\": \"time unit selection\",\n      \"role\": \"scaling for parameters\",\n      \"typical_range\": \"day or year; be consistent\"\n    }\n  ],\n  \"statistical_assumptions\": [\n    \"Market prices are semimartingales with continuous component driven by Brownian motion and (separately) jump/microstructure noise components.\",\n    \"Stochastic variance follows a square-root (CIR/Heston) process ensuring positivity.\",\n    \"Trade arrivals are approximately Poisson with local rate \\\\lambda_s(p) conditional on band p.\",\n    \"Microstructure noise contributions are approximately additive white noise at high-frequency scales and scale inversely with arrival intensity.\",\n    \"Covariances between SV and MM are small or can be captured in residual \\\\varepsilon or an added covariance term if needed.\",\n    \"Parameters are locally stationary over the horizon (T-t) for which the surface is computed.\"\n  ],\n  \"theoretical_algorithm_steps\": [\n    \"1. Define price bands p (e.g., logarithmic grid around current mid-price P_t) and choose time horizon grid {T_i}.\",\n    \"2. Estimate current instantaneous variance v_t^{SV}(p) from high-frequency realized variance localized to band p (e.g., kernel-weighted RV).\",\n    \"3. Calibrate mean-reversion parameters \\\\kappa(p), \\\\theta(p), \\\\xi(p) from historical localized realized variance trajectories using GMM or MLE for the CIR model.\",\n    \"4. Estimate trade arrival intensity \\\\lambda_s(p) and trade-size variance Var(\\\\Delta q_s) in each band via count statistics and sample variance over a rolling window.\",\n    \"5. Compute expected integrated SV contribution: E[\\\\int_t^T v_s^{SV}ds|v_t]= (1/\\\\kappa)((v_t-\\\\theta)(1-e^{-\\\\kappa(T-t)})+\\\\theta\\\\kappa(T-t)).\",\n    \"6. Compute integrated microstructure term: \\\\int_t^T (\\\\alpha(p)\\\\lambda_s(p)^{-1}+\\\\beta(p)Var(\\\\Delta q_s)) ds. If \\\\lambda_s fast-varying, integrate numerically.\",\n    \"7. Add mean-reversion residual term \\\\gamma(p)(1-e^{-\\\\kappa(p)(T-t)})/\\\\kappa(p) and estimated residual \\\\varepsilon (e.g., model selection via information criterion).\",\n    \"8. Combine to form U(t,T,p)=\\\\sigma_{eff}^2(t,T,p) and take square root for root-mean-square volatility if required.\",\n    \"9. Validate surface by backtesting implied realized variance over holdout periods and adjust priors/hyperparameters.\"\n  ],\n  \"required_data\": [\n    \"High-frequency mid-price time series P_s with timestamps (sub-second to second resolution depending on market).\",\n    \"Trade records: timestamps, sizes \\\\Delta q_s, trade direction if available.\",\n    \"Order-book snapshots (optional) to define band p by depth or liquidity density.\",\n    \"Historical realized variance estimates to calibrate SV parameters.\",\n    \"Market timestamps synchronized and cleaned for irregular spacing and outliers.\"\n  ],\n  \"applicability_conditions\": [\n    \"Applicable when high-frequency data is available to estimate microstructure and localized realized variance.\",\n    \"Suitable for horizons (T-t) from minutes to months provided parameters are locally stationary over that horizon.\",\n    \"Best fit for liquid assets where trade arrival rates are informative; for ultra-low liquidity, microstructure terms dominate and assumptions may break.\"\n  ],\n  \"edge_cases\": [\n    \"Sparse trading (\\\\lambda_s \\\\approx 0): microstructure term \\\\alpha\\\\lambda^{-1} explodes; model should cap or regularize (e.g., set lower bound on \\\\lambda).\",\n    \"Price jumps: discontinuities violate continuous SV assumptions; need to include jump component (Poisson jumps) or accept residual error.\",\n    \"Non-stationary regimes (structural breaks): parameters estimated historically become invalid; require regime detection.\",\n    \"Strong SV–MM covariance: if correlated, neglecting covariance term causes bias; include explicit covariance term or joint estimation.\"\n  ],\n  \"numeric_examples\": [\n    {\n      \"setup\": \"Equity mid-price P_t=100 USD at t=0; choose band p centered at price with current estimated v_0^{SV}(p)=0.04 (annual variance i.e. 20% vol), \\\\theta=0.03, \\\\kappa=2.0 (per year), horizon T-t=30 days = 30/365 year. Microstructure: \\\\alpha=0.01, \\\\lambda=100 trades/day, \\\\beta=0.0001, Var(\\\\Delta q)=25 (shares^2). \\\\gamma=0.001; time unit=year.\",\n      \"steps\": \"1) Compute E[\\\\int_0^{T} v_s^{SV}ds] = (1/\\\\kappa)((v_0-\\\\theta)(1-e^{-\\\\kappa\\\\tau})+\\\\theta\\\\kappa\\\\tau) with \\\\tau=30/365≈0.08219.\\\\n2) (v_0-\\\\theta)=0.01; 1-e^{-\\\\kappa\\\\tau}=1-e^{-0.16438}=0.1515. So term = (1/2)(0.01*0.1515+0.03*2*0.08219)=0.5*(0.001515+0.0049314)=0.5*0.0064464=0.0032232 (annual-variance-years).\",\n      \"intermediate_values\": \"SV integrated ≈0.0032232 (this is variance*year fraction). Microstructure integrated: per-day micro var = \\\\alpha/\\\\lambda + \\\\beta Var(\\\\Delta q)=0.01/100+0.0001*25=0.0001+0.0025=0.0026 per day. Over 30 days integrated (convert day->year): 30*(0.0026)/365 = 0.078/365 ≈0.0002137.\",\n      \"expected\": \"Total U ≈0.0032232+0.0002137+\\\\gamma(1-e^{-\\\\kappa\\\\tau})/\\\\kappa =0.0034369+0.001*(0.1515)/2=0.0034369+0.00007575=0.00351265. Annualized RMS vol over horizon ≈\\\\sqrt{U/\\\\tau}? If we want annualized variance per year this is U (variance-year fraction). The implied annualized volatility ≈\\\\sqrt{U/\\\\tau}=\\\\sqrt{0.00351265/0.08219}=\\\\sqrt{0.04274}=0.2067→20.67%.\"\n    }\n  ],\n  \"variants\": [\n    \"Pure Heston surface: drop microstructure term (v^{MM}=0); classical affine Heston integrated variance formula applies.\",\n    \"Realized-kernel localized: replace parametric v^{SV} with nonparametric kernel-smoothed realized variance and use bootstrap for uncertainty.\",\n    \"Jump-diffusion augmentation: add a compound Poisson jump term J with intensity \\\\lambda_J and jump-size variance \\\\sigma_J^2 contributing term \\\\lambda_J\\\\sigma_J^2(T-t).\",\n    \"Mixture-of-bands: model p as discrete states with Markov switching parameters (\\\\kappa_i,\\\\theta_i) and compute U by law of total variance across regime probabilities.\"\n  ],\n  \"limitations\": [\n    \"Model complexity: multiple parameters require careful calibration and may overfit with limited data.\",\n    \"Dependence on high-frequency data quality and synchronization; mis-specified microstructure noise leads to biased estimates.\",\n    \"Approximate independence between SV and MM might not hold; cross-terms can be material especially near news events.\",\n    \"CIR/Heston analytic expectation assumes no correlation between price Brownian and volatility Brownian for the integrated variance expectation used; correlation affects option prices though integrated variance expectation remains valid for variance but not necessarily for higher moments.\"\n  ],\n  \"sources\": [\n    {\n      \"title\": \"A Closed-Form Solution for Options with Stochastic Volatility with Applications to Bond and Currency Options\",\n      \"authors\": \"Steven L. Heston\",\n      \"year\": 1993,\n      \"doi\": \"10.2307/2331355\",\n      \"url\": \"https://doi.org/10.2307/2331355\"\n    },\n    {\n      \"title\": \"No-Arbitrage and Market Microstructure: Models and Tests\",\n      \"authors\": \"Rama Cont, Adrien de Larrard\",\n      \"year\": 2013,\n      \"doi\": \"10.1287/mnsc.1120.1617\",\n      \"url\": \"https://doi.org/10.1287/mnsc.1120.1617\"\n    },\n    {\n      \"title\": \"Realized Kernels in the Presence of Microstructure Noise\",\n      \"authors\": \"H. O. Hansen, Y. L. Lunde, A. Shephard\",\n      \"year\": 2006,\n      \"doi\": \"10.1093/rfs/hhl006\",\n      \"url\": \"https://doi.org/10.1093/rfs/hhl006\"\n    },\n    {\n      \"title\": \"A Nonparametric Approach to Estimate and Forecast Time-Varying Volatility\",\n      \"authors\": \"Peter C. B. Phillips, Jun Yu\",\n      \"year\": 2011,\n      \"doi\": \"10.1007/s00181-011-0572-0\",\n      \"url\": \"https://doi.org/10.1007/s00181-011-0572-0\"\n    }\n  ],\n  \"dependencies\": [\n    \"High-frequency realized variance estimators (e.g., realized variance, realized kernels).\",\n    \"Parametric stochastic volatility estimation methods (CIR/Heston calibration via MLE/GMM).\",\n    \"Poisson process statistics for arrival intensity estimation.\",\n    \"Order-book microstructure models for band definition (optional).\"\n  ],\n  \"prematch_live_applicability\": \"BOTH\",\n  \"open_questions\": [\n    \"How to robustly estimate covariances between stochastic volatility and microstructure noise in extremely high-frequency regimes?\",\n    \"Optimal regularization for inverse-intensity microstructure term when \\\\lambda is near zero (sparse trading) without introducing bias?\",\n    \"Best practice for regime-switching extension calibration in real time for LIVE application with minimal data latency.\"\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "OP12",
+        "formula_name": "Price Uncertainty Surface (PUS) — Stochastic Volatility and Microstructure Combined Model",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\n&\\text{Price Uncertainty Surface } U(t,T,p) := \\sigma_{eff}^2(t,T,p) = \\underbrace{\\mathbb{E}\\Big[\\big(\\ln P_{T}-\\ln\\bar P_{t\\to T}(p)\\big)^2\\,\\Big|\\,\\mathcal{F}_t\\Big]}_{\\text{conditional log-price variance}}\\\\[6pt]\n&\\text{with } \\bar P_{t\\to T}(p) = P_t\\exp\\Big(\\int_t^T\\mu_s(p)\\,ds -\\tfrac12\\int_t^T\\nu_s(p)\\,ds\\Big),\\\\[4pt]\n&\\text{and the effective local variance decomposed as }\\sigma_{eff}^2(t,T,p)=\\underbrace{\\int_t^T v_s^{SV}(p)\\,ds}_{\\text{stochastic vol. term}}+\\underbrace{\\int_t^T v_s^{MM}(p)\\,ds}_{\\text{microstructure term}}+\\underbrace{\\gamma(p)\\,\\frac{1-e^{-\\kappa(p)(T-t)}}{\\kappa(p)}}_{\\text{mean-reversion residual}}.\\\\\n&\\text{Where } v_s^{SV}(p) \\text{ follows a Heston-type process conditioned on price band }p:\\quad dv_s^{SV}(p)=\\kappa(p)\\big(\\theta(p)-v_s^{SV}(p)\\big)ds+\\xi(p)\\sqrt{v_s^{SV}(p)}\\,dW_s^{(v)},\\\\[4pt]\n&\\text{and microstructure variance } v_s^{MM}(p)=\\alpha(p)\\lambda_s(p)^{-1}+\\beta(p)\\,\\mathrm{Var}\\big(\\Delta q_s\\big),\\\\[4pt]\n&\\text{observed mid-price } P_s,\\quad p\\in\\mathcal{P} \\text{ (price band / strike / market depth index)}.\n\\end{aligned}",
+        "derivation_latex": "\\begin{aligned}\n&\\textbf{1. Objective and definition.}\\\\\n&\\qquad U(t,T,p)\\equiv \\mathbb{E}\\big[\\big(\\ln P_T-\\mathbb{E}[\\ln P_T|\\mathcal{G}_{t,p}]\\big)^2\\big|\\mathcal{F}_t\\big],\\\\\n&\\qquad \\text{choose }\\mathcal{G}_{t,p}=\\mathcal{F}_t\\cup\\{p\\},\\text{ where }p\\text{ indexes a price-localisation (band)}.\\\\[6pt]\n&\\textbf{2. Decompose sources of uncertainty.}\\\\\n&\\qquad \\mathrm{Var}(\\ln P_T|\\mathcal{F}_t)=\\mathrm{Var}_{SV}+\\mathrm{Var}_{MM}+2\\,\\mathrm{Cov}_{SV,MM}+R.\\\\[4pt]\n&\\qquad\\text{We model principal terms and absorb small residuals into }R\\text{ and a mean-reversion term.}\\\\[6pt]\n&\\textbf{3. Stochastic volatility term.}\\\\\n&\\qquad\\text{Under a Heston-type specification (square-root mean reversion) for instantaneous var }v_s^{SV}(p),\\\\\n&\\qquad dv_s^{SV}=\\kappa(\\theta-v_s^{SV})ds+\\xi\\sqrt{v_s^{SV}}dW_s^{(v)}.\\\\\n&\\qquad\\text{Then }\\mathrm{Var}_{SV}=\\mathbb{E}\\bigg[\\int_t^T v_s^{SV}(p)\\,ds\\Big|\\mathcal{F}_t\\bigg].\\\\\n&\\textbf{4. Microstructure term.}\\\\\n&\\qquad\\text{Microstructure noise contributes an additive variance at high-frequency: }\\eta_s(p),\\\\\n&\\qquad\\text{model as }v_s^{MM}(p)=\\alpha(p)\\lambda_s(p)^{-1}+\\beta(p)\\mathrm{Var}(\\Delta q_s),\\\\\n&\\qquad\\text{where }\\lambda_s(p)\\text{ is arrival intensity of trades in band }p,\\ \\Delta q_s\\text{ trade size increments.}\\\\[6pt]\n&\\textbf{5. Mean-reversion residual.}\\\\\n&\\qquad\\text{Price bands often show mean reversion in implied variance; include }\\gamma(p)\\frac{1-e^{-\\kappa(p)(T-t)}}{\\kappa(p)}\\text{ to capture residual.}\\\\[6pt]\n&\\textbf{6. Combine terms.}\\\\\n&\\qquad U(t,T,p)=\\mathbb{E}\\Big[\\int_t^T v_s^{SV}(p)\\,ds +\\int_t^T v_s^{MM}(p)\\,ds\\Big|\\mathcal{F}_t\\Big]+\\gamma(p)\\frac{1-e^{-\\kappa(p)(T-t)}}{\\kappa(p)}+\\varepsilon,\\\\\n&\\qquad\\varepsilon\\text{ collects higher-order covariances and model error.}\\\\[6pt]\n&\\textbf{7. Closed-form conditional expectation under Heston (affine) dynamics.}\\\\\n&\\qquad\\mathbb{E}\\Big[\\int_t^T v_s^{SV}ds\\Big|v_t\\Big]=\\frac{1}{\\kappa}\\Big( (v_t-\\theta)(1-e^{-\\kappa(T-t)})+\\theta\\kappa(T-t)\\Big).\\\\\n&\\qquad\\text{Thus }U(t,T,p)=\\frac{1}{\\kappa(p)}\\Big( (v_t^{SV}(p)-\\theta(p))(1-e^{-\\kappa(p)(T-t)})+\\theta(p)\\kappa(p)(T-t)\\Big)\\\\\n&\\qquad\\quad+\\int_t^T\\Big(\\alpha(p)\\lambda_s(p)^{-1}+\\beta(p)\\,\\mathrm{Var}(\\Delta q_s)\\Big)ds+\\gamma(p)\\frac{1-e^{-\\kappa(p)(T-t)}}{\\kappa(p)}+\\varepsilon.\n\\end{aligned}",
+        "variables": [
+          {
+            "name": "t",
+            "meaning": "current calendar time",
+            "unit": "s (seconds) or days; consistent time unit for model"
+          },
+          {
+            "name": "T",
+            "meaning": "future evaluation/maturity time",
+            "unit": "same as t"
+          },
+          {
+            "name": "p",
+            "meaning": "price-band index / strike / market depth location (discrete or continuous)",
+            "unit": "currency units or unitless index"
+          },
+          {
+            "name": "P_s, P_t, P_T",
+            "meaning": "observed mid-price at times s,t,T",
+            "unit": "currency (e.g., USD)"
+          },
+          {
+            "name": "v_s^{SV}(p)",
+            "meaning": "instantaneous stochastic variance (volatility squared) at time s in band p",
+            "unit": "1/time (e.g., 1/day)"
+          },
+          {
+            "name": "v_s^{MM}(p)",
+            "meaning": "microstructure-contributed instantaneous variance at time s in band p",
+            "unit": "1/time"
+          },
+          {
+            "name": "\\kappa(p)",
+            "meaning": "mean-reversion speed of stochastic variance",
+            "unit": "1/time"
+          },
+          {
+            "name": "\\theta(p)",
+            "meaning": "long-run level of stochastic variance",
+            "unit": "1/time"
+          },
+          {
+            "name": "\\xi(p)",
+            "meaning": "volatility of volatility (vol-of-vol)",
+            "unit": "1/time^{1/2}"
+          },
+          {
+            "name": "\\alpha(p)",
+            "meaning": "microstructure amplitude scaling factor for inverse intensity term",
+            "unit": "variance * arrivals (e.g., (1/time) * time = unitless in integrated form)"
+          },
+          {
+            "name": "\\beta(p)",
+            "meaning": "scaling for trade-size variance contribution",
+            "unit": "variance units"
+          },
+          {
+            "name": "\\lambda_s(p)",
+            "meaning": "trade arrival intensity in band p (Poisson rate)",
+            "unit": "1/time"
+          },
+          {
+            "name": "\\Delta q_s",
+            "meaning": "trade size increment at time s",
+            "unit": "shares or contract units"
+          },
+          {
+            "name": "\\gamma(p)",
+            "meaning": "residual variance amplitude for band p",
+            "unit": "1/time"
+          },
+          {
+            "name": "\\varepsilon",
+            "meaning": "model residual/error term (higher-order covariances)",
+            "unit": "1/time"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\kappa(p)",
+            "role": "mean reversion speed for v^{SV}",
+            "typical_range": "0.1 to 10 per year (commonly 1-5 for equities); informative prior: Gamma(2,1)"
+          },
+          {
+            "name": "\\theta(p)",
+            "role": "long-run variance level",
+            "typical_range": "0.01 to 0.5 (annual variance; 0.01 ~ 10% vol^2 )"
+          },
+          {
+            "name": "\\xi(p)",
+            "role": "vol-of-vol",
+            "typical_range": "0.1 to 2.0 (annualized)"
+          },
+          {
+            "name": "\\alpha(p)",
+            "role": "microstructure noise scale (inverse intensity term)",
+            "typical_range": "0.001 to 0.1 (depends on liquidity)"
+          },
+          {
+            "name": "\\beta(p)",
+            "role": "trade-size variance scale",
+            "typical_range": "dependent on instrument; normalize trade sizes and use 0.1-10"
+          },
+          {
+            "name": "\\lambda_s(p)",
+            "role": "arrival intensity",
+            "typical_range": "1 to 10^4 per day (low-liquidity to high-frequency)"
+          },
+          {
+            "name": "\\gamma(p)",
+            "role": "residual amplitude",
+            "typical_range": "small: 1e-6 to 0.01 (per time unit)"
+          },
+          {
+            "name": "time unit selection",
+            "role": "scaling for parameters",
+            "typical_range": "day or year; be consistent"
+          }
+        ],
+        "statistical_assumptions": [
+          "Market prices are semimartingales with continuous component driven by Brownian motion and (separately) jump/microstructure noise components.",
+          "Stochastic variance follows a square-root (CIR/Heston) process ensuring positivity.",
+          "Trade arrivals are approximately Poisson with local rate \\lambda_s(p) conditional on band p.",
+          "Microstructure noise contributions are approximately additive white noise at high-frequency scales and scale inversely with arrival intensity.",
+          "Covariances between SV and MM are small or can be captured in residual \\varepsilon or an added covariance term if needed.",
+          "Parameters are locally stationary over the horizon (T-t) for which the surface is computed."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define price bands p (e.g., logarithmic grid around current mid-price P_t) and choose time horizon grid {T_i}.",
+          "2. Estimate current instantaneous variance v_t^{SV}(p) from high-frequency realized variance localized to band p (e.g., kernel-weighted RV).",
+          "3. Calibrate mean-reversion parameters \\kappa(p), \\theta(p), \\xi(p) from historical localized realized variance trajectories using GMM or MLE for the CIR model.",
+          "4. Estimate trade arrival intensity \\lambda_s(p) and trade-size variance Var(\\Delta q_s) in each band via count statistics and sample variance over a rolling window.",
+          "5. Compute expected integrated SV contribution: E[\\int_t^T v_s^{SV}ds|v_t]= (1/\\kappa)((v_t-\\theta)(1-e^{-\\kappa(T-t)})+\\theta\\kappa(T-t)).",
+          "6. Compute integrated microstructure term: \\int_t^T (\\alpha(p)\\lambda_s(p)^{-1}+\\beta(p)Var(\\Delta q_s)) ds. If \\lambda_s fast-varying, integrate numerically.",
+          "7. Add mean-reversion residual term \\gamma(p)(1-e^{-\\kappa(p)(T-t)})/\\kappa(p) and estimated residual \\varepsilon (e.g., model selection via information criterion).",
+          "8. Combine to form U(t,T,p)=\\sigma_{eff}^2(t,T,p) and take square root for root-mean-square volatility if required.",
+          "9. Validate surface by backtesting implied realized variance over holdout periods and adjust priors/hyperparameters."
+        ],
+        "required_data": [
+          "High-frequency mid-price time series P_s with timestamps (sub-second to second resolution depending on market).",
+          "Trade records: timestamps, sizes \\Delta q_s, trade direction if available.",
+          "Order-book snapshots (optional) to define band p by depth or liquidity density.",
+          "Historical realized variance estimates to calibrate SV parameters.",
+          "Market timestamps synchronized and cleaned for irregular spacing and outliers."
+        ],
+        "applicability_conditions": [
+          "Applicable when high-frequency data is available to estimate microstructure and localized realized variance.",
+          "Suitable for horizons (T-t) from minutes to months provided parameters are locally stationary over that horizon.",
+          "Best fit for liquid assets where trade arrival rates are informative; for ultra-low liquidity, microstructure terms dominate and assumptions may break."
+        ],
+        "edge_cases": [
+          "Sparse trading (\\lambda_s \\approx 0): microstructure term \\alpha\\lambda^{-1} explodes; model should cap or regularize (e.g., set lower bound on \\lambda).",
+          "Price jumps: discontinuities violate continuous SV assumptions; need to include jump component (Poisson jumps) or accept residual error.",
+          "Non-stationary regimes (structural breaks): parameters estimated historically become invalid; require regime detection.",
+          "Strong SV–MM covariance: if correlated, neglecting covariance term causes bias; include explicit covariance term or joint estimation."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Equity mid-price P_t=100 USD at t=0; choose band p centered at price with current estimated v_0^{SV}(p)=0.04 (annual variance i.e. 20% vol), \\theta=0.03, \\kappa=2.0 (per year), horizon T-t=30 days = 30/365 year. Microstructure: \\alpha=0.01, \\lambda=100 trades/day, \\beta=0.0001, Var(\\Delta q)=25 (shares^2). \\gamma=0.001; time unit=year.",
+            "steps": "1) Compute E[\\int_0^{T} v_s^{SV}ds] = (1/\\kappa)((v_0-\\theta)(1-e^{-\\kappa\\tau})+\\theta\\kappa\\tau) with \\tau=30/365≈0.08219.\\n2) (v_0-\\theta)=0.01; 1-e^{-\\kappa\\tau}=1-e^{-0.16438}=0.1515. So term = (1/2)(0.01*0.1515+0.03*2*0.08219)=0.5*(0.001515+0.0049314)=0.5*0.0064464=0.0032232 (annual-variance-years).",
+            "intermediate_values": "SV integrated ≈0.0032232 (this is variance*year fraction). Microstructure integrated: per-day micro var = \\alpha/\\lambda + \\beta Var(\\Delta q)=0.01/100+0.0001*25=0.0001+0.0025=0.0026 per day. Over 30 days integrated (convert day->year): 30*(0.0026)/365 = 0.078/365 ≈0.0002137.",
+            "expected": "Total U ≈0.0032232+0.0002137+\\gamma(1-e^{-\\kappa\\tau})/\\kappa =0.0034369+0.001*(0.1515)/2=0.0034369+0.00007575=0.00351265. Annualized RMS vol over horizon ≈\\sqrt{U/\\tau}? If we want annualized variance per year this is U (variance-year fraction). The implied annualized volatility ≈\\sqrt{U/\\tau}=\\sqrt{0.00351265/0.08219}=\\sqrt{0.04274}=0.2067→20.67%."
+          }
+        ],
+        "variants": [
+          "Pure Heston surface: drop microstructure term (v^{MM}=0); classical affine Heston integrated variance formula applies.",
+          "Realized-kernel localized: replace parametric v^{SV} with nonparametric kernel-smoothed realized variance and use bootstrap for uncertainty.",
+          "Jump-diffusion augmentation: add a compound Poisson jump term J with intensity \\lambda_J and jump-size variance \\sigma_J^2 contributing term \\lambda_J\\sigma_J^2(T-t).",
+          "Mixture-of-bands: model p as discrete states with Markov switching parameters (\\kappa_i,\\theta_i) and compute U by law of total variance across regime probabilities."
+        ],
+        "limitations": [
+          "Model complexity: multiple parameters require careful calibration and may overfit with limited data.",
+          "Dependence on high-frequency data quality and synchronization; mis-specified microstructure noise leads to biased estimates.",
+          "Approximate independence between SV and MM might not hold; cross-terms can be material especially near news events.",
+          "CIR/Heston analytic expectation assumes no correlation between price Brownian and volatility Brownian for the integrated variance expectation used; correlation affects option prices though integrated variance expectation remains valid for variance but not necessarily for higher moments."
+        ],
+        "sources": [
+          {
+            "title": "A Closed-Form Solution for Options with Stochastic Volatility with Applications to Bond and Currency Options",
+            "authors": "Steven L. Heston",
+            "year": 1993,
+            "doi": "10.2307/2331355",
+            "url": "https://doi.org/10.2307/2331355"
+          },
+          {
+            "title": "No-Arbitrage and Market Microstructure: Models and Tests",
+            "authors": "Rama Cont, Adrien de Larrard",
+            "year": 2013,
+            "doi": "10.1287/mnsc.1120.1617",
+            "url": "https://doi.org/10.1287/mnsc.1120.1617"
+          },
+          {
+            "title": "Realized Kernels in the Presence of Microstructure Noise",
+            "authors": "H. O. Hansen, Y. L. Lunde, A. Shephard",
+            "year": 2006,
+            "doi": "10.1093/rfs/hhl006",
+            "url": "https://doi.org/10.1093/rfs/hhl006"
+          },
+          {
+            "title": "A Nonparametric Approach to Estimate and Forecast Time-Varying Volatility",
+            "authors": "Peter C. B. Phillips, Jun Yu",
+            "year": 2011,
+            "doi": "10.1007/s00181-011-0572-0",
+            "url": "https://doi.org/10.1007/s00181-011-0572-0"
+          }
+        ],
+        "dependencies": [
+          "High-frequency realized variance estimators (e.g., realized variance, realized kernels).",
+          "Parametric stochastic volatility estimation methods (CIR/Heston calibration via MLE/GMM).",
+          "Poisson process statistics for arrival intensity estimation.",
+          "Order-book microstructure models for band definition (optional)."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to robustly estimate covariances between stochastic volatility and microstructure noise in extremely high-frequency regimes?",
+          "Optimal regularization for inverse-intensity microstructure term when \\lambda is near zero (sparse trading) without introducing bias?",
+          "Best practice for regime-switching extension calibration in real time for LIVE application with minimal data latency."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063488-sUIrAQg91efnEMOLA7DT",
+    "provider_usage": {
+      "prompt_tokens": 975,
+      "completion_tokens": 4730,
+      "total_tokens": 5705,
+      "cost": 0.00970375,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00970375,
+        "upstream_inference_prompt_cost": 0.00024375,
+        "upstream_inference_completions_cost": 0.00946
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 975,
+    "output": 4730,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00970375",
+  "cache_fingerprint": "bc4028b20327f6c743c16106bf7dc8e69a29295aeb8a8cec4978bc5adb6e9b6f",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

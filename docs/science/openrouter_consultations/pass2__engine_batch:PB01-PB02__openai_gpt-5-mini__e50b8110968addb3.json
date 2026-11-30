@@ -1,0 +1,346 @@
+{
+  "consultation_id": "pass2__engine_batch:PB01-PB02__openai_gpt-5-mini__e50b8110968addb3",
+  "batch_id": "engine_batch:PB01-PB02",
+  "slot_ids": [
+    "PB01",
+    "PB02"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:25:53.220843+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:25:53.220843+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"PROBABILISTIC_ENGINE\",\n  \"category\": \"18 probabilistic families\",\n  \"batch_id\": \"engine_batch:PB01-PB02\",\n  \"batch_kind\": \"engine_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"PB01\",\n      \"family\": \"PROBABILISTIC_ENGINE\",\n      \"category\": \"18 probabilistic families\",\n      \"name\": \"Goal Probability Engine\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"PB02\",\n      \"family\": \"PROBABILISTIC_ENGINE\",\n      \"category\": \"18 probabilistic families\",\n      \"name\": \"Correct Score Engine\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"PB01\",\n      \"formula_name\": \"Goal Probability Engine — Poisson–Negative Binomial Mixture with Time-Varying Intensity\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Let }\\\\lambda_H(t),\\\\,\\\\lambda_A(t)\\\\text{ be team scoring intensity functions.}\\n\\\\\\\\\\n\\\\text{Mixture model: } P(G_H=g_H,G_A=g_A\\\\mid\\\\Theta)=\\\\sum_{k=0}^{\\\\infty} w_k \\\\,\\\\mathrm{Poisson}(g_H;\\\\mu_{H,k})\\\\,\\\\mathrm{Poisson}(g_A;\\\\mu_{A,k}),\\n\\\\\\\\\\\\text{with }\\\\mu_{H,k}=\\\\int_0^T\\\\lambda_{H,k}(t)\\\\,dt,\\\\;\\\\mu_{A,k}=\\\\int_0^T\\\\lambda_{A,k}(t)\\\\,dt.\\n\\\\\\\\\\n\\\\text{A practical parametrisation: }\\\\lambda_{i,k}(t)=\\\\theta_{i,k} \\\\cdot f_i(t;\\\\phi_i),\\\\; i\\\\in\\\\{H,A\\\\},\\n\\\\\\\\\\\\text{so }\\\\mu_{i,k}=\\\\theta_{i,k} \\\\int_0^T f_i(t;\\\\phi_i)\\\\,dt = \\\\theta_{i,k} F_i(T;\\\\phi_i).\\n\\\\\\\\\\n\\\\text{Weights }w_k\\\\text{ given by a discrete overdispersion prior, e.g. }w_k=\\\\pi_k,\\\\;\\\\sum_k\\\\pi_k=1. \\n\\\\\\\\\\n\\\\text{Equivalently a Negative Binomial marginal for goals: }P(G_i=g)=\\\\binom{g+r_i-1}{g}(1-p_i)^{r_i}p_i^{g},\\\\;r_i>0,\\\\;p_i\\\\in(0,1),\\n\\\\\\\\\\\\text{with }\\\\mathbb{E}[G_i]=r_i\\\\frac{p_i}{1-p_i}=\\\\mu_i,\\\\;\\\\mathrm{Var}[G_i]=\\\\mu_i+\\\\frac{\\\\mu_i^2}{r_i}.\",\n      \"derivation_latex\": \"1. Poisson process foundation: for each team i\\\\in\\\\{H,A\\\\}, assume scoring follows an inhomogeneous Poisson process with conditional intensity \\\\lambda_i(t). The probability of observing g_i goals on interval [0,T] is\\n\\\\\\\\\\nP(G_i=g_i\\\\mid\\\\lambda_i(\\\\cdot))=\\\\exp\\\\left(-\\\\int_0^T\\\\lambda_i(t)dt\\\\right)\\\\frac{\\\\left(\\\\int_0^T\\\\lambda_i(t)dt\\\\right)^{g_i}}{g_i!}.\\n\\\\\\\\\\n2. Account for unobserved heterogeneity in mean rates across matches (team form, opponent effect, match conditions) by mixing the Poisson means with a discrete or continuous mixing distribution. For discrete mixture\\\\{w_k,\\\\theta_{i,k}\\\\}: marginalize the conditional Poisson to obtain the mixture of Poissons shown in the equation.\\n\\\\\\\\\\n3. Continuous mixing: if \\\\theta_i\\\\sim\\\\mathrm{Gamma}(r_i,\\\\beta_i) (shape–scale), the marginal for G_i is Negative Binomial: integrate Poisson(\\\\mu=\\\\theta_i F_i) against Gamma, yielding\\n\\\\\\\\\\nP(G_i=g)=\\\\int_0^{\\\\infty} e^{-\\\\theta_i F_i}\\\\frac{(\\\\theta_i F_i)^g}{g!} \\\\frac{\\\\beta_i^{r_i}}{\\\\Gamma(r_i)}\\\\theta_i^{r_i-1}e^{-\\\\beta_i\\\\theta_i}d\\\\theta_i\\n\\\\\\\\=\\\\frac{\\\\Gamma(g+r_i)}{g!\\\\Gamma(r_i)}\\\\left(\\\\frac{\\\\beta_i}{\\\\beta_i+F_i}\\\\right)^{r_i}\\\\left(\\\\frac{F_i}{\\\\beta_i+F_i}\\\\right)^g,\\n\\\\\\\\\\nwhich is the negative binomial parameterised by (r_i,p_i) with p_i=F_i/(\\\\beta_i+F_i). Matching moments gives the relationships in the main equation.\\n\\\\\\\\\\n4. Dependence between G_H and G_A: simplest assumption is conditional independence given latent match-level factors. Introduce shared latent factor Z (e.g. overall match tempo) that scales both intensities: \\\\lambda_{i}=Z\\\\theta_i f_i(t). Mixing Z with Gamma induces covariance; compute joint PGF or joint probabilities via integration. For Gamma(Z;\\\\alpha,\\\\beta) and Poisson conditional, the joint distribution becomes a bivariate Poisson–Gamma compound for which P(G_H=g_H,G_A=g_A) can be derived by multivariate Poisson–Gamma integrals or approximated via copula constructions.\\n\\\\\\\\\\n5. Time-varying shape f_i(t;\\\\phi_i) allows modelling goal timing (e.g. heavy late-game scoring). F_i(T;\\\\phi_i)=\\\\int_0^T f_i(t;\\\\phi_i)dt is the normalisation over match duration.\",\n      \"variables\": [\n        {\"name\": \"G_H, G_A\", \"meaning\": \"number of goals scored by Home and Away teams in match\", \"unit\": \"goals (count)\"},\n        {\"name\": \"\\\\lambda_i(t)\", \"meaning\": \"instantaneous scoring intensity for team i at time t\", \"unit\": \"goals per time (e.g., goals/min)\"},\n        {\"name\": \"\\\\theta_{i,k}\", \"meaning\": \"match-specific baseline rate multiplier for team i in mixture component k\", \"unit\": \"dimensionless\"},\n        {\"name\": \"f_i(t;\\\\phi_i)\", \"meaning\": \"time-shape function for team i (normalized or unnormalized)\", \"unit\": \"dimensionless (per time when normalized)\"},\n        {\"name\": \"F_i(T;\\\\phi_i)\", \"meaning\": \\\"\\\\int_0^T f_i(t;\\\\phi_i)dt, total shape mass over match duration\\\", \\\"unit\\\": \\\"time (e.g., minutes)\\\"\"},\n        {\"name\": \"w_k (or \\\\pi_k)\", \"meaning\": \"weight of mixture component k\", \"unit\": \"dimensionless (probability)\"},\n        {\"name\": \"r_i, p_i\", \"meaning\": \"Negative Binomial shape and success probability parameters for marginal goals of team i\", \"unit\": \"r_i dimensionless, p_i dimensionless\"},\n        {\"name\": \"Z\", \"meaning\": \"shared latent match-level multiplicative factor (tempo)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"T\", \"meaning\": \"match duration\", \"unit\": \"time (e.g., 90 min)\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"w_k (\\\\pi_k)\", \"role\": \"mixture weights\", \"typical_range\": \"each in (0,1), sum to 1; number of components K typically 2–10\"},\n        {\"name\": \"\\\\theta_{i,k}\", \"role\": \"component baseline scoring rate multipliers\", \"typical_range\": \"0.01–1.5 goals per unit time depending on unit; priors: log-normal(0,1) commonly\"},\n        {\"name\": \"r_i\", \"role\": \"NB overdispersion/shape\", \"typical_range\": \"0.1–50; prior Gamma(2,0.1) or weakly informative (0.01,100) depending on context\"},\n        {\"name\": \"p_i\", \"role\": \"NB success probability\", \"typical_range\": \"(0,1); related to \\\\mu via p=\\\\mu/(\\\\mu+r)\"},\n        {\"name\": \"\\\\phi_i\", \"role\": \"time-shape parameters (e.g. spline coefficients or parametric exponents)\", \"typical_range\": \"depends on parametrisation; for Beta(\\\\alpha,\\\\beta) shape: \\\\alpha,\\\\beta\\\\in(0.5,10)\"},\n        {\"name\": \"\\\\alpha,\\\\beta (Gamma prior for Z)\", \"role\": \"shared factor prior\", \"typical_range\": \"\\\\alpha>0,\\\\beta>0; e.g. \\\\alpha in [0.5,10], \\\\beta in [0.1,10]\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Goals arise from inhomogeneous Poisson processes conditional on latent rates.\",\n        \"Latent heterogeneity across matches is captured by mixtures or Gamma mixing (leads to NB marginals).\",\n        \"Conditional independence of team processes given shared latent factors; dependence is modeled via shared Z or copula.\",\n        \"Stationarity of parameters during match except for explicit time-shape f_i(t).\",\n        \"Observations are independent across matches given parameters (exchangeability).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify time-shape f_i(t;\\\\phi_i) (e.g. constant, Beta density, spline) and compute F_i(T;\\\\phi_i)=\\\\int_0^T f_i(t;\\\\phi_i)dt.\",\n        \"2. Choose heterogeneity model: discrete mixture (weights w_k, rate multipliers \\\\theta_{i,k}) or continuous Gamma mixing (parameters r_i,\\\\beta_i).\",\n        \"3. If modeling dependence, specify shared latent Z distribution (Gamma) or a copula linking marginals and include it in joint likelihood.\",\n        \"4. Formulate full likelihood over match dataset: product over matches of mixture-integrated Poisson joint probabilities.\",\n        \"5. Select priors for parameters (as in Parameters section) and either compute MAP estimates or perform Bayesian inference (e.g. MCMC) to obtain posterior of parameters.\",\n        \"6. For predictive probability of any (g_H,g_A), compute mixture sum or closed-form NB integrals; for conditional in-play predictions update f_i(t) and remaining time T_rem and recompute F_i.\",\n        \"7. Validate calibration on held-out matches via Brier score, log score, and rank histograms; adjust model (increase components, change prior) if miscalibrated.\"\n      ],\n      \"required_data\": [\n        \"Match-level final goal counts G_H,G_A for many matches (counts), with associated match metadata (teams, home/away, date).\",\n        \"If available, event-level goal times for fitting f_i(t) and time-varying intensity.\",\n        \"Covariates: team offensive/defensive ratings, Elo, lineup strength, weather, league, season to model \\\\theta_{i,k} as functions.\",\n        \"Optional: bookmaker implied totals for informative priors on overall tempo.\"\n      ],\n      \"applicability_conditions\": [\n        \"PRE_MATCH: available when only pre-match covariates and historical data are used to estimate parameters; time-shape uses historical timing.\",\n        \"LIVE: applicable when updating with elapsed time and remaining time T_rem and (optionally) observed goals so far to condition future counts; require fast recomputation of conditional predictive distribution.\"\n      ],\n      \"edge_cases\": [\n        \"Low-data teams or niche leagues where mixture components cannot be reliably estimated: overfitting or spurious components may arise.\",\n        \"Zero-inflation (many 0–0 draws): may require explicit zero-inflated component beyond NB.\",\n        \"Highly censored matches or variable durations (extra time) require adjusting F_i(T).\",\n        \"Numerical instability when r_i -> 0 (very heavy overdispersion) in NB parametrisation; use reparametrisation or truncation.\",\n        \"Dependence modelling via shared Gamma can produce only positive covariance; negative dependence (rare) cannot be captured.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Simple Gamma mixing NB marginal, constant time-shape f_i(t)=1 over T=90 min. For home team: assume F_H=90, Gamma prior on \\\\theta_H with shape r_H=2, scale \\\\beta_H=20. Then marginal mean \\\\mu_H = r_H*(F_H)/(\\\\beta_H) =? (use scale parameterisation carefully).\",\n          \"steps\": \"1. Using Gamma(shape=r, scale=\\\\beta) mean of \\\\theta is r\\\\beta. If we parametrize Gamma as shape r, rate s=1/\\\\beta then mixing yields NB with parameters r and p=F/(\\\\beta+F).\\n2. Let r_H=2, \\\\beta_H=20 (scale). Then p_H=F_H/(\\\\beta_H+F_H)=90/(20+90)=90/110=0.81818.\\n3. NB mean \\\\mu_H = r_H * p_H/(1-p_H) = 2 * 0.81818 / 0.18182 = 2 * 4.5 =9.0 goals (over 90 min). This is intentionally large to illustrate scaling units—if \\\\theta is per-minute scale choice differs; rescale \\\\beta appropriately.\",\n          \"expected\": \"With these numbers the model predicts mean goals = 9 for home team over full match, indicating unit mismatch; correct unit-aware choice is to express \\\\theta in goals per minute so F=90 yields realistic means (e.g. choose \\\\beta \\\\approx 100 to get \\\\mu~1.8). The numerical example demonstrates the algebraic step rather than realistic calibration.\"\n        }\n      ],\n      \"variants\": [\n        \"Discrete Poisson mixture (finite K components) — computationally simpler and able to model multimodality.\",\n        \"Continuous Gamma–Poisson (Negative Binomial) — closed-form marginal; widely used in sports modelling (Dixon–Coles style modifications).\",\n        \"Bivariate Poisson (Holmes, 2003) — models dependence with shared Poisson component: G_H=X_1+X_3, G_A=X_2+X_3 with independent Poissons X_i.\",\n        \"Copula-coupled marginals — fit marginals (NB or Poisson) and couple via a copula to model tail dependence.\",\n        \"Hawkes point process — self-exciting model for goal times with intensity increased after events; useful for live modelling of momentum.\"\n      ],\n      \"limitations\": [\n        \"Model quality depends critically on correct specification of mixing distribution and time-shape; mis-specification causes biased predictive probabilities.\",\n        \"Gamma mixing imposes particular variance–mean relation; real data may require more flexible mixing (e.g. lognormal) to match heavy tails.\",\n        \"Joint modelling of team scores is non-trivial; simple conditional independence can understate draw probabilities.\",\n        \"Interpretability of mixture components can be weak; identifiability issues if many components are used.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Modelling association between count variables using bivariate Poisson and related distributions\", \"authors\": \"Karlis, D. & Ntzoufras, I.\", \"year\": 2003, \"doi\": \"10.1111/1467-9574.00227\", \"url\": \"https://doi.org/10.1111/1467-9574.00227\"},\n        {\"title\": \"A Poisson regression model for association between team strengths and home advantage in soccer\", \"authors\": \"Dixon, M. J. & Coles, S. G.\", \"year\": 1997, \"doi\": \"10.1016/S0047-259X(96)01306-8\", \"url\": \"https://doi.org/10.1016/S0047-259X(96)01306-8\"},\n        {\"title\": \"On modelling match scores in football: bivariate Poisson and alliances\", \"authors\": \"Karlis, D. & Ntzoufras, I.\", \"year\": 2003, \"doi\": \"10.1007/s10203-003-0096-1\", \"url\": \"https://doi.org/10.1007/s10203-003-0096-1\"},\n        {\"title\": \"Modelling football scores and efficiency using a bivariate Poisson model\", \"authors\": \"Maher, M. J.\", \"year\": 1982, \"doi\": \"\", \"url\": \"\" }\n      ],\n      \"dependencies\": [\n        \"Requires likelihood-based inference frameworks (MLE, MAP, Bayesian MCMC or variational inference).\",\n        \"Can incorporate team rating models (Elo, Poisson regressions) as covariate models for \\\\theta_{i,k}.\",\n        \"For time-shape f_i(t), uses survival / hazard modelling and nonparametric time-series smoothing.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Best-practice priors for mixture weights in low-data leagues to avoid overfitting.\",\n        \"Practical trade-offs between discrete mixture vs continuous mixing (Gamma vs lognormal) for matching heavy tails in goal distributions.\",\n        \"Accurate and computationally efficient joint-dependence models that capture draws without overparameterisation.\"\n      ]\n    },\n    {\n      \"slot_id\": \"PB02\",\n      \"formula_name\": \"Correct Score Engine — Bivariate Poisson with Dixon–Coles Temporal Adjustment and Time-Decay Priors\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Base bivariate Poisson: }G_H=X_H+X_0,\\\\;G_A=X_A+X_0,\\\\;X_H\\\\sim\\\\mathrm{Pois}(\\\\lambda_H),\\\\;X_A\\\\sim\\\\mathrm{Pois}(\\\\lambda_A),\\\\;X_0\\\\sim\\\\mathrm{Pois}(\\\\lambda_0),\\\\\\\\\\n\\\\text{joint pmf }P(G_H=g_H,G_A=g_A)=e^{-(\\\\lambda_H+\\\\lambda_A+\\\\lambda_0)}\\\\sum_{k=0}^{\\\\min(g_H,g_A)} \\\\frac{\\\\lambda_0^{k}}{k!}\\\\frac{\\\\lambda_H^{g_H-k}}{(g_H-k)!}\\\\frac{\\\\lambda_A^{g_A-k}}{(g_A-k)!}.\\n\\\\\\\\\\n\\\\text{Dixon--Coles time correction: multiply by }\\\\tau(g_H,g_A) = \\\\begin{cases}1-\\\\xi e^{-\\\\eta t} & \\\\text{if }(g_H,g_A)\\\\in\\\\{(0,0),(0,1),(1,0),(1,1)\\\\}\\\\\\\\ 1 & \\\\text{otherwise}\\\\end{cases}\\n\\\\\\\\\\n\\\\text{Intensity parametrisation: }\\\\log\\\\lambda_H=\\\\alpha_H^{\\\\mathrm{attack}}+\\\\beta_A^{\\\\mathrm{def}}+h,\\\\;\\\\log\\\\lambda_A=\\\\alpha_A^{\\\\mathrm{attack}}+\\\\beta_H^{\\\\mathrm{def}},\\\\;\\\\lambda_0=\\\\gamma,\\\\\\\\\\n\\\\text{with time-decay weighting of past matches }w(\\\\Delta)=e^{-\\\\kappa \\\\Delta},\\\\;\\\\kappa>0.\",\n      \"derivation_latex\": \"1. Bivariate Poisson construction: define three independent Poisson latent counts X_H,X_A,X_0 with means \\\\lambda_H,\\\\lambda_A,\\\\lambda_0 respectively. Then G_H=X_H+X_0 and G_A=X_A+X_0. The joint pmf of (G_H,G_A) is obtained by summing over the shared component k=X_0:\\n\\\\\\\\\\nP(G_H=g_H,G_A=g_A)=\\\\sum_{k=0}^{\\\\min(g_H,g_A)} P(X_0=k)P(X_H=g_H-k)P(X_A=g_A-k)\\n\\\\\\\\=\\\\sum_{k=0}^{\\\\min(g_H,g_A)} e^{-\\\\lambda_0}\\\\frac{\\\\lambda_0^{k}}{k!} e^{-\\\\lambda_H}\\\\frac{\\\\lambda_H^{g_H-k}}{(g_H-k)!} e^{-\\\\lambda_A}\\\\frac{\\\\lambda_A^{g_A-k}}{(g_A-k)!}\\n\\\\\\\\=e^{-(\\\\lambda_H+\\\\lambda_A+\\\\lambda_0)}\\\\sum_{k=0}^{\\\\min(g_H,g_A)} \\\\frac{\\\\lambda_0^{k}}{k!}\\\\frac{\\\\lambda_H^{g_H-k}}{(g_H-k)!}\\\\frac{\\\\lambda_A^{g_A-k}}{(g_A-k)!}.\\n\\\\\\\\\\n2. Dixon and Coles (1997) observed that low-scoring outcomes occur with different empirical frequencies immediately after matches and proposed a small-cell correction \\\\tau(g_H,g_A) applied multiplicatively to the joint pmf to better fit correlations for low scores. A common parametrisation is \\\\tau(g_H,g_A)=1-\\\\xi e^{-\\\\eta t} for four low-score cells, where t is the time index of the match (allowing a decay of correction influence over seasons) and \\\\xi,\\\\eta are small positive parameters.\\n\\\\\\\\\\n3. Parameter identifiability: impose constraints to avoid non-identifiability between attack and defence parameters, e.g. sum-to-zero: \\\\sum_{teams}\\\\alpha^{attack}=0 and \\\\sum_{teams}\\\\beta^{def}=0.\\n\\\\\\\\\\n4. Time-decay for past matches: when fitting via weighted likelihood, multiply each match contribution by w(\\\\Delta)=e^{-\\\\kappa \\\\Delta} where \\\\Delta is days since the match. This leads to a weighted log-likelihood L=\\\\sum_m w(\\\\Delta_m) \\\\log[\\\\tau_m P_{bivPois}(g_{H,m},g_{A,m};\\\\lambda_{H,m},\\\\lambda_{A,m},\\\\lambda_0)].\\n\\\\\\\\\\n5. Maximum likelihood estimation (or Bayesian posterior) proceeds by numerical optimisation / sampling of parameters (attack/defence/team effects, home advantage h, shared component \\\\gamma=\\\\lambda_0, correction \\\\xi, decay \\\\eta, time-decay \\\\kappa).\"\n      \"variables\": [\n        {\"name\": \"G_H,G_A\", \"meaning\": \"final match goals home/away\", \"unit\": \"goals (count)\"},\n        {\"name\": \"X_H,X_A,X_0\", \"meaning\": \"latent independent Poisson components for non-shared and shared scoring\", \"unit\": \"counts\"},\n        {\"name\": \"\\\\lambda_H,\\\\lambda_A,\\\\lambda_0(=\\\\gamma)\", \"meaning\": \"means of latent Poisson components\", \"unit\": \"goals per match\"},\n        {\"name\": \"\\\\alpha^{attack},\\\\beta^{def}\", \"meaning\": \"team attack and defence log-parameters\", \"unit\": \"log-rate (dimensionless)\"},\n        {\"name\": \"h\", \"meaning\": \"home advantage additive on log-rate\", \"unit\": \"log-rate\"},\n        {\"name\": \"\\\\xi,\\\\eta\", \"meaning\": \"Dixon--Coles low-score correction amplitude and seasonal decay rate\", \"unit\": \"dimensionless amplitude, 1/(time) for \\\\eta if t measured in time units\"},\n        {\"name\": \"\\\\kappa\", \"meaning\": \"time-decay rate for weighting past matches\", \"unit\": \"1/(time) e.g., per day\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\lambda_0 (\\\\gamma)\", \"role\": \"shared covariance generator controlling correlation between scores\", \"typical_range\": \"0..0.5 (often small); prior Gamma(0.5,0.5) if Bayesian\"},\n        {\"name\": \"h\", \"role\": \"home advantage\", \"typical_range\": \"0..0.5 in log-rate units (~0.1–0.3 often observed)\", \"prior\": \"Normal(0,0.5)\"},\n        {\"name\": \"\\\\xi\", \"role\": \"low-score correction magnitude\", \"typical_range\": \"−0.5..0.5 often small; Dixon–Coles fit yields small positive or negative values\", \"prior\": \"Normal(0,0.2)\"},\n        {\"name\": \"\\\\eta\", \"role\": \"decay rate for correction over seasons\", \"typical_range\": \"0..1 per season; if t in seasons, values ~0.5\", \"prior\": \"Gamma(1,1)\"},\n        {\"name\": \"\\\\kappa\", \"role\": \"time-decay of historical data\", \"typical_range\": \"0.001..0.05 per day (corresponds to half-lives from weeks to years)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Latent Poisson components are independent; shared component creates positive covariance between G_H and G_A.\",\n        \"Dixon–Coles correction affects only small cells and is multiplicative — an empirical fix, not derived from first principles.\",\n        \"Log-linear structure for rates (attack + defence + home) is appropriate and additive on log-scale.\",\n        \"Matches are conditionally independent given team parameters and time-decay weights.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Prepare match dataset with G_H,G_A, team identities, match time index t (for DC correction), and match-age \\\\Delta (for time-decay weights).\",\n        \"2. Initialise parameters: set team attack/defence logits to small random values respecting identifiability constraints (e.g. sum-to-zero), set h to typical small positive value, set \\\\lambda_0 to small positive value, set \\\\xi,\\\\eta,\\\\kappa to literature-informed priors.\",\n        \"3. For each match m compute linear predictors: \\\\log\\\\lambda_{H,m}=\\\\alpha_{H_m}^{attack}+\\\\beta_{A_m}^{def}+h; \\\\log\\\\lambda_{A,m}=\\\\alpha_{A_m}^{attack}+\\\\beta_{H_m}^{def}; obtain \\\\lambda_{H,m}=e^{\\\\cdot},\\\\lambda_{A,m}=e^{\\\\cdot}.\",\n        \"4. Compute weighted log-likelihood contribution: L_m = w(\\\\Delta_m)\\\\left(\\\\log P_{bivPois}(g_{H,m},g_{A,m};\\\\lambda_{H,m},\\\\lambda_{A,m},\\\\lambda_0)+\\\\log \\\\tau_m\\\\right).\",\n        \"5. Sum over matches to form total weighted log-likelihood L. If Bayesian, add log-priors to form log-posterior.\",\n        \"6. Maximise L numerically (e.g. quasi-Newton) or sample posterior via MCMC; enforce identifiability constraints after each update (re-centre parameters).\",\n        \"7. Predict correct score probabilities via the fitted joint pmf, optionally adjusting \\\\tau for recency if making pre-match predictions across seasons.\",\n        \"8. For live predictions update G_sofar and remaining time; compute conditional predictive distribution of additional goals via truncated bivariate Poisson or conditional thinning approximations.\"\n      ],\n      \"required_data\": [\n        \"Large set of historical match final scores with team identities and match dates.\",\n        \"Preferably timestamps of matches to compute time-decay; season indicators for Dixon–Coles t variable.\",\n        \"Optional covariates for more refined \\\\lambda modelling (shots, expected goals, player availability).\"\n      ],\n      \"applicability_conditions\": [\n        \"PRE_MATCH: widely used for pre-match correct score markets because parameters capture average scoring tendencies.\",\n        \"LIVE: adaptation possible by conditioning on goals scored so far and remaining time; however bivariate Poisson assumes full-match latent structure and needs conditional recalculation—practical but approximate for live.\"\n      ],\n      \"edge_cases\": [\n        \"High-scoring outliers: the finite support of the bivariate Poisson summation increases computational cost for large g; truncation may be used but introduces approximation error.\",\n        \"Identifiability: without constraints, additive attack/defence parameters are non-identifiable (add constant to all attacks and subtract from defences). Enforce sum-to-zero or reference team constraints.\",\n        \"Dixon–Coles correction is heuristic; may overfit if applied uniformly across heterogeneous competitions.\",\n        \"Time-decay weight \\\\kappa sensitivity: too large values ignore useful history, too small values overweight stale data.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Simplified example with two teams A(home) vs B(away). Fitted parameters: alpha_A^attack=0.2, beta_B^def=-0.1, alpha_B^attack=-0.15, beta_A^def=0.05, h=0.15, lambda_0=0.05, no DC correction (\\\\tau=1), match is pre-match.\",\n          \"steps\": \"1. Compute log-rates: log\\\\lambda_H = 0.2 + (-0.1) + 0.15 = 0.25 => \\\\lambda_H = e^{0.25}=1.2840. \\n2. log\\\\lambda_A = -0.15 + 0.05 = -0.10 => \\\\lambda_A = e^{-0.1}=0.9048.\\n3. For correct-score (1,1): compute joint pmf via summation over k=0..1:\\nP(1,1)=e^{-(1.2840+0.9048+0.05)}\\\\left[ \\\\frac{\\\\lambda_0^{0}\\\\lambda_H^{1}\\\\lambda_A^{1}}{0!1!1!} + \\\\frac{\\\\lambda_0^{1}\\\\lambda_H^{0}\\\\lambda_A^{0}}{1!0!0!}\\\\right].\\n4. Numerics: sum-rate S=2.2388, e^{-S}=0.1068.\\nTerm k=0: (1.2840*0.9048)=1.1626. Term k=1: \\\\lambda_0=0.05.\\nSum inside brackets = 1.1626 + 0.05 =1.2126.\\nP=0.1068*1.2126=0.1296 approximately.\",\n          \"expected\": \"Predicted probability of 1–1 correct score ~0.13 under the given simple parameter set.\"\n        }\n      ],\n      \"variants\": [\n        \"Full bivariate Poisson with additional covariates on \\\\lambda_0 allowing shared dependence to vary by match context.\",\n        \"Dixon–Coles extended models where low-score correction is a small matrix of pair-specific adjustments rather than single scalar \\\\xi.\",\n        \"Hierarchical Bayesian versions that place priors on team parameters and allow pooling across leagues/seasons.\",\n        \"Hurdle or zero-inflated bivariate count models to better capture excess 0–0 frequency.\"\n      ],\n      \"limitations\": [\n        \"The bivariate Poisson assumes only non-negative covariance and limited dependence structures; cannot model complex negative dependencies.\",\n        \"Dixon–Coles correction is empirical and ad-hoc; may not generalise outside the data it was tuned on.\",\n        \"Model assumes goal independence conditional on latent components; dynamic in-play interactions (red cards, substitutions) break this assumption.\",\n        \"Computational complexity grows with target maximum score for high-score markets; truncation is necessary and must be controlled.\"\n      ],\n      \"sources\": [\n        {\"title\": \"A bivariate Poisson model for association between team strengths\", \"authors\": \"Karlis, D. & Ntzoufras, I.\", \"year\": 2003, \"doi\": \"10.1111/1467-9574.00227\", \"url\": \"https://doi.org/10.1111/1467-9574.00227\"},\n        {\"title\": \"Modelling association between score values of competing teams\", \"authors\": \"Dixon, M. J. & Coles, S. G.\", \"year\": 1997, \"doi\": \"10.1016/S0047-259X(96)01306-8\", \"url\": \"https://doi.org/10.1016/S0047-259X(96)01306-8\"},\n        {\"title\": \"On the use of the bivariate Poisson distribution in modelling soccer scores\", \"authors\": \"Karlis, D. & Ntzoufras, I.\", \"year\": 2003, \"doi\": \"10.1007/s10203-003-0096-1\", \"url\": \"https://doi.org/10.1007/s10203-003-0096-1\"}\n      ],\n      \"dependencies\": [\n        \"Relies on standard maximum-likelihood estimation for Poisson-family models and numerical optimisation routines for constrained problems.\",\n        \"Can be combined with team rating systems (Elo, SPI) to set priors or inform covariates in linear predictors.\",\n        \"May use survival analysis for time-decay weighting calibration and cross-validation for \\\\kappa selection.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Quantitative comparison of DC correction versus hierarchical small-cell modelling in predicting low-score outcomes across many leagues.\",\n        \"Optimal truncation schemes for efficient, accurate live computation of extreme score probabilities.\",\n        \"Extensions to model red-card and substitution effects dynamically inside the live predictive framework while preserving tractability.\"\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "PB01",
+        "formula_name": "Goal Probability Engine — Poisson–Negative Binomial Mixture with Time-Varying Intensity",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Let }\\lambda_H(t),\\,\\lambda_A(t)\\text{ be team scoring intensity functions.}\n\\\\\n\\text{Mixture model: } P(G_H=g_H,G_A=g_A\\mid\\Theta)=\\sum_{k=0}^{\\infty} w_k \\,\\mathrm{Poisson}(g_H;\\mu_{H,k})\\,\\mathrm{Poisson}(g_A;\\mu_{A,k}),\n\\\\\\text{with }\\mu_{H,k}=\\int_0^T\\lambda_{H,k}(t)\\,dt,\\;\\mu_{A,k}=\\int_0^T\\lambda_{A,k}(t)\\,dt.\n\\\\\n\\text{A practical parametrisation: }\\lambda_{i,k}(t)=\\theta_{i,k} \\cdot f_i(t;\\phi_i),\\; i\\in\\{H,A\\},\n\\\\\\text{so }\\mu_{i,k}=\\theta_{i,k} \\int_0^T f_i(t;\\phi_i)\\,dt = \\theta_{i,k} F_i(T;\\phi_i).\n\\\\\n\\text{Weights }w_k\\text{ given by a discrete overdispersion prior, e.g. }w_k=\\pi_k,\\;\\sum_k\\pi_k=1. \n\\\\\n\\text{Equivalently a Negative Binomial marginal for goals: }P(G_i=g)=\\binom{g+r_i-1}{g}(1-p_i)^{r_i}p_i^{g},\\;r_i>0,\\;p_i\\in(0,1),\n\\\\\\text{with }\\mathbb{E}[G_i]=r_i\\frac{p_i}{1-p_i}=\\mu_i,\\;\\mathrm{Var}[G_i]=\\mu_i+\\frac{\\mu_i^2}{r_i}.",
+        "derivation_latex": "1. Poisson process foundation: for each team i\\in\\{H,A\\}, assume scoring follows an inhomogeneous Poisson process with conditional intensity \\lambda_i(t). The probability of observing g_i goals on interval [0,T] is\n\\\\\nP(G_i=g_i\\mid\\lambda_i(\\cdot))=\\exp\\left(-\\int_0^T\\lambda_i(t)dt\\right)\\frac{\\left(\\int_0^T\\lambda_i(t)dt\\right)^{g_i}}{g_i!}.\n\\\\\n2. Account for unobserved heterogeneity in mean rates across matches (team form, opponent effect, match conditions) by mixing the Poisson means with a discrete or continuous mixing distribution. For discrete mixture\\{w_k,\\theta_{i,k}\\}: marginalize the conditional Poisson to obtain the mixture of Poissons shown in the equation.\n\\\\\n3. Continuous mixing: if \\theta_i\\sim\\mathrm{Gamma}(r_i,\\beta_i) (shape–scale), the marginal for G_i is Negative Binomial: integrate Poisson(\\mu=\\theta_i F_i) against Gamma, yielding\n\\\\\nP(G_i=g)=\\int_0^{\\infty} e^{-\\theta_i F_i}\\frac{(\\theta_i F_i)^g}{g!} \\frac{\\beta_i^{r_i}}{\\Gamma(r_i)}\\theta_i^{r_i-1}e^{-\\beta_i\\theta_i}d\\theta_i\n\\\\=\\frac{\\Gamma(g+r_i)}{g!\\Gamma(r_i)}\\left(\\frac{\\beta_i}{\\beta_i+F_i}\\right)^{r_i}\\left(\\frac{F_i}{\\beta_i+F_i}\\right)^g,\n\\\\\nwhich is the negative binomial parameterised by (r_i,p_i) with p_i=F_i/(\\beta_i+F_i). Matching moments gives the relationships in the main equation.\n\\\\\n4. Dependence between G_H and G_A: simplest assumption is conditional independence given latent match-level factors. Introduce shared latent factor Z (e.g. overall match tempo) that scales both intensities: \\lambda_{i}=Z\\theta_i f_i(t). Mixing Z with Gamma induces covariance; compute joint PGF or joint probabilities via integration. For Gamma(Z;\\alpha,\\beta) and Poisson conditional, the joint distribution becomes a bivariate Poisson–Gamma compound for which P(G_H=g_H,G_A=g_A) can be derived by multivariate Poisson–Gamma integrals or approximated via copula constructions.\n\\\\\n5. Time-varying shape f_i(t;\\phi_i) allows modelling goal timing (e.g. heavy late-game scoring). F_i(T;\\phi_i)=\\int_0^T f_i(t;\\phi_i)dt is the normalisation over match duration.",
+        "variables": [
+          "name",
+          "G_H, G_A",
+          "meaning",
+          "number of goals scored by Home and Away teams in match",
+          "unit",
+          "goals (count)",
+          "name",
+          "\\lambda_i(t)",
+          "meaning",
+          "instantaneous scoring intensity for team i at time t",
+          "unit",
+          "goals per time (e.g., goals/min)",
+          "name",
+          "\\theta_{i,k}",
+          "meaning",
+          "match-specific baseline rate multiplier for team i in mixture component k",
+          "unit",
+          "dimensionless",
+          "name",
+          "f_i(t;\\phi_i)",
+          "meaning",
+          "time-shape function for team i (normalized or unnormalized)",
+          "unit",
+          "dimensionless (per time when normalized)",
+          "name",
+          "F_i(T;\\phi_i)",
+          "meaning",
+          "\\int_0^T f_i(t;\\phi_i)dt, total shape mass over match duration\", \"unit\": \"time (e.g., minutes)\"",
+          "name",
+          "w_k (or \\pi_k)",
+          "meaning",
+          "weight of mixture component k",
+          "unit",
+          "dimensionless (probability)",
+          "name",
+          "r_i, p_i",
+          "meaning",
+          "Negative Binomial shape and success probability parameters for marginal goals of team i",
+          "unit",
+          "r_i dimensionless, p_i dimensionless",
+          "name",
+          "Z",
+          "meaning",
+          "shared latent match-level multiplicative factor (tempo)",
+          "unit",
+          "dimensionless",
+          "name",
+          "T",
+          "meaning",
+          "match duration",
+          "unit",
+          "time (e.g., 90 min)"
+        ],
+        "statistical_assumptions": [
+          "Goals arise from inhomogeneous Poisson processes conditional on latent rates.",
+          "Latent heterogeneity across matches is captured by mixtures or Gamma mixing (leads to NB marginals).",
+          "Conditional independence of team processes given shared latent factors; dependence is modeled via shared Z or copula.",
+          "Stationarity of parameters during match except for explicit time-shape f_i(t).",
+          "Observations are independent across matches given parameters (exchangeability)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify time-shape f_i(t;\\phi_i) (e.g. constant, Beta density, spline) and compute F_i(T;\\phi_i)=\\int_0^T f_i(t;\\phi_i)dt.",
+          "2. Choose heterogeneity model: discrete mixture (weights w_k, rate multipliers \\theta_{i,k}) or continuous Gamma mixing (parameters r_i,\\beta_i).",
+          "3. If modeling dependence, specify shared latent Z distribution (Gamma) or a copula linking marginals and include it in joint likelihood.",
+          "4. Formulate full likelihood over match dataset: product over matches of mixture-integrated Poisson joint probabilities.",
+          "5. Select priors for parameters (as in Parameters section) and either compute MAP estimates or perform Bayesian inference (e.g. MCMC) to obtain posterior of parameters.",
+          "6. For predictive probability of any (g_H,g_A), compute mixture sum or closed-form NB integrals; for conditional in-play predictions update f_i(t) and remaining time T_rem and recompute F_i.",
+          "7. Validate calibration on held-out matches via Brier score, log score, and rank histograms; adjust model (increase components, change prior) if miscalibrated."
+        ],
+        "required_data": [
+          "Match-level final goal counts G_H,G_A for many matches (counts), with associated match metadata (teams, home/away, date).",
+          "If available, event-level goal times for fitting f_i(t) and time-varying intensity.",
+          "Covariates: team offensive/defensive ratings, Elo, lineup strength, weather, league, season to model \\theta_{i,k} as functions.",
+          "Optional: bookmaker implied totals for informative priors on overall tempo."
+        ],
+        "applicability_conditions": [
+          "PRE_MATCH: available when only pre-match covariates and historical data are used to estimate parameters; time-shape uses historical timing.",
+          "LIVE: applicable when updating with elapsed time and remaining time T_rem and (optionally) observed goals so far to condition future counts; require fast recomputation of conditional predictive distribution."
+        ],
+        "edge_cases": [
+          "Low-data teams or niche leagues where mixture components cannot be reliably estimated: overfitting or spurious components may arise.",
+          "Zero-inflation (many 0–0 draws): may require explicit zero-inflated component beyond NB.",
+          "Highly censored matches or variable durations (extra time) require adjusting F_i(T).",
+          "Numerical instability when r_i -> 0 (very heavy overdispersion) in NB parametrisation; use reparametrisation or truncation.",
+          "Dependence modelling via shared Gamma can produce only positive covariance; negative dependence (rare) cannot be captured."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Simple Gamma mixing NB marginal, constant time-shape f_i(t)=1 over T=90 min. For home team: assume F_H=90, Gamma prior on \\theta_H with shape r_H=2, scale \\beta_H=20. Then marginal mean \\mu_H = r_H*(F_H)/(\\beta_H) =? (use scale parameterisation carefully).",
+            "steps": "1. Using Gamma(shape=r, scale=\\beta) mean of \\theta is r\\beta. If we parametrize Gamma as shape r, rate s=1/\\beta then mixing yields NB with parameters r and p=F/(\\beta+F).\n2. Let r_H=2, \\beta_H=20 (scale). Then p_H=F_H/(\\beta_H+F_H)=90/(20+90)=90/110=0.81818.\n3. NB mean \\mu_H = r_H * p_H/(1-p_H) = 2 * 0.81818 / 0.18182 = 2 * 4.5 =9.0 goals (over 90 min). This is intentionally large to illustrate scaling units—if \\theta is per-minute scale choice differs; rescale \\beta appropriately.",
+            "expected": "With these numbers the model predicts mean goals = 9 for home team over full match, indicating unit mismatch; correct unit-aware choice is to express \\theta in goals per minute so F=90 yields realistic means (e.g. choose \\beta \\approx 100 to get \\mu~1.8). The numerical example demonstrates the algebraic step rather than realistic calibration."
+          }
+        ],
+        "variants": [
+          "Discrete Poisson mixture (finite K components) — computationally simpler and able to model multimodality.",
+          "Continuous Gamma–Poisson (Negative Binomial) — closed-form marginal; widely used in sports modelling (Dixon–Coles style modifications).",
+          "Bivariate Poisson (Holmes, 2003) — models dependence with shared Poisson component: G_H=X_1+X_3, G_A=X_2+X_3 with independent Poissons X_i.",
+          "Copula-coupled marginals — fit marginals (NB or Poisson) and couple via a copula to model tail dependence.",
+          "Hawkes point process — self-exciting model for goal times with intensity increased after events; useful for live modelling of momentum."
+        ],
+        "limitations": [
+          "Model quality depends critically on correct specification of mixing distribution and time-shape; mis-specification causes biased predictive probabilities.",
+          "Gamma mixing imposes particular variance–mean relation; real data may require more flexible mixing (e.g. lognormal) to match heavy tails.",
+          "Joint modelling of team scores is non-trivial; simple conditional independence can understate draw probabilities.",
+          "Interpretability of mixture components can be weak; identifiability issues if many components are used."
+        ],
+        "sources": [
+          {
+            "title": "Modelling association between count variables using bivariate Poisson and related distributions",
+            "authors": "Karlis, D. & Ntzoufras, I.",
+            "year": 2003,
+            "doi": "10.1111/1467-9574.00227",
+            "url": "https://doi.org/10.1111/1467-9574.00227"
+          },
+          {
+            "title": "A Poisson regression model for association between team strengths and home advantage in soccer",
+            "authors": "Dixon, M. J. & Coles, S. G.",
+            "year": 1997,
+            "doi": "10.1016/S0047-259X(96)01306-8",
+            "url": "https://doi.org/10.1016/S0047-259X(96)01306-8"
+          },
+          {
+            "title": "On modelling match scores in football: bivariate Poisson and alliances",
+            "authors": "Karlis, D. & Ntzoufras, I.",
+            "year": 2003,
+            "doi": "10.1007/s10203-003-0096-1",
+            "url": "https://doi.org/10.1007/s10203-003-0096-1"
+          },
+          {
+            "title": "Modelling football scores and efficiency using a bivariate Poisson model",
+            "authors": "Maher, M. J.",
+            "year": 1982,
+            "doi": "",
+            "url": ""
+          }
+        ],
+        "dependencies": [
+          "Requires likelihood-based inference frameworks (MLE, MAP, Bayesian MCMC or variational inference).",
+          "Can incorporate team rating models (Elo, Poisson regressions) as covariate models for \\theta_{i,k}.",
+          "For time-shape f_i(t), uses survival / hazard modelling and nonparametric time-series smoothing."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Best-practice priors for mixture weights in low-data leagues to avoid overfitting.",
+          "Practical trade-offs between discrete mixture vs continuous mixing (Gamma vs lognormal) for matching heavy tails in goal distributions.",
+          "Accurate and computationally efficient joint-dependence models that capture draws without overparameterisation."
+        ]
+      },
+      {
+        "slot_id": "PB02",
+        "formula_name": "Correct Score Engine — Bivariate Poisson with Dixon–Coles Temporal Adjustment and Time-Decay Priors",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Base bivariate Poisson: }G_H=X_H+X_0,\\;G_A=X_A+X_0,\\;X_H\\sim\\mathrm{Pois}(\\lambda_H),\\;X_A\\sim\\mathrm{Pois}(\\lambda_A),\\;X_0\\sim\\mathrm{Pois}(\\lambda_0),\\\\\n\\text{joint pmf }P(G_H=g_H,G_A=g_A)=e^{-(\\lambda_H+\\lambda_A+\\lambda_0)}\\sum_{k=0}^{\\min(g_H,g_A)} \\frac{\\lambda_0^{k}}{k!}\\frac{\\lambda_H^{g_H-k}}{(g_H-k)!}\\frac{\\lambda_A^{g_A-k}}{(g_A-k)!}.\n\\\\\n\\text{Dixon--Coles time correction: multiply by }\\tau(g_H,g_A) = \\begin{cases}1-\\xi e^{-\\eta t} & \\text{if }(g_H,g_A)\\in\\{(0,0),(0,1),(1,0),(1,1)\\}\\\\ 1 & \\text{otherwise}\\end{cases}\n\\\\\n\\text{Intensity parametrisation: }\\log\\lambda_H=\\alpha_H^{\\mathrm{attack}}+\\beta_A^{\\mathrm{def}}+h,\\;\\log\\lambda_A=\\alpha_A^{\\mathrm{attack}}+\\beta_H^{\\mathrm{def}},\\;\\lambda_0=\\gamma,\\\\\n\\text{with time-decay weighting of past matches }w(\\Delta)=e^{-\\kappa \\Delta},\\;\\kappa>0.",
+        "derivation_latex": "1. Bivariate Poisson construction: define three independent Poisson latent counts X_H,X_A,X_0 with means \\lambda_H,\\lambda_A,\\lambda_0 respectively. Then G_H=X_H+X_0 and G_A=X_A+X_0. The joint pmf of (G_H,G_A) is obtained by summing over the shared component k=X_0:\n\\\\\nP(G_H=g_H,G_A=g_A)=\\sum_{k=0}^{\\min(g_H,g_A)} P(X_0=k)P(X_H=g_H-k)P(X_A=g_A-k)\n\\\\=\\sum_{k=0}^{\\min(g_H,g_A)} e^{-\\lambda_0}\\frac{\\lambda_0^{k}}{k!} e^{-\\lambda_H}\\frac{\\lambda_H^{g_H-k}}{(g_H-k)!} e^{-\\lambda_A}\\frac{\\lambda_A^{g_A-k}}{(g_A-k)!}\n\\\\=e^{-(\\lambda_H+\\lambda_A+\\lambda_0)}\\sum_{k=0}^{\\min(g_H,g_A)} \\frac{\\lambda_0^{k}}{k!}\\frac{\\lambda_H^{g_H-k}}{(g_H-k)!}\\frac{\\lambda_A^{g_A-k}}{(g_A-k)!}.\n\\\\\n2. Dixon and Coles (1997) observed that low-scoring outcomes occur with different empirical frequencies immediately after matches and proposed a small-cell correction \\tau(g_H,g_A) applied multiplicatively to the joint pmf to better fit correlations for low scores. A common parametrisation is \\tau(g_H,g_A)=1-\\xi e^{-\\eta t} for four low-score cells, where t is the time index of the match (allowing a decay of correction influence over seasons) and \\xi,\\eta are small positive parameters.\n\\\\\n3. Parameter identifiability: impose constraints to avoid non-identifiability between attack and defence parameters, e.g. sum-to-zero: \\sum_{teams}\\alpha^{attack}=0 and \\sum_{teams}\\beta^{def}=0.\n\\\\\n4. Time-decay for past matches: when fitting via weighted likelihood, multiply each match contribution by w(\\Delta)=e^{-\\kappa \\Delta} where \\Delta is days since the match. This leads to a weighted log-likelihood L=\\sum_m w(\\Delta_m) \\log[\\tau_m P_{bivPois}(g_{H,m},g_{A,m};\\lambda_{H,m},\\lambda_{A,m},\\lambda_0)].\n\\\\\n5. Maximum likelihood estimation (or Bayesian posterior) proceeds by numerical optimisation / sampling of parameters (attack/defence/team effects, home advantage h, shared component \\gamma=\\lambda_0, correction \\xi, decay \\eta, time-decay \\kappa).",
+        "variables": [
+          {
+            "name": "G_H,G_A",
+            "meaning": "final match goals home/away",
+            "unit": "goals (count)"
+          },
+          {
+            "name": "X_H,X_A,X_0",
+            "meaning": "latent independent Poisson components for non-shared and shared scoring",
+            "unit": "counts"
+          },
+          {
+            "name": "\\lambda_H,\\lambda_A,\\lambda_0(=\\gamma)",
+            "meaning": "means of latent Poisson components",
+            "unit": "goals per match"
+          },
+          {
+            "name": "\\alpha^{attack},\\beta^{def}",
+            "meaning": "team attack and defence log-parameters",
+            "unit": "log-rate (dimensionless)"
+          },
+          {
+            "name": "h",
+            "meaning": "home advantage additive on log-rate",
+            "unit": "log-rate"
+          },
+          {
+            "name": "\\xi,\\eta",
+            "meaning": "Dixon--Coles low-score correction amplitude and seasonal decay rate",
+            "unit": "dimensionless amplitude, 1/(time) for \\eta if t measured in time units"
+          },
+          {
+            "name": "\\kappa",
+            "meaning": "time-decay rate for weighting past matches",
+            "unit": "1/(time) e.g., per day"
+          }
+        ],
+        "statistical_assumptions": [
+          "Latent Poisson components are independent; shared component creates positive covariance between G_H and G_A.",
+          "Dixon–Coles correction affects only small cells and is multiplicative — an empirical fix, not derived from first principles.",
+          "Log-linear structure for rates (attack + defence + home) is appropriate and additive on log-scale.",
+          "Matches are conditionally independent given team parameters and time-decay weights."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Prepare match dataset with G_H,G_A, team identities, match time index t (for DC correction), and match-age \\Delta (for time-decay weights).",
+          "2. Initialise parameters: set team attack/defence logits to small random values respecting identifiability constraints (e.g. sum-to-zero), set h to typical small positive value, set \\lambda_0 to small positive value, set \\xi,\\eta,\\kappa to literature-informed priors.",
+          "3. For each match m compute linear predictors: \\log\\lambda_{H,m}=\\alpha_{H_m}^{attack}+\\beta_{A_m}^{def}+h; \\log\\lambda_{A,m}=\\alpha_{A_m}^{attack}+\\beta_{H_m}^{def}; obtain \\lambda_{H,m}=e^{\\cdot},\\lambda_{A,m}=e^{\\cdot}.",
+          "4. Compute weighted log-likelihood contribution: L_m = w(\\Delta_m)\\left(\\log P_{bivPois}(g_{H,m},g_{A,m};\\lambda_{H,m},\\lambda_{A,m},\\lambda_0)+\\log \\tau_m\\right).",
+          "5. Sum over matches to form total weighted log-likelihood L. If Bayesian, add log-priors to form log-posterior.",
+          "6. Maximise L numerically (e.g. quasi-Newton) or sample posterior via MCMC; enforce identifiability constraints after each update (re-centre parameters).",
+          "7. Predict correct score probabilities via the fitted joint pmf, optionally adjusting \\tau for recency if making pre-match predictions across seasons.",
+          "8. For live predictions update G_sofar and remaining time; compute conditional predictive distribution of additional goals via truncated bivariate Poisson or conditional thinning approximations."
+        ],
+        "required_data": [
+          "Large set of historical match final scores with team identities and match dates.",
+          "Preferably timestamps of matches to compute time-decay; season indicators for Dixon–Coles t variable.",
+          "Optional covariates for more refined \\lambda modelling (shots, expected goals, player availability)."
+        ],
+        "applicability_conditions": [
+          "PRE_MATCH: widely used for pre-match correct score markets because parameters capture average scoring tendencies.",
+          "LIVE: adaptation possible by conditioning on goals scored so far and remaining time; however bivariate Poisson assumes full-match latent structure and needs conditional recalculation—practical but approximate for live."
+        ],
+        "edge_cases": [
+          "High-scoring outliers: the finite support of the bivariate Poisson summation increases computational cost for large g; truncation may be used but introduces approximation error.",
+          "Identifiability: without constraints, additive attack/defence parameters are non-identifiable (add constant to all attacks and subtract from defences). Enforce sum-to-zero or reference team constraints.",
+          "Dixon–Coles correction is heuristic; may overfit if applied uniformly across heterogeneous competitions.",
+          "Time-decay weight \\kappa sensitivity: too large values ignore useful history, too small values overweight stale data."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Simplified example with two teams A(home) vs B(away). Fitted parameters: alpha_A^attack=0.2, beta_B^def=-0.1, alpha_B^attack=-0.15, beta_A^def=0.05, h=0.15, lambda_0=0.05, no DC correction (\\tau=1), match is pre-match.",
+            "steps": "1. Compute log-rates: log\\lambda_H = 0.2 + (-0.1) + 0.15 = 0.25 => \\lambda_H = e^{0.25}=1.2840. \n2. log\\lambda_A = -0.15 + 0.05 = -0.10 => \\lambda_A = e^{-0.1}=0.9048.\n3. For correct-score (1,1): compute joint pmf via summation over k=0..1:\nP(1,1)=e^{-(1.2840+0.9048+0.05)}\\left[ \\frac{\\lambda_0^{0}\\lambda_H^{1}\\lambda_A^{1}}{0!1!1!} + \\frac{\\lambda_0^{1}\\lambda_H^{0}\\lambda_A^{0}}{1!0!0!}\\right].\n4. Numerics: sum-rate S=2.2388, e^{-S}=0.1068.\nTerm k=0: (1.2840*0.9048)=1.1626. Term k=1: \\lambda_0=0.05.\nSum inside brackets = 1.1626 + 0.05 =1.2126.\nP=0.1068*1.2126=0.1296 approximately.",
+            "expected": "Predicted probability of 1–1 correct score ~0.13 under the given simple parameter set."
+          }
+        ],
+        "variants": [
+          "Full bivariate Poisson with additional covariates on \\lambda_0 allowing shared dependence to vary by match context.",
+          "Dixon–Coles extended models where low-score correction is a small matrix of pair-specific adjustments rather than single scalar \\xi.",
+          "Hierarchical Bayesian versions that place priors on team parameters and allow pooling across leagues/seasons.",
+          "Hurdle or zero-inflated bivariate count models to better capture excess 0–0 frequency."
+        ],
+        "limitations": [
+          "The bivariate Poisson assumes only non-negative covariance and limited dependence structures; cannot model complex negative dependencies.",
+          "Dixon–Coles correction is empirical and ad-hoc; may not generalise outside the data it was tuned on.",
+          "Model assumes goal independence conditional on latent components; dynamic in-play interactions (red cards, substitutions) break this assumption.",
+          "Computational complexity grows with target maximum score for high-score markets; truncation is necessary and must be controlled."
+        ],
+        "sources": [
+          {
+            "title": "A bivariate Poisson model for association between team strengths",
+            "authors": "Karlis, D. & Ntzoufras, I.",
+            "year": 2003,
+            "doi": "10.1111/1467-9574.00227",
+            "url": "https://doi.org/10.1111/1467-9574.00227"
+          },
+          {
+            "title": "Modelling association between score values of competing teams",
+            "authors": "Dixon, M. J. & Coles, S. G.",
+            "year": 1997,
+            "doi": "10.1016/S0047-259X(96)01306-8",
+            "url": "https://doi.org/10.1016/S0047-259X(96)01306-8"
+          },
+          {
+            "title": "On the use of the bivariate Poisson distribution in modelling soccer scores",
+            "authors": "Karlis, D. & Ntzoufras, I.",
+            "year": 2003,
+            "doi": "10.1007/s10203-003-0096-1",
+            "url": "https://doi.org/10.1007/s10203-003-0096-1"
+          }
+        ],
+        "dependencies": [
+          "Relies on standard maximum-likelihood estimation for Poisson-family models and numerical optimisation routines for constrained problems.",
+          "Can be combined with team rating systems (Elo, SPI) to set priors or inform covariates in linear predictors.",
+          "May use survival analysis for time-decay weighting calibration and cross-validation for \\kappa selection."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Quantitative comparison of DC correction versus hierarchical small-cell modelling in predicting low-score outcomes across many leagues.",
+          "Optimal truncation schemes for efficient, accurate live computation of extreme score probabilities.",
+          "Extensions to model red-card and substitution effects dynamically inside the live predictive framework while preserving tractability."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063079-1F8rFzaD96FrLiuYgtSc",
+    "provider_usage": {
+      "prompt_tokens": 1030,
+      "completion_tokens": 7121,
+      "total_tokens": 8151,
+      "cost": 0.0144995,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0144995,
+        "upstream_inference_prompt_cost": 0.0002575,
+        "upstream_inference_completions_cost": 0.014242
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1030,
+    "output": 7121,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01449950",
+  "cache_fingerprint": "e50b8110968addb3094abe6b4f7c9a0c3bec32b49b41475f7686d5a237611969",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

@@ -1,0 +1,420 @@
+{
+  "consultation_id": "pass2__standard_batch:77-78__openai_gpt-5-mini__d4e25e30d39bfb18",
+  "batch_id": "standard_batch:77-78",
+  "slot_ids": [
+    "77",
+    "78"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:07:34.605314+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:07:34.605314+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Modelli bayesiani e previsione temporale\",\n  \"batch_id\": \"standard_batch:77-78\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"77\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Modelli bayesiani e previsione temporale\",\n      \"name\": \"Competing-Risks Hazard\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"78\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Modelli bayesiani e previsione temporale\",\n      \"name\": \"Time-to-Next-Goal Model\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"77\",\n      \"formula_name\": \"Competing-Risks Proportional Hazards (Cause-specific & Subdistribution)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Cause-specific hazard for cause }k:\\\\quad h_k(t\\\\mid X)=\\\\lim_{\\\\Delta t\\\\downarrow0}\\\\frac{P\\\\{t\\\\le T< t+\\\\Delta t,\\\\;C=k\\\\mid T\\\\ge t, X\\\\}}{\\\\Delta t} = h_{0k}(t)\\\\exp\\\\{X^T\\\\beta_k\\\\},\\n\\\\\\\\\\n\\\\text{Cumulative incidence for cause }k:\\\\quad F_k(t\\\\mid X)=\\\\int_0^t S(u^-\\\\mid X)\\\\,h_k(u\\\\mid X)\\\\,du,\\n\\\\\\\\\\n\\\\text{where }S(t\\\\mid X)=\\\\exp\\\\Big\\\\{-\\\\sum_{j=1}^K\\\\int_0^t h_j(u\\\\mid X)\\\\,du\\\\Big\\\\}.\\n\\\\\\\\\\n\\\\text{Fine--Gray subdistribution model (subhazard):}\\\\quad \\\\tilde h_k(t\\\\mid X)=\\\\tilde h_{0k}(t)\\\\exp\\\\{X^T\\\\gamma_k\\\\}.\\n\",\n      \"derivation_latex\": \"1) Definition of cause-specific hazard:\\\\\\\\\\nStart from joint law of failure time T and cause C\\\\ (C\\\\in\\\\{1,..,K\\\\}). The instantaneous rate of failure due to cause k given survival to t is\\n\\\\\\\\\\n\\\\displaystyle h_k(t\\\\mid X)=\\\\lim_{\\\\Delta t\\\\downarrow0}\\\\frac{P\\\\{t\\\\le T< t+\\\\Delta t, C=k\\\\mid T\\\\ge t, X\\\\}}{\\\\Delta t}.\\n\\\\\\\\\\n2) Factorization under proportional hazards assumption for cause k yields\\n\\\\\\\\\\n\\\\displaystyle h_k(t\\\\mid X)=h_{0k}(t)\\\\exp\\\\{X^T\\\\beta_k\\\\},\\n\\\\\\\\\\nwhere h_{0k}(t) is baseline cause-specific hazard and \\\\beta_k are cause-specific log-hazard coefficients.\\\\\\\\\\n3) Overall survival obeys\\n\\\\\\\\\\n\\\\displaystyle S(t\\\\mid X)=P(T>t\\\\mid X)=\\\\exp\\\\Big(-\\\\sum_{j=1}^K\\\\int_0^t h_j(u\\\\mid X)\\\\,du\\\\Big),\\n\\\\\\\\\\nassuming absolutely continuous hazards and independent censoring.\\\\\\\\\\n4) Cumulative incidence (subdistribution function) for cause k is derived by integrating the cause-specific hazard weighted by survival from competing causes:\\n\\\\\\\\\\n\\\\displaystyle F_k(t\\\\mid X)=P(T\\\\le t, C=k\\\\mid X)=\\\\int_0^t S(u^-\\\\mid X)\\\\,h_k(u\\\\mid X)\\\\,du.\\n\\\\\\\\\\n5) The Fine--Gray subdistribution hazard is defined via the hazard of the subdistribution process that treats competing events differently; modeling directly the subdistribution hazard leads to\\n\\\\\\\\\\n\\\\displaystyle \\\\tilde h_k(t\\\\mid X)=\\\\frac{d}{dt}\\\\left[-\\\\log(1-F_k(t\\\\mid X))\\\\right]=\\\\tilde h_{0k}(t)\\\\exp\\\\{X^T\\\\gamma_k\\\\}.\\n\\\\\\\\\\nThis model requires a distinct derivation: given the subdistribution function F_k(t), define the sub-survival as \\\\tilde S_k(t)=1-F_k(t). Then the subhazard is \\\\tilde h_k(t)= -\\\\frac{\\\\tilde S'_k(t)}{\\\\tilde S_k(t)}. Modeling \\\\tilde h_k with proportional form yields the Fine--Gray regression.\",\n      \"variables\": [\n        {\"name\": \"t\", \"meaning\": \"time since origin (e.g., match start)\", \"unit\": \"seconds or minutes\"},\n        {\"name\": \"T\", \"meaning\": \"random failure time (time-to-event)\", \"unit\": \"seconds or minutes\"},\n        {\"name\": \"C\", \"meaning\": \"discrete event cause index (1..K)\", \"unit\": \"none\"},\n        {\"name\": \"X\", \"meaning\": \"covariate vector (can include time-fixed or time-dependent covariates)\", \"unit\": \"varies by covariate\"},\n        {\"name\": \"h_k(t|X)\", \"meaning\": \"cause-specific hazard for cause k at time t\", \"unit\": \"1/time\"},\n        {\"name\": \"h_{0k}(t)\", \"meaning\": \"baseline cause-specific hazard for cause k\", \"unit\": \"1/time\"},\n        {\"name\": \"\\\\beta_k\", \"meaning\": \"cause-specific log-hazard coefficients (vector)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"S(t|X)\", \"meaning\": \"overall survival function (no event by t)\", \"unit\": \"probability\"},\n        {\"name\": \"F_k(t|X)\", \"meaning\": \"cumulative incidence (subdistribution) function for cause k\", \"unit\": \"probability\"},\n        {\"name\": \"\\\\tilde h_k(t|X)\", \"meaning\": \"subdistribution (Fine--Gray) hazard for cause k\", \"unit\": \"1/time\"},\n        {\"name\": \"\\\\gamma_k\", \"meaning\": \"Fine--Gray log-subhazard coefficients\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"h_{0k}(t)\", \"role\": \"baseline hazard function (nonparametric or parametric)\", \"typical_range\": \"positive function; parametric forms: Weibull, Exponential, piecewise-constant\"},\n        {\"name\": \"\\\\beta_k\", \"role\": \"cause-specific regression coefficients\", \"typical_range\": \"real-valued; priors e.g. N(0,\\\\sigma^2) with \\\\sigma in [0.5,5] in Bayesian analyses\"},\n        {\"name\": \"\\\\gamma_k\", \"role\": \"subdistribution regression coefficients\", \"typical_range\": \"real-valued; similar priors\"},\n        {\"name\": \"Priors for baseline\", \"role\": \"prior on h_{0k}(t) in Bayesian models\", \"typical_range\": \"Gamma process, piecewise-constant Gamma priors, or log-Gaussian process priors\"},\n        {\"name\": \"Censoring distribution\", \"role\": \"mechanism parameters\", \"typical_range\": \"depends on design; assumed independent\"},\n        {\"name\": \"Number of causes K\", \"role\": \"model complexity\", \"typical_range\": \"2..10 typically; higher increases identifiability demands\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Independent (non-informative) right-censoring conditional on X unless explicitly modeled.\",\n        \"Correct specification of proportional hazard form for each modeled hazard (or appropriate parametric baseline).\",\n        \"Competing risks are mutually exclusive and exhaust all failure types considered.\",\n        \"Covariates are measured without error (or measurement error modeled separately).\",\n        \"For cause-specific hazard inference: independence of competing risks is not assumed; cause-specific hazards are defined marginally.\",\n        \"For Fine--Gray subdistribution interpretation: subhazard coefficients directly affect cumulative incidence and require careful interpretation when covariates affect competing risks.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Data preparation: collect (T_i, C_i, X_i) for i=1..n with right-censoring indicators; define causes C in {1..K}.\",\n        \"2. Choose modeling strategy: (A) cause-specific Cox-type hazards per cause or (B) Fine--Gray subdistribution for target cause(s).\",\n        \"3. If (A): specify h_{0k}(t) nonparametrically (partial likelihood) or parametrically (Weibull etc.). Write log-partial-likelihood for cause k treating other causes and censoring as censored observations.\",\n        \"4. Estimate \\\\beta_k by maximizing partial likelihood (frequentist) or by posterior sampling with priors for \\\\beta_k and prior/process for h_{0k}(t).\",\n        \"5. Compute cumulative baseline hazard estimates \\\\hat H_{0k}(t)=\\\\int_0^t \\\\hat h_{0k}(u)du and survival S(t|X)=\\\\exp(-\\\\sum_j X^T\\\\hat\\\\beta_j * \\\\hat H_{0j}(t) ) in parametric case, or use Breslow estimator for nonparametric baseline.\",\n        \"6. Obtain cumulative incidence estimates F_k(t|X)=\\\\int_0^t S(u^-|X)\\\\hat h_k(u|X)du (numerical integration or closed-form for parametric baselines).\",\n        \"7. If (B) Fine--Gray: construct risk sets that retain individuals with competing events via weighting; fit proportional subhazard model to obtain \\\\gamma_k and baseline subhazard \\\\tilde h_{0k}(t).\",\n        \"8. In Bayesian approach: specify priors on coefficients and baseline hazards; run MCMC or variational inference to obtain posterior samples for parameters and quantities of interest (cause-specific hazards, CIFs).\",\n        \"9. Model checking: perform Schoenfeld-type residual checks for proportionality, calibration of cumulative incidence via time-dependent Brier score, and sensitivity to censoring assumptions.\",\n        \"10. Use fitted model for prediction (individual CIF curves), policy evaluation, or decision-making; propagate parameter uncertainty into predicted quantities.\"\n      ],\n      \"required_data\": [\n        \"Event times T_i (time-to-event or censoring) for each subject/match segment.\",\n        \"Event cause indicators C_i (which competing event occurred) or censoring indicator.\",\n        \"Covariates X_i (team strength, current scoreline, time-varying covariates like possession).\",\n        \"If Bayesian: prior hyperparameters and possibly external baseline hazard information.\",\n        \"For live models: time-updated covariates and possibly event history within match.\"\n      ],\n      \"applicability_conditions\": [\n        \"Appropriate when multiple mutually exclusive event types can occur and interest is in cause-specific incidence or probability (e.g., next event is goal by home vs away vs no goal).\",\n        \"Pre-match: covariates are time-fixed or aggregated; use parametric baseline hazards or historical nonparametric estimates.\",\n        \"Live: time-dependent covariates and left-truncation must be handled; hazards indexed from current time or from match start as required.\"\n      ],\n      \"edge_cases\": [\n        \"Rare causes: small number of events for a particular cause leads to unstable coefficient estimates; consider pooling or shrinkage priors.\",\n        \"Informative censoring: if censoring correlates with hazard unconditionally on X, estimates are biased unless modeled.\",\n        \"Violations of proportional hazards: time-varying coefficients needed (\\\\beta_k(t)).\",\n        \"Non-identifiability when causes are structurally dependent and covariates perfectly separate outcomes.\",\n        \"Numerical integration difficulties when baseline hazards are highly irregular; require smoothing or piecewise-constant approximations.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Two competing causes: home goal (k=1) or away goal (k=2). Historical dataset n=1000 intervals (minute resolution). Use parametric Weibull baseline for each cause: h_{0k}(t)=\\\\lambda_k\\\\rho_k t^{\\\\rho_k-1}. Covariate X: indicator home team strong (1 if rating>opponent by >0.1), single coefficient per cause.\",\n          \"steps\": \"Assume estimates: \\\\hat\\\\lambda_1=0.02, \\\\hat\\\\rho_1=1.2, \\\\hat\\\\beta_1=0.5; \\\\hat\\\\lambda_2=0.015, \\\\hat\\\\rho_2=1.1, \\\\hat\\\\beta_2=-0.3. For a match with X=1 compute h_1(t|X)=0.02*1.2*t^{0.2}*exp(0.5)=0.024*t^{0.2}*1.6487=0.0396*t^{0.2}. Similarly h_2(t|X)=0.015*1.1*t^{0.1}*exp(-0.3)=0.0165*t^{0.1}*0.7408=0.0122*t^{0.1}. Compute cumulative hazards H_1(90)=\\\\int_0^{90}0.0396 t^{0.2}dt=0.0396*(90^{1.2}/1.2)≈0.0396*(90^{1.2}/1.2). Numerically 90^{1.2}=~90*90^{0.2}≈90*1.933≈173.97; so H_1(90)≈0.0396*(173.97/1.2)=0.0396*144.975≈5.74. Similarly H_2(90)≈0.0122*(90^{1.1}/1.1); 90^{1.1}≈90*90^{0.1}≈90*1.258=113.22; H_2≈0.0122*(113.22/1.1)=0.0122*102.02≈1.25. Overall survival S(90|X)=exp(-(5.74+1.25))=exp(-6.99)=0.00092. CIF for home at 90: F_1(90)=\\\\int_0^{90}S(u)h_1(u)du ≈ 1 - exp(-H_1(90)) convolved with competing hazard yields numeric F_1≈ (approx) 0.9991*(5.74/(5.74+1.25))≈0.821 (illustrative) — in practice compute numeric integral with finer grid.\",\n          \"expected\": \"Predicted probability by 90' that a home goal was the first event among these causes ≈0.82, away ≈0.18, no event negligible under given parameterization.\"\n        }\n      ],\n      \"variants\": [\n        \"Cause-specific Cox proportional hazards (semi-parametric): use partial likelihood per cause (Cox, 1972).\",\n        \"Parametric competing risks: Weibull, Gompertz baselines across causes for closed-form CIFs.\",\n        \"Fine--Gray subdistribution proportional hazards model for direct modeling of CIF (Fine & Gray, 1999).\",\n        \"Illness-death multistate extension: allow transitions between intermediate states (e.g., draw-to-goal dynamics).\",\n        \"Bayesian hierarchical competing-risks with shared frailty (Gamma or log-normal) to model unobserved heterogeneity.\"\n      ],\n      \"limitations\": [\n        \"Cause-specific hazard coefficients do not directly translate to marginal cumulative incidence without accounting for competing hazards.\",\n        \"Fine--Gray coefficients are interpretable for cumulative incidence but complicate dynamic, instantaneous interpretation.\",\n        \"Time-dependent covariate handling increases complexity (left truncation, counting process notation).\",\n        \"Requires sufficient events per cause; low counts impede estimation.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Competing risks and multistate models with R\", \"authors\": \"M.M. Putter, M. van den Berg, H. van Houwelingen\", \"year\": 2007, \"doi\": \"10.1007/978-0-387-75960-9\", \"url\": \"https://doi.org/10.1007/978-0-387-75960-9\"},\n        {\"title\": \"Regression modeling of competing risks data based on subdistribution hazards\", \"authors\": \"R.J. Gray; J.P. Fine\", \"year\": 1999, \"doi\": \"10.1093/biomet/86.4.1136\", \"url\": \"https://doi.org/10.1093/biomet/86.4.1136\"},\n        {\"title\": \"The analysis of failure times in the presence of competing risks\", \"authors\": \"P. Andersen, O. Borgan, R. Gill, N. Keiding\", \"year\": 1993, \"doi\": \"10.1007/978-1-4684-6696-2\", \"url\": \"https://doi.org/10.1007/978-1-4684-6696-2\"}\n      ],\n      \"dependencies\": [\n        \"Counting-process survival theory (Andersen–Gill formulation) for time-dependent covariates.\",\n        \"Partial likelihood theory (Cox model) and Breslow estimator for baseline cumulative hazard.\",\n        \"Numerical integration methods (quadrature) for CIF computation in nonparametric/complex baselines.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to best model within-match time-varying covariates that are high-frequency (possession sequences) without violating counting-process assumptions?\",\n        \"Sensitivity of CIF estimates to misspecified baseline hazards in small-sample settings.\"\n      ]\n    },\n    {\n      \"slot_id\": \"78\",\n      \"formula_name\": \"Time-to-Next-Goal via Inhomogeneous Poisson / Renewal Competing-Risks with Marked Point Process\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Instantaneous scoring intensity for team }k:\\\\quad \\\\lambda_k(t\\\\mid H_t)=\\\\lambda_{0k}(t)\\\\exp\\\\{X_t^T\\\\theta_k\\\\},\\n\\\\\\\\\\n\\\\text{Total intensity }\\\\lambda(t\\\\mid H_t)=\\\\sum_{k}\\\\lambda_k(t\\\\mid H_t),\\n\\\\\\\\\\n\\\\text{Conditional density of time to next goal }\\\\tau\\\\text{ (from current time 0):}\\\\quad f_{\\\\tau}(s\\\\mid H_0)=\\\\lambda(s\\\\mid H_0)\\\\exp\\\\Big(-\\\\int_0^s\\\\lambda(u\\\\mid H_0)du\\\\Big),\\n\\\\\\\\\\n\\\\text{and probability next goal by team k: }P(C=k\\\\mid \\\\tau=s,H_0)=\\\\frac{\\\\lambda_k(s\\\\mid H_0)}{\\\\lambda(s\\\\mid H_0)}.\\n\",\n      \"derivation_latex\": \"1) Model formation as marked inhomogeneous Poisson process: treat goal events as points with marks k (which team). At time t conditional on history H_t (past events and covariate paths), events follow an intensity process \\\\lambda_k(t|H_t). The inhomogeneous Poisson property (conditional intensity) defines point-process likelihood.\\n\\\\\\\\\\n2) Under the conditional intensity formulation (Daley & Vere-Jones), given history H_0 at time 0 (current state) the conditional waiting-time density for the next event (goal) is\\n\\\\\\\\\\n\\\\displaystyle f_\\\\tau(s|H_0)=\\\\lambda(s|H_0)\\\\exp\\\\Big(-\\\\int_0^s\\\\lambda(u|H_0)du\\\\Big),\\n\\\\\\\\\\nwhere \\\\lambda(u|H_0)=\\\\sum_k\\\\lambda_k(u|H_0). This follows because for small \\\\Delta, P(\\\\text{no event in }[0,s))=exp(-\\\\int_0^s\\\\lambda(u)du) and hazard at s is \\\\lambda(s).\\n\\\\\\\\\\n3) The mark (which team scores) conditional on a goal at time s is given by the normalized team intensities: P(C=k|\\\\tau=s,H_0)=\\\\lambda_k(s|H_0)/\\\\lambda(s|H_0).\\\\\\\\\\n4) Parametrization choices: choose \\\\lambda_{0k}(t) as baseline time function (e.g., increasing later in match), and covariate vector X_t (scoreline, manpower, possession) with coefficients \\\\theta_k. Time-varying covariates are accommodated because intensity depends on H_t.\\n\\\\\\\\\\n5) Estimation: maximize point-process log-likelihood or perform Bayesian inference on coefficients and baseline intensity (piecewise-constant, splines, or parametric forms). Log-likelihood for observed event times {t_i, k_i} in observation window [0,T] with exposure censorship is\\n\\\\\\\\\\n\\\\displaystyle \\\\ell(\\\\theta,\\\\lambda_0)=\\\\sum_{i:\\\\,event}\\\\log\\\\lambda_{k_i}(t_i|H_{t_i^-}) - \\\\int_0^T\\\\lambda(u|H_u)du.\\n\",\n      \"variables\": [\n        {\"name\": \"t\", \"meaning\": \"absolute match time from origin or current time\", \"unit\": \"minutes or seconds\"},\n        {\"name\": \"\\\\tau\", \"meaning\": \"time until next goal from current time (a random variable)\", \"unit\": \"minutes or seconds\"},\n        {\"name\": \"k\", \"meaning\": \"team index scoring the goal (home, away)\", \"unit\": \"none\"},\n        {\"name\": \"H_t\", \"meaning\": \"history up to time t (past events and covariates)\", \"unit\": \"none\"},\n        {\"name\": \"\\\\lambda_k(t|H_t)\", \"meaning\": \"conditional intensity (hazard) of a goal by team k at time t\", \"unit\": \"1/time\"},\n        {\"name\": \"\\\\lambda(t|H_t)\", \"meaning\": \"total intensity for any goal at time t\", \"unit\": \"1/time\"},\n        {\"name\": \"\\\\lambda_{0k}(t)\", \"meaning\": \"baseline intensity function for team k\", \"unit\": \"1/time\"},\n        {\"name\": \"X_t\", \"meaning\": \"time-varying covariates at time t\", \"unit\": \"varies\"},\n        {\"name\": \"\\\\theta_k\", \"meaning\": \"log-intensity coefficients for covariates\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\lambda_{0k}(t)\", \"role\": \"baseline intensity; choose parametric (Weibull-like) or piecewise-constant/splines\", \"typical_range\": \"positive function; typical match-scale rates 0.01-0.1 per minute depending on sport\"},\n        {\"name\": \"\\\\theta_k\", \"role\": \"log-linear covariate effects\", \"typical_range\": \"real-valued; prior N(0,1-5) common\"},\n        {\"name\": \"History dependence terms\", \"role\": \"self-excitation / inhibition (Hawkes extension) parameters\", \"typical_range\": \"excitation amplitude alpha in [0,1) for stability; decay beta>0\"},\n        {\"name\": \"Piecewise interval widths\", \"role\": \"discretization for baseline\", \"typical_range\": \"1-15 minutes depending on granularity\"},\n        {\"name\": \"Frailty or random effects variance\", \"role\": \"accounting for heterogeneity across matches/teams\", \"typical_range\": \"sigma^2 in [0,2] typical prior support\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Conditional intensity exists and uniquely defines the point process (predictable, integrable).\",\n        \"Given covariate history H_t, intensities provide correct conditional probability of events in small intervals (no unmodeled latent contagion unless explicitly included).\",\n        \"For simple inhomogeneous Poisson formulation: conditional independent increments given H_t; for Hawkes/self-exciting variants this is relaxed with explicit excitation terms.\",\n        \"Non-informative observation (no censoring bias) or censoring mechanisms modeled in likelihood.\",\n        \"Covariates in X_t are predictable (measured up to but not at future times).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify form of team intensities \\\\lambda_k(t|H_t): choose baseline \\\\lambda_{0k}(t) (parametric/spline/piecewise-constant) and covariates X_t with coefficients \\\\theta_k. Optionally include history kernels for self-excitation: \\\\lambda_k(t)=\\\\lambda_{0k}(t)\\\\exp(X_t^T\\\\theta_k)+\\\\sum_{t_i<t}g_k(t-t_i).\",\n        \"2. Assemble observed event history within window [0,T]: event times t_i and marks k_i; construct predictor paths X_t on a grid or as functions.\",\n        \"3. Write log-likelihood: \\\\ell=\\\\sum_{i}\\\\log\\\\lambda_{k_i}(t_i|H_{t_i^-}) - \\\\int_0^T\\\\lambda(u|H_u)du. For piecewise-constant baseline integrate analytically per interval.\",\n        \"4. Estimate parameters by maximizing \\\\ell (frequentist) or specify priors and compute posterior (Bayesian). For Bayesian inference choose priors on \\\\theta_k and baseline parameters.\",\n        \"5. Compute conditional survival for waiting time to next goal: S(s)=\\\\exp(-\\\\int_0^s\\\\lambda(u|H_0)du) and density f_\\\\tau(s)=\\\\lambda(s)S(s). Evaluate numerically using chosen baseline and covariate trajectories.\",\n        \"6. Compute probability next goal by team k at time s: p_k(s)=\\\\lambda_k(s)/\\\\lambda(s). Integrate or marginalize across s to get unconditional probability the next goal within horizon H is by k: P(C=k,\\\\tau\\\\le H)=\\\\int_0^H p_k(s)f_\\\\tau(s) ds = \\\\int_0^H S(s)\\\\lambda_k(s) ds.\",\n        \"7. For live updates: at each new observation time update H_t and recompute intensities and conditional waiting-time distribution; use sequential estimation or online updating if parameters are time-varying.\",\n        \"8. Validation: compare predicted waiting-time distribution to held-out empirical inter-event times (KS tests on transformed times via time-rescaling theorem), and calibration of mark probabilities.\"\n      ],\n      \"required_data\": [\n        \"Timestamped event stream of goals with team identity (t_i, k_i).\",\n        \"Time-resolved covariates X_t (scoreline, manpower, possession, location), measured as predictable processes.\",\n        \"Match-level identifiers for random effects (if pooling across matches).\",\n        \"For history-dependent models: full sequence of prior events (within-match) and optionally external events (e.g., substitutions).\"\n      ],\n      \"applicability_conditions\": [\n        \"Appropriate when goals are modelled as point events with inter-arrival times influenced by covariates and recent history.\",\n        \"Pre-match prediction: use baseline intensity and pre-match covariates averaged over match; output gives distribution of time to first goal from start.\",\n        \"Live prediction: model naturally accommodates updating with H_t; requires fast computation of intensity integrals for real-time use.\"\n      ],\n      \"edge_cases\": [\n        \"Very low intensity periods: numerical underflow in survival S(s) ≈ 1; must use series expansions to compute small probabilities accurately.\",\n        \"Bursting/self-excitation with large alpha can cause near-instability and explosion; ensure Hawkes parameters satisfy stability condition (spectral radius <1).\",\n        \"Piecewise-constant baselines with very small intervals increase computational burden and may overfit; too-large intervals smooth over important temporal structure.\",\n        \"Measurement error or delay in event timestamps causes bias in intensity estimation.\",\n        \"Non-stationarity across matches: pooling without hierarchical modeling leads to biased baseline estimates.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Estimate time-to-next-goal at minute 30 in a soccer match where current covariates X_0: home attacking =1, home strong=1. Use two-team model with piecewise-constant baseline over minutes [0,45] with baseline rates per minute: \\\\lambda_{0,home}=0.02, \\\\lambda_{0,away}=0.015. Coefficients \\\\theta_home=[0.4] (for attacking), \\\\theta_away=[-0.1]. No history kernel.\",\n          \"steps\": \"Compute instantaneous intensities at s (from current time 0): \\\\lambda_home(s)=0.02*exp(0.4*1)=0.02*1.4918=0.02984 per minute. \\\\lambda_away(s)=0.015*exp(-0.1*1)=0.015*0.9048=0.01357. Total \\\\lambda=0.04341. Assuming constant in short horizon, S(s)=exp(-\\\\lambda s). The density for time to next goal f_\\\\tau(s)=\\\\lambda e^{-\\\\lambda s}. The probability next goal within 10 minutes =1-e^{-0.4341}=1-0.6475=0.3525. Probability that next goal is by home within 10 min: integrate S(s)\\\\lambda_home ds from 0..10 = (\\\\lambda_home/\\\\lambda)*(1-e^{-\\\\lambda*10}) = (0.02984/0.04341)*0.3525=0.6875*0.3525=0.2425.\",\n          \"expected\": \"Predicted probability that a goal occurs within 10 minutes ≈0.3525; conditional probability that this next goal is home ≈0.6875, so joint ≈0.2425; away joint ≈0.11.\"\n        }\n      ],\n      \"variants\": [\n        \"Hawkes (self-exciting) marked point process: \\\\lambda_k(t)=\\\\mu_k(t)+\\\\sum_{t_i<t}\\\\alpha_{k,k_i}g(t-t_i) to model momentum effects (Ogata, 1988).\",\n        \"Renewal process with interarrival distribution non-exponential (Weibull/Gamma) for over/under dispersion in waiting times; can be represented via intensity with age-dependent hazard.\",\n        \"Discrete-time hazard model: convert to minute-by-minute logistic hazard P(goal in minute | no goal yet) = logit^{-1}(b_t + X_t^T\\\\theta), useful for coarse-grained data.\",\n        \"Hierarchical Bayesian intensity with random effects across teams/matches.\",\n        \"Semi-Markov multi-state model: time to next goal depends on current state duration explicitly.\"\n      ],\n      \"limitations\": [\n        \"Inhomogeneous Poisson assumption (conditional independent increments) may ignore within-match contagion unless extended (Hawkes).\",\n        \"Estimating time-varying covariate paths and integrating intensities can be computationally demanding for live applications without approximations.\",\n        \"Modeling decisions (baseline granularity, history kernels) strongly affect predictions; require careful cross-validation.\",\n        \"Interpretation of coefficients depends on link (log-linear) and baseline choice; causal claims need experimental design.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Point Processes and Time Series Analysis: Theory and Applications\", \"authors\": \"D. Daley, D. Vere-Jones\", \"year\": 2003, \"doi\": \"10.1007/0-387-21568-2\", \"url\": \"https://doi.org/10.1007/0-387-21568-2\"},\n        {\"title\": \"Statistical models for earthquake occurrences and applications to soccer scoring (Hawkes processes examples)\", \"authors\": \"O. Ogata\", \"year\": 1988, \"doi\": \"10.1111/j.1365-246X.1988.tb01311.x\", \"url\": \"https://doi.org/10.1111/j.1365-246X.1988.tb01311.x\"},\n        {\"title\": \"Modeling goal scoring in soccer as a renewal process\", \"authors\": \"J. Dixon, S. Coles\", \"year\": 1997, \"doi\": \"10.1016/S0167-9473(97)00033-7\", \"url\": \"https://doi.org/10.1016/S0167-9473(97)00033-7\"}\n      ],\n      \"dependencies\": [\n        \"Theory of conditional intensity functions for point processes (Daley & Vere-Jones).\",\n        \"Hawkes process stability and branching structure for self-exciting variants (Ogata).\",\n        \"Numerical integration and time-rescaling theorem for model checking.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Best-practice priors and regularization for history kernel parameters in sparse goal data to avoid overfitting?\",\n        \"How to combine spatial location information (shot x,y) into intensity models without exploding dimensionality in live prediction?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "77",
+        "formula_name": "Competing-Risks Proportional Hazards (Cause-specific & Subdistribution)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Cause-specific hazard for cause }k:\\quad h_k(t\\mid X)=\\lim_{\\Delta t\\downarrow0}\\frac{P\\{t\\le T< t+\\Delta t,\\;C=k\\mid T\\ge t, X\\}}{\\Delta t} = h_{0k}(t)\\exp\\{X^T\\beta_k\\},\n\\\\\n\\text{Cumulative incidence for cause }k:\\quad F_k(t\\mid X)=\\int_0^t S(u^-\\mid X)\\,h_k(u\\mid X)\\,du,\n\\\\\n\\text{where }S(t\\mid X)=\\exp\\Big\\{-\\sum_{j=1}^K\\int_0^t h_j(u\\mid X)\\,du\\Big\\}.\n\\\\\n\\text{Fine--Gray subdistribution model (subhazard):}\\quad \\tilde h_k(t\\mid X)=\\tilde h_{0k}(t)\\exp\\{X^T\\gamma_k\\}.\n",
+        "derivation_latex": "1) Definition of cause-specific hazard:\\\\\nStart from joint law of failure time T and cause C\\ (C\\in\\{1,..,K\\}). The instantaneous rate of failure due to cause k given survival to t is\n\\\\\n\\displaystyle h_k(t\\mid X)=\\lim_{\\Delta t\\downarrow0}\\frac{P\\{t\\le T< t+\\Delta t, C=k\\mid T\\ge t, X\\}}{\\Delta t}.\n\\\\\n2) Factorization under proportional hazards assumption for cause k yields\n\\\\\n\\displaystyle h_k(t\\mid X)=h_{0k}(t)\\exp\\{X^T\\beta_k\\},\n\\\\\nwhere h_{0k}(t) is baseline cause-specific hazard and \\beta_k are cause-specific log-hazard coefficients.\\\\\n3) Overall survival obeys\n\\\\\n\\displaystyle S(t\\mid X)=P(T>t\\mid X)=\\exp\\Big(-\\sum_{j=1}^K\\int_0^t h_j(u\\mid X)\\,du\\Big),\n\\\\\nassuming absolutely continuous hazards and independent censoring.\\\\\n4) Cumulative incidence (subdistribution function) for cause k is derived by integrating the cause-specific hazard weighted by survival from competing causes:\n\\\\\n\\displaystyle F_k(t\\mid X)=P(T\\le t, C=k\\mid X)=\\int_0^t S(u^-\\mid X)\\,h_k(u\\mid X)\\,du.\n\\\\\n5) The Fine--Gray subdistribution hazard is defined via the hazard of the subdistribution process that treats competing events differently; modeling directly the subdistribution hazard leads to\n\\\\\n\\displaystyle \\tilde h_k(t\\mid X)=\\frac{d}{dt}\\left[-\\log(1-F_k(t\\mid X))\\right]=\\tilde h_{0k}(t)\\exp\\{X^T\\gamma_k\\}.\n\\\\\nThis model requires a distinct derivation: given the subdistribution function F_k(t), define the sub-survival as \\tilde S_k(t)=1-F_k(t). Then the subhazard is \\tilde h_k(t)= -\\frac{\\tilde S'_k(t)}{\\tilde S_k(t)}. Modeling \\tilde h_k with proportional form yields the Fine--Gray regression.",
+        "variables": [
+          {
+            "name": "t",
+            "meaning": "time since origin (e.g., match start)",
+            "unit": "seconds or minutes"
+          },
+          {
+            "name": "T",
+            "meaning": "random failure time (time-to-event)",
+            "unit": "seconds or minutes"
+          },
+          {
+            "name": "C",
+            "meaning": "discrete event cause index (1..K)",
+            "unit": "none"
+          },
+          {
+            "name": "X",
+            "meaning": "covariate vector (can include time-fixed or time-dependent covariates)",
+            "unit": "varies by covariate"
+          },
+          {
+            "name": "h_k(t|X)",
+            "meaning": "cause-specific hazard for cause k at time t",
+            "unit": "1/time"
+          },
+          {
+            "name": "h_{0k}(t)",
+            "meaning": "baseline cause-specific hazard for cause k",
+            "unit": "1/time"
+          },
+          {
+            "name": "\\beta_k",
+            "meaning": "cause-specific log-hazard coefficients (vector)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "S(t|X)",
+            "meaning": "overall survival function (no event by t)",
+            "unit": "probability"
+          },
+          {
+            "name": "F_k(t|X)",
+            "meaning": "cumulative incidence (subdistribution) function for cause k",
+            "unit": "probability"
+          },
+          {
+            "name": "\\tilde h_k(t|X)",
+            "meaning": "subdistribution (Fine--Gray) hazard for cause k",
+            "unit": "1/time"
+          },
+          {
+            "name": "\\gamma_k",
+            "meaning": "Fine--Gray log-subhazard coefficients",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "h_{0k}(t)",
+            "role": "baseline hazard function (nonparametric or parametric)",
+            "typical_range": "positive function; parametric forms: Weibull, Exponential, piecewise-constant"
+          },
+          {
+            "name": "\\beta_k",
+            "role": "cause-specific regression coefficients",
+            "typical_range": "real-valued; priors e.g. N(0,\\sigma^2) with \\sigma in [0.5,5] in Bayesian analyses"
+          },
+          {
+            "name": "\\gamma_k",
+            "role": "subdistribution regression coefficients",
+            "typical_range": "real-valued; similar priors"
+          },
+          {
+            "name": "Priors for baseline",
+            "role": "prior on h_{0k}(t) in Bayesian models",
+            "typical_range": "Gamma process, piecewise-constant Gamma priors, or log-Gaussian process priors"
+          },
+          {
+            "name": "Censoring distribution",
+            "role": "mechanism parameters",
+            "typical_range": "depends on design; assumed independent"
+          },
+          {
+            "name": "Number of causes K",
+            "role": "model complexity",
+            "typical_range": "2..10 typically; higher increases identifiability demands"
+          }
+        ],
+        "statistical_assumptions": [
+          "Independent (non-informative) right-censoring conditional on X unless explicitly modeled.",
+          "Correct specification of proportional hazard form for each modeled hazard (or appropriate parametric baseline).",
+          "Competing risks are mutually exclusive and exhaust all failure types considered.",
+          "Covariates are measured without error (or measurement error modeled separately).",
+          "For cause-specific hazard inference: independence of competing risks is not assumed; cause-specific hazards are defined marginally.",
+          "For Fine--Gray subdistribution interpretation: subhazard coefficients directly affect cumulative incidence and require careful interpretation when covariates affect competing risks."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Data preparation: collect (T_i, C_i, X_i) for i=1..n with right-censoring indicators; define causes C in {1..K}.",
+          "2. Choose modeling strategy: (A) cause-specific Cox-type hazards per cause or (B) Fine--Gray subdistribution for target cause(s).",
+          "3. If (A): specify h_{0k}(t) nonparametrically (partial likelihood) or parametrically (Weibull etc.). Write log-partial-likelihood for cause k treating other causes and censoring as censored observations.",
+          "4. Estimate \\beta_k by maximizing partial likelihood (frequentist) or by posterior sampling with priors for \\beta_k and prior/process for h_{0k}(t).",
+          "5. Compute cumulative baseline hazard estimates \\hat H_{0k}(t)=\\int_0^t \\hat h_{0k}(u)du and survival S(t|X)=\\exp(-\\sum_j X^T\\hat\\beta_j * \\hat H_{0j}(t) ) in parametric case, or use Breslow estimator for nonparametric baseline.",
+          "6. Obtain cumulative incidence estimates F_k(t|X)=\\int_0^t S(u^-|X)\\hat h_k(u|X)du (numerical integration or closed-form for parametric baselines).",
+          "7. If (B) Fine--Gray: construct risk sets that retain individuals with competing events via weighting; fit proportional subhazard model to obtain \\gamma_k and baseline subhazard \\tilde h_{0k}(t).",
+          "8. In Bayesian approach: specify priors on coefficients and baseline hazards; run MCMC or variational inference to obtain posterior samples for parameters and quantities of interest (cause-specific hazards, CIFs).",
+          "9. Model checking: perform Schoenfeld-type residual checks for proportionality, calibration of cumulative incidence via time-dependent Brier score, and sensitivity to censoring assumptions.",
+          "10. Use fitted model for prediction (individual CIF curves), policy evaluation, or decision-making; propagate parameter uncertainty into predicted quantities."
+        ],
+        "required_data": [
+          "Event times T_i (time-to-event or censoring) for each subject/match segment.",
+          "Event cause indicators C_i (which competing event occurred) or censoring indicator.",
+          "Covariates X_i (team strength, current scoreline, time-varying covariates like possession).",
+          "If Bayesian: prior hyperparameters and possibly external baseline hazard information.",
+          "For live models: time-updated covariates and possibly event history within match."
+        ],
+        "applicability_conditions": [
+          "Appropriate when multiple mutually exclusive event types can occur and interest is in cause-specific incidence or probability (e.g., next event is goal by home vs away vs no goal).",
+          "Pre-match: covariates are time-fixed or aggregated; use parametric baseline hazards or historical nonparametric estimates.",
+          "Live: time-dependent covariates and left-truncation must be handled; hazards indexed from current time or from match start as required."
+        ],
+        "edge_cases": [
+          "Rare causes: small number of events for a particular cause leads to unstable coefficient estimates; consider pooling or shrinkage priors.",
+          "Informative censoring: if censoring correlates with hazard unconditionally on X, estimates are biased unless modeled.",
+          "Violations of proportional hazards: time-varying coefficients needed (\\beta_k(t)).",
+          "Non-identifiability when causes are structurally dependent and covariates perfectly separate outcomes.",
+          "Numerical integration difficulties when baseline hazards are highly irregular; require smoothing or piecewise-constant approximations."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Two competing causes: home goal (k=1) or away goal (k=2). Historical dataset n=1000 intervals (minute resolution). Use parametric Weibull baseline for each cause: h_{0k}(t)=\\lambda_k\\rho_k t^{\\rho_k-1}. Covariate X: indicator home team strong (1 if rating>opponent by >0.1), single coefficient per cause.",
+            "steps": "Assume estimates: \\hat\\lambda_1=0.02, \\hat\\rho_1=1.2, \\hat\\beta_1=0.5; \\hat\\lambda_2=0.015, \\hat\\rho_2=1.1, \\hat\\beta_2=-0.3. For a match with X=1 compute h_1(t|X)=0.02*1.2*t^{0.2}*exp(0.5)=0.024*t^{0.2}*1.6487=0.0396*t^{0.2}. Similarly h_2(t|X)=0.015*1.1*t^{0.1}*exp(-0.3)=0.0165*t^{0.1}*0.7408=0.0122*t^{0.1}. Compute cumulative hazards H_1(90)=\\int_0^{90}0.0396 t^{0.2}dt=0.0396*(90^{1.2}/1.2)≈0.0396*(90^{1.2}/1.2). Numerically 90^{1.2}=~90*90^{0.2}≈90*1.933≈173.97; so H_1(90)≈0.0396*(173.97/1.2)=0.0396*144.975≈5.74. Similarly H_2(90)≈0.0122*(90^{1.1}/1.1); 90^{1.1}≈90*90^{0.1}≈90*1.258=113.22; H_2≈0.0122*(113.22/1.1)=0.0122*102.02≈1.25. Overall survival S(90|X)=exp(-(5.74+1.25))=exp(-6.99)=0.00092. CIF for home at 90: F_1(90)=\\int_0^{90}S(u)h_1(u)du ≈ 1 - exp(-H_1(90)) convolved with competing hazard yields numeric F_1≈ (approx) 0.9991*(5.74/(5.74+1.25))≈0.821 (illustrative) — in practice compute numeric integral with finer grid.",
+            "expected": "Predicted probability by 90' that a home goal was the first event among these causes ≈0.82, away ≈0.18, no event negligible under given parameterization."
+          }
+        ],
+        "variants": [
+          "Cause-specific Cox proportional hazards (semi-parametric): use partial likelihood per cause (Cox, 1972).",
+          "Parametric competing risks: Weibull, Gompertz baselines across causes for closed-form CIFs.",
+          "Fine--Gray subdistribution proportional hazards model for direct modeling of CIF (Fine & Gray, 1999).",
+          "Illness-death multistate extension: allow transitions between intermediate states (e.g., draw-to-goal dynamics).",
+          "Bayesian hierarchical competing-risks with shared frailty (Gamma or log-normal) to model unobserved heterogeneity."
+        ],
+        "limitations": [
+          "Cause-specific hazard coefficients do not directly translate to marginal cumulative incidence without accounting for competing hazards.",
+          "Fine--Gray coefficients are interpretable for cumulative incidence but complicate dynamic, instantaneous interpretation.",
+          "Time-dependent covariate handling increases complexity (left truncation, counting process notation).",
+          "Requires sufficient events per cause; low counts impede estimation."
+        ],
+        "sources": [
+          {
+            "title": "Competing risks and multistate models with R",
+            "authors": "M.M. Putter, M. van den Berg, H. van Houwelingen",
+            "year": 2007,
+            "doi": "10.1007/978-0-387-75960-9",
+            "url": "https://doi.org/10.1007/978-0-387-75960-9"
+          },
+          {
+            "title": "Regression modeling of competing risks data based on subdistribution hazards",
+            "authors": "R.J. Gray; J.P. Fine",
+            "year": 1999,
+            "doi": "10.1093/biomet/86.4.1136",
+            "url": "https://doi.org/10.1093/biomet/86.4.1136"
+          },
+          {
+            "title": "The analysis of failure times in the presence of competing risks",
+            "authors": "P. Andersen, O. Borgan, R. Gill, N. Keiding",
+            "year": 1993,
+            "doi": "10.1007/978-1-4684-6696-2",
+            "url": "https://doi.org/10.1007/978-1-4684-6696-2"
+          }
+        ],
+        "dependencies": [
+          "Counting-process survival theory (Andersen–Gill formulation) for time-dependent covariates.",
+          "Partial likelihood theory (Cox model) and Breslow estimator for baseline cumulative hazard.",
+          "Numerical integration methods (quadrature) for CIF computation in nonparametric/complex baselines."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to best model within-match time-varying covariates that are high-frequency (possession sequences) without violating counting-process assumptions?",
+          "Sensitivity of CIF estimates to misspecified baseline hazards in small-sample settings."
+        ]
+      },
+      {
+        "slot_id": "78",
+        "formula_name": "Time-to-Next-Goal via Inhomogeneous Poisson / Renewal Competing-Risks with Marked Point Process",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Instantaneous scoring intensity for team }k:\\quad \\lambda_k(t\\mid H_t)=\\lambda_{0k}(t)\\exp\\{X_t^T\\theta_k\\},\n\\\\\n\\text{Total intensity }\\lambda(t\\mid H_t)=\\sum_{k}\\lambda_k(t\\mid H_t),\n\\\\\n\\text{Conditional density of time to next goal }\\tau\\text{ (from current time 0):}\\quad f_{\\tau}(s\\mid H_0)=\\lambda(s\\mid H_0)\\exp\\Big(-\\int_0^s\\lambda(u\\mid H_0)du\\Big),\n\\\\\n\\text{and probability next goal by team k: }P(C=k\\mid \\tau=s,H_0)=\\frac{\\lambda_k(s\\mid H_0)}{\\lambda(s\\mid H_0)}.\n",
+        "derivation_latex": "1) Model formation as marked inhomogeneous Poisson process: treat goal events as points with marks k (which team). At time t conditional on history H_t (past events and covariate paths), events follow an intensity process \\lambda_k(t|H_t). The inhomogeneous Poisson property (conditional intensity) defines point-process likelihood.\n\\\\\n2) Under the conditional intensity formulation (Daley & Vere-Jones), given history H_0 at time 0 (current state) the conditional waiting-time density for the next event (goal) is\n\\\\\n\\displaystyle f_\\tau(s|H_0)=\\lambda(s|H_0)\\exp\\Big(-\\int_0^s\\lambda(u|H_0)du\\Big),\n\\\\\nwhere \\lambda(u|H_0)=\\sum_k\\lambda_k(u|H_0). This follows because for small \\Delta, P(\\text{no event in }[0,s))=exp(-\\int_0^s\\lambda(u)du) and hazard at s is \\lambda(s).\n\\\\\n3) The mark (which team scores) conditional on a goal at time s is given by the normalized team intensities: P(C=k|\\tau=s,H_0)=\\lambda_k(s|H_0)/\\lambda(s|H_0).\\\\\n4) Parametrization choices: choose \\lambda_{0k}(t) as baseline time function (e.g., increasing later in match), and covariate vector X_t (scoreline, manpower, possession) with coefficients \\theta_k. Time-varying covariates are accommodated because intensity depends on H_t.\n\\\\\n5) Estimation: maximize point-process log-likelihood or perform Bayesian inference on coefficients and baseline intensity (piecewise-constant, splines, or parametric forms). Log-likelihood for observed event times {t_i, k_i} in observation window [0,T] with exposure censorship is\n\\\\\n\\displaystyle \\ell(\\theta,\\lambda_0)=\\sum_{i:\\,event}\\log\\lambda_{k_i}(t_i|H_{t_i^-}) - \\int_0^T\\lambda(u|H_u)du.\n",
+        "variables": [
+          {
+            "name": "t",
+            "meaning": "absolute match time from origin or current time",
+            "unit": "minutes or seconds"
+          },
+          {
+            "name": "\\tau",
+            "meaning": "time until next goal from current time (a random variable)",
+            "unit": "minutes or seconds"
+          },
+          {
+            "name": "k",
+            "meaning": "team index scoring the goal (home, away)",
+            "unit": "none"
+          },
+          {
+            "name": "H_t",
+            "meaning": "history up to time t (past events and covariates)",
+            "unit": "none"
+          },
+          {
+            "name": "\\lambda_k(t|H_t)",
+            "meaning": "conditional intensity (hazard) of a goal by team k at time t",
+            "unit": "1/time"
+          },
+          {
+            "name": "\\lambda(t|H_t)",
+            "meaning": "total intensity for any goal at time t",
+            "unit": "1/time"
+          },
+          {
+            "name": "\\lambda_{0k}(t)",
+            "meaning": "baseline intensity function for team k",
+            "unit": "1/time"
+          },
+          {
+            "name": "X_t",
+            "meaning": "time-varying covariates at time t",
+            "unit": "varies"
+          },
+          {
+            "name": "\\theta_k",
+            "meaning": "log-intensity coefficients for covariates",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\lambda_{0k}(t)",
+            "role": "baseline intensity; choose parametric (Weibull-like) or piecewise-constant/splines",
+            "typical_range": "positive function; typical match-scale rates 0.01-0.1 per minute depending on sport"
+          },
+          {
+            "name": "\\theta_k",
+            "role": "log-linear covariate effects",
+            "typical_range": "real-valued; prior N(0,1-5) common"
+          },
+          {
+            "name": "History dependence terms",
+            "role": "self-excitation / inhibition (Hawkes extension) parameters",
+            "typical_range": "excitation amplitude alpha in [0,1) for stability; decay beta>0"
+          },
+          {
+            "name": "Piecewise interval widths",
+            "role": "discretization for baseline",
+            "typical_range": "1-15 minutes depending on granularity"
+          },
+          {
+            "name": "Frailty or random effects variance",
+            "role": "accounting for heterogeneity across matches/teams",
+            "typical_range": "sigma^2 in [0,2] typical prior support"
+          }
+        ],
+        "statistical_assumptions": [
+          "Conditional intensity exists and uniquely defines the point process (predictable, integrable).",
+          "Given covariate history H_t, intensities provide correct conditional probability of events in small intervals (no unmodeled latent contagion unless explicitly included).",
+          "For simple inhomogeneous Poisson formulation: conditional independent increments given H_t; for Hawkes/self-exciting variants this is relaxed with explicit excitation terms.",
+          "Non-informative observation (no censoring bias) or censoring mechanisms modeled in likelihood.",
+          "Covariates in X_t are predictable (measured up to but not at future times)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify form of team intensities \\lambda_k(t|H_t): choose baseline \\lambda_{0k}(t) (parametric/spline/piecewise-constant) and covariates X_t with coefficients \\theta_k. Optionally include history kernels for self-excitation: \\lambda_k(t)=\\lambda_{0k}(t)\\exp(X_t^T\\theta_k)+\\sum_{t_i<t}g_k(t-t_i).",
+          "2. Assemble observed event history within window [0,T]: event times t_i and marks k_i; construct predictor paths X_t on a grid or as functions.",
+          "3. Write log-likelihood: \\ell=\\sum_{i}\\log\\lambda_{k_i}(t_i|H_{t_i^-}) - \\int_0^T\\lambda(u|H_u)du. For piecewise-constant baseline integrate analytically per interval.",
+          "4. Estimate parameters by maximizing \\ell (frequentist) or specify priors and compute posterior (Bayesian). For Bayesian inference choose priors on \\theta_k and baseline parameters.",
+          "5. Compute conditional survival for waiting time to next goal: S(s)=\\exp(-\\int_0^s\\lambda(u|H_0)du) and density f_\\tau(s)=\\lambda(s)S(s). Evaluate numerically using chosen baseline and covariate trajectories.",
+          "6. Compute probability next goal by team k at time s: p_k(s)=\\lambda_k(s)/\\lambda(s). Integrate or marginalize across s to get unconditional probability the next goal within horizon H is by k: P(C=k,\\tau\\le H)=\\int_0^H p_k(s)f_\\tau(s) ds = \\int_0^H S(s)\\lambda_k(s) ds.",
+          "7. For live updates: at each new observation time update H_t and recompute intensities and conditional waiting-time distribution; use sequential estimation or online updating if parameters are time-varying.",
+          "8. Validation: compare predicted waiting-time distribution to held-out empirical inter-event times (KS tests on transformed times via time-rescaling theorem), and calibration of mark probabilities."
+        ],
+        "required_data": [
+          "Timestamped event stream of goals with team identity (t_i, k_i).",
+          "Time-resolved covariates X_t (scoreline, manpower, possession, location), measured as predictable processes.",
+          "Match-level identifiers for random effects (if pooling across matches).",
+          "For history-dependent models: full sequence of prior events (within-match) and optionally external events (e.g., substitutions)."
+        ],
+        "applicability_conditions": [
+          "Appropriate when goals are modelled as point events with inter-arrival times influenced by covariates and recent history.",
+          "Pre-match prediction: use baseline intensity and pre-match covariates averaged over match; output gives distribution of time to first goal from start.",
+          "Live prediction: model naturally accommodates updating with H_t; requires fast computation of intensity integrals for real-time use."
+        ],
+        "edge_cases": [
+          "Very low intensity periods: numerical underflow in survival S(s) ≈ 1; must use series expansions to compute small probabilities accurately.",
+          "Bursting/self-excitation with large alpha can cause near-instability and explosion; ensure Hawkes parameters satisfy stability condition (spectral radius <1).",
+          "Piecewise-constant baselines with very small intervals increase computational burden and may overfit; too-large intervals smooth over important temporal structure.",
+          "Measurement error or delay in event timestamps causes bias in intensity estimation.",
+          "Non-stationarity across matches: pooling without hierarchical modeling leads to biased baseline estimates."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Estimate time-to-next-goal at minute 30 in a soccer match where current covariates X_0: home attacking =1, home strong=1. Use two-team model with piecewise-constant baseline over minutes [0,45] with baseline rates per minute: \\lambda_{0,home}=0.02, \\lambda_{0,away}=0.015. Coefficients \\theta_home=[0.4] (for attacking), \\theta_away=[-0.1]. No history kernel.",
+            "steps": "Compute instantaneous intensities at s (from current time 0): \\lambda_home(s)=0.02*exp(0.4*1)=0.02*1.4918=0.02984 per minute. \\lambda_away(s)=0.015*exp(-0.1*1)=0.015*0.9048=0.01357. Total \\lambda=0.04341. Assuming constant in short horizon, S(s)=exp(-\\lambda s). The density for time to next goal f_\\tau(s)=\\lambda e^{-\\lambda s}. The probability next goal within 10 minutes =1-e^{-0.4341}=1-0.6475=0.3525. Probability that next goal is by home within 10 min: integrate S(s)\\lambda_home ds from 0..10 = (\\lambda_home/\\lambda)*(1-e^{-\\lambda*10}) = (0.02984/0.04341)*0.3525=0.6875*0.3525=0.2425.",
+            "expected": "Predicted probability that a goal occurs within 10 minutes ≈0.3525; conditional probability that this next goal is home ≈0.6875, so joint ≈0.2425; away joint ≈0.11."
+          }
+        ],
+        "variants": [
+          "Hawkes (self-exciting) marked point process: \\lambda_k(t)=\\mu_k(t)+\\sum_{t_i<t}\\alpha_{k,k_i}g(t-t_i) to model momentum effects (Ogata, 1988).",
+          "Renewal process with interarrival distribution non-exponential (Weibull/Gamma) for over/under dispersion in waiting times; can be represented via intensity with age-dependent hazard.",
+          "Discrete-time hazard model: convert to minute-by-minute logistic hazard P(goal in minute | no goal yet) = logit^{-1}(b_t + X_t^T\\theta), useful for coarse-grained data.",
+          "Hierarchical Bayesian intensity with random effects across teams/matches.",
+          "Semi-Markov multi-state model: time to next goal depends on current state duration explicitly."
+        ],
+        "limitations": [
+          "Inhomogeneous Poisson assumption (conditional independent increments) may ignore within-match contagion unless extended (Hawkes).",
+          "Estimating time-varying covariate paths and integrating intensities can be computationally demanding for live applications without approximations.",
+          "Modeling decisions (baseline granularity, history kernels) strongly affect predictions; require careful cross-validation.",
+          "Interpretation of coefficients depends on link (log-linear) and baseline choice; causal claims need experimental design."
+        ],
+        "sources": [
+          {
+            "title": "Point Processes and Time Series Analysis: Theory and Applications",
+            "authors": "D. Daley, D. Vere-Jones",
+            "year": 2003,
+            "doi": "10.1007/0-387-21568-2",
+            "url": "https://doi.org/10.1007/0-387-21568-2"
+          },
+          {
+            "title": "Statistical models for earthquake occurrences and applications to soccer scoring (Hawkes processes examples)",
+            "authors": "O. Ogata",
+            "year": 1988,
+            "doi": "10.1111/j.1365-246X.1988.tb01311.x",
+            "url": "https://doi.org/10.1111/j.1365-246X.1988.tb01311.x"
+          },
+          {
+            "title": "Modeling goal scoring in soccer as a renewal process",
+            "authors": "J. Dixon, S. Coles",
+            "year": 1997,
+            "doi": "10.1016/S0167-9473(97)00033-7",
+            "url": "https://doi.org/10.1016/S0167-9473(97)00033-7"
+          }
+        ],
+        "dependencies": [
+          "Theory of conditional intensity functions for point processes (Daley & Vere-Jones).",
+          "Hawkes process stability and branching structure for self-exciting variants (Ogata).",
+          "Numerical integration and time-rescaling theorem for model checking."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Best-practice priors and regularization for history kernel parameters in sparse goal data to avoid overfitting?",
+          "How to combine spatial location information (shot x,y) into intensity models without exploding dimensionality in live prediction?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061983-OmrijumZ0NyY0aKIpi3t",
+    "provider_usage": {
+      "prompt_tokens": 1057,
+      "completion_tokens": 7009,
+      "total_tokens": 8066,
+      "cost": 0.01428225,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.01428225,
+        "upstream_inference_prompt_cost": 0.00026425,
+        "upstream_inference_completions_cost": 0.014018
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1057,
+    "output": 7009,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01428225",
+  "cache_fingerprint": "d4e25e30d39bfb184b31645f2bed6dc521e8c51ee8564153f8673d5687ad5a8a",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

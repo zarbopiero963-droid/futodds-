@@ -1,0 +1,215 @@
+{
+  "consultation_id": "pass2__standard_batch:I82__anthropic_claude-haiku-5.5__c0735243514cc7a2",
+  "batch_id": "standard_batch:I82",
+  "slot_ids": [
+    "I82"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T18:15:41.095747+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:15:41.095747+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"LIVE I68–I97\",\n  \"batch_id\": \"standard_batch:I82\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I82\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"LIVE I68–I97\",\n      \"name\": \"Goal Drought Anomaly\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"I82\",\n      \"formula_name\": \"Goal Drought Anomaly\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"Z_t^{(\\\\text{drought})} = \\\\frac{\\\\tau_t - \\\\hat{\\\\mu}_{\\\\tau}}{\\\\hat{\\\\sigma}_{\\\\tau}}, \\\\qquad \\\\tau_t = t_{\\\\text{now}} - t_{\\\\text{last goal}}, \\\\qquad \\\\hat{\\\\mu}_{\\\\tau} = \\\\mathbb{E}[\\\\tau]\\\\ \\\\text{(inter-goal time, reference distribution)}\",\n      \"derivation_latex\": \"Model the goal process for a team as a point process N(t) with intensity \\\\lambda(t). Under a homogeneous Poisson assumption the inter-arrival time T ~ Exp(\\\\lambda), with survival function P(T>s)=e^{-\\\\lambda s}. The 'drought' at live time t is the elapsed time since the last goal, \\\\tau_t = t - S_{N(t)}, which is a right-censored observation of T. The conditional survival probability of waiting at least \\\\tau_t given no event yet is P(T > \\\\tau_t) = e^{-\\\\lambda \\\\tau_t}, giving the anomaly p_t = e^{-\\\\hat\\\\lambda \\\\tau_t}. Standardising against the reference law yields Z_t as a z-score; the Gamma/Exp moment match gives \\\\hat\\\\mu_\\\\tau = 1/\\\\hat\\\\lambda, \\\\hat\\\\sigma_\\\\tau = 1/\\\\hat\\\\lambda, so Z_t = \\\\hat\\\\lambda \\\\tau_t - 1 under exponential reference.\",\n      \"variables\": [\n        {\"name\": \"t_now\", \"meaning\": \"current match clock time\", \"unit\": \"minutes\"},\n        {\"name\": \"t_last goal\", \"meaning\": \"timestamp of most recent goal by the team (or 0 at kick-off)\", \"unit\": \"minutes\"},\n        {\"name\": \"tau_t\", \"meaning\": \"goal drought: elapsed time since last goal\", \"unit\": \"minutes\"},\n        {\"name\": \"lambda_hat\", \"meaning\": \"estimated goal intensity per minute\", \"unit\": \"goals/minute\"},\n        {\"name\": \"Z_t\", \"meaning\": \"standardised drought anomaly\", \"unit\": \"dimensionless\"},\n        {\"name\": \"p_t\", \"meaning\": \"survival probability of drought of length tau_t\", \"unit\": \"dimensionless in [0,1]\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"lambda_hat\", \"role\": \"reference goal rate per team\", \"typical_range\": \"about 0.010–0.020 goals/min (≈1.3–1.6 goals per 90 min)\"},\n        {\"name\": \"mu_tau, sigma_tau\", \"role\": \"reference mean and sd of inter-goal time\", \"typical_range\": \"mean ≈ 50–100 min; sd ≈ mean under exponential\"},\n        {\"name\": \"half-time adjustment\", \"role\": \"optional exclusion or reset of clock across the break\", \"typical_range\": \"reset at 45' or count only playing time\"},\n        {\"name\": \"prior (Gamma)\", \"role\": \"conjugate prior on lambda if Bayesian\", \"typical_range\": \"shape ≈ 2–4, rate chosen to match prior mean rate\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Goals arrive as a point process; inter-goal times are approximately exponential (memoryless) within a match.\",\n        \"Rate lambda is approximately constant conditional on match covariates (strength, venue, state).\",\n        \"Drought is a right-censored quantity; the current gap is not yet terminated, so likelihood uses survival rather than density.\",\n        \"Independence between the two teams' processes conditional on the score path, unless modelled jointly.\",\n        \"Reference distribution is estimated from data disjoint from the match being scored (no look-ahead).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Record the time of the last goal for the team and the current clock, excluding stoppage handling as specified.\",\n        \"2. Compute the drought tau_t = t_now - t_last_goal.\",\n        \"3. Obtain the reference rate lambda_hat from a pre-specified reference (pre-match prior or historical average).\",\n        \"4. Compute the survival probability p_t = exp(-lambda_hat * tau_t).\",\n        \"5. Compute the standardised anomaly Z_t = (tau_t - mu_tau)/sigma_tau using the reference moments.\",\n        \"6. Map Z_t or p_t to a signal scale by a monotone function; flag when p_t falls below a chosen threshold alpha (e.g., 0.05).\"\n      ],\n      \"required_data\": [\n        \"Timestamped goal events for the team in the reference sample.\",\n        \"Current match clock and time of the team's last goal.\",\n        \"Pre-match or historical estimate of the goal rate.\"\n      ],\n      \"applicability_conditions\": [\n        \"Team must have a non-trivial reference sample to estimate lambda.\",\n        \"Clock must be consistent (playing time vs wall time explicitly defined).\",\n        \"Exponential approximation adequate; heavy-tail corrections required otherwise.\"\n      ],\n      \"edge_cases\": [\n        \"Zero goals so far: drought equals elapsed time from kick-off; handled by setting t_last = 0.\",\n        \"Very short reference sample: lambda_hat unstable; shrink toward league-wide mean.\",\n        \"Red cards or tactical shifts break constant-rate assumption; drought alone is then misleading.\",\n        \"Clock reset at half-time must be applied consistently to avoid spurious anomalies.\",\n        \"Own goals: attribution to team must be defined before computing tau.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"lambda_hat = 0.0140 goals/min (about 1.26 goals per 90 min); mu_tau = 1/lambda_hat = 71.4 min; sigma_tau = 71.4 min; current minute 60, last goal at minute 10.\",\n          \"steps\": \"tau_t = 60 - 10 = 50 min; p_t = exp(-0.0140*50) = exp(-0.70) = 0.497; Z_t = (50 - 71.4)/71.4 = -0.30.\",\n          \"expected\": \"Drought of 50 min is typical (p_t ≈ 0.50, Z_t ≈ -0.30); no anomaly flagged at alpha = 0.05.\"\n        },\n        {\n          \"setup\": \"Same rate; current minute 85, last goal at minute 10.\",\n          \"steps\": \"tau_t = 75 min; p_t = exp(-1.05) = 0.350; Z_t = (75 - 71.4)/71.4 = +0.05.\",\n          \"expected\": \"Still unremarkable under the exponential reference; drought is long but not anomalous relative to the rate.\"\n        }\n      ],\n      \"variants\": [\n        \"Survival-based p-value form p_t = exp(-lambda tau) (main exponential form).\",\n        \"Gamma renewal model with shape k > 1 giving non-memoryless hazard; replaces exponential survival with regularised incomplete gamma.\",\n        \"Hazard-based anomaly using instantaneous hazard h(tau) = lambda for exponential or time-varying lambda(t) (non-homogeneous Poisson).\",\n        \"Bayesian posterior predictive survival with Gamma prior on lambda yields a Lomax-type predictive tail.\"\n      ],\n      \"limitations\": [\n        \"Memoryless assumption is commonly violated; goal scoring is clustered and state-dependent.\",\n        \"Drought conflates team quality, game state and chance; it is not a causal measure.\",\n        \"Small-sample variance of lambda_hat propagates into Z_t; uncertainty should be reported.\",\n        \"Standardisation by exponential moments is a convention, not a derived law.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Poisson models for goals in association football\",\n          \"authors\": \"Maher, M. J.\",\n          \"year\": 1982,\n          \"doi\": \"10.1111/j.1467-9574.1982.tb00782.x\",\n          \"url\": \"https://doi.org/10.1111/j.1467-9574.1982.tb00782.x\"\n        },\n        {\n          \"title\": \"Dixon and Coles: Modelling association football scores and inefficiencies in the football betting market\",\n          \"authors\": \"Dixon, M. J. and Coles, S. G.\",\n          \"year\": 1997,\n          \"doi\": \"10.1111/1467-9876.00065\",\n          \"url\": \"https://doi.org/10.1111/1467-9876.00065\"\n        },\n        {\n          \"title\": \"Survival analysis (Kaplan–Meier and censoring framework)\",\n          \"authors\": \"Kaplan, E. L. and Meier, P.\",\n          \"year\": 1958,\n          \"doi\": \"10.1080/01621459.1958.10501452\",\n          \"url\": \"https://doi.org/10.1080/01621459.1958.10501452\"\n        }\n      ],\n      \"dependencies\": [\n        \"Poisson and non-homogeneous Poisson process theory\",\n        \"Exponential and Gamma survival distributions\",\n        \"Kaplan–Meier / right-censoring estimation\",\n        \"Maximum likelihood and Bayesian conjugate updating for rate parameters\"\n      ],\n      \"prematch_live_applicability\": \"LIVE\",\n      \"open_questions\": [\n        \"Whether a time-varying rate lambda(t) conditioned on score state improves calibration over constant lambda.\",\n        \"How to define the drought clock across stoppage and extra time consistently.\",\n        \"Whether a joint two-team process reduces bias versus independent per-team drought.\"\n      ],\n      \"classification_note\": \"Formula is a standard survival/z-score construction applied to goal inter-arrival times; the name 'Goal Drought Anomaly' is a descriptive label, not an attributed proprietary formula, and is treated here as an interpretive application of standard theory.\"\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "I82",
+        "formula_name": "Goal Drought Anomaly",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "Z_t^{(\\text{drought})} = \\frac{\\tau_t - \\hat{\\mu}_{\\tau}}{\\hat{\\sigma}_{\\tau}}, \\qquad \\tau_t = t_{\\text{now}} - t_{\\text{last goal}}, \\qquad \\hat{\\mu}_{\\tau} = \\mathbb{E}[\\tau]\\ \\text{(inter-goal time, reference distribution)}",
+        "derivation_latex": "Model the goal process for a team as a point process N(t) with intensity \\lambda(t). Under a homogeneous Poisson assumption the inter-arrival time T ~ Exp(\\lambda), with survival function P(T>s)=e^{-\\lambda s}. The 'drought' at live time t is the elapsed time since the last goal, \\tau_t = t - S_{N(t)}, which is a right-censored observation of T. The conditional survival probability of waiting at least \\tau_t given no event yet is P(T > \\tau_t) = e^{-\\lambda \\tau_t}, giving the anomaly p_t = e^{-\\hat\\lambda \\tau_t}. Standardising against the reference law yields Z_t as a z-score; the Gamma/Exp moment match gives \\hat\\mu_\\tau = 1/\\hat\\lambda, \\hat\\sigma_\\tau = 1/\\hat\\lambda, so Z_t = \\hat\\lambda \\tau_t - 1 under exponential reference.",
+        "variables": [
+          {
+            "name": "t_now",
+            "meaning": "current match clock time",
+            "unit": "minutes"
+          },
+          {
+            "name": "t_last goal",
+            "meaning": "timestamp of most recent goal by the team (or 0 at kick-off)",
+            "unit": "minutes"
+          },
+          {
+            "name": "tau_t",
+            "meaning": "goal drought: elapsed time since last goal",
+            "unit": "minutes"
+          },
+          {
+            "name": "lambda_hat",
+            "meaning": "estimated goal intensity per minute",
+            "unit": "goals/minute"
+          },
+          {
+            "name": "Z_t",
+            "meaning": "standardised drought anomaly",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "p_t",
+            "meaning": "survival probability of drought of length tau_t",
+            "unit": "dimensionless in [0,1]"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "lambda_hat",
+            "role": "reference goal rate per team",
+            "typical_range": "about 0.010–0.020 goals/min (≈1.3–1.6 goals per 90 min)"
+          },
+          {
+            "name": "mu_tau, sigma_tau",
+            "role": "reference mean and sd of inter-goal time",
+            "typical_range": "mean ≈ 50–100 min; sd ≈ mean under exponential"
+          },
+          {
+            "name": "half-time adjustment",
+            "role": "optional exclusion or reset of clock across the break",
+            "typical_range": "reset at 45' or count only playing time"
+          },
+          {
+            "name": "prior (Gamma)",
+            "role": "conjugate prior on lambda if Bayesian",
+            "typical_range": "shape ≈ 2–4, rate chosen to match prior mean rate"
+          }
+        ],
+        "statistical_assumptions": [
+          "Goals arrive as a point process; inter-goal times are approximately exponential (memoryless) within a match.",
+          "Rate lambda is approximately constant conditional on match covariates (strength, venue, state).",
+          "Drought is a right-censored quantity; the current gap is not yet terminated, so likelihood uses survival rather than density.",
+          "Independence between the two teams' processes conditional on the score path, unless modelled jointly.",
+          "Reference distribution is estimated from data disjoint from the match being scored (no look-ahead)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Record the time of the last goal for the team and the current clock, excluding stoppage handling as specified.",
+          "2. Compute the drought tau_t = t_now - t_last_goal.",
+          "3. Obtain the reference rate lambda_hat from a pre-specified reference (pre-match prior or historical average).",
+          "4. Compute the survival probability p_t = exp(-lambda_hat * tau_t).",
+          "5. Compute the standardised anomaly Z_t = (tau_t - mu_tau)/sigma_tau using the reference moments.",
+          "6. Map Z_t or p_t to a signal scale by a monotone function; flag when p_t falls below a chosen threshold alpha (e.g., 0.05)."
+        ],
+        "required_data": [
+          "Timestamped goal events for the team in the reference sample.",
+          "Current match clock and time of the team's last goal.",
+          "Pre-match or historical estimate of the goal rate."
+        ],
+        "applicability_conditions": [
+          "Team must have a non-trivial reference sample to estimate lambda.",
+          "Clock must be consistent (playing time vs wall time explicitly defined).",
+          "Exponential approximation adequate; heavy-tail corrections required otherwise."
+        ],
+        "edge_cases": [
+          "Zero goals so far: drought equals elapsed time from kick-off; handled by setting t_last = 0.",
+          "Very short reference sample: lambda_hat unstable; shrink toward league-wide mean.",
+          "Red cards or tactical shifts break constant-rate assumption; drought alone is then misleading.",
+          "Clock reset at half-time must be applied consistently to avoid spurious anomalies.",
+          "Own goals: attribution to team must be defined before computing tau."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "lambda_hat = 0.0140 goals/min (about 1.26 goals per 90 min); mu_tau = 1/lambda_hat = 71.4 min; sigma_tau = 71.4 min; current minute 60, last goal at minute 10.",
+            "steps": "tau_t = 60 - 10 = 50 min; p_t = exp(-0.0140*50) = exp(-0.70) = 0.497; Z_t = (50 - 71.4)/71.4 = -0.30.",
+            "expected": "Drought of 50 min is typical (p_t ≈ 0.50, Z_t ≈ -0.30); no anomaly flagged at alpha = 0.05."
+          },
+          {
+            "setup": "Same rate; current minute 85, last goal at minute 10.",
+            "steps": "tau_t = 75 min; p_t = exp(-1.05) = 0.350; Z_t = (75 - 71.4)/71.4 = +0.05.",
+            "expected": "Still unremarkable under the exponential reference; drought is long but not anomalous relative to the rate."
+          }
+        ],
+        "variants": [
+          "Survival-based p-value form p_t = exp(-lambda tau) (main exponential form).",
+          "Gamma renewal model with shape k > 1 giving non-memoryless hazard; replaces exponential survival with regularised incomplete gamma.",
+          "Hazard-based anomaly using instantaneous hazard h(tau) = lambda for exponential or time-varying lambda(t) (non-homogeneous Poisson).",
+          "Bayesian posterior predictive survival with Gamma prior on lambda yields a Lomax-type predictive tail."
+        ],
+        "limitations": [
+          "Memoryless assumption is commonly violated; goal scoring is clustered and state-dependent.",
+          "Drought conflates team quality, game state and chance; it is not a causal measure.",
+          "Small-sample variance of lambda_hat propagates into Z_t; uncertainty should be reported.",
+          "Standardisation by exponential moments is a convention, not a derived law."
+        ],
+        "sources": [
+          {
+            "title": "Poisson models for goals in association football",
+            "authors": "Maher, M. J.",
+            "year": 1982,
+            "doi": "10.1111/j.1467-9574.1982.tb00782.x",
+            "url": "https://doi.org/10.1111/j.1467-9574.1982.tb00782.x"
+          },
+          {
+            "title": "Dixon and Coles: Modelling association football scores and inefficiencies in the football betting market",
+            "authors": "Dixon, M. J. and Coles, S. G.",
+            "year": 1997,
+            "doi": "10.1111/1467-9876.00065",
+            "url": "https://doi.org/10.1111/1467-9876.00065"
+          },
+          {
+            "title": "Survival analysis (Kaplan–Meier and censoring framework)",
+            "authors": "Kaplan, E. L. and Meier, P.",
+            "year": 1958,
+            "doi": "10.1080/01621459.1958.10501452",
+            "url": "https://doi.org/10.1080/01621459.1958.10501452"
+          }
+        ],
+        "dependencies": [
+          "Poisson and non-homogeneous Poisson process theory",
+          "Exponential and Gamma survival distributions",
+          "Kaplan–Meier / right-censoring estimation",
+          "Maximum likelihood and Bayesian conjugate updating for rate parameters"
+        ],
+        "prematch_live_applicability": "LIVE",
+        "open_questions": [
+          "Whether a time-varying rate lambda(t) conditioned on score state improves calibration over constant lambda.",
+          "How to define the drought clock across stoppage and extra time consistently.",
+          "Whether a joint two-team process reduces bias versus independent per-team drought."
+        ],
+        "classification_note": "Formula is a standard survival/z-score construction applied to goal inter-arrival times; the name 'Goal Drought Anomaly' is a descriptive label, not an attributed proprietary formula, and is treated here as an interpretive application of standard theory."
+      }
+    ],
+    "provider_response_id": "gen-1796062526-8J71x6zlX3kge4VidxJY",
+    "provider_usage": {
+      "prompt_tokens": 1640,
+      "completion_tokens": 3420,
+      "total_tokens": 5060,
+      "cost": 0.001874,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.001874,
+        "upstream_inference_prompt_cost": 0.000164,
+        "upstream_inference_completions_cost": 0.00171
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1640,
+    "output": 3420,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00187400",
+  "cache_fingerprint": "c0735243514cc7a2530ecc2a37744735545df89ccca1bc3072c7bf210d4aa87d",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

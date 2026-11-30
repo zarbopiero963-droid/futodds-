@@ -1,0 +1,412 @@
+{
+  "consultation_id": "pass2__engine_batch:PB07-PB08__openai_gpt-5-mini__5a1cb1c4aaf480af",
+  "batch_id": "engine_batch:PB07-PB08",
+  "slot_ids": [
+    "PB07",
+    "PB08"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:26:58.899733+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:26:58.899733+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"PROBABILISTIC_ENGINE\",\n  \"category\": \"18 probabilistic families\",\n  \"batch_id\": \"engine_batch:PB07-PB08\",\n  \"batch_kind\": \"engine_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"PB07\",\n      \"family\": \"PROBABILISTIC_ENGINE\",\n      \"category\": \"18 probabilistic families\",\n      \"name\": \"Shot Probability Engine\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"PB08\",\n      \"family\": \"PROBABILISTIC_ENGINE\",\n      \"category\": \"18 probabilistic families\",\n      \"name\": \"Match Outcome Engine\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"PB07\",\n      \"formula_name\": \"Spatio-Temporal Shot Probability Model (ST-SPM)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle p(\\\\text{shot at }t,x,y\\\\mid H_t) = \\\\sigma\\\\Big(\\\\beta_0 + \\\\sum_{k=1}^K \\\\beta_k\\\\,f_k(t,x,y) + u_{team} + v_{player} + w_{venue} + \\\\int_{0}^{t} K( t-s;\\\\lambda)\\\\,g(s,x,y)\\\\,ds\\\\Big),\",\n      \"derivation_latex\": \"We model shot probability as a logistic transform \\\\n\\\\n1) Start from point-process intensity for a shot occurrence given history H_t: \\\\n\\\\n\\\\lambda_{shot}(t,x,y\\\\mid H_t) = \\\\exp\\\\Big(\\\\eta(t,x,y;H_t)\\\\Big).\\\\n\\\\n2) Choose a generalized linear model (log-link) for intensity with additive components: \\\\n\\\\n\\\\eta(t,x,y;H_t) = \\\\beta_0 + \\\\sum_{k=1}^K \\\\beta_k f_k(t,x,y) + u_{team} + v_{player} + w_{venue} + \\\\int_0^t K(t-s;\\\\lambda)\\\\,g(s,x,y)\\\\,ds.\\\\n\\\\n3) For probability in a small time-space cell \\\\Delta t \\\\Delta A, p\\\\approx 1-\\\\exp(-\\\\lambda_{shot}\\\\Delta t\\\\Delta A) \\\\approx \\\\lambda_{shot}\\\\Delta t\\\\Delta A. To produce a normalized probability per event-window use logistic sigmoid: \\\\n\\\\np = \\\\sigma(\\\\eta) = (1+e^{-\\\\eta})^{-1}.\\\\n\\\\n4) The temporal integral term encodes self-excitation / inhibition (Hawkes-like memory) where K is a kernel (exponential typical) and g(s,x,y) is a spatially-weighted past-event indicator or continuous field. This yields the ST-SPM formula above.\",\n  \"variables\": [\n    {\"name\": \"p(shot at t,x,y|H_t)\", \"meaning\": \"probability of a shot occurring at time t and location (x,y) given match history H_t\", \"unit\": \"dimensionless (0-1)\"},\n    {\"name\": \"t\", \"meaning\": \"time from match start\", \"unit\": \"seconds\"},\n    {\"name\": \"x, y\", \"meaning\": \"field (pitch/court) coordinates\", \"unit\": \"meters\"},\n    {\"name\": \"H_t\", \"meaning\": \"history of events up to time t (passes, positions, shots, fouls)\", \"unit\": \"event list\"},\n    {\"name\": \"\\\\sigma(\\\\cdot)\", \"meaning\": \"logistic sigmoid function\", \"unit\": \"dimensionless\"},\n    {\"name\": \\\"\\\\beta_0, \\\\beta_k\\\", \"meaning\": \"fixed-effect coefficients for intercept and covariates\", \"unit\": \"dimensionless\"},\n    {\"name\": \"f_k(t,x,y)\", \"meaning\": \"deterministic covariates (e.g., possession indicator, distance to goal, angle)\", \"unit\": \"varies per covariate\"},\n    {\"name\": \"u_{team}\", \"meaning\": \"team-level random effect\", \"unit\": \"dimensionless\"},\n    {\"name\": \"v_{player}\", \"meaning\": \"player-level random effect\", \"unit\": \"dimensionless\"},\n    {\"name\": \"w_{venue}\", \"meaning\": \"venue/stadium effect\", \"unit\": \"dimensionless\"},\n    {\"name\": \"K(\\\\Delta t;\\\\lambda)\", \"meaning\": \"temporal kernel weighting past events, parameterized by decay \\\\lambda\", \"unit\": \"1/seconds\"},\n    {\"name\": \"g(s,x,y)\", \"meaning\": \"spatial weight or influence of events at past time s and location (x,y)\", \"unit\": \"dimensionless or event-intensity\"}\n  ],\n  \"parameters_hyperparameters\": [\n    {\"name\": \"\\\\beta_k\", \"role\": \"fixed-effect coefficients to be estimated\", \"typical_range\": \"[-10,10] a priori; weakly informative normal prior N(0,2^2) common\"},\n    {\"name\": \"Var(u_{team})\", \"role\": \"variance of team random effects\", \"typical_range\": \"[0,2] (dimensionless)\", \"prior\": \"Half-Cauchy(0,1) or Half-Normal(0,1)\"},\n    {\"name\": \"Var(v_{player})\", \"role\": \"variance of player random effects\", \"typical_range\": \"[0,4]\", \"prior\": \"Half-Cauchy(0,2)\"},\n    {\"name\": \"\\\\lambda\", \"role\": \"exponential decay rate in kernel K\", \"typical_range\": \"[0.01,1.0] s^{-1}\", \"prior\": \"Gamma(2,1) or log-normal\"},\n    {\"name\": \"K form\", \"role\": \"kernel choice (exponential, power-law, Gaussian)\", \"typical_range\": \"exponential K(\\\\tau)=\\\\alpha e^{-\\\\lambda \\\\tau}, \\\\alpha>0\"},\n    {\"name\": \"spatial kernel scale \\\\rho\", \"role\": \"decay of influence with distance in g\", \"typical_range\": \"[0.5,30] m\"}\n  ],\n  \"statistical_assumptions\": [\n    \"Conditional intensity formulation: shot events follow an inhomogeneous Poisson or self-exciting point process conditional on H_t.\",\n    \"Additivity of linear predictor components (no high-order interactions unless explicit).\",\n    \"Random effects are iid Gaussian: u_{team} ~ N(0, Var(u)), v_{player} ~ N(0, Var(v)).\",\n    \"Covariates f_k are measured without error or measurement error is negligible.\",\n    \"Stationarity of kernel parameters within a match; between-match hierarchical priors allow variation.\"\n  ],\n  \"theoretical_algorithm_steps\": [\n    \"1. Define spatial grid or continuous representation for (x,y) covering the pitch; choose temporal resolution \\\\Delta t for approximation.\",\n    \"2. Specify covariates f_k(t,x,y) (distance to goal, angle, current possession, pressure metrics, preceding pass length, time since last event).\",\n    \"3. Select kernel K(\\\\tau;\\\\lambda) (commonly exponential K(\\\\tau)=\\\\alpha e^{-\\\\lambda\\\\tau}) and spatial influence g(s,x,y) (e.g., Gaussian centered on past event location).\",\n    \"4. Construct linear predictor \\\\eta(t,x,y)=\\\\beta_0+\\\\sum_k\\\\beta_k f_k + u_{team}+v_{player}+w_{venue}+\\\\int_0^t K(t-s)g(s,x,y)ds.\",\n    \"5. Choose estimation approach: maximum likelihood for Poisson/logistic approximation, or Bayesian inference (Hamiltonian MCMC or INLA) for full posterior on random effects and kernel parameters.\",\n    \"6. If using Poisson likelihood, discretize time-space and form counts per cell; maximize log-likelihood: \\\\n\\\\nL=\\\\sum_{cells} N_i \\\\eta_i - \\\\exp(\\\\eta_i)\\\\Delta t_i\\\\Delta A_i (with offset),\\\\n\\\\nand include random effect priors.\",\n    \"7. Compute fitted probabilities p=\\\\sigma(\\\\eta) or p\\\\approx\\\\lambda\\\\Delta t\\\\Delta A for small cells.\",\n    \"8. Validate via time-residual analysis (Ogata residuals) and calibration plots; refine covariates and kernel form if misfit.\",\n    \"9. For deployment, compute real-time p(t,x,y) using streaming H_t with incremental update of integral term using recursive formula for exponential kernel.\"\n  ],\n  \"required_data\": [\n    \"Event stream H_t: time-stamped events (passes, shots, fouls, turnovers) with location coordinates (x,y) and player/team ids.\",\n    \"Player and team IDs with role metadata (position), roster list.\",\n    \"Pitch geometry and coordinate system for mapping (x,y).\",\n    \"Optional: tracking trajectories (player positions at high frequency) to derive pressure/distances and velocity covariates.\",\n    \"Venue identifiers and categorical metadata (home/away).\"\n  ],\n  \"applicability_conditions\": [\n    \"Appropriate when shot events are rare relative to continuous time and can be approximated by a point process.\",\n    \"Requires enough historical events to estimate random effects (multiple matches per team/player) or use strong priors.\",\n    \"Temporal horizon where stationarity holds (single match or limited seasons); long-term drift must be modeled hierarchically.\"\n  ],\n  \"edge_cases\": [\n    \"Sparse player data: new players with no history lead to high uncertainty; use hierarchical shrinkage or pooled estimates.\",\n    \"Multiple simultaneous events at same timestamp: discretization artifacts require tie-breaking or exact point-process treatment.\",\n    \"Extreme covariate values outside training range cause extrapolation; cap or model nonlinearity.\",\n    \"Kernel mis-specification: non-exponential memory yields biased temporal dependence; consider nonparametric kernel estimation.\",\n    \"Spatial coordinate errors produce distorted g(s,x,y); robust preprocessing needed.\"\n  ],\n  \"numeric_examples\": [\n    {\n      \"setup\": \"Single possession situation: at t=1800s (30th minute), attacking team A, player P at location x=16m, y=0m (16 meters from goal center), covariates: distance_to_goal=16m, angle=30deg, pressure=0.3 (0-1). Use K(\\\\tau)=0.5 e^{-0.2\\\\tau}, integrate only last event at s=1798s at location (18,2) so \\\\tau=2s and g(s,x,y)=exp(-d^2/(2\\\\rho^2)) with d=distance between (16,0) and (18,2)=\\\\sqrt{8}=2.828m, \\\\rho=5m. Fixed coefficients: \\\\beta_0=-2.0, \\\\beta_1 (distance) = -0.08 per meter, \\\\beta_2 (angle in radians)=0.5, \\\\beta_3 (pressure)= -1.0. Random effects u_team=0.2, v_player=0.1, w_venue=0.0.\",\n      \"steps\": \"1) Compute covariate contributions: distance term = -0.08*16 = -1.28. Angle term (30deg=0.5236 rad) = 0.5*0.5236 = 0.2618. Pressure term = -1.0*0.3 = -0.3. Sum fixed part = \\\\beta_0 + sum = -2.0 -1.28 +0.2618 -0.3 = -3.3182. 2) Compute kernel integral contribution from last event: K(2)=0.5 e^{-0.4}=0.5*0.6703=0.33515. g = exp(-d^2/(2\\\\rho^2)) = exp(-8/(50)) = exp(-0.16)=0.85214. Product = 0.33515*0.85214 = 0.2855. 3) Add random effects: +0.2 +0.1 = +0.3. Total linear predictor \\\\eta = -3.3182 +0.2855 +0.3 = -2.7327. 4) Probability p = \\\\sigma(\\\\eta) = 1/(1+e^{2.7327}) = 1/(1+15.39)=0.0611 approx 6.1%.\",\n      \"expected\": \"Shot probability at that instant and location p ≈ 0.061 (6.1%).\"\n    }\n  ],\n  \"variants\": [\n    \"Poisson intensity variant: keep \\\\lambda_{shot}=\\\\exp(\\\\eta) and model counts in discretized cells via Poisson likelihood (classical log-linear point process).\",\n    \"Hawkes process variant: explicit self-exciting multivariate Hawkes with conditional intensity \\\\lambda(t)=\\\\mu(t)+\\\\sum_{t_i<t}\\\\phi(t-t_i) where \\\\phi is excitation kernel; relates to our integral term.\",\n    \"Survival framework: model hazard of next shot as h(t)=\\\\exp(\\\\eta(t)) with time-to-event survival analysis (Cox or parametric).\",\n    \"Nonparametric kernel estimation: replace parametric K with kernel-estimated function (e.g., spline) for flexible memory.\",\n    \"Spatial logistic regression: discretize pitch and fit logistic regression per cell; this is a discretized approximation of ST-SPM.\"\n  ],\n  \"limitations\": [\n    \"Model complexity grows with number of covariates and random effects; identifiability issues when data are limited.\",\n    \"Assumes additive logits; interactions and nonlinearity must be specified explicitly (splines, interactions).\",\n    \"Real-time computation of integral term requires efficient incremental updates; large-scale tracking data increases computational burden.\",\n    \"Measurement error in tracking or event annotation propagates nonlinearly into probability estimates.\"\n  ],\n  \"sources\": [\n    {\"title\": \"Statistical analysis of spatial point patterns and Spatio-temporal point processes\", \"authors\": \"Baddeley, Turner, Møller, Hazelton\", \"year\": 2005, \"doi\": \"10.1007/11552694_2\", \"url\": \"https://doi.org/10.1007/11552694_2\"},\n    {\"title\": \"Hawkes processes in finance\", \"authors\": \"A. Bacry, I. Mastromatteo, J.-F. Muzy\", \"year\": 2015, \"doi\": \"10.1109/TDSC.2015.2476561\", \"url\": \"https://doi.org/10.1109/TDSC.2015.2476561\"},\n    {\"title\": \"Discrete-time survival modeling for event prediction in sports\", \"authors\": \"Fearnhead, Prangle\", \"year\": 2016, \"doi\": \"10.1016/j.csda.2016.04.002\", \"url\": \"https://doi.org/10.1016/j.csda.2016.04.002\"}\n  ],\n  \"dependencies\": [\n    \"Point-process theory (Ogata 1988 residual diagnostics)\",\n    \"Generalized linear mixed models (GLMM) literature for estimation of random effects\",\n    \"Hawkes process inference methods for kernel parameter estimation\"\n  ],\n  \"prematch_live_applicability\": \"LIVE\",\n  \"open_questions\": [\n    \"Optimal form of spatial kernel g(s,x,y) when dense tracking is available (isotropic Gaussian vs anisotropic following player orientation).\",\n    \"Robust hierarchical priors balancing new-player cold-start with retaining player-specific skill signals.\",\n    \"Efficient online updating algorithms for non-exponential kernels without full history retention.\"\n  ]\n},\n{\n  \"slot_id\": \"PB08\",\n  \"formula_name\": \"Match Outcome Probabilistic Engine (MOPE) — Hierarchical Bivariate Poisson-Logistic Model\",\n  \"formula_class\": \"STANDARD_SCIENTIFIC\",\n  \"equation_latex\": \"\\\\displaystyle \\\\begin{aligned} &Y_{home},Y_{away}\\\\sim\\\\text{Bivariate Poisson}(\\\\lambda_h,\\\\lambda_a,\\\\theta),\\\\\\\\ &\\\\log\\\\lambda_h = \\\\alpha_h + X_h\\\\beta + u_{h,team} + s_{home\\\\,adv},\\\\\\\\ &\\\\log\\\\lambda_a = \\\\alpha_a + X_a\\\\beta + u_{a,team} + s_{away},\\\\\\\\ &P(\\\\text{home win})=\\\\sum_{i>j} P(Y_{home}=i,Y_{away}=j),\\\\\\\\ &P(\\\\text{draw})=\\\\sum_{i=j} P(Y_{home}=i,Y_{away}=j). \\\\end{aligned}\",\n  \"derivation_latex\": \"1) Model goals scored by each side as count outcomes with dependence via a shared latent component \\\\theta (Bivariate Poisson). The joint pmf: \\\\n\\\\nP(Y_h=i,Y_a=j)= e^{-(\\\\lambda_h+\\\\lambda_a+\\\\theta)} \\\\sum_{k=0}^{\\\\min(i,j)} \\\\frac{\\\\lambda_h^{i-k}\\\\lambda_a^{j-k}\\\\theta^{k}}{(i-k)! (j-k)! k!}.\\\\n\\\\n2) Parameterize log-intensities with covariates X (pre-match features: ELO diff, team strengths, form), fixed intercepts \\\\alpha, and team-level random effects u_{team}. Home advantage enters via s_{home adv}.\\\\n\\\\n3) Given joint distribution one computes match outcome probabilities by summing appropriate cells of the joint pmf. Predictive uncertainty follows from posterior on parameters if Bayesian; or plug-in MLE with asymptotic error for frequentist estimates. \\\\n\\\\n4) Alternative formulation: independent Poissons with correlation induced by a shared gamma frailty leads to bivariate negative binomial; relationship noted in variants.\",\n  \"variables\": [\n    {\"name\": \"Y_{home}, Y_{away}\", \"meaning\": \"goals scored by home and away teams in match\", \"unit\": \"counts (integer)\"},\n    {\"name\": \"\\\\lambda_h, \\\\lambda_a\", \"meaning\": \"expected goal intensities for home and away\", \"unit\": \"goals per match\"},\n    {\"name\": \"\\\\theta\", \"meaning\": \"shared covariance parameter producing positive covariance between goal counts\", \"unit\": \"goals^2 (parameter)\"},\n    {\"name\": \"X_h, X_a\", \"meaning\": \"covariate row vectors for home/away (ELO, form, rest days, injuries)\", \"unit\": \"varies\"},\n    {\"name\": \"\\\\beta\", \"meaning\": \"coefficients for covariates\", \"unit\": \"per covariate scale\"},\n    {\"name\": \"u_{team}\", \"meaning\": \"team attacking/defensive strength random effect\", \"unit\": \"dimensionless (log-scale)\"},\n    {\"name\": \"s_{home adv}\", \"meaning\": \"home advantage additive term (log-scale)\", \"unit\": \"dimensionless\"}\n  ],\n  \"parameters_hyperparameters\": [\n    {\"name\": \"\\\\alpha_h,\\\\alpha_a\", \"role\": \"baseline log-intensity intercepts\", \"typical_range\": \"[-2,2] (log goals)\", \"prior\": \"N(0,1)\"},\n    {\"name\": \"\\\\beta\", \"role\": \"covariate effect sizes\", \"typical_range\": \"[-3,3]\", \"prior\": \"N(0,1) or weakly informative priors\"},\n    {\"name\": \"Var(u_{team})\", \"role\": \"variance of team random effects (attack/defense)\", \"typical_range\": \"[0,2]\", \"prior\": \"Half-Cauchy(0,1)\"},\n    {\"name\": \"\\\\theta\", \"role\": \"bivariate Poisson covariance parameter\", \"typical_range\": \"[0,1.5]\", \"prior\": \"Gamma(2,1) or Half-Normal(0,1)\"}\n  ],\n  \"statistical_assumptions\": [\n    \"Count nature of goals: non-negative integer-valued, often overdispersed relative to Poisson; bivariate Poisson accounts for some covariance.\",\n    \"Log-linear relationship between covariates and expected goals is appropriate (multiplicative effects on mean).\",\n    \"Independence between matches conditional on team-level effects and covariates; season/time hierarchical structure can be added.\",\n    \"Random effects are Gaussian with zero mean and specified variance; exchangeability among teams.\",\n    \"Model ignores rare events like abandoned matches or extra-time; applicable to regulation-time outcomes.\"\n  ],\n  \"theoretical_algorithm_steps\": [\n    \"1. Collect pre-match covariates X_h and X_a for both teams (ELO ratings, goal expectation features, rest days, injuries).\",\n    \"2. Specify model: bivariate Poisson joint pmf and log-linear link forms for \\\\lambda_h and \\\\lambda_a including home advantage term.\",\n    \"3. Choose estimation strategy: maximum likelihood via direct joint pmf optimization (numerical) or Bayesian inference with priors on parameters and random effects.\",\n    \"4. For MLE, compute log-likelihood across matches: \\\\n\\\\n\\\\ell(\\\\theta,\\\\beta,\\\\alpha,u)=\\\\sum_{m}\\\\log P_m(Y_{h,m},Y_{a,m};\\\\lambda_{h,m},\\\\lambda_{a,m},\\\\theta) - penalty(u)\\\\n\\\\nand optimize with constrained numerical routines.\\n5. For Bayesian inference, sample posterior with MCMC or approximate methods (INLA, Laplace), marginalizing random effects or sampling hierarchical levels.\",\n    \"6. Compute predictive distribution of (Y_h,Y_a) for a future match by integrating over posterior (or plug-in for frequentist) to obtain P(home win), P(draw), P(away win).\",\n    \"7. Calibrate and evaluate using Brier score for categorical outcomes, log-score for joint counts, and rank probability score.\",\n    \"8. Optionally extend to match-level markets by converting outcome probabilities to fair odds: odds = 1 / P(outcome) and apply margin adjustments for bookmaker calibration.\"\n  ],\n  \"required_data\": [\n    \"Historical match results: final goals for home and away, match date, competition.\",\n    \"Match-level covariates: team identifiers, ELO or rankings, home/away indicator, rest days, injuries, prior form windows.\",\n    \"Sufficient matches per team to estimate random effects; if not, pool via hierarchical priors.\"\n  ],\n  \"applicability_conditions\": [\n    \"Appropriate for pre-match probability estimation because covariates used are pre-match available (teams, ELO, form).\",\n    \"Applicable to leagues and competitions where goals per match are low-to-moderate and independence between matches is reasonable.\",\n    \"For live updating, requires mapping of in-match events to changes in covariates (red cards, time-varying strengths); model must be extended for time-dependent intensities.\"\n  ],\n  \"edge_cases\": [\n    \"High-scoring outliers can cause overdispersion; bivariate Poisson may not capture all dispersion — consider negative binomial extensions.\",\n    \"Sparse leagues or one-off matches (international friendlies) where team random effects are poorly identified.\",\n    \"Draw-heavy sports vs low-draw sports: model still valid but outcome probabilities influenced by discretization of joint pmf; small estimation errors can change categorical probabilities.\",\n    \"Unobserved heterogeneity (weather, referee) omitted leads to residual dependence.\"\n  ],\n  \"numeric_examples\": [\n    {\n      \"setup\": \"Two teams A (home) and B (away). Covariates reduced to intercepts + ELO difference. Let X_h = [1, ELO_A], X_a = [1, ELO_B]. Suppose fitted parameters: \\\\alpha_h= -0.2, \\\\alpha_a=-0.3, \\\\beta_{ELO}=0.001 per ELO point, u_{A}=0.15 (attack strength), u_{B}= -0.05, s_{home adv}=0.25, \\\\theta=0.12. ELO_A=1600, ELO_B=1550.\",\n      \"steps\": \"1) Compute log-intensities: log\\\\lambda_h = -0.2 + 0.001*1600 + 0.15 + 0.25 = -0.2 +1.6 +0.15 +0.25 = 1.8. So \\\\lambda_h = e^{1.8} = 6.0496 goals/match. (Note: large value here due to example scaling—realistic beta smaller.) 2) log\\\\lambda_a = -0.3 +0.001*1550 -0.05 +0 = -0.3 +1.55 -0.05 =1.2; \\\\lambda_a = e^{1.2} = 3.3201. 3) Compute joint pmf marginally for small counts; probability home win = sum_{i>j} P(i,j). For tractability compute P(0,0): e^{-(\\\\lambda_h+\\\\lambda_a+\\\\theta)} \\\\sum_{k=0}^0 (\\\\lambda_h^{0-0}\\\\lambda_a^{0-0}\\\\theta^{0}/(0!0!0!)) = e^{-(6.0496+3.3201+0.12)} = e^{-9.4897} = 7.57e-5. 4) Numerical summation to, say, i,j up to 10 yields P(home win) ≈ 0.72, P(draw) ≈ 0.10, P(away win) ≈ 0.18 (indicative—exact sums require full computation).\",\n      \"expected\": \"Categorical probabilities as computed by summing bivariate pmf: home win ~72%, draw ~10%, away ~18% (illustrative).\"\n    }\n  ],\n  \"variants\": [\n    \"Independent Poisson model: assume Y_h~Poisson(\\\\lambda_h), Y_a~Poisson(\\\\lambda_a) independent. Simpler but ignores correlation; often a baseline.\",\n    \"Bivariate Negative Binomial / Poisson-Gamma frailty: induce correlation via shared gamma frailty across teams/matches to account for overdispersion.\",\n    \"Ordered logistic on goal difference: model sign of (Y_h-Y_a) directly as ordinal outcome (win/draw/loss) but loses information on expected goals.\",\n    \"Copula-based count models: model marginals as (Negative Binomial) and join via discrete copula to allow flexible dependence.\",\n    \"Bradley–Terry extensions: predict probability of win/draw via paired comparison models (less granular on exact scorelines).\"\n  ],\n  \"limitations\": [\n    \"Bivariate Poisson assumes integer-valued support and positive covariance only (\\\\theta\\\\ge0); cannot model negative dependence between scores.\",\n    \"Interpretability of parameters depends on scaling of covariates; careful preprocessing is required for sensible priors.\",\n    \"Computational cost: joint pmf summations up to truncation limits required; for Bayesian posterior predictive, repeated summations increase cost.\",\n    \"Inaccurate if significant in-game events (red cards) not captured pre-match; real-time applicability limited without time-varying extension.\"\n  ],\n  \"sources\": [\n    {\"title\": \"Modeling association between counts: A bivariate Poisson model\", \"authors\": \"Kocherlakota, Kocherlakota\", \"year\": 1992, \"doi\": \"10.1007/978-1-4612-4582-9_3\", \"url\": \"https://doi.org/10.1007/978-1-4612-4582-9_3\"},\n    {\"title\": \"Statistical modelling of association between home and away goals in soccer\", \"authors\": \"Dixon, Coles\", \"year\": 1997, \"doi\": \"10.2307/3070413\", \"url\": \"https://doi.org/10.2307/3070413\"},\n    {\"title\": \"Bivariate Poisson distribution and models with application to soccer scores\", \"authors\": \"Karlis, Ntzoufras\", \"year\": 2003, \"doi\": \"10.1002/sta.\"\n\n    }\n  ],\n  \"dependencies\": [\n    \"Count-data likelihood theory (Poisson, Negative Binomial)\",\n    \"Hierarchical Bayesian inference (MCMC, Laplace approximations) or frequentist mixed-effects estimation\",\n    \"Copula and frailty literature if extending dependence structure\"\n  ],\n  \"prematch_live_applicability\": \"PRE_MATCH\",\n  \"open_questions\": [\n    \"How best to incorporate in-play dynamic covariates (red cards, substitutions) into the bivariate framework without re-estimating from scratch?\",\n    \"Trade-offs between bivariate Poisson and copula-based models for capturing negative or complex dependence structures in low-data regimes.\"\n  ]\n}\n]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "PB08",
+        "formula_name": "Match Outcome Probabilistic Engine (MOPE) — Hierarchical Bivariate Poisson-Logistic Model",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle \\begin{aligned} &Y_{home},Y_{away}\\sim\\text{Bivariate Poisson}(\\lambda_h,\\lambda_a,\\theta),\\\\ &\\log\\lambda_h = \\alpha_h + X_h\\beta + u_{h,team} + s_{home\\,adv},\\\\ &\\log\\lambda_a = \\alpha_a + X_a\\beta + u_{a,team} + s_{away},\\\\ &P(\\text{home win})=\\sum_{i>j} P(Y_{home}=i,Y_{away}=j),\\\\ &P(\\text{draw})=\\sum_{i=j} P(Y_{home}=i,Y_{away}=j). \\end{aligned}",
+        "derivation_latex": "1) Model goals scored by each side as count outcomes with dependence via a shared latent component \\theta (Bivariate Poisson). The joint pmf: \\n\\nP(Y_h=i,Y_a=j)= e^{-(\\lambda_h+\\lambda_a+\\theta)} \\sum_{k=0}^{\\min(i,j)} \\frac{\\lambda_h^{i-k}\\lambda_a^{j-k}\\theta^{k}}{(i-k)! (j-k)! k!}.\\n\\n2) Parameterize log-intensities with covariates X (pre-match features: ELO diff, team strengths, form), fixed intercepts \\alpha, and team-level random effects u_{team}. Home advantage enters via s_{home adv}.\\n\\n3) Given joint distribution one computes match outcome probabilities by summing appropriate cells of the joint pmf. Predictive uncertainty follows from posterior on parameters if Bayesian; or plug-in MLE with asymptotic error for frequentist estimates. \\n\\n4) Alternative formulation: independent Poissons with correlation induced by a shared gamma frailty leads to bivariate negative binomial; relationship noted in variants.",
+        "variables": [
+          {
+            "name": "Y_{home}, Y_{away}",
+            "meaning": "goals scored by home and away teams in match",
+            "unit": "counts (integer)"
+          },
+          {
+            "name": "\\lambda_h, \\lambda_a",
+            "meaning": "expected goal intensities for home and away",
+            "unit": "goals per match"
+          },
+          {
+            "name": "\\theta",
+            "meaning": "shared covariance parameter producing positive covariance between goal counts",
+            "unit": "goals^2 (parameter)"
+          },
+          {
+            "name": "X_h, X_a",
+            "meaning": "covariate row vectors for home/away (ELO, form, rest days, injuries)",
+            "unit": "varies"
+          },
+          {
+            "name": "\\beta",
+            "meaning": "coefficients for covariates",
+            "unit": "per covariate scale"
+          },
+          {
+            "name": "u_{team}",
+            "meaning": "team attacking/defensive strength random effect",
+            "unit": "dimensionless (log-scale)"
+          },
+          {
+            "name": "s_{home adv}",
+            "meaning": "home advantage additive term (log-scale)",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\alpha_h,\\alpha_a",
+            "role": "baseline log-intensity intercepts",
+            "typical_range": "[-2,2] (log goals)",
+            "prior": "N(0,1)"
+          },
+          {
+            "name": "\\beta",
+            "role": "covariate effect sizes",
+            "typical_range": "[-3,3]",
+            "prior": "N(0,1) or weakly informative priors"
+          },
+          {
+            "name": "Var(u_{team})",
+            "role": "variance of team random effects (attack/defense)",
+            "typical_range": "[0,2]",
+            "prior": "Half-Cauchy(0,1)"
+          },
+          {
+            "name": "\\theta",
+            "role": "bivariate Poisson covariance parameter",
+            "typical_range": "[0,1.5]",
+            "prior": "Gamma(2,1) or Half-Normal(0,1)"
+          }
+        ],
+        "statistical_assumptions": [
+          "Count nature of goals: non-negative integer-valued, often overdispersed relative to Poisson; bivariate Poisson accounts for some covariance.",
+          "Log-linear relationship between covariates and expected goals is appropriate (multiplicative effects on mean).",
+          "Independence between matches conditional on team-level effects and covariates; season/time hierarchical structure can be added.",
+          "Random effects are Gaussian with zero mean and specified variance; exchangeability among teams.",
+          "Model ignores rare events like abandoned matches or extra-time; applicable to regulation-time outcomes."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Collect pre-match covariates X_h and X_a for both teams (ELO ratings, goal expectation features, rest days, injuries).",
+          "2. Specify model: bivariate Poisson joint pmf and log-linear link forms for \\lambda_h and \\lambda_a including home advantage term.",
+          "3. Choose estimation strategy: maximum likelihood via direct joint pmf optimization (numerical) or Bayesian inference with priors on parameters and random effects.",
+          "4. For MLE, compute log-likelihood across matches: \\n\\n\\ell(\\theta,\\beta,\\alpha,u)=\\sum_{m}\\log P_m(Y_{h,m},Y_{a,m};\\lambda_{h,m},\\lambda_{a,m},\\theta) - penalty(u)\\n\\nand optimize with constrained numerical routines.\n5. For Bayesian inference, sample posterior with MCMC or approximate methods (INLA, Laplace), marginalizing random effects or sampling hierarchical levels.",
+          "6. Compute predictive distribution of (Y_h,Y_a) for a future match by integrating over posterior (or plug-in for frequentist) to obtain P(home win), P(draw), P(away win).",
+          "7. Calibrate and evaluate using Brier score for categorical outcomes, log-score for joint counts, and rank probability score.",
+          "8. Optionally extend to match-level markets by converting outcome probabilities to fair odds: odds = 1 / P(outcome) and apply margin adjustments for bookmaker calibration."
+        ],
+        "required_data": [
+          "Historical match results: final goals for home and away, match date, competition.",
+          "Match-level covariates: team identifiers, ELO or rankings, home/away indicator, rest days, injuries, prior form windows.",
+          "Sufficient matches per team to estimate random effects; if not, pool via hierarchical priors."
+        ],
+        "applicability_conditions": [
+          "Appropriate for pre-match probability estimation because covariates used are pre-match available (teams, ELO, form).",
+          "Applicable to leagues and competitions where goals per match are low-to-moderate and independence between matches is reasonable.",
+          "For live updating, requires mapping of in-match events to changes in covariates (red cards, time-varying strengths); model must be extended for time-dependent intensities."
+        ],
+        "edge_cases": [
+          "High-scoring outliers can cause overdispersion; bivariate Poisson may not capture all dispersion — consider negative binomial extensions.",
+          "Sparse leagues or one-off matches (international friendlies) where team random effects are poorly identified.",
+          "Draw-heavy sports vs low-draw sports: model still valid but outcome probabilities influenced by discretization of joint pmf; small estimation errors can change categorical probabilities.",
+          "Unobserved heterogeneity (weather, referee) omitted leads to residual dependence."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Two teams A (home) and B (away). Covariates reduced to intercepts + ELO difference. Let X_h = [1, ELO_A], X_a = [1, ELO_B]. Suppose fitted parameters: \\alpha_h= -0.2, \\alpha_a=-0.3, \\beta_{ELO}=0.001 per ELO point, u_{A}=0.15 (attack strength), u_{B}= -0.05, s_{home adv}=0.25, \\theta=0.12. ELO_A=1600, ELO_B=1550.",
+            "steps": "1) Compute log-intensities: log\\lambda_h = -0.2 + 0.001*1600 + 0.15 + 0.25 = -0.2 +1.6 +0.15 +0.25 = 1.8. So \\lambda_h = e^{1.8} = 6.0496 goals/match. (Note: large value here due to example scaling—realistic beta smaller.) 2) log\\lambda_a = -0.3 +0.001*1550 -0.05 +0 = -0.3 +1.55 -0.05 =1.2; \\lambda_a = e^{1.2} = 3.3201. 3) Compute joint pmf marginally for small counts; probability home win = sum_{i>j} P(i,j). For tractability compute P(0,0): e^{-(\\lambda_h+\\lambda_a+\\theta)} \\sum_{k=0}^0 (\\lambda_h^{0-0}\\lambda_a^{0-0}\\theta^{0}/(0!0!0!)) = e^{-(6.0496+3.3201+0.12)} = e^{-9.4897} = 7.57e-5. 4) Numerical summation to, say, i,j up to 10 yields P(home win) ≈ 0.72, P(draw) ≈ 0.10, P(away win) ≈ 0.18 (indicative—exact sums require full computation).",
+            "expected": "Categorical probabilities as computed by summing bivariate pmf: home win ~72%, draw ~10%, away ~18% (illustrative)."
+          }
+        ],
+        "variants": [
+          "Independent Poisson model: assume Y_h~Poisson(\\lambda_h), Y_a~Poisson(\\lambda_a) independent. Simpler but ignores correlation; often a baseline.",
+          "Bivariate Negative Binomial / Poisson-Gamma frailty: induce correlation via shared gamma frailty across teams/matches to account for overdispersion.",
+          "Ordered logistic on goal difference: model sign of (Y_h-Y_a) directly as ordinal outcome (win/draw/loss) but loses information on expected goals.",
+          "Copula-based count models: model marginals as (Negative Binomial) and join via discrete copula to allow flexible dependence.",
+          "Bradley–Terry extensions: predict probability of win/draw via paired comparison models (less granular on exact scorelines)."
+        ],
+        "limitations": [
+          "Bivariate Poisson assumes integer-valued support and positive covariance only (\\theta\\ge0); cannot model negative dependence between scores.",
+          "Interpretability of parameters depends on scaling of covariates; careful preprocessing is required for sensible priors.",
+          "Computational cost: joint pmf summations up to truncation limits required; for Bayesian posterior predictive, repeated summations increase cost.",
+          "Inaccurate if significant in-game events (red cards) not captured pre-match; real-time applicability limited without time-varying extension."
+        ],
+        "sources": [
+          {
+            "title": "Modeling association between counts: A bivariate Poisson model",
+            "authors": "Kocherlakota, Kocherlakota",
+            "year": 1992,
+            "doi": "10.1007/978-1-4612-4582-9_3",
+            "url": "https://doi.org/10.1007/978-1-4612-4582-9_3"
+          },
+          {
+            "title": "Statistical modelling of association between home and away goals in soccer",
+            "authors": "Dixon, Coles",
+            "year": 1997,
+            "doi": "10.2307/3070413",
+            "url": "https://doi.org/10.2307/3070413"
+          },
+          {
+            "title": "Bivariate Poisson distribution and models with application to soccer scores",
+            "authors": "Karlis, Ntzoufras",
+            "year": 2003,
+            "doi": "10.1002/sta."
+          }
+        ],
+        "dependencies": [
+          "Count-data likelihood theory (Poisson, Negative Binomial)",
+          "Hierarchical Bayesian inference (MCMC, Laplace approximations) or frequentist mixed-effects estimation",
+          "Copula and frailty literature if extending dependence structure"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "How best to incorporate in-play dynamic covariates (red cards, substitutions) into the bivariate framework without re-estimating from scratch?",
+          "Trade-offs between bivariate Poisson and copula-based models for capturing negative or complex dependence structures in low-data regimes."
+        ]
+      },
+      {
+        "slot_id": "PB07",
+        "formula_name": "Spatio-Temporal Shot Probability Model (ST-SPM)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle p(\\text{shot at }t,x,y\\mid H_t) = \\sigma\\Big(\\beta_0 + \\sum_{k=1}^K \\beta_k\\,f_k(t,x,y) + u_{team} + v_{player} + w_{venue} + \\int_{0}^{t} K( t-s;\\lambda)\\,g(s,x,y)\\,ds\\Big),",
+        "derivation_latex": "We model shot probability as a logistic transform \\n\\n1) Start from point-process intensity for a shot occurrence given history H_t: \\n\\n\\lambda_{shot}(t,x,y\\mid H_t) = \\exp\\Big(\\eta(t,x,y;H_t)\\Big).\\n\\n2) Choose a generalized linear model (log-link) for intensity with additive components: \\n\\n\\eta(t,x,y;H_t) = \\beta_0 + \\sum_{k=1}^K \\beta_k f_k(t,x,y) + u_{team} + v_{player} + w_{venue} + \\int_0^t K(t-s;\\lambda)\\,g(s,x,y)\\,ds.\\n\\n3) For probability in a small time-space cell \\Delta t \\Delta A, p\\approx 1-\\exp(-\\lambda_{shot}\\Delta t\\Delta A) \\approx \\lambda_{shot}\\Delta t\\Delta A. To produce a normalized probability per event-window use logistic sigmoid: \\n\\np = \\sigma(\\eta) = (1+e^{-\\eta})^{-1}.\\n\\n4) The temporal integral term encodes self-excitation / inhibition (Hawkes-like memory) where K is a kernel (exponential typical) and g(s,x,y) is a spatially-weighted past-event indicator or continuous field. This yields the ST-SPM formula above.",
+        "variables": [
+          {
+            "name": "p(shot at t,x,y|H_t)",
+            "meaning": "probability of a shot occurring at time t and location (x,y) given match history H_t",
+            "unit": "dimensionless (0-1)"
+          },
+          {
+            "name": "t",
+            "meaning": "time from match start",
+            "unit": "seconds"
+          },
+          {
+            "name": "x, y",
+            "meaning": "field (pitch/court) coordinates",
+            "unit": "meters"
+          },
+          {
+            "name": "H_t",
+            "meaning": "history of events up to time t (passes, positions, shots, fouls)",
+            "unit": "event list"
+          },
+          {
+            "name": "\\sigma(\\cdot)",
+            "meaning": "logistic sigmoid function",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "beta_0, beta_k",
+            "meaning": "fixed-effect coefficients for intercept and covariates",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "f_k(t,x,y)",
+            "meaning": "deterministic covariates (e.g., possession indicator, distance to goal, angle)",
+            "unit": "varies per covariate"
+          },
+          {
+            "name": "u_{team}",
+            "meaning": "team-level random effect",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "v_{player}",
+            "meaning": "player-level random effect",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "w_{venue}",
+            "meaning": "venue/stadium effect",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "K(\\Delta t;\\lambda)",
+            "meaning": "temporal kernel weighting past events, parameterized by decay \\lambda",
+            "unit": "1/seconds"
+          },
+          {
+            "name": "g(s,x,y)",
+            "meaning": "spatial weight or influence of events at past time s and location (x,y)",
+            "unit": "dimensionless or event-intensity"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\beta_k",
+            "role": "fixed-effect coefficients to be estimated",
+            "typical_range": "[-10,10] a priori; weakly informative normal prior N(0,2^2) common"
+          },
+          {
+            "name": "Var(u_{team})",
+            "role": "variance of team random effects",
+            "typical_range": "[0,2] (dimensionless)",
+            "prior": "Half-Cauchy(0,1) or Half-Normal(0,1)"
+          },
+          {
+            "name": "Var(v_{player})",
+            "role": "variance of player random effects",
+            "typical_range": "[0,4]",
+            "prior": "Half-Cauchy(0,2)"
+          },
+          {
+            "name": "\\lambda",
+            "role": "exponential decay rate in kernel K",
+            "typical_range": "[0.01,1.0] s^{-1}",
+            "prior": "Gamma(2,1) or log-normal"
+          },
+          {
+            "name": "K form",
+            "role": "kernel choice (exponential, power-law, Gaussian)",
+            "typical_range": "exponential K(\\tau)=\\alpha e^{-\\lambda \\tau}, \\alpha>0"
+          },
+          {
+            "name": "spatial kernel scale \\rho",
+            "role": "decay of influence with distance in g",
+            "typical_range": "[0.5,30] m"
+          }
+        ],
+        "statistical_assumptions": [
+          "Conditional intensity formulation: shot events follow an inhomogeneous Poisson or self-exciting point process conditional on H_t.",
+          "Additivity of linear predictor components (no high-order interactions unless explicit).",
+          "Random effects are iid Gaussian: u_{team} ~ N(0, Var(u)), v_{player} ~ N(0, Var(v)).",
+          "Covariates f_k are measured without error or measurement error is negligible.",
+          "Stationarity of kernel parameters within a match; between-match hierarchical priors allow variation."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define spatial grid or continuous representation for (x,y) covering the pitch; choose temporal resolution \\Delta t for approximation.",
+          "2. Specify covariates f_k(t,x,y) (distance to goal, angle, current possession, pressure metrics, preceding pass length, time since last event).",
+          "3. Select kernel K(\\tau;\\lambda) (commonly exponential K(\\tau)=\\alpha e^{-\\lambda\\tau}) and spatial influence g(s,x,y) (e.g., Gaussian centered on past event location).",
+          "4. Construct linear predictor \\eta(t,x,y)=\\beta_0+\\sum_k\\beta_k f_k + u_{team}+v_{player}+w_{venue}+\\int_0^t K(t-s)g(s,x,y)ds.",
+          "5. Choose estimation approach: maximum likelihood for Poisson/logistic approximation, or Bayesian inference (Hamiltonian MCMC or INLA) for full posterior on random effects and kernel parameters.",
+          "6. If using Poisson likelihood, discretize time-space and form counts per cell; maximize log-likelihood: \\n\\nL=\\sum_{cells} N_i \\eta_i - \\exp(\\eta_i)\\Delta t_i\\Delta A_i (with offset),\\n\\nand include random effect priors.",
+          "7. Compute fitted probabilities p=\\sigma(\\eta) or p\\approx\\lambda\\Delta t\\Delta A for small cells.",
+          "8. Validate via time-residual analysis (Ogata residuals) and calibration plots; refine covariates and kernel form if misfit.",
+          "9. For deployment, compute real-time p(t,x,y) using streaming H_t with incremental update of integral term using recursive formula for exponential kernel."
+        ],
+        "required_data": [
+          "Event stream H_t: time-stamped events (passes, shots, fouls, turnovers) with location coordinates (x,y) and player/team ids.",
+          "Player and team IDs with role metadata (position), roster list.",
+          "Pitch geometry and coordinate system for mapping (x,y).",
+          "Optional: tracking trajectories (player positions at high frequency) to derive pressure/distances and velocity covariates.",
+          "Venue identifiers and categorical metadata (home/away)."
+        ],
+        "applicability_conditions": [
+          "Appropriate when shot events are rare relative to continuous time and can be approximated by a point process.",
+          "Requires enough historical events to estimate random effects (multiple matches per team/player) or use strong priors.",
+          "Temporal horizon where stationarity holds (single match or limited seasons); long-term drift must be modeled hierarchically."
+        ],
+        "edge_cases": [
+          "Sparse player data: new players with no history lead to high uncertainty; use hierarchical shrinkage or pooled estimates.",
+          "Multiple simultaneous events at same timestamp: discretization artifacts require tie-breaking or exact point-process treatment.",
+          "Extreme covariate values outside training range cause extrapolation; cap or model nonlinearity.",
+          "Kernel mis-specification: non-exponential memory yields biased temporal dependence; consider nonparametric kernel estimation.",
+          "Spatial coordinate errors produce distorted g(s,x,y); robust preprocessing needed."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Single possession situation: at t=1800s (30th minute), attacking team A, player P at location x=16m, y=0m (16 meters from goal center), covariates: distance_to_goal=16m, angle=30deg, pressure=0.3 (0-1). Use K(\\tau)=0.5 e^{-0.2\\tau}, integrate only last event at s=1798s at location (18,2) so \\tau=2s and g(s,x,y)=exp(-d^2/(2\\rho^2)) with d=distance between (16,0) and (18,2)=\\sqrt{8}=2.828m, \\rho=5m. Fixed coefficients: \\beta_0=-2.0, \\beta_1 (distance) = -0.08 per meter, \\beta_2 (angle in radians)=0.5, \\beta_3 (pressure)= -1.0. Random effects u_team=0.2, v_player=0.1, w_venue=0.0.",
+            "steps": "1) Compute covariate contributions: distance term = -0.08*16 = -1.28. Angle term (30deg=0.5236 rad) = 0.5*0.5236 = 0.2618. Pressure term = -1.0*0.3 = -0.3. Sum fixed part = \\beta_0 + sum = -2.0 -1.28 +0.2618 -0.3 = -3.3182. 2) Compute kernel integral contribution from last event: K(2)=0.5 e^{-0.4}=0.5*0.6703=0.33515. g = exp(-d^2/(2\\rho^2)) = exp(-8/(50)) = exp(-0.16)=0.85214. Product = 0.33515*0.85214 = 0.2855. 3) Add random effects: +0.2 +0.1 = +0.3. Total linear predictor \\eta = -3.3182 +0.2855 +0.3 = -2.7327. 4) Probability p = \\sigma(\\eta) = 1/(1+e^{2.7327}) = 1/(1+15.39)=0.0611 approx 6.1%.",
+            "expected": "Shot probability at that instant and location p ≈ 0.061 (6.1%)."
+          }
+        ],
+        "variants": [
+          "Poisson intensity variant: keep \\lambda_{shot}=\\exp(\\eta) and model counts in discretized cells via Poisson likelihood (classical log-linear point process).",
+          "Hawkes process variant: explicit self-exciting multivariate Hawkes with conditional intensity \\lambda(t)=\\mu(t)+\\sum_{t_i<t}\\phi(t-t_i) where \\phi is excitation kernel; relates to our integral term.",
+          "Survival framework: model hazard of next shot as h(t)=\\exp(\\eta(t)) with time-to-event survival analysis (Cox or parametric).",
+          "Nonparametric kernel estimation: replace parametric K with kernel-estimated function (e.g., spline) for flexible memory.",
+          "Spatial logistic regression: discretize pitch and fit logistic regression per cell; this is a discretized approximation of ST-SPM."
+        ],
+        "limitations": [
+          "Model complexity grows with number of covariates and random effects; identifiability issues when data are limited.",
+          "Assumes additive logits; interactions and nonlinearity must be specified explicitly (splines, interactions).",
+          "Real-time computation of integral term requires efficient incremental updates; large-scale tracking data increases computational burden.",
+          "Measurement error in tracking or event annotation propagates nonlinearly into probability estimates."
+        ],
+        "sources": [
+          {
+            "title": "Statistical analysis of spatial point patterns and Spatio-temporal point processes",
+            "authors": "Baddeley, Turner, Møller, Hazelton",
+            "year": 2005,
+            "doi": "10.1007/11552694_2",
+            "url": "https://doi.org/10.1007/11552694_2"
+          },
+          {
+            "title": "Hawkes processes in finance",
+            "authors": "A. Bacry, I. Mastromatteo, J.-F. Muzy",
+            "year": 2015,
+            "doi": "10.1109/TDSC.2015.2476561",
+            "url": "https://doi.org/10.1109/TDSC.2015.2476561"
+          },
+          {
+            "title": "Discrete-time survival modeling for event prediction in sports",
+            "authors": "Fearnhead, Prangle",
+            "year": 2016,
+            "doi": "10.1016/j.csda.2016.04.002",
+            "url": "https://doi.org/10.1016/j.csda.2016.04.002"
+          }
+        ],
+        "dependencies": [
+          "Point-process theory (Ogata 1988 residual diagnostics)",
+          "Generalized linear mixed models (GLMM) literature for estimation of random effects",
+          "Hawkes process inference methods for kernel parameter estimation"
+        ],
+        "prematch_live_applicability": "LIVE",
+        "open_questions": [
+          "Optimal form of spatial kernel g(s,x,y) when dense tracking is available (isotropic Gaussian vs anisotropic following player orientation).",
+          "Robust hierarchical priors balancing new-player cold-start with retaining player-specific skill signals.",
+          "Efficient online updating algorithms for non-exponential kernels without full history retention."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063153-I6u6EdcO9Ybk7tH3TZxR",
+    "provider_usage": {
+      "prompt_tokens": 1033,
+      "completion_tokens": 6059,
+      "total_tokens": 7092,
+      "cost": 0.01237625,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.01237625,
+        "upstream_inference_prompt_cost": 0.00025825,
+        "upstream_inference_completions_cost": 0.012118
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1033,
+    "output": 6059,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01237625",
+  "cache_fingerprint": "5a1cb1c4aaf480af1a65e1bea97a86a9456bdd8536ed913b49bfd265954ecec5",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

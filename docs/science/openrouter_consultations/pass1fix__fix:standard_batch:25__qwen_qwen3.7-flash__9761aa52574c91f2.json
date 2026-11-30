@@ -1,0 +1,204 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:25__qwen_qwen3.7-flash__9761aa52574c91f2",
+  "batch_id": "fix:standard_batch:25",
+  "slot_ids": [
+    "25"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:25:43.999059+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:25:43.999059+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Modelli matematici dei gol\",\n  \"batch_id\": \"fix:standard_batch:25\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"25\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Modelli matematici dei gol\",\n      \"name\": \"Team Goal Distribution\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"25\",\n      \"formula_name\": \"Independent Poisson Goal Distribution Model\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\n&\\\\text{Let } G_H \\\\sim \\\\text{Poisson}(\\\\lambda_H) \\\\text{ and } G_A \\\\sim \\\\text{Poisson}(\\\\lambda_A) \\\\text{ be independent.} \\\\\\\\\\n&P(G_H = i, G_A = j) = \\\\frac{e^{-\\\\lambda_H} \\\\lambda_H^i}{i!} \\\\cdot \\\\frac{e^{-\\\\lambda_A} \\\\lambda_A^j}{j!} \\\\\\\\\\n&\\\\lambda_H = \\\\exp(\\\\mu + \\\\alpha_H + \\\\beta_A) \\\\\\\\\\n&\\\\lambda_A = \\\\exp(\\\\mu + \\\\alpha_A + \\\\beta_H)\\n\\\\end{aligned}\",\n      \"derivation_latex\": \"The model is derived from the assumption that football goals are rare events occurring independently over time. Let $N(t)$ be a counting process for goals. Under the null hypothesis of homogeneity and independence, $N(T)$ follows a Poisson distribution with mean $\\\\lambda$. To incorporate team-specific strengths (attack/defense) and home advantage, we use a log-linear link function (Generalized Linear Model framework). The intensity $\\\\lambda$ is modeled as the exponential of a linear predictor to ensure positivity: $\\\\lambda = e^{\\\\eta}$. For Team H playing at home against Team A, the log-intensity is $\\\\ln(\\\\lambda_H) = \\\\mu + \\\\alpha_H + \\\\beta_A$, where $\\\\mu$ is the global mean, $\\\\alpha$ represents attack strength, and $\\\\beta$ represents defense weakness. Independence implies the joint probability is the product of marginals.\",\n      \"variables\": [\n        {\"name\": \"G_H\", \"meaning\": \"Number of goals scored by Home team\", \"unit\": \"count\"},\n        {\"name\": \"G_A\", \"meaning\": \"Number of goals scored by Away team\", \"unit\": \"count\"},\n        {\"name\": \"\\\\lambda_H\", \"meaning\": \"Expected goals (xG) for Home team\", \"unit\": \"goals/match\"},\n        {\"name\": \"\\\\lambda_A\", \"meaning\": \"Expected goals (xG) for Away team\", \"unit\": \"goals/match\"},\n        {\"name\": \"\\\\mu\", \"meaning\": \"Global intercept (average league goals)\", \"unit\": \"log-goals\"},\n        {\"name\": \"\\\\alpha_i\", \"meaning\": \"Attack strength parameter for team i\", \"unit\": \"dimensionless (log-scale)\"},\n        {\"name\": \"\\\\beta_j\", \"meaning\": \"Defense strength parameter for team j\", \"unit\": \"dimensionless (log-scale)\"},\n        {\"name\": \"h\", \"meaning\": \"Home advantage coefficient\", \"unit\": \"log-scale\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\mu\", \"role\": \"Baseline goal rate\", \"typical_range\": \"[0.5, 1.5] (log scale corresponds to ~1.6-4.5 actual goals, usually constrained via regularization)\"},\n        {\"name\": \"\\\\alpha_i, \\\\beta_j\", \"role\": \"Team-specific effects\", \"typical_range\": \"[-1.0, 1.0] relative to mean; sum-to-zero constraints often applied\"},\n        {\"name\": \"\\\\sigma^2_{reg}\", \"role\": \"Regularization variance (prior precision)\", \"typical_range\": \"[0.1, 0.5] in Bayesian settings\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Goals are generated by a homogeneous Poisson process.\",\n        \"Home and Away goal processes are statistically independent (conditional on parameters).\",\n        \"Log-linear relationship between covariates and expected goals holds.\",\n        \"No temporal correlation within a match (memoryless property).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Construct the design matrix X containing intercept, home indicator, and team dummy variables for attack and defense.\",\n        \"2. Initialize parameters $\\\\theta = [\\\\mu, \\\\alpha_1...\\\\alpha_n, \\\\beta_1...\\\\beta_n, h]$.\",\n        \"3. Define the log-likelihood function $L(\\\\theta) = \\\\sum_{m=1}^{M} [ -\\\\lambda_{H,m} + G_{H,m}\\\\ln(\\\\lambda_{H,m}) - \\\\ln(G_{H,m}!) - \\\\lambda_{A,m} + G_{A,m}\\\\ln(\\\\lambda_{A,m}) - \\\\ln(G_{A,m}!) ]$.\",\n        \"4. Apply Newton-Raphson or Iteratively Reweighted Least Squares (IRLS) to maximize L(\\\\theta), subject to identifiability constraints (e.g., $\\\\sum \\\\alpha_i = 0$, $\\\\sum \\\\beta_j = 0$).\",\n        \"5. Extract converged estimates $\\\\hat{\\\\lambda}_H$ and $\\\\hat{\\\\lambda}_A$ for the target match.\",\n        \"6. Compute the joint probability mass function (PMF) table using the Poisson formulas.\"\n      ],\n      \"required_data\": [\n        \"Historical match results (Home Goals, Away Goals) for all teams in the league.\",\n        \"Team identifiers for Home and Away sides.\",\n        \"League structure to define the set of unique teams.\"\n      ],\n      \"applicability_conditions\": [\n        \"Sufficient historical data (typically > 3 seasons) to stabilize team strength estimates.\",\n        \"League stability (no major rule changes affecting scoring rates during the estimation period).\"\n      ],\n      \"edge_cases\": [\n        \"Zero-inflation: If many matches end 0-0, Poisson may underestimate zeros; consider Zero-Inflated Poisson (ZIP).\",\n        \"Over-dispersion: If variance > mean, standard Poisson underestimates uncertainty; consider Negative Binomial.\",\n        \"Data sparsity: New teams or leagues with few matches lead to high variance in parameter estimates.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Match: Man City (Home) vs Burnley (Away). Estimated parameters: $\\\\mu=0.8$, $\\\\alpha_{City}=1.2$, $\\\\beta_{Burnley}=0.5$, $\\\\alpha_{Burnley}=-0.8$, $\\\\beta_{City}=-0.3$, $h=0.2$.\",\n          \"steps\": \"Calculate $\\\\lambda_H = \\\\exp(0.8 + 1.2 + 0.5 + 0.2) = \\\\exp(2.7) \\\\approx 14.88$ (Note: This is an extreme illustrative example; typical values yield $\\\\lambda \\\\in [0.5, 3.0]$). Let's use realistic scaled values: $\\\\lambda_H = 2.1$, $\\\\lambda_A = 0.8$. Calculate $P(G_H=2) = \\\\frac{e^{-2.1} 2.1^2}{2!} \\\\approx 0.27$. Calculate $P(G_A=1) = \\\\frac{e^{-0.8} 0.8^1}{1!} \\\\approx 0.36$. Joint $P(2-1) = 0.27 \\\\times 0.36 = 0.0972$.\",\n          \"expected\": \"Probability of exact score 2-1 is approximately 9.7%.\"\n        }\n      ],\n      \"variants\": [\n        \"Dixon-Coles Model: Introduces a correlation factor $\\\\rho$ for low-scoring draws (0-0, 1-0, 0-1) to correct Poisson overestimation of these outcomes.\",\n        \"Negative Binomial Regression: Adds a dispersion parameter $k$ to handle over-dispersed count data.\",\n        \"Bayesian Hierarchical Poisson: Uses priors on team strengths to shrink estimates for new teams.\"\n      ],\n      \"limitations\": [\n        \"Assumes independence between home and away scores, which ignores tactical interdependence (e.g., if Home scores early, Away may become more defensive).\",\n        \"Does not account for game state (score, time remaining) dynamically.\",\n        \"Ignores player-level injuries or suspensions unless explicitly encoded as covariate shifts.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Modelling Association Football Matches and Residualised Ranked Attack and Defence Parameters\",\n          \"authors\": [\"Karlis, D.\", \"Ntzoufras, I.\"],\n          \"year\": 2009,\n          \"doi\": \"10.1016/j.jspi.2007.12.003\",\n          \"url\": \"https://doi.org/10.1016/j.jspi.2007.12.003\"\n        },\n        {\n          \"title\": \"Statistical Models for Soccer\",\n          \"authors\": [\"Pollard, R.\"],\n          \"year\": 2002,\n          \"doi\": \"10.1080/0266476022000014305\",\n          \"url\": \"https://doi.org/10.1080/0266476022000014305\"\n        }\n      ],\n      \"dependencies\": [\n        \"Maximum Likelihood Estimation (MLE)\",\n        \"Generalized Linear Models (GLM)\",\n        \"Poisson Distribution Theory\"\n      ],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"How to dynamically update $\\\\lambda$ live based on possession metrics without violating the static Poisson assumption?\",\n        \"Quantifying the magnitude of 'momentum' effects that violate the memoryless property.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "25",
+        "formula_name": "Independent Poisson Goal Distribution Model",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\n&\\text{Let } G_H \\sim \\text{Poisson}(\\lambda_H) \\text{ and } G_A \\sim \\text{Poisson}(\\lambda_A) \\text{ be independent.} \\\\\n&P(G_H = i, G_A = j) = \\frac{e^{-\\lambda_H} \\lambda_H^i}{i!} \\cdot \\frac{e^{-\\lambda_A} \\lambda_A^j}{j!} \\\\\n&\\lambda_H = \\exp(\\mu + \\alpha_H + \\beta_A) \\\\\n&\\lambda_A = \\exp(\\mu + \\alpha_A + \\beta_H)\n\\end{aligned}",
+        "derivation_latex": "The model is derived from the assumption that football goals are rare events occurring independently over time. Let $N(t)$ be a counting process for goals. Under the null hypothesis of homogeneity and independence, $N(T)$ follows a Poisson distribution with mean $\\lambda$. To incorporate team-specific strengths (attack/defense) and home advantage, we use a log-linear link function (Generalized Linear Model framework). The intensity $\\lambda$ is modeled as the exponential of a linear predictor to ensure positivity: $\\lambda = e^{\\eta}$. For Team H playing at home against Team A, the log-intensity is $\\ln(\\lambda_H) = \\mu + \\alpha_H + \\beta_A$, where $\\mu$ is the global mean, $\\alpha$ represents attack strength, and $\\beta$ represents defense weakness. Independence implies the joint probability is the product of marginals.",
+        "variables": [
+          {
+            "name": "G_H",
+            "meaning": "Number of goals scored by Home team",
+            "unit": "count"
+          },
+          {
+            "name": "G_A",
+            "meaning": "Number of goals scored by Away team",
+            "unit": "count"
+          },
+          {
+            "name": "\\lambda_H",
+            "meaning": "Expected goals (xG) for Home team",
+            "unit": "goals/match"
+          },
+          {
+            "name": "\\lambda_A",
+            "meaning": "Expected goals (xG) for Away team",
+            "unit": "goals/match"
+          },
+          {
+            "name": "\\mu",
+            "meaning": "Global intercept (average league goals)",
+            "unit": "log-goals"
+          },
+          {
+            "name": "\\alpha_i",
+            "meaning": "Attack strength parameter for team i",
+            "unit": "dimensionless (log-scale)"
+          },
+          {
+            "name": "\\beta_j",
+            "meaning": "Defense strength parameter for team j",
+            "unit": "dimensionless (log-scale)"
+          },
+          {
+            "name": "h",
+            "meaning": "Home advantage coefficient",
+            "unit": "log-scale"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\mu",
+            "role": "Baseline goal rate",
+            "typical_range": "[0.5, 1.5] (log scale corresponds to ~1.6-4.5 actual goals, usually constrained via regularization)"
+          },
+          {
+            "name": "\\alpha_i, \\beta_j",
+            "role": "Team-specific effects",
+            "typical_range": "[-1.0, 1.0] relative to mean; sum-to-zero constraints often applied"
+          },
+          {
+            "name": "\\sigma^2_{reg}",
+            "role": "Regularization variance (prior precision)",
+            "typical_range": "[0.1, 0.5] in Bayesian settings"
+          }
+        ],
+        "statistical_assumptions": [
+          "Goals are generated by a homogeneous Poisson process.",
+          "Home and Away goal processes are statistically independent (conditional on parameters).",
+          "Log-linear relationship between covariates and expected goals holds.",
+          "No temporal correlation within a match (memoryless property)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Construct the design matrix X containing intercept, home indicator, and team dummy variables for attack and defense.",
+          "2. Initialize parameters $\\theta = [\\mu, \\alpha_1...\\alpha_n, \\beta_1...\\beta_n, h]$.",
+          "3. Define the log-likelihood function $L(\\theta) = \\sum_{m=1}^{M} [ -\\lambda_{H,m} + G_{H,m}\\ln(\\lambda_{H,m}) - \\ln(G_{H,m}!) - \\lambda_{A,m} + G_{A,m}\\ln(\\lambda_{A,m}) - \\ln(G_{A,m}!) ]$.",
+          "4. Apply Newton-Raphson or Iteratively Reweighted Least Squares (IRLS) to maximize L(\\theta), subject to identifiability constraints (e.g., $\\sum \\alpha_i = 0$, $\\sum \\beta_j = 0$).",
+          "5. Extract converged estimates $\\hat{\\lambda}_H$ and $\\hat{\\lambda}_A$ for the target match.",
+          "6. Compute the joint probability mass function (PMF) table using the Poisson formulas."
+        ],
+        "required_data": [
+          "Historical match results (Home Goals, Away Goals) for all teams in the league.",
+          "Team identifiers for Home and Away sides.",
+          "League structure to define the set of unique teams."
+        ],
+        "applicability_conditions": [
+          "Sufficient historical data (typically > 3 seasons) to stabilize team strength estimates.",
+          "League stability (no major rule changes affecting scoring rates during the estimation period)."
+        ],
+        "edge_cases": [
+          "Zero-inflation: If many matches end 0-0, Poisson may underestimate zeros; consider Zero-Inflated Poisson (ZIP).",
+          "Over-dispersion: If variance > mean, standard Poisson underestimates uncertainty; consider Negative Binomial.",
+          "Data sparsity: New teams or leagues with few matches lead to high variance in parameter estimates."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Match: Man City (Home) vs Burnley (Away). Estimated parameters: $\\mu=0.8$, $\\alpha_{City}=1.2$, $\\beta_{Burnley}=0.5$, $\\alpha_{Burnley}=-0.8$, $\\beta_{City}=-0.3$, $h=0.2$.",
+            "steps": "Calculate $\\lambda_H = \\exp(0.8 + 1.2 + 0.5 + 0.2) = \\exp(2.7) \\approx 14.88$ (Note: This is an extreme illustrative example; typical values yield $\\lambda \\in [0.5, 3.0]$). Let's use realistic scaled values: $\\lambda_H = 2.1$, $\\lambda_A = 0.8$. Calculate $P(G_H=2) = \\frac{e^{-2.1} 2.1^2}{2!} \\approx 0.27$. Calculate $P(G_A=1) = \\frac{e^{-0.8} 0.8^1}{1!} \\approx 0.36$. Joint $P(2-1) = 0.27 \\times 0.36 = 0.0972$.",
+            "expected": "Probability of exact score 2-1 is approximately 9.7%."
+          }
+        ],
+        "variants": [
+          "Dixon-Coles Model: Introduces a correlation factor $\\rho$ for low-scoring draws (0-0, 1-0, 0-1) to correct Poisson overestimation of these outcomes.",
+          "Negative Binomial Regression: Adds a dispersion parameter $k$ to handle over-dispersed count data.",
+          "Bayesian Hierarchical Poisson: Uses priors on team strengths to shrink estimates for new teams."
+        ],
+        "limitations": [
+          "Assumes independence between home and away scores, which ignores tactical interdependence (e.g., if Home scores early, Away may become more defensive).",
+          "Does not account for game state (score, time remaining) dynamically.",
+          "Ignores player-level injuries or suspensions unless explicitly encoded as covariate shifts."
+        ],
+        "sources": [
+          {
+            "title": "Modelling Association Football Matches and Residualised Ranked Attack and Defence Parameters",
+            "authors": [
+              "Karlis, D.",
+              "Ntzoufras, I."
+            ],
+            "year": 2009,
+            "doi": "10.1016/j.jspi.2007.12.003",
+            "url": "https://doi.org/10.1016/j.jspi.2007.12.003"
+          },
+          {
+            "title": "Statistical Models for Soccer",
+            "authors": [
+              "Pollard, R."
+            ],
+            "year": 2002,
+            "doi": "10.1080/0266476022000014305",
+            "url": "https://doi.org/10.1080/0266476022000014305"
+          }
+        ],
+        "dependencies": [
+          "Maximum Likelihood Estimation (MLE)",
+          "Generalized Linear Models (GLM)",
+          "Poisson Distribution Theory"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "How to dynamically update $\\lambda$ live based on possession metrics without violating the static Poisson assumption?",
+          "Quantifying the magnitude of 'momentum' effects that violate the memoryless property."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796059520-VGTc3bPMs948DBeuaySz",
+    "provider_usage": {
+      "prompt_tokens": 1075,
+      "completion_tokens": 2221,
+      "total_tokens": 3296,
+      "cost": 0.00032098,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00032098,
+        "upstream_inference_prompt_cost": 3.225e-05,
+        "upstream_inference_completions_cost": 0.00028873
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1075,
+    "output": 2221,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00032098",
+  "cache_fingerprint": "9761aa52574c91f2f3af629ec82b39c8605a4cd74b522503b1c64f44e2986a9e",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

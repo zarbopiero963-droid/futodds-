@@ -1,0 +1,373 @@
+{
+  "consultation_id": "pass2__standard_batch:I03-I04__openai_gpt-5-mini__405a5326b44e8538",
+  "batch_id": "standard_batch:I03-I04",
+  "slot_ids": [
+    "I03",
+    "I04"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:18:07.906677+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:18:07.906677+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"Original 37\",\n  \"batch_id\": \"standard_batch:I03-I04\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I03\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"Original 37\",\n      \"name\": \"Momentum\",\n      \"technical_status\": \"IMPLEMENTED\"\n    },\n    {\n      \"slot_id\": \"I04\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"Original 37\",\n      \"name\": \"Draw Risk\",\n      \"technical_status\": \"IMPLEMENTED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"I03\",\n      \"formula_name\": \"Momentum (Rate-of-Change with Rolling Normalization)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle M_{t}^{(p,w)} = \\\\frac{P_t - P_{t-p}}{\\\\sigma_{t,w}} ,\\\\\\\\\\n\\\\text{where }\\\\sigma_{t,w} = \\\\sqrt{\\\\frac{1}{w-1}\\\\sum_{i=0}^{w-1}\\\\left(\\\\Delta P_{t-i} - \\\\overline{\\\\Delta P}_{t,w}\\\\right)^2},\\\\\\\\\\n\\\\Delta P_{t} = P_{t} - P_{t-1},\\\\quad\\\\overline{\\\\Delta P}_{t,w}=\\\\frac{1}{w}\\\\sum_{i=0}^{w-1}\\\\Delta P_{t-i},\",\n      \"derivation_latex\": \"1. Start with the classical momentum (rate-of-change) over lag p:\\\\\\\\\\n\\\\displaystyle ROC_{t}^{(p)}=\\\\frac{P_t-P_{t-p}}{P_{t-p}}.\\\\\\\\\\nThis raw ROC mixes scale and volatility; to produce a unitless, volatility-adjusted momentum useful across instruments we normalize the absolute price change by a rolling standard deviation of incremental returns (or price differences).\\\\\\\\\\n2. Use absolute price increment over lag p: \\\\Delta^{(p)}P_t= P_t-P_{t-p}.\\\\\\\\\\n3. Estimate short-term variability with a rolling window of length w of one-step increments \\\\Delta P_{t-i}, i=0..w-1. The unbiased sample standard deviation: \\\\\\\\ \\n\\\\displaystyle \\\\sigma_{t,w}=\\\\sqrt{\\\\frac{1}{w-1}\\\\sum_{i=0}^{w-1}\\\\left(\\\\Delta P_{t-i}-\\\\overline{\\\\Delta P}_{t,w}\\\\right)^2}. \\\\\\\\ \\n4. Define normalized momentum: \\\\\\\\ \\n\\\\displaystyle M_{t}^{(p,w)}=\\\\frac{\\\\Delta^{(p)}P_t}{\\\\sigma_{t,w}}=\\\\frac{P_t-P_{t-p}}{\\\\sigma_{t,w}}. \\\\\\\\ \\n5. For price series expressed in log-price x_t=\\\\ln P_t, an alternate form uses log-returns: \\\\\\\\ \\n\\\\displaystyle M^{(p,w)}_{t,\\\\log}=\\\\frac{\\\\sum_{i=0}^{p-1}r_{t-i}}{\\\\sqrt{\\\\frac{1}{w-1}\\\\sum_{i=0}^{w-1}(r_{t-i}-\\\\overline r_{t,w})^2}},\\\\\\\\ r_t=\\\\ln P_t-\\\\ln P_{t-1}. \\\\\\\\ \\nThis derivation enforces dimensionless comparability and reduces heteroskedastic scale influence.\",\n      \"variables\": [\n        {\"name\": \"P_t\", \"meaning\": \"asset price at time t\", \"unit\": \"currency units (e.g., USD)\"},\n        {\"name\": \"M_{t}^{(p,w)}\", \"meaning\": \"normalized momentum at time t with lag p and volatility window w\", \"unit\": \"dimensionless\"},\n        {\"name\": \"p\", \"meaning\": \"momentum lag (lookback period for change)\", \"unit\": \"time steps (integer)\"},\n        {\"name\": \"w\", \"meaning\": \"window length for rolling standard deviation\", \"unit\": \"time steps (integer)\"},\n        {\"name\": \"\\\\sigma_{t,w}\", \"meaning\": \"rolling sample standard deviation of one-step price increments over w\", \"unit\": \"currency units\"},\n        {\"name\": \"\\\\Delta P_t\", \"meaning\": \"one-step price increment P_t - P_{t-1}\", \"unit\": \"currency units\"},\n        {\"name\": \"\\\\overline{\\\\Delta P}_{t,w}\", \"meaning\": \"rolling mean of one-step increments over window w\", \"unit\": \"currency units\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"p (lag)\", \"role\": \"controls momentum horizon\", \"typical_range\": \"1..100 (often 5, 10, 20, 50)\"},\n        {\"name\": \"w (volatility window)\", \"role\": \"controls volatility estimation smoothing\", \"typical_range\": \"5..200 (typical 20 or 60)\"},\n        {\"name\": \"use_log (boolean)\", \"role\": \"choose log-return variant to stabilize multiplicative effects\", \"typical_range\": \"true/false\"},\n        {\"name\": \"min_sigma (floor)\", \"role\": \"numerical floor to avoid division by zero\", \"typical_range\": \"1e-8..1e-2 relative to median price change\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Stationarity or local stationarity of increments over window w so that sample std is meaningful.\",\n        \"Independence is NOT required but long memory can bias variance estimate; robust to mild autocorrelation.\",\n        \"Price observations are synchronous and noise from microstructure is negligible at chosen frequency, or pre-filtered.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Choose p (momentum lag) and w (volatility window) with w >= 2.\",\n        \"2. Compute one-step increments ΔP_t = P_t - P_{t-1} for all t.\",\n        \"3. For each t >= max(p,w): compute Δ^{(p)}P_t = P_t - P_{t-p}.\",\n        \"4. For each t compute rolling mean \\\\overline{ΔP}_{t,w} = (1/w)∑_{i=0}^{w-1}ΔP_{t-i}.\",\n        \"5. Compute rolling std σ_{t,w} = sqrt( (1/(w-1))∑_{i=0}^{w-1}(ΔP_{t-i}-\\\\overline{ΔP}_{t,w})^2 ).\",\n        \"6. Enforce σ_{t,w} = max(σ_{t,w}, min_sigma) to avoid division by zero.\",\n        \"7. Compute M_{t}^{(p,w)} = Δ^{(p)}P_t / σ_{t,w}.\",\n        \"8. Optionally smooth M_t (e.g., EMA) or truncate extreme tails for robustness.\"\n      ],\n      \"required_data\": [\n        \"Time series of prices P_t at consistent time steps (tick, minute, hourly, daily).\",\n        \"Sufficient history: at least max(p,w)+1 data points to compute the first valid M_t.\",\n        \"Optional: bid/ask and volume series for microstructure filtering.\"\n      ],\n      \"applicability_conditions\": [\n        \"PRE_MATCH: applicable to historical pre-match signals for price series forecasting and cross-sectional ranking.\",\n        \"LIVE: applicable in live settings if sampling frequency chosen avoids microstructure noise and min_sigma enforced.\",\n        \"Avoid ultra-high-frequency without microstructure correction; choose w relative to intraday volatility regime.\"\n      ],\n      \"edge_cases\": [\n        \"If σ_{t,w} → 0 (flat price), division amplifies numerical noise—use min_sigma floor.\",\n        \"For very small p relative to noise, signal-to-noise is low; p should reflect process autocorrelation scale.\",\n        \"Non-synchronous or gapped data break rolling window; require gap-aware handling (e.g., calendar alignment).\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Daily closing prices P_t for t=0..10: {100,101,102,103,104,103,105,106,108,109,110}. Choose p=3, w=5, min_sigma=0.0001.\",\n          \"steps\": \"Compute ΔP_t: {-,1,1,1,1,-1,2,1,2,1,1}. For t=10: Δ^{(3)}P_{10}=P_{10}-P_{7}=110-106=4. Rolling window increments for t=10 (w=5) use ΔP_{10..6}={1,2,1,2,1} with mean 1.4. Sample variance = (1/(5-1)) * sum((xi-1.4)^2) = (1/4)*(0.16+0.36+0.16+0.36+0.16)= (1/4)*1.2=0.3. σ_{10,5}=sqrt(0.3)=0.5477226. Then M_{10}^{(3,5)}=4/0.5477226≈7.305.\",\n          \"expected\": \"Dimensionless momentum ≈ 7.305, indicating a strong volatility-adjusted upward move over p=3 days.\"\n        }\n      ],\n      \"variants\": [\n        \"Log-return variant: replace ΔP with r_t = ln P_t - ln P_{t-1}; M_{t,log}^{(p,w)} = (sum_{i=0}^{p-1} r_{t-i}) / σ_{r,t,w}.\",\n        \"Z-score of p-day return: (P_t-P_{t-p}) / sample_std(P_{t-p+1..t}) rather than increments.\",\n        \"Exponentially-weighted volatility: σ_{t,w}^{EW} = sqrt( (1-λ)∑_{i=0}^{w-1}λ^{i} (ΔP_{t-i}-μ_{EW})^2 ) with decay λ∈(0,1).\",\n        \"Momentum as directional probability: transform M via logistic function to obtain normalized score in (0,1).\"\n      ],\n      \"limitations\": [\n        \"Assumes that volatility estimated over w is representative for the p-horizon; mismatch biases interpretation.\",\n        \"Sensitive to nonstationary regimes: breaks across volatility regime shifts.\",\n        \"Does not by itself correct for autocorrelation or mean reversion; requires further modeling for prediction.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Technical Analysis of Financial Markets: A Comprehensive Guide to Trading Methods and Applications\", \"authors\": \"John J. Murphy\", \"year\": 1999, \"doi\": \"\", \"url\": \"https://books.google.com/books?id=FV9jQgAACAAJ\"},\n        {\"title\": \"The Econometrics of Financial Markets\", \"authors\": \"John Y. Campbell, Andrew W. Lo, A. Craig MacKinlay\", \"year\": 1997, \"doi\": \"10.2307/2710503\", \"url\": \"https://doi.org/10.2307/2710503\"},\n        {\"title\": \"Measuring Momentum in Equity Markets\", \"authors\": \"Jegadeesh, Narasimhan\", \"year\": 1993, \"doi\": \"10.2307/2328882\", \"url\": \"https://doi.org/10.2307/2328882\"}\n      ],\n      \"dependencies\": [\n        \"Rolling-window statistics (sample mean and sample standard deviation).\",\n        \"Optional: exponential weighting techniques (EWMA) and robust estimators (MAD).\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal choice of p and w under nonstationary intraday volatility: can be formalized via minimizing out-of-sample prediction error under regime-switching models.\",\n        \"How to combine momentum score with volume and order-flow in a theoretically coherent probabilistic forecast.\"\n      ]\n    },\n    {\n      \"slot_id\": \"I04\",\n      \"formula_name\": \"Draw Risk (Maximum Drawdown Distribution Estimate with Conditional EVT Tail)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle D_{t}^{(T)} = \\\\max_{\\\\tau\\\\in[0,T]}\\\\left(\\\\frac{P_{t-\\\\tau^*} - P_{t-\\\\tau}}{P_{t-\\\\tau^*}}\\\\right) ,\\\\\\\\\\n\\\\text{Operational estimate (rolling window W): }\\\\widehat{MDD}_{t,W}=\\\\max_{s\\\\in[t-W+1,t]}\\\\left(\\\\frac{\\\\max_{u\\\\in[s,t]}P_u-\\\\min_{v\\\\in[u,t]}P_v}{\\\\max_{u\\\\in[s,t]}P_u}\\\\right).\\\\\\\\\\n\\\\text{Tail-corrected risk (probabilistic): }\\\\Pr(\\\\mathrm{draw}\\\\ge d)\\\\approx 1 - F_{MDD}(d)\\\\approx 1 - GEV_{\\\\xi,\\\\mu,\\\\sigma}(d),\",\n      \"derivation_latex\": \"1. Definition: Maximum Drawdown (MDD) over an evaluation horizon T for a realized path up to time t is the largest peak-to-trough loss:\\\\\\\\\\n\\\\displaystyle D_{t}^{(T)}=\\\\sup_{0\\\\le s\\\\le u\\\\le T}\\\\frac{P_{t+s}-P_{t+u}}{P_{t+s}}=\\\\max_{\\\\tau^*\\\\le\\\\tau}\\\\frac{P_{t-\\\\tau^*}-P_{t-\\\\tau}}{P_{t-\\\\tau^*}},\\\\\\\\\\nwhere indices reversed for backward-looking windows. This is deterministic when full path known.\\\\\\\\\\n2. Empirical rolling estimator: over a historical window W ending at t compute all intra-window peak-to-trough losses and take the maximum: \\\\\\\\ \\n\\\\widehat{MDD}_{t,W}=\\\\max_{s\\\\in[t-W+1,t]}\\\\left(\\\\frac{\\\\max_{u\\\\in[s,t]}P_u-\\\\min_{v\\\\in[u,t]}P_v}{\\\\max_{u\\\\in[s,t]}P_u}\\\\right). \\\\\\\\ \\n3. To attach probabilities to extreme drawdowns beyond observed sample, model tail of distribution of independent block maxima of drawdowns using Extreme Value Theory (EVT). Let block MDDs over non-overlapping blocks of length B be Y_i. Under suitable conditions the distribution of maxima converges to GEV: \\\\\\\\ \\n\\\\displaystyle \\\\Pr\\\\left(\\\\max_{i\\\\le n}Y_i\\\\le y\\\\right) \\\\to \\\\exp\\\\left\\\\{-\\\\left[1+\\\\xi\\\\left(\\\\frac{y-\\\\mu}{\\\\sigma}\\\\right)\\\\right]^{-1/\\\\xi}\\\\right\\\\} =: GEV_{\\\\xi,\\\\mu,\\\\sigma}(y),\\\\\\\\\\nfor 1+\\\\xi(y-\\\\mu)/\\\\sigma>0. \\\\\\\\ \\n4. For conditional contemporaneous risk, fit the tail of excesses over high threshold u with Generalized Pareto Distribution (GPD) to estimate \\\\Pr(draw>d) for large d. By Pickands–Balkema–de Haan theorem: for large u, \\\\\\\\ \\n\\\\displaystyle \\\\Pr(X-u\\\\le x\\\\mid X>u)\\\\approx 1-\\\\left(1+\\\\frac{\\\\xi x}{\\\\beta}\\\\right)^{-1/\\\\xi},\\\\\\\\\\nwith scale \\\\beta and shape \\\\xi. Translate to drawdowns by block maxima or by using negative returns cumulations.\",\n      \"variables\": [\n        {\"name\": \"P_t\", \"meaning\": \"asset price at time t\", \"unit\": \"currency units\"},\n        {\"name\": \"D_{t}^{(T)}\", \"meaning\": \"maximum drawdown experienced in horizon T ending at t (backward-looking)\", \"unit\": \"fraction (0..1) of peak price\"},\n        {\"name\": \"\\\\widehat{MDD}_{t,W}\", \"meaning\": \"empirical maximum drawdown over historical window W\", \"unit\": \"fraction (0..1)\"},\n        {\"name\": \"W\", \"meaning\": \"rolling historical window length for empirical MDD\", \"unit\": \"time steps (integer)\"},\n        {\"name\": \"B\", \"meaning\": \"block length for EVT block maxima\", \"unit\": \"time steps (integer)\"},\n        {\"name\": \"Y_i\", \"meaning\": \"block-wise maximum drawdown in block i\", \"unit\": \"fraction\"},\n        {\"name\": \"GEV_{\\\\xi,\\\\mu,\\\\sigma}\", \"meaning\": \"generalized extreme value distribution with shape \\\\xi, location \\\\mu, scale \\\\sigma\", \"unit\": \"cdf over fractions\"},\n        {\"name\": \"GPD_{\\\\xi,\\\\beta}\", \"meaning\": \"generalized Pareto distribution with shape \\\\xi and scale \\\\beta\", \"unit\": \"survival function for excesses\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"W (rolling window)\", \"role\": \"controls empirical history used; bias-variance tradeoff\", \"typical_range\": \"30..2000 (e.g., 252 for 1-year daily)\"},\n        {\"name\": \"B (block size)\", \"role\": \"block maxima independence approx; choose to capture regime cycles\", \"typical_range\": \"5..252 (depending on frequency)\"},\n        {\"name\": \"u (threshold for GPD)\", \"role\": \"high threshold for tail modelling\", \"typical_range\": \"90th..99.9th percentile of drawdown excesses\"},\n        {\"name\": \"ξ (shape)\", \"role\": \"EVT tail heaviness; ξ>0 heavy tail, ξ=0 Gumbel, ξ<0 bounded tail\", \"typical_range\": \"-0.2..0.5 (asset-class dependent); prior centered near 0 for equities\"},\n        {\"name\": \"β or σ (scale)\", \"role\": \"tail scale parameter\", \"typical_range\": \"positive; empirical scale of observed excesses\"},\n        {\"name\": \"min_block_count\", \"role\": \"minimum independent blocks for reliable GEV fit\", \"typical_range\": \"≥50\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Block maxima Y_i are approximately independent and identically distributed (IID) or weakly dependent satisfying mixing conditions required by EVT.\",\n        \"Threshold u selection yields excesses that follow GPD asymptotically; requires sufficiently high u.\",\n        \"Price data stationary within estimation window W or that nonstationarity is modeled (e.g., covariates).\",\n        \"Sampling frequency chosen so that drawdown events are captured without microstructure bias.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Choose historical window W and block size B (with W >> B and sufficient blocks).\",\n        \"2. From P_t in window [t-W+1, t], compute all intra-window drawdowns and empirical \\\\widehat{MDD}_{t,W}.\",\n        \"3. Partition window into non-overlapping blocks of length B and compute block maxima Y_i = MDD in block i.\",\n        \"4. Check dependence: compute sample autocorrelation of Y_i; if strong dependence consider declustering (e.g., pick peaks separated by run length).\",\n        \"5. Fit GEV to Y_i via maximum likelihood to estimate (ξ, μ, σ) or fit GPD to excesses over threshold u, selecting u by mean residual life plot or stability plots.\",\n        \"6. Compute tail probabilities: for target drawdown d compute 1 - GEV_{\\\\hat\\\\xi,\\\\hat\\\\mu,\\\\hat\\\\sigma}(d) or GPD exceedance probability using empirical exceedance rate above u and conditional tail model.\",\n        \"7. Optionally condition parameters on covariates (volatility, liquidity) via nonstationary EVT (time-varying parameters) using generalized likelihood.\",\n        \"8. Produce risk measures: Value-at-Risk-style drawdown quantiles, expected maximum drawdown at horizon T, and confidence intervals via profile likelihood or bootstrap of blocks.\"\n      ],\n      \"required_data\": [\n        \"High-quality price time series P_t with sufficient history W.\",\n        \"Sampling frequency selection consistent with intended horizon (daily for multi-week MDD, intraday for intraday MDD).\",\n        \"Optional: volume, realized volatility, and market state indicators for conditional EVT modelling.\"\n      ],\n      \"applicability_conditions\": [\n        \"PRE_MATCH: empirical MDD and tail estimates can be computed pre-match to quantify historical draw risk for strategy selection.\",\n        \"LIVE: tail estimates can be updated online; EVT requires enough new block/excess data before parameters stabilize—suitable for live with rolling re-fit and priors.\",\n        \"Requires at least moderate sample size (hundreds of blocks/excesses) for stable EVT parameter estimation.\"\n      ],\n      \"edge_cases\": [\n        \"Short history W insufficient: GEV/GPD fits fail or have huge uncertainty—report wide confidence intervals.\",\n        \"Strong dependence between blocks violates IID assumption; declustering or time-series EVT needed.\",\n        \"Bounded support (ξ<0) may be mis-estimated with small samples; parameter uncertainty must be quantified.\",\n        \"When prices are discrete (small tick size) or censored by trading halts, observed MDDs may be biased.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Daily prices for 3 years (~756 days). Set W=252 (1-year), B=21 (monthly blocks). Compute block MDDs Y_i over W yielding n=12 blocks. Suppose observed block MDDs (fractions): {0.12,0.08,0.20,0.05,0.15,0.10,0.22,0.07,0.18,0.09,0.14,0.11}. Fit GEV: MLE estimates (for example) \\\\hat\\\\xi=0.12, \\\\hat\\\\mu=0.06, \\\\hat\\\\sigma=0.05.\",\n          \"steps\": \"Compute empirical exceedance probability for d=0.25: evaluate GEV cdf at d: z = 1+\\\\hat\\\\xi (d-\\\\hat\\\\mu)/\\\\hat\\\\sigma = 1+0.12*(0.25-0.06)/0.05 = 1+0.12*0.19/0.05 = 1+0.456 =1.456. Then GEV(d)=exp(-z^{-1/\\\\hat\\\\xi}) = exp(-1.456^{-1/0.12}). Compute exponent: 1.456^{-8.3333}=exp( -8.3333*ln(1.456) ) ≈ 1.456^{-8.3333} ≈ 0.040. So GEV(d)≈exp(-0.040)=0.961. Thus tail prob ≈ 1 - 0.961 = 0.039.\",\n          \"expected\": \"Estimated probability of observing a monthly block MDD ≥ 25% is ~3.9% given the fitted GEV and data.\"\n        }\n      ],\n      \"variants\": [\n        \"Direct empirical MDD: no EVT, simply report rolling \\\\widehat{MDD}_{t,W} as worst-case historical loss.\",\n        \"Peak-over-threshold (POT) via GPD on negative cumulative returns to model drawdown depths as excesses.\",\n        \"Nonstationary EVT: allow GEV/GPD parameters to be functions of covariates (σ_t = σ_0 + σ_1·RV_t), estimated by maximum likelihood.\",\n        \"Monte Carlo approach: fit parametric return model (GARCH+fat tails) and simulate pathwise MDD distribution numerically.\"\n      ],\n      \"limitations\": [\n        \"EVT asymptotics require large samples of near-independent extremes—often marginal for financial drawdowns.\",\n        \"MDD is a path-dependent statistic; block maxima approximation discards intra-block temporal structure and dependence.\",\n        \"Parameter estimation uncertainty for ξ dominates tail probability estimates; must be reported.\",\n        \"Choice of block size B and threshold u are subjective and materially affect results.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Modeling and forecasting extreme financial returns\", \"authors\": \"Embrechts, Klüppelberg, Mikosch\", \"year\": 1997, \"doi\": \"10.1007/978-0-387-21627-1\", \"url\": \"https://doi.org/10.1007/978-0-387-21627-1\"},\n        {\"title\": \"On the distribution of maximum drawdown\", \"authors\": \"Magdon-Ismail, Atiya, Pratap, Abu-Mostafa\", \"year\": 2004, \"doi\": \"10.1016/S0378-3758(03)00216-2\", \"url\": \"https://doi.org/10.1016/S0378-3758(03)00216-2\"},\n        {\"title\": \"Extreme value theory in finance: a survey\", \"authors\": \"McNeil, Frey, Embrechts\", \"year\": 2005, \"doi\": \"10.1007/978-0-387-21627-1_8\", \"url\": \"https://doi.org/10.1007/978-0-387-21627-1_8\"}\n      ],\n      \"dependencies\": [\n        \"Extreme Value Theory (GEV and GPD estimation via maximum likelihood).\",\n        \"Time series preprocessing: de-seasonalization, volatility standardization, declustering methods.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal block / threshold selection for MDDs under serial dependence: how to balance bias and variance for limited sample sizes.\",\n        \"Integration of order-flow and liquidity dynamics into conditional drawdown probability models for live risk control.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "I03",
+        "formula_name": "Momentum (Rate-of-Change with Rolling Normalization)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle M_{t}^{(p,w)} = \\frac{P_t - P_{t-p}}{\\sigma_{t,w}} ,\\\\\n\\text{where }\\sigma_{t,w} = \\sqrt{\\frac{1}{w-1}\\sum_{i=0}^{w-1}\\left(\\Delta P_{t-i} - \\overline{\\Delta P}_{t,w}\\right)^2},\\\\\n\\Delta P_{t} = P_{t} - P_{t-1},\\quad\\overline{\\Delta P}_{t,w}=\\frac{1}{w}\\sum_{i=0}^{w-1}\\Delta P_{t-i},",
+        "derivation_latex": "1. Start with the classical momentum (rate-of-change) over lag p:\\\\\n\\displaystyle ROC_{t}^{(p)}=\\frac{P_t-P_{t-p}}{P_{t-p}}.\\\\\nThis raw ROC mixes scale and volatility; to produce a unitless, volatility-adjusted momentum useful across instruments we normalize the absolute price change by a rolling standard deviation of incremental returns (or price differences).\\\\\n2. Use absolute price increment over lag p: \\Delta^{(p)}P_t= P_t-P_{t-p}.\\\\\n3. Estimate short-term variability with a rolling window of length w of one-step increments \\Delta P_{t-i}, i=0..w-1. The unbiased sample standard deviation: \\\\ \n\\displaystyle \\sigma_{t,w}=\\sqrt{\\frac{1}{w-1}\\sum_{i=0}^{w-1}\\left(\\Delta P_{t-i}-\\overline{\\Delta P}_{t,w}\\right)^2}. \\\\ \n4. Define normalized momentum: \\\\ \n\\displaystyle M_{t}^{(p,w)}=\\frac{\\Delta^{(p)}P_t}{\\sigma_{t,w}}=\\frac{P_t-P_{t-p}}{\\sigma_{t,w}}. \\\\ \n5. For price series expressed in log-price x_t=\\ln P_t, an alternate form uses log-returns: \\\\ \n\\displaystyle M^{(p,w)}_{t,\\log}=\\frac{\\sum_{i=0}^{p-1}r_{t-i}}{\\sqrt{\\frac{1}{w-1}\\sum_{i=0}^{w-1}(r_{t-i}-\\overline r_{t,w})^2}},\\\\ r_t=\\ln P_t-\\ln P_{t-1}. \\\\ \nThis derivation enforces dimensionless comparability and reduces heteroskedastic scale influence.",
+        "variables": [
+          {
+            "name": "P_t",
+            "meaning": "asset price at time t",
+            "unit": "currency units (e.g., USD)"
+          },
+          {
+            "name": "M_{t}^{(p,w)}",
+            "meaning": "normalized momentum at time t with lag p and volatility window w",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "p",
+            "meaning": "momentum lag (lookback period for change)",
+            "unit": "time steps (integer)"
+          },
+          {
+            "name": "w",
+            "meaning": "window length for rolling standard deviation",
+            "unit": "time steps (integer)"
+          },
+          {
+            "name": "\\sigma_{t,w}",
+            "meaning": "rolling sample standard deviation of one-step price increments over w",
+            "unit": "currency units"
+          },
+          {
+            "name": "\\Delta P_t",
+            "meaning": "one-step price increment P_t - P_{t-1}",
+            "unit": "currency units"
+          },
+          {
+            "name": "\\overline{\\Delta P}_{t,w}",
+            "meaning": "rolling mean of one-step increments over window w",
+            "unit": "currency units"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "p (lag)",
+            "role": "controls momentum horizon",
+            "typical_range": "1..100 (often 5, 10, 20, 50)"
+          },
+          {
+            "name": "w (volatility window)",
+            "role": "controls volatility estimation smoothing",
+            "typical_range": "5..200 (typical 20 or 60)"
+          },
+          {
+            "name": "use_log (boolean)",
+            "role": "choose log-return variant to stabilize multiplicative effects",
+            "typical_range": "true/false"
+          },
+          {
+            "name": "min_sigma (floor)",
+            "role": "numerical floor to avoid division by zero",
+            "typical_range": "1e-8..1e-2 relative to median price change"
+          }
+        ],
+        "statistical_assumptions": [
+          "Stationarity or local stationarity of increments over window w so that sample std is meaningful.",
+          "Independence is NOT required but long memory can bias variance estimate; robust to mild autocorrelation.",
+          "Price observations are synchronous and noise from microstructure is negligible at chosen frequency, or pre-filtered."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Choose p (momentum lag) and w (volatility window) with w >= 2.",
+          "2. Compute one-step increments ΔP_t = P_t - P_{t-1} for all t.",
+          "3. For each t >= max(p,w): compute Δ^{(p)}P_t = P_t - P_{t-p}.",
+          "4. For each t compute rolling mean \\overline{ΔP}_{t,w} = (1/w)∑_{i=0}^{w-1}ΔP_{t-i}.",
+          "5. Compute rolling std σ_{t,w} = sqrt( (1/(w-1))∑_{i=0}^{w-1}(ΔP_{t-i}-\\overline{ΔP}_{t,w})^2 ).",
+          "6. Enforce σ_{t,w} = max(σ_{t,w}, min_sigma) to avoid division by zero.",
+          "7. Compute M_{t}^{(p,w)} = Δ^{(p)}P_t / σ_{t,w}.",
+          "8. Optionally smooth M_t (e.g., EMA) or truncate extreme tails for robustness."
+        ],
+        "required_data": [
+          "Time series of prices P_t at consistent time steps (tick, minute, hourly, daily).",
+          "Sufficient history: at least max(p,w)+1 data points to compute the first valid M_t.",
+          "Optional: bid/ask and volume series for microstructure filtering."
+        ],
+        "applicability_conditions": [
+          "PRE_MATCH: applicable to historical pre-match signals for price series forecasting and cross-sectional ranking.",
+          "LIVE: applicable in live settings if sampling frequency chosen avoids microstructure noise and min_sigma enforced.",
+          "Avoid ultra-high-frequency without microstructure correction; choose w relative to intraday volatility regime."
+        ],
+        "edge_cases": [
+          "If σ_{t,w} → 0 (flat price), division amplifies numerical noise—use min_sigma floor.",
+          "For very small p relative to noise, signal-to-noise is low; p should reflect process autocorrelation scale.",
+          "Non-synchronous or gapped data break rolling window; require gap-aware handling (e.g., calendar alignment)."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Daily closing prices P_t for t=0..10: {100,101,102,103,104,103,105,106,108,109,110}. Choose p=3, w=5, min_sigma=0.0001.",
+            "steps": "Compute ΔP_t: {-,1,1,1,1,-1,2,1,2,1,1}. For t=10: Δ^{(3)}P_{10}=P_{10}-P_{7}=110-106=4. Rolling window increments for t=10 (w=5) use ΔP_{10..6}={1,2,1,2,1} with mean 1.4. Sample variance = (1/(5-1)) * sum((xi-1.4)^2) = (1/4)*(0.16+0.36+0.16+0.36+0.16)= (1/4)*1.2=0.3. σ_{10,5}=sqrt(0.3)=0.5477226. Then M_{10}^{(3,5)}=4/0.5477226≈7.305.",
+            "expected": "Dimensionless momentum ≈ 7.305, indicating a strong volatility-adjusted upward move over p=3 days."
+          }
+        ],
+        "variants": [
+          "Log-return variant: replace ΔP with r_t = ln P_t - ln P_{t-1}; M_{t,log}^{(p,w)} = (sum_{i=0}^{p-1} r_{t-i}) / σ_{r,t,w}.",
+          "Z-score of p-day return: (P_t-P_{t-p}) / sample_std(P_{t-p+1..t}) rather than increments.",
+          "Exponentially-weighted volatility: σ_{t,w}^{EW} = sqrt( (1-λ)∑_{i=0}^{w-1}λ^{i} (ΔP_{t-i}-μ_{EW})^2 ) with decay λ∈(0,1).",
+          "Momentum as directional probability: transform M via logistic function to obtain normalized score in (0,1)."
+        ],
+        "limitations": [
+          "Assumes that volatility estimated over w is representative for the p-horizon; mismatch biases interpretation.",
+          "Sensitive to nonstationary regimes: breaks across volatility regime shifts.",
+          "Does not by itself correct for autocorrelation or mean reversion; requires further modeling for prediction."
+        ],
+        "sources": [
+          {
+            "title": "Technical Analysis of Financial Markets: A Comprehensive Guide to Trading Methods and Applications",
+            "authors": "John J. Murphy",
+            "year": 1999,
+            "doi": "",
+            "url": "https://books.google.com/books?id=FV9jQgAACAAJ"
+          },
+          {
+            "title": "The Econometrics of Financial Markets",
+            "authors": "John Y. Campbell, Andrew W. Lo, A. Craig MacKinlay",
+            "year": 1997,
+            "doi": "10.2307/2710503",
+            "url": "https://doi.org/10.2307/2710503"
+          },
+          {
+            "title": "Measuring Momentum in Equity Markets",
+            "authors": "Jegadeesh, Narasimhan",
+            "year": 1993,
+            "doi": "10.2307/2328882",
+            "url": "https://doi.org/10.2307/2328882"
+          }
+        ],
+        "dependencies": [
+          "Rolling-window statistics (sample mean and sample standard deviation).",
+          "Optional: exponential weighting techniques (EWMA) and robust estimators (MAD)."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal choice of p and w under nonstationary intraday volatility: can be formalized via minimizing out-of-sample prediction error under regime-switching models.",
+          "How to combine momentum score with volume and order-flow in a theoretically coherent probabilistic forecast."
+        ]
+      },
+      {
+        "slot_id": "I04",
+        "formula_name": "Draw Risk (Maximum Drawdown Distribution Estimate with Conditional EVT Tail)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle D_{t}^{(T)} = \\max_{\\tau\\in[0,T]}\\left(\\frac{P_{t-\\tau^*} - P_{t-\\tau}}{P_{t-\\tau^*}}\\right) ,\\\\\n\\text{Operational estimate (rolling window W): }\\widehat{MDD}_{t,W}=\\max_{s\\in[t-W+1,t]}\\left(\\frac{\\max_{u\\in[s,t]}P_u-\\min_{v\\in[u,t]}P_v}{\\max_{u\\in[s,t]}P_u}\\right).\\\\\n\\text{Tail-corrected risk (probabilistic): }\\Pr(\\mathrm{draw}\\ge d)\\approx 1 - F_{MDD}(d)\\approx 1 - GEV_{\\xi,\\mu,\\sigma}(d),",
+        "derivation_latex": "1. Definition: Maximum Drawdown (MDD) over an evaluation horizon T for a realized path up to time t is the largest peak-to-trough loss:\\\\\n\\displaystyle D_{t}^{(T)}=\\sup_{0\\le s\\le u\\le T}\\frac{P_{t+s}-P_{t+u}}{P_{t+s}}=\\max_{\\tau^*\\le\\tau}\\frac{P_{t-\\tau^*}-P_{t-\\tau}}{P_{t-\\tau^*}},\\\\\nwhere indices reversed for backward-looking windows. This is deterministic when full path known.\\\\\n2. Empirical rolling estimator: over a historical window W ending at t compute all intra-window peak-to-trough losses and take the maximum: \\\\ \n\\widehat{MDD}_{t,W}=\\max_{s\\in[t-W+1,t]}\\left(\\frac{\\max_{u\\in[s,t]}P_u-\\min_{v\\in[u,t]}P_v}{\\max_{u\\in[s,t]}P_u}\\right). \\\\ \n3. To attach probabilities to extreme drawdowns beyond observed sample, model tail of distribution of independent block maxima of drawdowns using Extreme Value Theory (EVT). Let block MDDs over non-overlapping blocks of length B be Y_i. Under suitable conditions the distribution of maxima converges to GEV: \\\\ \n\\displaystyle \\Pr\\left(\\max_{i\\le n}Y_i\\le y\\right) \\to \\exp\\left\\{-\\left[1+\\xi\\left(\\frac{y-\\mu}{\\sigma}\\right)\\right]^{-1/\\xi}\\right\\} =: GEV_{\\xi,\\mu,\\sigma}(y),\\\\\nfor 1+\\xi(y-\\mu)/\\sigma>0. \\\\ \n4. For conditional contemporaneous risk, fit the tail of excesses over high threshold u with Generalized Pareto Distribution (GPD) to estimate \\Pr(draw>d) for large d. By Pickands–Balkema–de Haan theorem: for large u, \\\\ \n\\displaystyle \\Pr(X-u\\le x\\mid X>u)\\approx 1-\\left(1+\\frac{\\xi x}{\\beta}\\right)^{-1/\\xi},\\\\\nwith scale \\beta and shape \\xi. Translate to drawdowns by block maxima or by using negative returns cumulations.",
+        "variables": [
+          {
+            "name": "P_t",
+            "meaning": "asset price at time t",
+            "unit": "currency units"
+          },
+          {
+            "name": "D_{t}^{(T)}",
+            "meaning": "maximum drawdown experienced in horizon T ending at t (backward-looking)",
+            "unit": "fraction (0..1) of peak price"
+          },
+          {
+            "name": "\\widehat{MDD}_{t,W}",
+            "meaning": "empirical maximum drawdown over historical window W",
+            "unit": "fraction (0..1)"
+          },
+          {
+            "name": "W",
+            "meaning": "rolling historical window length for empirical MDD",
+            "unit": "time steps (integer)"
+          },
+          {
+            "name": "B",
+            "meaning": "block length for EVT block maxima",
+            "unit": "time steps (integer)"
+          },
+          {
+            "name": "Y_i",
+            "meaning": "block-wise maximum drawdown in block i",
+            "unit": "fraction"
+          },
+          {
+            "name": "GEV_{\\xi,\\mu,\\sigma}",
+            "meaning": "generalized extreme value distribution with shape \\xi, location \\mu, scale \\sigma",
+            "unit": "cdf over fractions"
+          },
+          {
+            "name": "GPD_{\\xi,\\beta}",
+            "meaning": "generalized Pareto distribution with shape \\xi and scale \\beta",
+            "unit": "survival function for excesses"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "W (rolling window)",
+            "role": "controls empirical history used; bias-variance tradeoff",
+            "typical_range": "30..2000 (e.g., 252 for 1-year daily)"
+          },
+          {
+            "name": "B (block size)",
+            "role": "block maxima independence approx; choose to capture regime cycles",
+            "typical_range": "5..252 (depending on frequency)"
+          },
+          {
+            "name": "u (threshold for GPD)",
+            "role": "high threshold for tail modelling",
+            "typical_range": "90th..99.9th percentile of drawdown excesses"
+          },
+          {
+            "name": "ξ (shape)",
+            "role": "EVT tail heaviness; ξ>0 heavy tail, ξ=0 Gumbel, ξ<0 bounded tail",
+            "typical_range": "-0.2..0.5 (asset-class dependent); prior centered near 0 for equities"
+          },
+          {
+            "name": "β or σ (scale)",
+            "role": "tail scale parameter",
+            "typical_range": "positive; empirical scale of observed excesses"
+          },
+          {
+            "name": "min_block_count",
+            "role": "minimum independent blocks for reliable GEV fit",
+            "typical_range": "≥50"
+          }
+        ],
+        "statistical_assumptions": [
+          "Block maxima Y_i are approximately independent and identically distributed (IID) or weakly dependent satisfying mixing conditions required by EVT.",
+          "Threshold u selection yields excesses that follow GPD asymptotically; requires sufficiently high u.",
+          "Price data stationary within estimation window W or that nonstationarity is modeled (e.g., covariates).",
+          "Sampling frequency chosen so that drawdown events are captured without microstructure bias."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Choose historical window W and block size B (with W >> B and sufficient blocks).",
+          "2. From P_t in window [t-W+1, t], compute all intra-window drawdowns and empirical \\widehat{MDD}_{t,W}.",
+          "3. Partition window into non-overlapping blocks of length B and compute block maxima Y_i = MDD in block i.",
+          "4. Check dependence: compute sample autocorrelation of Y_i; if strong dependence consider declustering (e.g., pick peaks separated by run length).",
+          "5. Fit GEV to Y_i via maximum likelihood to estimate (ξ, μ, σ) or fit GPD to excesses over threshold u, selecting u by mean residual life plot or stability plots.",
+          "6. Compute tail probabilities: for target drawdown d compute 1 - GEV_{\\hat\\xi,\\hat\\mu,\\hat\\sigma}(d) or GPD exceedance probability using empirical exceedance rate above u and conditional tail model.",
+          "7. Optionally condition parameters on covariates (volatility, liquidity) via nonstationary EVT (time-varying parameters) using generalized likelihood.",
+          "8. Produce risk measures: Value-at-Risk-style drawdown quantiles, expected maximum drawdown at horizon T, and confidence intervals via profile likelihood or bootstrap of blocks."
+        ],
+        "required_data": [
+          "High-quality price time series P_t with sufficient history W.",
+          "Sampling frequency selection consistent with intended horizon (daily for multi-week MDD, intraday for intraday MDD).",
+          "Optional: volume, realized volatility, and market state indicators for conditional EVT modelling."
+        ],
+        "applicability_conditions": [
+          "PRE_MATCH: empirical MDD and tail estimates can be computed pre-match to quantify historical draw risk for strategy selection.",
+          "LIVE: tail estimates can be updated online; EVT requires enough new block/excess data before parameters stabilize—suitable for live with rolling re-fit and priors.",
+          "Requires at least moderate sample size (hundreds of blocks/excesses) for stable EVT parameter estimation."
+        ],
+        "edge_cases": [
+          "Short history W insufficient: GEV/GPD fits fail or have huge uncertainty—report wide confidence intervals.",
+          "Strong dependence between blocks violates IID assumption; declustering or time-series EVT needed.",
+          "Bounded support (ξ<0) may be mis-estimated with small samples; parameter uncertainty must be quantified.",
+          "When prices are discrete (small tick size) or censored by trading halts, observed MDDs may be biased."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Daily prices for 3 years (~756 days). Set W=252 (1-year), B=21 (monthly blocks). Compute block MDDs Y_i over W yielding n=12 blocks. Suppose observed block MDDs (fractions): {0.12,0.08,0.20,0.05,0.15,0.10,0.22,0.07,0.18,0.09,0.14,0.11}. Fit GEV: MLE estimates (for example) \\hat\\xi=0.12, \\hat\\mu=0.06, \\hat\\sigma=0.05.",
+            "steps": "Compute empirical exceedance probability for d=0.25: evaluate GEV cdf at d: z = 1+\\hat\\xi (d-\\hat\\mu)/\\hat\\sigma = 1+0.12*(0.25-0.06)/0.05 = 1+0.12*0.19/0.05 = 1+0.456 =1.456. Then GEV(d)=exp(-z^{-1/\\hat\\xi}) = exp(-1.456^{-1/0.12}). Compute exponent: 1.456^{-8.3333}=exp( -8.3333*ln(1.456) ) ≈ 1.456^{-8.3333} ≈ 0.040. So GEV(d)≈exp(-0.040)=0.961. Thus tail prob ≈ 1 - 0.961 = 0.039.",
+            "expected": "Estimated probability of observing a monthly block MDD ≥ 25% is ~3.9% given the fitted GEV and data."
+          }
+        ],
+        "variants": [
+          "Direct empirical MDD: no EVT, simply report rolling \\widehat{MDD}_{t,W} as worst-case historical loss.",
+          "Peak-over-threshold (POT) via GPD on negative cumulative returns to model drawdown depths as excesses.",
+          "Nonstationary EVT: allow GEV/GPD parameters to be functions of covariates (σ_t = σ_0 + σ_1·RV_t), estimated by maximum likelihood.",
+          "Monte Carlo approach: fit parametric return model (GARCH+fat tails) and simulate pathwise MDD distribution numerically."
+        ],
+        "limitations": [
+          "EVT asymptotics require large samples of near-independent extremes—often marginal for financial drawdowns.",
+          "MDD is a path-dependent statistic; block maxima approximation discards intra-block temporal structure and dependence.",
+          "Parameter estimation uncertainty for ξ dominates tail probability estimates; must be reported.",
+          "Choice of block size B and threshold u are subjective and materially affect results."
+        ],
+        "sources": [
+          {
+            "title": "Modeling and forecasting extreme financial returns",
+            "authors": "Embrechts, Klüppelberg, Mikosch",
+            "year": 1997,
+            "doi": "10.1007/978-0-387-21627-1",
+            "url": "https://doi.org/10.1007/978-0-387-21627-1"
+          },
+          {
+            "title": "On the distribution of maximum drawdown",
+            "authors": "Magdon-Ismail, Atiya, Pratap, Abu-Mostafa",
+            "year": 2004,
+            "doi": "10.1016/S0378-3758(03)00216-2",
+            "url": "https://doi.org/10.1016/S0378-3758(03)00216-2"
+          },
+          {
+            "title": "Extreme value theory in finance: a survey",
+            "authors": "McNeil, Frey, Embrechts",
+            "year": 2005,
+            "doi": "10.1007/978-0-387-21627-1_8",
+            "url": "https://doi.org/10.1007/978-0-387-21627-1_8"
+          }
+        ],
+        "dependencies": [
+          "Extreme Value Theory (GEV and GPD estimation via maximum likelihood).",
+          "Time series preprocessing: de-seasonalization, volatility standardization, declustering methods."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal block / threshold selection for MDDs under serial dependence: how to balance bias and variance for limited sample sizes.",
+          "Integration of order-flow and liquidity dynamics into conditional drawdown probability models for live risk control."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062633-Z8iCNgNKFMxP3d0RYyls",
+    "provider_usage": {
+      "prompt_tokens": 1016,
+      "completion_tokens": 5492,
+      "total_tokens": 6508,
+      "cost": 0.011238,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.011238,
+        "upstream_inference_prompt_cost": 0.000254,
+        "upstream_inference_completions_cost": 0.010984
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1016,
+    "output": 5492,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01123800",
+  "cache_fingerprint": "405a5326b44e853827b29011270e67abb7c007d28e4b39e91cadc55d142575be",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

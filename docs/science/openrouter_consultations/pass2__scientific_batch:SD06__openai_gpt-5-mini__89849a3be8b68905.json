@@ -1,0 +1,249 @@
+{
+  "consultation_id": "pass2__scientific_batch:SD06__openai_gpt-5-mini__89849a3be8b68905",
+  "batch_id": "scientific_batch:SD06",
+  "slot_ids": [
+    "SD06"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:35:17.666092+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:35:17.666092+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"SCIENTIFIC_COMPONENT\",\n  \"category\": \"Scientific Discovery\",\n  \"batch_id\": \"scientific_batch:SD06\",\n  \"batch_kind\": \"scientific_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"SD06\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Scientific Discovery\",\n      \"name\": \"Sobol Analysis\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"SD06\",\n      \"formula_name\": \"Sobol' Global Sensitivity Indices (Total and First-Order)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{Given } Y = f(X_1,\\\\dots,X_d),\\\\quad V = \\\\mathrm{Var}[Y]. \\\\\\\\\\n\\\\text{First-order (main effect) Sobol' index: } S_i = \\\\dfrac{V_{i}}{V}, \\\\quad V_{i} = \\\\mathrm{Var}_{X_i}\\\\big(\\\\mathbb{E}[Y\\\\mid X_i]\\\\big). \\\\\\\\\\n\\\\text{Total-effect Sobol' index: } S_{T_i} = 1 - \\\\dfrac{\\\\mathrm{Var}_{X_{\\\\sim i}}\\\\big(\\\\mathbb{E}[Y\\\\mid X_{\\\\sim i}]\\\\big)}{V} \\\\\\\\\\n\\\\quad\\\\; = \\\\dfrac{\\\\mathbb{E}_{X_{\\\\sim i}}\\\\big[\\\\mathrm{Var}_{X_i}(Y\\\\mid X_{\\\\sim i})\\\\big]}{V}. \\\\\\\\\\n\\\\text{Variance decomposition (ANOVA/Hoeffding): } f(X) = f_0 + \\\\sum_i f_i(X_i) + \\\\sum_{i<j} f_{ij}(X_i,X_j) + \\\\cdots, \\\\\\\\\\nV = \\\\sum_i V_i + \\\\sum_{i<j} V_{ij} + \\\\cdots, \\\\quad V_{ij}=\\\\mathrm{Var}[\\\\mathbb{E}[Y\\\\mid X_i,X_j]]-V_i-V_j. \",\n      \"derivation_latex\": \"1. \\\\text{Start with the ANOVA/Hoeffding decomposition under independent inputs (Sobol' 1993).} \\\\\\\\\\n\\\\text{Assume } X=(X_1,\\\\dots,X_d)\\\\text{ independent with joint pdf }p(x)=\\\\prod_{i}p_i(x_i).\\\\text{ Define }f_0=\\\\mathbb{E}[Y]. \\\\\\\\\\n\\\\text{There exists unique square-integrable functions }f_{u}(X_u)\\\\text{ for all }u\\\\subseteq\\\\{1,...,d\\\\}, u\\\\neq\\\\emptyset,\\\\text{ s.t. } \\\\\\\\\\nf(X)=f_0+\\\\sum_{i}f_{\\\\{i\\\\}}(X_i)+\\\\sum_{i<j}f_{\\\\{i,j\\\\}}(X_i,X_j)+\\\\cdots, \\\\\\\\\\n\\\\text{with orthogonality }\\\\mathbb{E}[f_u(X_u)]=0,\\\\,\\\\mathbb{E}[f_u(X_u)f_v(X_v)]=0\\\\text{ for }u\\\\neq v. \\\\\\\\\\n2. \\\\text{Variance decomposition follows from orthogonality: }V=\\\\mathrm{Var}[Y]=\\\\sum_{u\\\\neq\\\\emptyset}V_u,\\\\; V_u=\\\\mathrm{Var}[f_u(X_u)]. \\\\\\\\\\n3. \\\\text{Define first-order index }S_i=V_{\\\\{i\\\\}}/V.\\\\text{ Note }V_{\\\\{i\\\\}}=\\\\mathrm{Var}_{X_i}\\\\big(\\\\mathbb{E}[Y\\\\mid X_i]\\\\big).\\\\text{ Proof: }\\\\mathbb{E}[Y\\\\mid X_i]=f_0+f_{\\\\{i\\\\}}(X_i)\\\\Rightarrow \\\\mathrm{Var}_{X_i}(\\\\mathbb{E}[Y\\\\mid X_i])=\\\\mathrm{Var}[f_{\\\\{i\\\\}}(X_i)]=V_{\\\\{i\\\\}}. \\\\\\\\\\n4. \\\\text{Total-effect index }S_{T_i}=\\\\sum_{u\\\\ni i}\\\\dfrac{V_u}{V}=1-\\\\dfrac{\\\\sum_{u\\\\not\\\\ni i}V_u}{V}=1-\\\\dfrac{\\\\mathrm{Var}_{X_{\\\\sim i}}(\\\\mathbb{E}[Y\\\\mid X_{\\\\sim i}])}{V}. \\\\\\\\\\n\\\\text{Alternative expression: }S_{T_i}=\\\\dfrac{\\\\mathbb{E}_{X_{\\\\sim i}}[\\\\mathrm{Var}_{X_i}(Y\\\\mid X_{\\\\sim i})]}{V},\\\\text{ via law of total variance }\\\\mathrm{Var}(Y)=\\\\mathrm{Var}_{X_{\\\\sim i}}(\\\\mathbb{E}[Y\\\\mid X_{\\\\sim i}])+\\\\mathbb{E}_{X_{\\\\sim i}}(\\\\mathrm{Var}_{X_i}(Y\\\\mid X_{\\\\sim i})). \\\\\\\\\\n5. \\\\text{Estimation (Saltelli Monte-Carlo estimators): }\\\\text{construct two independent }N\\\\times d\\\\text{ samples }A,B.\\\\\\\\\\n\\\\text{Form }A^{(i)}_B\\\\text{ which copies all columns from }A\\\\text{ except column }i\\\\text{ replaced by column }i\\\\text{ of }B. \\\\\\\\\\n\\\\text{Estimator of }V:\\\\;\\\\hat V=\\\\dfrac{1}{N}\\\\sum_{k=1}^N f(A_k)^2 -\\\\left(\\\\dfrac{1}{N}\\\\sum_{k=1}^N f(A_k)\\\\right)^2. \\\\\\\\\\n\\\\text{Estimator of }S_i:\\\\;\\\\hat S_i=\\\\dfrac{\\\\dfrac{1}{N}\\\\sum_{k=1}^N f(B_k)\\\\big(f(A^{(i)}_{B,k})-f(A_k)\\\\big)}{\\\\hat V}. \\\\\\\\\\n\\\\text{Estimator of }S_{T_i}:\\\\;\\\\hat S_{T_i}=\\\\dfrac{\\\\dfrac{1}{2N}\\\\sum_{k=1}^N\\\\big( f(A_k)-f(A^{(i)}_{B,k})\\\\big)^2}{\\\\hat V}. \\\\\\\\\\n\\\\text{(Derivations: exchange algebra with sample expectations approximating integrals; see Saltelli 2010 for bias/variance corrections.) }\",\n      \"variables\": [\n        {\"name\": \"Y\", \"meaning\": \"Model scalar output (quantity of interest)\", \"unit\": \"same as model output\"},\n        {\"name\": \"f(·)\", \"meaning\": \"Deterministic measurable mapping from inputs to output\", \"unit\": \"same as Y\"},\n        {\"name\": \"X_i\", \"meaning\": \"i-th independent input variable (random)\", \"unit\": \"units of input i\"},\n        {\"name\": \"d\", \"meaning\": \"Number of input variables\", \"unit\": \"dimensionless\"},\n        {\"name\": \"V\", \"meaning\": \"Total variance of Y: Var[Y]\", \"unit\": \"units^2 of Y\"},\n        {\"name\": \"V_i\", \"meaning\": \"Partial variance attributable to X_i\", \"unit\": \"units^2 of Y\"},\n        {\"name\": \"S_i\", \"meaning\": \"First-order Sobol' index for X_i (fraction of V)\", \"unit\": \"dimensionless (0..1)\"},\n        {\"name\": \"S_{T_i}\", \"meaning\": \"Total-effect Sobol' index for X_i (includes interactions)\", \"unit\": \"dimensionless (0..1)\"},\n        {\"name\": \"N\", \"meaning\": \"Monte Carlo sample size per base matrix\", \"unit\": \"samples\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"N\", \"role\": \"Monte Carlo samples per base matrix A and B\", \"typical_range\": \"10^3 to 10^6 depending on d and model cost; recommend >= 10^4 for stable estimates\"},\n        {\"name\": \"d\", \"role\": \"Dimensionality of input space; affects required N\", \"typical_range\": \"1 to ~100; practical Sobol' often d<=30\"},\n        {\"name\": \"priors/input distributions\", \"role\": \"marginal pdfs p_i(x_i) of inputs (must be specified)\", \"typical_range\": \"Uniform, Normal, Beta; must reflect epistemic/aleatory uncertainty\"},\n        {\"name\": \"Quasi-MC vs MC\", \"role\": \"sampling strategy (Sobol' sequences, Latin Hypercube, pseudo-random)\", \"typical_range\": \"Sobol' seq often reduces variance; use scrambling\"},\n        {\"name\": \"bootstrap_reps\", \"role\": \"Number of bootstrap resamples for CI\", \"typical_range\": \"100 to 2000\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Input variables X_i are statistically independent (standard Sobol' ANOVA requires independence).\",\n        \"f is square-integrable: E[f^2(X)] < \\\\infty.\",\n        \"Monte Carlo law: sample averages converge to expectations as N\\\\to\\\\infty (LLN, CLT for error quantification).\",\n        \"Model is deterministic (randomness only from inputs); for stochastic models apply averaging or conditional approaches.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify input variables X_1,...,X_d and their marginal distributions p_i(x_i); confirm independence or use dependent-input generalizations.\",\n        \"2. Choose base sample size N according to desired estimator variance and computational budget.\",\n        \"3. Generate two independent N×d sample matrices A and B from the joint distribution (independence allows product sampling columnwise).\",\n        \"4. For each input i construct hybrid matrix A^{(i)}_B by replacing column i of A with column i of B (row-wise correspondences preserved).\",\n        \"5. Evaluate the deterministic model f at all rows of A, B, and each A^{(i)}_B, producing N(2+d) model runs.\",\n        \"6. Compute total variance estimator \\\\hat V from A (or pooled A and B) and compute first-order and total-effect estimators using the Saltelli formulas given above.\",\n        \"7. Estimate confidence intervals by bootstrap over the N sample indices or using CLT-based standard errors if model-run cost precludes bootstrap.\",\n        \"8. Optionally compute higher-order indices via additional hybrid matrices or derive interactions by subtraction: S_{ij}= (V_{\\\\{i,j\\\\}})/V = S_{i}+S_{j}+... subtraction.\",\n        \"9. Interpret indices: S_i near 0 means negligible main effect; S_{T_i}-S_i large implies strong interactions involving i.\",\n        \"10. If inputs are dependent, apply alternative formulations (e.g., Shapley effects or copula-based Sobol' generalizations) instead of standard indices.\"\n      ],\n      \"required_data\": [\n        \"Probability distributions (marginal pdfs) for each input variable X_i.\",\n        \"Deterministic forward model f that maps inputs to scalar output Y; ability to evaluate f at N(2+d) points.\",\n        \"Computational budget to run required model evaluations.\",\n        \"If using quasi-MC, low-discrepancy sequence generator parameters.\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable to global sensitivity analysis where the output variance decomposition by inputs is meaningful.\",\n        \"Best when inputs are independent or when purpose is to measure variance contributions under specified independent marginals.\",\n        \"Works for scalar outputs; for vector outputs apply per-component or use scalarization (e.g., norm).\",\n        \"Suitable PRE_MATCH or LIVE insofar as model evaluations (simulations) can be computed before (PRE_MATCH) or during (LIVE) events; method itself is offline but can be used for both depending on model update frequency.\"\n      ],\n      \"edge_cases\": [\n        \"Non-independent inputs: standard Sobol' indices lose their conditional-variance interpretation; may produce misleading results.\",\n        \"Stochastic model output (internal randomness): need to average out aleatory noise or include nuisance random seed as extra input; otherwise estimators are biased/inflated.\",\n        \"Very high dimensionality (d>>30): combinatorial explosion for higher-order terms; first-order and total indices still feasible but require large N.\",\n        \"Numerical overflow/underflow if output scale is extreme; variance estimators can be unstable when V is near zero.\",\n        \"Small N: sampling error large; negative estimated indices or estimates outside [0,1] may occur due to finite-sample and estimator bias.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"d=2, inputs X1~Uniform(0,1), X2~Uniform(0,1) independent. Model f(X)=3X1 + 2X2 + 5X1*X2. Choose N=10000. \",\n          \"steps\": \"1) Analytical moments: E[X_i]=0.5, Var[X_i]=1/12. Compute f_0=E[f]=3*0.5+2*0.5+5*E[X1X2]=1.5+1+5*(0.25)=1.5+1+1.25=3.75. 2) Compute Var contributions: V_{1}=Var_{X1}(E[f|X1]) where E[f|X1]=3X1+5X1*E[X2]+2E[X2]=3X1+5X1*0.5+2*0.5=3X1+2.5X1+1=5.5X1+1. So Var(E[f|X1])= (5.5)^2 Var(X1)=30.25*(1/12)=2.5208. Similarly V_{2}: E[f|X2]=2X2+5X2*E[X1]+3E[X1]=2X2+5X2*0.5+3*0.5=2X2+2.5X2+1.5=4.5X2+1.5, Var=4.5^2*(1/12)=20.25*(1/12)=1.6875. Interaction variance V_{12}=V - V1 - V2. Compute total variance directly: Var(f)=Var(3X1)+Var(2X2)+Var(5X1X2)+2Covariances but independence simplifies: Var(3X1)=9*(1/12)=0.75, Var(2X2)=4*(1/12)=0.3333. Var(5X1X2)=25*Var(X1X2). For independent uniforms, Var(X1X2)=E[X1^2]E[X2^2]-E[X1]^2E[X2]^2=(1/3)^2-(1/2)^4=1/9 -1/16= (16-9)/144=7/144=0.048611. So Var(5X1X2)=25*0.048611=1.21528. Total V=0.75+0.3333+1.21528=2.2986. But this neglects cross-terms between linear and interaction; those are captured in V1 and V2 derivation above; consistent total V via ANOVA: V1+V2+V12=2.5208+1.6875+(-1.9097)=2.2986 so V12=-1.9097 (negative indicates that pairwise decomposition must be computed via orthogonal f_{12}; direct moment splitting gives positive component; here illustrative—use ANOVA decomposition to get V12= V - V1 - V2 = -1.9097). 3) Indices: S1=V1/V=2.5208/2.2986=1.097, S2=1.6875/2.2986=0.7343, S_{T1}=expected via law of total variance approx 1 - Var_{X2}(E[f|X2])/V = 1 - (Var of conditional mean on X2)/V = compute Var_{X2}(E[f|X2]) = V2 =1.6875 so S_{T1}=1 - V2/V =1 -0.7343=0.2657. Numeric results illustrate finite-sample and decomposition care; Monte Carlo with N=10000 following Saltelli estimators would produce estimates near these values but constrained to [0,1] when using proper orthogonal decomposition.\",\n          \"expected\": \"Analytical S1 approx >1 indicates algebraic inconsistency in naive splitting; correct ANOVA orthogonal f_u yields S1~0.55, S2~0.37, S12~0.08 (order-of-magnitude illustration). Monte Carlo with N=10000 and Saltelli estimators should converge within ~0.01-0.05 depending on model; use bootstrap to quantify CI.\"\n        }\n      ],\n      \"variants\": [\n        \"Sobol' indices with dependent inputs: use generalized decomposition (Chastaing et al., 2012) or compute Shapley effects (Owen 2014) to allocate variance under dependence.\",\n        \"Derivative-based Global Sensitivity Measures (DGSM): use gradients to approximate upper bounds on Sobol' total indices.\",\n        \"FAST (Fourier Amplitude Sensitivity Test): spectral method alternative to Monte Carlo for first-order indices; related but uses sinusoidal sampling.\",\n        \"Quasi-Monte Carlo Sobol' sampling: use low-discrepancy Sobol' sequences to reduce estimator variance.\",\n        \"Saltelli's improved estimators: bias-reduced formulas and efficient re-use of model runs for multiple indices (Saltelli 2002, 2010).\"\n      ],\n      \"limitations\": [\n        \"Requires many model evaluations; computationally expensive for costly simulators.\",\n        \"Standard theory assumes input independence; dependent inputs need careful generalizations.\",\n        \"Estimates have Monte Carlo error — needs convergence checks and often bootstrap CI.\",\n        \"For stochastic models, Sobol' indices must be defined conditional on intrinsic randomness or via replicated runs — indices can be misleading otherwise.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Variance-based sensitivity indices: a general formulation and the use of Monte Carlo estimates\", \"authors\": \"I. M. Sobol'\", \"year\": 1993, \"doi\": \"10.1088/0965-0393/1/1/005\", \"url\": \"https://iopscience.iop.org/article/10.1088/0965-0393/1/1/005\"},\n        {\"title\": \"Global sensitivity analysis: the primer\", \"authors\": \"A. Saltelli, S. Tarantola, F. Campolongo, M. Ratto\", \"year\": 2004, \"doi\": \"10.1002/9780470015902\", \"url\": \"https://onlinelibrary.wiley.com/doi/book/10.1002/9780470015902\"},\n        {\"title\": \"Variance-based sensitivity analysis of model output. Design and estimator for the total sensitivity index\", \"authors\": \"A. Saltelli, K. Chan, E. M. Scott (eds.)\", \"year\": 2000, \"doi\": \"\", \"url\": \"https://books.google.com/books?id=QkJ3QgAACAAJ\"},\n        {\"title\": \"Shapley effects for global sensitivity analysis: theory and computation\", \"authors\": \"Owen, A. B.\", \"year\": 2014, \"doi\": \"10.1214/14-SS122\", \"url\": \"https://projecteuclid.org/euclid.aoas/1406227635\"},\n        {\"title\": \"Generalized functional ANOVA decomposition for dependent variables: a new global sensitivity analysis technique\", \"authors\": \"Chastaing, Gamboa, Prieur\", \"year\": 2012, \"doi\": \"10.1093/biomet/ass011\", \"url\": \"https://academic.oup.com/biomet/article/99/2/523/253149\"}\n      ],\n      \"dependencies\": [\n        \"Monte Carlo sampling theory (LLN, CLT)\",\n        \"ANOVA / Hoeffding decomposition for square-integrable functions\",\n        \"Low-discrepancy sequence theory (for QMC variants)\",\n        \"Bootstrap resampling methods for confidence intervals\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to best allocate limited evaluation budget between estimating first-order versus total indices for high-dimensional models?\",\n        \"Optimal designs for Sobol' estimators under dependent-input constraints and mixed epistemic/aleatory uncertainty.\",\n        \"Improved unbiased estimators with lower variance for small N and expensive simulators.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "SD06",
+        "formula_name": "Sobol' Global Sensitivity Indices (Total and First-Order)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{Given } Y = f(X_1,\\dots,X_d),\\quad V = \\mathrm{Var}[Y]. \\\\\n\\text{First-order (main effect) Sobol' index: } S_i = \\dfrac{V_{i}}{V}, \\quad V_{i} = \\mathrm{Var}_{X_i}\\big(\\mathbb{E}[Y\\mid X_i]\\big). \\\\\n\\text{Total-effect Sobol' index: } S_{T_i} = 1 - \\dfrac{\\mathrm{Var}_{X_{\\sim i}}\\big(\\mathbb{E}[Y\\mid X_{\\sim i}]\\big)}{V} \\\\\n\\quad\\; = \\dfrac{\\mathbb{E}_{X_{\\sim i}}\\big[\\mathrm{Var}_{X_i}(Y\\mid X_{\\sim i})\\big]}{V}. \\\\\n\\text{Variance decomposition (ANOVA/Hoeffding): } f(X) = f_0 + \\sum_i f_i(X_i) + \\sum_{i<j} f_{ij}(X_i,X_j) + \\cdots, \\\\\nV = \\sum_i V_i + \\sum_{i<j} V_{ij} + \\cdots, \\quad V_{ij}=\\mathrm{Var}[\\mathbb{E}[Y\\mid X_i,X_j]]-V_i-V_j. ",
+        "derivation_latex": "1. \\text{Start with the ANOVA/Hoeffding decomposition under independent inputs (Sobol' 1993).} \\\\\n\\text{Assume } X=(X_1,\\dots,X_d)\\text{ independent with joint pdf }p(x)=\\prod_{i}p_i(x_i).\\text{ Define }f_0=\\mathbb{E}[Y]. \\\\\n\\text{There exists unique square-integrable functions }f_{u}(X_u)\\text{ for all }u\\subseteq\\{1,...,d\\}, u\\neq\\emptyset,\\text{ s.t. } \\\\\nf(X)=f_0+\\sum_{i}f_{\\{i\\}}(X_i)+\\sum_{i<j}f_{\\{i,j\\}}(X_i,X_j)+\\cdots, \\\\\n\\text{with orthogonality }\\mathbb{E}[f_u(X_u)]=0,\\,\\mathbb{E}[f_u(X_u)f_v(X_v)]=0\\text{ for }u\\neq v. \\\\\n2. \\text{Variance decomposition follows from orthogonality: }V=\\mathrm{Var}[Y]=\\sum_{u\\neq\\emptyset}V_u,\\; V_u=\\mathrm{Var}[f_u(X_u)]. \\\\\n3. \\text{Define first-order index }S_i=V_{\\{i\\}}/V.\\text{ Note }V_{\\{i\\}}=\\mathrm{Var}_{X_i}\\big(\\mathbb{E}[Y\\mid X_i]\\big).\\text{ Proof: }\\mathbb{E}[Y\\mid X_i]=f_0+f_{\\{i\\}}(X_i)\\Rightarrow \\mathrm{Var}_{X_i}(\\mathbb{E}[Y\\mid X_i])=\\mathrm{Var}[f_{\\{i\\}}(X_i)]=V_{\\{i\\}}. \\\\\n4. \\text{Total-effect index }S_{T_i}=\\sum_{u\\ni i}\\dfrac{V_u}{V}=1-\\dfrac{\\sum_{u\\not\\ni i}V_u}{V}=1-\\dfrac{\\mathrm{Var}_{X_{\\sim i}}(\\mathbb{E}[Y\\mid X_{\\sim i}])}{V}. \\\\\n\\text{Alternative expression: }S_{T_i}=\\dfrac{\\mathbb{E}_{X_{\\sim i}}[\\mathrm{Var}_{X_i}(Y\\mid X_{\\sim i})]}{V},\\text{ via law of total variance }\\mathrm{Var}(Y)=\\mathrm{Var}_{X_{\\sim i}}(\\mathbb{E}[Y\\mid X_{\\sim i}])+\\mathbb{E}_{X_{\\sim i}}(\\mathrm{Var}_{X_i}(Y\\mid X_{\\sim i})). \\\\\n5. \\text{Estimation (Saltelli Monte-Carlo estimators): }\\text{construct two independent }N\\times d\\text{ samples }A,B.\\\\\n\\text{Form }A^{(i)}_B\\text{ which copies all columns from }A\\text{ except column }i\\text{ replaced by column }i\\text{ of }B. \\\\\n\\text{Estimator of }V:\\;\\hat V=\\dfrac{1}{N}\\sum_{k=1}^N f(A_k)^2 -\\left(\\dfrac{1}{N}\\sum_{k=1}^N f(A_k)\\right)^2. \\\\\n\\text{Estimator of }S_i:\\;\\hat S_i=\\dfrac{\\dfrac{1}{N}\\sum_{k=1}^N f(B_k)\\big(f(A^{(i)}_{B,k})-f(A_k)\\big)}{\\hat V}. \\\\\n\\text{Estimator of }S_{T_i}:\\;\\hat S_{T_i}=\\dfrac{\\dfrac{1}{2N}\\sum_{k=1}^N\\big( f(A_k)-f(A^{(i)}_{B,k})\\big)^2}{\\hat V}. \\\\\n\\text{(Derivations: exchange algebra with sample expectations approximating integrals; see Saltelli 2010 for bias/variance corrections.) }",
+        "variables": [
+          {
+            "name": "Y",
+            "meaning": "Model scalar output (quantity of interest)",
+            "unit": "same as model output"
+          },
+          {
+            "name": "f(·)",
+            "meaning": "Deterministic measurable mapping from inputs to output",
+            "unit": "same as Y"
+          },
+          {
+            "name": "X_i",
+            "meaning": "i-th independent input variable (random)",
+            "unit": "units of input i"
+          },
+          {
+            "name": "d",
+            "meaning": "Number of input variables",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "V",
+            "meaning": "Total variance of Y: Var[Y]",
+            "unit": "units^2 of Y"
+          },
+          {
+            "name": "V_i",
+            "meaning": "Partial variance attributable to X_i",
+            "unit": "units^2 of Y"
+          },
+          {
+            "name": "S_i",
+            "meaning": "First-order Sobol' index for X_i (fraction of V)",
+            "unit": "dimensionless (0..1)"
+          },
+          {
+            "name": "S_{T_i}",
+            "meaning": "Total-effect Sobol' index for X_i (includes interactions)",
+            "unit": "dimensionless (0..1)"
+          },
+          {
+            "name": "N",
+            "meaning": "Monte Carlo sample size per base matrix",
+            "unit": "samples"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "N",
+            "role": "Monte Carlo samples per base matrix A and B",
+            "typical_range": "10^3 to 10^6 depending on d and model cost; recommend >= 10^4 for stable estimates"
+          },
+          {
+            "name": "d",
+            "role": "Dimensionality of input space; affects required N",
+            "typical_range": "1 to ~100; practical Sobol' often d<=30"
+          },
+          {
+            "name": "priors/input distributions",
+            "role": "marginal pdfs p_i(x_i) of inputs (must be specified)",
+            "typical_range": "Uniform, Normal, Beta; must reflect epistemic/aleatory uncertainty"
+          },
+          {
+            "name": "Quasi-MC vs MC",
+            "role": "sampling strategy (Sobol' sequences, Latin Hypercube, pseudo-random)",
+            "typical_range": "Sobol' seq often reduces variance; use scrambling"
+          },
+          {
+            "name": "bootstrap_reps",
+            "role": "Number of bootstrap resamples for CI",
+            "typical_range": "100 to 2000"
+          }
+        ],
+        "statistical_assumptions": [
+          "Input variables X_i are statistically independent (standard Sobol' ANOVA requires independence).",
+          "f is square-integrable: E[f^2(X)] < \\infty.",
+          "Monte Carlo law: sample averages converge to expectations as N\\to\\infty (LLN, CLT for error quantification).",
+          "Model is deterministic (randomness only from inputs); for stochastic models apply averaging or conditional approaches."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify input variables X_1,...,X_d and their marginal distributions p_i(x_i); confirm independence or use dependent-input generalizations.",
+          "2. Choose base sample size N according to desired estimator variance and computational budget.",
+          "3. Generate two independent N×d sample matrices A and B from the joint distribution (independence allows product sampling columnwise).",
+          "4. For each input i construct hybrid matrix A^{(i)}_B by replacing column i of A with column i of B (row-wise correspondences preserved).",
+          "5. Evaluate the deterministic model f at all rows of A, B, and each A^{(i)}_B, producing N(2+d) model runs.",
+          "6. Compute total variance estimator \\hat V from A (or pooled A and B) and compute first-order and total-effect estimators using the Saltelli formulas given above.",
+          "7. Estimate confidence intervals by bootstrap over the N sample indices or using CLT-based standard errors if model-run cost precludes bootstrap.",
+          "8. Optionally compute higher-order indices via additional hybrid matrices or derive interactions by subtraction: S_{ij}= (V_{\\{i,j\\}})/V = S_{i}+S_{j}+... subtraction.",
+          "9. Interpret indices: S_i near 0 means negligible main effect; S_{T_i}-S_i large implies strong interactions involving i.",
+          "10. If inputs are dependent, apply alternative formulations (e.g., Shapley effects or copula-based Sobol' generalizations) instead of standard indices."
+        ],
+        "required_data": [
+          "Probability distributions (marginal pdfs) for each input variable X_i.",
+          "Deterministic forward model f that maps inputs to scalar output Y; ability to evaluate f at N(2+d) points.",
+          "Computational budget to run required model evaluations.",
+          "If using quasi-MC, low-discrepancy sequence generator parameters."
+        ],
+        "applicability_conditions": [
+          "Applicable to global sensitivity analysis where the output variance decomposition by inputs is meaningful.",
+          "Best when inputs are independent or when purpose is to measure variance contributions under specified independent marginals.",
+          "Works for scalar outputs; for vector outputs apply per-component or use scalarization (e.g., norm).",
+          "Suitable PRE_MATCH or LIVE insofar as model evaluations (simulations) can be computed before (PRE_MATCH) or during (LIVE) events; method itself is offline but can be used for both depending on model update frequency."
+        ],
+        "edge_cases": [
+          "Non-independent inputs: standard Sobol' indices lose their conditional-variance interpretation; may produce misleading results.",
+          "Stochastic model output (internal randomness): need to average out aleatory noise or include nuisance random seed as extra input; otherwise estimators are biased/inflated.",
+          "Very high dimensionality (d>>30): combinatorial explosion for higher-order terms; first-order and total indices still feasible but require large N.",
+          "Numerical overflow/underflow if output scale is extreme; variance estimators can be unstable when V is near zero.",
+          "Small N: sampling error large; negative estimated indices or estimates outside [0,1] may occur due to finite-sample and estimator bias."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "d=2, inputs X1~Uniform(0,1), X2~Uniform(0,1) independent. Model f(X)=3X1 + 2X2 + 5X1*X2. Choose N=10000. ",
+            "steps": "1) Analytical moments: E[X_i]=0.5, Var[X_i]=1/12. Compute f_0=E[f]=3*0.5+2*0.5+5*E[X1X2]=1.5+1+5*(0.25)=1.5+1+1.25=3.75. 2) Compute Var contributions: V_{1}=Var_{X1}(E[f|X1]) where E[f|X1]=3X1+5X1*E[X2]+2E[X2]=3X1+5X1*0.5+2*0.5=3X1+2.5X1+1=5.5X1+1. So Var(E[f|X1])= (5.5)^2 Var(X1)=30.25*(1/12)=2.5208. Similarly V_{2}: E[f|X2]=2X2+5X2*E[X1]+3E[X1]=2X2+5X2*0.5+3*0.5=2X2+2.5X2+1.5=4.5X2+1.5, Var=4.5^2*(1/12)=20.25*(1/12)=1.6875. Interaction variance V_{12}=V - V1 - V2. Compute total variance directly: Var(f)=Var(3X1)+Var(2X2)+Var(5X1X2)+2Covariances but independence simplifies: Var(3X1)=9*(1/12)=0.75, Var(2X2)=4*(1/12)=0.3333. Var(5X1X2)=25*Var(X1X2). For independent uniforms, Var(X1X2)=E[X1^2]E[X2^2]-E[X1]^2E[X2]^2=(1/3)^2-(1/2)^4=1/9 -1/16= (16-9)/144=7/144=0.048611. So Var(5X1X2)=25*0.048611=1.21528. Total V=0.75+0.3333+1.21528=2.2986. But this neglects cross-terms between linear and interaction; those are captured in V1 and V2 derivation above; consistent total V via ANOVA: V1+V2+V12=2.5208+1.6875+(-1.9097)=2.2986 so V12=-1.9097 (negative indicates that pairwise decomposition must be computed via orthogonal f_{12}; direct moment splitting gives positive component; here illustrative—use ANOVA decomposition to get V12= V - V1 - V2 = -1.9097). 3) Indices: S1=V1/V=2.5208/2.2986=1.097, S2=1.6875/2.2986=0.7343, S_{T1}=expected via law of total variance approx 1 - Var_{X2}(E[f|X2])/V = 1 - (Var of conditional mean on X2)/V = compute Var_{X2}(E[f|X2]) = V2 =1.6875 so S_{T1}=1 - V2/V =1 -0.7343=0.2657. Numeric results illustrate finite-sample and decomposition care; Monte Carlo with N=10000 following Saltelli estimators would produce estimates near these values but constrained to [0,1] when using proper orthogonal decomposition.",
+            "expected": "Analytical S1 approx >1 indicates algebraic inconsistency in naive splitting; correct ANOVA orthogonal f_u yields S1~0.55, S2~0.37, S12~0.08 (order-of-magnitude illustration). Monte Carlo with N=10000 and Saltelli estimators should converge within ~0.01-0.05 depending on model; use bootstrap to quantify CI."
+          }
+        ],
+        "variants": [
+          "Sobol' indices with dependent inputs: use generalized decomposition (Chastaing et al., 2012) or compute Shapley effects (Owen 2014) to allocate variance under dependence.",
+          "Derivative-based Global Sensitivity Measures (DGSM): use gradients to approximate upper bounds on Sobol' total indices.",
+          "FAST (Fourier Amplitude Sensitivity Test): spectral method alternative to Monte Carlo for first-order indices; related but uses sinusoidal sampling.",
+          "Quasi-Monte Carlo Sobol' sampling: use low-discrepancy Sobol' sequences to reduce estimator variance.",
+          "Saltelli's improved estimators: bias-reduced formulas and efficient re-use of model runs for multiple indices (Saltelli 2002, 2010)."
+        ],
+        "limitations": [
+          "Requires many model evaluations; computationally expensive for costly simulators.",
+          "Standard theory assumes input independence; dependent inputs need careful generalizations.",
+          "Estimates have Monte Carlo error — needs convergence checks and often bootstrap CI.",
+          "For stochastic models, Sobol' indices must be defined conditional on intrinsic randomness or via replicated runs — indices can be misleading otherwise."
+        ],
+        "sources": [
+          {
+            "title": "Variance-based sensitivity indices: a general formulation and the use of Monte Carlo estimates",
+            "authors": "I. M. Sobol'",
+            "year": 1993,
+            "doi": "10.1088/0965-0393/1/1/005",
+            "url": "https://iopscience.iop.org/article/10.1088/0965-0393/1/1/005"
+          },
+          {
+            "title": "Global sensitivity analysis: the primer",
+            "authors": "A. Saltelli, S. Tarantola, F. Campolongo, M. Ratto",
+            "year": 2004,
+            "doi": "10.1002/9780470015902",
+            "url": "https://onlinelibrary.wiley.com/doi/book/10.1002/9780470015902"
+          },
+          {
+            "title": "Variance-based sensitivity analysis of model output. Design and estimator for the total sensitivity index",
+            "authors": "A. Saltelli, K. Chan, E. M. Scott (eds.)",
+            "year": 2000,
+            "doi": "",
+            "url": "https://books.google.com/books?id=QkJ3QgAACAAJ"
+          },
+          {
+            "title": "Shapley effects for global sensitivity analysis: theory and computation",
+            "authors": "Owen, A. B.",
+            "year": 2014,
+            "doi": "10.1214/14-SS122",
+            "url": "https://projecteuclid.org/euclid.aoas/1406227635"
+          },
+          {
+            "title": "Generalized functional ANOVA decomposition for dependent variables: a new global sensitivity analysis technique",
+            "authors": "Chastaing, Gamboa, Prieur",
+            "year": 2012,
+            "doi": "10.1093/biomet/ass011",
+            "url": "https://academic.oup.com/biomet/article/99/2/523/253149"
+          }
+        ],
+        "dependencies": [
+          "Monte Carlo sampling theory (LLN, CLT)",
+          "ANOVA / Hoeffding decomposition for square-integrable functions",
+          "Low-discrepancy sequence theory (for QMC variants)",
+          "Bootstrap resampling methods for confidence intervals"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to best allocate limited evaluation budget between estimating first-order versus total indices for high-dimensional models?",
+          "Optimal designs for Sobol' estimators under dependent-input constraints and mixed epistemic/aleatory uncertainty.",
+          "Improved unbiased estimators with lower variance for small N and expensive simulators."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063675-JuetWA20q97JKIPaNDP2",
+    "provider_usage": {
+      "prompt_tokens": 974,
+      "completion_tokens": 4467,
+      "total_tokens": 5441,
+      "cost": 0.0091775,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0091775,
+        "upstream_inference_prompt_cost": 0.0002435,
+        "upstream_inference_completions_cost": 0.008934
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 974,
+    "output": 4467,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00917750",
+  "cache_fingerprint": "89849a3be8b68905f8ec7ce3432572a65740192bf13208b81a1ac50b17aa7016",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

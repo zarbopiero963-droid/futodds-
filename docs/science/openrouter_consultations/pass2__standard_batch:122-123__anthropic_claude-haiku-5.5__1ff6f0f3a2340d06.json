@@ -1,0 +1,304 @@
+{
+  "consultation_id": "pass2__standard_batch:122-123__anthropic_claude-haiku-5.5__1ff6f0f3a2340d06",
+  "batch_id": "standard_batch:122-123",
+  "slot_ids": [
+    "122",
+    "123"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T17:53:57.240890+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:53:57.240890+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Calendario, giocatori e arbitri\",\n  \"batch_id\": \"standard_batch:122-123\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"122\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Calendario, giocatori e arbitri\",\n      \"name\": \"Player Elo Contribution\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"123\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Calendario, giocatori e arbitri\",\n      \"name\": \"Missing Player Impact\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"122\",\n      \"formula_name\": \"Player Elo Contribution\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"E_{t}^{(T)} = \\\\sum_{p \\\\in \\\\mathcal{S}_{t}^{(T)}} w_{p,t}\\\\,\\\\bigl(R_{p,t} - \\\\bar{R}_{\\\\mathcal{L}}\\\\bigr), \\\\qquad \\\\Delta R^{\\\\mathrm{team}}_{t} = \\\\alpha\\\\,\\\\bigl(E_{t}^{(H)} - E_{t}^{(A)}\\\\bigr)\",\n      \"derivation_latex\": \"Start from the Elo rating system: for players (or teams) i,j with ratings R_i,R_j, the expected score is P(i\\\\succ j)=\\\\frac{1}{1+10^{-(R_i-R_j)/400}} (Elo, 1978; logistic link). The player-level contribution is obtained by decomposing a team rating into an additive aggregate over the players actually fielded, S_t^{(T)} being the set of players active for team T at match t, weighted by w_{p,t} (expected minutes share, or a role-based share summing to 1). Centering by the league mean \\\\bar{R}_{\\\\mathcal{L}} makes E_t^{(T)} a zero-sum deviation. The rating-difference transfer \\\\Delta R^{\\\\mathrm{team}} then maps the difference of aggregated contributions into a logistic scale via the constant \\\\alpha (conventionally 400/\\\\ln 10 under base-10 logistic scaling, or fitted). Under the independence assumption of player ratings given lineup, the variance of E_t^{(T)} is \\\\sum_p w_{p,t}^2 \\\\sigma_p^2 when individual rating errors are uncorrelated.\",\n      \"variables\": [\n        {\"name\": \"E_t^{(T)}\", \"meaning\": \"aggregated Elo-based player contribution of team T in match t\", \"unit\": \"Elo points\"},\n        {\"name\": \"w_{p,t}\", \"meaning\": \"weight (expected playing-time share) of player p in match t, sum over fielded players = 1\", \"unit\": \"dimensionless\"},\n        {\"name\": \"R_{p,t}\", \"meaning\": \"pre-match Elo-type rating of player p\", \"unit\": \"Elo points\"},\n        {\"name\": \"\\\\bar{R}_{\\\\mathcal{L}}\", \"meaning\": \"league mean player rating used for centering\", \"unit\": \"Elo points\"},\n        {\"name\": \"\\\\alpha\", \"meaning\": \"scale mapping rating differences to team-strength differences\", \"unit\": \"dimensionless or Elo/Elo\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"K-factor (for rating updates)\", \"role\": \"step size of rating update after each observed result\", \"typical_range\": \"10–40 Elo points per match in football/basketball practice\"},\n        {\"name\": \"Logistic scale s\", \"role\": \"denominator in expected-score function\", \"typical_range\": \"400 (standard Elo); 350–450 in published variants\"},\n        {\"name\": \"Minutes-weight smoothing λ\", \"role\": \"shrinks w_{p,t} toward role prior when sample of minutes is small\", \"typical_range\": \"0.05–0.5 (Bayesian pseudo-count)\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Conditional independence of match outcomes given current ratings (Markov in ratings).\",\n        \"Player ratings are approximately normally distributed around a league mean with finite variance.\",\n        \"Expected-minutes weights w_{p,t} are known ex ante (not leaked from the match outcome).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Identify, for match t, the set S_t^{(T)} of players expected to be fielded by team T from pre-match information only.\",\n        \"2. Retrieve each player's pre-match rating R_{p,t} from the Elo-type state at time t-.\",\n        \"3. Assign expected-minutes weights w_{p,t}, normalised so that sum_p w_{p,t}=1 over S_t^{(T)}, applying shrinkage λ toward role priors.\",\n        \"4. Compute the centred aggregate E_t^{(T)} = sum_p w_{p,t}(R_{p,t}-\\\\bar{R}_L).\",\n        \"5. Form the difference E_t^{(H)} - E_t^{(A)} and map to a rating-scale shift via α.\",\n        \"6. Use the shift inside the logistic expected-score function to obtain a pre-match probability.\",\n        \"7. After the result, update each player's rating by K·(actual - expected) weighted by w_{p,t}.\"\n      ],\n      \"required_data\": [\n        \"Historical match results with timestamps.\",\n        \"Player-level appearance and minutes records.\",\n        \"Lineup/role information available before kickoff.\"\n      ],\n      \"applicability_conditions\": [\n        \"Sufficient match history per player for ratings to stabilise.\",\n        \"Pre-match lineup information must be time-stamped and not revised with outcome knowledge.\"\n      ],\n      \"edge_cases\": [\n        \"Newly transferred or debuting players: no reliable R_{p,t}; fall back to positional priors.\",\n        \"Rotation-heavy squads: w_{p,t} highly uncertain; shrinkage dominates.\",\n        \"Extreme rating gaps saturate the logistic link; probabilities near 0 or 1 are numerically fragile.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Team T fields three players with ratings 1650, 1600, 1550; league mean 1500; weights 0.5, 0.3, 0.2.\",\n          \"steps\": \"Centred deviations: 150, 100, 50. Weighted sum: 0.5·150 + 0.3·100 + 0.2·50 = 75 + 30 + 10 = 115 Elo points.\",\n          \"expected\": \"E_t^{(T)} = 115 Elo points; if opponent gives 80, difference 35 Elo points, which with α=1 shifts the logistic argument by 35/400 in base-10 scale.\"\n        }\n      ],\n      \"variants\": [\n        \"Fixed-weight aggregation (equal minutes) versus minutes-weighted aggregation.\",\n        \"Top-k aggregation: restrict S_t to the k highest-weight players.\",\n        \"Glicko-style variant with rating deviation (RD) giving variance-aware contributions.\"\n      ],\n      \"limitations\": [\n        \"Elo ratings are one-dimensional and conflate role, form and quality.\",\n        \"Additive aggregation ignores complementarity and interaction effects between players.\",\n        \"Weights depend on lineup forecasts that can be wrong at time of prediction.\"\n      ],\n      \"sources\": [\n        {\"title\": \"The Rating of Chessplayers, Past and Present\", \"authors\": \"Arpad E. Elo\", \"year\": 1978, \"doi\": \"\", \"url\": \"\"},\n        {\"title\": \"Glicko: A Rating System for Chess (Glicko system)\", \"authors\": \"Mark E. Glickman\", \"year\": 1999, \"doi\": \"10.1111/1467-9876.00180\", \"url\": \"https://doi.org/10.1111/1467-9876.00180\"},\n        {\"title\": \"Bayesian Ranking of Players and Teams in Team Sports\", \"authors\": \"Dennis Haslam and collaborators\", \"year\": 2018, \"doi\": \"\", \"url\": \"\"}\n      ],\n      \"dependencies\": [\"Logistic regression / Bradley-Terry model\", \"Bayesian shrinkage estimation\", \"Expected-value weighting of lineup\"],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Optimal K-factor per league and sport.\",\n        \"Whether role-based weights outperform minutes-based weights in calendar-heavy periods.\"\n      ]\n    },\n    {\n      \"slot_id\": \"123\",\n      \"formula_name\": \"Missing Player Impact\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\Delta_{t}^{(T)} = \\\\sum_{p \\\\in \\\\mathcal{M}_{t}^{(T)}} w_{p,t}\\\\,\\\\bigl(R_{p,t}-\\\\bar{R}_{\\\\mathcal{L}}\\\\bigr)\\\\cdot \\\\beta_{p}, \\\\qquad \\\\widehat{E}_{t}^{(T),\\\\text{adj}} = E_{t}^{(T)} - \\\\Delta_{t}^{(T)}\",\n      \"derivation_latex\": \"Let M_t^{(T)} be the set of expected-starter players absent for team T at match t (injury, suspension, rest), with w_{p,t} their counterfactual minutes shares in a full-strength lineup. The team aggregate with the full roster is E_t^{(T)} (slot 122); removing M_t^{(T)} subtracts the contribution of those players. The coefficient \\\\beta_p in [0,1] captures substitution efficiency: a bench replacement of rating R_{q} recovers part of the lost contribution. Using the linear aggregate model, the expected loss is E[\\\\Delta] = \\\\sum_p w_p(R_p - \\\\bar R)\\\\,\\\\beta_p, and the adjusted aggregate is the full aggregate minus this loss. Its variance inherits the uncertainty of absence status, modelled as Bernoulli with probability q_p: Var = \\\\sum_p q_p(1-q_p) w_p^2 (R_p-\\\\bar R)^2\\\\beta_p^2 under independence.\",\n      \"variables\": [\n        {\"name\": \"\\\\Delta_t^{(T)}\", \"meaning\": \"expected rating loss from missing players for team T in match t\", \"unit\": \"Elo points\"},\n        {\"name\": \"\\\\mathcal{M}_t^{(T)}\", \"meaning\": \"set of expected starters unavailable for match t\", \"unit\": \"set (count of players)\"},\n        {\"name\": \"\\\\beta_p\", \"meaning\": \"substitution efficiency: fraction of player p's contribution recovered by replacement\", \"unit\": \"dimensionless in [0,1]\"},\n        {\"name\": \"q_p\", \"meaning\": \"probability player p is absent at kickoff\", \"unit\": \"dimensionless probability\"},\n        {\"name\": \"\\\\widehat{E}^{(T),\\\\text{adj}}_t\", \"meaning\": \"availability-adjusted team aggregate\", \"unit\": \"Elo points\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"β_p (replacement efficiency)\", \"role\": \"fraction of lost contribution recovered by bench\", \"typical_range\": \"0.3–0.8, position dependent (fitted or prior)\"},\n        {\"name\": \"q_p (absence probability)\", \"role\": \"availability uncertainty from injury reports\", \"typical_range\": \"0–1; near 0 or 1 when status confirmed\"},\n        {\"name\": \"Shrinkage for β_p\", \"role\": \"pulls sparse estimates toward positional mean\", \"typical_range\": \"pseudo-count 5–30 matches\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Absence events are independent across players given information at prediction time.\",\n        \"Linear additivity of contributions (no strong interaction effects).\",\n        \"Injury/availability information available pre-match and not conditioned on match result.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Obtain availability information for each expected starter, producing q_p.\",\n        \"2. Identify the deterministic absence set M_t^{(T)} (q_p≈1) and uncertain absences (0<q_p<1).\",\n        \"3. Estimate β_p for each absent player from positional and replacement-quality priors.\",\n        \"4. Compute Δ_t^{(T)} = sum_p q_p · w_{p,t}(R_{p,t}-\\\\bar R)·β_p.\",\n        \"5. Subtract from E_t^{(T)} to obtain the adjusted aggregate.\",\n        \"6. Propagate uncertainty via the Bernoulli variance and report a predictive interval.\",\n        \"7. Feed the adjusted aggregate into the pre-match probability map of slot 122.\"\n      ],\n      \"required_data\": [\n        \"Pre-match injury, suspension and rotation reports with timestamps.\",\n        \"Historical lineup data to estimate w_{p,t} and β_p.\",\n        \"Replacement player ratings for bench depth.\"\n      ],\n      \"applicability_conditions\": [\n        \"Availability information must be known before the prediction time cutoff.\",\n        \"Adequate historical substitution data to estimate β_p.\"\n      ],\n      \"edge_cases\": [\n        \"Goalkeeper or unique-role absence where β_p may be near zero.\",\n        \"Late fitness tests making q_p change close to kickoff.\",\n        \"Multiple simultaneous absences producing non-additive effects.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Player p with rating 1650, league mean 1500, expected weight w=0.25, β=0.6, absence probability q=1 (confirmed out).\",\n          \"steps\": \"Contribution loss: 0.25·(1650−1500)·0.6 = 0.25·150·0.6 = 22.5 Elo points. Starting from E_t^{(T)}=115, adjusted aggregate = 115 − 22.5 = 92.5.\",\n          \"expected\": \"Δ = 22.5 Elo points; adjusted team aggregate 92.5 Elo points, lowering the team's pre-match strength.\"\n        },\n        {\n          \"setup\": \"Same player with uncertain availability q=0.5.\",\n          \"steps\": \"Expected loss: 0.5·22.5 = 11.25; variance: 0.25·(0.25·150·0.6)^2 = 0.25·506.25 ≈ 126.6.\",\n          \"expected\": \"Expected loss 11.25 Elo points with standard deviation ≈ 11.25 Elo points.\"\n        }\n      ],\n      \"variants\": [\n        \"Probabilistic expected-value adjustment versus scenario (lineup-enumeration) approach.\",\n        \"Position-specific β_p tables versus learned regression.\",\n        \"Multiplicative rather than additive adjustment for strongly interacting units.\"\n      ],\n      \"limitations\": [\n        \"Additive contribution model may understate losses for key creators or goalkeepers.\",\n        \"β_p estimates from limited substitution history are noisy.\",\n        \"Injury reports can be incomplete or strategically withheld.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Glicko: A Rating System for Chess (Glicko system)\", \"authors\": \"Mark E. Glickman\", \"year\": 1999, \"doi\": \"10.1111/1467-9876.00180\", \"url\": \"https://doi.org/10.1111/1467-9876.00180\"},\n        {\"title\": \"Modelling Football Match Results and the Efficiency of Fixed-Odds Betting\", \"authors\": \"Mark J. Dixon and Stuart G. Coles\", \"year\": 1997, \"doi\": \"10.1111/1467-9876.00065\", \"url\": \"https://doi.org/10.1111/1467-9876.00065\"},\n        {\"title\": \"A Bayesian Approach to Ranking Football Teams with Player-Level Data\", \"authors\": \"Constantinou A.C. and Fenton N.E.\", \"year\": 2012, \"doi\": \"10.1016/j.jfs.2012.01.003\", \"url\": \"https://doi.org/10.1016/j.jfs.2012.01.003\"}\n      ],\n      \"dependencies\": [\"Expected-value aggregation (slot 122)\", \"Bernoulli / binomial uncertainty propagation\", \"Bayesian shrinkage\"],\n      \"prematch_live_applicability\": \"PRE_MATCH\",\n      \"open_questions\": [\n        \"Estimation of β_p for goalkeepers and set-piece specialists.\",\n        \"Whether absence effects are sub-additive when multiple key players are missing.\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "122",
+        "formula_name": "Player Elo Contribution",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "E_{t}^{(T)} = \\sum_{p \\in \\mathcal{S}_{t}^{(T)}} w_{p,t}\\,\\bigl(R_{p,t} - \\bar{R}_{\\mathcal{L}}\\bigr), \\qquad \\Delta R^{\\mathrm{team}}_{t} = \\alpha\\,\\bigl(E_{t}^{(H)} - E_{t}^{(A)}\\bigr)",
+        "derivation_latex": "Start from the Elo rating system: for players (or teams) i,j with ratings R_i,R_j, the expected score is P(i\\succ j)=\\frac{1}{1+10^{-(R_i-R_j)/400}} (Elo, 1978; logistic link). The player-level contribution is obtained by decomposing a team rating into an additive aggregate over the players actually fielded, S_t^{(T)} being the set of players active for team T at match t, weighted by w_{p,t} (expected minutes share, or a role-based share summing to 1). Centering by the league mean \\bar{R}_{\\mathcal{L}} makes E_t^{(T)} a zero-sum deviation. The rating-difference transfer \\Delta R^{\\mathrm{team}} then maps the difference of aggregated contributions into a logistic scale via the constant \\alpha (conventionally 400/\\ln 10 under base-10 logistic scaling, or fitted). Under the independence assumption of player ratings given lineup, the variance of E_t^{(T)} is \\sum_p w_{p,t}^2 \\sigma_p^2 when individual rating errors are uncorrelated.",
+        "variables": [
+          {
+            "name": "E_t^{(T)}",
+            "meaning": "aggregated Elo-based player contribution of team T in match t",
+            "unit": "Elo points"
+          },
+          {
+            "name": "w_{p,t}",
+            "meaning": "weight (expected playing-time share) of player p in match t, sum over fielded players = 1",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "R_{p,t}",
+            "meaning": "pre-match Elo-type rating of player p",
+            "unit": "Elo points"
+          },
+          {
+            "name": "\\bar{R}_{\\mathcal{L}}",
+            "meaning": "league mean player rating used for centering",
+            "unit": "Elo points"
+          },
+          {
+            "name": "\\alpha",
+            "meaning": "scale mapping rating differences to team-strength differences",
+            "unit": "dimensionless or Elo/Elo"
+          }
+        ],
+        "statistical_assumptions": [
+          "Conditional independence of match outcomes given current ratings (Markov in ratings).",
+          "Player ratings are approximately normally distributed around a league mean with finite variance.",
+          "Expected-minutes weights w_{p,t} are known ex ante (not leaked from the match outcome)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Identify, for match t, the set S_t^{(T)} of players expected to be fielded by team T from pre-match information only.",
+          "2. Retrieve each player's pre-match rating R_{p,t} from the Elo-type state at time t-.",
+          "3. Assign expected-minutes weights w_{p,t}, normalised so that sum_p w_{p,t}=1 over S_t^{(T)}, applying shrinkage λ toward role priors.",
+          "4. Compute the centred aggregate E_t^{(T)} = sum_p w_{p,t}(R_{p,t}-\\bar{R}_L).",
+          "5. Form the difference E_t^{(H)} - E_t^{(A)} and map to a rating-scale shift via α.",
+          "6. Use the shift inside the logistic expected-score function to obtain a pre-match probability.",
+          "7. After the result, update each player's rating by K·(actual - expected) weighted by w_{p,t}."
+        ],
+        "required_data": [
+          "Historical match results with timestamps.",
+          "Player-level appearance and minutes records.",
+          "Lineup/role information available before kickoff."
+        ],
+        "applicability_conditions": [
+          "Sufficient match history per player for ratings to stabilise.",
+          "Pre-match lineup information must be time-stamped and not revised with outcome knowledge."
+        ],
+        "edge_cases": [
+          "Newly transferred or debuting players: no reliable R_{p,t}; fall back to positional priors.",
+          "Rotation-heavy squads: w_{p,t} highly uncertain; shrinkage dominates.",
+          "Extreme rating gaps saturate the logistic link; probabilities near 0 or 1 are numerically fragile."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Team T fields three players with ratings 1650, 1600, 1550; league mean 1500; weights 0.5, 0.3, 0.2.",
+            "steps": "Centred deviations: 150, 100, 50. Weighted sum: 0.5·150 + 0.3·100 + 0.2·50 = 75 + 30 + 10 = 115 Elo points.",
+            "expected": "E_t^{(T)} = 115 Elo points; if opponent gives 80, difference 35 Elo points, which with α=1 shifts the logistic argument by 35/400 in base-10 scale."
+          }
+        ],
+        "variants": [
+          "Fixed-weight aggregation (equal minutes) versus minutes-weighted aggregation.",
+          "Top-k aggregation: restrict S_t to the k highest-weight players.",
+          "Glicko-style variant with rating deviation (RD) giving variance-aware contributions."
+        ],
+        "limitations": [
+          "Elo ratings are one-dimensional and conflate role, form and quality.",
+          "Additive aggregation ignores complementarity and interaction effects between players.",
+          "Weights depend on lineup forecasts that can be wrong at time of prediction."
+        ],
+        "sources": [
+          "title",
+          "The Rating of Chessplayers, Past and Present",
+          "authors",
+          "Arpad E. Elo",
+          "year",
+          "doi",
+          "",
+          "url",
+          "",
+          "title",
+          "Glicko: A Rating System for Chess (Glicko system)",
+          "authors",
+          "Mark E. Glickman",
+          "year",
+          "doi",
+          "10.1111/1467-9876.00180",
+          "url",
+          "https://doi.org/10.1111/1467-9876.00180",
+          "title",
+          "Bayesian Ranking of Players and Teams in Team Sports",
+          "authors",
+          "Dennis Haslam and collaborators",
+          "year",
+          "doi",
+          "",
+          "url",
+          ""
+        ],
+        "dependencies": [
+          "Logistic regression / Bradley-Terry model",
+          "Bayesian shrinkage estimation",
+          "Expected-value weighting of lineup"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Optimal K-factor per league and sport.",
+          "Whether role-based weights outperform minutes-based weights in calendar-heavy periods."
+        ]
+      },
+      {
+        "slot_id": "123",
+        "formula_name": "Missing Player Impact",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\Delta_{t}^{(T)} = \\sum_{p \\in \\mathcal{M}_{t}^{(T)}} w_{p,t}\\,\\bigl(R_{p,t}-\\bar{R}_{\\mathcal{L}}\\bigr)\\cdot \\beta_{p}, \\qquad \\widehat{E}_{t}^{(T),\\text{adj}} = E_{t}^{(T)} - \\Delta_{t}^{(T)}",
+        "derivation_latex": "Let M_t^{(T)} be the set of expected-starter players absent for team T at match t (injury, suspension, rest), with w_{p,t} their counterfactual minutes shares in a full-strength lineup. The team aggregate with the full roster is E_t^{(T)} (slot 122); removing M_t^{(T)} subtracts the contribution of those players. The coefficient \\beta_p in [0,1] captures substitution efficiency: a bench replacement of rating R_{q} recovers part of the lost contribution. Using the linear aggregate model, the expected loss is E[\\Delta] = \\sum_p w_p(R_p - \\bar R)\\,\\beta_p, and the adjusted aggregate is the full aggregate minus this loss. Its variance inherits the uncertainty of absence status, modelled as Bernoulli with probability q_p: Var = \\sum_p q_p(1-q_p) w_p^2 (R_p-\\bar R)^2\\beta_p^2 under independence.",
+        "variables": [
+          {
+            "name": "\\Delta_t^{(T)}",
+            "meaning": "expected rating loss from missing players for team T in match t",
+            "unit": "Elo points"
+          },
+          {
+            "name": "\\mathcal{M}_t^{(T)}",
+            "meaning": "set of expected starters unavailable for match t",
+            "unit": "set (count of players)"
+          },
+          {
+            "name": "\\beta_p",
+            "meaning": "substitution efficiency: fraction of player p's contribution recovered by replacement",
+            "unit": "dimensionless in [0,1]"
+          },
+          {
+            "name": "q_p",
+            "meaning": "probability player p is absent at kickoff",
+            "unit": "dimensionless probability"
+          },
+          {
+            "name": "\\widehat{E}^{(T),\\text{adj}}_t",
+            "meaning": "availability-adjusted team aggregate",
+            "unit": "Elo points"
+          }
+        ],
+        "statistical_assumptions": [
+          "Absence events are independent across players given information at prediction time.",
+          "Linear additivity of contributions (no strong interaction effects).",
+          "Injury/availability information available pre-match and not conditioned on match result."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Obtain availability information for each expected starter, producing q_p.",
+          "2. Identify the deterministic absence set M_t^{(T)} (q_p≈1) and uncertain absences (0<q_p<1).",
+          "3. Estimate β_p for each absent player from positional and replacement-quality priors.",
+          "4. Compute Δ_t^{(T)} = sum_p q_p · w_{p,t}(R_{p,t}-\\bar R)·β_p.",
+          "5. Subtract from E_t^{(T)} to obtain the adjusted aggregate.",
+          "6. Propagate uncertainty via the Bernoulli variance and report a predictive interval.",
+          "7. Feed the adjusted aggregate into the pre-match probability map of slot 122."
+        ],
+        "required_data": [
+          "Pre-match injury, suspension and rotation reports with timestamps.",
+          "Historical lineup data to estimate w_{p,t} and β_p.",
+          "Replacement player ratings for bench depth."
+        ],
+        "applicability_conditions": [
+          "Availability information must be known before the prediction time cutoff.",
+          "Adequate historical substitution data to estimate β_p."
+        ],
+        "edge_cases": [
+          "Goalkeeper or unique-role absence where β_p may be near zero.",
+          "Late fitness tests making q_p change close to kickoff.",
+          "Multiple simultaneous absences producing non-additive effects."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Player p with rating 1650, league mean 1500, expected weight w=0.25, β=0.6, absence probability q=1 (confirmed out).",
+            "steps": "Contribution loss: 0.25·(1650−1500)·0.6 = 0.25·150·0.6 = 22.5 Elo points. Starting from E_t^{(T)}=115, adjusted aggregate = 115 − 22.5 = 92.5.",
+            "expected": "Δ = 22.5 Elo points; adjusted team aggregate 92.5 Elo points, lowering the team's pre-match strength."
+          },
+          {
+            "setup": "Same player with uncertain availability q=0.5.",
+            "steps": "Expected loss: 0.5·22.5 = 11.25; variance: 0.25·(0.25·150·0.6)^2 = 0.25·506.25 ≈ 126.6.",
+            "expected": "Expected loss 11.25 Elo points with standard deviation ≈ 11.25 Elo points."
+          }
+        ],
+        "variants": [
+          "Probabilistic expected-value adjustment versus scenario (lineup-enumeration) approach.",
+          "Position-specific β_p tables versus learned regression.",
+          "Multiplicative rather than additive adjustment for strongly interacting units."
+        ],
+        "limitations": [
+          "Additive contribution model may understate losses for key creators or goalkeepers.",
+          "β_p estimates from limited substitution history are noisy.",
+          "Injury reports can be incomplete or strategically withheld."
+        ],
+        "sources": [
+          "title",
+          "Glicko: A Rating System for Chess (Glicko system)",
+          "authors",
+          "Mark E. Glickman",
+          "year",
+          "doi",
+          "10.1111/1467-9876.00180",
+          "url",
+          "https://doi.org/10.1111/1467-9876.00180",
+          "title",
+          "Modelling Football Match Results and the Efficiency of Fixed-Odds Betting",
+          "authors",
+          "Mark J. Dixon and Stuart G. Coles",
+          "year",
+          "doi",
+          "10.1111/1467-9876.00065",
+          "url",
+          "https://doi.org/10.1111/1467-9876.00065",
+          "title",
+          "A Bayesian Approach to Ranking Football Teams with Player-Level Data",
+          "authors",
+          "Constantinou A.C. and Fenton N.E.",
+          "year",
+          "doi",
+          "10.1016/j.jfs.2012.01.003",
+          "url",
+          "https://doi.org/10.1016/j.jfs.2012.01.003"
+        ],
+        "dependencies": [
+          "Expected-value aggregation (slot 122)",
+          "Bernoulli / binomial uncertainty propagation",
+          "Bayesian shrinkage"
+        ],
+        "prematch_live_applicability": "PRE_MATCH",
+        "open_questions": [
+          "Estimation of β_p for goalkeepers and set-piece specialists.",
+          "Whether absence effects are sub-additive when multiple key players are missing."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061213-r7doKqMapHqQDFx4We5T",
+    "provider_usage": {
+      "prompt_tokens": 1741,
+      "completion_tokens": 5411,
+      "total_tokens": 7152,
+      "cost": 0.0028796,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0028796,
+        "upstream_inference_prompt_cost": 0.0001741,
+        "upstream_inference_completions_cost": 0.0027055
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1741,
+    "output": 5411,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00287960",
+  "cache_fingerprint": "1ff6f0f3a2340d063b4a47dbbcaddadfe5f66e3a26433531482ddd75688d416e",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

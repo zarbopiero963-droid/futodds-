@@ -1,0 +1,201 @@
+{
+  "consultation_id": "pass2__standard_batch:10__google_gemini-2.5-flash__21fb5a22095dd35e",
+  "batch_id": "standard_batch:10",
+  "slot_ids": [
+    "10"
+  ],
+  "model_id": "google/gemini-2.5-flash",
+  "model_name": "Google: Gemini 2.5 Flash",
+  "consulted_at_utc": "2026-11-30T18:08:01.199135+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:08:01.199135+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Modelli matematici dei gol\",\n  \"batch_id\": \"standard_batch:10\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"10\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Modelli matematici dei gol\",\n      \"name\": \"xGA Model\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"10\",\n      \"formula_name\": \"Expected Goals Against (xGA) Model\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{xGA}_i = \\\\sum_{j=1}^{N_i} P(\\\\text{Goal}_j | \\\\text{ShotFeatures}_j)\",\n      \"derivation_latex\": \"The Expected Goals Against (xGA) for a team $i$ over a given period (e.g., a match, a season) is fundamentally derived from the sum of the probabilities that each shot faced by team $i$ results in a goal. This is a direct application of the definition of expected value for a Bernoulli trial. For each shot $j$ faced by team $i$, let $X_j$ be a Bernoulli random variable where $X_j=1$ if the shot results in a goal and $X_j=0$ otherwise. The probability of a goal for shot $j$ is $P(\\\\text{Goal}_j | \\\\text{ShotFeatures}_j)$, which is estimated by a predictive model (e.g., logistic regression, neural network) based on the characteristics of that specific shot. The expected number of goals from a single shot $j$ is $E[X_j] = 1 \\\\cdot P(\\\\text{Goal}_j | \\\\text{ShotFeatures}_j) + 0 \\\\cdot (1 - P(\\\\text{Goal}_j | \\\\text{ShotFeatures}_j)) = P(\\\\text{Goal}_j | \\\\text{ShotFeatures}_j)$. The total expected goals against for team $i$ is the sum of these individual expected values for all $N_i$ shots faced by team $i$: $\\\\text{xGA}_i = E\\\\left[\\\\sum_{j=1}^{N_i} X_j\\\\right] = \\\\sum_{j=1}^{N_i} E[X_j] = \\\\sum_{j=1}^{N_i} P(\\\\text{Goal}_j | \\\\text{ShotFeatures}_j)$. This assumes independence of shot outcomes, which is a common simplifying assumption in these models.\",\n      \"variables\": [\n        {\n          \"name\": \"xGA_i\",\n          \"meaning\": \"Expected Goals Against for team i\",\n          \"unit\": \"dimensionless (goals)\"\n        },\n        {\n          \"name\": \"N_i\",\n          \"meaning\": \"Total number of shots faced by team i in the period\",\n          \"unit\": \"dimensionless (shots)\"\n        },\n        {\n          \"name\": \"P(Goal_j | ShotFeatures_j)\",\n          \"meaning\": \"Probability that shot j results in a goal, conditional on its features\",\n          \"unit\": \"dimensionless (probability)\"\n        },\n        {\n          \"name\": \"ShotFeatures_j\",\n          \"meaning\": \"Vector of features describing shot j (e.g., distance, angle, body part, assist type)\",\n          \"unit\": \"various\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"Model coefficients (e.g., β in logistic regression)\",\n          \"role\": \"Parameters of the underlying probability model for P(Goal_j | ShotFeatures_j)\",\n          \"typical_range\": \"Learned from historical data, specific to the features used.\"\n        },\n        {\n          \"name\": \"Regularization strength (e.g., C or λ)\",\n          \"role\": \"Hyperparameter for training the probability model, controlling overfitting.\",\n          \"typical_range\": \"Depends on the specific regularization technique (e.g., L1, L2) and dataset.\"\n        },\n        {\n          \"name\": \"Feature set for ShotFeatures_j\",\n          \"role\": \"Design choice for the probability model, impacting its predictive power.\",\n          \"typical_range\": \"Common features include shot distance (m), shot angle (radians or degrees), body part (head/foot), assist type (through ball, cross), big chance indicator, one-on-one, goalkeeper position, number of defenders between shooter and goal.\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Each shot outcome is an independent Bernoulli trial. While shots within a sequence might be correlated, the model typically treats them as independent for simplicity.\",\n        \"The probability of a goal for a given shot is solely determined by its observable features (ShotFeatures_j) and the underlying model, implying that unobserved factors are either negligible or captured by the model's error term.\",\n        \"The relationship between shot features and goal probability is consistent across the dataset used for training the underlying probability model and the data to which it is applied.\",\n        \"The training data for the probability model is representative of future shot distributions and outcomes.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. **Data Collection**: Gather comprehensive historical shot data, including detailed features for each shot (e.g., coordinates, body part, assist type, outcome).\",\n        \"2. **Feature Engineering**: Select and engineer relevant features (ShotFeatures) from the raw data. This may involve calculating distance to goal, angle to goal, creating categorical indicators for body part, etc.\",\n        \"3. **Model Training**: Train a probabilistic classification model (e.g., logistic regression, gradient boosting machine, neural network) using the engineered features as predictors and the actual goal outcome (0 or 1) as the target variable. The model learns the function $f(\\\\text{ShotFeatures}_j) = P(\\\\text{Goal}_j | \\\\text{ShotFeatures}_j)$.\",\n        \"4. **Model Evaluation**: Evaluate the trained model's performance using appropriate metrics (e.g., Brier score, AUC-ROC, log-loss) on a held-out validation set to ensure its predictive accuracy and calibration.\",\n        \"5. **Shot Probability Prediction**: For each shot $j$ faced by team $i$ in the period of interest, apply the trained model to its ShotFeatures_j to obtain the predicted probability $P(\\\\text{Goal}_j | \\\\text{ShotFeatures}_j)$.\",\n        \"6. **Summation**: Sum all the predicted probabilities for all $N_i$ shots faced by team $i$ to calculate the total xGA_i for that team: $\\\\text{xGA}_i = \\\\sum_{j=1}^{N_i} P(\\\\text{Goal}_j | \\\\text{ShotFeatures}_j)$.\",\n        \"7. **Interpretation**: The resulting xGA_i value represents the expected number of goals team $i$ would concede given the quality of the chances they allowed their opponents to create.\"\n      ],\n      \"required_data\": [\n        \"Historical shot-level data for football matches, including: shot coordinates (x, y), goal outcome (goal/no goal), body part used (foot/head), type of assist, distance to goal, angle to goal, goalkeeper position, number of defenders, game state (score, time).\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires a sufficiently large and diverse dataset of historical shots to train a robust probability model.\",\n        \"The quality and consistency of shot feature data must be high.\",\n        \"Assumes that the underlying dynamics of goal scoring from shots remain relatively stable over time, or that the model is regularly retrained to adapt to changes.\"\n      ],\n      \"edge_cases\": [\n        \"**Missing or Inaccurate Data**: Incomplete or erroneous shot feature data can lead to biased probability estimates and inaccurate xGA values.\",\n        \"**Out-of-Sample Features**: Shots with highly unusual features (e.g., extreme distances, angles) not well-represented in the training data may lead to unreliable probability predictions.\",\n        \"**Low Shot Volume**: For teams or periods with very few shots faced, xGA can be highly volatile and less representative.\",\n        \"**Model Calibration Issues**: If the underlying probability model is not well-calibrated, its predicted probabilities may not accurately reflect true goal probabilities, leading to biased xGA.\",\n        \"**Own Goals**: Own goals are typically excluded from xGA calculations as they are not a result of an opponent's shot, or handled separately.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Consider a team that faced 3 shots in a match. An xG model (e.g., logistic regression trained on historical data) is used to estimate the probability of each shot resulting in a goal.\",\n          \"steps\": \"Shot 1: Distance = 10m, Angle = 15 degrees. Model predicts P(Goal | Shot1) = 0.35.\\nShot 2: Distance = 25m, Angle = 30 degrees. Model predicts P(Goal | Shot2) = 0.08.\\nShot 3: Distance = 5m, Angle = 5 degrees (a 'big chance'). Model predicts P(Goal | Shot3) = 0.60.\\n\\nCalculate xGA = P(Goal | Shot1) + P(Goal | Shot2) + P(Goal | Shot3).\",\n          \"expected\": \"xGA = 0.35 + 0.08 + 0.60 = 1.03. This means, based on the quality of chances conceded, the team was expected to concede approximately 1.03 goals.\"\n        }\n      ],\n      \"variants\": [\n        \"**Different Underlying Models**: While logistic regression is common, more complex models like Gradient Boosting Machines (XGBoost, LightGBM), Random Forests, or Neural Networks can be used to estimate $P(\\\\text{Goal}_j | \\\\text{ShotFeatures}_j)$. These often capture non-linear relationships and interactions better.\",\n        \"**Feature Set Variations**: Different providers and researchers use varying sets of features. Some include pre-shot actions (dribbles, passes), defensive pressure, goalkeeper position, or even player-specific attributes.\",\n        \"**Post-Shot xG (PSxG)**: While not strictly xGA, PSxG is a related concept that estimates the probability of a goal *after* the shot has been taken, incorporating information about the shot's trajectory and target on goal. This is more relevant for evaluating goalkeeper performance. xGA, by contrast, focuses on the quality of the chance created by the opponent.\",\n        \"**Non-Shot xG (npxG)**: This variant attempts to assign an xG value to non-shot events that are considered high-quality scoring opportunities (e.g., clear-cut chances that were missed or blocked before a shot could be taken). This is less common for xGA, which is inherently shot-based.\"\n      ],\n      \"limitations\": [\n        \"**Excludes Non-Shot Events**: xGA only accounts for actual shots. It does not capture the quality of chances created that did not result in a shot (e.g., a clear-cut chance missed, a pass into a dangerous area that wasn't converted into a shot).\",\n        \"**Model Dependence**: The accuracy of xGA is entirely dependent on the quality and calibration of the underlying probability model. A poorly trained or biased model will yield inaccurate xGA values.\",\n        \"**Contextual Nuances**: Standard xGA models may struggle to fully capture highly specific contextual factors like player skill (shooter, goalkeeper), tactical setups, or game state effects (e.g., desperation shots when trailing).\",\n        \"**Data Granularity**: The precision of xGA is limited by the granularity and accuracy of the available event data. Subtle differences in shot quality might not be captured if the features are too coarse.\",\n        \"**Correlation of Shots**: The assumption of independence between shots is a simplification. Shots within a rapid sequence (e.g., rebound) might be highly correlated, which is not explicitly modeled.\",\n        \"**Goalkeeper Influence**: Traditional xGA measures the quality of the shot *before* considering the goalkeeper's actions. It reflects the defensive performance in preventing good chances, not the goalkeeper's shot-stopping ability. PSxG addresses this partially.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Expected Goals: A New Way of Analysing Football\",\n          \"authors\": \"Sam Green\",\n          \"year\": 2012,\n          \"doi\": null,\n          \"url\": \"https://statsbomb.com/2012/12/expected-goals-a-new-way-of-analysing-football/\"\n        },\n        {\n          \"title\": \"The Expected Goals (xG) Philosophy: A Brief Introduction\",\n          \"authors\": \"Michael Caley\",\n          \"year\": 2015,\n          \"doi\": null,\n          \"url\": \"https://cartilagefreecaptain.sbnation.com/2015/1/29/7939103/the-expected-goals-xg-philosophy-a-brief-introduction\"\n        },\n        {\n          \"title\": \"An Introduction to Expected Goals\",\n          \"authors\": \"David Sumpter\",\n          \"year\": 2016,\n          \"doi\": null,\n          \"url\": \"https://www.youtube.com/watch?v=Xn96y-R0J8E\"\n        },\n        {\n          \"title\": \"Data-driven possibilistic approach to expected goals in soccer\",\n          \"authors\": \"J. M. Van Haaren, J. Davis\",\n          \"year\": 2019,\n          \"doi\": \"10.1007/s10618-019-00630-y\",\n          \"url\": \"https://doi.org/10.1007/s10618-019-00630-y\"\n        }\n      ],\n      \"dependencies\": [\n        \"Probabilistic classification models (e.g., Logistic Regression, Gradient Boosting Machines)\",\n        \"Feature engineering techniques (e.g., distance calculations, angle calculations)\",\n        \"Statistical inference and hypothesis testing (for model validation)\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to effectively incorporate defensive pressure and goalkeeper positioning into xG models without requiring highly granular tracking data?\",\n        \"How to model the correlation between consecutive shots (e.g., rebounds) more accurately?\",\n        \"What is the optimal set of features for a universal xG model, and how does it vary across different leagues or playing styles?\",\n        \"How to integrate non-shot events (e.g., dangerous passes, dribbles into the box) more robustly into an 'expected threat' metric that complements xGA?\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "10",
+        "formula_name": "Expected Goals Against (xGA) Model",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{xGA}_i = \\sum_{j=1}^{N_i} P(\\text{Goal}_j | \\text{ShotFeatures}_j)",
+        "derivation_latex": "The Expected Goals Against (xGA) for a team $i$ over a given period (e.g., a match, a season) is fundamentally derived from the sum of the probabilities that each shot faced by team $i$ results in a goal. This is a direct application of the definition of expected value for a Bernoulli trial. For each shot $j$ faced by team $i$, let $X_j$ be a Bernoulli random variable where $X_j=1$ if the shot results in a goal and $X_j=0$ otherwise. The probability of a goal for shot $j$ is $P(\\text{Goal}_j | \\text{ShotFeatures}_j)$, which is estimated by a predictive model (e.g., logistic regression, neural network) based on the characteristics of that specific shot. The expected number of goals from a single shot $j$ is $E[X_j] = 1 \\cdot P(\\text{Goal}_j | \\text{ShotFeatures}_j) + 0 \\cdot (1 - P(\\text{Goal}_j | \\text{ShotFeatures}_j)) = P(\\text{Goal}_j | \\text{ShotFeatures}_j)$. The total expected goals against for team $i$ is the sum of these individual expected values for all $N_i$ shots faced by team $i$: $\\text{xGA}_i = E\\left[\\sum_{j=1}^{N_i} X_j\\right] = \\sum_{j=1}^{N_i} E[X_j] = \\sum_{j=1}^{N_i} P(\\text{Goal}_j | \\text{ShotFeatures}_j)$. This assumes independence of shot outcomes, which is a common simplifying assumption in these models.",
+        "variables": [
+          {
+            "name": "xGA_i",
+            "meaning": "Expected Goals Against for team i",
+            "unit": "dimensionless (goals)"
+          },
+          {
+            "name": "N_i",
+            "meaning": "Total number of shots faced by team i in the period",
+            "unit": "dimensionless (shots)"
+          },
+          {
+            "name": "P(Goal_j | ShotFeatures_j)",
+            "meaning": "Probability that shot j results in a goal, conditional on its features",
+            "unit": "dimensionless (probability)"
+          },
+          {
+            "name": "ShotFeatures_j",
+            "meaning": "Vector of features describing shot j (e.g., distance, angle, body part, assist type)",
+            "unit": "various"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Model coefficients (e.g., β in logistic regression)",
+            "role": "Parameters of the underlying probability model for P(Goal_j | ShotFeatures_j)",
+            "typical_range": "Learned from historical data, specific to the features used."
+          },
+          {
+            "name": "Regularization strength (e.g., C or λ)",
+            "role": "Hyperparameter for training the probability model, controlling overfitting.",
+            "typical_range": "Depends on the specific regularization technique (e.g., L1, L2) and dataset."
+          },
+          {
+            "name": "Feature set for ShotFeatures_j",
+            "role": "Design choice for the probability model, impacting its predictive power.",
+            "typical_range": "Common features include shot distance (m), shot angle (radians or degrees), body part (head/foot), assist type (through ball, cross), big chance indicator, one-on-one, goalkeeper position, number of defenders between shooter and goal."
+          }
+        ],
+        "statistical_assumptions": [
+          "Each shot outcome is an independent Bernoulli trial. While shots within a sequence might be correlated, the model typically treats them as independent for simplicity.",
+          "The probability of a goal for a given shot is solely determined by its observable features (ShotFeatures_j) and the underlying model, implying that unobserved factors are either negligible or captured by the model's error term.",
+          "The relationship between shot features and goal probability is consistent across the dataset used for training the underlying probability model and the data to which it is applied.",
+          "The training data for the probability model is representative of future shot distributions and outcomes."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. **Data Collection**: Gather comprehensive historical shot data, including detailed features for each shot (e.g., coordinates, body part, assist type, outcome).",
+          "2. **Feature Engineering**: Select and engineer relevant features (ShotFeatures) from the raw data. This may involve calculating distance to goal, angle to goal, creating categorical indicators for body part, etc.",
+          "3. **Model Training**: Train a probabilistic classification model (e.g., logistic regression, gradient boosting machine, neural network) using the engineered features as predictors and the actual goal outcome (0 or 1) as the target variable. The model learns the function $f(\\text{ShotFeatures}_j) = P(\\text{Goal}_j | \\text{ShotFeatures}_j)$.",
+          "4. **Model Evaluation**: Evaluate the trained model's performance using appropriate metrics (e.g., Brier score, AUC-ROC, log-loss) on a held-out validation set to ensure its predictive accuracy and calibration.",
+          "5. **Shot Probability Prediction**: For each shot $j$ faced by team $i$ in the period of interest, apply the trained model to its ShotFeatures_j to obtain the predicted probability $P(\\text{Goal}_j | \\text{ShotFeatures}_j)$.",
+          "6. **Summation**: Sum all the predicted probabilities for all $N_i$ shots faced by team $i$ to calculate the total xGA_i for that team: $\\text{xGA}_i = \\sum_{j=1}^{N_i} P(\\text{Goal}_j | \\text{ShotFeatures}_j)$.",
+          "7. **Interpretation**: The resulting xGA_i value represents the expected number of goals team $i$ would concede given the quality of the chances they allowed their opponents to create."
+        ],
+        "required_data": [
+          "Historical shot-level data for football matches, including: shot coordinates (x, y), goal outcome (goal/no goal), body part used (foot/head), type of assist, distance to goal, angle to goal, goalkeeper position, number of defenders, game state (score, time)."
+        ],
+        "applicability_conditions": [
+          "Requires a sufficiently large and diverse dataset of historical shots to train a robust probability model.",
+          "The quality and consistency of shot feature data must be high.",
+          "Assumes that the underlying dynamics of goal scoring from shots remain relatively stable over time, or that the model is regularly retrained to adapt to changes."
+        ],
+        "edge_cases": [
+          "**Missing or Inaccurate Data**: Incomplete or erroneous shot feature data can lead to biased probability estimates and inaccurate xGA values.",
+          "**Out-of-Sample Features**: Shots with highly unusual features (e.g., extreme distances, angles) not well-represented in the training data may lead to unreliable probability predictions.",
+          "**Low Shot Volume**: For teams or periods with very few shots faced, xGA can be highly volatile and less representative.",
+          "**Model Calibration Issues**: If the underlying probability model is not well-calibrated, its predicted probabilities may not accurately reflect true goal probabilities, leading to biased xGA.",
+          "**Own Goals**: Own goals are typically excluded from xGA calculations as they are not a result of an opponent's shot, or handled separately."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Consider a team that faced 3 shots in a match. An xG model (e.g., logistic regression trained on historical data) is used to estimate the probability of each shot resulting in a goal.",
+            "steps": "Shot 1: Distance = 10m, Angle = 15 degrees. Model predicts P(Goal | Shot1) = 0.35.\nShot 2: Distance = 25m, Angle = 30 degrees. Model predicts P(Goal | Shot2) = 0.08.\nShot 3: Distance = 5m, Angle = 5 degrees (a 'big chance'). Model predicts P(Goal | Shot3) = 0.60.\n\nCalculate xGA = P(Goal | Shot1) + P(Goal | Shot2) + P(Goal | Shot3).",
+            "expected": "xGA = 0.35 + 0.08 + 0.60 = 1.03. This means, based on the quality of chances conceded, the team was expected to concede approximately 1.03 goals."
+          }
+        ],
+        "variants": [
+          "**Different Underlying Models**: While logistic regression is common, more complex models like Gradient Boosting Machines (XGBoost, LightGBM), Random Forests, or Neural Networks can be used to estimate $P(\\text{Goal}_j | \\text{ShotFeatures}_j)$. These often capture non-linear relationships and interactions better.",
+          "**Feature Set Variations**: Different providers and researchers use varying sets of features. Some include pre-shot actions (dribbles, passes), defensive pressure, goalkeeper position, or even player-specific attributes.",
+          "**Post-Shot xG (PSxG)**: While not strictly xGA, PSxG is a related concept that estimates the probability of a goal *after* the shot has been taken, incorporating information about the shot's trajectory and target on goal. This is more relevant for evaluating goalkeeper performance. xGA, by contrast, focuses on the quality of the chance created by the opponent.",
+          "**Non-Shot xG (npxG)**: This variant attempts to assign an xG value to non-shot events that are considered high-quality scoring opportunities (e.g., clear-cut chances that were missed or blocked before a shot could be taken). This is less common for xGA, which is inherently shot-based."
+        ],
+        "limitations": [
+          "**Excludes Non-Shot Events**: xGA only accounts for actual shots. It does not capture the quality of chances created that did not result in a shot (e.g., a clear-cut chance missed, a pass into a dangerous area that wasn't converted into a shot).",
+          "**Model Dependence**: The accuracy of xGA is entirely dependent on the quality and calibration of the underlying probability model. A poorly trained or biased model will yield inaccurate xGA values.",
+          "**Contextual Nuances**: Standard xGA models may struggle to fully capture highly specific contextual factors like player skill (shooter, goalkeeper), tactical setups, or game state effects (e.g., desperation shots when trailing).",
+          "**Data Granularity**: The precision of xGA is limited by the granularity and accuracy of the available event data. Subtle differences in shot quality might not be captured if the features are too coarse.",
+          "**Correlation of Shots**: The assumption of independence between shots is a simplification. Shots within a rapid sequence (e.g., rebound) might be highly correlated, which is not explicitly modeled.",
+          "**Goalkeeper Influence**: Traditional xGA measures the quality of the shot *before* considering the goalkeeper's actions. It reflects the defensive performance in preventing good chances, not the goalkeeper's shot-stopping ability. PSxG addresses this partially."
+        ],
+        "sources": [
+          {
+            "title": "Expected Goals: A New Way of Analysing Football",
+            "authors": "Sam Green",
+            "year": 2012,
+            "doi": null,
+            "url": "https://statsbomb.com/2012/12/expected-goals-a-new-way-of-analysing-football/"
+          },
+          {
+            "title": "The Expected Goals (xG) Philosophy: A Brief Introduction",
+            "authors": "Michael Caley",
+            "year": 2015,
+            "doi": null,
+            "url": "https://cartilagefreecaptain.sbnation.com/2015/1/29/7939103/the-expected-goals-xg-philosophy-a-brief-introduction"
+          },
+          {
+            "title": "An Introduction to Expected Goals",
+            "authors": "David Sumpter",
+            "year": 2016,
+            "doi": null,
+            "url": "https://www.youtube.com/watch?v=Xn96y-R0J8E"
+          },
+          {
+            "title": "Data-driven possibilistic approach to expected goals in soccer",
+            "authors": "J. M. Van Haaren, J. Davis",
+            "year": 2019,
+            "doi": "10.1007/s10618-019-00630-y",
+            "url": "https://doi.org/10.1007/s10618-019-00630-y"
+          }
+        ],
+        "dependencies": [
+          "Probabilistic classification models (e.g., Logistic Regression, Gradient Boosting Machines)",
+          "Feature engineering techniques (e.g., distance calculations, angle calculations)",
+          "Statistical inference and hypothesis testing (for model validation)"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to effectively incorporate defensive pressure and goalkeeper positioning into xG models without requiring highly granular tracking data?",
+          "How to model the correlation between consecutive shots (e.g., rebounds) more accurately?",
+          "What is the optimal set of features for a universal xG model, and how does it vary across different leagues or playing styles?",
+          "How to integrate non-shot events (e.g., dangerous passes, dribbles into the box) more robustly into an 'expected threat' metric that complements xGA?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062064-BEACFsL5d8KsA6RJEz4E",
+    "provider_usage": {
+      "prompt_tokens": 1066,
+      "completion_tokens": 3260,
+      "total_tokens": 4326,
+      "cost": 0.0084698,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0084698,
+        "upstream_inference_prompt_cost": 0.0003198,
+        "upstream_inference_completions_cost": 0.00815
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1066,
+    "output": 3260,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00846980",
+  "cache_fingerprint": "21fb5a22095dd35ed563cf38bf7e6a6a9654d1bc88f071d6442abf11496e10f6",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

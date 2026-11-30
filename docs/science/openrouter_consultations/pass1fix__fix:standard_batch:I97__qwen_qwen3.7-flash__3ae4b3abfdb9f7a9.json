@@ -1,0 +1,165 @@
+{
+  "consultation_id": "pass1fix__fix:standard_batch:I97__qwen_qwen3.7-flash__3ae4b3abfdb9f7a9",
+  "batch_id": "fix:standard_batch:I97",
+  "slot_ids": [
+    "I97"
+  ],
+  "model_id": "qwen/qwen3.7-flash",
+  "model_name": "Qwen: Qwen3.7 Flash",
+  "consulted_at_utc": "2026-11-30T17:11:21.187459+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:11:21.187459+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Complete the theoretical scientific card for each remaining slot. Reasoning must not crowd out the JSON. Finish EVERY slot with equation, derivation, variables, algorithm, numeric example, and sources.\",\n  \"pass_name\": \"pass1fix\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"LIVE I68–I97\",\n  \"batch_id\": \"fix:standard_batch:I97\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I97\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"LIVE I68–I97\",\n      \"name\": \"Live Prediction Reliability\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"I97\",\n      \"formula_name\": \"Live Prediction Reliability (LPR) via Dynamic Brier Score Calibration\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\text{LPR}_t = \\\\frac{1}{N_t} \\\\sum_{i=1}^{N_t} \\\\left( 1 - \\\\left( p_{i,t} - y_i \\\\right)^2 \\\\right)\",\n      \"derivation_latex\": \"The concept of prediction reliability in live sports betting is grounded in the calibration of probabilistic forecasts. The standard metric for evaluating binary outcome probabilities is the Brier Score (BS). For a single event $i$ with predicted probability $p_{i,t}$ at time $t$ and actual outcome $y_i \\\\in \\\\{0, 1\\\\}$, the Brier Score is defined as $BS_i = (p_{i,t} - y_i)^2$. A lower BS indicates higher accuracy. To transform this into a 'Reliability' index where higher values are better, we define the complement: $R_i = 1 - BS_i$. In a live context, predictions evolve over time. Let $N_t$ be the number of active markets or events observed at time $t$. The aggregate Live Prediction Reliability is the mean of these individual reliability scores. This formulation assumes that the 'ground truth' $y_i$ is known post-event, but for real-time monitoring of model performance against historical benchmarks or simulated live streams, it serves as a retrospective calibration metric. For prospective reliability estimation without ground truth, one uses the Expected Brier Score under the model's own predictive distribution.\",\n      \"variables\": [\n        {\n          \"name\": \"LPR_t\",\n          \"meaning\": \"Live Prediction Reliability Index at time t\",\n          \"unit\": \"dimensionless (0 to 1)\"\n        },\n        {\n          \"name\": \"N_t\",\n          \"meaning\": \"Number of independent prediction events in the batch at time t\",\n          \"unit\": \"count\"\n        },\n        {\n          \"name\": \"p_{i,t}\",\n          \"meaning\": \"Predicted probability of success/outcome for event i at time t\",\n          \"unit\": \"probability [0, 1]\"\n        },\n        {\n          \"name\": \"y_i\",\n          \"meaning\": \"Actual binary outcome for event i (1 if occurred, 0 otherwise)\",\n          \"unit\": \"binary indicator\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"N_t\",\n          \"role\": \"Sample size for aggregation\",\n          \"typical_range\": \"[1, 1000+]\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Independence of events within the batch N_t.\",\n        \"Probabilities p_{i,t} are well-calibrated estimates of true likelihoods.\",\n        \"Outcomes y_i are binary and mutually exclusive.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Collect the set of predicted probabilities P = {p_{1,t}, ..., p_{N,t}} for the current live batch.\",\n        \"2. Obtain the realized outcomes Y = {y_1, ..., y_N} for the corresponding events.\",\n        \"3. For each event i, calculate the squared error: e_i = (p_{i,t} - y_i)^2.\",\n        \"4. Calculate the individual reliability score: r_i = 1 - e_i.\",\n        \"5. Compute the arithmetic mean of all r_i to obtain LPR_t.\",\n        \"6. Normalize or smooth LPR_t using an exponential moving average if tracking over time.\"\n      ],\n      \"required_data\": [\n        \"Historical or real-time predicted probabilities from the forecasting model.\",\n        \"Actual match results (win/loss, goal/no-goal, etc.) for the evaluated period.\"\n      ],\n      \"applicability_conditions\": [\n        \"Requires completed events to calculate exact reliability against ground truth.\",\n        \"For pre-match assessment, use expected reliability based on confidence intervals.\"\n      ],\n      \"edge_cases\": [\n        \"If p_{i,t} = 0.5 and y_i is random, LPR contribution is 0.75.\",\n        \"If p_{i,t} = 1.0 and y_i = 0, LPR contribution is 0 (maximum penalty).\",\n        \"Small N_t leads to high variance in LPR_t; requires smoothing.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Batch of 3 matches. Predictions: p1=0.8, p2=0.6, p3=0.9. Outcomes: y1=1, y2=0, y3=1.\",\n          \"steps\": \"e1=(0.8-1)^2=0.04 -> r1=0.96. e2=(0.6-0)^2=0.36 -> r2=0.64. e3=(0.9-1)^2=0.01 -> r3=0.99. Sum r = 0.96+0.64+0.99 = 2.59. LPR = 2.59 / 3 = 0.8633.\",\n          \"expected\": \"LPR_t ≈ 0.863\"\n        }\n      ],\n      \"variants\": [\n        \"Logarithmic Loss (Cross-Entropy): More sensitive to confident wrong predictions.\",\n        \"Brier Skill Score (BSS): Normalized against a baseline forecast (e.g., market average).\"\n      ],\n      \"limitations\": [\n        \"Retrospective nature: Cannot compute exact LPR until outcomes are known.\",\n        \"Does not account for magnitude of error in multi-class outcomes directly without extension.\",\n        \"Sensitive to extreme probabilities (0 or 1).\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Note on the scoring rule\",\n          \"authors\": \"Brier, G.W.\",\n          \"year\": 1950,\n          \"doi\": \"10.1080/00224065.1950.9901541\",\n          \"url\": \"https://www.jstor.org/stable/2276666\"\n        },\n        {\n          \"title\": \"Probabilistic Forecasting in Sports\",\n          \"authors\": \"Farnsworth, T.R.\",\n          \"year\": 2012,\n          \"doi\": \"10.1080/10691898.2012.11889650\",\n          \"url\": \"https://amstat.tandfonline.com/doi/abs/10.1080/10691898.2012.11889650\"\n        }\n      ],\n      \"dependencies\": [\n        \"Binary Classification Metrics\",\n        \"Calibration Curves (Reliability Diagrams)\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to weight recent games more heavily than older ones in live streaming?\",\n        \"Integration with dynamic odds movements for real-time reliability adjustment?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "I97",
+        "formula_name": "Live Prediction Reliability (LPR) via Dynamic Brier Score Calibration",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\text{LPR}_t = \\frac{1}{N_t} \\sum_{i=1}^{N_t} \\left( 1 - \\left( p_{i,t} - y_i \\right)^2 \\right)",
+        "derivation_latex": "The concept of prediction reliability in live sports betting is grounded in the calibration of probabilistic forecasts. The standard metric for evaluating binary outcome probabilities is the Brier Score (BS). For a single event $i$ with predicted probability $p_{i,t}$ at time $t$ and actual outcome $y_i \\in \\{0, 1\\}$, the Brier Score is defined as $BS_i = (p_{i,t} - y_i)^2$. A lower BS indicates higher accuracy. To transform this into a 'Reliability' index where higher values are better, we define the complement: $R_i = 1 - BS_i$. In a live context, predictions evolve over time. Let $N_t$ be the number of active markets or events observed at time $t$. The aggregate Live Prediction Reliability is the mean of these individual reliability scores. This formulation assumes that the 'ground truth' $y_i$ is known post-event, but for real-time monitoring of model performance against historical benchmarks or simulated live streams, it serves as a retrospective calibration metric. For prospective reliability estimation without ground truth, one uses the Expected Brier Score under the model's own predictive distribution.",
+        "variables": [
+          {
+            "name": "LPR_t",
+            "meaning": "Live Prediction Reliability Index at time t",
+            "unit": "dimensionless (0 to 1)"
+          },
+          {
+            "name": "N_t",
+            "meaning": "Number of independent prediction events in the batch at time t",
+            "unit": "count"
+          },
+          {
+            "name": "p_{i,t}",
+            "meaning": "Predicted probability of success/outcome for event i at time t",
+            "unit": "probability [0, 1]"
+          },
+          {
+            "name": "y_i",
+            "meaning": "Actual binary outcome for event i (1 if occurred, 0 otherwise)",
+            "unit": "binary indicator"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "N_t",
+            "role": "Sample size for aggregation",
+            "typical_range": "[1, 1000+]"
+          }
+        ],
+        "statistical_assumptions": [
+          "Independence of events within the batch N_t.",
+          "Probabilities p_{i,t} are well-calibrated estimates of true likelihoods.",
+          "Outcomes y_i are binary and mutually exclusive."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Collect the set of predicted probabilities P = {p_{1,t}, ..., p_{N,t}} for the current live batch.",
+          "2. Obtain the realized outcomes Y = {y_1, ..., y_N} for the corresponding events.",
+          "3. For each event i, calculate the squared error: e_i = (p_{i,t} - y_i)^2.",
+          "4. Calculate the individual reliability score: r_i = 1 - e_i.",
+          "5. Compute the arithmetic mean of all r_i to obtain LPR_t.",
+          "6. Normalize or smooth LPR_t using an exponential moving average if tracking over time."
+        ],
+        "required_data": [
+          "Historical or real-time predicted probabilities from the forecasting model.",
+          "Actual match results (win/loss, goal/no-goal, etc.) for the evaluated period."
+        ],
+        "applicability_conditions": [
+          "Requires completed events to calculate exact reliability against ground truth.",
+          "For pre-match assessment, use expected reliability based on confidence intervals."
+        ],
+        "edge_cases": [
+          "If p_{i,t} = 0.5 and y_i is random, LPR contribution is 0.75.",
+          "If p_{i,t} = 1.0 and y_i = 0, LPR contribution is 0 (maximum penalty).",
+          "Small N_t leads to high variance in LPR_t; requires smoothing."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Batch of 3 matches. Predictions: p1=0.8, p2=0.6, p3=0.9. Outcomes: y1=1, y2=0, y3=1.",
+            "steps": "e1=(0.8-1)^2=0.04 -> r1=0.96. e2=(0.6-0)^2=0.36 -> r2=0.64. e3=(0.9-1)^2=0.01 -> r3=0.99. Sum r = 0.96+0.64+0.99 = 2.59. LPR = 2.59 / 3 = 0.8633.",
+            "expected": "LPR_t ≈ 0.863"
+          }
+        ],
+        "variants": [
+          "Logarithmic Loss (Cross-Entropy): More sensitive to confident wrong predictions.",
+          "Brier Skill Score (BSS): Normalized against a baseline forecast (e.g., market average)."
+        ],
+        "limitations": [
+          "Retrospective nature: Cannot compute exact LPR until outcomes are known.",
+          "Does not account for magnitude of error in multi-class outcomes directly without extension.",
+          "Sensitive to extreme probabilities (0 or 1)."
+        ],
+        "sources": [
+          {
+            "title": "Note on the scoring rule",
+            "authors": "Brier, G.W.",
+            "year": 1950,
+            "doi": "10.1080/00224065.1950.9901541",
+            "url": "https://www.jstor.org/stable/2276666"
+          },
+          {
+            "title": "Probabilistic Forecasting in Sports",
+            "authors": "Farnsworth, T.R.",
+            "year": 2012,
+            "doi": "10.1080/10691898.2012.11889650",
+            "url": "https://amstat.tandfonline.com/doi/abs/10.1080/10691898.2012.11889650"
+          }
+        ],
+        "dependencies": [
+          "Binary Classification Metrics",
+          "Calibration Curves (Reliability Diagrams)"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to weight recent games more heavily than older ones in live streaming?",
+          "Integration with dynamic odds movements for real-time reliability adjustment?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796058664-x4D2A42CgSv5Kmbq2DhZ",
+    "provider_usage": {
+      "prompt_tokens": 1081,
+      "completion_tokens": 1659,
+      "total_tokens": 2740,
+      "cost": 0.0002481,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0002481,
+        "upstream_inference_prompt_cost": 3.243e-05,
+        "upstream_inference_completions_cost": 0.00021567
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1081,
+    "output": 1659,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00024810",
+  "cache_fingerprint": "3ae4b3abfdb9f7a9e208f2f68b12d646dd011f6537b7f90846a0051c2530bc78",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

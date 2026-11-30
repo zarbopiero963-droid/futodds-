@@ -1,0 +1,144 @@
+{
+  "slot_id": "48",
+  "formula_name": "League Strength Model (Average Elo Adjustment)",
+  "equation": "\\mu_L = \\frac{1}{N} \\sum_{k=1}^{N} E_k, \\quad \\sigma_L^2 = \\frac{1}{N} \\sum_{k=1}^{N} (E_k - \\mu_L)^2",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "The Rating of Chessplayers: Past and Present",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Arpad E Elo",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "https://en.wikipedia.org/wiki/Elo_rating_system",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Measuring Soccer Team Performance Using Elo Ratings",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Pollard R",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1080/17461390701435216",
+      "doi": "10.1080/17461390701435216",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1fix__fix:standard_batch:47-48__qwen_qwen3.7-flash__66c76a0691eaab10"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1144,
+    "output": 2718,
+    "reasoning": 0
+  },
+  "cost_usd": "0.00038766",
+  "variables": [
+    {
+      "name": "\\mu_L",
+      "meaning": "Mean Elo rating of teams in league L",
+      "unit": "Elo points"
+    },
+    {
+      "name": "\\sigma_L^2",
+      "meaning": "Variance of Elo ratings in league L",
+      "unit": "Elo points squared"
+    },
+    {
+      "name": "E_k",
+      "meaning": "Current Elo rating of team k in league L",
+      "unit": "Elo points"
+    },
+    {
+      "name": "N",
+      "meaning": "Number of teams in league L",
+      "unit": "count"
+    }
+  ],
+  "hypotheses": [
+    "Elo ratings are stable estimators of true skill over short periods.",
+    "Teams within a league are comparable in playing style and rules.",
+    "Random sampling of teams reflects overall league quality."
+  ],
+  "applicability_conditions": [
+    "All major teams must be rated.",
+    "Leagues should be mature enough to have established Elo distributions."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "League strength is defined as the aggregate quality of its constituent teams. Using Elo ratings $E_k$ as the proxy for team strength, the mean Elo $\\mu_L$ represents the average competitive level. The variance $\\sigma_L^2$ captures the internal competitiveness (parity). To compare leagues, one often normalizes against a baseline league (e.g., La Liga or Premier League) or converts Elo differences to win probabilities using the logistic curve: $P(win) = \\frac{1}{1 + 10^{-(E_{team} - E_{league})/400}}$. The expected performance of a team from League L against an external opponent is derived by integrating over the distribution of $E_k$.",
+  "theoretical_algorithm_steps": [
+    "1. Collect current Elo ratings $E_k$ for all $N$ teams in the target league.",
+    "2. Calculate the arithmetic mean $\\mu_L = \\frac{1}{N} \\sum E_k$.",
+    "3. Calculate the standard deviation $\\sigma_L = \\sqrt{\\frac{1}{N} \\sum (E_k - \\mu_L)^2}$.",
+    "4. Normalize $\\mu_L$ against a reference league if cross-league comparison is needed.",
+    "5. Use $\\mu_L$ as the effective strength of 'League L' in predictive models."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "League X has 3 teams with Elo: 2000, 1800, 1600.",
+      "steps": "$\\mu_X = (2000+1800+1600)/3 = 1800$. $\\sigma_X^2 = ((200)^2 + 0 + (-200)^2)/3 = 80000/3 \\approx 26666$. $\\sigma_X \\approx 163$.",
+      "expected": "League Mean Strength: 1800 Elo. High variance indicates low parity."
+    }
+  ],
+  "limitations": [
+    "Static snapshot; does not capture form trends.",
+    "Ignores head-to-head specific dynamics between leagues.",
+    "Elo ratings may lag behind recent performance changes."
+  ],
+  "variants": [
+    "Weighted Average Elo (weighting by market size or historical success).",
+    "Median Elo (robust to outliers)."
+  ],
+  "prematch_live_applicability": "PRE_MATCH",
+  "alternative_formulas": []
+}

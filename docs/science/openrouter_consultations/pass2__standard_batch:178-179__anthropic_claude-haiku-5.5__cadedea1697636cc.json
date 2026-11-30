@@ -1,0 +1,371 @@
+{
+  "consultation_id": "pass2__standard_batch:178-179__anthropic_claude-haiku-5.5__cadedea1697636cc",
+  "batch_id": "standard_batch:178-179",
+  "slot_ids": [
+    "178",
+    "179"
+  ],
+  "model_id": "anthropic/claude-haiku-5.5",
+  "model_name": "Anthropic: Claude Haiku 5.5",
+  "consulted_at_utc": "2026-11-30T17:58:12.105502+00:00",
+  "consulted_at_europe_rome": "2026-11-30T18:58:12.105502+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Ensemble, Monte Carlo e copule\",\n  \"batch_id\": \"standard_batch:178-179\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"178\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Ensemble, Monte Carlo e copule\",\n      \"name\": \"Automatic Model Selection\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"179\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Ensemble, Monte Carlo e copule\",\n      \"name\": \"Champion/Challenger Model Selection\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"178\",\n      \"formula_name\": \"Automatic Model Selection (information-criterion-based and cross-validated model choice)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\hat{M} = \\\\arg\\\\min_{M \\\\in \\\\mathcal{M}} \\\\; \\\\mathrm{IC}(M) = \\\\arg\\\\min_{M \\\\in \\\\mathcal{M}} \\\\Big[ -2\\\\,\\\\ell_M(\\\\hat{\\\\theta}_M) + k_M\\\\, c(n) \\\\Big], \\\\quad \\\\text{with } c(n)=\\\\ln n \\\\ (\\\\mathrm{BIC}) \\\\text{ or } c(n)=2 \\\\ (\\\\mathrm{AIC})\",\n      \"derivation_latex\": \"Let $\\\\mathcal{M}=\\\\{M_1,\\\\dots,M_J\\\\}$ be a finite candidate set, each $M_j$ indexed by parameter $\\\\theta_j\\\\in\\\\Theta_j\\\\subseteq\\\\mathbb{R}^{k_j}$. Let $\\\\ell_j(\\\\theta_j)=\\\\sum_{i=1}^{n}\\\\log f_j(y_i\\\\mid x_i;\\\\theta_j)$ be the log-likelihood. Using the Kullback--Leibler divergence $D_{KL}(g\\\\|f_j)=\\\\mathbb{E}_g[\\\\log g - \\\\log f_j]$ from the unknown truth $g$, minimising expected KL is equivalent to maximising $\\\\mathbb{E}_g[\\\\log f_j(Y\\\\mid\\\\theta_j)]$. Akaike (1973) showed the bias of the maximised log-likelihood as an estimate of this expectation is asymptotically $k_j$, giving $\\\\mathrm{AIC}_j=-2\\\\ell_j(\\\\hat\\\\theta_j)+2k_j$. Schwarz (1978) derived BIC via a Laplace approximation to the marginal likelihood $p(y\\\\mid M_j)=\\\\int f_j(y\\\\mid\\\\theta)\\\\pi_j(\\\\theta)d\\\\theta \\\\approx \\\\exp(\\\\ell_j(\\\\hat\\\\theta_j))\\\\,n^{-k_j/2}(2\\\\pi)^{k_j/2}|\\\\hat I|^{-1/2}\\\\pi_j(\\\\hat\\\\theta_j)$, yielding $\\\\mathrm{BIC}_j=-2\\\\ell_j(\\\\hat\\\\theta_j)+k_j\\\\ln n$ as $n\\\\to\\\\infty$. Cross-validation alternatively estimates out-of-sample predictive loss $\\\\mathrm{CV}_j=\\\\frac{1}{K}\\\\sum_{k=1}^K \\\\sum_{i\\\\in\\\\mathcal{I}_k}L(y_i,\\\\hat f_j^{(-k)}(x_i))$ over folds $\\\\mathcal{I}_k$.\",\n      \"variables\": [\n        {\"name\": \"M_j\", \"meaning\": \"candidate model j in the set of alternatives\", \"unit\": \"dimensionless (index)\"},\n        {\"name\": \"n\", \"meaning\": \"number of observations used for selection\", \"unit\": \"count\"},\n        {\"name\": \"ell_j\", \"meaning\": \"maximised log-likelihood of model j\", \"unit\": \"nats (dimensionless)\"},\n        {\"name\": \"k_j\", \"meaning\": \"number of free parameters of model j\", \"unit\": \"count\"},\n        {\"name\": \"IC(M)\", \"meaning\": \"information criterion value (lower is better)\", \"unit\": \"nats (dimensionless)\"},\n        {\"name\": \"L(.,.)\", \"meaning\": \"loss function used in cross-validation\", \"unit\": \"depends on loss, e.g. nats or squared error units\"},\n        {\"name\": \"K\", \"meaning\": \"number of cross-validation folds\", \"unit\": \"count\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"penalty c(n)\", \"role\": \"complexity penalty per parameter; 2 for AIC, ln n for BIC\", \"typical_range\": \"2 (AIC); ln n (BIC), e.g. 4.6 to 7.6 for n in 100 to 2000\"},\n        {\"name\": \"K (folds)\", \"role\": \"number of CV partitions\", \"typical_range\": \"5 to 10; leave-one-out as K=n\"},\n        {\"name\": \"candidate set size J\", \"role\": \"number of models compared\", \"typical_range\": \"2 to tens; multiple-comparison inflation grows with J\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Observations are conditionally independent given covariates (needed for additive log-likelihood and standard CV).\",\n        \"For AIC: models are fitted by maximum likelihood and the truth is approximately within or near the candidate class (Takeuchi/TIC relaxes this).\",\n        \"For BIC: regularity conditions for the Laplace approximation hold, parameters are identifiable, and the prior is non-degenerate.\",\n        \"For CV: folds are exchangeable and the loss is an unbiased estimator of predictive risk for new data.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define the finite candidate family M and a common data set of size n with a consistent response definition.\",\n        \"2. For each M_j, estimate theta_j by maximum likelihood (or penalised likelihood) and record ell_j(hat theta_j) and k_j.\",\n        \"3. Compute AIC_j or BIC_j using the chosen penalty c(n).\",\n        \"4. Alternatively, partition the data into K folds, fit each M_j on K-1 folds and compute the held-out loss; average to obtain CV_j.\",\n        \"5. Select the model minimising the chosen criterion; report the margin between the best and second-best criterion values.\",\n        \"6. Verify selection stability by bootstrapping the selection step or by checking sensitivity to penalty choice.\"\n      ],\n      \"required_data\": [\n        \"Response vector y of length n and covariate matrix X consistent across candidates.\",\n        \"Likelihood functions or loss functions for each candidate.\",\n        \"Parameter counts k_j and a fitting procedure converging to the maximiser.\"\n      ],\n      \"applicability_conditions\": [\n        \"Candidates fitted to the identical sample, so log-likelihoods are comparable.\",\n        \"Sample size large enough for asymptotic penalties to be meaningful; small n favours AICc = AIC + 2k(k+1)/(n-k-1).\",\n        \"Models are nested or non-nested; AIC/BIC do not require nesting, unlike likelihood ratio tests.\"\n      ],\n      \"edge_cases\": [\n        \"Non-convergent or boundary MLEs (e.g. variance components at zero) distort k_j and ell_j.\",\n        \"Ties in criterion values; a tie-break rule must be stated a priori.\",\n        \"Overfitting of selection itself: selected model's in-sample fit is optimistically biased (post-selection inference problem).\",\n        \"Heavy dependence in data (time series, clustering) invalidates i.i.d. CV folds unless blocked CV is used.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"n = 200; M1 with k1 = 3, ell1 = -310.0; M2 with k2 = 6, ell2 = -305.0. Compare AIC and BIC.\",\n          \"steps\": \"AIC1 = -2(-310.0)+2(3) = 626.0; AIC2 = -2(-305.0)+2(6) = 622.0. BIC1 = 620.0+3 ln200 = 620.0+15.9 = 635.9; BIC2 = 610.0+6 ln200 = 610.0+31.8 = 641.8.\",\n          \"expected\": \"AIC selects M2 (622.0 < 626.0); BIC selects M1 (635.9 < 641.8). The disagreement illustrates the stronger penalty of BIC at this n.\"\n        }\n      ],\n      \"variants\": [\n        \"AICc: small-sample correction AIC + 2k(k+1)/(n-k-1).\",\n        \"TIC (Takeuchi 1976): replaces 2k with trace term for misspecified models.\",\n        \"HQIC: penalty 2k ln(ln n), intermediate between AIC and BIC.\",\n        \"Cross-validated selection: leave-one-out or K-fold; blocked CV for dependent data.\",\n        \"Bayesian model selection via posterior model probabilities and Bayes factors.\"\n      ],\n      \"limitations\": [\n        \"AIC is not consistent for the true model; BIC is consistent under regularity but can underfit at moderate n.\",\n        \"Criteria compare candidates only; they do not certify that the best candidate is adequate.\",\n        \"Multiple candidate models inflate the chance of spurious selection; selection uncertainty is not reported by default.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Information Theory and an Extension of the Maximum Likelihood Principle\", \"authors\": \"Akaike, H.\", \"year\": 1973, \"doi\": \"\", \"url\": \"\"},\n        {\"title\": \"Estimating the Dimension of a Model\", \"authors\": \"Schwarz, G.\", \"year\": 1978, \"doi\": \"10.1214/aos/1176344136\", \"url\": \"https://doi.org/10.1214/aos/1176344136\"},\n        {\"title\": \"Model Selection and Multimodel Inference: A Practical Information-Theoretic Approach (2nd ed.)\", \"authors\": \"Burnham, K.P. and Anderson, D.R.\", \"year\": 2002, \"doi\": \"10.1007/b97636\", \"url\": \"https://doi.org/10.1007/b97636\"},\n        {\"title\": \"Asymptotic Statistics\", \"authors\": \"van der Vaart, A.W.\", \"year\": 1998, \"doi\": \"10.1017/CBO9780511802256\", \"url\": \"https://doi.org/10.1017/CBO9780511802256\"}\n      ],\n      \"dependencies\": [\n        \"Maximum likelihood estimation and asymptotic normality of MLEs\",\n        \"Kullback-Leibler divergence\",\n        \"Laplace approximation (for BIC)\",\n        \"Cross-validation and risk estimation\",\n        \"Multiple hypothesis considerations\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How should selection uncertainty be propagated into downstream predictive intervals?\",\n        \"Which penalty is appropriate when the candidate set includes misspecified models only?\"\n      ]\n    },\n    {\n      \"slot_id\": \"179\",\n      \"formula_name\": \"Champion/Challenger Model Selection (sequential out-of-sample comparison with a deployment rule)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\Delta_t = \\\\frac{1}{|\\\\mathcal{T}_t|}\\\\sum_{i\\\\in\\\\mathcal{T}_t}\\\\big[L(y_i,\\\\hat f^{\\\\text{ch}}(x_i)) - L(y_i,\\\\hat f^{\\\\text{ch}ampion}(x_i))\\\\big], \\\\qquad \\\\text{promote challenger iff } \\\\frac{\\\\bar\\\\Delta_t}{\\\\widehat{SE}(\\\\bar\\\\Delta_t)} < -z_{1-\\\\alpha}\",\n      \"derivation_latex\": \"Let the champion $\\\\hat f_C$ be the incumbent model and challenger $\\\\hat f_H$ a candidate, both evaluated on a held-out evaluation window $\\\\mathcal{T}$ disjoint from training. Define per-observation loss differential $d_i = L(y_i,\\\\hat f_H(x_i)) - L(y_i,\\\\hat f_C(x_i))$. Under stationarity and weak dependence, the sample mean $\\\\bar d = n^{-1}\\\\sum d_i$ satisfies a central limit theorem $\\\\sqrt{n}(\\\\bar d - \\\\mu_d)\\\\Rightarrow N(0,\\\\sigma_d^2)$ with $\\\\sigma_d^2$ estimated by a HAC estimator $\\\\hat\\\\sigma_d^2 = \\\\sum_{|h|\\\\le B} w_h \\\\hat\\\\gamma_h$ (Newey-West weights $w_h=1-|h|/(B+1)$). Testing $H_0:\\\\mu_d\\\\ge 0$ (challenger no better) against $H_1:\\\\mu_d<0$ gives the one-sided statistic $t=\\\\sqrt{n}\\\\bar d/\\\\hat\\\\sigma_d$. The Diebold-Mariano (1995) test has this form; Giacomini and White (2006) extend it to conditional predictive ability. Promotion occurs only if $t<-z_{1-\\\\alpha}$ and any operational constraints are satisfied.\",\n      \"variables\": [\n        {\"name\": \"C, H\", \"meaning\": \"champion (incumbent) and challenger models\", \"unit\": \"dimensionless (labels)\"},\n        {\"name\": \"L(y, hat y)\", \"meaning\": \"loss function, e.g. squared error or negative log-likelihood\", \"unit\": \"loss units (e.g. nats or squared target units)\"},\n        {\"name\": \"d_i\", \"meaning\": \"loss differential for observation i\", \"unit\": \"loss units\"},\n        {\"name\": \"mathcal T_t\", \"meaning\": \"out-of-sample evaluation window at time t\", \"unit\": \"count of observations\"},\n        {\"name\": \"hat sigma_d^2\", \"meaning\": \"long-run variance of loss differential\", \"unit\": \"(loss units)^2\"},\n        {\"name\": \"alpha\", \"meaning\": \"significance level for promotion\", \"unit\": \"probability\"},\n        {\"name\": \"z_{1-alpha}\", \"meaning\": \"standard normal quantile\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"alpha\", \"role\": \"promotion significance level (type I error control)\", \"typical_range\": \"0.01 to 0.10\"},\n        {\"name\": \"B (HAC bandwidth)\", \"role\": \"lag truncation for long-run variance\", \"typical_range\": \"about n^(1/3) to n^(1/2)\"},\n        {\"name\": \"evaluation window length\", \"role\": \"number of out-of-sample points\", \"typical_range\": \"dependent on problem; several hundred observations commonly preferred\"},\n        {\"name\": \"minimum practical margin delta\", \"role\": \"required improvement beyond statistical significance\", \"typical_range\": \"problem-specific, set a priori\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Loss differentials are covariance-stationary with summable autocovariances (or mixing conditions) in the evaluation window.\",\n        \"Champion is fixed during the evaluation window; no look-ahead leakage from evaluation data into champion training.\",\n        \"Test is asymptotic; for finite windows the normal approximation may be poor and small-sample corrections (e.g. Harvey, Leybourne and Newbold 1997) apply.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Fix the champion model and the challenger model trained only on data preceding the evaluation window.\",\n        \"2. Generate out-of-sample predictions for both models on the evaluation window T_t.\",\n        \"3. Compute the loss differentials d_i for all evaluation observations.\",\n        \"4. Estimate mean differential bar d and HAC long-run variance hat sigma_d^2 with bandwidth B.\",\n        \"5. Compute t = sqrt(n) bar d / hat sigma_d and compare with the critical value -z_{1-alpha}.\",\n        \"6. Promote the challenger only if the test rejects and the practical margin delta is exceeded; otherwise retain champion.\",\n        \"7. Log all decisions and the evaluation window so the process is auditable and repeatable.\"\n      ],\n      \"required_data\": [\n        \"Time-ordered observations with consistent outcome and covariate definitions.\",\n        \"Out-of-sample predictions from the champion and challenger for a defined window.\",\n        \"Loss function specification agreed prior to evaluation.\"\n      ],\n      \"applicability_conditions\": [\n        \"Both models produce forecasts for the same targets at the same horizons.\",\n        \"Evaluation window is disjoint from all training and tuning data.\",\n        \"Decision rule and loss are fixed before observing the evaluation results to avoid selection bias.\"\n      ],\n      \"edge_cases\": [\n        \"Repeated challenger testing across many windows inflates false promotion rate; a multiplicity correction or sequential alpha-spending is needed.\",\n        \"Structural breaks make the champion's historical advantage non-representative.\",\n        \"Near-identical models yield tiny sigma_d and spurious significance; practical margin delta guards against this.\",\n        \"Loss differentials with heavy tails make the normal approximation unreliable; consider bootstrap or robust loss.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Evaluation window n = 250; mean squared-error differential bar d = -0.12 (challenger better), HAC long-run standard deviation hat sigma_d = 0.80; alpha = 0.05 one-sided, z = 1.645.\",\n          \"steps\": \"t = sqrt(250) * (-0.12) / 0.80 = 15.811 * (-0.15) = -2.37. Compare with -1.645.\",\n          \"expected\": \"t = -2.37 < -1.645, so the test rejects H0 at 5% and the challenger may be promoted, provided the practical margin (e.g. |bar d| >= delta) is also met.\"\n        }\n      ],\n      \"variants\": [\n        \"Diebold-Mariano (1995) test for equal predictive accuracy.\",\n        \"Giacomini-White (2006) conditional predictive ability test.\",\n        \"Model Confidence Set (Hansen, Lunde and Nason 2011) for selecting a set of models rather than a single challenger.\",\n        \"Bayesian sequential updating of posterior model probabilities as a continuous alternative.\",\n        \"Shadow deployment and A/B testing as operational analogues with randomised allocation.\"\n      ],\n      \"limitations\": [\n        \"The test compares forecast accuracy, not causal impact or business value.\",\n        \"Power is low for short windows; failure to promote may reflect insufficient data rather than inferiority.\",\n        \"Repeated looks at the same data raise false promotion probability unless corrected.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Comparing Predictive Accuracy\", \"authors\": \"Diebold, F.X. and Mariano, R.S.\", \"year\": 1995, \"doi\": \"10.1080/07350015.1995.10524599\", \"url\": \"https://doi.org/10.1080/07350015.1995.10524599\"},\n        {\"title\": \"Tests of Conditional Predictive Ability\", \"authors\": \"Giacomini, R. and White, H.\", \"year\": 2006, \"doi\": \"10.1111/j.1468-0262.2006.00718.x\", \"url\": \"https://doi.org/10.1111/j.1468-0262.2006.00718.x\"},\n        {\"title\": \"The Model Confidence Set\", \"authors\": \"Hansen, P.R., Lunde, A. and Nason, J.M.\", \"year\": 2011, \"doi\": \"10.3982/ECTA5771\", \"url\": \"https://doi.org/10.3982/ECTA5771\"},\n        {\"title\": \"A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix\", \"authors\": \"Newey, W.K. and West, K.D.\", \"year\": 1987, \"doi\": \"10.2307/1913610\", \"url\": \"https://doi.org/10.2307/1913610\"}\n      ],\n      \"dependencies\": [\n        \"Loss differential inference and HAC variance estimation\",\n        \"Central limit theorems for dependent sequences\",\n        \"Multiple testing and sequential alpha-spending\",\n        \"Out-of-sample forecast evaluation design\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to set the practical margin delta so it reflects economic rather than purely statistical relevance?\",\n        \"How should the sequence of challenger tests be corrected for multiplicity over time?\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "178",
+        "formula_name": "Automatic Model Selection (information-criterion-based and cross-validated model choice)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\hat{M} = \\arg\\min_{M \\in \\mathcal{M}} \\; \\mathrm{IC}(M) = \\arg\\min_{M \\in \\mathcal{M}} \\Big[ -2\\,\\ell_M(\\hat{\\theta}_M) + k_M\\, c(n) \\Big], \\quad \\text{with } c(n)=\\ln n \\ (\\mathrm{BIC}) \\text{ or } c(n)=2 \\ (\\mathrm{AIC})",
+        "derivation_latex": "Let $\\mathcal{M}=\\{M_1,\\dots,M_J\\}$ be a finite candidate set, each $M_j$ indexed by parameter $\\theta_j\\in\\Theta_j\\subseteq\\mathbb{R}^{k_j}$. Let $\\ell_j(\\theta_j)=\\sum_{i=1}^{n}\\log f_j(y_i\\mid x_i;\\theta_j)$ be the log-likelihood. Using the Kullback--Leibler divergence $D_{KL}(g\\|f_j)=\\mathbb{E}_g[\\log g - \\log f_j]$ from the unknown truth $g$, minimising expected KL is equivalent to maximising $\\mathbb{E}_g[\\log f_j(Y\\mid\\theta_j)]$. Akaike (1973) showed the bias of the maximised log-likelihood as an estimate of this expectation is asymptotically $k_j$, giving $\\mathrm{AIC}_j=-2\\ell_j(\\hat\\theta_j)+2k_j$. Schwarz (1978) derived BIC via a Laplace approximation to the marginal likelihood $p(y\\mid M_j)=\\int f_j(y\\mid\\theta)\\pi_j(\\theta)d\\theta \\approx \\exp(\\ell_j(\\hat\\theta_j))\\,n^{-k_j/2}(2\\pi)^{k_j/2}|\\hat I|^{-1/2}\\pi_j(\\hat\\theta_j)$, yielding $\\mathrm{BIC}_j=-2\\ell_j(\\hat\\theta_j)+k_j\\ln n$ as $n\\to\\infty$. Cross-validation alternatively estimates out-of-sample predictive loss $\\mathrm{CV}_j=\\frac{1}{K}\\sum_{k=1}^K \\sum_{i\\in\\mathcal{I}_k}L(y_i,\\hat f_j^{(-k)}(x_i))$ over folds $\\mathcal{I}_k$.",
+        "variables": [
+          {
+            "name": "M_j",
+            "meaning": "candidate model j in the set of alternatives",
+            "unit": "dimensionless (index)"
+          },
+          {
+            "name": "n",
+            "meaning": "number of observations used for selection",
+            "unit": "count"
+          },
+          {
+            "name": "ell_j",
+            "meaning": "maximised log-likelihood of model j",
+            "unit": "nats (dimensionless)"
+          },
+          {
+            "name": "k_j",
+            "meaning": "number of free parameters of model j",
+            "unit": "count"
+          },
+          {
+            "name": "IC(M)",
+            "meaning": "information criterion value (lower is better)",
+            "unit": "nats (dimensionless)"
+          },
+          {
+            "name": "L(.,.)",
+            "meaning": "loss function used in cross-validation",
+            "unit": "depends on loss, e.g. nats or squared error units"
+          },
+          {
+            "name": "K",
+            "meaning": "number of cross-validation folds",
+            "unit": "count"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "penalty c(n)",
+            "role": "complexity penalty per parameter; 2 for AIC, ln n for BIC",
+            "typical_range": "2 (AIC); ln n (BIC), e.g. 4.6 to 7.6 for n in 100 to 2000"
+          },
+          {
+            "name": "K (folds)",
+            "role": "number of CV partitions",
+            "typical_range": "5 to 10; leave-one-out as K=n"
+          },
+          {
+            "name": "candidate set size J",
+            "role": "number of models compared",
+            "typical_range": "2 to tens; multiple-comparison inflation grows with J"
+          }
+        ],
+        "statistical_assumptions": [
+          "Observations are conditionally independent given covariates (needed for additive log-likelihood and standard CV).",
+          "For AIC: models are fitted by maximum likelihood and the truth is approximately within or near the candidate class (Takeuchi/TIC relaxes this).",
+          "For BIC: regularity conditions for the Laplace approximation hold, parameters are identifiable, and the prior is non-degenerate.",
+          "For CV: folds are exchangeable and the loss is an unbiased estimator of predictive risk for new data."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define the finite candidate family M and a common data set of size n with a consistent response definition.",
+          "2. For each M_j, estimate theta_j by maximum likelihood (or penalised likelihood) and record ell_j(hat theta_j) and k_j.",
+          "3. Compute AIC_j or BIC_j using the chosen penalty c(n).",
+          "4. Alternatively, partition the data into K folds, fit each M_j on K-1 folds and compute the held-out loss; average to obtain CV_j.",
+          "5. Select the model minimising the chosen criterion; report the margin between the best and second-best criterion values.",
+          "6. Verify selection stability by bootstrapping the selection step or by checking sensitivity to penalty choice."
+        ],
+        "required_data": [
+          "Response vector y of length n and covariate matrix X consistent across candidates.",
+          "Likelihood functions or loss functions for each candidate.",
+          "Parameter counts k_j and a fitting procedure converging to the maximiser."
+        ],
+        "applicability_conditions": [
+          "Candidates fitted to the identical sample, so log-likelihoods are comparable.",
+          "Sample size large enough for asymptotic penalties to be meaningful; small n favours AICc = AIC + 2k(k+1)/(n-k-1).",
+          "Models are nested or non-nested; AIC/BIC do not require nesting, unlike likelihood ratio tests."
+        ],
+        "edge_cases": [
+          "Non-convergent or boundary MLEs (e.g. variance components at zero) distort k_j and ell_j.",
+          "Ties in criterion values; a tie-break rule must be stated a priori.",
+          "Overfitting of selection itself: selected model's in-sample fit is optimistically biased (post-selection inference problem).",
+          "Heavy dependence in data (time series, clustering) invalidates i.i.d. CV folds unless blocked CV is used."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "n = 200; M1 with k1 = 3, ell1 = -310.0; M2 with k2 = 6, ell2 = -305.0. Compare AIC and BIC.",
+            "steps": "AIC1 = -2(-310.0)+2(3) = 626.0; AIC2 = -2(-305.0)+2(6) = 622.0. BIC1 = 620.0+3 ln200 = 620.0+15.9 = 635.9; BIC2 = 610.0+6 ln200 = 610.0+31.8 = 641.8.",
+            "expected": "AIC selects M2 (622.0 < 626.0); BIC selects M1 (635.9 < 641.8). The disagreement illustrates the stronger penalty of BIC at this n."
+          }
+        ],
+        "variants": [
+          "AICc: small-sample correction AIC + 2k(k+1)/(n-k-1).",
+          "TIC (Takeuchi 1976): replaces 2k with trace term for misspecified models.",
+          "HQIC: penalty 2k ln(ln n), intermediate between AIC and BIC.",
+          "Cross-validated selection: leave-one-out or K-fold; blocked CV for dependent data.",
+          "Bayesian model selection via posterior model probabilities and Bayes factors."
+        ],
+        "limitations": [
+          "AIC is not consistent for the true model; BIC is consistent under regularity but can underfit at moderate n.",
+          "Criteria compare candidates only; they do not certify that the best candidate is adequate.",
+          "Multiple candidate models inflate the chance of spurious selection; selection uncertainty is not reported by default."
+        ],
+        "sources": [
+          {
+            "title": "Information Theory and an Extension of the Maximum Likelihood Principle",
+            "authors": "Akaike, H.",
+            "year": 1973,
+            "doi": "",
+            "url": ""
+          },
+          {
+            "title": "Estimating the Dimension of a Model",
+            "authors": "Schwarz, G.",
+            "year": 1978,
+            "doi": "10.1214/aos/1176344136",
+            "url": "https://doi.org/10.1214/aos/1176344136"
+          },
+          {
+            "title": "Model Selection and Multimodel Inference: A Practical Information-Theoretic Approach (2nd ed.)",
+            "authors": "Burnham, K.P. and Anderson, D.R.",
+            "year": 2002,
+            "doi": "10.1007/b97636",
+            "url": "https://doi.org/10.1007/b97636"
+          },
+          {
+            "title": "Asymptotic Statistics",
+            "authors": "van der Vaart, A.W.",
+            "year": 1998,
+            "doi": "10.1017/CBO9780511802256",
+            "url": "https://doi.org/10.1017/CBO9780511802256"
+          }
+        ],
+        "dependencies": [
+          "Maximum likelihood estimation and asymptotic normality of MLEs",
+          "Kullback-Leibler divergence",
+          "Laplace approximation (for BIC)",
+          "Cross-validation and risk estimation",
+          "Multiple hypothesis considerations"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How should selection uncertainty be propagated into downstream predictive intervals?",
+          "Which penalty is appropriate when the candidate set includes misspecified models only?"
+        ]
+      },
+      {
+        "slot_id": "179",
+        "formula_name": "Champion/Challenger Model Selection (sequential out-of-sample comparison with a deployment rule)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\Delta_t = \\frac{1}{|\\mathcal{T}_t|}\\sum_{i\\in\\mathcal{T}_t}\\big[L(y_i,\\hat f^{\\text{ch}}(x_i)) - L(y_i,\\hat f^{\\text{ch}ampion}(x_i))\\big], \\qquad \\text{promote challenger iff } \\frac{\\bar\\Delta_t}{\\widehat{SE}(\\bar\\Delta_t)} < -z_{1-\\alpha}",
+        "derivation_latex": "Let the champion $\\hat f_C$ be the incumbent model and challenger $\\hat f_H$ a candidate, both evaluated on a held-out evaluation window $\\mathcal{T}$ disjoint from training. Define per-observation loss differential $d_i = L(y_i,\\hat f_H(x_i)) - L(y_i,\\hat f_C(x_i))$. Under stationarity and weak dependence, the sample mean $\\bar d = n^{-1}\\sum d_i$ satisfies a central limit theorem $\\sqrt{n}(\\bar d - \\mu_d)\\Rightarrow N(0,\\sigma_d^2)$ with $\\sigma_d^2$ estimated by a HAC estimator $\\hat\\sigma_d^2 = \\sum_{|h|\\le B} w_h \\hat\\gamma_h$ (Newey-West weights $w_h=1-|h|/(B+1)$). Testing $H_0:\\mu_d\\ge 0$ (challenger no better) against $H_1:\\mu_d<0$ gives the one-sided statistic $t=\\sqrt{n}\\bar d/\\hat\\sigma_d$. The Diebold-Mariano (1995) test has this form; Giacomini and White (2006) extend it to conditional predictive ability. Promotion occurs only if $t<-z_{1-\\alpha}$ and any operational constraints are satisfied.",
+        "variables": [
+          {
+            "name": "C, H",
+            "meaning": "champion (incumbent) and challenger models",
+            "unit": "dimensionless (labels)"
+          },
+          {
+            "name": "L(y, hat y)",
+            "meaning": "loss function, e.g. squared error or negative log-likelihood",
+            "unit": "loss units (e.g. nats or squared target units)"
+          },
+          {
+            "name": "d_i",
+            "meaning": "loss differential for observation i",
+            "unit": "loss units"
+          },
+          {
+            "name": "mathcal T_t",
+            "meaning": "out-of-sample evaluation window at time t",
+            "unit": "count of observations"
+          },
+          {
+            "name": "hat sigma_d^2",
+            "meaning": "long-run variance of loss differential",
+            "unit": "(loss units)^2"
+          },
+          {
+            "name": "alpha",
+            "meaning": "significance level for promotion",
+            "unit": "probability"
+          },
+          {
+            "name": "z_{1-alpha}",
+            "meaning": "standard normal quantile",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "alpha",
+            "role": "promotion significance level (type I error control)",
+            "typical_range": "0.01 to 0.10"
+          },
+          {
+            "name": "B (HAC bandwidth)",
+            "role": "lag truncation for long-run variance",
+            "typical_range": "about n^(1/3) to n^(1/2)"
+          },
+          {
+            "name": "evaluation window length",
+            "role": "number of out-of-sample points",
+            "typical_range": "dependent on problem; several hundred observations commonly preferred"
+          },
+          {
+            "name": "minimum practical margin delta",
+            "role": "required improvement beyond statistical significance",
+            "typical_range": "problem-specific, set a priori"
+          }
+        ],
+        "statistical_assumptions": [
+          "Loss differentials are covariance-stationary with summable autocovariances (or mixing conditions) in the evaluation window.",
+          "Champion is fixed during the evaluation window; no look-ahead leakage from evaluation data into champion training.",
+          "Test is asymptotic; for finite windows the normal approximation may be poor and small-sample corrections (e.g. Harvey, Leybourne and Newbold 1997) apply."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Fix the champion model and the challenger model trained only on data preceding the evaluation window.",
+          "2. Generate out-of-sample predictions for both models on the evaluation window T_t.",
+          "3. Compute the loss differentials d_i for all evaluation observations.",
+          "4. Estimate mean differential bar d and HAC long-run variance hat sigma_d^2 with bandwidth B.",
+          "5. Compute t = sqrt(n) bar d / hat sigma_d and compare with the critical value -z_{1-alpha}.",
+          "6. Promote the challenger only if the test rejects and the practical margin delta is exceeded; otherwise retain champion.",
+          "7. Log all decisions and the evaluation window so the process is auditable and repeatable."
+        ],
+        "required_data": [
+          "Time-ordered observations with consistent outcome and covariate definitions.",
+          "Out-of-sample predictions from the champion and challenger for a defined window.",
+          "Loss function specification agreed prior to evaluation."
+        ],
+        "applicability_conditions": [
+          "Both models produce forecasts for the same targets at the same horizons.",
+          "Evaluation window is disjoint from all training and tuning data.",
+          "Decision rule and loss are fixed before observing the evaluation results to avoid selection bias."
+        ],
+        "edge_cases": [
+          "Repeated challenger testing across many windows inflates false promotion rate; a multiplicity correction or sequential alpha-spending is needed.",
+          "Structural breaks make the champion's historical advantage non-representative.",
+          "Near-identical models yield tiny sigma_d and spurious significance; practical margin delta guards against this.",
+          "Loss differentials with heavy tails make the normal approximation unreliable; consider bootstrap or robust loss."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Evaluation window n = 250; mean squared-error differential bar d = -0.12 (challenger better), HAC long-run standard deviation hat sigma_d = 0.80; alpha = 0.05 one-sided, z = 1.645.",
+            "steps": "t = sqrt(250) * (-0.12) / 0.80 = 15.811 * (-0.15) = -2.37. Compare with -1.645.",
+            "expected": "t = -2.37 < -1.645, so the test rejects H0 at 5% and the challenger may be promoted, provided the practical margin (e.g. |bar d| >= delta) is also met."
+          }
+        ],
+        "variants": [
+          "Diebold-Mariano (1995) test for equal predictive accuracy.",
+          "Giacomini-White (2006) conditional predictive ability test.",
+          "Model Confidence Set (Hansen, Lunde and Nason 2011) for selecting a set of models rather than a single challenger.",
+          "Bayesian sequential updating of posterior model probabilities as a continuous alternative.",
+          "Shadow deployment and A/B testing as operational analogues with randomised allocation."
+        ],
+        "limitations": [
+          "The test compares forecast accuracy, not causal impact or business value.",
+          "Power is low for short windows; failure to promote may reflect insufficient data rather than inferiority.",
+          "Repeated looks at the same data raise false promotion probability unless corrected."
+        ],
+        "sources": [
+          {
+            "title": "Comparing Predictive Accuracy",
+            "authors": "Diebold, F.X. and Mariano, R.S.",
+            "year": 1995,
+            "doi": "10.1080/07350015.1995.10524599",
+            "url": "https://doi.org/10.1080/07350015.1995.10524599"
+          },
+          {
+            "title": "Tests of Conditional Predictive Ability",
+            "authors": "Giacomini, R. and White, H.",
+            "year": 2006,
+            "doi": "10.1111/j.1468-0262.2006.00718.x",
+            "url": "https://doi.org/10.1111/j.1468-0262.2006.00718.x"
+          },
+          {
+            "title": "The Model Confidence Set",
+            "authors": "Hansen, P.R., Lunde, A. and Nason, J.M.",
+            "year": 2011,
+            "doi": "10.3982/ECTA5771",
+            "url": "https://doi.org/10.3982/ECTA5771"
+          },
+          {
+            "title": "A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix",
+            "authors": "Newey, W.K. and West, K.D.",
+            "year": 1987,
+            "doi": "10.2307/1913610",
+            "url": "https://doi.org/10.2307/1913610"
+          }
+        ],
+        "dependencies": [
+          "Loss differential inference and HAC variance estimation",
+          "Central limit theorems for dependent sequences",
+          "Multiple testing and sequential alpha-spending",
+          "Out-of-sample forecast evaluation design"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to set the practical margin delta so it reflects economic rather than purely statistical relevance?",
+          "How should the sequence of challenger tests be corrected for multiplicity over time?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061462-IU2d0iPZKBUFZsIaUkb1",
+    "provider_usage": {
+      "prompt_tokens": 1752,
+      "completion_tokens": 6836,
+      "total_tokens": 8588,
+      "cost": 0.0035932,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0035932,
+        "upstream_inference_prompt_cost": 0.0001752,
+        "upstream_inference_completions_cost": 0.003418
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1752,
+    "output": 6836,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.00359320",
+  "cache_fingerprint": "cadedea1697636cc43f3ddfb4371f0d2202f92f03b0d9bbe63329d55a39eb014",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

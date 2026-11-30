@@ -1,0 +1,147 @@
+{
+  "slot_id": "12",
+  "formula_name": "Defence Strength Model",
+  "equation": "\\lambda_{j,i}^{\\text{goals}} = \\exp\\left(\\mu + \\alpha_j + \\delta_i + \\gamma \\cdot \\mathbb{I}(j=\\text{home})\\right)",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Modelling association football scores and in-play markets",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Dixon, M. J., & Coles, S. G.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1111/1467-9884.t01-1-00069",
+      "doi": "10.1111/1467-9884.t01-1-00069",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "A Poisson regression model for predicting football match outcomes",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Kyriazis, C.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.3233/JSA-180312",
+      "doi": "10.3233/JSA-180312",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1__standard_batch:math-calculation:modelli-matematici-dei-gol:039__qwen_qwen3.7-flash__bbc3669f5431aaac"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1315,
+    "output": 8000,
+    "reasoning": 4047
+  },
+  "cost_usd": "0.00107945",
+  "variables": [
+    {
+      "name": "\\lambda_{j,i}",
+      "meaning": "Expected goals scored by team j against team i",
+      "unit": "goals/match"
+    },
+    {
+      "name": "\\delta_i",
+      "meaning": "Defence strength parameter for team i",
+      "unit": "dimensionless (log scale)"
+    },
+    {
+      "name": "\\overline{\\alpha}_{\\text{opp}}",
+      "meaning": "Mean attack strength of opponents faced by team i",
+      "unit": "dimensionless (log scale)"
+    },
+    {
+      "name": "N_i",
+      "meaning": "Number of matches played by team i",
+      "unit": "count"
+    }
+  ],
+  "hypotheses": [
+    "Defensive performance is approximately constant across fixtures against varying opponent strengths",
+    "No systematic bias in referee decisions affecting concession rates",
+    "Opponent attack strengths are known or consistently estimated prior to defence calibration"
+  ],
+  "applicability_conditions": [
+    "Requires balanced fixture lists to avoid schedule-induced bias",
+    "Fails under extreme tactical asymmetry (e.g., park-the-bus strategies altering Poisson assumptions)",
+    "Best calibrated after mid-season when opponent quality distribution stabilizes"
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "The defence strength parameter $\\delta_i$ quantifies team $i$'s ability to suppress opponent scoring. It emerges symmetrically in the Poisson GLM framework. Given the joint likelihood $L(\\alpha, \\delta) = \\prod_{m} P(K_{i_m,j_m} | \\mu, \\alpha_{i_m}, \\delta_{j_m}, \\gamma)$, the score equation for $\\delta_i$ is $\\sum_{m: j_m=i} k_m = \\sum_{m: j_m=i} \\exp(\\mu + \\alpha_{i_m} + \\delta_i + \\gamma h_{i_m})$. Unlike attack strength, defence is inherently relational: a team's defensive record is confounded by the attacking quality of opponents. To isolate $\\delta_i$, we solve the coupled system simultaneously. Under the constraint $\\sum_i \\delta_i = 0$, the estimator satisfies $\\hat{\\delta}_i = \\ln\\left(\\frac{\\text{Goals Conceded}_i}{N_i}\\right) - \\mu - \\overline{\\alpha}_{\\text{opp}}$, where $\\overline{\\alpha}_{\\text{opp}}$ is the average attack strength of opponents faced. This reveals the structural dependency: defence strength is not an absolute metric but a residual after accounting for opponent offensive potency and league baseline.",
+  "theoretical_algorithm_steps": [
+    "1. Compute preliminary attack strengths $\\hat{\\alpha}_i$ using iterative proportional fitting or GLM solver.",
+    "2. For each team $i$, calculate total goals conceded $C_i$ and matches played $N_i$.",
+    "3. Estimate raw defensive rate $r_i = C_i / N_i$.",
+    "4. Adjust for opponent quality: $\\tilde{\\delta}_i = \\ln(r_i) - \\mu - \\frac{1}{N_i}\\sum_{m: j_m=i} \\hat{\\alpha}_{i_m}$.",
+    "5. Apply sum-to-zero constraint: $\\hat{\\delta}_i = \\tilde{\\delta}_i - \\frac{1}{T}\\sum_{k=1}^T \\tilde{\\delta}_k$.",
+    "6. Iterate jointly with attack estimation until convergence of $\\|\\hat{\\alpha} - \\hat{\\alpha}^{(t-1)}\\|$ and $\\|\\hat{\\delta} - \\hat{\\delta}^{(t-1)}\\|$ below tolerance."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Team B concedes 18 goals in 20 matches. League avg $\\mu=0.262$. Average opponent attack strength faced $\\overline{\\alpha}_{\\text{opp}}=0.05$.",
+      "steps": "Raw rate $r_B = 18/20 = 0.90$. Log-rate $\\ln(0.90) \\approx -0.105$. Adjusted: $\\tilde{\\delta}_B = -0.105 - 0.262 - 0.05 = -0.417$. Normalize: assume league mean $\\tilde{\\delta}=0$, so $\\hat{\\delta}_B \\approx -0.417$. Exponentiate: $\\exp(-0.417) \\approx 0.659$.",
+      "expected": "Defence strength multiplier $\\approx 0.66$, indicating 34% below-league-average vulnerability suppression."
+    }
+  ],
+  "limitations": [
+    "Highly sensitive to opponent strength estimation errors",
+    "Cannot disentangle systemic defence from individual error rates",
+    "Assumes linear log-effects; threshold effects (e.g., clean sheet bonuses) ignored"
+  ],
+  "variants": [
+    "Time-varying Kalman filter for defence trajectory tracking",
+    "Hierarchical Bayesian model with goalkeeper-specific random effects",
+    "xGA (expected Goals Against) regression overlay"
+  ],
+  "prematch_live_applicability": "PRE_MATCH",
+  "alternative_formulas": []
+}

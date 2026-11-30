@@ -1,0 +1,354 @@
+{
+  "consultation_id": "pass2__standard_batch:75-76__openai_gpt-5-mini__20c8f56c079eb1e0",
+  "batch_id": "standard_batch:75-76",
+  "slot_ids": [
+    "75",
+    "76"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:07:12.469603+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:07:12.469603+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Modelli bayesiani e previsione temporale\",\n  \"batch_id\": \"standard_batch:75-76\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"75\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Modelli bayesiani e previsione temporale\",\n      \"name\": \"Weibull Hazard Model\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"76\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Modelli bayesiani e previsione temporale\",\n      \"name\": \"Survival Analysis\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"75\",\n      \"formula_name\": \"Weibull Hazard Model (Parametric Survival, Proportional Hazards and Accelerated Failure Time forms)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\n&\\\\text{Baseline Weibull survival and hazard (scale }\\\\lambda>0,\\\\; k>0\\\\text{):}\\\\\\\\\\n&\\\\quad S_0(t)=\\\\exp\\\\left(-\\\\left(\\\\frac{t}{\\\\lambda}\\\\right)^k\\\\right),\\\\\\\\\\n&\\\\quad f_0(t)=\\\\frac{k}{\\\\lambda}\\\\left(\\\\frac{t}{\\\\lambda}\\\\right)^{k-1} \\\\exp\\\\left(-\\\\left(\\\\frac{t}{\\\\lambda}\\\\right)^k\\\\right),\\\\\\\\\\n&\\\\quad h_0(t)=\\\\frac{f_0(t)}{S_0(t)}=\\\\frac{k}{\\\\lambda}\\\\left(\\\\frac{t}{\\\\lambda}\\\\right)^{k-1}.\\\\\\\\\\n&\\\\text{Proportional hazards (PH) Weibull with covariates }x:\\\\quad h(t\\\\mid x)=h_0(t)\\\\exp(x^T\\\\beta),\\\\\\\\\\n&\\\\quad S(t\\\\mid x)=\\\\exp\\\\left(-\\\\exp(x^T\\\\beta)\\\\left(\\\\frac{t}{\\\\lambda}\\\\right)^k\\\\right).\\\\\\\\\\n&\\\\text{Accelerated failure time (AFT) parametrisation (log-linear): }\\\\log T=\\\\mu+\\\\sigma W,\\\\; W\\\\sim\\\\text{Gumbel}(0,1)\\\\\\\\\\n&\\\\quad\\\\text{with }\\\\sigma=1/k,\\\\;\\\\mu=\\\\log\\\\lambda - (\\\\gamma/ k),\\\\;\\\\gamma\\\\approx0.57721\\\\\\\\\\n&\\\\quad\\\\text{so }S(t\\\\mid x)=\\\\exp\\\\left(-\\\\left(\\\\frac{t}{\\\\tilde\\\\lambda(x)}\\\\right)^k\\\\right),\\\\;\\\\tilde\\\\lambda(x)=\\\\lambda\\\\exp(-x^T\\\\beta/k).\\\\\\\\\\n\\\\end{aligned}\",\n      \"derivation_latex\": \"\\\\begin{aligned}\\n&\\\\text{Start from Weibull CDF: }F_0(t)=1-\\\\exp\\\\left(-\\\\left(\\\\tfrac{t}{\\\\lambda}\\\\right)^k\\\\right).\\\\\\\\\\n&\\\\text{Thus }S_0(t)=1-F_0(t)=\\\\exp\\\\left(-\\\\left(\\\\tfrac{t}{\\\\lambda}\\\\right)^k\\\\right).\\\\\\\\\\n&\\\\text{Differentiate }S_0:\\\\quad f_0(t)=-\\\\frac{d}{dt}S_0(t)=\\\\frac{k}{\\\\lambda}\\\\left(\\\\tfrac{t}{\\\\lambda}\\\\right)^{k-1} \\\\exp\\\\left(-\\\\left(\\\\tfrac{t}{\\\\lambda}\\\\right)^k\\\\right).\\\\\\\\\\n&\\\\text{Hazard }h_0(t)=\\\\frac{f_0(t)}{S_0(t)}=\\\\frac{k}{\\\\lambda}\\\\left(\\\\tfrac{t}{\\\\lambda}\\\\right)^{k-1}.\\\\\\\\\\n&\\\\text{Introduce multiplicative covariate effect (PH): assume }h(t\\\\mid x)=h_0(t)\\\\psi(x),\\\\;\\\\psi(x)=\\\\exp(x^T\\\\beta).\\\\\\\\\\n&\\\\text{Then }S(t\\\\mid x)=\\\\exp\\\\left(-\\\\int_0^t h(u\\\\mid x)\\\\,du\\\\right)=\\\\exp\\\\left(-\\\\exp(x^T\\\\beta)\\\\int_0^t h_0(u)\\\\,du\\\\right).\\\\\\\\\\n&\\\\text{Compute }\\\\int_0^t h_0(u)\\\\,du=\\\\int_0^t \\\\frac{k}{\\\\lambda}\\\\left(\\\\tfrac{u}{\\\\lambda}\\\\right)^{k-1}du=\\\\left(\\\\tfrac{t}{\\\\lambda}\\\\right)^k.\\\\\\\\\\n&\\\\text{Hence }S(t\\\\mid x)=\\\\exp\\\\left(-\\\\exp(x^T\\\\beta)\\\\left(\\\\tfrac{t}{\\\\lambda}\\\\right)^k\\\\right).\\\\\\\\\\n&\\\\text{AFT link: write }S(t\\\\mid x)=S_0\\\\left(t\\\\exp(-x^T\\\\beta/k)\\\\right)\\\\Rightarrow \\\\tilde\\\\lambda(x)=\\\\lambda\\\\exp(-x^T\\\\beta/k).\\\\\\\\\\n&\\\\text{To relate to log-linear representation let }T=\\\\exp(\\\\mu+\\\\sigma W),\\\\;W\\\\text{ with CDF }F_W(w)=1-\\\\exp(-e^w).\\\\\\\\\\n&\\\\text{Then }P(T>t)=P(W>\\\\tfrac{\\\\ln t-\\\\mu}{\\\\sigma})=\\\\exp\\\\left(-\\\\exp\\\\left(\\\\tfrac{\\\\ln t-\\\\mu}{\\\\sigma}\\\\right)\\\\right) =\\\\exp\\\\left(-\\\\left(\\\\tfrac{t}{e^{\\\\mu}}\\\\right)^{1/\\\\sigma}\\\\right).\\\\\\\\\\n&\\\\text{Match with Weibull: }k=1/\\\\sigma,\\\\;\\\\lambda=e^{\\\\mu}.\\\\\\\\\\n\\\\end{aligned}\",\n      \"variables\": [\n        {\"name\": \"t\", \"meaning\": \"time to event (observation time)\", \"unit\": \"time (e.g. days, years)\"},\n        {\"name\": \"\\\\lambda\", \"meaning\": \"Weibull scale parameter (baseline)\", \"unit\": \"same as t\"},\n        {\"name\": \"k\", \"meaning\": \"Weibull shape parameter\", \"unit\": \"dimensionless\"},\n        {\"name\": \"h_0(t)\", \"meaning\": \"baseline hazard at time t\", \"unit\": \"1/time\"},\n        {\"name\": \"S_0(t)\", \"meaning\": \"baseline survival function at time t (probability)\", \"unit\": \"unitless\"},\n        {\"name\": \"x\", \"meaning\": \"covariate vector (features)\", \"unit\": \"depends on covariates\"},\n        {\"name\": \"\\\\beta\", \"meaning\": \"regression coefficients for covariates (log hazard ratio)\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\psi(x)=\\\\exp(x^T\\\\beta)\", \"meaning\": \"multiplicative hazard factor\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\lambda\", \"role\": \"scale\", \"typical_range\": \"positive real; prior e.g. \\\\mathrm{LogNormal}(0,1) on \\\\lambda or on \\\\log\\\\lambda\"},\n        {\"name\": \"k\", \"role\": \"shape\", \"typical_range\": \"positive real; prior e.g. \\\\mathrm{Gamma}(\\\\alpha,\\\\beta) with \\\\alpha\\\\in[0.01,5],\\\\beta\\\\in[0.01,5] or half-Cauchy on scale of log k\"},\n        {\"name\": \"\\\\beta\", \"role\": \"covariate effects\", \"typical_range\": \"real vectors; prior e.g. \\\\mathcal{N}(0,\\\\sigma^2) with \\\\sigma\\\\in[0.5,5]\"},\n        {\"name\": \"censoring indicators\", \"role\": \"observation censoring\", \"typical_range\": \"binary (0/1) or intervals\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Independent censoring: censoring times independent of event times conditional on covariates.\",\n        \"Weibull parametric form correctly specifies baseline hazard shape (monotone increasing if k>1, decreasing if k<1, constant if k=1).\",\n        \"Covariate effects are multiplicative on hazard (PH) or log-linear on time scale (AFT), depending on parametrization.\",\n        \"Observations independent conditional on covariates (no unmodelled frailty).\",\n        \"For asymptotic inference: regularity conditions (identifiability, differentiable likelihood, finite Fisher information).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify model form: choose PH or AFT parametrisation and likelihood for observed (possibly right-censored) data.\",\n        \"2. Write complete-data likelihood for n subjects: for subject i with observed time t_i and event indicator d_i (1=event,0=censor): L=\\\\prod_{i=1}^n [f(t_i\\\\mid x_i)]^{d_i}[S(t_i\\\\mid x_i)]^{1-d_i}.\",\n        \"3. Substitute Weibull f and S (with covariates): compute log-likelihood \\\\ell(\\\\theta)=\\\\sum_i d_i\\\\log h(t_i\\\\mid x_i)-\\\\sum_i\\\\int_0^{t_i} h(u\\\\mid x_i)du where \\\\theta=(\\\\lambda,k,\\\\beta).\",\n        \"4. For frequentist MLE: maximize \\\\ell(\\\\theta) w.r.t parameters using numerical optimization (Newton-Raphson, BFGS), compute Hessian for covariance.\",\n        \"5. For Bayesian inference: specify priors for parameters, compute posterior p(\\\\theta\\\\mid data) \\\\propto L(\\\\theta)p(\\\\theta) and sample/approximate (e.g. Laplace or MCMC).\",\n        \"6. Check model fit: residuals (Cox-Snell), graphical checks against nonparametric Kaplan–Meier or Cox partial likelihood, test proportionality if PH used.\",\n        \"7. Prediction: compute survival probabilities S(t\\\\mid x) and hazard h(t\\\\mid x); for predictive distributions integrate over posterior if Bayesian.\",\n        \"8. Sensitivity: probe priors, include frailty terms or time-varying covariates if independence assumptions fail.\"\n      ],\n      \"required_data\": [\n        \"Observed times t_i (time to event or censoring) for i=1..n\",\n        \"Event indicators d_i (1 if event observed, 0 if censored)\",\n        \"Covariate matrix X (rows x_i)\",\n        \"Study design information: type of censoring (right, left, interval)\",\n        \"Optional: start times for interval/risk sets (delayed entry)\"\n      ],\n      \"applicability_conditions\": [\n        \"Appropriate when the hazard is believed to follow a monotone power law in time (Weibull shape).\",\n        \"Good for moderate sample sizes where parametric efficiency is desired.\",\n        \"PH form applicable when multiplicative hazards assumption holds; AFT when covariates accelerate/decelerate times.\"\n      ],\n      \"edge_cases\": [\n        \"k near 0: numerical instability; shape must remain >0.\",\n        \"k=1 reduces to Exponential (constant hazard).\",\n        \"Heavy censoring (>>50%) reduces identifiability of k and \\\\lambda; wide posterior or non-convergence in MLE.\",\n        \"Non-proportional hazards: PH estimates are biased; consider time-dependent coefficients or stratification.\",\n        \"Unobserved heterogeneity (frailty) induces downward-biased hazard estimates and misleading standard errors.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"n=3 subjects, covariate x (binary): x_1=0,d_1=1,t_1=2; x_2=1,d_2=1,t_2=3; x_3=0,d_3=0,t_3=4 (right-censored). Assume \\\\lambda=2, k=1.5, \\\\beta=\\\\log 2 (i.e. hazard ratio 2 for x=1).\",\n          \"steps\": \"Compute baseline cumulative hazard H_0(t)=(t/\\\\lambda)^k. For i=1: H_0(2)=(2/2)^{1.5}=1^{1.5}=1. For i=2: H_0(3)=(3/2)^{1.5}=1.5^{1.5}\\\\approx1.837. For i=3: H_0(4)=(4/2)^{1.5}=2^{1.5}\\\\approx2.828.\\nCompute subject-specific cumulative hazard H_i=\\\\exp(x_i^T\\\\beta) H_0(t_i). For i=1 x=0 => factor=1 => H_1=1. i=2 x=1 => factor=2 => H_2\\\\approx3.674. i=3 x=0 => H_3\\\\approx2.828.\\nLikelihood contributions: for events: f(t)=h(t)S(t)=h(t)\\\\exp(-H_i); for censored: S(t)=\\\\exp(-H_i). Compute h(t)= (k/\\\\lambda)(t/\\\\lambda)^{k-1} \\\\exp(x^T\\\\beta). For i=1 baseline h_0(2)=(1.5/2)*(1)^{0.5}=0.75. h_1=0.75. f_1=0.75*e^{-1}=0.75*0.3679=0.2759.\\nFor i=2 baseline h_0(3)=(1.5/2)*(1.5)^{0.5}=0.75*1.2247=0.9185. h_2=0.9185*2=1.837. f_2=1.837*e^{-3.674}=1.837*0.0254=0.0467.\\nFor i=3 censored S_3=e^{-2.828}=0.0592.\\nTotal likelihood L=f_1 f_2 S_3 \\\\approx 0.2759*0.0467*0.0592\\\\approx7.62\\\\times10^{-4}.\",\n          \"expected\": \"Likelihood approximately 7.6e-4; log-likelihood approx \\\\ln L\\\\approx -7.18.\"\n        }\n      ],\n      \"variants\": [\n        \"Exponential (k=1): constant hazard; simpler closed-form MLE for \\\\lambda.\",\n        \"Generalized Weibull (e.g. Burr XII) and Gompertz models alter baseline hazard flexibility.\",\n        \"Weibull with frailty (random effect): h(t\\\\mid x,u)=u h_0(t)\\\\exp(x^T\\\\beta), integrate u (e.g. Gamma) to obtain marginal likelihood.\",\n        \"Piecewise Weibull or spline-extended Weibull: allow non-monotone hazards by mixing shapes.\"\n      ],\n      \"limitations\": [\n        \"Rigid baseline hazard shape: cannot capture non-monotone hazards (e.g. bathtub) without extension.\",\n        \"Misspecification leads to biased effect estimates and incorrect predictive probabilities.\",\n        \"Identifiability issues when extreme censoring or collinear covariates present.\",\n        \"PH and AFT parametrisations imply different interpretations; must choose correctly.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Statistical Models Based on Counting Processes\", \"authors\": \"A. A. Andersen, O. Borgan, R. Gill, N. Keiding (editors)\", \"year\": 1993, \"doi\": \"10.1007/978-1-4757-2487-9\", \"url\": \"https://doi.org/10.1007/978-1-4757-2487-9\"},\n        {\"title\": \"Survival Analysis: Techniques for Censored and Truncated Data\", \"authors\": \"John P. Klein, Melvin L. Moeschberger\", \"year\": 2003, \"doi\": \"10.1007/b97377\", \"url\": \"https://doi.org/10.1007/b97377\"},\n        {\"title\": \"A tutorial on survival analysis\", \"authors\": \"M. Kleinbaum, M. Klein\", \"year\": 2012, \"doi\": \"10.1007/978-1-4419-6646-9\", \"url\": \"https://doi.org/10.1007/978-1-4419-6646-9\"}\n      ],\n      \"dependencies\": [\n        \"Likelihood theory for censored data\",\n        \"Numerical optimization (Newton-type methods) or Bayesian sampling (MCMC/Laplace approximations)\",\n        \"Residual diagnostics using Kaplan–Meier and Cox methods\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"When is the Weibull assumption preferable to semi-parametric Cox? (Answer depends on hazard monotonicity and efficiency vs robustness tradeoff.)\",\n        \"How to choose priors for k that respect tail-behaviour yet remain weakly informative?\"\n      ]\n    },\n    {\n      \"slot_id\": \"76\",\n      \"formula_name\": \"General Survival Analysis Framework (Likelihood for Censored Data, Cox Proportional Hazards, Kaplan–Meier, and Frailty Extensions)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned}\\n&\\\\text{Data: }\\\\{(t_i,d_i,x_i)\\\\}_{i=1}^n,\\\\quad d_i=1_{\\\\{\\\\text{event}\\\\}}.\\\\\\\\\\n&\\\\text{General likelihood for independent right-censored observations: }L(\\\\theta)=\\\\prod_{i=1}^n f(t_i\\\\mid x_i,\\\\theta)^{d_i} S(t_i\\\\mid x_i,\\\\theta)^{1-d_i}.\\\\\\\\\\n&\\\\text{Equivalently in hazard form: }\\\\ell(\\\\theta)=\\\\sum_i d_i\\\\log h(t_i\\\\mid x_i,\\\\theta)-\\\\sum_i\\\\int_0^{t_i} h(u\\\\mid x_i,\\\\theta)\\\\,du.\\\\\\\\\\n&\\\\text{Cox partial likelihood (semiparametric PH): }L_p(\\\\beta)=\\\\prod_{i:d_i=1}\\\\frac{\\\\exp(x_i^T\\\\beta)}{\\\\sum_{j\\\\in R(t_i)}\\\\exp(x_j^T\\\\beta)},\\\\\\\\\\n&\\\\text{with risk set }R(t)=\\\\{j: t_j\\\\ge t\\\\}.\\\\\\\\\\n&\\\\text{Kaplan--Meier (nonparametric estimator of }S(t)):\\\\\\\\\\n&\\\\quad\\\\hat S_{KM}(t)=\\\\prod_{t_i\\\\le t}\\\\left(1-\\\\frac{d_i}{n_i}\\\\right),\\\\quad n_i=\\\\#\\\\{\\\\text{at risk just before }t_i\\\\}.\\\\\\\\\\n&\\\\text{Frailty model (shared frailty u with density g): }h(t\\\\mid x,u)=u\\\\,h_0(t)\\\\exp(x^T\\\\beta),\\\\\\\\\\n&\\\\quad\\\\text{marginal survival }S(t\\\\mid x)=\\\\int_0^{\\\\infty}\\\\exp\\\\left(-u\\\\exp(x^T\\\\beta)H_0(t)\\\\right)g(u)\\\\,du.\\n\\\\end{aligned}\",\n      \"derivation_latex\": \"\\\\begin{aligned}\\n&\\\\text{Start from independent subject contributions: observed time }t_i=\\\\min(T_i,C_i),\\\\ d_i=1_{\\\\{T_i\\\\le C_i\\\\}}.\\\\\\\\\\n&\\\\text{Density contribution: }\\\\begin{cases} f_T(t_i)S_C(t_i) & d_i=1,\\\\\\\\ S_T(t_i)f_C(t_i) & d_i=0.\\\\end{cases}\\\\text{ If censoring independent, conditional likelihood factorizes to }f_T^{d_i}S_T^{1-d_i}.\\\\\\\\\\n&\\\\text{This yields }L=\\\\prod f(t_i)^{d_i}S(t_i)^{1-d_i}.\\\\\\\\\\n&\\\\text{Express via hazard: }f(t)=h(t)\\\\exp\\\\left(-\\\\int_0^t h(u)du\\\\right),\\\\ S(t)=\\\\exp\\\\left(-\\\\int_0^t h(u)du\\\\right).\\\\\\\\\\n&\\\\text{Plugging in gives log-likelihood form used above.}\\\\\\\\\\n&\\\\text{Cox partial likelihood: assume }h(t\\\\mid x)=h_0(t)\\\\exp(x^T\\\\beta).\\\\text{ The partial likelihood for }\\\\beta\\\\text{ conditions out }h_0(t).\\\\\\\\\\n&\\\\text{At each event time }t_{(i)}\\\\text{ the probability the observed subject fails given one failure is }\\\\frac{h_0(t)\\\\exp(x_i^T\\\\beta)}{\\\\sum_{j\\\\in R(t)} h_0(t)\\\\exp(x_j^T\\\\beta)}=\\\\frac{\\\\exp(x_i^T\\\\beta)}{\\\\sum_{j\\\\in R(t)}\\\\exp(x_j^T\\\\beta)}.\\\\\\\\\\n&\\\\text{Multiply over all observed failures to get }L_p(\\\\beta).\\n\\\\end{aligned}\",\n      \"variables\": [\n        {\"name\": \"t_i\", \"meaning\": \"observed time for subject i (event or censoring)\", \"unit\": \"time\"},\n        {\"name\": \"d_i\", \"meaning\": \"event indicator (1=event observed,0=censored)\", \"unit\": \"binary\"},\n        {\"name\": \"x_i\", \"meaning\": \"covariate vector for subject i\", \"unit\": \"varies\"},\n        {\"name\": \"h(t\\\\mid x,\\\\theta)\", \"meaning\": \"hazard function\", \"unit\": \"1/time\"},\n        {\"name\": \"S(t\\\\mid x,\\\\theta)\", \"meaning\": \"survival function\", \"unit\": \"unitless\"},\n        {\"name\": \"H_0(t)=\\\\int_0^t h_0(u)du\", \"meaning\": \"cumulative baseline hazard\", \"unit\": \"unitless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\beta\", \"role\": \"log hazard ratios in PH\", \"typical_range\": \"real; priors Normal(0,\\\\sigma^2) with \\\\sigma in [0.5,5]\"},\n        {\"name\": \"h_0(t)\", \"role\": \"baseline hazard (nonparametric or parametric)\", \"typical_range\": \"depends on parametric family\"},\n        {\"name\": \"frailty distribution parameters (e.g. variance \\\\theta)\", \"role\": \"heterogeneity\", \"typical_range\": \">=0; common prior Inverse-Gamma or Gamma on precision\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Independent censoring conditional on covariates.\",\n        \"Correct specification of model (PH for Cox; baseline hazard unspecified in Cox partial likelihood).\",\n        \"No informative truncation unless explicitly modelled.\",\n        \"Independent individuals or properly modelled clusters (frailty).\",\n        \"For large-sample inference: independent identically distributed sampling and finite Fisher information.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Data preparation: construct (t_i,d_i,x_i), compute risk sets R(t) for event times; account for ties (Breslow/Efron).\",\n        \"2. Choose approach: nonparametric (KM), semiparametric (Cox), parametric (Weibull/Gompertz/Burr) or frailty extension.\",\n        \"3a. For KM: compute \\\\hat S_{KM}(t) via product limit at observed event times.\",\n        \"3b. For Cox: maximize partial log-likelihood \\\\ell_p(\\\\beta)=\\\\sum_{i:d_i=1}\\\\left(x_i^T\\\\beta-\\\\log\\\\sum_{j\\\\in R(t_i)}\\\\exp(x_j^T\\\\beta)\\\\right). Use Newton-Raphson.\",\n        \"3c. For parametric: maximize full log-likelihood or Bayesian posterior (see Weibull slot for parametric derivations).\",\n        \"4. Handle ties: use Breslow (approx), Efron (better), or exact discrete methods depending on event multiplicity.\",\n        \"5. Diagnostics: Schoenfeld residuals test proportionality, Martingale residuals for functional form, compare predicted vs KM.\",\n        \"6. Extensions: include time-dependent covariates, stratification, or frailty terms if clustering present.\",\n        \"7. Prediction: compute survival/hazard for covariate profiles; for cluster-level predictions integrate frailty posterior/marginal.\"\n      ],\n      \"required_data\": [\n        \"Event/censoring times and indicators for all subjects\",\n        \"Covariates measured at baseline and optionally time-varying covariates with appropriate time stamps\",\n        \"Cluster identifiers if frailty or random effects are to be modelled\",\n        \"Exact event times for accurate risk set computation (or interval bounds if interval-censored)\"\n      ],\n      \"applicability_conditions\": [\n        \"KM: univariate survival without covariates and noninformative censoring.\",\n        \"Cox: when covariates multiplicatively affect hazard and baseline hazard unspecified (robust semi-parametric inference).\",\n        \"Parametric models: when a parametric form for baseline hazard is defensible for efficiency and extrapolation.\"\n      ],\n      \"edge_cases\": [\n        \"Many tied event times in continuous-time approximations — needs proper tie-handling; Efron preferred when ties moderate.\",\n        \"Left- or interval-censoring invalidates right-censoring likelihoods unless adapted.\",\n        \"Time-dependent covariates must be handled in counting-process formulation; naive use as baseline covariates leads to bias.\",\n        \"Competing risks: standard survival treats other event types as censoring; requires competing-risks modelling (cause-specific hazards or subdistribution models).\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Cox partial likelihood for three subjects with event order: subject 1 fails at t=2 (x_1=0), subject 2 fails at t=3 (x_2=1), subject 3 censored at t=4 (x_3=0).\",\n          \"steps\": \"Risk sets: at t=2, R(2)={1,2,3}; at t=3, R(3)={2,3}.\\nPartial likelihood L_p= [exp(0)/ (e^{0}+e^{1}+e^{0})] * [exp(1)/(e^{1}+e^{0})] = [1/(1+e+1)] * [e/(e+1)]. Numerically e\\\\approx2.71828. First term=1/4.71828=0.21196. Second term=2.71828/3.71828=0.73106. Product=0.1549. Log-partial-likelihood approx -1.864.\",\n          \"expected\": \"Maximize over \\\\beta to find MLE; here a single-point evaluation gives likelihood ~0.155 and log-partial-likelihood ~-1.864.\"\n        }\n      ],\n      \"variants\": [\n        \"Cause-specific hazard modelling for competing risks: h_k(t|x) for cause k and cumulative incidence functions.\",\n        \"Fine-Gray subdistribution hazard for modelling cumulative incidence directly.\",\n        \"Flexible baseline hazards: piecewise-constant, splines (Royston–Parmar), or penalized likelihood.\",\n        \"Shared frailty (Gamma, log-normal) and additive hazard models (Aalen).\"\n      ],\n      \"limitations\": [\n        \"Cox model does not provide baseline hazard estimate without post-estimation steps; extrapolation beyond data is problematic.\",\n        \"Competing risks and multi-state processes require tailored methods; naive censoring can mislead.\",\n        \"Non-proportional hazards violate Cox assumptions; stratification or time-varying coefficients required.\",\n        \"Unmeasured confounding or informative censoring breaks independence assumptions.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Regression Models and Life-Tables\", \"authors\": \"D. R. Cox\", \"year\": 1972, \"doi\": \"10.2307/2985181\", \"url\": \"https://doi.org/10.2307/2985181\"},\n        {\"title\": \"The Statistical Analysis of Failure Time Data\", \"authors\": \"J. D. Kalbfleisch, R. L. Prentice\", \"year\": 2002, \"doi\": \"10.1002/9781118032985\", \"url\": \"https://doi.org/10.1002/9781118032985\"},\n        {\"title\": \"On the use and interpretation of the Kaplan-Meier estimator and related statistics in clinical trials\", \"authors\": \"E. L. Kaplan and P. Meier\", \"year\": 1958, \"doi\": \"10.2307/2281868\", \"url\": \"https://doi.org/10.2307/2281868\"}\n      ],\n      \"dependencies\": [\n        \"Counting-process likelihood theory\",\n        \"Numerical optimization and inference for partial likelihood\",\n        \"Nonparametric estimation for baseline hazard and cumulative hazard (Nelson–Aalen)\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Best practical strategy for model selection between parametric, semiparametric and flexible spline-based baselines under heavy censoring?\",\n        \"Robust regularisation priors for high-dimensional covariates in Cox models preserving proportionality interpretability?\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "75",
+        "formula_name": "Weibull Hazard Model (Parametric Survival, Proportional Hazards and Accelerated Failure Time forms)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\n&\\text{Baseline Weibull survival and hazard (scale }\\lambda>0,\\; k>0\\text{):}\\\\\n&\\quad S_0(t)=\\exp\\left(-\\left(\\frac{t}{\\lambda}\\right)^k\\right),\\\\\n&\\quad f_0(t)=\\frac{k}{\\lambda}\\left(\\frac{t}{\\lambda}\\right)^{k-1} \\exp\\left(-\\left(\\frac{t}{\\lambda}\\right)^k\\right),\\\\\n&\\quad h_0(t)=\\frac{f_0(t)}{S_0(t)}=\\frac{k}{\\lambda}\\left(\\frac{t}{\\lambda}\\right)^{k-1}.\\\\\n&\\text{Proportional hazards (PH) Weibull with covariates }x:\\quad h(t\\mid x)=h_0(t)\\exp(x^T\\beta),\\\\\n&\\quad S(t\\mid x)=\\exp\\left(-\\exp(x^T\\beta)\\left(\\frac{t}{\\lambda}\\right)^k\\right).\\\\\n&\\text{Accelerated failure time (AFT) parametrisation (log-linear): }\\log T=\\mu+\\sigma W,\\; W\\sim\\text{Gumbel}(0,1)\\\\\n&\\quad\\text{with }\\sigma=1/k,\\;\\mu=\\log\\lambda - (\\gamma/ k),\\;\\gamma\\approx0.57721\\\\\n&\\quad\\text{so }S(t\\mid x)=\\exp\\left(-\\left(\\frac{t}{\\tilde\\lambda(x)}\\right)^k\\right),\\;\\tilde\\lambda(x)=\\lambda\\exp(-x^T\\beta/k).\\\\\n\\end{aligned}",
+        "derivation_latex": "\\begin{aligned}\n&\\text{Start from Weibull CDF: }F_0(t)=1-\\exp\\left(-\\left(\\tfrac{t}{\\lambda}\\right)^k\\right).\\\\\n&\\text{Thus }S_0(t)=1-F_0(t)=\\exp\\left(-\\left(\\tfrac{t}{\\lambda}\\right)^k\\right).\\\\\n&\\text{Differentiate }S_0:\\quad f_0(t)=-\\frac{d}{dt}S_0(t)=\\frac{k}{\\lambda}\\left(\\tfrac{t}{\\lambda}\\right)^{k-1} \\exp\\left(-\\left(\\tfrac{t}{\\lambda}\\right)^k\\right).\\\\\n&\\text{Hazard }h_0(t)=\\frac{f_0(t)}{S_0(t)}=\\frac{k}{\\lambda}\\left(\\tfrac{t}{\\lambda}\\right)^{k-1}.\\\\\n&\\text{Introduce multiplicative covariate effect (PH): assume }h(t\\mid x)=h_0(t)\\psi(x),\\;\\psi(x)=\\exp(x^T\\beta).\\\\\n&\\text{Then }S(t\\mid x)=\\exp\\left(-\\int_0^t h(u\\mid x)\\,du\\right)=\\exp\\left(-\\exp(x^T\\beta)\\int_0^t h_0(u)\\,du\\right).\\\\\n&\\text{Compute }\\int_0^t h_0(u)\\,du=\\int_0^t \\frac{k}{\\lambda}\\left(\\tfrac{u}{\\lambda}\\right)^{k-1}du=\\left(\\tfrac{t}{\\lambda}\\right)^k.\\\\\n&\\text{Hence }S(t\\mid x)=\\exp\\left(-\\exp(x^T\\beta)\\left(\\tfrac{t}{\\lambda}\\right)^k\\right).\\\\\n&\\text{AFT link: write }S(t\\mid x)=S_0\\left(t\\exp(-x^T\\beta/k)\\right)\\Rightarrow \\tilde\\lambda(x)=\\lambda\\exp(-x^T\\beta/k).\\\\\n&\\text{To relate to log-linear representation let }T=\\exp(\\mu+\\sigma W),\\;W\\text{ with CDF }F_W(w)=1-\\exp(-e^w).\\\\\n&\\text{Then }P(T>t)=P(W>\\tfrac{\\ln t-\\mu}{\\sigma})=\\exp\\left(-\\exp\\left(\\tfrac{\\ln t-\\mu}{\\sigma}\\right)\\right) =\\exp\\left(-\\left(\\tfrac{t}{e^{\\mu}}\\right)^{1/\\sigma}\\right).\\\\\n&\\text{Match with Weibull: }k=1/\\sigma,\\;\\lambda=e^{\\mu}.\\\\\n\\end{aligned}",
+        "variables": [
+          {
+            "name": "t",
+            "meaning": "time to event (observation time)",
+            "unit": "time (e.g. days, years)"
+          },
+          {
+            "name": "\\lambda",
+            "meaning": "Weibull scale parameter (baseline)",
+            "unit": "same as t"
+          },
+          {
+            "name": "k",
+            "meaning": "Weibull shape parameter",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "h_0(t)",
+            "meaning": "baseline hazard at time t",
+            "unit": "1/time"
+          },
+          {
+            "name": "S_0(t)",
+            "meaning": "baseline survival function at time t (probability)",
+            "unit": "unitless"
+          },
+          {
+            "name": "x",
+            "meaning": "covariate vector (features)",
+            "unit": "depends on covariates"
+          },
+          {
+            "name": "\\beta",
+            "meaning": "regression coefficients for covariates (log hazard ratio)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\psi(x)=\\exp(x^T\\beta)",
+            "meaning": "multiplicative hazard factor",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\lambda",
+            "role": "scale",
+            "typical_range": "positive real; prior e.g. \\mathrm{LogNormal}(0,1) on \\lambda or on \\log\\lambda"
+          },
+          {
+            "name": "k",
+            "role": "shape",
+            "typical_range": "positive real; prior e.g. \\mathrm{Gamma}(\\alpha,\\beta) with \\alpha\\in[0.01,5],\\beta\\in[0.01,5] or half-Cauchy on scale of log k"
+          },
+          {
+            "name": "\\beta",
+            "role": "covariate effects",
+            "typical_range": "real vectors; prior e.g. \\mathcal{N}(0,\\sigma^2) with \\sigma\\in[0.5,5]"
+          },
+          {
+            "name": "censoring indicators",
+            "role": "observation censoring",
+            "typical_range": "binary (0/1) or intervals"
+          }
+        ],
+        "statistical_assumptions": [
+          "Independent censoring: censoring times independent of event times conditional on covariates.",
+          "Weibull parametric form correctly specifies baseline hazard shape (monotone increasing if k>1, decreasing if k<1, constant if k=1).",
+          "Covariate effects are multiplicative on hazard (PH) or log-linear on time scale (AFT), depending on parametrization.",
+          "Observations independent conditional on covariates (no unmodelled frailty).",
+          "For asymptotic inference: regularity conditions (identifiability, differentiable likelihood, finite Fisher information)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify model form: choose PH or AFT parametrisation and likelihood for observed (possibly right-censored) data.",
+          "2. Write complete-data likelihood for n subjects: for subject i with observed time t_i and event indicator d_i (1=event,0=censor): L=\\prod_{i=1}^n [f(t_i\\mid x_i)]^{d_i}[S(t_i\\mid x_i)]^{1-d_i}.",
+          "3. Substitute Weibull f and S (with covariates): compute log-likelihood \\ell(\\theta)=\\sum_i d_i\\log h(t_i\\mid x_i)-\\sum_i\\int_0^{t_i} h(u\\mid x_i)du where \\theta=(\\lambda,k,\\beta).",
+          "4. For frequentist MLE: maximize \\ell(\\theta) w.r.t parameters using numerical optimization (Newton-Raphson, BFGS), compute Hessian for covariance.",
+          "5. For Bayesian inference: specify priors for parameters, compute posterior p(\\theta\\mid data) \\propto L(\\theta)p(\\theta) and sample/approximate (e.g. Laplace or MCMC).",
+          "6. Check model fit: residuals (Cox-Snell), graphical checks against nonparametric Kaplan–Meier or Cox partial likelihood, test proportionality if PH used.",
+          "7. Prediction: compute survival probabilities S(t\\mid x) and hazard h(t\\mid x); for predictive distributions integrate over posterior if Bayesian.",
+          "8. Sensitivity: probe priors, include frailty terms or time-varying covariates if independence assumptions fail."
+        ],
+        "required_data": [
+          "Observed times t_i (time to event or censoring) for i=1..n",
+          "Event indicators d_i (1 if event observed, 0 if censored)",
+          "Covariate matrix X (rows x_i)",
+          "Study design information: type of censoring (right, left, interval)",
+          "Optional: start times for interval/risk sets (delayed entry)"
+        ],
+        "applicability_conditions": [
+          "Appropriate when the hazard is believed to follow a monotone power law in time (Weibull shape).",
+          "Good for moderate sample sizes where parametric efficiency is desired.",
+          "PH form applicable when multiplicative hazards assumption holds; AFT when covariates accelerate/decelerate times."
+        ],
+        "edge_cases": [
+          "k near 0: numerical instability; shape must remain >0.",
+          "k=1 reduces to Exponential (constant hazard).",
+          "Heavy censoring (>>50%) reduces identifiability of k and \\lambda; wide posterior or non-convergence in MLE.",
+          "Non-proportional hazards: PH estimates are biased; consider time-dependent coefficients or stratification.",
+          "Unobserved heterogeneity (frailty) induces downward-biased hazard estimates and misleading standard errors."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "n=3 subjects, covariate x (binary): x_1=0,d_1=1,t_1=2; x_2=1,d_2=1,t_2=3; x_3=0,d_3=0,t_3=4 (right-censored). Assume \\lambda=2, k=1.5, \\beta=\\log 2 (i.e. hazard ratio 2 for x=1).",
+            "steps": "Compute baseline cumulative hazard H_0(t)=(t/\\lambda)^k. For i=1: H_0(2)=(2/2)^{1.5}=1^{1.5}=1. For i=2: H_0(3)=(3/2)^{1.5}=1.5^{1.5}\\approx1.837. For i=3: H_0(4)=(4/2)^{1.5}=2^{1.5}\\approx2.828.\nCompute subject-specific cumulative hazard H_i=\\exp(x_i^T\\beta) H_0(t_i). For i=1 x=0 => factor=1 => H_1=1. i=2 x=1 => factor=2 => H_2\\approx3.674. i=3 x=0 => H_3\\approx2.828.\nLikelihood contributions: for events: f(t)=h(t)S(t)=h(t)\\exp(-H_i); for censored: S(t)=\\exp(-H_i). Compute h(t)= (k/\\lambda)(t/\\lambda)^{k-1} \\exp(x^T\\beta). For i=1 baseline h_0(2)=(1.5/2)*(1)^{0.5}=0.75. h_1=0.75. f_1=0.75*e^{-1}=0.75*0.3679=0.2759.\nFor i=2 baseline h_0(3)=(1.5/2)*(1.5)^{0.5}=0.75*1.2247=0.9185. h_2=0.9185*2=1.837. f_2=1.837*e^{-3.674}=1.837*0.0254=0.0467.\nFor i=3 censored S_3=e^{-2.828}=0.0592.\nTotal likelihood L=f_1 f_2 S_3 \\approx 0.2759*0.0467*0.0592\\approx7.62\\times10^{-4}.",
+            "expected": "Likelihood approximately 7.6e-4; log-likelihood approx \\ln L\\approx -7.18."
+          }
+        ],
+        "variants": [
+          "Exponential (k=1): constant hazard; simpler closed-form MLE for \\lambda.",
+          "Generalized Weibull (e.g. Burr XII) and Gompertz models alter baseline hazard flexibility.",
+          "Weibull with frailty (random effect): h(t\\mid x,u)=u h_0(t)\\exp(x^T\\beta), integrate u (e.g. Gamma) to obtain marginal likelihood.",
+          "Piecewise Weibull or spline-extended Weibull: allow non-monotone hazards by mixing shapes."
+        ],
+        "limitations": [
+          "Rigid baseline hazard shape: cannot capture non-monotone hazards (e.g. bathtub) without extension.",
+          "Misspecification leads to biased effect estimates and incorrect predictive probabilities.",
+          "Identifiability issues when extreme censoring or collinear covariates present.",
+          "PH and AFT parametrisations imply different interpretations; must choose correctly."
+        ],
+        "sources": [
+          {
+            "title": "Statistical Models Based on Counting Processes",
+            "authors": "A. A. Andersen, O. Borgan, R. Gill, N. Keiding (editors)",
+            "year": 1993,
+            "doi": "10.1007/978-1-4757-2487-9",
+            "url": "https://doi.org/10.1007/978-1-4757-2487-9"
+          },
+          {
+            "title": "Survival Analysis: Techniques for Censored and Truncated Data",
+            "authors": "John P. Klein, Melvin L. Moeschberger",
+            "year": 2003,
+            "doi": "10.1007/b97377",
+            "url": "https://doi.org/10.1007/b97377"
+          },
+          {
+            "title": "A tutorial on survival analysis",
+            "authors": "M. Kleinbaum, M. Klein",
+            "year": 2012,
+            "doi": "10.1007/978-1-4419-6646-9",
+            "url": "https://doi.org/10.1007/978-1-4419-6646-9"
+          }
+        ],
+        "dependencies": [
+          "Likelihood theory for censored data",
+          "Numerical optimization (Newton-type methods) or Bayesian sampling (MCMC/Laplace approximations)",
+          "Residual diagnostics using Kaplan–Meier and Cox methods"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "When is the Weibull assumption preferable to semi-parametric Cox? (Answer depends on hazard monotonicity and efficiency vs robustness tradeoff.)",
+          "How to choose priors for k that respect tail-behaviour yet remain weakly informative?"
+        ]
+      },
+      {
+        "slot_id": "76",
+        "formula_name": "General Survival Analysis Framework (Likelihood for Censored Data, Cox Proportional Hazards, Kaplan–Meier, and Frailty Extensions)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned}\n&\\text{Data: }\\{(t_i,d_i,x_i)\\}_{i=1}^n,\\quad d_i=1_{\\{\\text{event}\\}}.\\\\\n&\\text{General likelihood for independent right-censored observations: }L(\\theta)=\\prod_{i=1}^n f(t_i\\mid x_i,\\theta)^{d_i} S(t_i\\mid x_i,\\theta)^{1-d_i}.\\\\\n&\\text{Equivalently in hazard form: }\\ell(\\theta)=\\sum_i d_i\\log h(t_i\\mid x_i,\\theta)-\\sum_i\\int_0^{t_i} h(u\\mid x_i,\\theta)\\,du.\\\\\n&\\text{Cox partial likelihood (semiparametric PH): }L_p(\\beta)=\\prod_{i:d_i=1}\\frac{\\exp(x_i^T\\beta)}{\\sum_{j\\in R(t_i)}\\exp(x_j^T\\beta)},\\\\\n&\\text{with risk set }R(t)=\\{j: t_j\\ge t\\}.\\\\\n&\\text{Kaplan--Meier (nonparametric estimator of }S(t)):\\\\\n&\\quad\\hat S_{KM}(t)=\\prod_{t_i\\le t}\\left(1-\\frac{d_i}{n_i}\\right),\\quad n_i=\\#\\{\\text{at risk just before }t_i\\}.\\\\\n&\\text{Frailty model (shared frailty u with density g): }h(t\\mid x,u)=u\\,h_0(t)\\exp(x^T\\beta),\\\\\n&\\quad\\text{marginal survival }S(t\\mid x)=\\int_0^{\\infty}\\exp\\left(-u\\exp(x^T\\beta)H_0(t)\\right)g(u)\\,du.\n\\end{aligned}",
+        "derivation_latex": "\\begin{aligned}\n&\\text{Start from independent subject contributions: observed time }t_i=\\min(T_i,C_i),\\ d_i=1_{\\{T_i\\le C_i\\}}.\\\\\n&\\text{Density contribution: }\\begin{cases} f_T(t_i)S_C(t_i) & d_i=1,\\\\ S_T(t_i)f_C(t_i) & d_i=0.\\end{cases}\\text{ If censoring independent, conditional likelihood factorizes to }f_T^{d_i}S_T^{1-d_i}.\\\\\n&\\text{This yields }L=\\prod f(t_i)^{d_i}S(t_i)^{1-d_i}.\\\\\n&\\text{Express via hazard: }f(t)=h(t)\\exp\\left(-\\int_0^t h(u)du\\right),\\ S(t)=\\exp\\left(-\\int_0^t h(u)du\\right).\\\\\n&\\text{Plugging in gives log-likelihood form used above.}\\\\\n&\\text{Cox partial likelihood: assume }h(t\\mid x)=h_0(t)\\exp(x^T\\beta).\\text{ The partial likelihood for }\\beta\\text{ conditions out }h_0(t).\\\\\n&\\text{At each event time }t_{(i)}\\text{ the probability the observed subject fails given one failure is }\\frac{h_0(t)\\exp(x_i^T\\beta)}{\\sum_{j\\in R(t)} h_0(t)\\exp(x_j^T\\beta)}=\\frac{\\exp(x_i^T\\beta)}{\\sum_{j\\in R(t)}\\exp(x_j^T\\beta)}.\\\\\n&\\text{Multiply over all observed failures to get }L_p(\\beta).\n\\end{aligned}",
+        "variables": [
+          {
+            "name": "t_i",
+            "meaning": "observed time for subject i (event or censoring)",
+            "unit": "time"
+          },
+          {
+            "name": "d_i",
+            "meaning": "event indicator (1=event observed,0=censored)",
+            "unit": "binary"
+          },
+          {
+            "name": "x_i",
+            "meaning": "covariate vector for subject i",
+            "unit": "varies"
+          },
+          {
+            "name": "h(t\\mid x,\\theta)",
+            "meaning": "hazard function",
+            "unit": "1/time"
+          },
+          {
+            "name": "S(t\\mid x,\\theta)",
+            "meaning": "survival function",
+            "unit": "unitless"
+          },
+          {
+            "name": "H_0(t)=\\int_0^t h_0(u)du",
+            "meaning": "cumulative baseline hazard",
+            "unit": "unitless"
+          }
+        ],
+        "statistical_assumptions": [
+          "Independent censoring conditional on covariates.",
+          "Correct specification of model (PH for Cox; baseline hazard unspecified in Cox partial likelihood).",
+          "No informative truncation unless explicitly modelled.",
+          "Independent individuals or properly modelled clusters (frailty).",
+          "For large-sample inference: independent identically distributed sampling and finite Fisher information."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Data preparation: construct (t_i,d_i,x_i), compute risk sets R(t) for event times; account for ties (Breslow/Efron).",
+          "2. Choose approach: nonparametric (KM), semiparametric (Cox), parametric (Weibull/Gompertz/Burr) or frailty extension.",
+          "3a. For KM: compute \\hat S_{KM}(t) via product limit at observed event times.",
+          "3b. For Cox: maximize partial log-likelihood \\ell_p(\\beta)=\\sum_{i:d_i=1}\\left(x_i^T\\beta-\\log\\sum_{j\\in R(t_i)}\\exp(x_j^T\\beta)\\right). Use Newton-Raphson.",
+          "3c. For parametric: maximize full log-likelihood or Bayesian posterior (see Weibull slot for parametric derivations).",
+          "4. Handle ties: use Breslow (approx), Efron (better), or exact discrete methods depending on event multiplicity.",
+          "5. Diagnostics: Schoenfeld residuals test proportionality, Martingale residuals for functional form, compare predicted vs KM.",
+          "6. Extensions: include time-dependent covariates, stratification, or frailty terms if clustering present.",
+          "7. Prediction: compute survival/hazard for covariate profiles; for cluster-level predictions integrate frailty posterior/marginal."
+        ],
+        "required_data": [
+          "Event/censoring times and indicators for all subjects",
+          "Covariates measured at baseline and optionally time-varying covariates with appropriate time stamps",
+          "Cluster identifiers if frailty or random effects are to be modelled",
+          "Exact event times for accurate risk set computation (or interval bounds if interval-censored)"
+        ],
+        "applicability_conditions": [
+          "KM: univariate survival without covariates and noninformative censoring.",
+          "Cox: when covariates multiplicatively affect hazard and baseline hazard unspecified (robust semi-parametric inference).",
+          "Parametric models: when a parametric form for baseline hazard is defensible for efficiency and extrapolation."
+        ],
+        "edge_cases": [
+          "Many tied event times in continuous-time approximations — needs proper tie-handling; Efron preferred when ties moderate.",
+          "Left- or interval-censoring invalidates right-censoring likelihoods unless adapted.",
+          "Time-dependent covariates must be handled in counting-process formulation; naive use as baseline covariates leads to bias.",
+          "Competing risks: standard survival treats other event types as censoring; requires competing-risks modelling (cause-specific hazards or subdistribution models)."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Cox partial likelihood for three subjects with event order: subject 1 fails at t=2 (x_1=0), subject 2 fails at t=3 (x_2=1), subject 3 censored at t=4 (x_3=0).",
+            "steps": "Risk sets: at t=2, R(2)={1,2,3}; at t=3, R(3)={2,3}.\nPartial likelihood L_p= [exp(0)/ (e^{0}+e^{1}+e^{0})] * [exp(1)/(e^{1}+e^{0})] = [1/(1+e+1)] * [e/(e+1)]. Numerically e\\approx2.71828. First term=1/4.71828=0.21196. Second term=2.71828/3.71828=0.73106. Product=0.1549. Log-partial-likelihood approx -1.864.",
+            "expected": "Maximize over \\beta to find MLE; here a single-point evaluation gives likelihood ~0.155 and log-partial-likelihood ~-1.864."
+          }
+        ],
+        "variants": [
+          "Cause-specific hazard modelling for competing risks: h_k(t|x) for cause k and cumulative incidence functions.",
+          "Fine-Gray subdistribution hazard for modelling cumulative incidence directly.",
+          "Flexible baseline hazards: piecewise-constant, splines (Royston–Parmar), or penalized likelihood.",
+          "Shared frailty (Gamma, log-normal) and additive hazard models (Aalen)."
+        ],
+        "limitations": [
+          "Cox model does not provide baseline hazard estimate without post-estimation steps; extrapolation beyond data is problematic.",
+          "Competing risks and multi-state processes require tailored methods; naive censoring can mislead.",
+          "Non-proportional hazards violate Cox assumptions; stratification or time-varying coefficients required.",
+          "Unmeasured confounding or informative censoring breaks independence assumptions."
+        ],
+        "sources": [
+          "title",
+          "Regression Models and Life-Tables",
+          "authors",
+          "D. R. Cox",
+          "year",
+          "doi",
+          "10.2307/2985181",
+          "url",
+          "https://doi.org/10.2307/2985181",
+          "title",
+          "The Statistical Analysis of Failure Time Data",
+          "authors",
+          "J. D. Kalbfleisch, R. L. Prentice",
+          "year",
+          "doi",
+          "10.1002/9781118032985",
+          "url",
+          "https://doi.org/10.1002/9781118032985",
+          "title",
+          "On the use and interpretation of the Kaplan-Meier estimator and related statistics in clinical trials",
+          "authors",
+          "E. L. Kaplan and P. Meier",
+          "year",
+          "doi",
+          "10.2307/2281868",
+          "url",
+          "https://doi.org/10.2307/2281868"
+        ],
+        "dependencies": [
+          "Counting-process likelihood theory",
+          "Numerical optimization and inference for partial likelihood",
+          "Nonparametric estimation for baseline hazard and cumulative hazard (Nelson–Aalen)"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Best practical strategy for model selection between parametric, semiparametric and flexible spline-based baselines under heavy censoring?",
+          "Robust regularisation priors for high-dimensional covariates in Cox models preserving proportionality interpretability?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796061967-GjIf83ZlqpsJCMCOZwce",
+    "provider_usage": {
+      "prompt_tokens": 1052,
+      "completion_tokens": 6371,
+      "total_tokens": 7423,
+      "cost": 0.013005,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.013005,
+        "upstream_inference_prompt_cost": 0.000263,
+        "upstream_inference_completions_cost": 0.012742
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1052,
+    "output": 6371,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01300500",
+  "cache_fingerprint": "20c8f56c079eb1e0293e241cbd466af7648f3ad6ac908cd5c909e5999b867fe1",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

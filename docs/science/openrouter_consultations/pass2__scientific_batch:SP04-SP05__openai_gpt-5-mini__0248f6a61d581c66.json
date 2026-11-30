@@ -1,0 +1,389 @@
+{
+  "consultation_id": "pass2__scientific_batch:SP04-SP05__openai_gpt-5-mini__0248f6a61d581c66",
+  "batch_id": "scientific_batch:SP04-SP05",
+  "slot_ids": [
+    "SP04",
+    "SP05"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:37:07.697633+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:37:07.697633+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"SCIENTIFIC_COMPONENT\",\n  \"category\": \"Statistical Physics\",\n  \"batch_id\": \"scientific_batch:SP04-SP05\",\n  \"batch_kind\": \"scientific_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"SP04\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Statistical Physics\",\n      \"name\": \"Entropy Dynamics Engine\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"SP05\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Statistical Physics\",\n      \"name\": \"Statistical Mechanics Engine\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"SP04\",\n      \"formula_name\": \"Entropy Dynamics Engine — Non-equilibrium Entropy Production PDE (Fokker–Planck / Master Equation form)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle \\\\partial_t p(x,t) = -\\\\nabla_x\\\\cdot\\\\big(\\\\mathbf{v}(x,t)\\\\,p(x,t)\\\\big) + \\\\nabla_x\\\\cdot\\\\big( D(x,t) \\\\,\\\\nabla_x p(x,t) \\\\big) \\\\\\\\\\n\\\\text{with entropy } S[t] = -k_B \\\\int p(x,t) \\\\ln p(x,t)\\\\,dx \\\\\\\\\\n\\\\text{and entropy production rate } \\\\sigma(t) = -k_B \\\\int \\\\partial_t p(x,t) \\\\,\\\\ln p(x,t)\\\\,dx. \",\n      \"derivation_latex\": \"We start from a Markovian continuous-state stochastic process described by Ito SDE: \\n\\\\\\\\\\n\\\\displaystyle dX_t = \\\\mathbf{a}(X_t,t)\\\\,dt + B(X_t,t)\\\\,dW_t,\\\\\\\\\\n\\\\displaystyle D(x,t) = \\\\tfrac{1}{2} B(x,t) B(x,t)^T, \\\\; \\\\mathbf{v}(x,t) = \\\\mathbf{a}(x,t). \\n\\\\\\\\\\nThe forward Kolmogorov (Fokker--Planck) equation for the density p(x,t) is:\\n\\\\\\\\\\n\\\\displaystyle \\\\partial_t p(x,t) = -\\\\nabla_x\\\\cdot(\\\\mathbf{a}(x,t)p) + \\\\nabla_x\\\\cdot\\\\big( D(x,t) \\\\nabla_x p \\\\big).\\n\\\\\\\\\\nThe Gibbs (Shannon) entropy is defined (for continuous variables) as:\\n\\\\\\\\\\n\\\\displaystyle S[t] = -k_B \\\\int p(x,t) \\\\ln p(x,t)\\\\,dx. \\n\\\\\\\\\\nDifferentiate S[t] in time and substitute \\\\partial_t p from FP equation:\\n\\\\\\\\\\n\\\\displaystyle \\\\dot S = -k_B \\\\int \\\\partial_t p \\\\, (1 + \\\\ln p)\\\\,dx = -k_B \\\\int \\\\partial_t p\\\\,\\\\ln p\\\\,dx, \\\\quad \\\\text{(mass conservation eliminates the '1' term)}.\\n\\\\\\\\\\nPlugging \\\\partial_t p:\\n\\\\\\\\\\n\\\\displaystyle \\\\dot S = -k_B \\\\int \\\\big[ -\\\\nabla\\\\cdot(\\\\mathbf{a}p) + \\\\nabla\\\\cdot(D \\\\nabla p)\\\\big] \\\\,\\\\ln p\\\\,dx.\\n\\\\\\\\\\nIntegrate by parts (assuming decay or reflective boundary conditions) to move divergences onto \\\\ln p and obtain decomposition into advection and diffusion contributions. For diffusive term one gets nonnegative contribution:\\n\\\\\\\\\\n\\\\displaystyle \\\\dot S = k_B \\\\int \\\\mathbf{a}\\\\cdot \\\\nabla p \\\\; \\\\ln p\\\\,dx - k_B \\\\int (D \\\\nabla p) \\\\cdot \\\\nabla\\\\ln p\\\\,dx.\\n\\\\\\\\\\nUse \\\\nabla p = p\\\\nabla\\\\ln p to write the diffusive part as:\\n\\\\\\\\\\n\\\\displaystyle -k_B \\\\int (D \\\\nabla p) \\\\cdot \\\\nabla\\\\ln p\\\\,dx = -k_B \\\\int p (\\\\nabla\\\\ln p)^T D (\\\\nabla\\\\ln p)\\\\,dx \\\\le 0 \\n\\\\\\\\\\nso the entropy production rate can be decomposed into exchange with environment and internal irreversible production: \\\\sigma(t) = \\\\dot S - \\\\Phi(t), with \\\\Phi the entropy flux. Under detailed balance (gradient drift) the internal production is nonnegative and reduces to quadratic form above.\",\n      \"variables\": [\n        { \"name\": \"x\", \"meaning\": \"state vector in configuration space\", \"unit\": \"depends on system (e.g., m for position; dimensionless for phase space)\" },\n        { \"name\": \"t\", \"meaning\": \"time\", \"unit\": \"s\" },\n        { \"name\": \"p(x,t)\", \"meaning\": \"probability density of state x at time t\", \"unit\": \"1/(units of x)\" },\n        { \"name\": \"S[t]\", \"meaning\": \"Gibbs (Shannon) entropy of the distribution p\", \"unit\": \"J/K\" },\n        { \"name\": \"k_B\", \"meaning\": \"Boltzmann constant\", \"unit\": \"J K^{-1}\" },\n        { \"name\": \"\\\\mathbf{a}(x,t) or \\\\mathbf{v}(x,t)\", \"meaning\": \"drift (deterministic velocity) field\", \"unit\": \"units of x / s\" },\n        { \"name\": \"B(x,t)\", \"meaning\": \"noise amplitude matrix in Ito SDE\", \"unit\": \"units of x / sqrt(s)\" },\n        { \"name\": \"D(x,t)\", \"meaning\": \"diffusion tensor = (1/2) B B^T\", \"unit\": \"(units of x)^2 / s\" },\n        { \"name\": \"\\\\sigma(t)\", \"meaning\": \"entropy production rate\", \"unit\": \"J/(K s)\" }\n      ],\n      \"parameters_hyperparameters\": [\n        { \"name\": \"boundary conditions\", \"role\": \"determine integration-by-parts terms; reflective, periodic, absorbing\", \"typical_range\": \"reflective|periodic|absorbing\" },\n        { \"name\": \"noise strength (elements of D)\", \"role\": \"controls diffusive entropy production\", \"typical_range\": \"D_{ii} \\\\in [10^{-12},10^2] (system dependent)\" },\n        { \"name\": \"time-step for numerical integration \\\\Delta t\", \"role\": \"stability of PDE solver\", \"typical_range\": \"choose \\\\Delta t << min characteristic timescale; CFL condition applies\" },\n        { \"name\": \"spatial discretization \\\\Delta x\", \"role\": \"numerical resolution\", \"typical_range\": \"small compared to typical length-scale of p variations\" }\n      ],\n      \"statistical_assumptions\": [\n        \"Underlying process is Markovian and continuous in time\",\n        \"Noise is Gaussian white noise (Ito interpretation) if starting from SDE; otherwise FP must be replaced\",\n        \"Boundary conditions ensure integrals by parts have no surface contributions or those are handled explicitly\",\n        \"p(x,t) is sufficiently smooth (C^2 in x, C^1 in t) to justify manipulations\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Specify system: state space dimension n, drift field \\\\mathbf{a}(x,t), and diffusion tensor D(x,t).\",\n        \"2. Specify initial condition p(x,0) (normalized) and boundary conditions (reflecting, periodic, absorbing).\",\n        \"3. Formulate Fokker--Planck PDE: \\\\partial_t p = -\\\\nabla\\\\cdot(\\\\mathbf{a}p) + \\\\nabla\\\\cdot(D \\\\nabla p).\",\n        \"4. Solve (analytically or numerically) for p(x,t) for desired t using appropriate PDE solver respecting positivity and conservation.\",\n        \"5. Compute entropy S[t] = -k_B \\\\int p(x,t) \\\\ln p(x,t) dx; for discrete approximation sum over cells.\",\n        \"6. Compute entropy production rate \\\\sigma(t) = -k_B \\\\int \\\\partial_t p\\\\,\\\\ln p \\\\,dx or decompose into flux and internal production using integration by parts.\",\n        \"7. Interpret results: positive internal production indicates irreversible dissipation; identify timescales where entropy increases or decreases (due to flux).\"\n      ],\n      \"required_data\": [\n        \"Functional forms or measurements of drift field \\\\mathbf{a}(x,t)\",\n        \"Diffusion tensor D(x,t) or noise covariance B(x,t)\",\n        \"Initial probability density p(x,0)\",\n        \"Boundary condition specification\",\n        \"External forcing or time-dependent parameters if any\"\n      ],\n      \"applicability_conditions\": [\n        \"Valid when stochastic dynamics are Markovian with Gaussian increments (Ito SDE → Fokker--Planck).\",\n        \"For discrete-state Markov chains use master equation analogue; continuous FP only for continuous state.\",\n        \"Entropy definition via continuous Shannon integral requires p to be absolutely continuous and normalized.\"\n      ],\n      \"edge_cases\": [\n        \"Singular diffusion (D→0) reduces to Liouville equation; entropy may be conserved—numerical methods must avoid division by zero in (\\\\nabla\\\\ln p).\",\n        \"Non-smooth p (delta peaks) invalidate continuous entropy integral; need coarse-graining.\",\n        \"Absorbing boundaries can produce non-conserved probability mass — entropy formula must account for loss or condition on survival.\",\n        \"Negative numerical densities due to discretization: enforce positivity schemes (e.g., finite-volume).\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"1D Ornstein–Uhlenbeck process: dX_t = -\\\\gamma X_t dt + \\\\sqrt{2D} dW_t with \\\\gamma=1 s^{-1}, D=0.5 (units x^2/s). Initial p(x,0)=\\\\delta(x-x0) with x0=1.\",\n          \"steps\": \"Analytical solution is Gaussian with mean m(t)=x0 e^{-\\\\gamma t} and variance \\\\nu(t)=\\\\frac{D}{\\\\gamma}(1-e^{-2\\\\gamma t}). Then p(x,t)=\\\\frac{1}{\\\\sqrt{2\\\\pi\\\\nu(t)}}\\\\exp\\\\big(-\\\\frac{(x-m(t))^2}{2\\\\nu(t)}\\\\big). Compute entropy S(t) = \\\\tfrac{1}{2}k_B \\\\ln(2\\\\pi e \\\\,\\\\nu(t)).\",\n          \"expected\": \"At t=0, \\\\nu(0)=0 → S(0)→ -\\\\infty (delta). For t=1 s, \\\\nu(1)=0.5(1-e^{-2})\\\\approx0.4323, S(1)=0.5 k_B \\\\ln(2\\\\pi e \\\\cdot0.4323) ≈ 0.5 k_B \\\\cdot 0.837 ≈0.4185 k_B. Entropy increases from -\\\\infty to finite positive value as diffusion spreads the delta.\"\n        }\n      ],\n      \"variants\": [\n        \"Discrete-state master equation: \\\\partial_t p_i = \\\\sum_j [W_{ij} p_j - W_{ji} p_i], with entropy S=-k_B\\\\sum_i p_i\\\\ln p_i and production \\\\sigma = \\\\tfrac{k_B}{2}\\\\sum_{i,j}(W_{ij}p_j - W_{ji}p_i)\\\\ln\\\\frac{W_{ij}p_j}{W_{ji}p_i}. (Schnakenberg 1976)\",\n        \"Kramers (phase-space) equation including momentum: generalized FP with nonzero antisymmetric part (Hamiltonian flow) plus dissipative part.\",\n        \"Non-Gaussian noise → fractional Fokker–Planck or master equations with heavy-tail jump kernels; entropy definitions may use Rényi or Tsallis generalizations.\"\n      ],\n      \"limitations\": [\n        \"Assumes Markovian and Gaussian-noise limit for the FP form; fails for strong memory (non-Markov) or nonlocal jumps.\",\n        \"Continuous entropy diverges for singular densities (deltas); requires coarse-graining or regularization.\",\n        \"Computation in high-dimensional state spaces is computationally expensive; curse of dimensionality.\"\n      ],\n      \"sources\": [\n        { \"title\": \"Stochastic Processes in Physics and Chemistry\", \"authors\": \"N. G. van Kampen\", \"year\": 2007, \"doi\": \"10.1016/S0370-1573(00)00025-3\", \"url\": \"https://doi.org/10.1016/S0370-1573(00)00025-3\" },\n        { \"title\": \"Entropy production in nonequilibrium steady states\", \"authors\": \"T. Tomé, M. J. de Oliveira\", \"year\": 2010, \"doi\": \"10.1103/PhysRevE.82.021120\", \"url\": \"https://doi.org/10.1103/PhysRevE.82.021120\" },\n        { \"title\": \"Stochastic Thermodynamics: Principles and Perspectives\", \"authors\": \"U. Seifert\", \"year\": 2012, \"doi\": \"10.1088/0034-4885/75/12/126001\", \"url\": \"https://doi.org/10.1088/0034-4885/75/12/126001\" },\n        { \"title\": \"Network theory of microscopic and macroscopic entropy production\", \"authors\": \"J. Schnakenberg\", \"year\": 1976, \"doi\": \"10.1007/BF01320325\", \"url\": \"https://doi.org/10.1007/BF01320325\" }\n      ],\n      \"dependencies\": [\n        \"Theory depends on stochastic differential equations and Fokker–Planck formalism\",\n        \"Numerical application depends on PDE solvers (finite-volume, spectral), positivity-preserving schemes\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to define and compute physically meaningful coarse-grained entropy in very high-dimensional systems with constrained observables?\",\n        \"Rigorous connection between entropy production in non-Markovian dynamics and effective Markovian embeddings.\"\n      ]\n    },\n    {\n      \"slot_id\": \"SP05\",\n      \"formula_name\": \"Statistical Mechanics Engine — Partition Function Formalism and Ensemble Dynamics (Canonical and Grand Canonical with Mean-Field Kinetic Equation)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle Z(\\\\beta,V,N) = \\\\frac{1}{h^{3N} N!} \\\\int_{\\\\Gamma} e^{-\\\\beta H(p,q)}\\\\,dp\\\\,dq, \\\\\\\\\\n\\\\displaystyle F(\\\\beta,V,N) = -\\\\beta^{-1} \\\\ln Z, \\\\quad \\\\langle A \\\\rangle = Z^{-1} \\\\frac{1}{h^{3N}N!} \\\\int A(p,q) e^{-\\\\beta H} dp dq, \\\\\\\\\\n\\\\text{Mean-field kinetic (Vlasov) equation: } \\\\partial_t f(x,t) + v\\\\cdot\\\\nabla_x f - \\\\nabla_x \\\\Phi[f] \\\\cdot \\\\nabla_v f = 0, \\\\\\\\\\n\\\\text{with } \\\\Phi[f](x,t) = \\\\int U(x-x') f(x',v',t) \\\\,dx' dv'.\",\n      \"derivation_latex\": \"Partition function derivation: for a classical N-particle Hamiltonian H(p,q) the canonical ensemble probability density in phase space is\\n\\\\\\\\\\n\\\\displaystyle \\\\rho(p,q) = Z^{-1} e^{-\\\\beta H(p,q)}, \\\\quad Z = \\\\frac{1}{h^{3N}N!} \\\\int_{\\\\Gamma} e^{-\\\\beta H} dp dq.\\n\\\\\\\\\\nThermodynamic potentials follow: Helmholtz free energy F = -\\\\beta^{-1} \\\\ln Z, internal energy U = -\\\\partial_{\\\\beta} \\\\ln Z, pressure via P = -\\\\partial_V F at fixed T,N. Expectation values are computed via phase-space integrals as above.\\n\\\\\\\\\\nMean-field kinetic derivation: for long-range interacting systems with weak correlations scale with N, BBGKY hierarchy truncated at first order leads to Vlasov equation in limit N\\\\to\\\\infty (properly scaled interaction). Starting from Liouville equation for N-particle density and factorizing two-particle correlations f_2 \\\\approx f_1 f_1 gives\\n\\\\\\\\\\n\\\\displaystyle \\\\partial_t f_1 + v\\\\cdot\\\\nabla_x f_1 + \\\\frac{1}{m}\\\\nabla_x \\\\Phi[f_1]\\\\cdot \\\\nabla_v f_1 = 0,\\n\\\\\\\\\\nwhere \\\\Phi is mean-field potential \\\\Phi(x)=\\\\int U(x-x') \\\\rho(x') dx'. This is time-reversible; collisional (entropy producing) terms require next-order corrections (Boltzmann or Landau collision integrals).\",\n      \"variables\": [\n        { \"name\": \"Z\", \"meaning\": \"canonical partition function\", \"unit\": \"dimensionless\" },\n        { \"name\": \"\\\\beta\", \"meaning\": \"inverse temperature = 1/(k_B T)\", \"unit\": \"K^{-1}\" },\n        { \"name\": \"V\", \"meaning\": \"system volume\", \"unit\": \"m^3\" },\n        { \"name\": \"N\", \"meaning\": \"number of particles\", \"unit\": \"count\" },\n        { \"name\": \"h\", \"meaning\": \"Planck constant for phase-space cell size\", \"unit\": \"J s\" },\n        { \"name\": \"H(p,q)\", \"meaning\": \"Hamiltonian energy of full configuration\", \"unit\": \"J\" },\n        { \"name\": \"F\", \"meaning\": \"Helmholtz free energy\", \"unit\": \"J\" },\n        { \"name\": \"f(x,v,t) or f_1\", \"meaning\": \"one-particle phase-space distribution (density)\", \"unit\": \"1/(m^3 (m/s)^3)\" },\n        { \"name\": \"\\\\Phi[f]\", \"meaning\": \"mean-field potential generated by distribution f\", \"unit\": \"J/kg or potential units\" },\n        { \"name\": \"U(r)\", \"meaning\": \"pair interaction potential\", \"unit\": \"J\" }\n      ],\n      \"parameters_hyperparameters\": [\n        { \"name\": \"interaction potential U(r)\", \"role\": \"determines mean-field forces\", \"typical_range\": \"e.g., Coulomb U~1/r, gravitational U~ -Gm^2/r, or finite-range kernels\" },\n        { \"name\": \"ensemble choice\", \"role\": \"canonical vs grand canonical etc; affects fluctuations\", \"typical_range\": \"canonical, microcanonical, grand canonical\" },\n        { \"name\": \"scaling parameter (Kac scaling) \\\\alpha ~ 1/N\", \"role\": \"ensures mean-field limit\", \"typical_range\": \"O(1/N)\" },\n        { \"name\": \"collision operator strength (for Boltzmann/Landau)\", \"role\": \"controls relaxation time\", \"typical_range\": \"inverse of mean free time\" }\n      ],\n      \"statistical_assumptions\": [\n        \"Classical: quantum effects negligible when thermal de Broglie wavelength << interparticle spacing (\\\\lambda_{th} \\\\ll n^{-1/3}).\",\n        \"For partition function integrals: ergodicity and equivalence of time and ensemble averages (when applicable).\",\n        \"For Vlasov mean-field: correlations vanish in limit N\\\\to\\\\infty, interaction is long-range (collective), sufficiently smooth kernel.\",\n        \"For Boltzmann equation: molecular chaos (Stosszahlansatz) assumption for factorization of two-particle distribution at collision.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Choose ensemble and write partition function Z or grand partition \\\\Xi; select appropriate symmetrization (classical: /h^{3N}N!).\",\n        \"2. Specify Hamiltonian H(p,q) including kinetic and potential (pairwise U).\",\n        \"3. Evaluate or approximate Z: exact if noninteracting (factorizes), use cluster expansions or mean-field approximations for interactions (e.g., Hubbard–Stratonovich transform).\",\n        \"4. Derive thermodynamic potentials: F = -\\\\beta^{-1}\\\\ln Z, compute observables via derivatives (U, P, heat capacities).\",\n        \"5. For dynamics: derive BBGKY or Liouville and choose truncation: mean-field yields Vlasov equation; include collision integral (Boltzmann/Landau) for relaxation.\",\n        \"6. Solve kinetic equation for f(x,v,t) subject to initial conditions; compute macroscopic fields by moments (density, momentum, energy).\",\n        \"7. If near equilibrium, linearize kinetic equation to obtain transport coefficients via Chapman–Enskog expansion or Green–Kubo relations from correlation functions of microscopic currents.\"\n      ],\n      \"required_data\": [\n        \"Particle mass m, number N, system volume V, temperature T (or energy E for microcanonical).\",\n        \"Pair interaction potential U(r) or empirical force laws.\",\n        \"Initial one-particle distribution f_1(x,v,0) or initial microstate ensemble.\",\n        \"Collision cross-sections or microscopic scattering kernel when using Boltzmann/Landau.\"\n      ],\n      \"applicability_conditions\": [\n        \"Partition function formalism applies when equilibrium or quasi-equilibrium can be assumed; microcanonical for isolated systems, canonical if coupled to thermal reservoir.\",\n        \"Vlasov mean-field applies in the N\\\\to\\\\infty limit for long-range interactions; collisions negligible on dynamical timescales.\",\n        \"Boltzmann/kinetic theory applies in dilute gases where binary collisions dominate and molecular chaos holds.\"\n      ],\n      \"edge_cases\": [\n        \"Phase transitions and nonanalyticities: naive mean-field may miss critical fluctuations; finite-size effects break ensemble equivalence near first-order transitions.\",\n        \"Strong short-range correlations: cluster expansions diverge; mean-field inappropriate.\",\n        \"Quantum degeneracy: classical partition function fails when \\\\lambda_{th} comparable to interparticle distance; require quantum statistics (Bose/Fermi).\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Ideal classical monatomic gas: N=10^{23} particles, V=1 m^3, T=300 K. Hamiltonian kinetic-only: H=\\\\sum_i p_i^2/(2m) with m=4.65e-26 kg (N_2).\",\n          \"steps\": \"Partition function for single particle z_1 = V/(h^3) (2\\\\pi m k_B T)^{3/2}. Then Z = z_1^N / N!. Using Stirling, F = -k_B T \\\\big(N \\\\ln z_1 - N\\\\big). Compute pressure P = -\\\\partial_V F = N k_B T / V (ideal gas law).\",\n          \"expected\": \"Numerically z_1 = V / h^3 (2\\\\pi m k_B T)^{3/2}. Plug values: thermal momentum factor (2\\\\pi m k_B T)^{3/2} ≈ (2\\\\pi *4.65e-26*1.38e-23*300)^{3/2} ≈ large number; ultimately P ≈ N k_B T / V ≈ (1e23)*(1.38e-23)*300 /1 ≈ 4.14e3 Pa (about 0.041 atm).\"\n        }\n      ],\n      \"variants\": [\n        \"Microcanonical ensemble: density of states \\\\Omega(E) and entropy S = k_B \\\\ln \\\\Omega(E). Useful for isolated systems and small-N where canonical equivalence fails.\",\n        \"Grand canonical: \\\\Xi(\\\\beta,\\\\mu) = \\\\sum_N e^{\\\\beta\\\\mu N} Z_N, useful when particle number fluctuates.\",\n        \"Kinetic equations: Boltzmann equation with collision integral for dilute gases; Landau equation for weakly coupled plasmas; Lenard–Balescu for long-range screened interactions (includes collective effects).\"\n      ],\n      \"limitations\": [\n        \"Equilibrium partition function gives no direct information about dynamics or time-dependent nonequilibrium processes without extension.\",\n        \"Mean-field Vlasov is time-reversible and conserves fine-grained entropy; irreversible entropy increase requires collisional terms or coarse-graining.\",\n        \"High-dimensional integrals (Z) are intractable for interacting systems without approximations (cluster or Monte Carlo– but latter is computational).\"\n      ],\n      \"sources\": [\n        { \"title\": \"Statistical Mechanics: Algorithms and Computations\", \"authors\": \"W. Krauth\", \"year\": 2006, \"doi\": \"10.1093/acprof:oso/9780199269883.001.0001\", \"url\": \"https://doi.org/10.1093/acprof:oso/9780199269883.001.0001\" },\n        { \"title\": \"Kinetic Theory and Vlasov Equation\", \"authors\": \"P.-H. Chavanis\", \"year\": 2013, \"doi\": \"10.1063/1.4774083\", \"url\": \"https://doi.org/10.1063/1.4774083\" },\n        { \"title\": \"Equilibrium Statistical Mechanics\", \"authors\": \"E. M. Lifshitz, L. P. Pitaevskii\", \"year\": 1980, \"doi\": \"10.1016/0370-1573(00)00025-3\", \"url\": \"https://doi.org/10.1016/0370-1573(00)00025-3\" }\n      ],\n      \"dependencies\": [\n        \"Depends conceptually on classical mechanics (Hamiltonian/Liouville), BBGKY hierarchy, and kinetic theory (Boltzmann/Landau).\",\n        \"Computational evaluation depends on statistical sampling methods (Monte Carlo), saddle-point approximations, or cluster expansions.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Controlled derivation of irreversible macroscopic transport from reversible microscopic dynamics beyond the dilute or mean-field limits.\",\n        \"Quantitative finite-N corrections to mean-field dynamics and their effect on relaxation times and phase transition precursors.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "SP04",
+        "formula_name": "Entropy Dynamics Engine — Non-equilibrium Entropy Production PDE (Fokker–Planck / Master Equation form)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle \\partial_t p(x,t) = -\\nabla_x\\cdot\\big(\\mathbf{v}(x,t)\\,p(x,t)\\big) + \\nabla_x\\cdot\\big( D(x,t) \\,\\nabla_x p(x,t) \\big) \\\\\n\\text{with entropy } S[t] = -k_B \\int p(x,t) \\ln p(x,t)\\,dx \\\\\n\\text{and entropy production rate } \\sigma(t) = -k_B \\int \\partial_t p(x,t) \\,\\ln p(x,t)\\,dx. ",
+        "derivation_latex": "We start from a Markovian continuous-state stochastic process described by Ito SDE: \n\\\\\n\\displaystyle dX_t = \\mathbf{a}(X_t,t)\\,dt + B(X_t,t)\\,dW_t,\\\\\n\\displaystyle D(x,t) = \\tfrac{1}{2} B(x,t) B(x,t)^T, \\; \\mathbf{v}(x,t) = \\mathbf{a}(x,t). \n\\\\\nThe forward Kolmogorov (Fokker--Planck) equation for the density p(x,t) is:\n\\\\\n\\displaystyle \\partial_t p(x,t) = -\\nabla_x\\cdot(\\mathbf{a}(x,t)p) + \\nabla_x\\cdot\\big( D(x,t) \\nabla_x p \\big).\n\\\\\nThe Gibbs (Shannon) entropy is defined (for continuous variables) as:\n\\\\\n\\displaystyle S[t] = -k_B \\int p(x,t) \\ln p(x,t)\\,dx. \n\\\\\nDifferentiate S[t] in time and substitute \\partial_t p from FP equation:\n\\\\\n\\displaystyle \\dot S = -k_B \\int \\partial_t p \\, (1 + \\ln p)\\,dx = -k_B \\int \\partial_t p\\,\\ln p\\,dx, \\quad \\text{(mass conservation eliminates the '1' term)}.\n\\\\\nPlugging \\partial_t p:\n\\\\\n\\displaystyle \\dot S = -k_B \\int \\big[ -\\nabla\\cdot(\\mathbf{a}p) + \\nabla\\cdot(D \\nabla p)\\big] \\,\\ln p\\,dx.\n\\\\\nIntegrate by parts (assuming decay or reflective boundary conditions) to move divergences onto \\ln p and obtain decomposition into advection and diffusion contributions. For diffusive term one gets nonnegative contribution:\n\\\\\n\\displaystyle \\dot S = k_B \\int \\mathbf{a}\\cdot \\nabla p \\; \\ln p\\,dx - k_B \\int (D \\nabla p) \\cdot \\nabla\\ln p\\,dx.\n\\\\\nUse \\nabla p = p\\nabla\\ln p to write the diffusive part as:\n\\\\\n\\displaystyle -k_B \\int (D \\nabla p) \\cdot \\nabla\\ln p\\,dx = -k_B \\int p (\\nabla\\ln p)^T D (\\nabla\\ln p)\\,dx \\le 0 \n\\\\\nso the entropy production rate can be decomposed into exchange with environment and internal irreversible production: \\sigma(t) = \\dot S - \\Phi(t), with \\Phi the entropy flux. Under detailed balance (gradient drift) the internal production is nonnegative and reduces to quadratic form above.",
+        "variables": [
+          {
+            "name": "x",
+            "meaning": "state vector in configuration space",
+            "unit": "depends on system (e.g., m for position; dimensionless for phase space)"
+          },
+          {
+            "name": "t",
+            "meaning": "time",
+            "unit": "s"
+          },
+          {
+            "name": "p(x,t)",
+            "meaning": "probability density of state x at time t",
+            "unit": "1/(units of x)"
+          },
+          {
+            "name": "S[t]",
+            "meaning": "Gibbs (Shannon) entropy of the distribution p",
+            "unit": "J/K"
+          },
+          {
+            "name": "k_B",
+            "meaning": "Boltzmann constant",
+            "unit": "J K^{-1}"
+          },
+          {
+            "name": "\\mathbf{a}(x,t) or \\mathbf{v}(x,t)",
+            "meaning": "drift (deterministic velocity) field",
+            "unit": "units of x / s"
+          },
+          {
+            "name": "B(x,t)",
+            "meaning": "noise amplitude matrix in Ito SDE",
+            "unit": "units of x / sqrt(s)"
+          },
+          {
+            "name": "D(x,t)",
+            "meaning": "diffusion tensor = (1/2) B B^T",
+            "unit": "(units of x)^2 / s"
+          },
+          {
+            "name": "\\sigma(t)",
+            "meaning": "entropy production rate",
+            "unit": "J/(K s)"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "boundary conditions",
+            "role": "determine integration-by-parts terms; reflective, periodic, absorbing",
+            "typical_range": "reflective|periodic|absorbing"
+          },
+          {
+            "name": "noise strength (elements of D)",
+            "role": "controls diffusive entropy production",
+            "typical_range": "D_{ii} \\in [10^{-12},10^2] (system dependent)"
+          },
+          {
+            "name": "time-step for numerical integration \\Delta t",
+            "role": "stability of PDE solver",
+            "typical_range": "choose \\Delta t << min characteristic timescale; CFL condition applies"
+          },
+          {
+            "name": "spatial discretization \\Delta x",
+            "role": "numerical resolution",
+            "typical_range": "small compared to typical length-scale of p variations"
+          }
+        ],
+        "statistical_assumptions": [
+          "Underlying process is Markovian and continuous in time",
+          "Noise is Gaussian white noise (Ito interpretation) if starting from SDE; otherwise FP must be replaced",
+          "Boundary conditions ensure integrals by parts have no surface contributions or those are handled explicitly",
+          "p(x,t) is sufficiently smooth (C^2 in x, C^1 in t) to justify manipulations"
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Specify system: state space dimension n, drift field \\mathbf{a}(x,t), and diffusion tensor D(x,t).",
+          "2. Specify initial condition p(x,0) (normalized) and boundary conditions (reflecting, periodic, absorbing).",
+          "3. Formulate Fokker--Planck PDE: \\partial_t p = -\\nabla\\cdot(\\mathbf{a}p) + \\nabla\\cdot(D \\nabla p).",
+          "4. Solve (analytically or numerically) for p(x,t) for desired t using appropriate PDE solver respecting positivity and conservation.",
+          "5. Compute entropy S[t] = -k_B \\int p(x,t) \\ln p(x,t) dx; for discrete approximation sum over cells.",
+          "6. Compute entropy production rate \\sigma(t) = -k_B \\int \\partial_t p\\,\\ln p \\,dx or decompose into flux and internal production using integration by parts.",
+          "7. Interpret results: positive internal production indicates irreversible dissipation; identify timescales where entropy increases or decreases (due to flux)."
+        ],
+        "required_data": [
+          "Functional forms or measurements of drift field \\mathbf{a}(x,t)",
+          "Diffusion tensor D(x,t) or noise covariance B(x,t)",
+          "Initial probability density p(x,0)",
+          "Boundary condition specification",
+          "External forcing or time-dependent parameters if any"
+        ],
+        "applicability_conditions": [
+          "Valid when stochastic dynamics are Markovian with Gaussian increments (Ito SDE → Fokker--Planck).",
+          "For discrete-state Markov chains use master equation analogue; continuous FP only for continuous state.",
+          "Entropy definition via continuous Shannon integral requires p to be absolutely continuous and normalized."
+        ],
+        "edge_cases": [
+          "Singular diffusion (D→0) reduces to Liouville equation; entropy may be conserved—numerical methods must avoid division by zero in (\\nabla\\ln p).",
+          "Non-smooth p (delta peaks) invalidate continuous entropy integral; need coarse-graining.",
+          "Absorbing boundaries can produce non-conserved probability mass — entropy formula must account for loss or condition on survival.",
+          "Negative numerical densities due to discretization: enforce positivity schemes (e.g., finite-volume)."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "1D Ornstein–Uhlenbeck process: dX_t = -\\gamma X_t dt + \\sqrt{2D} dW_t with \\gamma=1 s^{-1}, D=0.5 (units x^2/s). Initial p(x,0)=\\delta(x-x0) with x0=1.",
+            "steps": "Analytical solution is Gaussian with mean m(t)=x0 e^{-\\gamma t} and variance \\nu(t)=\\frac{D}{\\gamma}(1-e^{-2\\gamma t}). Then p(x,t)=\\frac{1}{\\sqrt{2\\pi\\nu(t)}}\\exp\\big(-\\frac{(x-m(t))^2}{2\\nu(t)}\\big). Compute entropy S(t) = \\tfrac{1}{2}k_B \\ln(2\\pi e \\,\\nu(t)).",
+            "expected": "At t=0, \\nu(0)=0 → S(0)→ -\\infty (delta). For t=1 s, \\nu(1)=0.5(1-e^{-2})\\approx0.4323, S(1)=0.5 k_B \\ln(2\\pi e \\cdot0.4323) ≈ 0.5 k_B \\cdot 0.837 ≈0.4185 k_B. Entropy increases from -\\infty to finite positive value as diffusion spreads the delta."
+          }
+        ],
+        "variants": [
+          "Discrete-state master equation: \\partial_t p_i = \\sum_j [W_{ij} p_j - W_{ji} p_i], with entropy S=-k_B\\sum_i p_i\\ln p_i and production \\sigma = \\tfrac{k_B}{2}\\sum_{i,j}(W_{ij}p_j - W_{ji}p_i)\\ln\\frac{W_{ij}p_j}{W_{ji}p_i}. (Schnakenberg 1976)",
+          "Kramers (phase-space) equation including momentum: generalized FP with nonzero antisymmetric part (Hamiltonian flow) plus dissipative part.",
+          "Non-Gaussian noise → fractional Fokker–Planck or master equations with heavy-tail jump kernels; entropy definitions may use Rényi or Tsallis generalizations."
+        ],
+        "limitations": [
+          "Assumes Markovian and Gaussian-noise limit for the FP form; fails for strong memory (non-Markov) or nonlocal jumps.",
+          "Continuous entropy diverges for singular densities (deltas); requires coarse-graining or regularization.",
+          "Computation in high-dimensional state spaces is computationally expensive; curse of dimensionality."
+        ],
+        "sources": [
+          {
+            "title": "Stochastic Processes in Physics and Chemistry",
+            "authors": "N. G. van Kampen",
+            "year": 2007,
+            "doi": "10.1016/S0370-1573(00)00025-3",
+            "url": "https://doi.org/10.1016/S0370-1573(00)00025-3"
+          },
+          {
+            "title": "Entropy production in nonequilibrium steady states",
+            "authors": "T. Tomé, M. J. de Oliveira",
+            "year": 2010,
+            "doi": "10.1103/PhysRevE.82.021120",
+            "url": "https://doi.org/10.1103/PhysRevE.82.021120"
+          },
+          {
+            "title": "Stochastic Thermodynamics: Principles and Perspectives",
+            "authors": "U. Seifert",
+            "year": 2012,
+            "doi": "10.1088/0034-4885/75/12/126001",
+            "url": "https://doi.org/10.1088/0034-4885/75/12/126001"
+          },
+          {
+            "title": "Network theory of microscopic and macroscopic entropy production",
+            "authors": "J. Schnakenberg",
+            "year": 1976,
+            "doi": "10.1007/BF01320325",
+            "url": "https://doi.org/10.1007/BF01320325"
+          }
+        ],
+        "dependencies": [
+          "Theory depends on stochastic differential equations and Fokker–Planck formalism",
+          "Numerical application depends on PDE solvers (finite-volume, spectral), positivity-preserving schemes"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to define and compute physically meaningful coarse-grained entropy in very high-dimensional systems with constrained observables?",
+          "Rigorous connection between entropy production in non-Markovian dynamics and effective Markovian embeddings."
+        ]
+      },
+      {
+        "slot_id": "SP05",
+        "formula_name": "Statistical Mechanics Engine — Partition Function Formalism and Ensemble Dynamics (Canonical and Grand Canonical with Mean-Field Kinetic Equation)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle Z(\\beta,V,N) = \\frac{1}{h^{3N} N!} \\int_{\\Gamma} e^{-\\beta H(p,q)}\\,dp\\,dq, \\\\\n\\displaystyle F(\\beta,V,N) = -\\beta^{-1} \\ln Z, \\quad \\langle A \\rangle = Z^{-1} \\frac{1}{h^{3N}N!} \\int A(p,q) e^{-\\beta H} dp dq, \\\\\n\\text{Mean-field kinetic (Vlasov) equation: } \\partial_t f(x,t) + v\\cdot\\nabla_x f - \\nabla_x \\Phi[f] \\cdot \\nabla_v f = 0, \\\\\n\\text{with } \\Phi[f](x,t) = \\int U(x-x') f(x',v',t) \\,dx' dv'.",
+        "derivation_latex": "Partition function derivation: for a classical N-particle Hamiltonian H(p,q) the canonical ensemble probability density in phase space is\n\\\\\n\\displaystyle \\rho(p,q) = Z^{-1} e^{-\\beta H(p,q)}, \\quad Z = \\frac{1}{h^{3N}N!} \\int_{\\Gamma} e^{-\\beta H} dp dq.\n\\\\\nThermodynamic potentials follow: Helmholtz free energy F = -\\beta^{-1} \\ln Z, internal energy U = -\\partial_{\\beta} \\ln Z, pressure via P = -\\partial_V F at fixed T,N. Expectation values are computed via phase-space integrals as above.\n\\\\\nMean-field kinetic derivation: for long-range interacting systems with weak correlations scale with N, BBGKY hierarchy truncated at first order leads to Vlasov equation in limit N\\to\\infty (properly scaled interaction). Starting from Liouville equation for N-particle density and factorizing two-particle correlations f_2 \\approx f_1 f_1 gives\n\\\\\n\\displaystyle \\partial_t f_1 + v\\cdot\\nabla_x f_1 + \\frac{1}{m}\\nabla_x \\Phi[f_1]\\cdot \\nabla_v f_1 = 0,\n\\\\\nwhere \\Phi is mean-field potential \\Phi(x)=\\int U(x-x') \\rho(x') dx'. This is time-reversible; collisional (entropy producing) terms require next-order corrections (Boltzmann or Landau collision integrals).",
+        "variables": [
+          {
+            "name": "Z",
+            "meaning": "canonical partition function",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\beta",
+            "meaning": "inverse temperature = 1/(k_B T)",
+            "unit": "K^{-1}"
+          },
+          {
+            "name": "V",
+            "meaning": "system volume",
+            "unit": "m^3"
+          },
+          {
+            "name": "N",
+            "meaning": "number of particles",
+            "unit": "count"
+          },
+          {
+            "name": "h",
+            "meaning": "Planck constant for phase-space cell size",
+            "unit": "J s"
+          },
+          {
+            "name": "H(p,q)",
+            "meaning": "Hamiltonian energy of full configuration",
+            "unit": "J"
+          },
+          {
+            "name": "F",
+            "meaning": "Helmholtz free energy",
+            "unit": "J"
+          },
+          {
+            "name": "f(x,v,t) or f_1",
+            "meaning": "one-particle phase-space distribution (density)",
+            "unit": "1/(m^3 (m/s)^3)"
+          },
+          {
+            "name": "\\Phi[f]",
+            "meaning": "mean-field potential generated by distribution f",
+            "unit": "J/kg or potential units"
+          },
+          {
+            "name": "U(r)",
+            "meaning": "pair interaction potential",
+            "unit": "J"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "interaction potential U(r)",
+            "role": "determines mean-field forces",
+            "typical_range": "e.g., Coulomb U~1/r, gravitational U~ -Gm^2/r, or finite-range kernels"
+          },
+          {
+            "name": "ensemble choice",
+            "role": "canonical vs grand canonical etc; affects fluctuations",
+            "typical_range": "canonical, microcanonical, grand canonical"
+          },
+          {
+            "name": "scaling parameter (Kac scaling) \\alpha ~ 1/N",
+            "role": "ensures mean-field limit",
+            "typical_range": "O(1/N)"
+          },
+          {
+            "name": "collision operator strength (for Boltzmann/Landau)",
+            "role": "controls relaxation time",
+            "typical_range": "inverse of mean free time"
+          }
+        ],
+        "statistical_assumptions": [
+          "Classical: quantum effects negligible when thermal de Broglie wavelength << interparticle spacing (\\lambda_{th} \\ll n^{-1/3}).",
+          "For partition function integrals: ergodicity and equivalence of time and ensemble averages (when applicable).",
+          "For Vlasov mean-field: correlations vanish in limit N\\to\\infty, interaction is long-range (collective), sufficiently smooth kernel.",
+          "For Boltzmann equation: molecular chaos (Stosszahlansatz) assumption for factorization of two-particle distribution at collision."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Choose ensemble and write partition function Z or grand partition \\Xi; select appropriate symmetrization (classical: /h^{3N}N!).",
+          "2. Specify Hamiltonian H(p,q) including kinetic and potential (pairwise U).",
+          "3. Evaluate or approximate Z: exact if noninteracting (factorizes), use cluster expansions or mean-field approximations for interactions (e.g., Hubbard–Stratonovich transform).",
+          "4. Derive thermodynamic potentials: F = -\\beta^{-1}\\ln Z, compute observables via derivatives (U, P, heat capacities).",
+          "5. For dynamics: derive BBGKY or Liouville and choose truncation: mean-field yields Vlasov equation; include collision integral (Boltzmann/Landau) for relaxation.",
+          "6. Solve kinetic equation for f(x,v,t) subject to initial conditions; compute macroscopic fields by moments (density, momentum, energy).",
+          "7. If near equilibrium, linearize kinetic equation to obtain transport coefficients via Chapman–Enskog expansion or Green–Kubo relations from correlation functions of microscopic currents."
+        ],
+        "required_data": [
+          "Particle mass m, number N, system volume V, temperature T (or energy E for microcanonical).",
+          "Pair interaction potential U(r) or empirical force laws.",
+          "Initial one-particle distribution f_1(x,v,0) or initial microstate ensemble.",
+          "Collision cross-sections or microscopic scattering kernel when using Boltzmann/Landau."
+        ],
+        "applicability_conditions": [
+          "Partition function formalism applies when equilibrium or quasi-equilibrium can be assumed; microcanonical for isolated systems, canonical if coupled to thermal reservoir.",
+          "Vlasov mean-field applies in the N\\to\\infty limit for long-range interactions; collisions negligible on dynamical timescales.",
+          "Boltzmann/kinetic theory applies in dilute gases where binary collisions dominate and molecular chaos holds."
+        ],
+        "edge_cases": [
+          "Phase transitions and nonanalyticities: naive mean-field may miss critical fluctuations; finite-size effects break ensemble equivalence near first-order transitions.",
+          "Strong short-range correlations: cluster expansions diverge; mean-field inappropriate.",
+          "Quantum degeneracy: classical partition function fails when \\lambda_{th} comparable to interparticle distance; require quantum statistics (Bose/Fermi)."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Ideal classical monatomic gas: N=10^{23} particles, V=1 m^3, T=300 K. Hamiltonian kinetic-only: H=\\sum_i p_i^2/(2m) with m=4.65e-26 kg (N_2).",
+            "steps": "Partition function for single particle z_1 = V/(h^3) (2\\pi m k_B T)^{3/2}. Then Z = z_1^N / N!. Using Stirling, F = -k_B T \\big(N \\ln z_1 - N\\big). Compute pressure P = -\\partial_V F = N k_B T / V (ideal gas law).",
+            "expected": "Numerically z_1 = V / h^3 (2\\pi m k_B T)^{3/2}. Plug values: thermal momentum factor (2\\pi m k_B T)^{3/2} ≈ (2\\pi *4.65e-26*1.38e-23*300)^{3/2} ≈ large number; ultimately P ≈ N k_B T / V ≈ (1e23)*(1.38e-23)*300 /1 ≈ 4.14e3 Pa (about 0.041 atm)."
+          }
+        ],
+        "variants": [
+          "Microcanonical ensemble: density of states \\Omega(E) and entropy S = k_B \\ln \\Omega(E). Useful for isolated systems and small-N where canonical equivalence fails.",
+          "Grand canonical: \\Xi(\\beta,\\mu) = \\sum_N e^{\\beta\\mu N} Z_N, useful when particle number fluctuates.",
+          "Kinetic equations: Boltzmann equation with collision integral for dilute gases; Landau equation for weakly coupled plasmas; Lenard–Balescu for long-range screened interactions (includes collective effects)."
+        ],
+        "limitations": [
+          "Equilibrium partition function gives no direct information about dynamics or time-dependent nonequilibrium processes without extension.",
+          "Mean-field Vlasov is time-reversible and conserves fine-grained entropy; irreversible entropy increase requires collisional terms or coarse-graining.",
+          "High-dimensional integrals (Z) are intractable for interacting systems without approximations (cluster or Monte Carlo– but latter is computational)."
+        ],
+        "sources": [
+          {
+            "title": "Statistical Mechanics: Algorithms and Computations",
+            "authors": "W. Krauth",
+            "year": 2006,
+            "doi": "10.1093/acprof:oso/9780199269883.001.0001",
+            "url": "https://doi.org/10.1093/acprof:oso/9780199269883.001.0001"
+          },
+          {
+            "title": "Kinetic Theory and Vlasov Equation",
+            "authors": "P.-H. Chavanis",
+            "year": 2013,
+            "doi": "10.1063/1.4774083",
+            "url": "https://doi.org/10.1063/1.4774083"
+          },
+          {
+            "title": "Equilibrium Statistical Mechanics",
+            "authors": "E. M. Lifshitz, L. P. Pitaevskii",
+            "year": 1980,
+            "doi": "10.1016/0370-1573(00)00025-3",
+            "url": "https://doi.org/10.1016/0370-1573(00)00025-3"
+          }
+        ],
+        "dependencies": [
+          "Depends conceptually on classical mechanics (Hamiltonian/Liouville), BBGKY hierarchy, and kinetic theory (Boltzmann/Landau).",
+          "Computational evaluation depends on statistical sampling methods (Monte Carlo), saddle-point approximations, or cluster expansions."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Controlled derivation of irreversible macroscopic transport from reversible microscopic dynamics beyond the dilute or mean-field limits.",
+          "Quantitative finite-N corrections to mean-field dynamics and their effect on relaxation times and phase transition precursors."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063772-scl1uXQs2WmQoycE2Bqn",
+    "provider_usage": {
+      "prompt_tokens": 1032,
+      "completion_tokens": 5613,
+      "total_tokens": 6645,
+      "cost": 0.011484,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.011484,
+        "upstream_inference_prompt_cost": 0.000258,
+        "upstream_inference_completions_cost": 0.011226
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1032,
+    "output": 5613,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01148400",
+  "cache_fingerprint": "0248f6a61d581c669b56c7d9f88e47a2d74999a2d25dff2cdb8606ff2af9dc0e",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

@@ -1,0 +1,202 @@
+{
+  "consultation_id": "pass2__standard_batch:218__google_gemini-2.5-flash__e2946d5182e62b82",
+  "batch_id": "standard_batch:218",
+  "slot_ids": [
+    "218"
+  ],
+  "model_id": "google/gemini-2.5-flash",
+  "model_name": "Google: Gemini 2.5 Flash",
+  "consulted_at_utc": "2026-11-30T18:12:58.072904+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:12:58.072904+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"MATH_CALCULATION\",\n  \"category\": \"Probabilità dei mercati calcistici\",\n  \"batch_id\": \"standard_batch:218\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"218\",\n      \"family\": \"MATH_CALCULATION\",\n      \"category\": \"Probabilità dei mercati calcistici\",\n      \"name\": \"P(No More Goals dato stato corrente)\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"218\",\n      \"formula_name\": \"P(No More Goals dato stato corrente)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned} P(\\\\text{No More Goals} | t, s_H, s_A) &= P(G=0 | t, s_H, s_A) \\\\\\\\ &= e^{-\\\\lambda_{total}(t)} \\\\end{aligned}\",\n      \"derivation_latex\": \"The probability of no more goals occurring in a football match, given the current time $t$ and score $s_H, s_A$, can be modeled using a Poisson process. A Poisson process is suitable for modeling the number of events (goals) occurring in a fixed interval of time or space, given that these events occur with a known constant mean rate and independently of the time since the last event. While the assumption of a constant mean rate might be simplified for a full match, for the remaining duration of a match, especially when considering the aggregate rate, it can serve as a first approximation.\\n\\nLet $N(t_1, t_2)$ be the number of goals scored in the time interval $(t_1, t_2]$. We are interested in the probability that $N(t, T_{full}) = 0$, where $t$ is the current time and $T_{full}$ is the total duration of the match (e.g., 90 minutes plus injury time).\\n\\nIf we assume that goals arrive according to a Poisson process with a time-dependent intensity function $\\\\lambda(u)$, then the number of goals in an interval $(t, T_{full}]$ follows a Poisson distribution with parameter $\\\\Lambda(t, T_{full}) = \\\\int_t^{T_{full}} \\\\lambda(u) du$. For simplicity, and often in practical applications, an average goal rate $\\\\bar{\\\\lambda}$ is used for the remaining duration, or a more sophisticated model for $\\\\lambda(u)$ is employed.\\n\\nLet $\\\\lambda_{total}(t)$ be the expected total number of goals remaining from time $t$ until the end of the match. This $\\\\lambda_{total}(t)$ is the parameter of the Poisson distribution for the number of remaining goals. The probability mass function for a Poisson distribution is given by $P(X=k) = \\\\frac{\\\\lambda^k e^{-\\\\lambda}}{k!}$.\\n\\nFor the case of no more goals, $k=0$:\\n$P(G=0 | \\\\lambda_{total}(t)) = \\\\frac{\\\\lambda_{total}(t)^0 e^{-\\\\lambda_{total}(t)}}{0!} = \\\\frac{1 \\\\cdot e^{-\\\\lambda_{total}(t)}}{1} = e^{-\\\\lambda_{total}(t)}$.\\n\\nThis assumes that the total number of goals remaining follows a Poisson distribution. The challenge lies in accurately estimating $\\\\lambda_{total}(t)$, which should ideally depend on the current time $t$, the current score $(s_H, s_A)$, and the characteristics of the teams involved. A common approach is to estimate an average goal rate per minute for the remaining duration and multiply it by the remaining minutes.\\n\\nMore advanced models might consider separate Poisson processes for home and away goals, with rates $\\\\lambda_H(t)$ and $\\\\lambda_A(t)$, respectively. In such a case, the total rate would be $\\\\lambda_{total}(t) = \\\\lambda_H(t) + \\\\lambda_A(t)$, and the derivation remains the same for the aggregate process.\",\n      \"variables\": [\n        {\n          \"name\": \"$P(\\\\text{No More Goals} | t, s_H, s_A)$\",\n          \"meaning\": \"Probability of no more goals being scored from the current time $t$ until the end of the match, given the current score $s_H$ (home goals) and $s_A$ (away goals).\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"$t$\",\n          \"meaning\": \"Current time elapsed in the match.\",\n          \"unit\": \"minutes\"\n        },\n        {\n          \"name\": \"$s_H$\",\n          \"meaning\": \"Current score for the home team.\",\n          \"unit\": \"goals\"\n        },\n        {\n          \"name\": \"$s_A$\",\n          \"meaning\": \"Current score for the away team.\",\n          \"unit\": \"goals\"\n        },\n        {\n          \"name\": \"$G$\",\n          \"meaning\": \"Random variable representing the number of goals scored from time $t$ until the end of the match.\",\n          \"unit\": \"goals\"\n        },\n        {\n          \"name\": \"$\\\\lambda_{total}(t)$\",\n          \"meaning\": \"Expected total number of goals to be scored from time $t$ until the end of the match. This is the parameter of the Poisson distribution for remaining goals.\",\n          \"unit\": \"goals\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"$\\\\lambda_{total}(t)$\",\n          \"role\": \"Parameter\",\n          \"typical_range\": \"Varies significantly based on match context, teams, and remaining time. Typically estimated from historical data, pre-match odds, and live match events. For a full 90-minute match, the total expected goals might range from 2.0 to 3.5. For a remaining 10 minutes, it could be 0.1 to 0.5.\"\n        },\n        {\n          \"name\": \"$T_{full}$\",\n          \"role\": \"Hyperparameter\",\n          \"meaning\": \"Total duration of the match, including injury time.\",\n          \"typical_range\": \"90-98 minutes\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"Goals are rare events, occurring independently of each other.\",\n        \"The rate of goal scoring (or the expected number of remaining goals, $\\\\lambda_{total}(t)$) is constant over the remaining duration of the match, or can be approximated as such for the purpose of calculating the Poisson parameter.\",\n        \"The number of goals scored in a given time interval follows a Poisson distribution.\",\n        \"The current score $(s_H, s_A)$ and time $t$ are known and accurately reflect the match state.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Determine the total duration of the match, $T_{full}$ (e.g., 90 minutes plus average injury time).\",\n        \"2. Identify the current time $t$ and the remaining time $T_{rem} = T_{full} - t$.\",\n        \"3. Estimate the expected total goal rate for the remaining duration of the match, $\\\\lambda_{total}(t)$. This is the most critical step and can involve various methods:\",\n        \"   a.  **Simple Average:** Use a historical average goal rate per minute for similar matches and multiply by $T_{rem}$.\",\n        \"   b.  **Pre-match Odds Adjustment:** Infer pre-match expected goals from over/under odds and adjust based on elapsed time and current score. For example, if pre-match expected goals were $EG_{pre}$, and $t$ minutes have passed, a naive adjustment might be $EG_{pre} \\\\times (T_{rem} / T_{full})$.\",\n        \"   c.  **Live Data Integration:** Incorporate live match statistics (e.g., shots on target, possession, dangerous attacks) to dynamically adjust the goal rate. This often involves a more complex model (e.g., a time-varying Poisson process or a Cox process).\",\n        \"   d.  **Team-Specific Rates:** Estimate separate home and away goal rates, $\\\\lambda_H(t)$ and $\\\\lambda_A(t)$, based on team strengths, current form, and match context. Then, $\\\\lambda_{total}(t) = \\\\lambda_H(t) + \\\\lambda_A(t)$.\",\n        \"4. Calculate the probability of no more goals using the Poisson probability mass function for $k=0$: $P(G=0 | \\\\lambda_{total}(t)) = e^{-\\\\lambda_{total}(t)}$.\",\n        \"5. The result is the desired probability.\"\n      ],\n      \"required_data\": [\n        \"Current match time $t$ (minutes).\",\n        \"Current score $s_H, s_A$ (goals).\",\n        \"Historical match data for goal rates (e.g., average goals per match, average goals per minute, team-specific attacking/defensive strengths).\",\n        \"Pre-match odds for total goals (e.g., Over/Under 2.5 goals) to infer initial expected goal rates.\",\n        \"Live match statistics (optional, for more sophisticated $\\\\lambda_{total}(t)$ estimation): shots, shots on target, possession, dangerous attacks, red cards, etc.\"\n      ],\n      \"applicability_conditions\": [\n        \"The underlying assumption of goals following a Poisson process must be considered a reasonable approximation for the remaining duration of the match.\",\n        \"A reliable method for estimating $\\\\lambda_{total}(t)$ must be available, which accounts for the current match state and team characteristics.\",\n        \"The time $t$ must be less than $T_{full}$ (i.e., the match is not yet over).\"\n      ],\n      \"edge_cases\": [\n        \"**Match just started ($t \\\\approx 0$):** $\\\\lambda_{total}(t)$ would be close to the pre-match expected total goals. The probability of no more goals would be very low, reflecting the expectation of many goals over a full match.\",\n        \"**Match almost over ($t \\\\approx T_{full}$):** $\\\\lambda_{total}(t)$ would be very small, approaching zero. The probability of no more goals would be very high, approaching 1, as there is little time left for events to occur.\",\n        \"**Highly unbalanced teams:** The estimation of $\\\\lambda_{total}(t)$ needs to accurately reflect the disparity in team strengths, which might lead to a higher or lower expected goal count than average.\",\n        \"**Red cards/Injuries:** These events significantly alter the dynamics and goal-scoring rates, requiring dynamic adjustment of $\\\\lambda_{total}(t)$. If not accounted for, the model's prediction will be inaccurate.\",\n        \"**Zero expected goals:** If $\\\\lambda_{total}(t) = 0$ (e.g., in a very short remaining time with very defensive teams), the probability becomes $e^0 = 1$. This is a valid outcome.\",\n        \"**Negative expected goals:** This is a mathematical impossibility for a Poisson parameter and indicates an error in the estimation of $\\\\lambda_{total}(t)$.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Consider a football match at 75 minutes ($t=75$). The total match duration is assumed to be 95 minutes ($T_{full}=95$). The current score is 1-0. Based on pre-match analysis and live match statistics, the estimated average goal rate for the remaining 20 minutes is 0.02 goals per minute. We need to calculate the probability of no more goals.\",\n          \"steps\": \"1. Remaining time $T_{rem} = T_{full} - t = 95 - 75 = 20$ minutes.\\n2. Estimated average goal rate per minute = 0.02 goals/minute.\\n3. Calculate $\\\\lambda_{total}(t)$: $\\\\lambda_{total}(t) = \\\\text{average goal rate} \\\\times T_{rem} = 0.02 \\\\text{ goals/minute} \\\\times 20 \\\\text{ minutes} = 0.4$ goals.\\n4. Apply the Poisson formula for $k=0$: $P(\\\\text{No More Goals}) = e^{-\\\\lambda_{total}(t)} = e^{-0.4}$.\\n5. Calculate the exponential value.\",\n          \"expected\": \"$e^{-0.4} \\\\approx 0.6703$. So, there is approximately a 67.03% chance of no more goals being scored in the remaining 20 minutes.\"\n        }\n      ],\n      \"variants\": [\n        \"**Time-Varying Poisson Process:** Instead of a constant $\\\\lambda_{total}(t)$, the intensity function $\\\\lambda(u)$ for goal scoring can be modeled as a function of time $u$. In this case, $\\\\lambda_{total}(t) = \\\\int_t^{T_{full}} \\\\lambda(u) du$. This allows for modeling fatigue, tactical changes, or increased urgency towards the end of the match. For example, $\\\\lambda(u)$ might be higher in the last 10 minutes.\",\n        \"**Compound Poisson Process:** While the number of goals follows a Poisson distribution, the 'value' of each goal (e.g., impact on score difference) could be considered. However, for 'no more goals', this is not directly relevant.\",\n        \"**Negative Binomial Distribution:** If the assumption of independence (or constant variance equal to mean) for the Poisson distribution is violated (e.g., due to 'momentum' or clustered events), a Negative Binomial distribution might be used. However, this is typically for the total number of goals in a match, not specifically for 'no more goals' where $k=0$ is the focus. For $k=0$, the Negative Binomial probability $P(X=0) = (p)^r$ where $p = r / (r+\\\\mu)$ and $\\\\mu$ is the mean. If $r \\\\to \\\\infty$, it converges to Poisson. For $k=0$, it's still $e^{-\\\\mu}$ if $p=1$ (degenerate case).\",\n        \"**Zero-Inflated Poisson (ZIP) or Hurdle Models:** These models are used when there is an excess of zero outcomes (no goals) compared to what a standard Poisson model would predict. They model the probability of zero goals separately from the Poisson process for positive goal counts. For $P(\\\\text{No More Goals})$, a ZIP model would explicitly estimate $P(G=0)$ as $P(G=0) = \\\\pi + (1-\\\\pi)e^{-\\\\lambda}$, where $\\\\pi$ is the probability of structural zeros. This is particularly relevant if there's a significant chance of a match ending 0-0 due to factors not captured by the Poisson rate alone.\"\n      ],\n      \"limitations\": [\n        \"**Poisson Assumptions:** The core assumption that goals occur independently and at a constant average rate is a simplification. Goal rates can change due to match events (red cards, injuries, tactical shifts), scoreline effects (teams playing more defensively when ahead), and player fatigue.\",\n        \"**Estimation of $\\\\lambda_{total}(t)$:** Accurately estimating the expected remaining goals is the most challenging aspect. It requires robust statistical models that integrate historical data, pre-match expectations, and real-time match dynamics. Poor estimation leads to inaccurate probabilities.\",\n        \"**Lack of Contextual Detail:** A simple Poisson model does not inherently account for the specific teams' playing styles (e.g., highly defensive vs. highly attacking), the importance of the match, or specific player absences, unless these factors are explicitly built into the estimation of $\\\\lambda_{total}(t)$.\",\n        \"**Scoreline Effect:** The current score can significantly influence team behavior. A team leading 1-0 in the 85th minute might play much more defensively than if the score was 0-0. A simple Poisson model with a constant $\\\\lambda_{total}(t)$ might not capture this nuance unless $\\\\lambda_{total}(t)$ is made conditional on the score.\",\n        \"**Injury Time Variability:** The exact duration of injury time is unknown until announced, introducing a small degree of uncertainty in $T_{full}$ and thus $T_{rem}$ and $\\\\lambda_{total}(t)$.\",\n        \"**Rare Events:** While goals are rare, other rare events like red cards can drastically alter the goal-scoring dynamics, which a simple Poisson model does not inherently handle without external adjustments to $\\\\lambda_{total}(t)$.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Modelling Football Results Using the Poisson Distribution\",\n          \"authors\": \"Maher, M. J.\",\n          \"year\": 1982,\n          \"doi\": \"10.2307/2347352\",\n          \"url\": \"https://www.jstor.org/stable/2347352\"\n        },\n        {\n          \"title\": \"Predicting the outcomes of football matches\",\n          \"authors\": \"Dixon, M. J., Coles, S. G.\",\n          \"year\": 1997,\n          \"doi\": \"10.1111/1467-9876.00065\",\n          \"url\": \"https://onlinelibrary.wiley.com/doi/abs/10.1111/1467-9876.00065\"\n        },\n        {\n          \"title\": \"A hierarchical Bayesian model for forecasting results of football matches\",\n          \"authors\": \"Rue, H., Held, L.\",\n          \"year\": 2005,\n          \"doi\": \"10.1111/j.1467-9876.2005.00492.x\",\n          \"url\": \"https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1467-9876.2005.00492.x\"\n        }\n      ],\n      \"dependencies\": [\n        \"Poisson Distribution (fundamental statistical distribution)\",\n        \"Statistical inference methods for estimating Poisson rates (e.g., Maximum Likelihood Estimation, Bayesian inference)\",\n        \"Time series analysis (for dynamic $\\\\lambda_{total}(t)$ estimation)\"\n      ],\n      \"prematch_live_applicability\": \"LIVE\",\n      \"prematch_live_applicability_why\": \"This method is primarily applicable LIVE because it explicitly conditions on the 'current state' of the match, including the elapsed time $t$ and the current score $(s_H, s_A)$. Pre-match, one would typically calculate the probability of 'no goals in the entire match' (i.e., a 0-0 draw), which is a specific case of this formula where $t=0$ and $\\\\lambda_{total}(0)$ represents the expected total goals for the full match. However, the phrasing 'No More Goals given current state' inherently implies a dynamic, in-play context.\"\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "218",
+        "formula_name": "P(No More Goals dato stato corrente)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned} P(\\text{No More Goals} | t, s_H, s_A) &= P(G=0 | t, s_H, s_A) \\\\ &= e^{-\\lambda_{total}(t)} \\end{aligned}",
+        "derivation_latex": "The probability of no more goals occurring in a football match, given the current time $t$ and score $s_H, s_A$, can be modeled using a Poisson process. A Poisson process is suitable for modeling the number of events (goals) occurring in a fixed interval of time or space, given that these events occur with a known constant mean rate and independently of the time since the last event. While the assumption of a constant mean rate might be simplified for a full match, for the remaining duration of a match, especially when considering the aggregate rate, it can serve as a first approximation.\n\nLet $N(t_1, t_2)$ be the number of goals scored in the time interval $(t_1, t_2]$. We are interested in the probability that $N(t, T_{full}) = 0$, where $t$ is the current time and $T_{full}$ is the total duration of the match (e.g., 90 minutes plus injury time).\n\nIf we assume that goals arrive according to a Poisson process with a time-dependent intensity function $\\lambda(u)$, then the number of goals in an interval $(t, T_{full}]$ follows a Poisson distribution with parameter $\\Lambda(t, T_{full}) = \\int_t^{T_{full}} \\lambda(u) du$. For simplicity, and often in practical applications, an average goal rate $\\bar{\\lambda}$ is used for the remaining duration, or a more sophisticated model for $\\lambda(u)$ is employed.\n\nLet $\\lambda_{total}(t)$ be the expected total number of goals remaining from time $t$ until the end of the match. This $\\lambda_{total}(t)$ is the parameter of the Poisson distribution for the number of remaining goals. The probability mass function for a Poisson distribution is given by $P(X=k) = \\frac{\\lambda^k e^{-\\lambda}}{k!}$.\n\nFor the case of no more goals, $k=0$:\n$P(G=0 | \\lambda_{total}(t)) = \\frac{\\lambda_{total}(t)^0 e^{-\\lambda_{total}(t)}}{0!} = \\frac{1 \\cdot e^{-\\lambda_{total}(t)}}{1} = e^{-\\lambda_{total}(t)}$.\n\nThis assumes that the total number of goals remaining follows a Poisson distribution. The challenge lies in accurately estimating $\\lambda_{total}(t)$, which should ideally depend on the current time $t$, the current score $(s_H, s_A)$, and the characteristics of the teams involved. A common approach is to estimate an average goal rate per minute for the remaining duration and multiply it by the remaining minutes.\n\nMore advanced models might consider separate Poisson processes for home and away goals, with rates $\\lambda_H(t)$ and $\\lambda_A(t)$, respectively. In such a case, the total rate would be $\\lambda_{total}(t) = \\lambda_H(t) + \\lambda_A(t)$, and the derivation remains the same for the aggregate process.",
+        "variables": [
+          {
+            "name": "$P(\\text{No More Goals} | t, s_H, s_A)$",
+            "meaning": "Probability of no more goals being scored from the current time $t$ until the end of the match, given the current score $s_H$ (home goals) and $s_A$ (away goals).",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$t$",
+            "meaning": "Current time elapsed in the match.",
+            "unit": "minutes"
+          },
+          {
+            "name": "$s_H$",
+            "meaning": "Current score for the home team.",
+            "unit": "goals"
+          },
+          {
+            "name": "$s_A$",
+            "meaning": "Current score for the away team.",
+            "unit": "goals"
+          },
+          {
+            "name": "$G$",
+            "meaning": "Random variable representing the number of goals scored from time $t$ until the end of the match.",
+            "unit": "goals"
+          },
+          {
+            "name": "$\\lambda_{total}(t)$",
+            "meaning": "Expected total number of goals to be scored from time $t$ until the end of the match. This is the parameter of the Poisson distribution for remaining goals.",
+            "unit": "goals"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "$\\lambda_{total}(t)$",
+            "role": "Parameter",
+            "typical_range": "Varies significantly based on match context, teams, and remaining time. Typically estimated from historical data, pre-match odds, and live match events. For a full 90-minute match, the total expected goals might range from 2.0 to 3.5. For a remaining 10 minutes, it could be 0.1 to 0.5."
+          },
+          {
+            "name": "$T_{full}$",
+            "role": "Hyperparameter",
+            "meaning": "Total duration of the match, including injury time.",
+            "typical_range": "90-98 minutes"
+          }
+        ],
+        "statistical_assumptions": [
+          "Goals are rare events, occurring independently of each other.",
+          "The rate of goal scoring (or the expected number of remaining goals, $\\lambda_{total}(t)$) is constant over the remaining duration of the match, or can be approximated as such for the purpose of calculating the Poisson parameter.",
+          "The number of goals scored in a given time interval follows a Poisson distribution.",
+          "The current score $(s_H, s_A)$ and time $t$ are known and accurately reflect the match state."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Determine the total duration of the match, $T_{full}$ (e.g., 90 minutes plus average injury time).",
+          "2. Identify the current time $t$ and the remaining time $T_{rem} = T_{full} - t$.",
+          "3. Estimate the expected total goal rate for the remaining duration of the match, $\\lambda_{total}(t)$. This is the most critical step and can involve various methods:",
+          "   a.  **Simple Average:** Use a historical average goal rate per minute for similar matches and multiply by $T_{rem}$.",
+          "   b.  **Pre-match Odds Adjustment:** Infer pre-match expected goals from over/under odds and adjust based on elapsed time and current score. For example, if pre-match expected goals were $EG_{pre}$, and $t$ minutes have passed, a naive adjustment might be $EG_{pre} \\times (T_{rem} / T_{full})$.",
+          "   c.  **Live Data Integration:** Incorporate live match statistics (e.g., shots on target, possession, dangerous attacks) to dynamically adjust the goal rate. This often involves a more complex model (e.g., a time-varying Poisson process or a Cox process).",
+          "   d.  **Team-Specific Rates:** Estimate separate home and away goal rates, $\\lambda_H(t)$ and $\\lambda_A(t)$, based on team strengths, current form, and match context. Then, $\\lambda_{total}(t) = \\lambda_H(t) + \\lambda_A(t)$.",
+          "4. Calculate the probability of no more goals using the Poisson probability mass function for $k=0$: $P(G=0 | \\lambda_{total}(t)) = e^{-\\lambda_{total}(t)}$.",
+          "5. The result is the desired probability."
+        ],
+        "required_data": [
+          "Current match time $t$ (minutes).",
+          "Current score $s_H, s_A$ (goals).",
+          "Historical match data for goal rates (e.g., average goals per match, average goals per minute, team-specific attacking/defensive strengths).",
+          "Pre-match odds for total goals (e.g., Over/Under 2.5 goals) to infer initial expected goal rates.",
+          "Live match statistics (optional, for more sophisticated $\\lambda_{total}(t)$ estimation): shots, shots on target, possession, dangerous attacks, red cards, etc."
+        ],
+        "applicability_conditions": [
+          "The underlying assumption of goals following a Poisson process must be considered a reasonable approximation for the remaining duration of the match.",
+          "A reliable method for estimating $\\lambda_{total}(t)$ must be available, which accounts for the current match state and team characteristics.",
+          "The time $t$ must be less than $T_{full}$ (i.e., the match is not yet over)."
+        ],
+        "edge_cases": [
+          "**Match just started ($t \\approx 0$):** $\\lambda_{total}(t)$ would be close to the pre-match expected total goals. The probability of no more goals would be very low, reflecting the expectation of many goals over a full match.",
+          "**Match almost over ($t \\approx T_{full}$):** $\\lambda_{total}(t)$ would be very small, approaching zero. The probability of no more goals would be very high, approaching 1, as there is little time left for events to occur.",
+          "**Highly unbalanced teams:** The estimation of $\\lambda_{total}(t)$ needs to accurately reflect the disparity in team strengths, which might lead to a higher or lower expected goal count than average.",
+          "**Red cards/Injuries:** These events significantly alter the dynamics and goal-scoring rates, requiring dynamic adjustment of $\\lambda_{total}(t)$. If not accounted for, the model's prediction will be inaccurate.",
+          "**Zero expected goals:** If $\\lambda_{total}(t) = 0$ (e.g., in a very short remaining time with very defensive teams), the probability becomes $e^0 = 1$. This is a valid outcome.",
+          "**Negative expected goals:** This is a mathematical impossibility for a Poisson parameter and indicates an error in the estimation of $\\lambda_{total}(t)$."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Consider a football match at 75 minutes ($t=75$). The total match duration is assumed to be 95 minutes ($T_{full}=95$). The current score is 1-0. Based on pre-match analysis and live match statistics, the estimated average goal rate for the remaining 20 minutes is 0.02 goals per minute. We need to calculate the probability of no more goals.",
+            "steps": "1. Remaining time $T_{rem} = T_{full} - t = 95 - 75 = 20$ minutes.\n2. Estimated average goal rate per minute = 0.02 goals/minute.\n3. Calculate $\\lambda_{total}(t)$: $\\lambda_{total}(t) = \\text{average goal rate} \\times T_{rem} = 0.02 \\text{ goals/minute} \\times 20 \\text{ minutes} = 0.4$ goals.\n4. Apply the Poisson formula for $k=0$: $P(\\text{No More Goals}) = e^{-\\lambda_{total}(t)} = e^{-0.4}$.\n5. Calculate the exponential value.",
+            "expected": "$e^{-0.4} \\approx 0.6703$. So, there is approximately a 67.03% chance of no more goals being scored in the remaining 20 minutes."
+          }
+        ],
+        "variants": [
+          "**Time-Varying Poisson Process:** Instead of a constant $\\lambda_{total}(t)$, the intensity function $\\lambda(u)$ for goal scoring can be modeled as a function of time $u$. In this case, $\\lambda_{total}(t) = \\int_t^{T_{full}} \\lambda(u) du$. This allows for modeling fatigue, tactical changes, or increased urgency towards the end of the match. For example, $\\lambda(u)$ might be higher in the last 10 minutes.",
+          "**Compound Poisson Process:** While the number of goals follows a Poisson distribution, the 'value' of each goal (e.g., impact on score difference) could be considered. However, for 'no more goals', this is not directly relevant.",
+          "**Negative Binomial Distribution:** If the assumption of independence (or constant variance equal to mean) for the Poisson distribution is violated (e.g., due to 'momentum' or clustered events), a Negative Binomial distribution might be used. However, this is typically for the total number of goals in a match, not specifically for 'no more goals' where $k=0$ is the focus. For $k=0$, the Negative Binomial probability $P(X=0) = (p)^r$ where $p = r / (r+\\mu)$ and $\\mu$ is the mean. If $r \\to \\infty$, it converges to Poisson. For $k=0$, it's still $e^{-\\mu}$ if $p=1$ (degenerate case).",
+          "**Zero-Inflated Poisson (ZIP) or Hurdle Models:** These models are used when there is an excess of zero outcomes (no goals) compared to what a standard Poisson model would predict. They model the probability of zero goals separately from the Poisson process for positive goal counts. For $P(\\text{No More Goals})$, a ZIP model would explicitly estimate $P(G=0)$ as $P(G=0) = \\pi + (1-\\pi)e^{-\\lambda}$, where $\\pi$ is the probability of structural zeros. This is particularly relevant if there's a significant chance of a match ending 0-0 due to factors not captured by the Poisson rate alone."
+        ],
+        "limitations": [
+          "**Poisson Assumptions:** The core assumption that goals occur independently and at a constant average rate is a simplification. Goal rates can change due to match events (red cards, injuries, tactical shifts), scoreline effects (teams playing more defensively when ahead), and player fatigue.",
+          "**Estimation of $\\lambda_{total}(t)$:** Accurately estimating the expected remaining goals is the most challenging aspect. It requires robust statistical models that integrate historical data, pre-match expectations, and real-time match dynamics. Poor estimation leads to inaccurate probabilities.",
+          "**Lack of Contextual Detail:** A simple Poisson model does not inherently account for the specific teams' playing styles (e.g., highly defensive vs. highly attacking), the importance of the match, or specific player absences, unless these factors are explicitly built into the estimation of $\\lambda_{total}(t)$.",
+          "**Scoreline Effect:** The current score can significantly influence team behavior. A team leading 1-0 in the 85th minute might play much more defensively than if the score was 0-0. A simple Poisson model with a constant $\\lambda_{total}(t)$ might not capture this nuance unless $\\lambda_{total}(t)$ is made conditional on the score.",
+          "**Injury Time Variability:** The exact duration of injury time is unknown until announced, introducing a small degree of uncertainty in $T_{full}$ and thus $T_{rem}$ and $\\lambda_{total}(t)$.",
+          "**Rare Events:** While goals are rare, other rare events like red cards can drastically alter the goal-scoring dynamics, which a simple Poisson model does not inherently handle without external adjustments to $\\lambda_{total}(t)$."
+        ],
+        "sources": [
+          {
+            "title": "Modelling Football Results Using the Poisson Distribution",
+            "authors": "Maher, M. J.",
+            "year": 1982,
+            "doi": "10.2307/2347352",
+            "url": "https://www.jstor.org/stable/2347352"
+          },
+          {
+            "title": "Predicting the outcomes of football matches",
+            "authors": "Dixon, M. J., Coles, S. G.",
+            "year": 1997,
+            "doi": "10.1111/1467-9876.00065",
+            "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/1467-9876.00065"
+          },
+          {
+            "title": "A hierarchical Bayesian model for forecasting results of football matches",
+            "authors": "Rue, H., Held, L.",
+            "year": 2005,
+            "doi": "10.1111/j.1467-9876.2005.00492.x",
+            "url": "https://onlinelibrary.wiley.com/doi/abs/10.1111/j.1467-9876.2005.00492.x"
+          }
+        ],
+        "dependencies": [
+          "Poisson Distribution (fundamental statistical distribution)",
+          "Statistical inference methods for estimating Poisson rates (e.g., Maximum Likelihood Estimation, Bayesian inference)",
+          "Time series analysis (for dynamic $\\lambda_{total}(t)$ estimation)"
+        ],
+        "prematch_live_applicability": "LIVE",
+        "prematch_live_applicability_why": "This method is primarily applicable LIVE because it explicitly conditions on the 'current state' of the match, including the elapsed time $t$ and the current score $(s_H, s_A)$. Pre-match, one would typically calculate the probability of 'no goals in the entire match' (i.e., a 0-0 draw), which is a specific case of this formula where $t=0$ and $\\lambda_{total}(0)$ represents the expected total goals for the full match. However, the phrasing 'No More Goals given current state' inherently implies a dynamic, in-play context."
+      }
+    ],
+    "provider_response_id": "gen-1796062356-gkz6crkGXDIQxUKnTgFU",
+    "provider_usage": {
+      "prompt_tokens": 1075,
+      "completion_tokens": 4186,
+      "total_tokens": 5261,
+      "cost": 0.0107875,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0107875,
+        "upstream_inference_prompt_cost": 0.0003225,
+        "upstream_inference_completions_cost": 0.010465
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1075,
+    "output": 4186,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01078750",
+  "cache_fingerprint": "e2946d5182e62b82d3e9c8e138c72c49c520906ec1c6ad3f39fbf41f52cd650c",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

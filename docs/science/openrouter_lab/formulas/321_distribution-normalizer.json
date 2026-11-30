@@ -1,0 +1,148 @@
+{
+  "slot_id": "321",
+  "formula_name": "Distribution Normalizer",
+  "equation": "p_i = \\frac{\\exp(z_i / \\tau)}{\\sum_{j=1}^{K} \\exp(z_j / \\tau)}, \\quad i=1,\\dots,K",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Elements of Information Theory",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Cover, T. M., Thomas, J. A.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1002/047174882X",
+      "doi": "10.1002/047174882X",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "A Probabilistic Theory of Pattern Recognition",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "McAllester, D.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1007/978-3-642-59759-1_12",
+      "doi": "10.1007/978-3-642-59759-1_12",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1__standard_batch:math-calculation:validazione-temporale-e-coerenza-matematica:061__qwen_qwen3.7-flash__95d0593737d61f82"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1278,
+    "output": 8000,
+    "reasoning": 4734
+  },
+  "cost_usd": "0.00107834",
+  "variables": [
+    {
+      "name": "z_i",
+      "meaning": "Raw logit score for category i",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "p_i",
+      "meaning": "Normalized probability for category i",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "\\tau",
+      "meaning": "Temperature scaling factor",
+      "unit": "dimensionless"
+    },
+    {
+      "name": "K",
+      "meaning": "Number of mutually exclusive outcomes",
+      "unit": "count"
+    }
+  ],
+  "hypotheses": [
+    "Outcomes form a complete, mutually exclusive partition",
+    "Logits are real-valued and comparable across categories",
+    "Temperature \\tau is either fixed or learned via cross-entropy minimization"
+  ],
+  "applicability_conditions": [
+    "Requires finite support K",
+    "Assumes no structural zeros in outcome space",
+    "Valid for any differentiable scoring function producing real-valued outputs"
+  ],
+  "numerical_examples": null,
+  "formula_class": "INTERPRETATION_ONLY",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "1. Consider a categorical outcome space with K mutually exclusive classes.\\n2. Assign unnormalized scores (logits) z_i representing relative evidence for class i.\\n3. Impose maximum entropy principle: maximize H(p) = -\\sum p_i \\ln p_i subject to fixed expected energy E[\\sum p_i z_i] = \\bar{E}.\\n4. Form Lagrangian \\mathcal{L} = -\\sum p_i \\ln p_i - \\beta(\\sum p_i z_i - \\bar{E}) - \\alpha(\\sum p_i - 1).\\n5. Set \\partial \\mathcal{L}/\\partial p_i = 0 \\Rightarrow \\ln p_i = -1 - \\beta z_i - \\alpha.\\n6. Solve for p_i yielding Boltzmann/Gibbs distribution. Identify \\tau = 1/\\beta as temperature scaling parameter.\\n7. Normalize denominator ensures \\sum p_i = 1.",
+  "theoretical_algorithm_steps": [
+    "1. Compute raw logits z_i from model outputs or feature mappings.",
+    "2. Subtract max(z) to prevent exponential overflow: z'_i = z_i - \\max_j z_j.",
+    "3. Apply temperature scaling: u_i = z'_i / \\tau.",
+    "4. Exponentiate: v_i = \\exp(u_i + \\epsilon).",
+    "5. Normalize: p_i = v_i / \\sum_j v_j.",
+    "6. Verify \\sum p_i = 1.0 within floating-point tolerance.",
+    "7. Return normalized distribution vector."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "Logits z = [2.0, 1.0, 0.0], \\tau = 1.0, K=3.",
+      "steps": "Shift: z' = [1.0, 0.0, -1.0]. Exponentiate: v = [2.718, 1.0, 0.368]. Sum: 4.086. Normalize: p = [0.665, 0.245, 0.090].",
+      "expected": "Normalized probabilities p = [0.665, 0.245, 0.090]. Distribution sums to 1.0. Entropy H \\approx 0.92 nats."
+    }
+  ],
+  "limitations": [
+    "Temperature tuning is problem-dependent and non-trivial",
+    "Assumes complete partition; fails for open-set or hierarchical outcomes",
+    "Sensitive to logit scale misalignment across models"
+  ],
+  "variants": [
+    "Gumbel-Softmax (continuous relaxation for sampling)",
+    "Plackett-Luce (for ranked/compositional outcomes)",
+    "Dirichlet normalization (concentration-parameterized)"
+  ],
+  "prematch_live_applicability": "BOTH",
+  "alternative_formulas": []
+}

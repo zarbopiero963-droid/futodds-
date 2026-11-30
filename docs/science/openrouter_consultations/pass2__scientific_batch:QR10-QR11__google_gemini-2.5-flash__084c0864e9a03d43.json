@@ -1,0 +1,325 @@
+{
+  "consultation_id": "pass2__scientific_batch:QR10-QR11__google_gemini-2.5-flash__084c0864e9a03d43",
+  "batch_id": "scientific_batch:QR10-QR11",
+  "slot_ids": [
+    "QR10",
+    "QR11"
+  ],
+  "model_id": "google/gemini-2.5-flash",
+  "model_name": "Google: Gemini 2.5 Flash",
+  "consulted_at_utc": "2026-11-30T18:33:33.703769+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:33:33.703769+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"SCIENTIFIC_COMPONENT\",\n  \"category\": \"Quantitative Research\",\n  \"batch_id\": \"scientific_batch:QR10-QR11\",\n  \"batch_kind\": \"scientific_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"QR10\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Quantitative Research\",\n      \"name\": \"MCMC Laboratory\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"QR11\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Quantitative Research\",\n      \"name\": \"Variational Inference Engine\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"QR10\",\n      \"formula_name\": \"MCMC Laboratory\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\pi(x) = \\\\frac{1}{Z} P(x)\",\n      \"derivation_latex\": \"Markov Chain Monte Carlo (MCMC) methods are a class of algorithms for sampling from a probability distribution. The core idea is to construct a Markov chain whose stationary distribution is the target distribution $\\\\pi(x)$. A Markov chain is a sequence of random variables $X_0, X_1, X_2, \\\\dots$ such that the probability of moving to the next state depends only on the current state, i.e., $P(X_{t+1}=x' | X_t=x, X_{t-1}=x_{t-1}, \\\\dots) = P(X_{t+1}=x' | X_t=x)$. The transition probabilities are denoted by $T(x'|x)$.\\n\\nFor a Markov chain to converge to a unique stationary distribution $\\\\pi(x)$, it must be irreducible (any state can be reached from any other state) and aperiodic (the chain does not get trapped in cycles). A sufficient condition for $\\\\pi(x)$ to be the stationary distribution is the detailed balance condition:\\n\\n$\\\\pi(x) T(x'|x) = \\\\pi(x') T(x|x')$ for all $x, x'$.\\n\\nSumming over $x$ on both sides:\\n\\n$\\\\sum_x \\\\pi(x) T(x'|x) = \\\\sum_x \\\\pi(x') T(x|x')$ \\n\\nThe right side simplifies to $\\\\pi(x') \\\\sum_x T(x|x') = \\\\pi(x')$, since $\\\\sum_x T(x|x')$ is the sum of probabilities of transitioning from $x'$ to any state $x$, which must be 1. Thus, we get:\\n\\n$\\\\sum_x \\\\pi(x) T(x'|x) = \\\\pi(x')$\\n\\nThis is the definition of a stationary distribution. MCMC algorithms like Metropolis-Hastings or Gibbs sampling construct $T(x'|x)$ such that detailed balance is satisfied, even when $\\\\pi(x)$ is known only up to a normalizing constant $Z$. If we have $P(x)$ such that $\\\\pi(x) = P(x)/Z$, we can still construct valid transitions.\",\n      \"variables\": [\n        {\n          \"name\": \"$x$\",\n          \"meaning\": \"State of the Markov chain, representing a sample from the target distribution.\",\n          \"unit\": \"Dimensionless (can be a vector of real numbers)\"\n        },\n        {\n          \"name\": \"$\\\\pi(x)$\",\n          \"meaning\": \"Target probability distribution (posterior distribution in Bayesian inference).\",\n          \"unit\": \"Dimensionless\"\n        },\n        {\n          \"name\": \"$P(x)$\",\n          \"meaning\": \"Unnormalized probability density function proportional to $\\\\pi(x)$.\",\n          \"unit\": \"Dimensionless\"\n        },\n        {\n          \"name\": \"$Z$\",\n          \"meaning\": \"Normalizing constant (partition function).\",\n          \"unit\": \"Dimensionless\"\n        },\n        {\n          \"name\": \"$T(x'|x)$\",\n          \"meaning\": \"Transition probability from state $x$ to state $x'$.\",\n          \"unit\": \"Dimensionless\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"Proposal distribution $q(x'|x)$\",\n          \"role\": \"Hyperparameter for Metropolis-Hastings, defines how new states are proposed.\",\n          \"typical_range\": \"Gaussian, uniform, or problem-specific distributions. Its variance/scale is crucial for mixing.\"\n        },\n        {\n          \"name\": \"Burn-in period\",\n          \"role\": \"Hyperparameter, number of initial samples discarded to ensure convergence to the stationary distribution.\",\n          \"typical_range\": \"Problem-dependent, often thousands to tens of thousands.\"\n        },\n        {\n          \"name\": \"Number of samples\",\n          \"role\": \"Hyperparameter, total number of samples to generate after burn-in.\",\n          \"typical_range\": \"Tens of thousands to millions, depending on desired precision and dimensionality.\"\n        },\n        {\n          \"name\": \"Thinning interval\",\n          \"role\": \"Hyperparameter, interval at which samples are kept to reduce autocorrelation.\",\n          \"typical_range\": \"1 (no thinning) to 100 or more, depending on autocorrelation.\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"The target distribution $\\\\pi(x)$ is known up to a normalizing constant.\",\n        \"The Markov chain constructed is irreducible and aperiodic, ensuring convergence to a unique stationary distribution.\",\n        \"The chain has reached its stationary distribution after the burn-in period.\",\n        \"Samples drawn are approximately independent and identically distributed (i.i.d.) after sufficient thinning and burn-in, representing the target distribution.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Initialize the state $X_0$ randomly or with a sensible starting value.\",\n        \"2. For $t = 0, 1, \\\\dots, N-1$ (where $N$ is the total number of iterations):\",\n        \"   a. Propose a candidate state $X^*$ from a proposal distribution $q(X^*|X_t)$.\",\n        \"   b. Calculate the acceptance probability $\\\\alpha(X^*|X_t)$. For Metropolis-Hastings, this is $\\\\min\\\\left(1, \\\\frac{\\\\pi(X^*) q(X_t|X^*)}{P(X_t) q(X^*|X_t)}\\\\right)$. If $\\\\pi(x)$ is known only up to a constant, the constant cancels out.\",\n        \"   c. Generate a random number $u \\\\sim U(0,1)$.\",\n        \"   d. If $u \\\\le \\\\alpha(X^*|X_t)$, set $X_{t+1} = X^*$. Otherwise, set $X_{t+1} = X_t$.\",\n        \"3. Discard the first $N_{burnin}$ samples (burn-in period).\",\n        \"4. Keep samples at regular intervals (thinning) if autocorrelation is high, e.g., keep $X_{N_{burnin}}, X_{N_{burnin}+k}, X_{N_{burnin}+2k}, \\\\dots$ for thinning interval $k$.\",\n        \"5. The remaining samples are an approximation of the target distribution $\\\\pi(x)$.\"\n      ],\n      \"required_data\": [\n        \"A function that evaluates the unnormalized probability density $P(x)$ of the target distribution for any given state $x$.\",\n        \"A function that samples from a proposal distribution $q(x'|x)$ and evaluates its density $q(x'|x)$.\"\n      ],\n      \"applicability_conditions\": [\n        \"The target distribution $\\\\pi(x)$ is complex, high-dimensional, or analytically intractable to normalize or sample directly.\",\n        \"The unnormalized density $P(x)$ can be evaluated point-wise.\",\n        \"A suitable proposal distribution $q(x'|x)$ can be defined that allows for efficient exploration of the state space.\"\n      ],\n      \"edge_cases\": [\n        \"**Poor mixing:** If the proposal distribution is too narrow, the chain may get stuck in local modes. If too wide, acceptance rates can be very low, leading to slow exploration.\",\n        \"**High dimensionality:** MCMC can struggle in very high-dimensional spaces due to the 'curse of dimensionality', where it becomes difficult to propose moves that are accepted and explore the space efficiently.\",\n        \"**Multimodal distributions:** If the target distribution has multiple separated modes, the chain might not transition between them, leading to samples from only one mode.\",\n        \"**Pathological geometries:** Distributions with narrow ridges or funnel-like shapes can cause MCMC to explore very slowly.\",\n        \"**Non-convergence:** Insufficient burn-in or a poorly designed chain may not converge to the true stationary distribution.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Estimate the mean of a standard normal distribution $N(0,1)$ using Metropolis-Hastings. Target $\\\\pi(x) = \\\\frac{1}{\\\\sqrt{2\\\\pi}} e^{-x^2/2}$. We can use $P(x) = e^{-x^2/2}$. Proposal $q(x'|x) = N(x, \\\\sigma^2_{prop})$, a Gaussian centered at the current state $x$ with variance $\\\\sigma^2_{prop}$. Let $\\\\sigma_{prop} = 1$.\",\n          \"steps\": \"1. Initialize $X_0 = 0$.\\n2. Iteration 1:\\n   a. Propose $X^* \\\\sim N(X_0, 1^2) = N(0,1)$. Let's say $X^* = 0.5$.\\n   b. Calculate acceptance ratio: $\\\\alpha(X^*|X_0) = \\\\min\\\\left(1, \\\\frac{e^{-(0.5)^2/2} \\\\cdot N(0|0.5, 1^2)}{e^{-(0)^2/2} \\\\cdot N(0.5|0, 1^2)}\\\\right)$. Since $N(x|\\\\mu, \\\\sigma^2) = \\\\frac{1}{\\\\sqrt{2\\\\pi}\\\\sigma} e^{-(x-\\\\mu)^2/(2\\\\sigma^2)}$, and the proposal is symmetric ($q(x'|x) = q(x|x')$), the proposal terms cancel out. So $\\\\alpha(X^*|X_0) = \\\\min\\\\left(1, \\\\frac{e^{-(0.5)^2/2}}{e^{-(0)^2/2}}\\\\right) = \\\\min(1, e^{-0.125}) \\\\approx \\\\min(1, 0.8825) = 0.8825$.\\n   c. Draw $u \\\\sim U(0,1)$. If $u=0.7$, then $u \\\\le 0.8825$, so accept $X_1 = 0.5$.\\n3. Iteration 2:\\n   a. Propose $X^* \\\\sim N(X_1, 1^2) = N(0.5,1)$. Let's say $X^* = -0.2$.\\n   b. Calculate acceptance ratio: $\\\\alpha(X^*|X_1) = \\\\min\\\\left(1, \\\\frac{e^{-(-0.2)^2/2}}{e^{-(0.5)^2/2}}\\\\right) = \\\\min(1, e^{(-0.02 - (-0.125))}) = \\\\min(1, e^{0.105}) \\\\approx \\\\min(1, 1.1107) = 1$.\\n   c. Draw $u \\\\sim U(0,1)$. If $u=0.9$, then $u \\\\le 1$, so accept $X_2 = -0.2$.\\n... Continue for many iterations (e.g., 10,000). Discard first 1,000 samples (burn-in). Average the remaining 9,000 samples.\",\n          \"expected\": \"After a sufficient number of samples, the mean of the collected samples will approximate 0, and the standard deviation will approximate 1, consistent with the properties of $N(0,1)$.\"\n        }\n      ],\n      \"variants\": [\n        \"**Metropolis-Hastings (MH):** The general algorithm described above. It uses a proposal distribution $q(x'|x)$ and accepts/rejects based on the ratio of target densities and proposal densities.\",\n        \"**Gibbs Sampling:** A special case of MH where the proposal is always accepted. It works by sampling each variable from its conditional distribution given all other variables. This is efficient when conditional distributions are easy to sample from.\",\n        \"**Hamiltonian Monte Carlo (HMC) / No-U-Turn Sampler (NUTS):** Uses Hamiltonian dynamics to propose moves that are more likely to be accepted and explore the space more efficiently, especially in high dimensions. It introduces auxiliary 'momentum' variables and simulates a trajectory on an augmented state space.\",\n        \"**Random Walk Metropolis:** A specific MH variant where $q(x'|x)$ is symmetric, often a Gaussian centered at $x$. The proposal ratio $q(x_t|x^*)/q(x^*|x_t)$ simplifies to 1.\",\n        \"**Adaptive MCMC:** Methods that adapt the proposal distribution during the burn-in phase to improve mixing and acceptance rates.\"\n      ],\n      \"limitations\": [\n        \"**Computational Cost:** Can be very slow, especially for high-dimensional problems or when the target distribution is complex, requiring many iterations to converge and collect enough effective samples.\",\n        \"**Convergence Diagnostics:** Determining when a Markov chain has converged to its stationary distribution is non-trivial and often relies on heuristic diagnostics (e.g., Gelman-Rubin, trace plots).\",\n        \"**Autocorrelation:** Samples from MCMC are inherently correlated. High autocorrelation reduces the effective sample size, requiring more total samples.\",\n        \"**Tuning:** MCMC algorithms often require careful tuning of hyperparameters (e.g., proposal variance) to achieve good performance, which can be problem-specific and time-consuming.\",\n        \"**Scalability:** Can struggle with very large datasets or extremely high-dimensional parameter spaces.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Markov Chain Monte Carlo in Practice\",\n          \"authors\": \"W. R. Gilks, S. Richardson, D. J. Spiegelhalter\",\n          \"year\": 1996,\n          \"doi\": \"10.1201/9781420049722\",\n          \"url\": \"https://www.taylorfrancis.com/books/9781420049722\"\n        },\n        {\n          \"title\": \"An Introduction to MCMC for Machine Learning\",\n          \"authors\": \"C. Andrieu, N. de Freitas, A. Doucet, M. I. Jordan\",\n          \"year\": 2003,\n          \"doi\": \"10.1023/A:1020281327116\",\n          \"url\": \"https://link.springer.com/article/10.1023/A:1020281327116\"\n        }\n      ],\n      \"dependencies\": [\n        \"Probability Theory\",\n        \"Stochastic Processes (Markov Chains)\",\n        \"Numerical Integration (implicitly, as MCMC approximates integrals)\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Developing more robust and automated convergence diagnostics for complex models.\",\n        \"Designing adaptive MCMC schemes that are universally efficient across a wider range of target distributions.\",\n        \"Improving the scalability of MCMC for extremely high-dimensional problems and big data settings.\"\n      ]\n    },\n    {\n      \"slot_id\": \"QR11\",\n      \"formula_name\": \"Variational Inference Engine\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\mathcal{L}(q) = E_q[\\\\log p(x, z)] - E_q[\\\\log q(z)] = \\\\log p(x) - D_{KL}(q(z) || p(z|x))\",\n      \"derivation_latex\": \"Variational Inference (VI) aims to approximate a complex posterior distribution $p(z|x)$ with a simpler, tractable distribution $q(z)$. The core idea is to minimize the Kullback-Leibler (KL) divergence between $q(z)$ and $p(z|x)$.\\n\\n$D_{KL}(q(z) || p(z|x)) = E_q\\\\left[\\\\log \\\\frac{q(z)}{p(z|x)}\\\\right] = E_q[\\\\log q(z)] - E_q[\\\\log p(z|x)]$\\n\\nWe know that $p(z|x) = \\\\frac{p(x,z)}{p(x)}$, so $\\\\log p(z|x) = \\\\log p(x,z) - \\\\log p(x)$.\\n\\nSubstituting this into the KL divergence equation:\\n\\n$D_{KL}(q(z) || p(z|x)) = E_q[\\\\log q(z)] - E_q[\\\\log p(x,z) - \\\\log p(x)]$\\n\\n$D_{KL}(q(z) || p(z|x)) = E_q[\\\\log q(z)] - E_q[\\\\log p(x,z)] + E_q[\\\\log p(x)]$\\n\\nSince $p(x)$ is independent of $z$, $E_q[\\\\log p(x)] = \\\\log p(x)$.\\n\\nRearranging the terms, we get:\\n\\n$\\\\log p(x) = E_q[\\\\log p(x,z)] - E_q[\\\\log q(z)] + D_{KL}(q(z) || p(z|x))$\\n\\nThe term $E_q[\\\\log p(x,z)] - E_q[\\\\log q(z)]$ is defined as the Evidence Lower Bound (ELBO), denoted by $\\\\mathcal{L}(q)$.\\n\\nSo, $\\\\log p(x) = \\\\mathcal{L}(q) + D_{KL}(q(z) || p(z|x))$.\\n\\nSince $D_{KL}(q(z) || p(z|x)) \\\\ge 0$, it follows that $\\\\log p(x) \\\\ge \\\\mathcal{L}(q)$. Maximizing the ELBO with respect to $q(z)$ is equivalent to minimizing the KL divergence between $q(z)$ and $p(z|x)$, thus making $q(z)$ a good approximation of the true posterior. The ELBO can be rewritten as:\\n\\n$\\\\mathcal{L}(q) = E_q[\\\\log p(x|z)] + E_q[\\\\log p(z)] - E_q[\\\\log q(z)]$\\n\\nThis form highlights the trade-off: the first two terms encourage $q(z)$ to explain the data and be close to the prior, while the last term (negative entropy of $q(z)$) encourages $q(z)$ to be broad and cover the posterior mass. Minimizing $D_{KL}(q(z) || p(z|x))$ is a 'left-seeking' KL, meaning $q(z)$ tends to place its mass where $p(z|x)$ has high mass, but can underestimate the variance of $p(z|x)$ and miss modes.\"\n      ],\n      \"variables\": [\n        {\n          \"name\": \"$x$\",\n          \"meaning\": \"Observed data.\",\n          \"unit\": \"Dimensionless (can be a vector of real numbers)\"\n        },\n        {\n          \"name\": \"$z$\",\n          \"meaning\": \"Latent variables or parameters.\",\n          \"unit\": \"Dimensionless (can be a vector of real numbers)\"\n        },\n        {\n          \"name\": \"$p(x,z)$\",\n          \"meaning\": \"Joint probability distribution of observed data and latent variables.\",\n          \"unit\": \"Dimensionless\"\n        },\n        {\n          \"name\": \"$p(z|x)$\",\n          \"meaning\": \"True posterior distribution of latent variables given observed data.\",\n          \"unit\": \"Dimensionless\"\n        },\n        {\n          \"name\": \"$q(z)$\",\n          \"meaning\": \"Variational approximation to the posterior distribution.\",\n          \"unit\": \"Dimensionless\"\n        },\n        {\n          \"name\": \"$p(x)$\",\n          \"meaning\": \"Marginal likelihood or evidence.\",\n          \"unit\": \"Dimensionless\"\n        },\n        {\n          \"name\": \"$D_{KL}(q(z) || p(z|x))$\",\n          \"meaning\": \"Kullback-Leibler divergence from $q(z)$ to $p(z|x)$.\",\n          \"unit\": \"Dimensionless (nats or bits)\"\n        },\n        {\n          \"name\": \"$\\\\mathcal{L}(q)$\",\n          \"meaning\": \"Evidence Lower Bound (ELBO).\",\n          \"unit\": \"Dimensionless\"\n        },\n        {\n          \"name\": \"$E_q[\\\\cdot]$\",\n          \"meaning\": \"Expectation with respect to the variational distribution $q(z)$.\",\n          \"unit\": \"Dimensionless\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"Family of $q(z)$\",\n          \"role\": \"Hyperparameter, choice of the functional form for the variational distribution (e.g., mean-field, full-covariance Gaussian, normalizing flows).\",\n          \"typical_range\": \"Mean-field (factorized) Gaussian is common for simplicity. More complex families offer better approximation but higher computational cost.\"\n        },\n        {\n          \"name\": \"Optimization algorithm parameters\",\n          \"role\": \"Hyperparameters for the optimizer (e.g., learning rate for Adam, number of iterations).\",\n          \"typical_range\": \"Learning rates typically $10^{-3}$ to $10^{-5}$. Iterations can range from hundreds to thousands.\"\n        },\n        {\n          \"name\": \"Number of Monte Carlo samples\",\n          \"role\": \"Hyperparameter, used to estimate expectations $E_q[\\\\cdot]$ when they are intractable.\",\n          \"typical_range\": \"1 (reparameterization trick) to hundreds.\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"The true posterior $p(z|x)$ exists and is well-defined.\",\n        \"The chosen variational family $q(z)$ is flexible enough to capture the essential features of the true posterior, or at least a reasonable approximation.\",\n        \"The expectations required for the ELBO can be computed or accurately estimated (e.g., via Monte Carlo sampling or reparameterization trick).\",\n        \"The optimization algorithm converges to a local optimum of the ELBO.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Define the probabilistic model: Specify the joint distribution $p(x,z) = p(x|z)p(z)$.\",\n        \"2. Choose a variational family: Select a tractable distribution $q(z; \\\\lambda)$ parameterized by $\\\\lambda$ (e.g., a mean-field Gaussian $q(z) = \\\\prod_j q(z_j)$).\",\n        \"3. Formulate the ELBO: Write down the expression for $\\\\mathcal{L}(\\\\lambda) = E_{q(z;\\\\lambda)}[\\\\log p(x,z)] - E_{q(z;\\\\lambda)}[\\\\log q(z;\\\\lambda)]$.\",\n        \"4. Compute gradients: Derive the gradients of the ELBO with respect to the variational parameters $\\\\lambda$. This often involves using the reparameterization trick or score function estimator to handle expectations.\",\n        \"5. Optimize the ELBO: Use an iterative optimization algorithm (e.g., stochastic gradient ascent) to maximize $\\\\mathcal{L}(\\\\lambda)$ with respect to $\\\\lambda$. Update $\\\\lambda$ in the direction of the gradient.\",\n        \"6. Iterate: Repeat step 4 and 5 until convergence (e.g., when the change in ELBO or parameters falls below a threshold).\",\n        \"7. Approximate posterior: The resulting $q(z; \\\\lambda^*)$ with the optimized parameters $\\\\lambda^*$ serves as the approximation to the true posterior $p(z|x)$.\"\n      ],\n      \"required_data\": [\n        \"A function that evaluates the log-likelihood $\\\\log p(x|z)$ for given data $x$ and latent variables $z$.\",\n        \"A function that evaluates the log-prior $\\\\log p(z)$ for given latent variables $z$.\",\n        \"A function that evaluates the log-variational distribution $\\\\log q(z; \\\\lambda)$ for given latent variables $z$ and variational parameters $\\\\lambda$.\",\n        \"A method to sample from $q(z; \\\\lambda)$ or compute its expectations (e.g., reparameterization trick).\"\n      ],\n      \"applicability_conditions\": [\n        \"The joint probability $p(x,z)$ can be specified.\",\n        \"A suitable variational family $q(z)$ can be chosen that allows for tractable computation of the ELBO and its gradients.\",\n        \"The model is complex enough that exact inference (e.g., computing $p(x)$ or $p(z|x)$ directly) is intractable.\",\n        \"Computational resources allow for iterative optimization of the ELBO.\"\n      ],\n      \"edge_cases\": [\n        \"**Poor variational family:** If $q(z)$ is too simple (e.g., mean-field for a highly correlated posterior), it may provide a very poor approximation, underestimating variance and missing modes.\",\n        \"**Local optima:** The ELBO is generally non-convex, so optimization can get stuck in local optima, leading to suboptimal approximations.\",\n        \"**Gradient estimation variance:** When using Monte Carlo estimates for gradients (e.g., score function estimator), high variance can hinder convergence. The reparameterization trick helps reduce this.\",\n        \"**Numerical stability:** Log-probabilities can lead to numerical underflow/overflow, requiring careful implementation (e.g., log-sum-exp trick).\",\n        \"**Model misspecification:** If the underlying probabilistic model $p(x,z)$ is a poor fit for the data, even a perfect inference engine will yield poor results.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Approximate the posterior of a Bayesian linear regression model: $y = w^T x + \\\\epsilon$, where $\\\\epsilon \\\\sim N(0, \\\\sigma^2)$, $w \\\\sim N(0, I)$. We want to find $p(w|x,y)$. Let's assume a mean-field Gaussian approximation for $q(w) = N(w|\\\\mu, \\\\text{diag}(\\\\sigma^2_{diag}))$. The variational parameters are $\\\\lambda = (\\\\mu, \\\\sigma^2_{diag})$.\",\n          \"steps\": \"1. **Model:** $p(y|x,w) = N(y|w^T x, \\\\sigma^2)$, $p(w) = N(w|0, I)$. Joint $p(y,w|x) = p(y|x,w)p(w)$.\\n2. **Variational Family:** $q(w) = N(w|\\\\mu, \\\\text{diag}(\\\\sigma^2_{diag}))$.\\n3. **ELBO:** $\\\\mathcal{L}(\\\\mu, \\\\sigma^2_{diag}) = E_q[\\\\log p(y|x,w)] + E_q[\\\\log p(w)] - E_q[\\\\log q(w)]$.\\n   - $E_q[\\\\log p(y|x,w)]$ involves expectation of a quadratic form of $w$. For $N(y|w^T x, \\\\sigma^2)$, this is $-\\\\frac{1}{2\\\\sigma^2} E_q[(y - w^T x)^2] - \\\\frac{1}{2}\\\\log(2\\\\pi\\\\sigma^2)$.\\n   - $E_q[\\\\log p(w)]$ is $E_q[-\\\\frac{1}{2}w^T w - \\\\frac{D}{2}\\\\log(2\\\\pi)]$.\\n   - $E_q[\\\\log q(w)]$ is $-\\\\frac{D}{2}\\\\log(2\\\\pi) - \\\\frac{1}{2}\\\\sum_j \\\\log(\\\\sigma^2_{diag,j}) - \\\\frac{1}{2}E_q[(w-\\\\mu)^T \\\\text{diag}(\\\\sigma^2_{diag})^{-1} (w-\\\\mu)]$.\\n   These expectations can be computed analytically or estimated using the reparameterization trick (sample $w = \\\\mu + \\\\text{diag}(\\\\sigma_{diag})^{1/2} \\\\epsilon$ where $\\\\epsilon \\\\sim N(0,I)$).\\n4. **Gradients:** Compute $\\\\nabla_{\\\\mu} \\\\mathcal{L}$ and $\\\\nabla_{\\\\sigma^2_{diag}} \\\\mathcal{L}$.\\n5. **Optimization:** Use an optimizer (e.g., Adam) to update $\\\\mu$ and $\\\\sigma^2_{diag}$ iteratively to maximize $\\\\mathcal{L}$.\\n   - For example, if $x = [1, 2]$, $y = 3$, $\\\\sigma^2 = 0.1$. Initial $\\\\mu = [0,0]$, $\\\\sigma^2_{diag} = [1,1]$.\\n   - In each step, sample $w$ from $q(w)$, compute the ELBO and its gradients, and update $\\\\mu, \\\\sigma^2_{diag}$.\",\n          \"expected\": \"After convergence, the variational parameters $\\\\mu$ and $\\\\sigma^2_{diag}$ will define a Gaussian distribution $q(w)$ that approximates the true posterior $p(w|x,y)$. The mean $\\\\mu$ will be close to the maximum a posteriori (MAP) estimate of $w$, and $\\\\sigma^2_{diag}$ will reflect the uncertainty in $w$ (though potentially underestimated due to the mean-field assumption).\"\n        }\n      ],\n      \"variants\": [\n        \"**Mean-Field Variational Inference (MFVI):** Assumes $q(z) = \\\\prod_j q(z_j)$, meaning latent variables are independent in the approximate posterior. Simplifies calculations but can be a poor approximation for correlated posteriors.\",\n        \"**Automatic Differentiation Variational Inference (ADVI):** Uses automatic differentiation to compute gradients of the ELBO, making VI applicable to a wide range of models without manual gradient derivation.\",\n        \"**Stochastic Variational Inference (SVI):** Extends VI to large datasets by using mini-batches of data to estimate gradients, making it scalable.\",\n        \"**Black Box Variational Inference (BBVI):** General framework for VI that only requires the ability to evaluate the log-joint density and sample from the variational distribution.\",\n        \"**Normalizing Flows:** A more flexible family of variational distributions that can approximate complex, multimodal posteriors by transforming a simple base distribution through a series of invertible transformations.\",\n        \"**Amortized Variational Inference:** Uses an inference network (e.g., a neural network) to directly map observed data $x$ to the variational parameters $\\\\lambda$, allowing for fast inference on new data after training.\"\n      ],\n      \"limitations\": [\n        \"**Approximation Quality:** The quality of the approximation is limited by the chosen variational family. Simple families (e.g., mean-field) can severely underestimate posterior variance and miss modes.\",\n        \"**Local Optima:** Optimization of the ELBO is often non-convex, leading to convergence to local optima rather than the global optimum.\",\n        \"**Bias:** VI provides a biased estimate of the marginal likelihood $p(x)$ (the ELBO is a lower bound).\",\n        \"**Computational Cost:** While often faster than MCMC for large datasets, VI can still be computationally intensive, especially with complex variational families or when Monte Carlo estimates require many samples.\",\n        \"**Sensitivity to Initialization:** The optimization process can be sensitive to the initial values of variational parameters.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"Variational Inference: A Review for Statisticians\",\n          \"authors\": \"D. M. Blei, A. Kucukelbir, J. D. McAuliffe\",\n          \"year\": 2017,\n          \"doi\": \"10.1080/01621459.2017.1366893\",\n          \"url\": \"https://www.tandfonline.com/doi/full/10.1080/01621459.2017.1366893\"\n        },\n        {\n          \"title\": \"Auto-Encoding Variational Bayes\",\n          \"authors\": \"D. P. Kingma, M. Welling\",\n          \"year\": 2014,\n          \"doi\": \"10.48550/arXiv.1312.6114\",\n          \"url\": \"https://arxiv.org/abs/1312.6114\"\n        }\n      ],\n      \"dependencies\": [\n        \"Probability Theory\",\n        \"Calculus (for gradients)\",\n        \"Optimization Theory (e.g., gradient descent, Adam)\",\n        \"Monte Carlo Methods (for expectation estimation)\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Developing more expressive and flexible variational families that are still computationally tractable.\",\n        \"Improving the robustness of VI to local optima and initialization.\",\n        \"Combining the strengths of MCMC (asymptotic exactness) and VI (speed, scalability) into hybrid methods.\",\n        \"Extending VI to models with discrete latent variables more effectively.\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "QR10",
+        "formula_name": "MCMC Laboratory",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\pi(x) = \\frac{1}{Z} P(x)",
+        "derivation_latex": "Markov Chain Monte Carlo (MCMC) methods are a class of algorithms for sampling from a probability distribution. The core idea is to construct a Markov chain whose stationary distribution is the target distribution $\\pi(x)$. A Markov chain is a sequence of random variables $X_0, X_1, X_2, \\dots$ such that the probability of moving to the next state depends only on the current state, i.e., $P(X_{t+1}=x' | X_t=x, X_{t-1}=x_{t-1}, \\dots) = P(X_{t+1}=x' | X_t=x)$. The transition probabilities are denoted by $T(x'|x)$.\n\nFor a Markov chain to converge to a unique stationary distribution $\\pi(x)$, it must be irreducible (any state can be reached from any other state) and aperiodic (the chain does not get trapped in cycles). A sufficient condition for $\\pi(x)$ to be the stationary distribution is the detailed balance condition:\n\n$\\pi(x) T(x'|x) = \\pi(x') T(x|x')$ for all $x, x'$.\n\nSumming over $x$ on both sides:\n\n$\\sum_x \\pi(x) T(x'|x) = \\sum_x \\pi(x') T(x|x')$ \n\nThe right side simplifies to $\\pi(x') \\sum_x T(x|x') = \\pi(x')$, since $\\sum_x T(x|x')$ is the sum of probabilities of transitioning from $x'$ to any state $x$, which must be 1. Thus, we get:\n\n$\\sum_x \\pi(x) T(x'|x) = \\pi(x')$\n\nThis is the definition of a stationary distribution. MCMC algorithms like Metropolis-Hastings or Gibbs sampling construct $T(x'|x)$ such that detailed balance is satisfied, even when $\\pi(x)$ is known only up to a normalizing constant $Z$. If we have $P(x)$ such that $\\pi(x) = P(x)/Z$, we can still construct valid transitions.",
+        "variables": [
+          {
+            "name": "$x$",
+            "meaning": "State of the Markov chain, representing a sample from the target distribution.",
+            "unit": "Dimensionless (can be a vector of real numbers)"
+          },
+          {
+            "name": "$\\pi(x)$",
+            "meaning": "Target probability distribution (posterior distribution in Bayesian inference).",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$P(x)$",
+            "meaning": "Unnormalized probability density function proportional to $\\pi(x)$.",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$Z$",
+            "meaning": "Normalizing constant (partition function).",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$T(x'|x)$",
+            "meaning": "Transition probability from state $x$ to state $x'$.",
+            "unit": "Dimensionless"
+          }
+        ],
+        "statistical_assumptions": [
+          "The target distribution $\\pi(x)$ is known up to a normalizing constant.",
+          "The Markov chain constructed is irreducible and aperiodic, ensuring convergence to a unique stationary distribution.",
+          "The chain has reached its stationary distribution after the burn-in period.",
+          "Samples drawn are approximately independent and identically distributed (i.i.d.) after sufficient thinning and burn-in, representing the target distribution."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Initialize the state $X_0$ randomly or with a sensible starting value.",
+          "2. For $t = 0, 1, \\dots, N-1$ (where $N$ is the total number of iterations):",
+          "   a. Propose a candidate state $X^*$ from a proposal distribution $q(X^*|X_t)$.",
+          "   b. Calculate the acceptance probability $\\alpha(X^*|X_t)$. For Metropolis-Hastings, this is $\\min\\left(1, \\frac{\\pi(X^*) q(X_t|X^*)}{P(X_t) q(X^*|X_t)}\\right)$. If $\\pi(x)$ is known only up to a constant, the constant cancels out.",
+          "   c. Generate a random number $u \\sim U(0,1)$.",
+          "   d. If $u \\le \\alpha(X^*|X_t)$, set $X_{t+1} = X^*$. Otherwise, set $X_{t+1} = X_t$.",
+          "3. Discard the first $N_{burnin}$ samples (burn-in period).",
+          "4. Keep samples at regular intervals (thinning) if autocorrelation is high, e.g., keep $X_{N_{burnin}}, X_{N_{burnin}+k}, X_{N_{burnin}+2k}, \\dots$ for thinning interval $k$.",
+          "5. The remaining samples are an approximation of the target distribution $\\pi(x)$."
+        ],
+        "required_data": [
+          "A function that evaluates the unnormalized probability density $P(x)$ of the target distribution for any given state $x$.",
+          "A function that samples from a proposal distribution $q(x'|x)$ and evaluates its density $q(x'|x)$."
+        ],
+        "applicability_conditions": [
+          "The target distribution $\\pi(x)$ is complex, high-dimensional, or analytically intractable to normalize or sample directly.",
+          "The unnormalized density $P(x)$ can be evaluated point-wise.",
+          "A suitable proposal distribution $q(x'|x)$ can be defined that allows for efficient exploration of the state space."
+        ],
+        "edge_cases": [
+          "**Poor mixing:** If the proposal distribution is too narrow, the chain may get stuck in local modes. If too wide, acceptance rates can be very low, leading to slow exploration.",
+          "**High dimensionality:** MCMC can struggle in very high-dimensional spaces due to the 'curse of dimensionality', where it becomes difficult to propose moves that are accepted and explore the space efficiently.",
+          "**Multimodal distributions:** If the target distribution has multiple separated modes, the chain might not transition between them, leading to samples from only one mode.",
+          "**Pathological geometries:** Distributions with narrow ridges or funnel-like shapes can cause MCMC to explore very slowly.",
+          "**Non-convergence:** Insufficient burn-in or a poorly designed chain may not converge to the true stationary distribution."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Estimate the mean of a standard normal distribution $N(0,1)$ using Metropolis-Hastings. Target $\\pi(x) = \\frac{1}{\\sqrt{2\\pi}} e^{-x^2/2}$. We can use $P(x) = e^{-x^2/2}$. Proposal $q(x'|x) = N(x, \\sigma^2_{prop})$, a Gaussian centered at the current state $x$ with variance $\\sigma^2_{prop}$. Let $\\sigma_{prop} = 1$.",
+            "steps": "1. Initialize $X_0 = 0$.\n2. Iteration 1:\n   a. Propose $X^* \\sim N(X_0, 1^2) = N(0,1)$. Let's say $X^* = 0.5$.\n   b. Calculate acceptance ratio: $\\alpha(X^*|X_0) = \\min\\left(1, \\frac{e^{-(0.5)^2/2} \\cdot N(0|0.5, 1^2)}{e^{-(0)^2/2} \\cdot N(0.5|0, 1^2)}\\right)$. Since $N(x|\\mu, \\sigma^2) = \\frac{1}{\\sqrt{2\\pi}\\sigma} e^{-(x-\\mu)^2/(2\\sigma^2)}$, and the proposal is symmetric ($q(x'|x) = q(x|x')$), the proposal terms cancel out. So $\\alpha(X^*|X_0) = \\min\\left(1, \\frac{e^{-(0.5)^2/2}}{e^{-(0)^2/2}}\\right) = \\min(1, e^{-0.125}) \\approx \\min(1, 0.8825) = 0.8825$.\n   c. Draw $u \\sim U(0,1)$. If $u=0.7$, then $u \\le 0.8825$, so accept $X_1 = 0.5$.\n3. Iteration 2:\n   a. Propose $X^* \\sim N(X_1, 1^2) = N(0.5,1)$. Let's say $X^* = -0.2$.\n   b. Calculate acceptance ratio: $\\alpha(X^*|X_1) = \\min\\left(1, \\frac{e^{-(-0.2)^2/2}}{e^{-(0.5)^2/2}}\\right) = \\min(1, e^{(-0.02 - (-0.125))}) = \\min(1, e^{0.105}) \\approx \\min(1, 1.1107) = 1$.\n   c. Draw $u \\sim U(0,1)$. If $u=0.9$, then $u \\le 1$, so accept $X_2 = -0.2$.\n... Continue for many iterations (e.g., 10,000). Discard first 1,000 samples (burn-in). Average the remaining 9,000 samples.",
+            "expected": "After a sufficient number of samples, the mean of the collected samples will approximate 0, and the standard deviation will approximate 1, consistent with the properties of $N(0,1)$."
+          }
+        ],
+        "variants": [
+          "**Metropolis-Hastings (MH):** The general algorithm described above. It uses a proposal distribution $q(x'|x)$ and accepts/rejects based on the ratio of target densities and proposal densities.",
+          "**Gibbs Sampling:** A special case of MH where the proposal is always accepted. It works by sampling each variable from its conditional distribution given all other variables. This is efficient when conditional distributions are easy to sample from.",
+          "**Hamiltonian Monte Carlo (HMC) / No-U-Turn Sampler (NUTS):** Uses Hamiltonian dynamics to propose moves that are more likely to be accepted and explore the space more efficiently, especially in high dimensions. It introduces auxiliary 'momentum' variables and simulates a trajectory on an augmented state space.",
+          "**Random Walk Metropolis:** A specific MH variant where $q(x'|x)$ is symmetric, often a Gaussian centered at $x$. The proposal ratio $q(x_t|x^*)/q(x^*|x_t)$ simplifies to 1.",
+          "**Adaptive MCMC:** Methods that adapt the proposal distribution during the burn-in phase to improve mixing and acceptance rates."
+        ],
+        "limitations": [
+          "**Computational Cost:** Can be very slow, especially for high-dimensional problems or when the target distribution is complex, requiring many iterations to converge and collect enough effective samples.",
+          "**Convergence Diagnostics:** Determining when a Markov chain has converged to its stationary distribution is non-trivial and often relies on heuristic diagnostics (e.g., Gelman-Rubin, trace plots).",
+          "**Autocorrelation:** Samples from MCMC are inherently correlated. High autocorrelation reduces the effective sample size, requiring more total samples.",
+          "**Tuning:** MCMC algorithms often require careful tuning of hyperparameters (e.g., proposal variance) to achieve good performance, which can be problem-specific and time-consuming.",
+          "**Scalability:** Can struggle with very large datasets or extremely high-dimensional parameter spaces."
+        ],
+        "sources": [
+          "title",
+          "Markov Chain Monte Carlo in Practice",
+          "authors",
+          "W. R. Gilks, S. Richardson, D. J. Spiegelhalter",
+          "year",
+          "doi",
+          "10.1201/9781420049722",
+          "url",
+          "https://www.taylorfrancis.com/books/9781420049722",
+          "title",
+          "An Introduction to MCMC for Machine Learning",
+          "authors",
+          "C. Andrieu, N. de Freitas, A. Doucet, M. I. Jordan",
+          "year",
+          "doi",
+          "10.1023/A:1020281327116",
+          "url",
+          "https://link.springer.com/article/10.1023/A:1020281327116"
+        ],
+        "dependencies": [
+          "Probability Theory",
+          "Stochastic Processes (Markov Chains)",
+          "Numerical Integration (implicitly, as MCMC approximates integrals)"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Developing more robust and automated convergence diagnostics for complex models.",
+          "Designing adaptive MCMC schemes that are universally efficient across a wider range of target distributions.",
+          "Improving the scalability of MCMC for extremely high-dimensional problems and big data settings."
+        ]
+      },
+      {
+        "slot_id": "QR11",
+        "formula_name": "Variational Inference Engine",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\mathcal{L}(q) = E_q[\\log p(x, z)] - E_q[\\log q(z)] = \\log p(x) - D_{KL}(q(z) || p(z|x))",
+        "derivation_latex": "Variational Inference (VI) aims to approximate a complex posterior distribution $p(z|x)$ with a simpler, tractable distribution $q(z)$. The core idea is to minimize the Kullback-Leibler (KL) divergence between $q(z)$ and $p(z|x)$.\n\n$D_{KL}(q(z) || p(z|x)) = E_q\\left[\\log \\frac{q(z)}{p(z|x)}\\right] = E_q[\\log q(z)] - E_q[\\log p(z|x)]$\n\nWe know that $p(z|x) = \\frac{p(x,z)}{p(x)}$, so $\\log p(z|x) = \\log p(x,z) - \\log p(x)$.\n\nSubstituting this into the KL divergence equation:\n\n$D_{KL}(q(z) || p(z|x)) = E_q[\\log q(z)] - E_q[\\log p(x,z) - \\log p(x)]$\n\n$D_{KL}(q(z) || p(z|x)) = E_q[\\log q(z)] - E_q[\\log p(x,z)] + E_q[\\log p(x)]$\n\nSince $p(x)$ is independent of $z$, $E_q[\\log p(x)] = \\log p(x)$.\n\nRearranging the terms, we get:\n\n$\\log p(x) = E_q[\\log p(x,z)] - E_q[\\log q(z)] + D_{KL}(q(z) || p(z|x))$\n\nThe term $E_q[\\log p(x,z)] - E_q[\\log q(z)]$ is defined as the Evidence Lower Bound (ELBO), denoted by $\\mathcal{L}(q)$.\n\nSo, $\\log p(x) = \\mathcal{L}(q) + D_{KL}(q(z) || p(z|x))$.\n\nSince $D_{KL}(q(z) || p(z|x)) \\ge 0$, it follows that $\\log p(x) \\ge \\mathcal{L}(q)$. Maximizing the ELBO with respect to $q(z)$ is equivalent to minimizing the KL divergence between $q(z)$ and $p(z|x)$, thus making $q(z)$ a good approximation of the true posterior. The ELBO can be rewritten as:\n\n$\\mathcal{L}(q) = E_q[\\log p(x|z)] + E_q[\\log p(z)] - E_q[\\log q(z)]$\n\nThis form highlights the trade-off: the first two terms encourage $q(z)$ to explain the data and be close to the prior, while the last term (negative entropy of $q(z)$) encourages $q(z)$ to be broad and cover the posterior mass. Minimizing $D_{KL}(q(z) || p(z|x))$ is a 'left-seeking' KL, meaning $q(z)$ tends to place its mass where $p(z|x)$ has high mass, but can underestimate the variance of $p(z|x)$ and miss modes.",
+        "variables": [
+          {
+            "name": "$x$",
+            "meaning": "Observed data.",
+            "unit": "Dimensionless (can be a vector of real numbers)"
+          },
+          {
+            "name": "$z$",
+            "meaning": "Latent variables or parameters.",
+            "unit": "Dimensionless (can be a vector of real numbers)"
+          },
+          {
+            "name": "$p(x,z)$",
+            "meaning": "Joint probability distribution of observed data and latent variables.",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$p(z|x)$",
+            "meaning": "True posterior distribution of latent variables given observed data.",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$q(z)$",
+            "meaning": "Variational approximation to the posterior distribution.",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$p(x)$",
+            "meaning": "Marginal likelihood or evidence.",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$D_{KL}(q(z) || p(z|x))$",
+            "meaning": "Kullback-Leibler divergence from $q(z)$ to $p(z|x)$.",
+            "unit": "Dimensionless (nats or bits)"
+          },
+          {
+            "name": "$\\mathcal{L}(q)$",
+            "meaning": "Evidence Lower Bound (ELBO).",
+            "unit": "Dimensionless"
+          },
+          {
+            "name": "$E_q[\\cdot]$",
+            "meaning": "Expectation with respect to the variational distribution $q(z)$.",
+            "unit": "Dimensionless"
+          }
+        ],
+        "statistical_assumptions": [
+          "The true posterior $p(z|x)$ exists and is well-defined.",
+          "The chosen variational family $q(z)$ is flexible enough to capture the essential features of the true posterior, or at least a reasonable approximation.",
+          "The expectations required for the ELBO can be computed or accurately estimated (e.g., via Monte Carlo sampling or reparameterization trick).",
+          "The optimization algorithm converges to a local optimum of the ELBO."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Define the probabilistic model: Specify the joint distribution $p(x,z) = p(x|z)p(z)$.",
+          "2. Choose a variational family: Select a tractable distribution $q(z; \\lambda)$ parameterized by $\\lambda$ (e.g., a mean-field Gaussian $q(z) = \\prod_j q(z_j)$).",
+          "3. Formulate the ELBO: Write down the expression for $\\mathcal{L}(\\lambda) = E_{q(z;\\lambda)}[\\log p(x,z)] - E_{q(z;\\lambda)}[\\log q(z;\\lambda)]$.",
+          "4. Compute gradients: Derive the gradients of the ELBO with respect to the variational parameters $\\lambda$. This often involves using the reparameterization trick or score function estimator to handle expectations.",
+          "5. Optimize the ELBO: Use an iterative optimization algorithm (e.g., stochastic gradient ascent) to maximize $\\mathcal{L}(\\lambda)$ with respect to $\\lambda$. Update $\\lambda$ in the direction of the gradient.",
+          "6. Iterate: Repeat step 4 and 5 until convergence (e.g., when the change in ELBO or parameters falls below a threshold).",
+          "7. Approximate posterior: The resulting $q(z; \\lambda^*)$ with the optimized parameters $\\lambda^*$ serves as the approximation to the true posterior $p(z|x)$."
+        ],
+        "required_data": [
+          "A function that evaluates the log-likelihood $\\log p(x|z)$ for given data $x$ and latent variables $z$.",
+          "A function that evaluates the log-prior $\\log p(z)$ for given latent variables $z$.",
+          "A function that evaluates the log-variational distribution $\\log q(z; \\lambda)$ for given latent variables $z$ and variational parameters $\\lambda$.",
+          "A method to sample from $q(z; \\lambda)$ or compute its expectations (e.g., reparameterization trick)."
+        ],
+        "applicability_conditions": [
+          "The joint probability $p(x,z)$ can be specified.",
+          "A suitable variational family $q(z)$ can be chosen that allows for tractable computation of the ELBO and its gradients.",
+          "The model is complex enough that exact inference (e.g., computing $p(x)$ or $p(z|x)$ directly) is intractable.",
+          "Computational resources allow for iterative optimization of the ELBO."
+        ],
+        "edge_cases": [
+          "**Poor variational family:** If $q(z)$ is too simple (e.g., mean-field for a highly correlated posterior), it may provide a very poor approximation, underestimating variance and missing modes.",
+          "**Local optima:** The ELBO is generally non-convex, so optimization can get stuck in local optima, leading to suboptimal approximations.",
+          "**Gradient estimation variance:** When using Monte Carlo estimates for gradients (e.g., score function estimator), high variance can hinder convergence. The reparameterization trick helps reduce this.",
+          "**Numerical stability:** Log-probabilities can lead to numerical underflow/overflow, requiring careful implementation (e.g., log-sum-exp trick).",
+          "**Model misspecification:** If the underlying probabilistic model $p(x,z)$ is a poor fit for the data, even a perfect inference engine will yield poor results."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Approximate the posterior of a Bayesian linear regression model: $y = w^T x + \\epsilon$, where $\\epsilon \\sim N(0, \\sigma^2)$, $w \\sim N(0, I)$. We want to find $p(w|x,y)$. Let's assume a mean-field Gaussian approximation for $q(w) = N(w|\\mu, \\text{diag}(\\sigma^2_{diag}))$. The variational parameters are $\\lambda = (\\mu, \\sigma^2_{diag})$.",
+            "steps": "1. **Model:** $p(y|x,w) = N(y|w^T x, \\sigma^2)$, $p(w) = N(w|0, I)$. Joint $p(y,w|x) = p(y|x,w)p(w)$.\n2. **Variational Family:** $q(w) = N(w|\\mu, \\text{diag}(\\sigma^2_{diag}))$.\n3. **ELBO:** $\\mathcal{L}(\\mu, \\sigma^2_{diag}) = E_q[\\log p(y|x,w)] + E_q[\\log p(w)] - E_q[\\log q(w)]$.\n   - $E_q[\\log p(y|x,w)]$ involves expectation of a quadratic form of $w$. For $N(y|w^T x, \\sigma^2)$, this is $-\\frac{1}{2\\sigma^2} E_q[(y - w^T x)^2] - \\frac{1}{2}\\log(2\\pi\\sigma^2)$.\n   - $E_q[\\log p(w)]$ is $E_q[-\\frac{1}{2}w^T w - \\frac{D}{2}\\log(2\\pi)]$.\n   - $E_q[\\log q(w)]$ is $-\\frac{D}{2}\\log(2\\pi) - \\frac{1}{2}\\sum_j \\log(\\sigma^2_{diag,j}) - \\frac{1}{2}E_q[(w-\\mu)^T \\text{diag}(\\sigma^2_{diag})^{-1} (w-\\mu)]$.\n   These expectations can be computed analytically or estimated using the reparameterization trick (sample $w = \\mu + \\text{diag}(\\sigma_{diag})^{1/2} \\epsilon$ where $\\epsilon \\sim N(0,I)$).\n4. **Gradients:** Compute $\\nabla_{\\mu} \\mathcal{L}$ and $\\nabla_{\\sigma^2_{diag}} \\mathcal{L}$.\n5. **Optimization:** Use an optimizer (e.g., Adam) to update $\\mu$ and $\\sigma^2_{diag}$ iteratively to maximize $\\mathcal{L}$.\n   - For example, if $x = [1, 2]$, $y = 3$, $\\sigma^2 = 0.1$. Initial $\\mu = [0,0]$, $\\sigma^2_{diag} = [1,1]$.\n   - In each step, sample $w$ from $q(w)$, compute the ELBO and its gradients, and update $\\mu, \\sigma^2_{diag}$.",
+            "expected": "After convergence, the variational parameters $\\mu$ and $\\sigma^2_{diag}$ will define a Gaussian distribution $q(w)$ that approximates the true posterior $p(w|x,y)$. The mean $\\mu$ will be close to the maximum a posteriori (MAP) estimate of $w$, and $\\sigma^2_{diag}$ will reflect the uncertainty in $w$ (though potentially underestimated due to the mean-field assumption)."
+          }
+        ],
+        "variants": [
+          "**Mean-Field Variational Inference (MFVI):** Assumes $q(z) = \\prod_j q(z_j)$, meaning latent variables are independent in the approximate posterior. Simplifies calculations but can be a poor approximation for correlated posteriors.",
+          "**Automatic Differentiation Variational Inference (ADVI):** Uses automatic differentiation to compute gradients of the ELBO, making VI applicable to a wide range of models without manual gradient derivation.",
+          "**Stochastic Variational Inference (SVI):** Extends VI to large datasets by using mini-batches of data to estimate gradients, making it scalable.",
+          "**Black Box Variational Inference (BBVI):** General framework for VI that only requires the ability to evaluate the log-joint density and sample from the variational distribution.",
+          "**Normalizing Flows:** A more flexible family of variational distributions that can approximate complex, multimodal posteriors by transforming a simple base distribution through a series of invertible transformations.",
+          "**Amortized Variational Inference:** Uses an inference network (e.g., a neural network) to directly map observed data $x$ to the variational parameters $\\lambda$, allowing for fast inference on new data after training."
+        ],
+        "limitations": [
+          "**Approximation Quality:** The quality of the approximation is limited by the chosen variational family. Simple families (e.g., mean-field) can severely underestimate posterior variance and miss modes.",
+          "**Local Optima:** Optimization of the ELBO is often non-convex, leading to convergence to local optima rather than the global optimum.",
+          "**Bias:** VI provides a biased estimate of the marginal likelihood $p(x)$ (the ELBO is a lower bound).",
+          "**Computational Cost:** While often faster than MCMC for large datasets, VI can still be computationally intensive, especially with complex variational families or when Monte Carlo estimates require many samples.",
+          "**Sensitivity to Initialization:** The optimization process can be sensitive to the initial values of variational parameters."
+        ],
+        "sources": [
+          "title",
+          "Variational Inference: A Review for Statisticians",
+          "authors",
+          "D. M. Blei, A. Kucukelbir, J. D. McAuliffe",
+          "year",
+          "doi",
+          "10.1080/01621459.2017.1366893",
+          "url",
+          "https://www.tandfonline.com/doi/full/10.1080/01621459.2017.1366893",
+          "title",
+          "Auto-Encoding Variational Bayes",
+          "authors",
+          "D. P. Kingma, M. Welling",
+          "year",
+          "doi",
+          "10.48550/arXiv.1312.6114",
+          "url",
+          "https://arxiv.org/abs/1312.6114"
+        ],
+        "dependencies": [
+          "Probability Theory",
+          "Calculus (for gradients)",
+          "Optimization Theory (e.g., gradient descent, Adam)",
+          "Monte Carlo Methods (for expectation estimation)"
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Developing more expressive and flexible variational families that are still computationally tractable.",
+          "Improving the robustness of VI to local optima and initialization.",
+          "Combining the strengths of MCMC (asymptotic exactness) and VI (speed, scalability) into hybrid methods.",
+          "Extending VI to models with discrete latent variables more effectively."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063576-DT7IMfSJ6QB3nyZeetze",
+    "provider_usage": {
+      "prompt_tokens": 1126,
+      "completion_tokens": 7593,
+      "total_tokens": 8719,
+      "cost": 0.0193203,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0193203,
+        "upstream_inference_prompt_cost": 0.0003378,
+        "upstream_inference_completions_cost": 0.0189825
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1126,
+    "output": 7593,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01932030",
+  "cache_fingerprint": "084c0864e9a03d43fd5947072c70adfbaa8d2ee3f3bf24fb314d8034a2a0a35f",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

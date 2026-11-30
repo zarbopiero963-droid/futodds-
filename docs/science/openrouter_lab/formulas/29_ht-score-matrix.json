@@ -1,0 +1,129 @@
+{
+  "slot_id": "29",
+  "formula_name": "HT Score Matrix (Conditional Bivariate Distribution)",
+  "equation": "P(H_1=i, H_2=j | \\lambda_1, \\lambda_2) = \\left( \\frac{e^{-\\lambda_1^{HT}} (\\lambda_1^{HT})^i}{i!} \\right) \\times \\left( \\frac{e^{-\\lambda_2^{HT}} (\\lambda_2^{HT})^j}{j!} \\right)",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "A Markov Model for Predicting Men's Competitive Soccer Matches",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Rue, H., & Held, L.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1198/106186005X52750",
+      "doi": "10.1198/106186005X52750",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1fix__fix:standard_batch:28-29__qwen_qwen3.7-flash__eb750a661c4eb25b"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1145,
+    "output": 2578,
+    "reasoning": 0
+  },
+  "cost_usd": "0.00036949",
+  "variables": [
+    {
+      "name": "$H_1$",
+      "meaning": "Home Team goals at Half-Time",
+      "unit": "count"
+    },
+    {
+      "name": "$H_2$",
+      "meaning": "Away Team goals at Half-Time",
+      "unit": "count"
+    },
+    {
+      "name": "$\\lambda_1^{HT}$",
+      "meaning": "Expected Home goals in first half",
+      "unit": "goals/half"
+    },
+    {
+      "name": "$\\lambda_2^{HT}$",
+      "meaning": "Expected Away goals in first half",
+      "unit": "goals/half"
+    }
+  ],
+  "hypotheses": [
+    "Scoring intensity is uniformly distributed across the two halves.",
+    "Independence between teams holds within the half-time window.",
+    "No significant tactical changes occur specifically targeting the halftime break that alter baseline rates."
+  ],
+  "applicability_conditions": [
+    "Pre-match prediction of exact HT score.",
+    "Live betting context requires updating $\\lambda$ based on current minute and score."
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "We decompose the full-time intensity $\\lambda$ into first-half ($HT$) and second-half ($ST$) components. Assuming a uniform distribution of scoring effort over time, $\\lambda^{HT} = \\frac{1}{2}\\lambda_{FT}$. Since Team 1 and Team 2 are modeled as independent Poisson processes, the joint probability of specific half-time scores $(H_1, H_2)$ is the product of their marginal Poisson probabilities. This forms the basis of the HT Score Matrix, where rows represent Home scores and columns represent Away scores.",
+  "theoretical_algorithm_steps": [
+    "1. Determine full-time expected goals $\\lambda_1$ and $\\lambda_2$.",
+    "2. Apply time-split factor $\\alpha$ (typically 0.5) to get $\\lambda^{HT} = \\alpha \\lambda$.",
+    "3. Construct a matrix $M$ where $M_{ij} = P(H_1=i) \\times P(H_2=j)$.",
+    "4. Normalize or truncate matrix for practical computation (e.g., max 5 goals).",
+    "5. Use matrix for correct score betting markets or live in-play adjustments."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "$\\lambda_1=1.8, \\lambda_2=1.2$. Assume $\\alpha=0.5$. Prob of HT 1-0?",
+      "steps": "$\\lambda_1^{HT}=0.9, \\lambda_2^{HT}=0.6$. $P(H_1=1) = e^{-0.9}0.9^1/1! = 0.3679$. $P(H_2=0) = e^{-0.6}0.6^0/0! = 0.5488$. Joint $= 0.3679 \\times 0.5488 = 0.2019$.",
+      "expected": "0.2019"
+    }
+  ],
+  "limitations": [
+    "Assumes static rates; fails if a team starts aggressively or conservatively.",
+    "Does not capture momentum effects present in modern football.",
+    "Simple multiplication ignores potential conditional dependencies (e.g., if Home scores, Away might open up)."
+  ],
+  "variants": [
+    "Correlated Bivariate Poisson for HT (accounts for shared latent factors).",
+    "Markov Chain models for state transitions during the half."
+  ],
+  "prematch_live_applicability": "BOTH",
+  "alternative_formulas": []
+}

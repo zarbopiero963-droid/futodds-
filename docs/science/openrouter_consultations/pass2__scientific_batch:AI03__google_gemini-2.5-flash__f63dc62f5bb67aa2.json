@@ -1,0 +1,250 @@
+{
+  "consultation_id": "pass2__scientific_batch:AI03__google_gemini-2.5-flash__f63dc62f5bb67aa2",
+  "batch_id": "scientific_batch:AI03",
+  "slot_ids": [
+    "AI03"
+  ],
+  "model_id": "google/gemini-2.5-flash",
+  "model_name": "Google: Gemini 2.5 Flash",
+  "consulted_at_utc": "2026-11-30T18:28:55.053690+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:28:55.053690+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"SCIENTIFIC_COMPONENT\",\n  \"category\": \"Advanced Artificial Intelligence\",\n  \"batch_id\": \"scientific_batch:AI03\",\n  \"batch_kind\": \"scientific_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"AI03\",\n      \"family\": \"SCIENTIFIC_COMPONENT\",\n      \"category\": \"Advanced Artificial Intelligence\",\n      \"name\": \"Temporal Convolutional Networks\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "```json\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"AI03\",\n      \"formula_name\": \"Temporal Convolutional Networks (TCN)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\begin{aligned} \\\\mathbf{h}_t &= \\\\text{ReLU}(\\\\mathbf{W}_c \\\\ast \\\\mathbf{x}_{t-d \\\\cdot (k-1):t} + \\\\mathbf{b}_c) \\\\quad \\\\text{(Dilated Causal Convolution)} \\\\\\\\ \\\\mathbf{y}_t &= \\\\mathbf{W}_o \\\\mathbf{h}_t + \\\\mathbf{b}_o \\\\quad \\\\text{(Output Layer)} \\\\end{aligned}\",\n      \"derivation_latex\": \"Temporal Convolutional Networks (TCNs) are a class of convolutional neural networks adapted for sequence modeling tasks, specifically designed to handle temporal dependencies. Their core innovation lies in combining two key properties: causality and dilated convolutions.\\n\\n1.  **Causality:** For a prediction at time step $t$, the TCN ensures that the output $\\\\mathbf{y}_t$ depends only on inputs from previous time steps $\\\\mathbf{x}_0, \\\\dots, \\\\mathbf{x}_t$. This is achieved by using causal convolutions, where the convolution operation at time $t$ only uses elements from $\\\\mathbf{x}_t$ and earlier. Mathematically, a causal convolution of a filter $\\\\mathbf{f}$ with an input sequence $\\\\mathbf{x}$ at time $t$ is given by $(\\\\mathbf{f} \\\\ast \\\\mathbf{x})_t = \\\\sum_{i=0}^{k-1} \\\\mathbf{f}_i \\\\mathbf{x}_{t-i}$, where $k$ is the kernel size. This ensures that the output at time $t$ does not depend on future inputs $\\\\mathbf{x}_{t+1}, \\\\dots$.\\n\\n2.  **Dilated Convolutions:** To achieve a large receptive field without increasing the number of parameters or the depth of the network excessively, TCNs employ dilated convolutions. A dilated convolution applies a filter over an area larger than its length by skipping input values with a certain step. The dilation factor $d$ determines the step size. For a 1D input sequence $\\\\mathbf{x}$ and a filter $\\\\mathbf{f}$ of size $k$, the dilated convolution at time $t$ with dilation $d$ is defined as $(\\\\mathbf{f} \\\\ast_d \\\\mathbf{x})_t = \\\\sum_{i=0}^{k-1} \\\\mathbf{f}_i \\\\mathbf{x}_{t - d \\\\cdot i}$.\\n\\nCombining these, a single layer of a TCN typically involves a dilated causal convolution. Let $\\\\mathbf{x}$ be the input sequence (or feature map from a previous layer) and $\\\\mathbf{W}_c$ be the convolutional filter weights. The output $\\\\mathbf{h}_t$ at time $t$ from a dilated causal convolution layer with kernel size $k$ and dilation factor $d$ is:\\n\\n$\\\\mathbf{h}_t = g \\\\left( \\\\sum_{i=0}^{k-1} \\\\mathbf{W}_{c,i} \\\\mathbf{x}_{t - d \\\\cdot i} + \\\\mathbf{b}_c \\\\right)$\\n\\nwhere $g(\\\\cdot)$ is an activation function (e.g., ReLU). The term $\\\\mathbf{x}_{t-d \\\\cdot (k-1):t}$ in the simplified equation represents the segment of the input sequence that the filter $\\\\mathbf{W}_c$ operates on, considering the dilation and causality constraints. Specifically, it refers to the elements $\\\\mathbf{x}_t, \\\\mathbf{x}_{t-d}, \\\\mathbf{x}_{t-2d}, \\\\dots, \\\\mathbf{x}_{t-(k-1)d}$. The convolution operator $\\\\ast$ in the equation implicitly incorporates both causality and dilation.\\n\\nMultiple such layers are typically stacked, with increasing dilation factors in successive layers to exponentially expand the receptive field. Residual connections are also commonly used to facilitate training of deep TCNs and mitigate vanishing gradients. The final output layer $\\\\mathbf{y}_t$ then maps the hidden state $\\\\mathbf{h}_t$ to the desired output dimension, often through a linear transformation:\\n\\n$\\\\mathbf{y}_t = \\\\mathbf{W}_o \\\\mathbf{h}_t + \\\\mathbf{b}_o$\\n\\nwhere $\\\\mathbf{W}_o$ are the output layer weights and $\\\\mathbf{b}_o$ is the bias.\",\n      \"variables\": [\n        {\n          \"name\": \"$\\\\mathbf{x}_t$\",\n          \"meaning\": \"Input vector at time step $t$\",\n          \"unit\": \"dimensionless (feature vector)\"\n        },\n        {\n          \"name\": \"$\\\\mathbf{h}_t$\",\n          \"meaning\": \"Hidden state (feature map) vector at time step $t$ after a convolutional layer\",\n          \"unit\": \"dimensionless (feature vector)\"\n        },\n        {\n          \"name\": \"$\\\\mathbf{y}_t$\",\n          \"meaning\": \"Output vector at time step $t$\",\n          \"unit\": \"dimensionless (prediction vector)\"\n        },\n        {\n          \"name\": \"$\\\\mathbf{W}_c$\",\n          \"meaning\": \"Convolutional filter weights (kernel)\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"$\\\\mathbf{b}_c$\",\n          \"meaning\": \"Bias vector for the convolutional layer\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"$\\\\mathbf{W}_o$\",\n          \"meaning\": \"Output layer weights\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"$\\\\mathbf{b}_o$\",\n          \"meaning\": \"Bias vector for the output layer\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"$k$\",\n          \"meaning\": \"Kernel size (filter length)\",\n          \"unit\": \"dimensionless (integer)\"\n        },\n        {\n          \"name\": \"$d$\",\n          \"meaning\": \"Dilation factor\",\n          \"unit\": \"dimensionless (integer)\"\n        },\n        {\n          \"name\": \"$\\\\text{ReLU}(\\\\cdot)$\",\n          \"meaning\": \"Rectified Linear Unit activation function, $\\\\text{max}(0, x)$\",\n          \"unit\": \"dimensionless\"\n        },\n        {\n          \"name\": \"$\\\\ast$\",\n          \"meaning\": \"Causal and dilated convolution operator\",\n          \"unit\": \"N/A\"\n        }\n      ],\n      \"parameters_hyperparameters\": [\n        {\n          \"name\": \"Kernel size ($k$)\",\n          \"role\": \"Hyperparameter: Determines the number of past time steps directly considered by a single filter application.\",\n          \"typical_range\": \"[2, 7]\"\n        },\n        {\n          \"name\": \"Number of filters (channels)\",\n          \"role\": \"Hyperparameter: Determines the dimensionality of the hidden feature maps.\",\n          \"typical_range\": \"[16, 256]\"\n        },\n        {\n          \"name\": \"Number of layers\",\n          \"role\": \"Hyperparameter: Determines the depth of the network and indirectly the maximum receptive field.\",\n          \"typical_range\": \"[2, 10]\"\n        },\n        {\n          \"name\": \"Dilation factors ($d$)\",\n          \"role\": \"Hyperparameter: Typically increases exponentially with depth (e.g., $1, 2, 4, 8, \\\\dots$). Controls the receptive field expansion.\",\n          \"typical_range\": \"$2^0, 2^1, \\\\dots, 2^{L-1}$ for $L$ layers\"\n        },\n        {\n          \"name\": \"Activation function\",\n          \"role\": \"Hyperparameter: Non-linear function applied after convolution.\",\n          \"typical_range\": \"ReLU, GELU, Leaky ReLU\"\n        },\n        {\n          \"name\": \"Dropout rate\",\n          \"role\": \"Hyperparameter: Regularization technique to prevent overfitting.\",\n          \"typical_range\": \"[0.1, 0.5]\"\n        },\n        {\n          \"name\": \"Learning rate\",\n          \"role\": \"Hyperparameter: Controls the step size during optimization.\",\n          \"typical_range\": \"[1e-5, 1e-2]\"\n        },\n        {\n          \"name\": \"Optimizer\",\n          \"role\": \"Hyperparameter: Algorithm used to update model weights.\",\n          \"typical_range\": \"Adam, RMSprop\"\n        }\n      ],\n      \"statistical_assumptions\": [\n        \"**Stationarity (weak):** While TCNs can learn non-stationary patterns, their performance often benefits from input sequences exhibiting at least weak stationarity (constant mean and variance over time), or from appropriate normalization.\",\n        \"**Temporal Dependencies:** Assumes that future values are dependent on past values, and that these dependencies can be captured by local convolutional filters operating over a defined receptive field.\",\n        \"**Markovian-like properties (implicit):** Although TCNs can capture long-range dependencies, the convolutional nature implies that the influence of very distant past events diminishes, similar to how higher-order Markov chains operate, but with a flexible receptive field.\",\n        \"**Data Distribution:** Assumes that the training data distribution is representative of the data encountered during inference.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1.  **Input Embedding (Optional):** If the input is categorical or high-dimensional, apply an embedding layer to convert it into a dense vector representation.\",\n        \"2.  **Stack Dilated Causal Convolutional Blocks:** Construct a series of residual blocks, each containing two dilated causal convolutional layers. Each convolutional layer applies a filter $\\\\mathbf{W}_c$ to its input $\\\\mathbf{x}$ (or previous hidden state $\\\\mathbf{h}$) with a specific dilation factor $d$ and kernel size $k$. The operation is causal, meaning $\\\\mathbf{h}_t$ only depends on $\\\\mathbf{x}_0, \\\\dots, \\\\mathbf{x}_t$.\",\n        \"3.  **Apply Activation Function:** After each convolution, apply a non-linear activation function (e.g., ReLU) to introduce non-linearity.\",\n        \"4.  **Apply Regularization (Optional):** Incorporate regularization techniques such as Weight Normalization and Dropout after activation to improve generalization.\",\n        \"5.  **Residual Connections:** Add the input of each residual block to its output. This helps in training deeper networks by allowing gradients to flow more easily.\",\n        \"6.  **Increase Dilation Factor:** For successive blocks, increase the dilation factor $d$ (typically exponentially, e.g., $1, 2, 4, 8, \\\\dots$) to expand the effective receptive field of the network, allowing it to capture longer-range dependencies.\",\n        \"7.  **Output Layer:** After the final convolutional block, apply a dense (fully connected) layer or another convolutional layer to map the final hidden state $\\\\mathbf{h}_t$ to the desired output $\\\\mathbf{y}_t$. The nature of this layer depends on the task (e.g., regression, classification).\",\n        \"8.  **Loss Function:** Define an appropriate loss function (e.g., Mean Squared Error for regression, Cross-Entropy for classification) to quantify the difference between predicted and actual outputs.\",\n        \"9.  **Optimization:** Use an optimization algorithm (e.g., Adam) to minimize the loss function by iteratively updating the network's weights and biases.\"\n      ],\n      \"required_data\": [\n        \"**Time Series Data:** Sequences of observations ordered by time. Each observation can be a scalar or a multi-dimensional feature vector.\",\n        \"**Target Values:** Corresponding target values for each time step (or for a future time step, depending on the prediction task).\",\n        \"**Training, Validation, and Test Splits:** Standard partitioning of data to evaluate model performance and prevent overfitting.\"\n      ],\n      \"applicability_conditions\": [\n        \"**Sequential Data:** The method is specifically designed for data where the order of observations matters and there are temporal dependencies.\",\n        \"**Fixed-Length Input Window (for practical implementation):** While theoretically TCNs can handle variable length, practical implementations often use a fixed-size input window for a given prediction, determined by the receptive field.\",\n        \"**Sufficient Data:** Training deep neural networks like TCNs typically requires a substantial amount of sequential data to learn complex temporal patterns effectively.\"\n      ],\n      \"edge_cases\": [\n        \"**Very Short Sequences:** If sequences are shorter than the effective receptive field, the TCN may not fully utilize its capacity to capture long-range dependencies.\",\n        \"**Extremely Long Sequences:** While TCNs handle longer sequences better than standard RNNs, excessively long sequences can still lead to high computational costs and memory requirements, especially if the receptive field needs to be very large.\",\n        \"**Highly Irregular Time Series:** TCNs assume regularly sampled time series. For irregularly sampled data, preprocessing (e.g., interpolation, event-based encoding) is required.\",\n        \"**Non-stationary Data with Drifts:** Significant shifts in data distribution over time can degrade performance if the model is not retrained or adapted.\",\n        \"**Small Datasets:** TCNs, being deep learning models, can overfit on small datasets. Regularization techniques become crucial.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Consider a simple univariate time series prediction task where we want to predict $x_t$ based on $x_{t-1}, x_{t-2}, \\\\dots$. Let's use a single TCN layer with a kernel size $k=3$ and a dilation factor $d=2$. The input sequence is $\\\\mathbf{x} = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0]$. We want to predict $x_7$ (which is $7.0$ in this example, but we'll predict based on $x_1$ to $x_6$). For simplicity, assume a single filter $\\\\mathbf{W}_c = [0.1, 0.2, 0.3]$ and bias $\\\\mathbf{b}_c = 0.0$. We predict $x_6$ based on previous values.\",\n          \"steps\": \"To predict $x_6$, the causal convolution will look at $x_6$, $x_{6-d}$, $x_{6-2d}$. With $d=2$ and $k=3$, this means $x_6$, $x_4$, $x_2$.\\n\\n1.  **Identify relevant input elements for $t=6$:** The dilated causal convolution for $t=6$ with $k=3, d=2$ will access $\\\\mathbf{x}_6, \\\\mathbf{x}_{6-2}, \\\\mathbf{x}_{6-2\\\\cdot2}$, i.e., $\\\\mathbf{x}_6, \\\\mathbf{x}_4, \\\\mathbf{x}_2$.\\n    Input values: $x_6 = 6.0$, $x_4 = 4.0$, $x_2 = 2.0$.\\n\\n2.  **Apply convolution:**\\n    $\\\\mathbf{h}_6 = \\\\text{ReLU}(\\\\mathbf{W}_{c,0} \\\\cdot \\\\mathbf{x}_6 + \\\\mathbf{W}_{c,1} \\\\cdot \\\\mathbf{x}_4 + \\\\mathbf{W}_{c,2} \\\\cdot \\\\mathbf{x}_2 + \\\\mathbf{b}_c)$\\n    $\\\\mathbf{h}_6 = \\\\text{ReLU}(0.1 \\\\cdot 6.0 + 0.2 \\\\cdot 4.0 + 0.3 \\\\cdot 2.0 + 0.0)$\\n    $\\\\mathbf{h}_6 = \\\\text{ReLU}(0.6 + 0.8 + 0.6 + 0.0)$\\n    $\\\\mathbf{h}_6 = \\\\text{ReLU}(2.0)$\\n    $\\\\mathbf{h}_6 = 2.0$\\n\\n3.  **Output Layer (simplified):** Assume the output layer is just a linear mapping with $\\\\mathbf{W}_o = [0.5]$ and $\\\\mathbf{b}_o = 0.0$.\\n    $\\\\mathbf{y}_6 = \\\\mathbf{W}_o \\\\mathbf{h}_6 + \\\\mathbf{b}_o$\\n    $\\\\mathbf{y}_6 = 0.5 \\\\cdot 2.0 + 0.0$\\n    $\\\\mathbf{y}_6 = 1.0$\",\n          \"expected\": \"The predicted value for $x_6$ (based on $x_2, x_4, x_6$ and the given weights) is $1.0$. This is a simplified example; in a real TCN, there would be multiple filters, multiple layers, and the output would typically be a prediction for a future time step or a classification.\"\n        }\n      ],\n      \"variants\": [\n        \"**Vanilla TCN:** The original formulation as described, emphasizing causal and dilated convolutions with residual connections.\",\n        \"**Wavenet:** A foundational architecture that introduced dilated causal convolutions for generative audio modeling. TCNs can be seen as a generalization and simplification of Wavenet for general sequence modeling, often without the complex conditioning mechanisms of Wavenet.\",\n        \"**Transformer-TCN Hybrids:** Combining TCNs with Transformer architectures (specifically the attention mechanism) to leverage the strengths of both: TCNs for local feature extraction and Transformers for global dependencies.\",\n        \"**Multi-scale TCNs:** Architectures that process the input sequence at multiple temporal scales simultaneously, often using different dilation schedules or parallel TCN branches.\"\n      ],\n      \"limitations\": [\n        \"**Fixed Receptive Field:** The maximum receptive field is determined by the network depth, kernel size, and dilation factors. If the true dependencies exceed this field, they cannot be captured.\",\n        \"**Memory Usage:** For very long sequences and large receptive fields, the intermediate feature maps can consume significant memory, especially during training.\",\n        \"**Lack of Inductive Bias for Global Dependencies:** While TCNs can capture long-range dependencies, they do so by stacking local operations. They do not inherently possess an inductive bias for global, non-local interactions as effectively as attention-based models (e.g., Transformers).\",\n        \"**Sensitivity to Hyperparameters:** The choice of kernel size, number of layers, and dilation schedule can significantly impact performance and requires careful tuning.\",\n        \"**Computational Cost for Very Deep Networks:** While more efficient than RNNs for parallelization, very deep TCNs can still be computationally intensive due to the number of convolutional operations.\"\n      ],\n      \"sources\": [\n        {\n          \"title\": \"An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling\",\n          \"authors\": \"Shaojie Bai, J. Zico Kolter, Vladlen Koltun\",\n          \"year\": 2018,\n          \"doi\": \"10.48550/arXiv.1803.01271\",\n          \"url\": \"https://arxiv.org/abs/1803.01271\"\n        },\n        {\n          \"title\": \"WaveNet: A Generative Model for Raw Audio\",\n          \"authors\": \"Aaron van den Oord, Sander Dieleman, Heiga Zen, Karen Simonyan, Oriol Vinyals, Alex Graves, Nal Kalchbrenner, Andrew Senior, Koray Kavukcuoglu\",\n          \"year\": 2016,\n          \"doi\": \"10.48550/arXiv.1609.03499\",\n          \"url\": \"https://arxiv.org/abs/1609.03499\"\n        }\n      ],\n      \"dependencies\": [\n        \"**Convolutional Neural Networks (CNNs):** TCNs build directly upon the principles of CNNs, adapting them for sequential data.\",\n        \"**Recurrent Neural Networks (RNNs):** TCNs are often presented as an alternative to RNNs (LSTMs, GRUs) for sequence modeling, addressing some of their limitations like vanishing gradients and lack of parallelization.\",\n        \"**Residual Networks (ResNets):** The use of residual connections in TCNs is inspired by ResNets, facilitating the training of deeper architectures.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to optimally determine the receptive field size and dilation schedule for arbitrary time series tasks without extensive hyperparameter search?\",\n        \"What are the theoretical limits of TCNs in capturing extremely long-range dependencies compared to attention mechanisms?\",\n        \"How can TCNs be made more robust to non-stationary data or concept drift without requiring full retraining?\",\n        \"Can TCNs be effectively combined with symbolic reasoning or knowledge graphs to incorporate domain-specific knowledge in sequence prediction?\"\n      ]\n    }\n  ]\n}\n```",
+    "parsed_slots": [
+      {
+        "slot_id": "AI03",
+        "formula_name": "Temporal Convolutional Networks (TCN)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\begin{aligned} \\mathbf{h}_t &= \\text{ReLU}(\\mathbf{W}_c \\ast \\mathbf{x}_{t-d \\cdot (k-1):t} + \\mathbf{b}_c) \\quad \\text{(Dilated Causal Convolution)} \\\\ \\mathbf{y}_t &= \\mathbf{W}_o \\mathbf{h}_t + \\mathbf{b}_o \\quad \\text{(Output Layer)} \\end{aligned}",
+        "derivation_latex": "Temporal Convolutional Networks (TCNs) are a class of convolutional neural networks adapted for sequence modeling tasks, specifically designed to handle temporal dependencies. Their core innovation lies in combining two key properties: causality and dilated convolutions.\n\n1.  **Causality:** For a prediction at time step $t$, the TCN ensures that the output $\\mathbf{y}_t$ depends only on inputs from previous time steps $\\mathbf{x}_0, \\dots, \\mathbf{x}_t$. This is achieved by using causal convolutions, where the convolution operation at time $t$ only uses elements from $\\mathbf{x}_t$ and earlier. Mathematically, a causal convolution of a filter $\\mathbf{f}$ with an input sequence $\\mathbf{x}$ at time $t$ is given by $(\\mathbf{f} \\ast \\mathbf{x})_t = \\sum_{i=0}^{k-1} \\mathbf{f}_i \\mathbf{x}_{t-i}$, where $k$ is the kernel size. This ensures that the output at time $t$ does not depend on future inputs $\\mathbf{x}_{t+1}, \\dots$.\n\n2.  **Dilated Convolutions:** To achieve a large receptive field without increasing the number of parameters or the depth of the network excessively, TCNs employ dilated convolutions. A dilated convolution applies a filter over an area larger than its length by skipping input values with a certain step. The dilation factor $d$ determines the step size. For a 1D input sequence $\\mathbf{x}$ and a filter $\\mathbf{f}$ of size $k$, the dilated convolution at time $t$ with dilation $d$ is defined as $(\\mathbf{f} \\ast_d \\mathbf{x})_t = \\sum_{i=0}^{k-1} \\mathbf{f}_i \\mathbf{x}_{t - d \\cdot i}$.\n\nCombining these, a single layer of a TCN typically involves a dilated causal convolution. Let $\\mathbf{x}$ be the input sequence (or feature map from a previous layer) and $\\mathbf{W}_c$ be the convolutional filter weights. The output $\\mathbf{h}_t$ at time $t$ from a dilated causal convolution layer with kernel size $k$ and dilation factor $d$ is:\n\n$\\mathbf{h}_t = g \\left( \\sum_{i=0}^{k-1} \\mathbf{W}_{c,i} \\mathbf{x}_{t - d \\cdot i} + \\mathbf{b}_c \\right)$\n\nwhere $g(\\cdot)$ is an activation function (e.g., ReLU). The term $\\mathbf{x}_{t-d \\cdot (k-1):t}$ in the simplified equation represents the segment of the input sequence that the filter $\\mathbf{W}_c$ operates on, considering the dilation and causality constraints. Specifically, it refers to the elements $\\mathbf{x}_t, \\mathbf{x}_{t-d}, \\mathbf{x}_{t-2d}, \\dots, \\mathbf{x}_{t-(k-1)d}$. The convolution operator $\\ast$ in the equation implicitly incorporates both causality and dilation.\n\nMultiple such layers are typically stacked, with increasing dilation factors in successive layers to exponentially expand the receptive field. Residual connections are also commonly used to facilitate training of deep TCNs and mitigate vanishing gradients. The final output layer $\\mathbf{y}_t$ then maps the hidden state $\\mathbf{h}_t$ to the desired output dimension, often through a linear transformation:\n\n$\\mathbf{y}_t = \\mathbf{W}_o \\mathbf{h}_t + \\mathbf{b}_o$\n\nwhere $\\mathbf{W}_o$ are the output layer weights and $\\mathbf{b}_o$ is the bias.",
+        "variables": [
+          {
+            "name": "$\\mathbf{x}_t$",
+            "meaning": "Input vector at time step $t$",
+            "unit": "dimensionless (feature vector)"
+          },
+          {
+            "name": "$\\mathbf{h}_t$",
+            "meaning": "Hidden state (feature map) vector at time step $t$ after a convolutional layer",
+            "unit": "dimensionless (feature vector)"
+          },
+          {
+            "name": "$\\mathbf{y}_t$",
+            "meaning": "Output vector at time step $t$",
+            "unit": "dimensionless (prediction vector)"
+          },
+          {
+            "name": "$\\mathbf{W}_c$",
+            "meaning": "Convolutional filter weights (kernel)",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$\\mathbf{b}_c$",
+            "meaning": "Bias vector for the convolutional layer",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$\\mathbf{W}_o$",
+            "meaning": "Output layer weights",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$\\mathbf{b}_o$",
+            "meaning": "Bias vector for the output layer",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$k$",
+            "meaning": "Kernel size (filter length)",
+            "unit": "dimensionless (integer)"
+          },
+          {
+            "name": "$d$",
+            "meaning": "Dilation factor",
+            "unit": "dimensionless (integer)"
+          },
+          {
+            "name": "$\\text{ReLU}(\\cdot)$",
+            "meaning": "Rectified Linear Unit activation function, $\\text{max}(0, x)$",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "$\\ast$",
+            "meaning": "Causal and dilated convolution operator",
+            "unit": "N/A"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "Kernel size ($k$)",
+            "role": "Hyperparameter: Determines the number of past time steps directly considered by a single filter application.",
+            "typical_range": "[2, 7]"
+          },
+          {
+            "name": "Number of filters (channels)",
+            "role": "Hyperparameter: Determines the dimensionality of the hidden feature maps.",
+            "typical_range": "[16, 256]"
+          },
+          {
+            "name": "Number of layers",
+            "role": "Hyperparameter: Determines the depth of the network and indirectly the maximum receptive field.",
+            "typical_range": "[2, 10]"
+          },
+          {
+            "name": "Dilation factors ($d$)",
+            "role": "Hyperparameter: Typically increases exponentially with depth (e.g., $1, 2, 4, 8, \\dots$). Controls the receptive field expansion.",
+            "typical_range": "$2^0, 2^1, \\dots, 2^{L-1}$ for $L$ layers"
+          },
+          {
+            "name": "Activation function",
+            "role": "Hyperparameter: Non-linear function applied after convolution.",
+            "typical_range": "ReLU, GELU, Leaky ReLU"
+          },
+          {
+            "name": "Dropout rate",
+            "role": "Hyperparameter: Regularization technique to prevent overfitting.",
+            "typical_range": "[0.1, 0.5]"
+          },
+          {
+            "name": "Learning rate",
+            "role": "Hyperparameter: Controls the step size during optimization.",
+            "typical_range": "[1e-5, 1e-2]"
+          },
+          {
+            "name": "Optimizer",
+            "role": "Hyperparameter: Algorithm used to update model weights.",
+            "typical_range": "Adam, RMSprop"
+          }
+        ],
+        "statistical_assumptions": [
+          "**Stationarity (weak):** While TCNs can learn non-stationary patterns, their performance often benefits from input sequences exhibiting at least weak stationarity (constant mean and variance over time), or from appropriate normalization.",
+          "**Temporal Dependencies:** Assumes that future values are dependent on past values, and that these dependencies can be captured by local convolutional filters operating over a defined receptive field.",
+          "**Markovian-like properties (implicit):** Although TCNs can capture long-range dependencies, the convolutional nature implies that the influence of very distant past events diminishes, similar to how higher-order Markov chains operate, but with a flexible receptive field.",
+          "**Data Distribution:** Assumes that the training data distribution is representative of the data encountered during inference."
+        ],
+        "theoretical_algorithm_steps": [
+          "1.  **Input Embedding (Optional):** If the input is categorical or high-dimensional, apply an embedding layer to convert it into a dense vector representation.",
+          "2.  **Stack Dilated Causal Convolutional Blocks:** Construct a series of residual blocks, each containing two dilated causal convolutional layers. Each convolutional layer applies a filter $\\mathbf{W}_c$ to its input $\\mathbf{x}$ (or previous hidden state $\\mathbf{h}$) with a specific dilation factor $d$ and kernel size $k$. The operation is causal, meaning $\\mathbf{h}_t$ only depends on $\\mathbf{x}_0, \\dots, \\mathbf{x}_t$.",
+          "3.  **Apply Activation Function:** After each convolution, apply a non-linear activation function (e.g., ReLU) to introduce non-linearity.",
+          "4.  **Apply Regularization (Optional):** Incorporate regularization techniques such as Weight Normalization and Dropout after activation to improve generalization.",
+          "5.  **Residual Connections:** Add the input of each residual block to its output. This helps in training deeper networks by allowing gradients to flow more easily.",
+          "6.  **Increase Dilation Factor:** For successive blocks, increase the dilation factor $d$ (typically exponentially, e.g., $1, 2, 4, 8, \\dots$) to expand the effective receptive field of the network, allowing it to capture longer-range dependencies.",
+          "7.  **Output Layer:** After the final convolutional block, apply a dense (fully connected) layer or another convolutional layer to map the final hidden state $\\mathbf{h}_t$ to the desired output $\\mathbf{y}_t$. The nature of this layer depends on the task (e.g., regression, classification).",
+          "8.  **Loss Function:** Define an appropriate loss function (e.g., Mean Squared Error for regression, Cross-Entropy for classification) to quantify the difference between predicted and actual outputs.",
+          "9.  **Optimization:** Use an optimization algorithm (e.g., Adam) to minimize the loss function by iteratively updating the network's weights and biases."
+        ],
+        "required_data": [
+          "**Time Series Data:** Sequences of observations ordered by time. Each observation can be a scalar or a multi-dimensional feature vector.",
+          "**Target Values:** Corresponding target values for each time step (or for a future time step, depending on the prediction task).",
+          "**Training, Validation, and Test Splits:** Standard partitioning of data to evaluate model performance and prevent overfitting."
+        ],
+        "applicability_conditions": [
+          "**Sequential Data:** The method is specifically designed for data where the order of observations matters and there are temporal dependencies.",
+          "**Fixed-Length Input Window (for practical implementation):** While theoretically TCNs can handle variable length, practical implementations often use a fixed-size input window for a given prediction, determined by the receptive field.",
+          "**Sufficient Data:** Training deep neural networks like TCNs typically requires a substantial amount of sequential data to learn complex temporal patterns effectively."
+        ],
+        "edge_cases": [
+          "**Very Short Sequences:** If sequences are shorter than the effective receptive field, the TCN may not fully utilize its capacity to capture long-range dependencies.",
+          "**Extremely Long Sequences:** While TCNs handle longer sequences better than standard RNNs, excessively long sequences can still lead to high computational costs and memory requirements, especially if the receptive field needs to be very large.",
+          "**Highly Irregular Time Series:** TCNs assume regularly sampled time series. For irregularly sampled data, preprocessing (e.g., interpolation, event-based encoding) is required.",
+          "**Non-stationary Data with Drifts:** Significant shifts in data distribution over time can degrade performance if the model is not retrained or adapted.",
+          "**Small Datasets:** TCNs, being deep learning models, can overfit on small datasets. Regularization techniques become crucial."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Consider a simple univariate time series prediction task where we want to predict $x_t$ based on $x_{t-1}, x_{t-2}, \\dots$. Let's use a single TCN layer with a kernel size $k=3$ and a dilation factor $d=2$. The input sequence is $\\mathbf{x} = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0]$. We want to predict $x_7$ (which is $7.0$ in this example, but we'll predict based on $x_1$ to $x_6$). For simplicity, assume a single filter $\\mathbf{W}_c = [0.1, 0.2, 0.3]$ and bias $\\mathbf{b}_c = 0.0$. We predict $x_6$ based on previous values.",
+            "steps": "To predict $x_6$, the causal convolution will look at $x_6$, $x_{6-d}$, $x_{6-2d}$. With $d=2$ and $k=3$, this means $x_6$, $x_4$, $x_2$.\n\n1.  **Identify relevant input elements for $t=6$:** The dilated causal convolution for $t=6$ with $k=3, d=2$ will access $\\mathbf{x}_6, \\mathbf{x}_{6-2}, \\mathbf{x}_{6-2\\cdot2}$, i.e., $\\mathbf{x}_6, \\mathbf{x}_4, \\mathbf{x}_2$.\n    Input values: $x_6 = 6.0$, $x_4 = 4.0$, $x_2 = 2.0$.\n\n2.  **Apply convolution:**\n    $\\mathbf{h}_6 = \\text{ReLU}(\\mathbf{W}_{c,0} \\cdot \\mathbf{x}_6 + \\mathbf{W}_{c,1} \\cdot \\mathbf{x}_4 + \\mathbf{W}_{c,2} \\cdot \\mathbf{x}_2 + \\mathbf{b}_c)$\n    $\\mathbf{h}_6 = \\text{ReLU}(0.1 \\cdot 6.0 + 0.2 \\cdot 4.0 + 0.3 \\cdot 2.0 + 0.0)$\n    $\\mathbf{h}_6 = \\text{ReLU}(0.6 + 0.8 + 0.6 + 0.0)$\n    $\\mathbf{h}_6 = \\text{ReLU}(2.0)$\n    $\\mathbf{h}_6 = 2.0$\n\n3.  **Output Layer (simplified):** Assume the output layer is just a linear mapping with $\\mathbf{W}_o = [0.5]$ and $\\mathbf{b}_o = 0.0$.\n    $\\mathbf{y}_6 = \\mathbf{W}_o \\mathbf{h}_6 + \\mathbf{b}_o$\n    $\\mathbf{y}_6 = 0.5 \\cdot 2.0 + 0.0$\n    $\\mathbf{y}_6 = 1.0$",
+            "expected": "The predicted value for $x_6$ (based on $x_2, x_4, x_6$ and the given weights) is $1.0$. This is a simplified example; in a real TCN, there would be multiple filters, multiple layers, and the output would typically be a prediction for a future time step or a classification."
+          }
+        ],
+        "variants": [
+          "**Vanilla TCN:** The original formulation as described, emphasizing causal and dilated convolutions with residual connections.",
+          "**Wavenet:** A foundational architecture that introduced dilated causal convolutions for generative audio modeling. TCNs can be seen as a generalization and simplification of Wavenet for general sequence modeling, often without the complex conditioning mechanisms of Wavenet.",
+          "**Transformer-TCN Hybrids:** Combining TCNs with Transformer architectures (specifically the attention mechanism) to leverage the strengths of both: TCNs for local feature extraction and Transformers for global dependencies.",
+          "**Multi-scale TCNs:** Architectures that process the input sequence at multiple temporal scales simultaneously, often using different dilation schedules or parallel TCN branches."
+        ],
+        "limitations": [
+          "**Fixed Receptive Field:** The maximum receptive field is determined by the network depth, kernel size, and dilation factors. If the true dependencies exceed this field, they cannot be captured.",
+          "**Memory Usage:** For very long sequences and large receptive fields, the intermediate feature maps can consume significant memory, especially during training.",
+          "**Lack of Inductive Bias for Global Dependencies:** While TCNs can capture long-range dependencies, they do so by stacking local operations. They do not inherently possess an inductive bias for global, non-local interactions as effectively as attention-based models (e.g., Transformers).",
+          "**Sensitivity to Hyperparameters:** The choice of kernel size, number of layers, and dilation schedule can significantly impact performance and requires careful tuning.",
+          "**Computational Cost for Very Deep Networks:** While more efficient than RNNs for parallelization, very deep TCNs can still be computationally intensive due to the number of convolutional operations."
+        ],
+        "sources": [
+          {
+            "title": "An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling",
+            "authors": "Shaojie Bai, J. Zico Kolter, Vladlen Koltun",
+            "year": 2018,
+            "doi": "10.48550/arXiv.1803.01271",
+            "url": "https://arxiv.org/abs/1803.01271"
+          },
+          {
+            "title": "WaveNet: A Generative Model for Raw Audio",
+            "authors": "Aaron van den Oord, Sander Dieleman, Heiga Zen, Karen Simonyan, Oriol Vinyals, Alex Graves, Nal Kalchbrenner, Andrew Senior, Koray Kavukcuoglu",
+            "year": 2016,
+            "doi": "10.48550/arXiv.1609.03499",
+            "url": "https://arxiv.org/abs/1609.03499"
+          }
+        ],
+        "dependencies": [
+          "**Convolutional Neural Networks (CNNs):** TCNs build directly upon the principles of CNNs, adapting them for sequential data.",
+          "**Recurrent Neural Networks (RNNs):** TCNs are often presented as an alternative to RNNs (LSTMs, GRUs) for sequence modeling, addressing some of their limitations like vanishing gradients and lack of parallelization.",
+          "**Residual Networks (ResNets):** The use of residual connections in TCNs is inspired by ResNets, facilitating the training of deeper architectures."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to optimally determine the receptive field size and dilation schedule for arbitrary time series tasks without extensive hyperparameter search?",
+          "What are the theoretical limits of TCNs in capturing extremely long-range dependencies compared to attention mechanisms?",
+          "How can TCNs be made more robust to non-stationary data or concept drift without requiring full retraining?",
+          "Can TCNs be effectively combined with symbolic reasoning or knowledge graphs to incorporate domain-specific knowledge in sequence prediction?"
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796063310-ghsooYUbKIlnjyYVauBF",
+    "provider_usage": {
+      "prompt_tokens": 1063,
+      "completion_tokens": 4698,
+      "total_tokens": 5761,
+      "cost": 0.0120639,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0120639,
+        "upstream_inference_prompt_cost": 0.0003189,
+        "upstream_inference_completions_cost": 0.011745
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1063,
+    "output": 4698,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01206390",
+  "cache_fingerprint": "f63dc62f5bb67aa2aca01573178e33480126aae75070662f8b5dfde4cd35a924",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

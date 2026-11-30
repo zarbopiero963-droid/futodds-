@@ -1,0 +1,66 @@
+{
+  "slot_id": "283",
+  "formula_name": "Log Loss",
+  "equation": "LL = -\\frac{1}{N} \\sum_{i=1}^{N} \\left[ o_i \\log(f_i) + (1-o_i) \\log(1-f_i) \\right]",
+  "verified_scientific_sources": [],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1__standard_batch:math-calculation:validazione-statistica:052__qwen_qwen3.7-flash__2901e0c958b6a662"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1297,
+    "output": 8000,
+    "reasoning": 4684
+  },
+  "cost_usd": "0.00107891",
+  "variables": [
+    {
+      "name": "f_i",
+      "meaning": "Predicted probability of positive class for trial i",
+      "unit": "dimensionless [0,1]"
+    },
+    {
+      "name": "o_i",
+      "meaning": "Observed binary outcome for trial i",
+      "unit": "dimensionless {0,1}"
+    },
+    {
+      "name": "N",
+      "meaning": "Total number of independent forecast-outcome pairs",
+      "unit": "count"
+    }
+  ],
+  "hypotheses": [
+    "Independent Bernoulli trials",
+    "Model outputs approximate true posterior probabilities",
+    "Predictions are bounded away from 0 and 1 in practice"
+  ],
+  "applicability_conditions": null,
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "Log Loss (binary cross-entropy) derives from the negative log-likelihood of a Bernoulli distribution. Given $X \\sim \\text{Bernoulli}(p)$, the likelihood is $L(p) = p^x (1-p)^{1-x}$. Maximizing $\\log L(p)$ is equivalent to minimizing $-\\log L(p) = -[x \\log p + (1-x) \\log(1-p)]$. By Shannon's entropy theorem, this is the unique strictly proper scoring rule consistent with additive information gain. The score penalizes confident incorrect predictions exponentially due to the logarithmic singularity at $f=0$ or $1$. It relates to the Kullback-Leibler divergence: $LL = H(p) + D_{KL}(p \\| f)$, where $H(p)$ is constant entropy and $D_{KL}$ measures divergence between true and predicted distributions.",
+  "theoretical_algorithm_steps": [
+    "1. Apply clipping: $f_i \\leftarrow \\text{clip}(f_i, \\epsilon, 1-\\epsilon)$.",
+    "2. Compute log-probabilities: $\\ell_i = o_i \\ln(f_i) + (1-o_i) \\ln(1-f_i)$.",
+    "3. Negate and average: $LL = -\\frac{1}{N}\\sum \\ell_i$.",
+    "4. Optional"
+  ],
+  "numeric_examples": null,
+  "limitations": null,
+  "variants": null,
+  "prematch_live_applicability": null,
+  "alternative_formulas": []
+}

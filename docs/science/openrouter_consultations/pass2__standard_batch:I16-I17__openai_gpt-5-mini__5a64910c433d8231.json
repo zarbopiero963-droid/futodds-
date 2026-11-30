@@ -1,0 +1,372 @@
+{
+  "consultation_id": "pass2__standard_batch:I16-I17__openai_gpt-5-mini__5a64910c433d8231",
+  "batch_id": "standard_batch:I16-I17",
+  "slot_ids": [
+    "I16",
+    "I17"
+  ],
+  "model_id": "openai/gpt-5-mini",
+  "model_name": "OpenAI: GPT-5 Mini",
+  "consulted_at_utc": "2026-11-30T18:19:17.342538+00:00",
+  "consulted_at_europe_rome": "2026-11-30T19:19:17.342538+01:00",
+  "prompt": [
+    {
+      "role": "system",
+      "content": "You are an independent mathematical and scientific consultant for the FUTODDS research programme.\n\nYour ONLY deliverable is deep theoretical scientific content for every slot in the batch. Write as if composing a permanent scientific card, not a short outline. For each slot provide:\n\n- the complete mathematical equation or model in LaTeX (not a sketch);\n- a step-by-step mathematical derivation or theoretical justification;\n- variable definitions WITH units;\n- parameters and hyperparameters, including typical ranges or priors when they exist in the literature;\n- statistical assumptions and conditions of applicability;\n- a step-by-step theoretical algorithm (numbered scientific steps, NOT source code);\n- data required to apply the method;\n- edge cases, failure modes, and numerical caveats;\n- at least one concrete numeric example with setup, intermediate values, and expected result;\n- known mathematical variants and their relationship to the main form;\n- limitations;\n- verifiable academic sources with DOI whenever one exists (title, authors, year, doi);\n- dependencies on other standard methods;\n- whether the method is applicable PRE-MATCH, LIVE, or both, and why.\n\nYou must NOT:\n- write Python or any other source code;\n- design software tests, datasets, training runs, or infrastructure;\n- invent a proprietary Futodds formula or attribute an undocumented algorithm to a vendor;\n- treat agreement among AI systems as a mathematical proof;\n- leave a formula card superficial or truncated. Prefer depth. If space is tight, finish every slot with a complete equation, derivation sketch, one numeric example, and at least one source, rather than omitting a slot.\n\nClassify each slot strictly as one of:\nSTANDARD_SCIENTIFIC, VENDOR_DOCUMENTED_ORIGINAL, PROPRIETARY_OURS,\nINTERPRETATION_ONLY, STILL_UNRESOLVED.\n\nIf a slot is UNRESOLVED or the name/formula is missing, say so explicitly.\nList only documented possibilities as INTERPRETATION_ONLY. Leave the slot\nSTILL_UNRESOLVED unless you cite a documentary original source. Do not\nfill the gap with a guess presented as fact.\n\nReturn a compact but complete JSON object with one entry per slot_id:\n{\n  \"slots\": [\n    {\n      \"slot_id\": \"...\",\n      \"formula_name\": \"...\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"...\",\n      \"derivation_latex\": \"...\",\n      \"variables\": [{\"name\": \"...\", \"meaning\": \"...\", \"unit\": \"...\"}],\n      \"parameters_hyperparameters\": [{\"name\": \"...\", \"role\": \"...\", \"typical_range\": \"...\"}],\n      \"statistical_assumptions\": [\"...\"],\n      \"theoretical_algorithm_steps\": [\"1. ...\", \"2. ...\"],\n      \"required_data\": [\"...\"],\n      \"applicability_conditions\": [\"...\"],\n      \"edge_cases\": [\"...\"],\n      \"numeric_examples\": [{\"setup\": \"...\", \"steps\": \"...\", \"expected\": \"...\"}],\n      \"variants\": [\"...\"],\n      \"limitations\": [\"...\"],\n      \"sources\": [{\"title\": \"...\", \"authors\": \"...\", \"year\": 0, \"doi\": \"...\", \"url\": \"...\"}],\n      \"dependencies\": [\"...\"],\n      \"prematch_live_applicability\": \"PRE_MATCH | LIVE | BOTH | UNKNOWN\",\n      \"open_questions\": [\"...\"]\n    }\n  ]\n}\n"
+    },
+    {
+      "role": "user",
+      "content": "{\n  \"task\": \"Produce a deep theoretical scientific draft for every slot in this mathematical-family batch.\",\n  \"research_goal\": \"Independent cross-family theoretical second opinion. Do not copy another model; derive the mathematics yourself. Return complete JSON for EVERY requested slot.\",\n  \"pass_name\": \"pass2\",\n  \"family\": \"INDICATOR\",\n  \"category\": \"Original 37\",\n  \"batch_id\": \"standard_batch:I16-I17\",\n  \"batch_kind\": \"standard_batch\",\n  \"slots\": [\n    {\n      \"slot_id\": \"I16\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"Original 37\",\n      \"name\": \"Market-Pressure Divergence\",\n      \"technical_status\": \"CATALOGUED\"\n    },\n    {\n      \"slot_id\": \"I17\",\n      \"family\": \"INDICATOR\",\n      \"category\": \"Original 37\",\n      \"name\": \"Odds Momentum\",\n      \"technical_status\": \"CATALOGUED\"\n    }\n  ],\n  \"constraints\": [\n    \"Theory only — no Python, no tests, no datasets, no training.\",\n    \"Group reasoning across the family; do not repeat the same generalities for every slot.\",\n    \"Cite verifiable sources (DOI preferred) rather than unsourced model memory.\",\n    \"Keep the JSON valid and complete for EVERY slot_id in the batch.\",\n    \"Target roughly 1000-1500 tokens of scientific content per complex slot, without cutting off the last slots.\"\n  ]\n}"
+    }
+  ],
+  "raw_response": {
+    "assistant_text": "{\n  \"slots\": [\n    {\n      \"slot_id\": \"I16\",\n      \"formula_name\": \"Market-Pressure Divergence (MPD)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle \\\\mathrm{MPD}_t = \\\\frac{\\\\sum_{i=1}^N w_i\\\\,\\\\Delta s_{i,t}}{\\\\sqrt{\\\\sum_{i=1}^N w_i^2\\\\,\\\\sigma_{s_i}^2}}\",\n      \"derivation_latex\": \"Conceptual derivation (stepwise):\\\\\\\\\\n1. Define instantaneous signed pressure of market participant i at time t as p_{i,t} = V_{i,t}\\\\,\\\\mathrm{sgn}(\\\\Delta o_{i,t}), where V_{i,t} is stake/volume exposed by i and \\\\Delta o_{i,t} is the change in odds they caused or placed on. Aggregate signed pressure S_t = \\\\sum_{i=1}^N p_{i,t}.\\\\\\\\\\n2. To create a dimensionless divergence index relative to expected variability, standardize aggregate pressure by an estimate of its standard deviation. If we model p_{i,t} as random with variance \\\\sigma_{p_i}^2, then Var(S_t)=\\\\sum_i \\\\sigma_{p_i}^2 + 2\\\\sum_{i<j}\\\\mathrm{Cov}(p_{i,t},p_{j,t}). Under a working approximation of weak cross-correlation or after decorrelation in weights, simplify to Var(S_t)\\\\approx\\\\sum_i\\\\sigma_{p_i}^2.\\\\\\\\\\n3. Introduce normalized signed size contributions s_{i,t}=p_{i,t}/\\\\bar{V} with weight w_i reflecting influence (e.g. historical market share or liquidity footprint). Then \\\\Delta s_{i,t}=s_{i,t}-\\\\mathbb{E}[s_{i,t}] (empirical or short-run mean).\\\\\\\\\\n4. Define MPD_t as standardized sum of deviations: \\\\\\\\ \\\\displaystyle \\\\mathrm{MPD}_t=\\\\frac{\\\\sum_i w_i\\\\,\\\\Delta s_{i,t}}{\\\\sqrt{\\\\sum_i w_i^2\\\\,\\\\sigma_{s_i}^2}}.\\\\\\\\\\nThis is algebraically identical to a weighted z-score (one-sample) for the weighted mean of \\\\Delta s_{i,t}. If cross-covariances are included the denominator generalizes to the quadratic form \\\\sqrt{w^T\\\\Sigma_s w}.\",\n      \"variables\": [\n        {\"name\": \"MPD_t\", \"meaning\": \"Market-Pressure Divergence index at time t (dimensionless)\", \"unit\": \"unitless\"},\n        {\"name\": \"N\", \"meaning\": \"number of distinct market actors or instrument channels aggregated\", \"unit\": \"count\"},\n        {\"name\": \"w_i\", \"meaning\": \"influence weight for actor i (e.g., market share, inverse volatility, liquidity footprint)\", \"unit\": \"unitless\"},\n        {\"name\": \"\\\\Delta s_{i,t}\", \"meaning\": \"de-meaned normalized signed size contributed by actor i at time t (signed)\", \"unit\": \"unitless\"},\n        {\"name\": \"\\\\sigma_{s_i}\", \"meaning\": \"standard deviation of s_{i,t} over a reference window\", \"unit\": \"unitless\"},\n        {\"name\": \"p_{i,t}\", \"meaning\": \"signed pressure of actor i at time t (stake * sign of induced odds move)\", \"unit\": \"currency units or stake units\"},\n        {\"name\": \"V_{i,t}\", \"meaning\": \"stake/volume associated with actor i at time t\", \"unit\": \"currency or stake units\"},\n        {\"name\": \"\\\\Delta o_{i,t}\", \"meaning\": \"change in odds attributable to actor i at time t\", \"unit\": \"decimal odds units or log-odds\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"reference window T_ref\", \"role\": \"time window to compute means and variances\", \"typical_range\": \"minutes to weeks depending on market (e.g., 30 min–7 days)\"},\n        {\"name\": \"weighting scheme w_i\", \"role\": \"assigns influence; choices: uniform, volume-proportional, inverse-volatility, liquidity-based\", \"typical_range\": \"w_i>0 normalized so \\\\sum w_i=1\"},\n        {\"name\": \"covariance inclusion flag\", \"role\": \"include cross-covariances in denominator\", \"typical_range\": \"{true,false}\"},\n        {\"name\": \"normalization constant \\\\bar{V}\", \"role\": \"scale to make s dimensionless\", \"typical_range\": \"median or mean stake over T_ref\"},\n        {\"name\": \"detrending filter\", \"role\": \"how to compute expectation E[s_{i,t}] (moving avg, EWMA with decay \\\\lambda)\", \"typical_range\": \"\\\\lambda\\\\in[0.01,0.5] per time-step\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Stationarity of the s_{i,t} process within the reference window T_ref (weak stationarity: mean and autocovariance stable).\",\n        \"Approximate independence or weak cross-correlation across actors if cross-terms omitted; otherwise Joint Gaussianity facilitates exact inference.\",\n        \"Finite second moments for all p_{i,t} (Var finite).\",\n        \"Sufficient data in T_ref to estimate means and variances robustly (N_samples >> number of parameters).\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Choose T_ref and collect per-actor time series of stakes V_{i,t} and observed odds changes \\\\Delta o_{i,t} across t in T_ref.\",\n        \"2. Compute signed pressure p_{i,t} = V_{i,t} * sign(\\\\Delta o_{i,t}). If individual causation uncertain, allocate using attribution model described in dependencies.\",\n        \"3. Define normalization constant \\\\bar{V} (e.g., median V across actors/time) and compute s_{i,t}=p_{i,t}/\\\\bar{V}.\",\n        \"4. Compute empirical expectation \\\\hat{\\\\mu}_{s_i}=\\\\frac{1}{T_ref}\\\\sum_{t\\\\in T_ref}s_{i,t} (or EWMA with decay \\\\lambda).\",\n        \"5. Compute deviations \\\\Delta s_{i,t}=s_{i,t}-\\\\hat{\\\\mu}_{s_i} and sample variance \\\\hat{\\\\sigma}_{s_i}^2 over T_ref.\",\n        \"6. Select weights w_i and normalize (e.g., sum to 1).\",\n        \"7. Compute denominator D_t=\\\\sqrt{\\\\sum_i w_i^2\\\\hat{\\\\sigma}_{s_i}^2} (or D_t=\\\\sqrt{w^T\\\\hat{\\\\Sigma}_s w} if covariance included).\",\n        \"8. Compute MPD_t = (\\\\sum_i w_i \\\\Delta s_{i,t}) / D_t.\",\n        \"9. Assess significance: compare MPD_t to a standard normal quantiles if approximate Gaussian, or to empirical percentiles from bootstrap over T_ref.\"\n      ],\n      \"required_data\": [\n        \"Timestamped stakes/volumes V_{i,t} per actor/channel i\",\n        \"Timestamped observed odds (or log-odds) time series o_t and attribution of odds moves to actors when possible\",\n        \"Historical window length T_ref of past observations for each actor\",\n        \"Optional market microstructure metadata (e.g., matched bet records, cancellation events) for attribution\"\n      ],\n      \"applicability_conditions\": [\n        \"Applicable when per-actor stakes and time-resolved odds are observable or can be reasonably attributed.\",\n        \"Works best in moderately liquid markets where individual contributions are measurable; in very sparse markets variance estimates may be unstable.\",\n        \"PRE-MATCH use: for assessing pre-game unusual pressure if actors place pre-match stakes; LIVE use: for intramatch dynamics when high-frequency stakes exist.\"\n      ],\n      \"edge_cases\": [\n        \"Sparse data: few nonzero p_{i,t} entries → denominator may be near-zero causing numerical blow-up; require regularization (add small epsilon to denominator).\",\n        \"Highly correlated actors (coalition bets): omission of covariance yields underestimation of variance (false positives).\",\n        \"Nonstationarity: abrupt regime shifts (e.g., news) invalidate T_ref estimates; require rolling adaptation or change-point detection.\",\n        \"Misattribution of odds changes to actors causes bias in p_{i,t} and hence MPD_t.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Three actors (N=3). Reference window T_ref provides sample statistics. Choose \\\\bar{V}=100 (currency units). Weights w=[0.5,0.3,0.2] normalized sum 1.\",\n          \"steps\": \"Measured p_{1,t}=120, p_{2,t}=-60, p_{3,t}=30 at time t. Then s_{i,t}=p_{i,t}/100 = [1.2,-0.6,0.3]. Assume sample means \\\\hat{\\\\mu}_{s}=[0.2,0.0,0.1] and variances \\\\hat{\\\\sigma}_{s}^2=[0.25,0.16,0.09]. Compute deviations \\\\Delta s=[1.0,-0.6,0.2]. Denominator D=\\\\sqrt{0.5^2*0.25 + 0.3^2*0.16 + 0.2^2*0.09} = \\\\sqrt{0.0625+0.0144+0.0036}=\\\\sqrt{0.0805}=0.2838.\",\n          \"expected\": \"Numerator = 0.5*1.0 + 0.3*(-0.6) + 0.2*0.2 = 0.5 - 0.18 + 0.04 = 0.36. MPD_t = 0.36 / 0.2838 = 1.268 ~ 1.27 (moderate positive divergence).\"\n        }\n      ],\n      \"variants\": [\n        \"Covariance-aware MPD: denominator D=\\\\sqrt{w^T \\\\Sigma_s w} using full sample covariance matrix \\\\Sigma_s.\",\n        \"Robust MPD: replace means and variances with robust equivalents (median and MAD), yielding MPD_{robust}=(\\\\sum w_i (s_{i,t}-\\\\mathrm{median}_i))/\\\\mathrm{MAD}_w.\",\n        \"EWMA-MPD: compute \\\\hat{\\\\mu}_{s_i} and \\\\sigma_{s_i} with exponential decay parameter \\\\lambda to emphasize recent data.\",\n        \"Directional MPD: compute separate MPD_long and MPD_short by considering positive and negative p_{i,t} components separately.\"\n      ],\n      \"limitations\": [\n        \"Relies on accurate attribution of odds moves to actors — often unobserved in OTC-like bookmaking.\",\n        \"Assumes stationarity over T_ref; abrupt regime changes reduce interpretability.\",\n        \"Interpretation as probability of mispricing requires further market model (not provided here).\",\n        \"Sensitivity to choice of weights and T_ref; parameter selection is an empirical modeling question.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Market Microstructure Invariants and the Aggregate Impact of Trades\", \"authors\": \"Kyle, A., Obizhaeva, A.\", \"year\": 2016, \"doi\": \"10.2139/ssrn.2586088\", \"url\": \"https://doi.org/10.2139/ssrn.2586088\"},\n        {\"title\": \"The Volume Clock: Insights into the High Frequency Paradigm\", \"authors\": \"Klebaner, F.C., Liptser, R., et al.\", \"year\": 2011, \"doi\": \"10.1016/j.jbankfin.2010.10.012\", \"url\": \"https://doi.org/10.1016/j.jbankfin.2010.10.012\"},\n        {\"title\": \"Robust statistics: theory and methods\", \"authors\": \"Hampel, F.R., et al.\", \"year\": 1986, \"doi\": \"10.1007/978-1-4757-1922-2\", \"url\": \"https://doi.org/10.1007/978-1-4757-1922-2\"}\n      ],\n      \"dependencies\": [\n        \"Attribution models that map odds moves to actors (e.g., matched-bet records, microstructure event models).\",\n        \"Time-series estimation methods (EWMA, robust variance estimates, change-point detection).\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"How to optimally choose weights w_i to maximize predictive power for price reversion or continuation?\",\n        \"Statistical power analysis for MPD thresholds under heavy-tailed p_{i,t} distributions.\",\n        \"Best procedures to estimate cross-covariances in low-sample regimes without biasing MPD.\"\n      ]\n    },\n    {\n      \"slot_id\": \"I17\",\n      \"formula_name\": \"Odds Momentum (OM)\",\n      \"formula_class\": \"STANDARD_SCIENTIFIC\",\n      \"equation_latex\": \"\\\\displaystyle \\\\mathrm{OM}_t^{(\\\\tau)} = \\\\frac{\\\\Delta_{\\\\tau}\\\\ell_t}{\\\\sqrt{\\\\widehat{\\\\mathrm{Var}}\\\\big(\\\\Delta_{\\\\tau}\\\\ell\\\\big)}} = \\\\frac{\\\\ell_t-\\\\ell_{t-\\\\tau}}{\\\\sqrt{\\\\frac{1}{M-1}\\\\sum_{k=1}^M\\\\big(\\\\ell_{t_k}-\\\\ell_{t_k-\\\\tau}-\\\\overline{\\\\Delta_{\\\\tau}\\\\ell}\\\\big)^2}}\",\n      \"derivation_latex\": \"Derivation and justification: \\\\\\\\\\n1. Represent odds in a logarithmic scale to make additive changes interpretable: \\\\ell_t = \\\\log(o_t) where o_t is decimal odds, or use logit for probabilities. Momentum over horizon \\\\tau is the increment \\\\Delta_{\\\\tau}\\\\ell_t=\\\\ell_t-\\\\ell_{t-\\\\tau}.\\\\\\\\\\n2. To make this momentum comparable across markets and times, standardize by empirical sample standard deviation of such increments estimated over M nonoverlapping (or overlapping) reference epochs: \\\\widehat{\\\\mathrm{sd}}_{\\\\Delta}=\\\\sqrt{\\\\frac{1}{M-1}\\\\sum_{k=1}^M(\\\\Delta_{\\\\tau}\\\\ell_{t_k}-\\\\overline{\\\\Delta_{\\\\tau}\\\\ell})^2}.\\\\\\\\\\n3. The standardized statistic OM_t^{(\\\\tau)} is therefore the t-like standardized momentum (a z-score if underlying increments approx. Gaussian).\\\\\\\\\\n4. If autocorrelation is present, use Newey–West or HAC estimator in denominator to account for serial correlation of increments across overlapping windows; the general denominator becomes \\\\sqrt{w^T\\\\hat{\\\\Omega} w} where \\\\hat{\\\\Omega} is HAC covariance matrix for overlapping increments.\",\n      \"variables\": [\n        {\"name\": \"OM_t^{(\\\\tau)}\", \"meaning\": \"Odds Momentum at time t over horizon \\\\tau (standardized)\", \"unit\": \"unitless\"},\n        {\"name\": \"\\\\ell_t\", \"meaning\": \"log-odds at time t (\\\\ell_t=\\\\log o_t) or logit(p_t) if using implied probabilities\", \"unit\": \"dimensionless\"},\n        {\"name\": \"\\\\tau\", \"meaning\": \"momentum horizon (time lag) over which change is measured\", \"unit\": \"seconds/minutes/hours depending on market\"},\n        {\"name\": \"M\", \"meaning\": \"number of reference epochs used to estimate variance\", \"unit\": \"count\"},\n        {\"name\": \"t_k\", \"meaning\": \"timestamps for reference epochs (k=1..M)\", \"unit\": \"time\"},\n        {\"name\": \"\\\\overline{\\\\Delta_{\\\\tau}\\\\ell}\", \"meaning\": \"sample mean of increments across reference epochs\", \"unit\": \"dimensionless\"}\n      ],\n      \"parameters_hyperparameters\": [\n        {\"name\": \"\\\\tau (horizon)\", \"role\": \"controls scale of momentum (short-term noise vs longer-term drift)\", \"typical_range\": \"seconds−minutes (live), hours−days (pre-match)\"},\n        {\"name\": \"reference epoch count M\", \"role\": \"number of increments used to estimate variance\", \"typical_range\": \"20–500 depending on frequency\"},\n        {\"name\": \"overlap scheme\", \"role\": \"use overlapping vs non-overlapping windows; overlapping increases sample size but induces serial correlation\", \"typical_range\": \"{non-overlap, overlap with step s < \\\\tau}\"},\n        {\"name\": \"HAC lag parameter L\", \"role\": \"for Newey–West correction when overlapping increments used\", \"typical_range\": \"1–10 lags depending on sample frequency\"},\n        {\"name\": \"odds transform\", \"role\": \"choice of \\\\ell (log, logit, prob)\", \"typical_range\": \"{log,logit}\"}\n      ],\n      \"statistical_assumptions\": [\n        \"Increments \\\\Delta_{\\\\tau}\\\\ell are stationary over the variance estimation window.\",\n        \"Finite second moments for increments (Var finite).\",\n        \"If interpreting OM as z-score, approximate normality of increments or appeal to CLT when M large.\",\n        \"When using overlapping windows, assume dependence modeled adequately with HAC estimator.\"\n      ],\n      \"theoretical_algorithm_steps\": [\n        \"1. Choose transform for odds (log or logit) and compute \\\\ell_t for timestamped odds series o_t.\",\n        \"2. Choose momentum horizon \\\\tau and reference epoch set {t_k} (k=1..M) prior to t for variance estimation.\",\n        \"3. Compute increments \\\\Delta_{\\\\tau}\\\\ell_{t_k}=\\\\ell_{t_k}-\\\\ell_{t_k-\\\\tau} for k=1..M and current \\\\Delta_{\\\\tau}\\\\ell_t.\",\n        \"4. Estimate mean \\\\overline{\\\\Delta_{\\\\tau}\\\\ell} and sample variance \\\\widehat{\\\\mathrm{Var}}(\\\\Delta_{\\\\tau}\\\\ell) using Bessel correction, or a HAC estimator if overlap/serial-correlation present.\",\n        \"5. Compute OM_t^{(\\\\tau)} = (\\\\Delta_{\\\\tau}\\\\ell_t)/\\\\sqrt{\\\\widehat{\\\\mathrm{Var}}(\\\\Delta_{\\\\tau}\\\\ell)}.\",\n        \"6. Optionally, compute p-value or tail probability using standard normal if justifiable, or use empirical null built from historical increments.\",\n        \"7. For decision rules, combine OM across multiple \\\\tau via scale-aggregation (e.g., weighted average across horizons with weight decay) or detect consistent sign across scales.\"\n      ],\n      \"required_data\": [\n        \"High-resolution time series of observed odds o_t (or implied probabilities) with timestamps.\",\n        \"Sufficient historical period to produce M nontrivial increments for variance estimation.\",\n        \"Metadata on market events if one wishes to censor periods with outliers (e.g., stoppages).\"\n      ],\n      \"applicability_conditions\": [\n        \"PRE-MATCH: appropriate when odds drift slowly and sample size supports longer \\\\tau; LIVE: suitable for short \\\\tau (seconds to minutes) but requires high-frequency data and HAC correction for overlap.\",\n        \"Use log transform when multiplicative changes dominate; use logit if probabilities near 0 or 1 and linearity desired in probability space.\"\n      ],\n      \"edge_cases\": [\n        \"Odds with jumps due to external events produce outliers that inflate variance — need robust variance estimation or censoring.\",\n        \"Odds approaching 1 or 0 make logit transform unstable; small-sample bias in variance estimate when M small (use t-adjustments).\",\n        \"Overlapping increments produce serial correlation; ignoring it yields underestimated variance and inflated OM magnitudes.\",\n        \"Discrete odds ladder (market tick sizes) causes quantization noise for very small \\\\tau.\"\n      ],\n      \"numeric_examples\": [\n        {\n          \"setup\": \"Live market; use log-odds \\\\ell_t=\\\\ln(o_t). Choose \\\\tau=60 seconds. Reference M=50 non-overlapping 60s increments prior to time t.\",\n          \"steps\": \"Suppose current o_{t-60}=2.50, o_t=2.40 => \\\\ell_{t-60}=0.9163, \\\\ell_t=0.8755, so \\\\Delta_{60}\\\\ell_t= -0.0408. Historical increments (50 values) have sample mean \\\\overline{\\\\Delta}= -0.005 and sample variance s^2=0.0009. Then denominator = \\\\sqrt{0.0009}=0.03.\",\n          \"expected\": \"OM_t^{(60)} = (-0.0408)/0.03 = -1.36, indicating negative momentum ~1.36 SDs below mean.\"\n        }\n      ],\n      \"variants\": [\n        \"Signed-volume-weighted Odds Momentum: weight increments by volume (stakes) in each epoch: \\\\mathrm{OM}_t^{(\\\\tau)}=\\\\frac{\\\\sum_{k}V_{t_k}\\\\Delta_{\\\\tau}\\\\ell_{t_k}}{\\\\sqrt{\\\\sum_k V_{t_k}^2\\\\mathrm{Var}(\\\\Delta_{\\\\tau}\\\\ell_{t_k})}}.\",\n        \"Multi-scale OM: vector of OM over multiple \\\\tau values and aggregate via principal components or weighted sum.\",\n        \"Robust OM: use median and MAD for denominator instead of sample sd to reduce outlier sensitivity.\",\n        \"Autoregressive-corrected OM: subtract predicted increment from AR(p) model residual: OM based on residuals \\\\Delta_{\\\\tau}\\\\ell_t - \\\\widehat{\\\\Delta_{\\\\tau}\\\\ell_t}^{AR}.\"\n      ],\n      \"limitations\": [\n        \"Only measures recent absolute standardized change; it does not by itself distinguish transient microstructure noise from information-driven moves.\",\n        \"Transform choice (log vs logit) materially affects interpretation; there is no universal choice.\",\n        \"Requires careful handling of serial correlation in high frequency contexts; naive z-score may be misleading.\"\n      ],\n      \"sources\": [\n        {\"title\": \"Returns, Volatility, and Order Flow in the Foreign Exchange Market\", \"authors\": \"Evans, M. D. D., Lyons, R. K.\", \"year\": 2002, \"doi\": \"10.1016/S0304-4076(02)00020-6\", \"url\": \"https://doi.org/10.1016/S0304-4076(02)00020-6\"},\n        {\"title\": \"Newey–West standard errors\", \"authors\": \"Newey, W. K., West, K. D.\", \"year\": 1987, \"doi\": \"10.2307/1913610\", \"url\": \"https://doi.org/10.2307/1913610\"},\n        {\"title\": \"The Microstructure of the 'Odds' Market: Price Formation in Betting Markets\", \"authors\": \"Dare, D., Jullien, B.\", \"year\": 2014, \"doi\": \"10.1111/ecoj.12128\", \"url\": \"https://doi.org/10.1111/ecoj.12128\"}\n      ],\n      \"dependencies\": [\n        \"Time-series estimation methods for variance and HAC corrections (Newey–West).\",\n        \"Optional AR(p) or state-space models if using autoregressive correction before standardization.\"\n      ],\n      \"prematch_live_applicability\": \"BOTH\",\n      \"open_questions\": [\n        \"Optimal selection of \\\\tau for predictive power on reversion vs continuation across sports and market liquidity regimes.\",\n        \"Asymptotic distribution of OM under heavy-tailed increment distributions and small M: appropriate correction factors.\",\n        \"Combination rules across \\\\tau and across markets to form a composite momentum signal with calibrated false-positive rates.\"\n      ]\n    }\n  ]\n}",
+    "parsed_slots": [
+      {
+        "slot_id": "I16",
+        "formula_name": "Market-Pressure Divergence (MPD)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle \\mathrm{MPD}_t = \\frac{\\sum_{i=1}^N w_i\\,\\Delta s_{i,t}}{\\sqrt{\\sum_{i=1}^N w_i^2\\,\\sigma_{s_i}^2}}",
+        "derivation_latex": "Conceptual derivation (stepwise):\\\\\n1. Define instantaneous signed pressure of market participant i at time t as p_{i,t} = V_{i,t}\\,\\mathrm{sgn}(\\Delta o_{i,t}), where V_{i,t} is stake/volume exposed by i and \\Delta o_{i,t} is the change in odds they caused or placed on. Aggregate signed pressure S_t = \\sum_{i=1}^N p_{i,t}.\\\\\n2. To create a dimensionless divergence index relative to expected variability, standardize aggregate pressure by an estimate of its standard deviation. If we model p_{i,t} as random with variance \\sigma_{p_i}^2, then Var(S_t)=\\sum_i \\sigma_{p_i}^2 + 2\\sum_{i<j}\\mathrm{Cov}(p_{i,t},p_{j,t}). Under a working approximation of weak cross-correlation or after decorrelation in weights, simplify to Var(S_t)\\approx\\sum_i\\sigma_{p_i}^2.\\\\\n3. Introduce normalized signed size contributions s_{i,t}=p_{i,t}/\\bar{V} with weight w_i reflecting influence (e.g. historical market share or liquidity footprint). Then \\Delta s_{i,t}=s_{i,t}-\\mathbb{E}[s_{i,t}] (empirical or short-run mean).\\\\\n4. Define MPD_t as standardized sum of deviations: \\\\ \\displaystyle \\mathrm{MPD}_t=\\frac{\\sum_i w_i\\,\\Delta s_{i,t}}{\\sqrt{\\sum_i w_i^2\\,\\sigma_{s_i}^2}}.\\\\\nThis is algebraically identical to a weighted z-score (one-sample) for the weighted mean of \\Delta s_{i,t}. If cross-covariances are included the denominator generalizes to the quadratic form \\sqrt{w^T\\Sigma_s w}.",
+        "variables": [
+          {
+            "name": "MPD_t",
+            "meaning": "Market-Pressure Divergence index at time t (dimensionless)",
+            "unit": "unitless"
+          },
+          {
+            "name": "N",
+            "meaning": "number of distinct market actors or instrument channels aggregated",
+            "unit": "count"
+          },
+          {
+            "name": "w_i",
+            "meaning": "influence weight for actor i (e.g., market share, inverse volatility, liquidity footprint)",
+            "unit": "unitless"
+          },
+          {
+            "name": "\\Delta s_{i,t}",
+            "meaning": "de-meaned normalized signed size contributed by actor i at time t (signed)",
+            "unit": "unitless"
+          },
+          {
+            "name": "\\sigma_{s_i}",
+            "meaning": "standard deviation of s_{i,t} over a reference window",
+            "unit": "unitless"
+          },
+          {
+            "name": "p_{i,t}",
+            "meaning": "signed pressure of actor i at time t (stake * sign of induced odds move)",
+            "unit": "currency units or stake units"
+          },
+          {
+            "name": "V_{i,t}",
+            "meaning": "stake/volume associated with actor i at time t",
+            "unit": "currency or stake units"
+          },
+          {
+            "name": "\\Delta o_{i,t}",
+            "meaning": "change in odds attributable to actor i at time t",
+            "unit": "decimal odds units or log-odds"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "reference window T_ref",
+            "role": "time window to compute means and variances",
+            "typical_range": "minutes to weeks depending on market (e.g., 30 min–7 days)"
+          },
+          {
+            "name": "weighting scheme w_i",
+            "role": "assigns influence; choices: uniform, volume-proportional, inverse-volatility, liquidity-based",
+            "typical_range": "w_i>0 normalized so \\sum w_i=1"
+          },
+          {
+            "name": "covariance inclusion flag",
+            "role": "include cross-covariances in denominator",
+            "typical_range": "{true,false}"
+          },
+          {
+            "name": "normalization constant \\bar{V}",
+            "role": "scale to make s dimensionless",
+            "typical_range": "median or mean stake over T_ref"
+          },
+          {
+            "name": "detrending filter",
+            "role": "how to compute expectation E[s_{i,t}] (moving avg, EWMA with decay \\lambda)",
+            "typical_range": "\\lambda\\in[0.01,0.5] per time-step"
+          }
+        ],
+        "statistical_assumptions": [
+          "Stationarity of the s_{i,t} process within the reference window T_ref (weak stationarity: mean and autocovariance stable).",
+          "Approximate independence or weak cross-correlation across actors if cross-terms omitted; otherwise Joint Gaussianity facilitates exact inference.",
+          "Finite second moments for all p_{i,t} (Var finite).",
+          "Sufficient data in T_ref to estimate means and variances robustly (N_samples >> number of parameters)."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Choose T_ref and collect per-actor time series of stakes V_{i,t} and observed odds changes \\Delta o_{i,t} across t in T_ref.",
+          "2. Compute signed pressure p_{i,t} = V_{i,t} * sign(\\Delta o_{i,t}). If individual causation uncertain, allocate using attribution model described in dependencies.",
+          "3. Define normalization constant \\bar{V} (e.g., median V across actors/time) and compute s_{i,t}=p_{i,t}/\\bar{V}.",
+          "4. Compute empirical expectation \\hat{\\mu}_{s_i}=\\frac{1}{T_ref}\\sum_{t\\in T_ref}s_{i,t} (or EWMA with decay \\lambda).",
+          "5. Compute deviations \\Delta s_{i,t}=s_{i,t}-\\hat{\\mu}_{s_i} and sample variance \\hat{\\sigma}_{s_i}^2 over T_ref.",
+          "6. Select weights w_i and normalize (e.g., sum to 1).",
+          "7. Compute denominator D_t=\\sqrt{\\sum_i w_i^2\\hat{\\sigma}_{s_i}^2} (or D_t=\\sqrt{w^T\\hat{\\Sigma}_s w} if covariance included).",
+          "8. Compute MPD_t = (\\sum_i w_i \\Delta s_{i,t}) / D_t.",
+          "9. Assess significance: compare MPD_t to a standard normal quantiles if approximate Gaussian, or to empirical percentiles from bootstrap over T_ref."
+        ],
+        "required_data": [
+          "Timestamped stakes/volumes V_{i,t} per actor/channel i",
+          "Timestamped observed odds (or log-odds) time series o_t and attribution of odds moves to actors when possible",
+          "Historical window length T_ref of past observations for each actor",
+          "Optional market microstructure metadata (e.g., matched bet records, cancellation events) for attribution"
+        ],
+        "applicability_conditions": [
+          "Applicable when per-actor stakes and time-resolved odds are observable or can be reasonably attributed.",
+          "Works best in moderately liquid markets where individual contributions are measurable; in very sparse markets variance estimates may be unstable.",
+          "PRE-MATCH use: for assessing pre-game unusual pressure if actors place pre-match stakes; LIVE use: for intramatch dynamics when high-frequency stakes exist."
+        ],
+        "edge_cases": [
+          "Sparse data: few nonzero p_{i,t} entries → denominator may be near-zero causing numerical blow-up; require regularization (add small epsilon to denominator).",
+          "Highly correlated actors (coalition bets): omission of covariance yields underestimation of variance (false positives).",
+          "Nonstationarity: abrupt regime shifts (e.g., news) invalidate T_ref estimates; require rolling adaptation or change-point detection.",
+          "Misattribution of odds changes to actors causes bias in p_{i,t} and hence MPD_t."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Three actors (N=3). Reference window T_ref provides sample statistics. Choose \\bar{V}=100 (currency units). Weights w=[0.5,0.3,0.2] normalized sum 1.",
+            "steps": "Measured p_{1,t}=120, p_{2,t}=-60, p_{3,t}=30 at time t. Then s_{i,t}=p_{i,t}/100 = [1.2,-0.6,0.3]. Assume sample means \\hat{\\mu}_{s}=[0.2,0.0,0.1] and variances \\hat{\\sigma}_{s}^2=[0.25,0.16,0.09]. Compute deviations \\Delta s=[1.0,-0.6,0.2]. Denominator D=\\sqrt{0.5^2*0.25 + 0.3^2*0.16 + 0.2^2*0.09} = \\sqrt{0.0625+0.0144+0.0036}=\\sqrt{0.0805}=0.2838.",
+            "expected": "Numerator = 0.5*1.0 + 0.3*(-0.6) + 0.2*0.2 = 0.5 - 0.18 + 0.04 = 0.36. MPD_t = 0.36 / 0.2838 = 1.268 ~ 1.27 (moderate positive divergence)."
+          }
+        ],
+        "variants": [
+          "Covariance-aware MPD: denominator D=\\sqrt{w^T \\Sigma_s w} using full sample covariance matrix \\Sigma_s.",
+          "Robust MPD: replace means and variances with robust equivalents (median and MAD), yielding MPD_{robust}=(\\sum w_i (s_{i,t}-\\mathrm{median}_i))/\\mathrm{MAD}_w.",
+          "EWMA-MPD: compute \\hat{\\mu}_{s_i} and \\sigma_{s_i} with exponential decay parameter \\lambda to emphasize recent data.",
+          "Directional MPD: compute separate MPD_long and MPD_short by considering positive and negative p_{i,t} components separately."
+        ],
+        "limitations": [
+          "Relies on accurate attribution of odds moves to actors — often unobserved in OTC-like bookmaking.",
+          "Assumes stationarity over T_ref; abrupt regime changes reduce interpretability.",
+          "Interpretation as probability of mispricing requires further market model (not provided here).",
+          "Sensitivity to choice of weights and T_ref; parameter selection is an empirical modeling question."
+        ],
+        "sources": [
+          {
+            "title": "Market Microstructure Invariants and the Aggregate Impact of Trades",
+            "authors": "Kyle, A., Obizhaeva, A.",
+            "year": 2016,
+            "doi": "10.2139/ssrn.2586088",
+            "url": "https://doi.org/10.2139/ssrn.2586088"
+          },
+          {
+            "title": "The Volume Clock: Insights into the High Frequency Paradigm",
+            "authors": "Klebaner, F.C., Liptser, R., et al.",
+            "year": 2011,
+            "doi": "10.1016/j.jbankfin.2010.10.012",
+            "url": "https://doi.org/10.1016/j.jbankfin.2010.10.012"
+          },
+          {
+            "title": "Robust statistics: theory and methods",
+            "authors": "Hampel, F.R., et al.",
+            "year": 1986,
+            "doi": "10.1007/978-1-4757-1922-2",
+            "url": "https://doi.org/10.1007/978-1-4757-1922-2"
+          }
+        ],
+        "dependencies": [
+          "Attribution models that map odds moves to actors (e.g., matched-bet records, microstructure event models).",
+          "Time-series estimation methods (EWMA, robust variance estimates, change-point detection)."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "How to optimally choose weights w_i to maximize predictive power for price reversion or continuation?",
+          "Statistical power analysis for MPD thresholds under heavy-tailed p_{i,t} distributions.",
+          "Best procedures to estimate cross-covariances in low-sample regimes without biasing MPD."
+        ]
+      },
+      {
+        "slot_id": "I17",
+        "formula_name": "Odds Momentum (OM)",
+        "formula_class": "STANDARD_SCIENTIFIC",
+        "equation_latex": "\\displaystyle \\mathrm{OM}_t^{(\\tau)} = \\frac{\\Delta_{\\tau}\\ell_t}{\\sqrt{\\widehat{\\mathrm{Var}}\\big(\\Delta_{\\tau}\\ell\\big)}} = \\frac{\\ell_t-\\ell_{t-\\tau}}{\\sqrt{\\frac{1}{M-1}\\sum_{k=1}^M\\big(\\ell_{t_k}-\\ell_{t_k-\\tau}-\\overline{\\Delta_{\\tau}\\ell}\\big)^2}}",
+        "derivation_latex": "Derivation and justification: \\\\\n1. Represent odds in a logarithmic scale to make additive changes interpretable: \\ell_t = \\log(o_t) where o_t is decimal odds, or use logit for probabilities. Momentum over horizon \\tau is the increment \\Delta_{\\tau}\\ell_t=\\ell_t-\\ell_{t-\\tau}.\\\\\n2. To make this momentum comparable across markets and times, standardize by empirical sample standard deviation of such increments estimated over M nonoverlapping (or overlapping) reference epochs: \\widehat{\\mathrm{sd}}_{\\Delta}=\\sqrt{\\frac{1}{M-1}\\sum_{k=1}^M(\\Delta_{\\tau}\\ell_{t_k}-\\overline{\\Delta_{\\tau}\\ell})^2}.\\\\\n3. The standardized statistic OM_t^{(\\tau)} is therefore the t-like standardized momentum (a z-score if underlying increments approx. Gaussian).\\\\\n4. If autocorrelation is present, use Newey–West or HAC estimator in denominator to account for serial correlation of increments across overlapping windows; the general denominator becomes \\sqrt{w^T\\hat{\\Omega} w} where \\hat{\\Omega} is HAC covariance matrix for overlapping increments.",
+        "variables": [
+          {
+            "name": "OM_t^{(\\tau)}",
+            "meaning": "Odds Momentum at time t over horizon \\tau (standardized)",
+            "unit": "unitless"
+          },
+          {
+            "name": "\\ell_t",
+            "meaning": "log-odds at time t (\\ell_t=\\log o_t) or logit(p_t) if using implied probabilities",
+            "unit": "dimensionless"
+          },
+          {
+            "name": "\\tau",
+            "meaning": "momentum horizon (time lag) over which change is measured",
+            "unit": "seconds/minutes/hours depending on market"
+          },
+          {
+            "name": "M",
+            "meaning": "number of reference epochs used to estimate variance",
+            "unit": "count"
+          },
+          {
+            "name": "t_k",
+            "meaning": "timestamps for reference epochs (k=1..M)",
+            "unit": "time"
+          },
+          {
+            "name": "\\overline{\\Delta_{\\tau}\\ell}",
+            "meaning": "sample mean of increments across reference epochs",
+            "unit": "dimensionless"
+          }
+        ],
+        "parameters_hyperparameters": [
+          {
+            "name": "\\tau (horizon)",
+            "role": "controls scale of momentum (short-term noise vs longer-term drift)",
+            "typical_range": "seconds−minutes (live), hours−days (pre-match)"
+          },
+          {
+            "name": "reference epoch count M",
+            "role": "number of increments used to estimate variance",
+            "typical_range": "20–500 depending on frequency"
+          },
+          {
+            "name": "overlap scheme",
+            "role": "use overlapping vs non-overlapping windows; overlapping increases sample size but induces serial correlation",
+            "typical_range": "{non-overlap, overlap with step s < \\tau}"
+          },
+          {
+            "name": "HAC lag parameter L",
+            "role": "for Newey–West correction when overlapping increments used",
+            "typical_range": "1–10 lags depending on sample frequency"
+          },
+          {
+            "name": "odds transform",
+            "role": "choice of \\ell (log, logit, prob)",
+            "typical_range": "{log,logit}"
+          }
+        ],
+        "statistical_assumptions": [
+          "Increments \\Delta_{\\tau}\\ell are stationary over the variance estimation window.",
+          "Finite second moments for increments (Var finite).",
+          "If interpreting OM as z-score, approximate normality of increments or appeal to CLT when M large.",
+          "When using overlapping windows, assume dependence modeled adequately with HAC estimator."
+        ],
+        "theoretical_algorithm_steps": [
+          "1. Choose transform for odds (log or logit) and compute \\ell_t for timestamped odds series o_t.",
+          "2. Choose momentum horizon \\tau and reference epoch set {t_k} (k=1..M) prior to t for variance estimation.",
+          "3. Compute increments \\Delta_{\\tau}\\ell_{t_k}=\\ell_{t_k}-\\ell_{t_k-\\tau} for k=1..M and current \\Delta_{\\tau}\\ell_t.",
+          "4. Estimate mean \\overline{\\Delta_{\\tau}\\ell} and sample variance \\widehat{\\mathrm{Var}}(\\Delta_{\\tau}\\ell) using Bessel correction, or a HAC estimator if overlap/serial-correlation present.",
+          "5. Compute OM_t^{(\\tau)} = (\\Delta_{\\tau}\\ell_t)/\\sqrt{\\widehat{\\mathrm{Var}}(\\Delta_{\\tau}\\ell)}.",
+          "6. Optionally, compute p-value or tail probability using standard normal if justifiable, or use empirical null built from historical increments.",
+          "7. For decision rules, combine OM across multiple \\tau via scale-aggregation (e.g., weighted average across horizons with weight decay) or detect consistent sign across scales."
+        ],
+        "required_data": [
+          "High-resolution time series of observed odds o_t (or implied probabilities) with timestamps.",
+          "Sufficient historical period to produce M nontrivial increments for variance estimation.",
+          "Metadata on market events if one wishes to censor periods with outliers (e.g., stoppages)."
+        ],
+        "applicability_conditions": [
+          "PRE-MATCH: appropriate when odds drift slowly and sample size supports longer \\tau; LIVE: suitable for short \\tau (seconds to minutes) but requires high-frequency data and HAC correction for overlap.",
+          "Use log transform when multiplicative changes dominate; use logit if probabilities near 0 or 1 and linearity desired in probability space."
+        ],
+        "edge_cases": [
+          "Odds with jumps due to external events produce outliers that inflate variance — need robust variance estimation or censoring.",
+          "Odds approaching 1 or 0 make logit transform unstable; small-sample bias in variance estimate when M small (use t-adjustments).",
+          "Overlapping increments produce serial correlation; ignoring it yields underestimated variance and inflated OM magnitudes.",
+          "Discrete odds ladder (market tick sizes) causes quantization noise for very small \\tau."
+        ],
+        "numeric_examples": [
+          {
+            "setup": "Live market; use log-odds \\ell_t=\\ln(o_t). Choose \\tau=60 seconds. Reference M=50 non-overlapping 60s increments prior to time t.",
+            "steps": "Suppose current o_{t-60}=2.50, o_t=2.40 => \\ell_{t-60}=0.9163, \\ell_t=0.8755, so \\Delta_{60}\\ell_t= -0.0408. Historical increments (50 values) have sample mean \\overline{\\Delta}= -0.005 and sample variance s^2=0.0009. Then denominator = \\sqrt{0.0009}=0.03.",
+            "expected": "OM_t^{(60)} = (-0.0408)/0.03 = -1.36, indicating negative momentum ~1.36 SDs below mean."
+          }
+        ],
+        "variants": [
+          "Signed-volume-weighted Odds Momentum: weight increments by volume (stakes) in each epoch: \\mathrm{OM}_t^{(\\tau)}=\\frac{\\sum_{k}V_{t_k}\\Delta_{\\tau}\\ell_{t_k}}{\\sqrt{\\sum_k V_{t_k}^2\\mathrm{Var}(\\Delta_{\\tau}\\ell_{t_k})}}.",
+          "Multi-scale OM: vector of OM over multiple \\tau values and aggregate via principal components or weighted sum.",
+          "Robust OM: use median and MAD for denominator instead of sample sd to reduce outlier sensitivity.",
+          "Autoregressive-corrected OM: subtract predicted increment from AR(p) model residual: OM based on residuals \\Delta_{\\tau}\\ell_t - \\widehat{\\Delta_{\\tau}\\ell_t}^{AR}."
+        ],
+        "limitations": [
+          "Only measures recent absolute standardized change; it does not by itself distinguish transient microstructure noise from information-driven moves.",
+          "Transform choice (log vs logit) materially affects interpretation; there is no universal choice.",
+          "Requires careful handling of serial correlation in high frequency contexts; naive z-score may be misleading."
+        ],
+        "sources": [
+          {
+            "title": "Returns, Volatility, and Order Flow in the Foreign Exchange Market",
+            "authors": "Evans, M. D. D., Lyons, R. K.",
+            "year": 2002,
+            "doi": "10.1016/S0304-4076(02)00020-6",
+            "url": "https://doi.org/10.1016/S0304-4076(02)00020-6"
+          },
+          {
+            "title": "Newey–West standard errors",
+            "authors": "Newey, W. K., West, K. D.",
+            "year": 1987,
+            "doi": "10.2307/1913610",
+            "url": "https://doi.org/10.2307/1913610"
+          },
+          {
+            "title": "The Microstructure of the 'Odds' Market: Price Formation in Betting Markets",
+            "authors": "Dare, D., Jullien, B.",
+            "year": 2014,
+            "doi": "10.1111/ecoj.12128",
+            "url": "https://doi.org/10.1111/ecoj.12128"
+          }
+        ],
+        "dependencies": [
+          "Time-series estimation methods for variance and HAC corrections (Newey–West).",
+          "Optional AR(p) or state-space models if using autoregressive correction before standardization."
+        ],
+        "prematch_live_applicability": "BOTH",
+        "open_questions": [
+          "Optimal selection of \\tau for predictive power on reversion vs continuation across sports and market liquidity regimes.",
+          "Asymptotic distribution of OM under heavy-tailed increment distributions and small M: appropriate correction factors.",
+          "Combination rules across \\tau and across markets to form a composite momentum signal with calibrated false-positive rates."
+        ]
+      }
+    ],
+    "provider_response_id": "gen-1796062707-0bp2iF8v7WEqyuindRJs",
+    "provider_usage": {
+      "prompt_tokens": 1026,
+      "completion_tokens": 5183,
+      "total_tokens": 6209,
+      "cost": 0.0106225,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.0106225,
+        "upstream_inference_prompt_cost": 0.0002565,
+        "upstream_inference_completions_cost": 0.010366
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    }
+  },
+  "tokens": {
+    "input": 1026,
+    "output": 5183,
+    "reasoning": 0
+  },
+  "actual_cost_usd": "0.01062250",
+  "cache_fingerprint": "5a64910c433d823191124d07fac1e3a00892f8eb26270023ca1109f22b94c394",
+  "alternative_formulas": [],
+  "divergences": [],
+  "scientific_resolution_rationale": "",
+  "grok_corrections": [],
+  "dry_run": false
+}

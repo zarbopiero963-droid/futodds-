@@ -1,0 +1,160 @@
+{
+  "slot_id": "11",
+  "formula_name": "Attack Strength Model",
+  "equation": "\\lambda_{i,j}^{\\text{goals}} = \\exp\\left(\\mu + \\alpha_i + \\delta_j + \\gamma \\cdot \\mathbb{I}(i=\\text{home})\\right)",
+  "verified_scientific_sources": [
+    {
+      "title": "title",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Modelling association football scores and in-play markets",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "authors",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Dixon, M. J., & Coles, S. G.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "year",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "doi",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1111/1467-9884.t01-1-00069",
+      "doi": "10.1111/1467-9884.t01-1-00069",
+      "status": "pending_verification"
+    },
+    {
+      "title": "url",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Analysis of sports data by using bivariate Poisson models",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "Karlis, D., & Ntzoufras, I.",
+      "doi": "",
+      "status": "pending_verification"
+    },
+    {
+      "title": "10.1111/1467-9884.00358",
+      "doi": "10.1111/1467-9884.00358",
+      "status": "pending_verification"
+    }
+  ],
+  "consulted_models": [
+    "qwen/qwen3.7-flash"
+  ],
+  "model_versions": [
+    "qwen/qwen3.7-flash"
+  ],
+  "original_responses": [
+    "pass1__standard_batch:math-calculation:modelli-matematici-dei-gol:039__qwen_qwen3.7-flash__bbc3669f5431aaac"
+  ],
+  "divergences": [],
+  "scientific_resolution": "Single-model theoretical draft only; awaiting or lacking a second opinion. Not a scientific certification.",
+  "python_implementation": null,
+  "test_evidence": null,
+  "certification_state": "NOT_SCIENTIFICALLY_VALIDATED",
+  "tokens_consumed": {
+    "input": 1315,
+    "output": 8000,
+    "reasoning": 4047
+  },
+  "cost_usd": "0.00107945",
+  "variables": [
+    {
+      "name": "\\lambda_{i,j}",
+      "meaning": "Expected goals scored by team i against team j",
+      "unit": "goals/match"
+    },
+    {
+      "name": "\\mu",
+      "meaning": "Overall league mean log-intensity",
+      "unit": "dimensionless (log scale)"
+    },
+    {
+      "name": "\\alpha_i",
+      "meaning": "Intrinsic attack strength parameter for team i",
+      "unit": "dimensionless (log scale)"
+    },
+    {
+      "name": "\\delta_j",
+      "meaning": "Intrinsic defence strength parameter for team j",
+      "unit": "dimensionless (log scale)"
+    },
+    {
+      "name": "\\gamma",
+      "meaning": "Home advantage coefficient",
+      "unit": "dimensionless (log scale)"
+    },
+    {
+      "name": "h_m",
+      "meaning": "Home indicator variable (1 if i is home, 0 otherwise)",
+      "unit": "binary"
+    }
+  ],
+  "hypotheses": [
+    "Goal events follow an independent Poisson process with constant intensity over match duration",
+    "Match outcomes are conditionally independent given latent strengths",
+    "Log-linear relationship holds within the operational domain of professional leagues",
+    "Parameter space is identifiable under sum-to-zero or reference-team constraints"
+  ],
+  "applicability_conditions": [
+    "Requires minimum 10-15 matches per team for stable estimation",
+    "Assumes relatively balanced scheduling to avoid severe collinearity between attack and defence terms",
+    "Valid for top-tier professional leagues where scoring rates are stationary"
+  ],
+  "numerical_examples": null,
+  "formula_class": "STANDARD_SCIENTIFIC",
+  "independent_reference": null,
+  "consensus_is_not_proof": true,
+  "cache_fingerprints": [],
+  "derivation_latex": "Starting from the assumption that goal occurrences in association football approximate a homogeneous Poisson process over the 90-minute window, the probability of team $i$ scoring $k$ goals against team $j$ is $P(K_{i,j}=k) = \\frac{\\lambda_{i,j}^k e^{-\\lambda_{i,j}}}{k!}$. The log-likelihood for $N$ observed matches is $\\ell(\\theta) = \\sum_{m=1}^N \\left[ k_m \\log \\lambda_{i_m,j_m} - \\lambda_{i_m,j_m} - \\log(k_m!) \\right]$. Substituting the log-linear link yields $\\ell(\\theta) = \\sum_{m=1}^N \\left[ k_m (\\mu + \\alpha_{i_m} + \\delta_{j_m} + \\gamma \\cdot h_m) - \\exp(\\mu + \\alpha_{i_m} + \\delta_{j_m} + \\gamma \\cdot h_m) \\right] + C$. Taking partial derivatives with respect to $\\alpha_i$ and setting to zero gives the score equations: $\\sum_{m: i_m=i} k_m = \\sum_{m: i_m=i} \\exp(\\mu + \\alpha_i + \\delta_{j_m} + \\gamma h_m)$. Identifiability requires constraints $\\sum_i \\alpha_i = 0$ and $\\sum_j \\delta_j = 0$, typically enforced via Lagrange multipliers or reference-level coding. The solution maximizes the penalized likelihood, isolating $\\alpha_i$ as the multiplicative offensive scaling factor relative to the league baseline.",
+  "theoretical_algorithm_steps": [
+    "1. Compile historical match dataset: teams, venues, final scores, and temporal ordering.",
+    "2. Construct design matrix X mapping each match to intercept, attack indicators, defence indicators, and home indicator.",
+    "3. Initialize parameters $\\theta^{(0)} = [\\mu^{(0)}, \\alpha^{(0)}, \\delta^{(0)}, \\gamma^{(0)}]$ using method-of-moments or uniform priors.",
+    "4. Define penalized log-likelihood $\\tilde{\\ell}(\\theta) = \\ell(\\theta) - \\frac{\\lambda_{ridge}}{2} \\|\\theta\\|^2$.",
+    "5. Apply Newton-Raphson or Fisher Scoring iteration: $\\theta^{(t+1)} = \\theta^{(t)} - H^{-1}(\\theta^{(t)}) \\nabla \\tilde{\\ell}(\\theta^{(t)})$ until $\\|\\theta^{(t+1)} - \\theta^{(t)}\\| < \\epsilon$.",
+    "6. Enforce identifiability constraints via projection onto null space of constraint matrix.",
+    "7. Extract converged $\\hat{\\alpha}_i$ as the calibrated attack strength metric."
+  ],
+  "numeric_examples": [
+    {
+      "setup": "League average goals/match = 1.30. Team A plays 20 matches, scores 30 goals. League total goals = 520 across 400 matches.",
+      "steps": "Baseline rate $\\mu = \\ln(1.30) \\approx 0.262$. Observed rate for A: $30/20 = 1.50$. Solve $\\ln(1.50) = \\mu + \\alpha_A \\Rightarrow \\alpha_A = \\ln(1.50) - 0.262 = 0.405 - 0.262 = 0.143$. Exponentiate: $\\exp(0.143) \\approx 1.154$.",
+      "expected": "Attack strength multiplier $\\approx 1.15$, indicating 15% above-league-average offensive potency."
+    }
+  ],
+  "limitations": [
+    "Ignores game-state dynamics (scoreline, time remaining, red cards)",
+    "Assumes stationarity; cannot capture tactical evolution mid-season",
+    "Overdispersion in real football data often violates Poisson assumptions",
+    "Collinearity between attack and defence parameters requires careful regularization"
+  ],
+  "variants": [
+    "Dixon-Coles time-weighted decay model for recency bias",
+    "Bivariate Poisson extension modeling correlated scoring",
+    "Bayesian hierarchical Poisson with team-specific random effects"
+  ],
+  "prematch_live_applicability": "PRE_MATCH",
+  "alternative_formulas": []
+}
