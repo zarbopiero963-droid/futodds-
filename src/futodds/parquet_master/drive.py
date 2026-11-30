@@ -25,9 +25,12 @@ from futodds.parquet_master.hashutil import sha256_file
 from futodds.parquet_master.handover import (
     HANDOVER_ENV,
     LEDGER_ENV,
+    RECEIPTS_FOLDER_ENV,
     SUCCESSOR_RUN_ID_ENV,
+    AuthorizedHandoverObjects,
     ConsumedNonceLedger,
     consume_handover,
+    official_authorized_objects,
     verify_handover_file,
     verify_handover_live,
 )
@@ -711,19 +714,24 @@ class GoogleDriveStore:
             path = os.environ.get(HANDOVER_ENV, "").strip()
             successor = os.environ.get(SUCCESSOR_RUN_ID_ENV, "").strip()
             ledger_path = os.environ.get(LEDGER_ENV, "").strip()
+            receipts = os.environ.get(RECEIPTS_FOLDER_ENV, "").strip()
             if path:
-                if not successor or not ledger_path:
+                if not successor or not ledger_path or not receipts:
                     raise IsolatedModeError(
                         "production mode requires live handover verification: set "
-                        f"{HANDOVER_ENV}, {SUCCESSOR_RUN_ID_ENV}, and {LEDGER_ENV}. "
-                        "Live official lock and checkpoint are fetched read-only; "
-                        "verification is refused if they are unavailable."
+                        f"{HANDOVER_ENV}, {SUCCESSOR_RUN_ID_ENV}, {LEDGER_ENV}, and "
+                        f"{RECEIPTS_FOLDER_ENV}. Live official lock and checkpoint "
+                        "are fetched by pinned official file ids (trusted config); "
+                        "the shared used-nonce receipt store is mandatory."
                     )
                 record = verify_handover_file(
                     path,
                     reader=self,
+                    authorized=official_authorized_objects(),
                     successor_run_id=successor,
                     ledger=ConsumedNonceLedger(ledger_path),
+                    receipt_store=self,
+                    receipt_folder_id=receipts,
                 )
                 self.handover = record
         if not record or not record.get("_verified"):
@@ -1083,36 +1091,40 @@ class GoogleDriveStore:
         *,
         successor_run_id: str,
         ledger: ConsumedNonceLedger,
+        authorized: AuthorizedHandoverObjects | None = None,
         consume: bool = False,
         receipt_folder_id: str | None = None,
     ) -> dict:
-        """Re-verify a handover against live lock/checkpoint (read-only).
+        """Re-verify a handover against the authorized official objects (read-only).
 
-        Never performs a handover. A prior ``_verified`` flag is ignored:
-        live official state is always fetched again and the record is
-        refused if that fetch is unavailable. Integrity checksums are
-        not treated as authenticated signatures. Set ``consume=True``
-        only when starting the single successor writer (single-use nonce).
+        Never performs a handover. File ids are taken from the trusted
+        allowlist (official config in production), not from the record
+        alone. The shared used-nonce receipt store is mandatory. Set
+        ``consume=True`` only when starting the single successor writer.
         """
-        names = None
+        if authorized is None:
+            if self.isolated:
+                raise IsolatedModeError(
+                    "isolated attach_handover requires a pinned isolated allowlist; "
+                    "file ids must not be taken from the handover record"
+                )
+            authorized = official_authorized_objects()
         folder = receipt_folder_id or self.root_folder_id
-        try:
-            names = [c.name for c in self.list_folder(folder)]
-        except Exception:
-            names = None
         verified = verify_handover_live(
             record,
             self,
+            authorized=authorized,
             successor_run_id=successor_run_id,
             ledger=ledger,
-            receipt_names=names,
+            receipt_store=self,
+            receipt_folder_id=folder,
         )
         if consume:
             consume_handover(
                 verified,
                 ledger,
                 receipt_store=self,
-                receipt_folder_id=receipt_folder_id,
+                receipt_folder_id=folder,
             )
         self.handover = verified
         return verified

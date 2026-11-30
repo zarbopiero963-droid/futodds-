@@ -9,8 +9,8 @@ must first **release** its lock. A handover record then binds the
 released lock and the official checkpoint hash to the successor
 `run_id`. Production mode (`isolated=False`) refuses to start without a
 verified copy of that record (`FUTODDS_CODEX_HANDOVER_PATH`), a process
-`FUTODDS_SUCCESSOR_RUN_ID` that matches the record, and a single-use
-ledger (`FUTODDS_HANDOVER_LEDGER_PATH`).
+`FUTODDS_SUCCESSOR_RUN_ID` that matches the record, a single-use ledger (`FUTODDS_HANDOVER_LEDGER_PATH`), and a shared
+receipts folder (`FUTODDS_HANDOVER_RECEIPTS_FOLDER_ID`).
 
 The operational steps (verified stop, final checkpoint, full
 reconciliation, start of exactly one writer, controlled rollback) are
@@ -37,11 +37,34 @@ in `docs/PARQUET_MASTER_TRANSFER_PROCEDURE.md`.
 
 `verify_handover` / `verify_handover_live` **always** fetch the live
 lock and the live checkpoint (read-only) and recompute the checkpoint
-SHA-256. If either object is unavailable, unreadable, or does not
-match the record, verification **refuses**. There is no optional path
-that accepts a handover from the file alone.
+SHA-256. The file ids that are fetched come from a **pinned allowlist
+in trusted config**, not from the handover record:
+
+- Production: `OFFICIAL_MASTER_LOCK_FILE_ID` and
+  `OFFICIAL_MASTER_CHECKPOINT_FILE_ID` in
+  `futodds.parquet_master.config` (git).
+- Isolated simulations: a create-only
+  `AUTHORIZED_HANDOVER_OBJECTS.json` pin, written independently of the
+  handover record.
+
+If the record’s lock or checkpoint file id does not match the
+allowlist, verification **refuses**. If either authorized object is
+unavailable, unreadable, or the live hash / lock state does not match
+the record, verification **refuses**. There is no optional path that
+accepts a handover from the file alone, and there is no path that
+trusts ids printed in the record without the allowlist.
 
 Verification never writes to official Codex folders.
+
+## Used-nonce registry (shared store, mandatory)
+
+A local ledger is not sufficient: two environments would not share it.
+Acceptance **requires** a shared Drive store of create-only receipts
+named `HANDOVER_CONSUMED__nonce_{nonce}__run_{run_id}.json`. A missing
+store is a refusal. A completely empty environment (new process, empty
+local ledger) must still refuse replay by listing those receipts.
+Receipts are never written into official Codex reserved folders
+(`FUTODDS_HANDOVER_RECEIPTS_FOLDER_ID` in production).
 
 ## Record schema
 

@@ -28,6 +28,15 @@ CSV_MASTER_AUDIT_FOLDER_ID = "10Wiyoa4cCfCVKM44WSYg-5hLIyDt03D2"
 RESERVED_LOCK_NAME = "MASTER_LOCK.json"
 RESERVED_CHECKPOINT_NAME = "MASTER_CHECKPOINT.json"
 
+# Pinned official authorized objects (trusted config in git — never taken
+# from a handover record). Captured read-only on 2026-11-30 19:23–19:24
+# Europe/Rome. This package never writes these files.
+OFFICIAL_MASTER_LOCK_FILE_ID = "1XcXnUKby9ohsCcVN97s3plB9IxY7ofa7"
+OFFICIAL_MASTER_CHECKPOINT_FILE_ID = "1JRelOhLpSM1OjXWRkUITATvji6ktypa4"
+
+AUTHORIZED_OBJECTS_NAME = "AUTHORIZED_HANDOVER_OBJECTS.json"
+SCHEDULER_STATUS_NAME = "WRITER_SCHEDULER.json"
+
 # Days that Codex recorded as PARTIAL / reference-only and that MUST be
 # queued for a full standard recertification (target 437/437, zero skips).
 EXPLICIT_RECERTIFY_FILES = ("2025-09-16.parquet",)

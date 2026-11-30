@@ -31,7 +31,15 @@ record are **not** authenticated signatures.
    - `status=RELEASED`
    - `execution_id` is the previous writer’s final execution
    - no new same-generation acquire ticket has won a later election
-4. If the live lock is `ACTIVE`, corrupt, or unreadable, **stop**. Do
+4. **Verified stop of the previous writer’s scheduler.** Cron, timer,
+   and any trigger must be `DISABLED`, not armed, with
+   `auto_reactivation=forbidden`. This is a recorded status object
+   (see `verify_writer_scheduler_stopped`). If the scheduler is still
+   `ARMED` or could auto-reactivate, **stop**. Do not issue a handover
+   record. Official Codex schedulers are not disabled by this process;
+   the check is mandatory during a future authorized transfer and is
+   exercised against a fake Codex writer in the isolated simulation.
+5. If the live lock is `ACTIVE`, corrupt, or unreadable, **stop**. Do
    not issue a handover record.
 
 ### 2. Final checkpoint
@@ -77,8 +85,9 @@ This process does **not** issue an official Codex handover.
 ### 5. Start exactly one successor
 
 1. The successor fetches the **live** official (or isolated-fake)
-   lock and checkpoint again (read-only). If either fetch is
-   unavailable, verification **refuses**.
+   lock and checkpoint again (read-only), using file ids from the
+   **pinned trusted allowlist**, not from the handover record. A
+   mismatch, or an unavailable fetch, **refuses**.
 2. `verify_handover` requires that live state, the bound
    `successor_run_id`, a non-expired nonce, and a single-use ledger
    that has not already consumed the nonce. A record for another
@@ -95,22 +104,23 @@ This process does **not** issue an official Codex handover.
 
 ### 6. Controlled rollback
 
-If the successor must abort:
+Rollback is tested **after** a new certified commit by the successor,
+not only before it. Results must not be lost:
 
-1. **Before any new certified commit:** RELEASE the successor lock.
-   Certified products of the previous writer are immutable and are not
-   overwritten. Readers continue to use the final previous checkpoint
-   (the hash bound in the handover).
-2. **After a new certified commit:** roll forward only via a later
-   checkpoint that includes those commits; do not delete or overwrite
-   immutable products. A return of authority to the previous writer (or
-   to a different successor) requires a **new** V2 record (new nonce),
-   a verified stop of the current writer, and a new live hash. The
-   consumed nonce must not be reused.
-3. Never write official Codex MASTER, lock, checkpoint, LOSSLESS
+1. The successor’s new products are immutable and content-addressed.
+   The previous writer’s products remain immutable. Neither set is
+   deleted or overwritten.
+2. The previous writer’s final checkpoint is kept as an immutable
+   snapshot. The successor’s new checkpoint is a distinct object.
+   After the successor RELEASES the lock, both snapshots and both
+   product sets are still readable; `lost_certified` stays empty.
+3. Returning write authority to the previous writer (or to a different
+   successor) requires a **new** V2 record (new nonce), a verified
+   stop of the current writer *and* of its scheduler, and a new live
+   hash against the pinned allowlist. The consumed nonce must not be
+   reused or un-consumed.
+4. Never write official Codex MASTER, lock, checkpoint, LOSSLESS
    originals, or BETWATCH as part of an unauthorized rollback.
-4. If consumption already happened, do not “un-consume” the nonce.
-   Issue a new record after the verified stop.
 
 ## What this process will not do
 

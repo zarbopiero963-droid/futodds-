@@ -22,6 +22,9 @@ def test_complete_isolated_transfer_simulation(tmp_path: Path):
     assert ev["steps"]["full_reconciliation"]["lost_certified"] == []
     assert ev["steps"]["reuse_prevented"]["same_run_id_refused"] is True
     assert ev["steps"]["controlled_rollback"]["previous_product_intact"] is True
+    assert ev["steps"]["controlled_rollback"]["successor_product_intact"] is True
+    assert ev["steps"]["controlled_rollback"]["after_new_certified_commit"] is True
+    assert ev["steps"]["verified_stop"]["scheduler_disabled"] is True
     assert ev["steps"]["single_writer_started"]["checksums_not_signatures"] is True
 
 
@@ -29,3 +32,15 @@ def test_production_store_refuses_handover_without_live_env(tmp_path: Path):
     backend = InMemoryDriveBackend("prod")
     with pytest.raises(IsolatedModeError, match="handover"):
         GoogleDriveStore(backend, root_folder_id="prod", isolated=False)
+
+
+def test_complete_isolated_transfer_refuses_armed_scheduler(tmp_path: Path):
+    backend = InMemoryDriveBackend("iso-armed")
+    store = GoogleDriveStore(backend, root_folder_id="iso-armed-root", isolated=True)
+    ledger = ConsumedNonceLedger(tmp_path / "ledger.json")
+    ev = run_isolated_transfer_simulation(
+        store, tmp_path / "work", ledger=ledger, armed_scheduler=True
+    )
+    assert ev["all_passed"] is True
+    assert "armed_scheduler_refused" in ev["steps"]
+

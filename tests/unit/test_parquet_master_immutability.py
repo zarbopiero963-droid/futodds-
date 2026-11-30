@@ -13,9 +13,13 @@ from futodds.parquet_master.handover import (
     CHECKSUMS_KEY,
     HANDOVER_SCHEMA,
     HANDOVER_SCHEMA_V1,
+    AuthorizedHandoverObjects,
     ConsumedNonceLedger,
     build_integrity_checksums,
+    consume_handover,
     issue_handover_record,
+    official_authorized_objects,
+    pin_isolated_authorized_objects,
     verify_handover,
     verify_handover_live,
 )
@@ -217,21 +221,38 @@ def _live_pair(store, tmp_path: Path, *, exec_id="EXEC-1", sha_payload=None):
         issued_at="2026-11-30T19:00:00Z",
         expires_at="2026-11-30T21:00:00Z",
     )
-    return rec, lock_obj, ckpt_obj, sha, folder
+    receipts = store.mkdir("handover-receipts")
+    authorized = pin_isolated_authorized_objects(
+        store, folder.file_id,
+        lock_file_id=lock_obj.file_id,
+        checkpoint_file_id=ckpt_obj.file_id,
+    )
+    return rec, lock_obj, ckpt_obj, sha, folder, authorized, receipts
+
+
+def _vk(store, authorized, receipts, ledger, *, now=None, successor="grok-successor:h:b"):
+    d = dict(
+        authorized=authorized,
+        successor_run_id=successor,
+        ledger=ledger,
+        receipt_store=store,
+        receipt_folder_id=receipts.file_id,
+    )
+    if now is not None:
+        d["now"] = now
+    return d
 
 
 def test_handover_requires_live_lock_and_checkpoint(tmp_path: Path):
     rec_stub = {"schema": HANDOVER_SCHEMA, "official_lock_file_id": "x", "official_checkpoint_file_id": "y"}
-    with pytest.raises(HandoverError, match="mandatory"):
+    with pytest.raises(HandoverError, match="allowlist|mandatory|missing store"):
         verify_handover(rec_stub)
     store, _ = _store()
-    rec, lock_obj, ckpt_obj, sha, folder = _live_pair(store, tmp_path)
+    rec, lock_obj, ckpt_obj, sha, folder, authorized, receipts = _live_pair(store, tmp_path)
     ledger = _ledger(tmp_path)
     from datetime import datetime, timezone
     now = datetime(2026, 11, 30, 19, 30, tzinfo=timezone.utc)
-    ok = verify_handover_live(
-        rec, store, successor_run_id="grok-successor:h:b", ledger=ledger, now=now
-    )
+    ok = verify_handover_live(rec, store, **_vk(store, authorized, receipts, ledger, now=now))
     assert ok["_verified"] is True
     assert ok["_not_an_authenticated_signature"] is True
     assert "signature" not in rec[CHECKSUMS_KEY]["kind"] or "not_a_signature" in rec[CHECKSUMS_KEY]["kind"]
@@ -243,6 +264,9 @@ def test_handover_requires_live_lock_and_checkpoint(tmp_path: Path):
             successor_run_id="grok-successor:h:b",
             ledger=ledger,
             now=now,
+            authorized=authorized,
+            receipt_store=store,
+            receipt_folder_id=receipts.file_id,
         )
     with pytest.raises(HandoverError, match="not RELEASED"):
         verify_handover(
@@ -252,12 +276,15 @@ def test_handover_requires_live_lock_and_checkpoint(tmp_path: Path):
             successor_run_id="grok-successor:h:b",
             ledger=ledger,
             now=now,
+            authorized=authorized,
+            receipt_store=store,
+            receipt_folder_id=receipts.file_id,
         )
 
 
 def test_handover_refuses_unavailable_live_state(tmp_path: Path):
     store, _ = _store()
-    rec, *_ = _live_pair(store, tmp_path)
+    rec, lock_obj, ckpt_obj, sha, folder, authorized, receipts = _live_pair(store, tmp_path)
     ledger = _ledger(tmp_path)
 
     class Dead:
@@ -265,13 +292,13 @@ def test_handover_refuses_unavailable_live_state(tmp_path: Path):
             raise RuntimeError("network down")
 
     with pytest.raises(HandoverError, match="mandatory and unavailable"):
-        verify_handover_live(rec, Dead(), successor_run_id="grok-successor:h:b", ledger=ledger)
+        verify_handover_live(rec, Dead(), **_vk(store, authorized, receipts, ledger))
 
 
 def test_integrity_checksums_are_not_signatures(tmp_path: Path):
     """Anyone who knows the payload and run_ids can recompute the checksums."""
     store, _ = _store()
-    rec, *_ = _live_pair(store, tmp_path)
+    rec, lock_obj, ckpt_obj, sha, folder, authorized, receipts = _live_pair(store, tmp_path)
     recomputed = build_integrity_checksums(rec)
     assert recomputed["codex"] == rec[CHECKSUMS_KEY]["codex"]
     assert recomputed["kind"] == "sha256_integrity_checksum_not_a_signature"
@@ -283,36 +310,33 @@ def test_integrity_checksums_are_not_signatures(tmp_path: Path):
     from datetime import datetime, timezone
     now = datetime(2026, 11, 30, 19, 30, tzinfo=timezone.utc)
     with pytest.raises(HandoverError, match="not authenticated signatures"):
-        verify_handover_live(
-            rec_legacy, store, successor_run_id="grok-successor:h:b", ledger=ledger, now=now
-        )
+        verify_handover_live(rec_legacy, store, **_vk(store, authorized, receipts, ledger, now=now))
 
 
 def test_handover_nonce_expiry_run_id_and_single_use(tmp_path: Path):
     from datetime import datetime, timezone
-    from futodds.parquet_master.handover import consume_handover
 
     store, _ = _store()
-    rec, *_ = _live_pair(store, tmp_path)
+    rec, lock_obj, ckpt_obj, sha, folder, authorized, receipts = _live_pair(store, tmp_path)
     ledger = _ledger(tmp_path)
     now = datetime(2026, 11, 30, 19, 30, tzinfo=timezone.utc)
-    verify_handover_live(rec, store, successor_run_id="grok-successor:h:b", ledger=ledger, now=now)
+    verify_handover_live(rec, store, **_vk(store, authorized, receipts, ledger, now=now))
     with pytest.raises(HandoverError, match="another run_id"):
-        verify_handover_live(rec, store, successor_run_id="someone-else:h:b", ledger=ledger, now=now)
+        verify_handover_live(rec, store, **_vk(store, authorized, receipts, ledger, now=now, successor="someone-else:h:b"))
     with pytest.raises(HandoverError, match="expired"):
         verify_handover_live(
-            rec, store, successor_run_id="grok-successor:h:b", ledger=ledger,
-            now=datetime(2026, 11, 30, 22, 0, tzinfo=timezone.utc),
+            rec, store, **_vk(store, authorized, receipts, ledger,
+                              now=datetime(2026, 11, 30, 22, 0, tzinfo=timezone.utc)),
         )
     v1 = dict(rec)
     v1["schema"] = HANDOVER_SCHEMA_V1
     with pytest.raises(HandoverError, match="V1"):
-        verify_handover_live(v1, store, successor_run_id="grok-successor:h:b", ledger=ledger, now=now)
-    consume_handover(rec, ledger)
-    with pytest.raises(HandoverError, match="already consumed"):
-        verify_handover_live(rec, store, successor_run_id="grok-successor:h:b", ledger=ledger, now=now)
-    with pytest.raises(HandoverError, match="already consumed"):
-        consume_handover(rec, ledger)
+        verify_handover_live(v1, store, **_vk(store, authorized, receipts, ledger, now=now))
+    consume_handover(rec, ledger, receipt_store=store, receipt_folder_id=receipts.file_id)
+    with pytest.raises(HandoverError, match="receipt|already consumed"):
+        verify_handover_live(rec, store, **_vk(store, authorized, receipts, ledger, now=now))
+    with pytest.raises(HandoverError, match="receipt|already consumed"):
+        consume_handover(rec, ledger, receipt_store=store, receipt_folder_id=receipts.file_id)
 
 
 def test_source_has_no_production_overwrite_true():
@@ -324,3 +348,38 @@ def test_source_has_no_production_overwrite_true():
             if "overwrite=True" in line and "refuses overwrite=True" not in line and line.strip()[:1] != "#":
                 offenders.append(f"{path.name}:{i}:{line.strip()}")
     assert offenders == []
+
+
+
+def test_fresh_empty_environment_refuses_replay(tmp_path: Path):
+    """Replay must be refused from a brand-new process with an empty local ledger."""
+    from datetime import datetime, timezone
+
+    backend = InMemoryDriveBackend("shared-receipts")
+    env_a = GoogleDriveStore(backend, root_folder_id="shared-root", isolated=True)
+    rec, lock_obj, ckpt_obj, sha, folder, authorized, receipts = _live_pair(env_a, tmp_path)
+    now = datetime(2026, 11, 30, 19, 30, tzinfo=timezone.utc)
+    ledger_a = ConsumedNonceLedger(tmp_path / "env-a-ledger.json")
+    verify_handover_live(rec, env_a, **_vk(env_a, authorized, receipts, ledger_a, now=now))
+    consume_handover(rec, ledger_a, receipt_store=env_a, receipt_folder_id=receipts.file_id)
+
+    env_b = GoogleDriveStore(backend, root_folder_id="shared-root", isolated=True)
+    ledger_b = ConsumedNonceLedger(tmp_path / "env-b-empty-ledger.json")
+    assert ledger_b._read().get("consumed") == {}
+    with pytest.raises(HandoverError, match="receipt|already consumed|refusing reuse"):
+        verify_handover_live(rec, env_b, **_vk(env_b, authorized, receipts, ledger_b, now=now))
+
+
+def test_handover_refuses_file_ids_not_on_trusted_allowlist(tmp_path: Path):
+    from datetime import datetime, timezone
+
+    store, _ = _store("allow-root")
+    rec, lock_obj, ckpt_obj, sha, folder, authorized, receipts = _live_pair(store, tmp_path)
+    ledger = _ledger(tmp_path)
+    now = datetime(2026, 11, 30, 19, 30, tzinfo=timezone.utc)
+    verify_handover_live(rec, store, **_vk(store, authorized, receipts, ledger, now=now))
+    official = official_authorized_objects()
+    assert official.source == "official_trusted_config"
+    assert official.lock_file_id != rec["official_lock_file_id"]
+    with pytest.raises(HandoverError, match="authorized official object"):
+        verify_handover_live(rec, store, **_vk(store, official, receipts, ledger, now=now))
