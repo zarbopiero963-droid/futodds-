@@ -1,0 +1,27 @@
+# TEMPLATE — copy to .github/workflows/ci-fast.yml only after the push
+# token has the `workflow` scope. See docs/ci-workflows/README.md.
+name: CI FAST
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned dependencies
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          pip install -r requirements.lock
+          pip install -e ".[dev]"
+      - name: FAST test suite
+        run: |
+          . .venv/bin/activate
+          make test-fast
+# Do not add repository secrets to this template. FUTODDS_API_KEY must
+# never be injected into FAST CI.

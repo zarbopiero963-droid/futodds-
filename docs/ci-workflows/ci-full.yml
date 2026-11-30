@@ -1,0 +1,26 @@
+# TEMPLATE — copy to .github/workflows/ci-full.yml only after workflow scope.
+name: CI FULL
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+jobs:
+  full:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned dependencies
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          pip install -r requirements.lock
+          pip install -e ".[dev]"
+      - name: FULL suite (real_data skipped unless datasets are provided)
+        run: |
+          . .venv/bin/activate
+          make test-full
+# REAL DATA must use authorized Drive retrieval and checksums documented
+# in docs/REPRODUCIBILITY.md. Never store API keys or Drive tokens here.
