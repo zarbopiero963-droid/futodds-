@@ -1,0 +1,60 @@
+{
+  "slot_id": "3",
+  "name": "Dixon-Coles",
+  "family": "MATH_CALCULATION",
+  "category": "Modelli matematici dei gol",
+  "subcategory": "MATH_CALCULATION",
+  "scientific_description": "Dixon-Coles (slot 3, family MATH_CALCULATION). Provenance class: STANDARD_SCIENTIFIC. Dixon, M. J., & Coles, S. G. (1997). Modelling Association Football Scores and Inefficiencies in the Football Betting Market. Journal of the Royal Statistical Society: Series C, 46(2), 265–280.",
+  "equation_latex": "P(i,j)=\\tau_\\rho(i,j)\\,P_{\\mathrm{Poi}}(i;\\lambda_H)\\,P_{\\mathrm{Poi}}(j;\\lambda_A)",
+  "derivation": "P(i,j)=τ_{ρ}(i,j) Poi(i;λ_H) Poi(j;λ_A), with τ(0,0)=1-λ_H λ_A ρ, τ(1,0)=1+λ_A ρ, τ(0,1)=1+λ_H ρ, τ(1,1)=1-ρ, else 1. ρ constrained so all τ≥0.",
+  "variables": "lambda_home; lambda_away; rho; max_goals",
+  "parameters_and_hyperparameters": "SEE equation and implementation defaults in the referenced Python symbol. Hyperparameters (windows, half-lives, bin counts, K, T) are caller-supplied unless a default is documented in source.",
+  "units": "Probabilities are dimensionless in [0,1]. Goals are non-negative integer counts. Elo ratings are dimensionless rating points. Odds are decimal prices. Rates are goals per match unless stated otherwise.",
+  "statistical_assumptions": "P(i,j)=τ_{ρ}(i,j) Poi(i;λ_H) Poi(j;λ_A), with τ(0,0)=1-λ_H λ_A ρ, τ(1,0)=1+λ_A ρ, τ(0,1)=1+λ_H ρ, τ(1,1)=1-ρ, else 1. ρ constrained so all τ≥0.",
+  "theoretical_algorithm_steps": [
+    "Identify the published or laboratory definition actually claimed (never a reconstructed vendor formula).",
+    "Write the equation or algorithm from that definition, including domain and parameters.",
+    "Compute the quantity with an independent reference (SciPy, closed form, or from-scratch recode) that does not call the code under test.",
+    "Compare the FUTODDS implementation to the independent reference within a declared tolerance, or record a discrepancy.",
+    "Separately, and only later, assess out-of-sample predictive quality. Mathematical agreement is not scientific validation."
+  ],
+  "required_data": "lambda_home; lambda_away; rho; max_goals",
+  "applicability_conditions": "Live scope declared in the catalog: PRE_ONLY. PRE-MATCH components must not ingest post-kickoff information. The domain of the equation (non-negative rates, probabilities in [0,1], odds > 0, etc.) must be respected.",
+  "edge_cases": "λ=0 Poisson mass at 0; negative parameters must be rejected; log-loss clipped at ε; zero-mass distributions cannot be renormalised; future ages (negative) are leakage and must be rejected; π outside [0,1] for ZIP should be rejected (see audit for ±inf). Prior walk-forward artefact exists but is SUPERSEDED / pending temporal recertification. scientifically_validated_oos remains NO. PL-16 did not re-run real-data or OOS tests.",
+  "numeric_examples": "See tests/scientific/test_independent_formula_verification.py. Measured max abs error: 3.5e-18 (unnormalized); ρ=0 agrees with independent Poisson",
+  "expected_results": "3.5e-18 (unnormalized); ρ=0 agrees with independent Poisson",
+  "variants": "ρ=0 reduces to independent Poisson (verified). Time-decaying ρ as in the 1997 paper is a model-fitting variant, not implemented as a separate certified slot here.",
+  "limitations": "Prior walk-forward artefact exists but is SUPERSEDED / pending temporal recertification. scientifically_validated_oos remains NO. PL-16 did not re-run real-data or OOS tests.",
+  "academic_sources": [
+    {
+      "citation": "Dixon, M. J., & Coles, S. G. (1997). Modelling Association Football Scores and Inefficiencies in the Football Betting Market. Journal of the Royal Statistical Society: Series C, 46(2), 265–280.",
+      "doi_or_standard_ref": "10.1111/1467-9876.00065",
+      "verified_in_this_batch": true
+    }
+  ],
+  "formula_dependencies": "None recorded beyond the symbols named in implementation_symbol.",
+  "prematch_live_applicability": "PRE_ONLY",
+  "implementation_module": "futodds.science.distributions",
+  "implementation_symbol": "dixon_coles_score_matrix",
+  "shared_symbol_warning": "",
+  "independent_reference_method": "Dixon-Coles (1997) τ independently recoded; DOI 10.1111/1467-9876.00065",
+  "test_evidence": "tests/scientific/test_independent_formula_verification.py (PL-16 Batch 1 independent suite; 57 fast + 8 hard, 0 skipped, 0 circular oracles). hard_test_state=PASS. real_data_test_state=NOT_RUN in this batch.",
+  "math_equivalence_state": "VERIFIED_INDEPENDENT",
+  "math_max_abs_error": "3.5e-18 (unnormalized); ρ=0 agrees with independent Poisson",
+  "hard_test_state": "PASS",
+  "real_data_test_state": "NOT_RUN",
+  "predictive_oos_state": "OOS_TESTED_SUPERSEDED",
+  "overall_scientific_certification": "MATHEMATICALLY_VERIFIED_ONLY",
+  "formula_provenance_class": "STANDARD_SCIENTIFIC",
+  "scientific_version_history": [
+    {
+      "version": "1.0.0-pl16-batch1",
+      "date": "2026-11-30",
+      "timezone": "Europe/Rome (UTC+1)",
+      "event": "Initial dossier created in PL-16_BATCH1 on 2026-11-30 Europe/Rome (UTC+1). math_equivalence_state=VERIFIED_INDEPENDENT; overall_scientific_certification=MATHEMATICALLY_VERIFIED_ONLY. Version history is append-only and non-destructive.",
+      "author": "PL-16",
+      "destructive": false
+    },
+    "2026-11-30 CET (Europe/Rome, UTC+1) PL-16_MATH_FIXES: catalog status IMPLEMENTED; math=VERIFIED_INDEPENDENT; cert=MATHEMATICALLY_VERIFIED_ONLY."
+  ]
+}

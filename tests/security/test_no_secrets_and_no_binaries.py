@@ -63,6 +63,7 @@ def test_tracked_text_has_no_obvious_secret_markers():
         if Path(rel).as_posix() in {
             "tests/security/test_no_secrets_and_no_binaries.py",
             "tests/security/test_orchestrator_secrets.py",
+            "tests/security/test_batch2_no_secrets.py",
         }:
             continue
         for marker in SUSPICIOUS:
