@@ -109,4 +109,4 @@ def test_score_gof_and_information_on_real_rows(rows):  # SD10, QR03
 
 
 def test_real_data_ids_declared_in_registry_3b():
-    assert {i for i in reg.REAL_DATA_TESTED_IDS if i[0].isalpha()} == REAL_3B
+    assert {i for i in reg.REAL_DATA_TESTED_IDS if {x["slot_id"]: x["batch"] for x in reg.SLOTS}[i] == "3B"} == REAL_3B

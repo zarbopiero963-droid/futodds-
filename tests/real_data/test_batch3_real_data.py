@@ -82,4 +82,4 @@ def test_market_engines_on_real_vendor_rates(rows):
 
 
 def test_real_data_ids_declared_in_registry():
-    assert {i for i in reg.REAL_DATA_TESTED_IDS if not i[0].isalpha()} == {"151", "152", "153", "159", "166", "172", "179", "204", "205", "209", "213", "306", "317"}
+    assert {i for i in reg.REAL_DATA_TESTED_IDS if {x["slot_id"]: x["batch"] for x in reg.SLOTS}[i] == "3A"} == {"151", "152", "153", "159", "166", "172", "179", "204", "205", "209", "213", "306", "317"}
