@@ -1,0 +1,46 @@
+{
+  "title": "Isolated Drive double-acquire + stale-commit CAS (PL16_LOCK_CAS_E2E)",
+  "zone": "Europe/Rome (UTC+1)",
+  "folder_id": "1ubH6n7PEqUEnIKVGKtlAt9JCeVGczH4U",
+  "folder_name": "PL16_LOCK_CAS_E2E",
+  "parent_isolated_root": "1zOOAQOhglXhX8YNJgaDc109IV6eArL-X",
+  "official_codex_writes": "none",
+  "touched_released_e2e_lock_or_checkpoint": false,
+  "protocol": "create-only tickets MASTER_LOCK_ACQUIRE__{run_id}.json; winner=min(createdTime, id); exclusive create of MASTER_LOCK.json; fencing CAS on checkpoint persist",
+  "iterations": [
+    {
+      "iteration": 0,
+      "identical_pid": 1,
+      "ticket_A": {
+        "run_id": "56d2e6a63b37402eb6c66d7b073c10e5:cas-A:e2e",
+        "file_id": "1Shld1-fm12o7Aln8ednR8_rzW7kUC_hB",
+        "created_time_utc": "2026-11-30T18:54:48.976Z",
+        "created_time_europe_rome": "2026-11-30 19:54:48 Europe/Rome"
+      },
+      "ticket_B": {
+        "run_id": "7e535ba93f994520a47ba0cd731ab398:cas-B:e2e",
+        "file_id": "1PGgdl_AI63znOjmaS5iwE9Bje08nIz_p",
+        "created_time_utc": "2026-11-30T18:54:50.671Z",
+        "created_time_europe_rome": "2026-11-30 19:54:50 Europe/Rome"
+      },
+      "exactly_one_winner": true,
+      "winner_run_id": "56d2e6a63b37402eb6c66d7b073c10e5:cas-A:e2e",
+      "winner_token": 1,
+      "election_reason": "ticket A createdTime is earlier than ticket B; B lost ticket election and did not write MASTER_LOCK.json",
+      "lock_file_id": "17QQvaN-JdlweYnoxilPfmWCogFGQJIix",
+      "lock_created_time_utc": "2026-11-30T18:55:56.045Z",
+      "lock_created_time_europe_rome": "2026-11-30 19:55:56 Europe/Rome"
+    }
+  ],
+  "stale_commit": {
+    "stale_commit_rejected": true,
+    "message": "stale owner cannot persist checkpoint: stored fencing_token 1 > writer 0",
+    "winner_token": 1,
+    "winner_run_id": "56d2e6a63b37402eb6c66d7b073c10e5:cas-A:e2e",
+    "checkpoint_file_id": "1L7padlQ9-2c6a2fmyrn03u0SiSqYwh04",
+    "checkpoint_created_time_utc": "2026-11-30T18:58:18.687Z",
+    "checkpoint_created_time_europe_rome": "2026-11-30 19:58:18 Europe/Rome",
+    "note": "Winner persisted fencing_token=1 first. A subsequent persist with token=0 was rejected at the write itself (FenceError). No update of the checkpoint body was performed for the stale writer."
+  },
+  "all_passed": true
+}

@@ -34,6 +34,23 @@ def cmd_inspect_lock(args: argparse.Namespace) -> int:
     return 1 if view.corrupt else 0
 
 
+
+def cmd_reconcile_codex(args: argparse.Namespace) -> int:
+    """Read-only dry-run import of an official Codex checkpoint snapshot."""
+    ckpt = json.loads(Path(args.checkpoint_json).read_text(encoding="utf-8"))
+    listing = _load_listing(args.lossless_listing)
+    dest = Path(args.output_checkpoint) if args.output_checkpoint else Path(args.checkpoint_json).with_name(
+        "RECONCILE_DRY_RUN_CHECKPOINT.json"
+    )
+    store = CheckpointStore(dest, mode="isolated", allow_reserved_name=True)
+    summary = store.import_codex_state(ckpt, lossless_listing=listing, dry_run=True)
+    if args.report:
+        Path(args.report).write_text(_dumps(summary) + "\n", encoding="utf-8")
+    print(_dumps(summary))
+    if summary.get("lost_certified"):
+        return 2
+    return 0
+
 def cmd_plan_workers(args: argparse.Namespace) -> int:
     sizes = []
     if args.file:
@@ -62,6 +79,15 @@ def cmd_process(args: argparse.Namespace) -> int:
     return 0 if result.get("official_intra_file_pass") else 2
 
 
+def _load_listing(path: str | None):
+    if not path:
+        return None
+    listing = json.loads(Path(path).read_text(encoding="utf-8"))
+    if isinstance(listing, dict):
+        listing = listing.get("days") or listing.get("listing") or listing
+    return listing
+
+
 def cmd_resume(args: argparse.Namespace) -> int:
     store = CheckpointStore(
         Path(args.checkpoint),
@@ -70,12 +96,10 @@ def cmd_resume(args: argparse.Namespace) -> int:
     )
     if args.import_codex:
         ckpt = json.loads(Path(args.import_codex).read_text(encoding="utf-8"))
-        listing = None
-        if args.lossless_listing:
-            listing = json.loads(Path(args.lossless_listing).read_text(encoding="utf-8"))
-            if isinstance(listing, dict):
-                listing = listing.get("days") or listing.get("listing") or listing
-        summary = store.import_codex_state(ckpt, lossless_listing=listing)
+        listing = _load_listing(args.lossless_listing)
+        summary = store.import_codex_state(
+            ckpt, lossless_listing=listing, dry_run=bool(getattr(args, "dry_run", False)),
+        )
         print(_dumps(summary))
         return 0
     if args.seed_codex_history:
@@ -182,6 +206,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--seed-codex-history", action="store_true")
     s.add_argument("--import-codex", default=None, help="Path to a read-only Codex MASTER_CHECKPOINT.json snapshot")
     s.add_argument("--lossless-listing", default=None, help="Path to a read-only LOSSLESS_PRODUCTS listing JSON")
+    s.add_argument("--dry-run", action="store_true", help="Import Codex state without persisting a checkpoint")
     s.set_defaults(func=cmd_resume)
 
     s = sub.add_parser(
@@ -220,6 +245,16 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--import-codex", default=None, help="Local read-only snapshot of Codex MASTER_CHECKPOINT.json")
     s.add_argument("--lossless-listing", default=None, help="Local read-only LOSSLESS_PRODUCTS listing JSON")
     s.set_defaults(func=cmd_run)
+
+    s = sub.add_parser(
+        "reconcile-codex",
+        help="Read-only dry-run import of official Codex checkpoint + LOSSLESS listing. Never writes Drive.",
+    )
+    s.add_argument("--checkpoint-json", required=True, help="Local snapshot of official MASTER_CHECKPOINT.json")
+    s.add_argument("--lossless-listing", required=True, help="Local snapshot of the official LOSSLESS listing")
+    s.add_argument("--output-checkpoint", default=None, help="Local path used only as an in-memory store name")
+    s.add_argument("--report", default=None, help="Write the dry-run JSON report here")
+    s.set_defaults(func=cmd_reconcile_codex)
 
     return p
 

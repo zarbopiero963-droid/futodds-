@@ -33,6 +33,7 @@ from futodds.parquet_master.config import (
 from futodds.parquet_master.drive import GoogleDriveStore, RemoteObject
 from futodds.parquet_master.errors import (
     DriveError,
+    FenceError,
     IsolatedModeError,
     ResourceSuspended,
     TakeoverRefused,
@@ -234,12 +235,25 @@ class ArchiveRunner:
         result["products"] = [{"name": p.name, "path": str(p)} for p in product_paths]
         result["drive_restore"] = restore
         attach_cross_file_gate(result, previous=previous)
-        # Fence must still be ours immediately before the transactional commit.
+        # Conditional writes carry the fencing token; a stale owner is rejected
+        # at the write itself (If-Match / stored token > writer token), not only
+        # by a pre-check.
         self.lock.assert_fence()
+        token = self.lock.fencing_token
+        run_id = self.lock.run_id
+        if token is None:
+            raise FenceError("commit refused: lock has no fencing_token")
+        self.cfg.store.commit_product_fence(
+            products_folder.file_id,
+            fencing_token=int(token),
+            run_id=run_id,
+        )
         assert_positive_evidence(result)
         self.checkpoint.commit_day(
             result,
             previous_required=previous["source_file"] if previous else None,
+            fencing_token=int(token),
+            run_id=run_id,
         )
         return result
 

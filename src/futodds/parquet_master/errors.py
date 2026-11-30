@@ -46,5 +46,12 @@ class DriveError(ParquetMasterError):
     """Google Drive backend error (including duplicate-file and read-back failures)."""
 
 
+class PreconditionFailed(DriveError):
+    """A conditional Drive update (If-Match / etag / headRevisionId) was rejected.
+
+    Another writer changed the object; the caller must fail closed and re-inspect.
+    """
+
+
 class ResourceSuspended(ParquetMasterError):
     """Scheduling is paused because RAM or free disk is below the safe minimum."""

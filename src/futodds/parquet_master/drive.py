@@ -20,8 +20,13 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from futodds.parquet_master.config import CODEX_RESERVED_FOLDER_IDS
-from futodds.parquet_master.errors import DriveError, IsolatedModeError, RestoreMismatchError
+from futodds.parquet_master.errors import DriveError, FenceError, IsolatedModeError, PreconditionFailed, RestoreMismatchError
 from futodds.parquet_master.hashutil import sha256_file
+
+def datetime_utc(ts: float) -> str:
+    from datetime import datetime, timezone
+    return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
 
 SCOPES = ("https://www.googleapis.com/auth/drive",)
 CREDENTIAL_ENV_VARS = ("GOOGLE_APPLICATION_CREDENTIALS", "FUTODDS_DRIVE_CREDENTIALS_PATH")
@@ -45,6 +50,10 @@ class RemoteObject:
     mime_type: str = "application/octet-stream"
     parent_id: str | None = None
     trashed: bool = False
+    etag: str | None = None
+    created_time: str | None = None
+    head_revision_id: str | None = None
+    modified_time: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -54,6 +63,11 @@ class RemoteObject:
             "md5": self.md5,
             "mime_type": self.mime_type,
             "parent_id": self.parent_id,
+            "trashed": self.trashed,
+            "etag": self.etag,
+            "created_time": self.created_time,
+            "head_revision_id": self.head_revision_id,
+            "modified_time": self.modified_time,
         }
 
 
@@ -66,6 +80,8 @@ class DriveBackend(Protocol):
     def upload(self, local: Path, parent_id: str, name: str, *, file_id: str | None = None) -> RemoteObject: ...
     def download(self, file_id: str, dest: Path) -> Path: ...
     def read_bytes(self, file_id: str) -> bytes: ...
+    def create_exclusive(self, local: Path, parent_id: str, name: str) -> RemoteObject: ...
+    def update_if_match(self, local: Path, file_id: str, etag: str) -> RemoteObject: ...
 
 
 class InMemoryDriveBackend:
@@ -75,12 +91,25 @@ class InMemoryDriveBackend:
         self.root_id = root_id
         self._files: dict[str, dict[str, Any]] = {}
         self._data: dict[str, bytes] = {}
+        self._rev: dict[str, int] = {}
+        self._created: dict[str, str] = {}
+        self._modified: dict[str, str] = {}
+        self._clock = 0
         self._lock = threading.Lock()
         # Optional hook to inject a race (second writer) during upload.
         self.race_hook: Any = None
 
     def _new_id(self) -> str:
         return "mem_" + uuid.uuid4().hex[:16]
+
+    def _stamp(self) -> str:
+        self._clock += 1
+        # Monotonic fake RFC3339 so concurrent creates have a total order.
+        return f"1970-01-01T00:00:00.{self._clock:09d}Z"
+
+    def _etag(self, file_id: str) -> str:
+        body = self._data.get(file_id, b"")
+        return f"rev-{self._rev.get(file_id, 0)}-{hashlib.md5(body).hexdigest()[:12]}"
 
     def list_children(self, folder_id: str) -> list[RemoteObject]:
         out = []
@@ -101,6 +130,10 @@ class InMemoryDriveBackend:
             mime_type=m.get("mime_type", "application/octet-stream"),
             parent_id=m.get("parent_id"),
             trashed=bool(m.get("trashed")),
+            etag=self._etag(file_id),
+            created_time=self._created.get(file_id),
+            head_revision_id=str(self._rev.get(file_id, 0)),
+            modified_time=self._modified.get(file_id) or self._created.get(file_id),
         )
 
     def mkdir(self, parent_id: str, name: str) -> RemoteObject:
@@ -115,6 +148,9 @@ class InMemoryDriveBackend:
                 "mime_type": "application/vnd.google-apps.folder",
             }
             self._data[fid] = b""
+            self._rev[fid] = 1
+            self._created[fid] = self._stamp()
+            self._modified[fid] = self._created[fid]
             return self.get(fid)
 
     def upload(self, local: Path, parent_id: str, name: str, *, file_id: str | None = None) -> RemoteObject:
@@ -124,12 +160,60 @@ class InMemoryDriveBackend:
                 self.race_hook(self, parent_id, name)
             if file_id is None:
                 file_id = self._new_id()
+                self._created[file_id] = self._stamp()
+                self._rev[file_id] = 1
+            else:
+                self._rev[file_id] = self._rev.get(file_id, 0) + 1
+                self._created.setdefault(file_id, self._stamp())
+                self._modified[file_id] = self._stamp()
             self._files[file_id] = {
                 "name": name,
                 "parent_id": parent_id,
                 "mime_type": "application/octet-stream",
             }
             self._data[file_id] = data
+            return self.get(file_id)
+
+    def create_exclusive(self, local: Path, parent_id: str, name: str) -> RemoteObject:
+        """Create a new named object or fail if the name already exists in the folder.
+
+        This is the linearizable primitive used for acquire tickets and for the
+        first write of MASTER_LOCK.json. It never updates an existing id and
+        never creates a second file with the same name.
+        """
+        data = Path(local).read_bytes()
+        with self._lock:
+            for child in self.list_children(parent_id):
+                if child.name == name and not child.trashed:
+                    raise DriveError(f"create_exclusive refused: {name!r} already exists as {child.file_id}")
+            file_id = self._new_id()
+            self._files[file_id] = {
+                "name": name,
+                "parent_id": parent_id,
+                "mime_type": "application/octet-stream",
+            }
+            self._data[file_id] = data
+            self._rev[file_id] = 1
+            self._created[file_id] = self._stamp()
+            self._modified[file_id] = self._created[file_id]
+            return self.get(file_id)
+
+    def update_if_match(self, local: Path, file_id: str, etag: str) -> RemoteObject:
+        """Overwrite only when the caller's etag is still current (If-Match)."""
+        data = Path(local).read_bytes()
+        with self._lock:
+            if file_id not in self._files:
+                raise DriveError(f"Drive file not found: {file_id}")
+            current = self._etag(file_id)
+            if current != etag:
+                raise PreconditionFailed(
+                    f"If-Match failed for {file_id}: given {etag!r} current {current!r}"
+                )
+            meta = self._files[file_id]
+            self._data[file_id] = data
+            self._rev[file_id] = self._rev.get(file_id, 0) + 1
+            self._modified[file_id] = self._stamp()
+            self._files[file_id] = dict(meta)
             return self.get(file_id)
 
     def download(self, file_id: str, dest: Path) -> Path:
@@ -188,16 +272,28 @@ class LocalDirBackend:
             out.append(RemoteObject(fid, p.name, p.stat().st_size if p.is_file() else 0, md5, mime, folder_id))
         return out
 
+    def _etag_for(self, path: Path) -> str:
+        st = path.stat()
+        digest = "dir" if path.is_dir() else _md5_file(path)
+        return f"loc-{st.st_mtime_ns}-{st.st_size}-{digest}"
+
     def get(self, file_id: str) -> RemoteObject:
-        p = self._path(file_id)
-        mime = "application/vnd.google-apps.folder" if p.is_dir() else "application/octet-stream"
+        pth = self._path(file_id)
+        mime = "application/vnd.google-apps.folder" if pth.is_dir() else "application/octet-stream"
         parent = None
         for k, v in self._ids.items():
-            if Path(v) == p.parent:
+            if Path(v) == pth.parent:
                 parent = k
                 break
-        return RemoteObject(file_id, p.name, p.stat().st_size if p.is_file() else 0,
-                            None if p.is_dir() else _md5_file(p), mime, parent)
+        created = datetime_utc(pth.stat().st_ctime) if pth.exists() else None
+        return RemoteObject(
+            file_id, pth.name, pth.stat().st_size if pth.is_file() else 0,
+            None if pth.is_dir() else _md5_file(pth), mime, parent,
+            etag=self._etag_for(pth) if pth.exists() else None,
+            created_time=created,
+            head_revision_id=self._etag_for(pth) if pth.exists() else None,
+            modified_time=datetime_utc(pth.stat().st_mtime) if pth.exists() else None,
+        )
 
     def mkdir(self, parent_id: str, name: str) -> RemoteObject:
         dest = self._path(parent_id) / name
@@ -215,6 +311,36 @@ class LocalDirBackend:
             file_id = "loc_" + uuid.uuid4().hex[:12]
         self._ids[file_id] = str(dest)
         self._persist_ids()
+        return self.get(file_id)
+
+    def create_exclusive(self, local: Path, parent_id: str, name: str) -> RemoteObject:
+        dest = self._path(parent_id) / name
+        if dest.exists():
+            raise DriveError(f"create_exclusive refused: {name!r} already exists at {dest}")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY
+        fd = os.open(dest, flags, 0o644)
+        try:
+            with os.fdopen(fd, "wb") as fh:
+                fh.write(Path(local).read_bytes())
+        except Exception:
+            dest.unlink(missing_ok=True)
+            raise
+        file_id = "loc_" + uuid.uuid4().hex[:12]
+        self._ids[file_id] = str(dest)
+        self._persist_ids()
+        return self.get(file_id)
+
+    def update_if_match(self, local: Path, file_id: str, etag: str) -> RemoteObject:
+        dest = self._path(file_id)
+        if not dest.exists():
+            raise DriveError(f"Drive file not found: {file_id}")
+        current = self._etag_for(dest)
+        if current != etag:
+            raise PreconditionFailed(
+                f"If-Match failed for {file_id}: given {etag!r} current {current!r}"
+            )
+        shutil.copy2(local, dest)
         return self.get(file_id)
 
     def download(self, file_id: str, dest: Path) -> Path:
@@ -271,7 +397,7 @@ class GoogleApiBackend:
                 q=q,
                 pageToken=token,
                 pageSize=200,
-                fields="nextPageToken, files(id,name,size,md5Checksum,mimeType,parents,trashed)",
+                fields="nextPageToken, files(id,name,size,md5Checksum,mimeType,parents,trashed,etag,createdTime,modifiedTime,headRevisionId)",
                 supportsAllDrives=True,
                 includeItemsFromAllDrives=True,
             ).execute()
@@ -285,7 +411,7 @@ class GoogleApiBackend:
     def get(self, file_id: str) -> RemoteObject:
         f = self._svc().files().get(
             fileId=file_id,
-            fields="id,name,size,md5Checksum,mimeType,parents,trashed",
+            fields="id,name,size,md5Checksum,mimeType,parents,trashed,etag,createdTime,modifiedTime,headRevisionId",
             supportsAllDrives=True,
         ).execute()
         return self._obj(f)
@@ -300,7 +426,7 @@ class GoogleApiBackend:
             "parents": [parent_id],
         }
         f = self._svc().files().create(
-            body=body, fields="id,name,mimeType,parents", supportsAllDrives=True
+            body=body, fields="id,name,size,md5Checksum,mimeType,parents,trashed,etag,createdTime,modifiedTime,headRevisionId", supportsAllDrives=True
         ).execute()
         return self._obj(f, default_parent=parent_id)
 
@@ -316,7 +442,7 @@ class GoogleApiBackend:
             request = svc.files().update(
                 fileId=file_id,
                 media_body=media,
-                fields="id,name,size,md5Checksum,mimeType,parents",
+                fields="id,name,size,md5Checksum,mimeType,parents,trashed,etag,createdTime,modifiedTime,headRevisionId",
                 supportsAllDrives=True,
             )
         else:
@@ -324,7 +450,7 @@ class GoogleApiBackend:
             request = svc.files().create(
                 body=body,
                 media_body=media,
-                fields="id,name,size,md5Checksum,mimeType,parents",
+                fields="id,name,size,md5Checksum,mimeType,parents,trashed,etag,createdTime,modifiedTime,headRevisionId",
                 supportsAllDrives=True,
             )
         response = None
@@ -372,7 +498,52 @@ class GoogleApiBackend:
             mime_type=f.get("mimeType") or "application/octet-stream",
             parent_id=parents[0] if parents else default_parent,
             trashed=bool(f.get("trashed")),
+            etag=f.get("etag"),
+            created_time=f.get("createdTime"),
+            head_revision_id=f.get("headRevisionId"),
+            modified_time=f.get("modifiedTime"),
         )
+
+    def create_exclusive(self, local: Path, parent_id: str, name: str) -> RemoteObject:
+        """files.create of a unique name. Fails closed if the name already exists."""
+        existing = [c for c in self.list_children(parent_id) if c.name == name and not c.trashed]
+        if existing:
+            raise DriveError(f"create_exclusive refused: {name!r} already exists as {existing[0].file_id}")
+        return self.upload(local, parent_id, name, file_id=None)
+
+    def update_if_match(self, local: Path, file_id: str, etag: str) -> RemoteObject:
+        """files.update with HTTP If-Match: 412 is PreconditionFailed."""
+        try:
+            from googleapiclient.http import MediaFileUpload
+            from googleapiclient.errors import HttpError
+        except ImportError as exc:
+            raise DriveError("google-api-python-client is required for If-Match update") from exc
+        local = Path(local)
+        media = MediaFileUpload(str(local), mimetype="application/octet-stream", resumable=True, chunksize=8 * 1024 * 1024)
+        request = self._svc().files().update(
+            fileId=file_id,
+            media_body=media,
+            fields="id,name,size,md5Checksum,mimeType,parents,trashed,etag,createdTime,modifiedTime,headRevisionId",
+            supportsAllDrives=True,
+        )
+        request.headers["If-Match"] = etag
+        try:
+            response = None
+            while response is None:
+                _, response = request.next_chunk()
+        except HttpError as exc:
+            if int(getattr(exc, "status_code", 0) or getattr(exc, "resp", {}).status or 0) == 412:
+                raise PreconditionFailed(f"If-Match failed for {file_id}: {etag!r}") from exc
+            # googleapiclient HttpError uses resp.status
+            status = None
+            try:
+                status = int(exc.resp.status)
+            except Exception:
+                status = None
+            if status == 412:
+                raise PreconditionFailed(f"If-Match failed for {file_id}: {etag!r}") from exc
+            raise DriveError(f"Drive update_if_match failed: {exc}") from exc
+        return self._obj(response)
 
 
 class ConnectorBridgeBackend:
@@ -407,7 +578,10 @@ class ConnectorBridgeBackend:
                     time.sleep(0.05)
                     continue
                 if not data.get("ok"):
-                    raise DriveError(f"connector bridge {op} failed: {data.get('error')}")
+                    err = str(data.get("error") or "")
+                    if data.get("error_code") == "precondition_failed" or "If-Match" in err or "412" in err:
+                        raise PreconditionFailed(f"connector bridge {op} failed: {err}")
+                    raise DriveError(f"connector bridge {op} failed: {err}")
                 return data.get("result")
             time.sleep(0.1)
         raise DriveError(f"connector bridge timed out waiting for {op} ({req_id})")
@@ -436,6 +610,14 @@ class ConnectorBridgeBackend:
         dest = self.spool / "tmp" / f"{file_id}.bin"
         self.download(file_id, dest)
         return dest.read_bytes()
+
+    def create_exclusive(self, local: Path, parent_id: str, name: str) -> RemoteObject:
+        raw = self._call("create_exclusive", local=str(local), parent_id=parent_id, name=name)
+        return raw if isinstance(raw, RemoteObject) else RemoteObject(**{k: v for k, v in raw.items() if k in RemoteObject.__dataclass_fields__})
+
+    def update_if_match(self, local: Path, file_id: str, etag: str) -> RemoteObject:
+        raw = self._call("update_if_match", local=str(local), file_id=file_id, etag=etag)
+        return raw if isinstance(raw, RemoteObject) else RemoteObject(**{k: v for k, v in raw.items() if k in RemoteObject.__dataclass_fields__})
 
 
 class GoogleDriveStore:
@@ -554,6 +736,63 @@ class GoogleDriveStore:
         finally:
             if tmp.exists():
                 tmp.unlink()
+
+
+    def _stage_json(self, payload: Any, name: str) -> Path:
+        tmp_dir = Path(os.environ.get("FUTODDS_DRIVE_BRIDGE_DIR") or "/workspace") / "drive-json-tmp"
+        tmp_dir.mkdir(parents=True, exist_ok=True)
+        tmp = tmp_dir / f"{name}.{uuid.uuid4().hex}.json"
+        tmp.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
+        return tmp
+
+    def create_exclusive_json(self, payload: Any, name: str, folder_id: str | None = None) -> RemoteObject:
+        """Create-only write of a first-time named JSON object."""
+        folder_id = folder_id or self.root_folder_id
+        tmp = self._stage_json(payload, name)
+        try:
+            return self.backend.create_exclusive(tmp, folder_id, name)
+        finally:
+            if tmp.exists():
+                tmp.unlink()
+
+    def update_json_if_match(
+        self, payload: Any, name: str, *, file_id: str, etag: str, folder_id: str | None = None
+    ) -> RemoteObject:
+        """Conditional overwrite: If-Match / etag must still be current."""
+        tmp = self._stage_json(payload, name)
+        try:
+            return self.backend.update_if_match(tmp, file_id, etag)
+        finally:
+            if tmp.exists():
+                tmp.unlink()
+
+    def create_exclusive_file(self, local: Path, name: str, folder_id: str | None = None) -> RemoteObject:
+        return self.backend.create_exclusive(Path(local), folder_id or self.root_folder_id, name)
+
+    def commit_product_fence(self, folder_id: str, *, fencing_token: int, run_id: str) -> RemoteObject:
+        """CAS a COMMIT_FENCE.json in the product folder so a stale owner cannot certify."""
+        from datetime import datetime, timezone
+        name = "COMMIT_FENCE.json"
+        payload = {
+            "fencing_token": int(fencing_token),
+            "run_id": run_id,
+            "committed_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        existing = self.require_unique(name, folder_id)
+        if existing:
+            remote = self.read_json(existing.file_id)
+            stored = remote.get("fencing_token")
+            if stored is not None and int(stored) > int(fencing_token):
+                raise FenceError(
+                    f"stale owner cannot commit products: stored fencing_token {stored} > writer {fencing_token}"
+                )
+            if not existing.etag:
+                raise FenceError("COMMIT_FENCE.json persist requires etag for If-Match CAS")
+            return self.update_json_if_match(
+                payload, name, file_id=existing.file_id, etag=existing.etag, folder_id=folder_id
+            )
+        return self.create_exclusive_json(payload, name, folder_id=folder_id)
+
 
     def upload_and_verify(self, local: Path, name: str | None = None, folder_id: str | None = None, restore_dir: Path | None = None) -> dict[str, Any]:
         local = Path(local)

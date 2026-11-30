@@ -27,7 +27,7 @@ from futodds.parquet_master.config import (
     RESERVED_CHECKPOINT_NAME,
     STANDARD_PACKAGE_MARKERS,
 )
-from futodds.parquet_master.errors import CheckpointError, EvidenceError, IsolatedModeError
+from futodds.parquet_master.errors import CheckpointError, EvidenceError, FenceError, IsolatedModeError
 
 CHECKPOINT_SCHEMA = "PARQUET_MASTER_CHECKPOINT_V1"
 DEFAULT_RESUME_FROM = "2025-09-27.parquet"
@@ -272,13 +272,47 @@ class CheckpointStore:
                 f"isolated mode refuses to write production checkpoint {self.path}"
             )
 
-    def persist(self) -> None:
+    def persist(
+        self,
+        *,
+        fencing_token: int | None = None,
+        run_id: str | None = None,
+        expected_etag: str | None = None,
+    ) -> None:
+        """Write the checkpoint locally and, if a Drive store is attached, with If-Match CAS.
+
+        A remote checkpoint whose stored ``fencing_token`` is greater than the
+        writer's token is rejected at the write itself (not only by a pre-check).
+        """
         self._guard_write()
         self._data["updated_at"] = _utc()
         self._data["resume_from"] = self.next_resume_file()
+        if fencing_token is not None:
+            self._data["fencing_token"] = int(fencing_token)
+            if run_id:
+                self._data["run_id"] = run_id
         atomic_write_json(self.path, self._data)
-        if self.store is not None:
-            self.store.upload_json(self._data, self.path.name, folder_id=self.folder_id)
+        if self.store is None:
+            return
+        existing = self.store.require_unique(self.path.name, self.folder_id)
+        writer = fencing_token if fencing_token is not None else self._data.get("fencing_token")
+        if writer is None:
+            raise FenceError("checkpoint persist on Drive requires a fencing_token at the write itself")
+        if existing:
+            remote = self.store.read_json(existing.file_id)
+            stored = remote.get("fencing_token")
+            if stored is not None and int(stored) > int(writer):
+                raise FenceError(
+                    f"stale owner cannot persist checkpoint: stored fencing_token {stored} > writer {writer}"
+                )
+            etag = expected_etag or existing.etag
+            if not etag:
+                raise FenceError("checkpoint persist requires etag for If-Match CAS")
+            self.store.update_json_if_match(
+                self._data, self.path.name, file_id=existing.file_id, etag=etag, folder_id=self.folder_id
+            )
+        else:
+            self.store.create_exclusive_json(self._data, self.path.name, folder_id=self.folder_id)
 
     def import_codex_state(
         self,
@@ -286,6 +320,7 @@ class CheckpointStore:
         *,
         lossless_listing: list[dict[str, Any]] | None = None,
         recertify: tuple[str, ...] = EXPLICIT_RECERTIFY_FILES,
+        dry_run: bool = False,
     ) -> dict[str, Any]:
         """Dynamically import Codex checkpoint + LOSSLESS manifest.
 
@@ -304,13 +339,31 @@ class CheckpointStore:
 
         listing = list(lossless_listing or [])
         classified: list[dict[str, Any]] = []
+        last = checkpoint.get("last_master_pass")
         for entry in listing:
             day = day_name(entry.get("day") or entry.get("source_file") or entry.get("name") or "")
             files = list(entry.get("files") or [])
             kind = entry.get("kind") or classify_lossless_day(day, files, checkpoint=checkpoint)
+            listing_incomplete = False
+            # Fail-safe: a LOSSLESS day folder that official last_master_pass
+            # already covers must be preserved even if the live listing is
+            # missing standard package markers (e.g. a thin or split folder).
+            if (
+                day not in recertify
+                and last
+                and source_sort_key(day) <= source_sort_key(last)
+                and kind in {"PARTIAL", "MISSING"}
+            ):
+                listing_incomplete = True
+                kind = "STANDARD_MASTER_PASS"
             if day in recertify:
                 kind = "PARTIAL"
-            classified.append({"source_file": day, "kind": kind, "files": files, "folder_id": entry.get("folder_id")})
+                listing_incomplete = False
+            classified.append({
+                "source_file": day, "kind": kind, "files": files,
+                "folder_id": entry.get("folder_id"),
+                "listing_incomplete": listing_incomplete,
+            })
 
         # Always queue explicit recertify days even if the listing omitted them.
         seen = {c["source_file"] for c in classified}
@@ -321,6 +374,12 @@ class CheckpointStore:
         recertify_q = []
         in_progress = []
         existing = {day_name(e["source_file"]): e for e in self._data.get("committed", [])}
+        previously_certified = {
+            day_name(e["source_file"])
+            for e in self._data.get("committed", [])
+            if e.get("kind") == "STANDARD_MASTER_PASS"
+            or e.get("status") in {"MASTER_PASS", "CODEX_MASTER_PASS_PRESERVED"}
+        }
         preserved = 0
         for item in sorted(classified, key=lambda x: source_sort_key(x["source_file"])):
             name = item["source_file"]
@@ -334,6 +393,7 @@ class CheckpointStore:
                     "codex_last_master_pass": checkpoint.get("last_master_pass"),
                     "lossless_files": item.get("files") or [],
                     "folder_id": item.get("folder_id"),
+                    "listing_incomplete": bool(item.get("listing_incomplete")),
                 }
                 if name in existing:
                     # Do not drop or overwrite extra Codex metadata already stored.
@@ -357,13 +417,30 @@ class CheckpointStore:
         self._data["last_codex_certified_day"] = checkpoint.get("last_master_pass") or LAST_CODEX_CERTIFIED_DAY
         # Resume is the earliest work item (typically 2025-09-16), not a blind 09-27 skip.
         self._data["resume_from"] = self.next_work_file() or checkpoint.get("next_file") or DEFAULT_RESUME_FROM
-        self.persist()
+        after_certified = {
+            day_name(e["source_file"])
+            for e in self._data.get("committed", [])
+            if e.get("kind") == "STANDARD_MASTER_PASS"
+            or e.get("status") in {"MASTER_PASS", "CODEX_MASTER_PASS_PRESERVED"}
+        }
+        lost_certified = sorted(previously_certified - after_certified, key=source_sort_key)
+        listing_incomplete_days = sorted(
+            {c["source_file"] for c in classified if c.get("listing_incomplete")},
+            key=source_sort_key,
+        )
+        if not dry_run:
+            self.persist()
         return {
             "preserved": self.preserved_standard_files(),
             "recertify_queue": self.recertify_queue(),
             "in_progress": self._data["in_progress_codex_days"],
             "resume_from": self._data["resume_from"],
             "codex_fields_preserved": sorted(verbatim.keys()),
+            "lost_certified": lost_certified,
+            "listing_incomplete_days": listing_incomplete_days,
+            "certified_after": sorted(after_certified, key=source_sort_key),
+            "dry_run": dry_run,
+            "last_master_pass": checkpoint.get("last_master_pass") or self._data.get("last_codex_certified_day"),
         }
 
     def seed_codex_history(self, certified_days: list[str] | None = None) -> None:
@@ -382,7 +459,15 @@ class CheckpointStore:
         }
         self.import_codex_state(checkpoint, lossless_listing=listing or None)
 
-    def commit_day(self, result: dict[str, Any], *, previous_required: str | None = None) -> dict[str, Any]:
+    def commit_day(
+        self,
+        result: dict[str, Any],
+        *,
+        previous_required: str | None = None,
+        fencing_token: int | None = None,
+        run_id: str | None = None,
+        expected_etag: str | None = None,
+    ) -> dict[str, Any]:
         """Append one certified day in calendar order after mandatory evidence checks."""
         source_file = day_name(result["source_file"])
         evidence = assert_positive_evidence(result)
@@ -443,5 +528,8 @@ class CheckpointStore:
         self._data["recertify_queue"] = [q for q in self.recertify_queue() if q != source_file]
         self._data["status"] = "READY"
         self._data["resume_from"] = self.next_resume_file()
-        self.persist()
+        if fencing_token is not None:
+            entry["fencing_token"] = int(fencing_token)
+            entry["run_id"] = run_id
+        self.persist(fencing_token=fencing_token, run_id=run_id, expected_etag=expected_etag)
         return entry
