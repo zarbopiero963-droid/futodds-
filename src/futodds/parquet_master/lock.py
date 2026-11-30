@@ -494,7 +494,10 @@ class MasterLock:
     ) -> dict[str, Any]:
         """Create-only ticket + deterministic election + If-Match CAS on the lock body."""
         assert self.store is not None
-        ticket_name = f"{TICKET_PREFIX}{self.run_id}.json"
+        # Unique name per acquire attempt so the same authorized successor_run_id
+        # can re-acquire after release/crash. Election and generation filtering
+        # are unchanged; run_id stays in the ticket body.
+        ticket_name = f"{TICKET_PREFIX}{self.run_id}__{uuid.uuid4().hex[:12]}.json"
         ticket_body = {
             "run_id": self.run_id,
             "host": self.host,

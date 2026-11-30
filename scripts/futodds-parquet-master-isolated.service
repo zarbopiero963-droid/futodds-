@@ -1,0 +1,18 @@
+[Unit]
+Description=Isolated FUTODDS Parquet MASTER autonomous runner (do not point at official Codex)
+After=default.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h
+Environment=PYTHONPATH=/workspace/futodds-parquet-pr/src
+# Fill these only for an isolated root. Official folder ids are forbidden.
+# Environment=FUTODDS_ISOLATED_LOCAL_STORE=
+# Environment=FUTODDS_CODEX_HANDOVER_PATH=
+# Environment=FUTODDS_SUCCESSOR_RUN_ID=
+ExecStart=/workspace/futodds-parquet-pr/scripts/parquet_master_autonomous_watchdog.sh --work-dir %h/futodds-isolated-work --isolated-root-folder-id REPLACE_ME --handover %h/CODEX_HANDOVER_V2.json --successor-run-id REPLACE_ME --workers 4 --resume
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

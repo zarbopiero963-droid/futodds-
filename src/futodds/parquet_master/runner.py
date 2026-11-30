@@ -34,9 +34,15 @@ from futodds.parquet_master.drive import GoogleDriveStore, RemoteObject
 from futodds.parquet_master.errors import (
     DriveError,
     FenceError,
+    HandoverError,
     IsolatedModeError,
     ResourceSuspended,
     TakeoverRefused,
+)
+from futodds.parquet_master.startup import (
+    authorized_startup_required,
+    enforce_authorized_startup,
+    resolve_successor_run_id,
 )
 from futodds.parquet_master.gates import run_cross_file_gate
 from futodds.parquet_master.lock import MasterLock
@@ -99,6 +105,13 @@ class RunConfig:
     lossless_listing: list[dict[str, Any]] | None = None
     process_fn: Callable[..., dict[str, Any]] = process_one
     mode: str = "isolated"
+    successor_run_id: str | None = None
+    handover_path: str | Path | None = None
+    handover_record: dict[str, Any] | None = None
+    handover_ledger_path: str | Path | None = None
+    receipt_folder_id: str | None = None
+    authorized_objects: Any = None
+    skip_scheduler_stop: bool = False
 
 
 def discover_originals(store: GoogleDriveStore, folder_id: str) -> list[RemoteObject]:
@@ -144,12 +157,33 @@ class ArchiveRunner:
             store=config.store,
             folder_id=config.isolated_root_folder_id or config.store.root_folder_id,
         )
-        self.lock = MasterLock(
-            store=config.store,
-            folder_id=config.isolated_root_folder_id or config.store.root_folder_id,
-            mode=config.mode,
-            lease_seconds=config.lease_seconds,
-        )
+        folder_id = config.isolated_root_folder_id or config.store.root_folder_id
+        bound = resolve_successor_run_id(config)
+        if authorized_startup_required(config):
+            if not bound:
+                raise HandoverError(
+                    "runner must use exactly the successor_run_id authorized in the "
+                    "handover record; refusing to create a new run_id"
+                )
+            self.lock = MasterLock(
+                store=config.store,
+                folder_id=folder_id,
+                mode=config.mode,
+                lease_seconds=config.lease_seconds,
+                run_id=bound,
+            )
+        else:
+            self.lock = MasterLock(
+                store=config.store,
+                folder_id=folder_id,
+                mode=config.mode,
+                lease_seconds=config.lease_seconds,
+            )
+        if bound and self.lock.run_id != bound:
+            raise HandoverError(
+                f"MasterLock run_id {self.lock.run_id!r} is not the authorized "
+                f"successor_run_id {bound!r}; refusing"
+            )
         self._stop_heartbeat = threading.Event()
         self._heartbeat_thread: threading.Thread | None = None
         self.processed: list[dict[str, Any]] = []
@@ -261,6 +295,21 @@ class ArchiveRunner:
             raise IsolatedModeError("isolated root cannot be a Codex MASTER folder")
         if cfg.authorize_takeover and cfg.mode == "isolated" and not cfg.isolated_root_folder_id:
             raise IsolatedModeError("refusing unauthorized Codex takeover")
+        folder_id = cfg.isolated_root_folder_id or cfg.store.root_folder_id
+        if authorized_startup_required(cfg):
+            # Verify handover, bind run_id, require scheduler stop, and
+            # consume the nonce receipt BEFORE lock.acquire or any other write.
+            started = enforce_authorized_startup(
+                cfg.store, cfg, folder_id=folder_id, work_dir=self.work_dir
+            )
+            if self.lock.run_id != started.successor_run_id:
+                raise HandoverError(
+                    f"MasterLock run_id {self.lock.run_id!r} is not the authorized "
+                    f"successor_run_id {started.successor_run_id!r}; refusing"
+                )
+            self.startup = started
+        else:
+            self.startup = None
         self._hydrate_checkpoint_from_drive()
         self._import_codex_if_needed()
         originals = discover_originals(cfg.store, cfg.originals_folder_id)
@@ -353,6 +402,12 @@ class ArchiveRunner:
             "resume_from": self.checkpoint.next_resume_file(),
             "checkpoint": str(self.checkpoint.path),
             "lock_run_id": self.lock.run_id,
+            "successor_run_id": self.lock.run_id,
+            "authorized_startup": None if self.startup is None else {
+                "resumed": self.startup.resumed,
+                "successor_run_id": self.startup.successor_run_id,
+                "receipt_name": (self.startup.receipt or {}).get("receipt_name"),
+            },
             "fencing_token": self.lock.fencing_token,
             "errors": errors,
             "recertify_queue": self.checkpoint.recertify_queue(),

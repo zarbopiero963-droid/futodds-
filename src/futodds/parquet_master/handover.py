@@ -446,7 +446,7 @@ def verify_handover(
         )
     if schema != HANDOVER_SCHEMA:
         raise HandoverError(f"unsupported handover schema {schema!r}")
-    missing = [f for f in REQUIRED_FIELDS if not record.get(f)]
+    missing = [f for f in REQUIRED_FIELDS if record.get(f) is None or record.get(f) == ""]
     if missing:
         raise HandoverError(f"handover record missing required fields: {missing}")
     nonce = str(record["nonce"])

@@ -167,6 +167,10 @@ def cmd_run(args: argparse.Namespace) -> int:
         codex_checkpoint=checkpoint_doc,
         lossless_listing=listing,
         mode=mode,
+        successor_run_id=getattr(args, "successor_run_id", None),
+        handover_path=getattr(args, "handover", None),
+        handover_ledger_path=getattr(args, "handover_ledger", None),
+        receipt_folder_id=getattr(args, "receipt_folder_id", None),
     )
     result = ArchiveRunner(cfg).run()
     print(_dumps(result))
@@ -242,6 +246,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--workers", type=int, default=DEFAULT_TARGET_WORKERS)
     s.add_argument("--days", default=None, help="Comma-separated YYYY-MM-DD.parquet subset")
     s.add_argument("--max-files", type=int, default=None)
+    s.add_argument("--handover", default=None, help="Path to the V2 Codex handover record (required on the production path)")
+    s.add_argument("--successor-run-id", default=None, dest="successor_run_id",
+                   help="Must match successor_run_id in the handover record; the runner will not invent a new run_id")
+    s.add_argument("--handover-ledger", default=None, help="Local consumed-nonce ledger path")
+    s.add_argument("--receipt-folder-id", default=None, help="Shared store folder for create-only nonce receipts")
     s.add_argument("--import-codex", default=None, help="Local read-only snapshot of Codex MASTER_CHECKPOINT.json")
     s.add_argument("--lossless-listing", default=None, help="Local read-only LOSSLESS_PRODUCTS listing JSON")
     s.set_defaults(func=cmd_run)

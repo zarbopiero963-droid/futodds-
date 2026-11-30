@@ -44,6 +44,14 @@ def datetime_utc(ts: float) -> str:
     return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def datetime_utc_ns(ns: int) -> str:
+    """LocalDir timestamps with nanosecond precision so ticket cutoffs can order same-second writes."""
+    from datetime import datetime, timezone
+    ns = int(ns)
+    sec, frac = divmod(ns, 1_000_000_000)
+    return datetime.fromtimestamp(sec, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S") + f".{frac:09d}Z"
+
+
 SCOPES = ("https://www.googleapis.com/auth/drive",)
 CREDENTIAL_ENV_VARS = ("GOOGLE_APPLICATION_CREDENTIALS", "FUTODDS_DRIVE_CREDENTIALS_PATH")
 BRIDGE_ENV = "FUTODDS_DRIVE_BRIDGE_DIR"
@@ -266,7 +274,7 @@ class InMemoryDriveBackend:
 class LocalDirBackend:
     """Filesystem backend used only by unit tests (not production CLI)."""
 
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, root_id: str = "root") -> None:
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
         self.provides_real_if_match = False
@@ -275,9 +283,12 @@ class LocalDirBackend:
         self._ids: dict[str, str] = {}
         if self._id_path.exists():
             self._ids = json.loads(self._id_path.read_text(encoding="utf-8"))
+        root_id = str(root_id or "root")
         if "root" not in self._ids:
             self._ids["root"] = str(self.root)
-            self._persist_ids()
+        if root_id not in self._ids:
+            self._ids[root_id] = self._ids["root"]
+        self._persist_ids()
 
     def _persist_ids(self) -> None:
         self._id_path.write_text(json.dumps(self._ids), encoding="utf-8")
@@ -306,7 +317,14 @@ class LocalDirBackend:
                 self._persist_ids()
             mime = "application/vnd.google-apps.folder" if p.is_dir() else "application/octet-stream"
             md5 = None if p.is_dir() else _md5_file(p)
-            out.append(RemoteObject(fid, p.name, p.stat().st_size if p.is_file() else 0, md5, mime, folder_id))
+            st = p.stat()
+            out.append(RemoteObject(
+                fid, p.name, st.st_size if p.is_file() else 0, md5, mime, folder_id,
+                etag=self._etag_for(p),
+                created_time=datetime_utc_ns(st.st_ctime_ns),
+                modified_time=datetime_utc_ns(st.st_mtime_ns),
+                head_revision_id=self._etag_for(p),
+            ))
         return out
 
     def _etag_for(self, path: Path) -> str:
@@ -322,14 +340,14 @@ class LocalDirBackend:
             if Path(v) == pth.parent:
                 parent = k
                 break
-        created = datetime_utc(pth.stat().st_ctime) if pth.exists() else None
+        created = datetime_utc_ns(pth.stat().st_ctime_ns) if pth.exists() else None
         return RemoteObject(
             file_id, pth.name, pth.stat().st_size if pth.is_file() else 0,
             None if pth.is_dir() else _md5_file(pth), mime, parent,
             etag=self._etag_for(pth) if pth.exists() else None,
             created_time=created,
             head_revision_id=self._etag_for(pth) if pth.exists() else None,
-            modified_time=datetime_utc(pth.stat().st_mtime) if pth.exists() else None,
+            modified_time=datetime_utc_ns(pth.stat().st_mtime_ns) if pth.exists() else None,
         )
 
     def mkdir(self, parent_id: str, name: str) -> RemoteObject:
@@ -753,9 +771,17 @@ class GoogleDriveStore:
         authorize_codex: bool = False,
         service: Any = None,
     ) -> "GoogleDriveStore":
+        local = os.environ.get("FUTODDS_ISOLATED_LOCAL_STORE", "").strip()
+        if local:
+            if not isolated or authorize_codex:
+                raise IsolatedModeError(
+                    "FUTODDS_ISOLATED_LOCAL_STORE is isolated-only and is refused in production"
+                )
+            backend: DriveBackend = LocalDirBackend(Path(local), root_id=root_folder_id)
+            return cls(backend, root_folder_id=root_folder_id, isolated=True, authorize_codex=False)
         bridge = os.environ.get(BRIDGE_ENV, "").strip()
         if bridge:
-            backend: DriveBackend = ConnectorBridgeBackend(bridge)
+            backend = ConnectorBridgeBackend(bridge)
             return cls(backend, root_folder_id=root_folder_id, isolated=isolated, authorize_codex=authorize_codex)
         cred_path = ""
         for var in CREDENTIAL_ENV_VARS:

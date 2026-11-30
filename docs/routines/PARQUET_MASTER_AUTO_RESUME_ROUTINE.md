@@ -9,6 +9,7 @@ Wrapper script (in this repository):
 
 ```bash
 scripts/parquet_master_resume_watchdog.sh
+scripts/run_parquet_master_autonomous.py   # persistent isolated supervisor
 ```
 
 ## Contract
@@ -58,3 +59,6 @@ non-expired is rejected fail-closed.
 * Skip `2025-09-16` just because it precedes `2025-09-27`.
 * Record `MASTER_PASS` when remote restore or cross-file evidence is missing.
 * Force a worker when RAM or free disk is below the safe minimum.
+
+For the long-running supervisor and the Phase 2 (not yet authorized) runbook, see
+`docs/PARQUET_MASTER_AUTONOMOUS_RUNNER.md` and `docs/PARQUET_MASTER_PHASE2_RUNBOOK.md`.
