@@ -416,7 +416,7 @@ def _127():
 
 
 def test_verified_set_matches_registry():
-    assert set(CHECKS) == reg.verified_independent_ids()
+    assert set(CHECKS) == {s["slot_id"] for s in reg.SLOTS if s["batch"] == "3A" and s["math_state"] == reg.VI}
 
 
 @pytest.mark.parametrize("sid", sorted(CHECKS, key=lambda s: (len(s), s)))

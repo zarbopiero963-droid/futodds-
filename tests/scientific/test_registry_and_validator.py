@@ -37,15 +37,15 @@ def test_single_registry_has_511_rows_and_family_counts():
     math = {r["math_equivalence_state"] for r in rows}
     assert math <= {"VERIFIED_INDEPENDENT", "SPEC_DOCUMENTED", "NOT_YET_VERIFIED", "UNRESOLVED", "DISCREPANCY_RECORDED"}
     assert "DISCREPANCY_RECORDED" not in {r["math_equivalence_state"] for r in rows}
-    assert sum(1 for r in rows if r["math_equivalence_state"] == "VERIFIED_INDEPENDENT") == 156
-    assert sum(1 for r in rows if r["catalog_technical_status"] == "IMPLEMENTED") == 322
+    assert sum(1 for r in rows if r["math_equivalence_state"] == "VERIFIED_INDEPENDENT") == 198
+    assert sum(1 for r in rows if r["catalog_technical_status"] == "IMPLEMENTED") == 372
 
 
 @pytest.mark.fast
 def test_shared_symbol_warnings_cover_54_of_the_original_136():
     rows = list(csv.DictReader(REGISTRY.open(encoding="utf-8")))
     impl = [r for r in rows if r["catalog_technical_status"] == "IMPLEMENTED"]
-    assert len(impl) == 322
+    assert len(impl) == 372
     flagged = [r for r in impl if r["shared_symbol_warning"]]
     assert len(flagged) == 54
 

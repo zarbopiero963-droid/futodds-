@@ -37,3 +37,29 @@ def load_1x2_rows(n: int = 6000) -> pd.DataFrame:
     df[["ven_h", "ven_d", "ven_a"]] = v / v.sum(axis=1, keepdims=True)
     df["y"] = np.select([df.home_goals > df.away_goals, df.home_goals == df.away_goals], [0, 1], 2)
     return df
+
+
+def load_market_rows(n: int = 4000) -> pd.DataFrame:
+    """Chronological primary rows with complete 1X2, O/U 2.5 and BTTS odds (de-vigged
+    proportionally per market) plus vendor probabilities and FT goals."""
+    if not PREPARED.is_file():
+        msg = f"fail-closed: mandatory real dataset absent: {PREPARED}"
+        if _strict():
+            pytest.fail(msg)
+        pytest.skip(msg)
+    odds = ["odds_ft_home", "odds_ft_draw", "odds_ft_away", "odds_over_25", "odds_under_25", "odds_btts_yes", "odds_btts_no"]
+    cols = ["kickoff", "competition", "country", "home", "away", "home_goals", "away_goals", "prob_home_win", "prob_draw",
+            "prob_away_win", "prob_over_25", "prob_btts_yes", "is_primary", "is_eval_eligible", *odds]
+    df = pd.read_parquet(PREPARED, columns=cols)
+    df = df[df["is_primary"] & df["is_eval_eligible"]].dropna(subset=["home_goals", "away_goals", "prob_over_25", *odds])
+    df = df[(df[odds] > 1.0).all(axis=1)]
+    df = df.sort_values("kickoff", kind="mergesort").tail(n).reset_index(drop=True)
+    if len(df) < 1000:
+        pytest.fail("fail-closed: fewer than 1000 usable real rows with full market odds")
+    inv = 1.0 / df[odds].to_numpy()
+    df["overround_1x2"] = inv[:, :3].sum(axis=1) - 1
+    df[["mkt_h", "mkt_d", "mkt_a"]] = inv[:, :3] / inv[:, :3].sum(axis=1, keepdims=True)
+    df["mkt_over"] = inv[:, 3] / inv[:, 3:5].sum(axis=1)
+    df["mkt_btts"] = inv[:, 5] / inv[:, 5:7].sum(axis=1)
+    df["y"] = np.select([df.home_goals > df.away_goals, df.home_goals == df.away_goals], [0, 1], 2)
+    return df
