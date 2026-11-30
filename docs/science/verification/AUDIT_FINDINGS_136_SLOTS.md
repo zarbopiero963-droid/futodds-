@@ -55,8 +55,7 @@ On the book $(1.80, 3.60, 4.50)$ (overround $5.56\%$):
 Max abs error vs the independent NumPy inversion and the mpmath solver is
 $\le 10^{-12}$ on the tested books. Benchmark V2 `bookmaker_shin` columns
 are recomputed; V1 remains `SUPERSEDED_HISTORICAL`. See
-`shin_correction` in `docs/benchmark_walkforward_v2.json` and the old-vs-new
-checkpoint `01_old_shin_benchmark_metrics.json`.
+`shin_correction` in `docs/benchmark_walkforward_v2.json` and the tabulated old-vs-new metrics in `docs/science/verification/SHIN_BENCHMARK_V2_DELTAS.md`. On full OOS 1X2, bookmaker_shin log-loss went from 1.020850 to 0.960923 (Δ −0.059927) and ECE from 0.082548 to 0.005804 (Δ −0.076744); accuracy and n were unchanged.
 
 ### Fix 2 — skewness / kurtosis — FIXED
 
