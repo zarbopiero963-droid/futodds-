@@ -321,23 +321,23 @@
     },
     {
       "roadmap_id": "RM-PR-13",
-      "github_pr": "#9",
+      "github_pr": "#13",
       "title": "Registro squadre, alias e riconciliazione",
       "objective": "Censire e riconciliare le 21.492 etichette squadra, inclusi alias e TBC, senza identita presunte.",
-      "technical_description": "TEAM_REGISTRY con normalizzazione nomi gia abbozzata in src/futodds/reconcile/entities.py (PR #9 rifiuta match non dimostrati). Va eseguito il censimento reale e la verifica delle identita.",
+      "technical_description": "Motore canonico non distruttivo in src/futodds/warehouse/aliases.py. TEAM_REGISTRY PL-9 (21.492 etichette) è la fonte osservata; le stringhe originali non vengono sovrascritte né eliminate. I 70 gruppi CERTAIN sono varianti tipografiche/unicode della stessa normalized key e restano collegati, non fusi. TBC e i placeholder restano UNRESOLVED e isolati. Le leghe sono chiave (country, competition); Macedonia / North Macedonia è solo CANDIDATE. Nessuna identità di club è assunta oltre il dato tipografico dimostrato.",
       "dependencies": [
         "RM-PR-12"
       ],
       "scientific_components": [],
       "inputs_and_sources": "272.119 righe CSV certificate (non equivengono a partite univoche), 1.591 campionati e 21.492 etichette squadra da verificare, dizionario (RM-PR-09), anomalie (RM-PR-10), Parquet/API quando disponibili senza attesa del 437/437.",
       "expected_outputs": "TEAM_REGISTRY, tabella alias, TBC espliciti, associazioni certe/probabili/irrisolte.",
-      "files_and_modules": "src/futodds/reconcile/entities.py, TEAM_REGISTRY.",
-      "required_tests": "tests/reconcile/test_reconcile.py; test su TBC e omonimie.",
+      "files_and_modules": "src/futodds/warehouse/aliases.py, src/futodds/warehouse/counts.py, src/futodds/reconcile/entities.py, TEAM_REGISTRY, LEAGUE_REGISTRY, tests/warehouse/test_aliases.py, tests/numerical/test_aliases_pit_hard.py, tests/real_data/test_aliases_and_pit_store.py.",
+      "required_tests": "tests/warehouse/test_aliases.py (FAST: non-distruttivo, TBC isolato, omonimi non collassati, ID deterministici, idempotenza); tests/numerical/test_aliases_pit_hard.py (HARD: idempotenza ripetuta, zero collapse inter-nazione); tests/real_data/test_aliases_and_pit_store.py (REAL_DATA fail-closed: census 21.492 / 70 / 1.903 e invarianti su dati reali).",
       "acceptance_criteria": "Nessuna identita squadra assunta; TBC restano irrisolti finche non identificati; copertura dichiarata sul totale etichette.",
       "security_requirements": "Nessuna credenziale, API key, token OAuth o dataset proprietario nel repository, nei log, nei report o in Drive pubblico. Chiave Futodds solo da secret manager / variabile d'ambiente FUTODDS_API_KEY. Nessun acquisto, deploy pubblico o operazione con denaro reale. Isolamento obbligatorio da BETWATCH, TXODDS, MatchPilot e Pickfair. Nessuna scrittura sui checkpoint o lock MASTER Parquet di Codex. Nessuno sviluppo di motori LIVE in questa roadmap.",
-      "required_evidence": "Normalizzazione presente; census 21.492 non completato in questo deliverable. SHA del commit, output pytest (conteggio e log), manifest/checksum se tocca dati, riferimenti Drive con ID persistenti, aggiornamento di docs/PROJECT_STATUS.md e della matrice PR/tracciabilità 511. Censimento 21.492 etichette squadra completato sul CSV; 1 TBC×24 e altri placeholder, 70 gruppi alias candidati registrati e NON uniti (nessuna identità presunta). La riconciliazione alias non è chiusa: lo stato resta PARTIALLY_COMPLETED. Avanzamento PL-9 (integrazione GitHub, Europe/Rome CET, 2026-11-30): artefatti CSV-only, 0 chiamate API, Codex Parquet MASTER non aperto, correzione dizionario PL9-IDNS-001 (id_betfair ≠ event_id/fixture_id), copertura Parquet esplicitamente PARTIAL (1/437), /matches-ai-pregame PENDING_OWNER_JSON_SAMPLE, checksum SHA-256 e restore Drive. Il campo github_pr resta il valore storico di primo atterraggio finché la nuova PR non è numerata; il dettaglio è in docs/PROJECT_STATUS.md.",
+      "required_evidence": "Completata in questa integrazione (GitHub PR #13, branch feat/rm-pr-13-17-aliases-pit-store) sul perimetro CSV già materializzato da PL-9. Motore non distruttivo in src/futodds/warehouse/aliases.py: ogni etichetta grezza conserva il proprio team_string_id (TM_ + SHA-1[:12] della stringa esatta, convenzione PL-9); i 70 gruppi typographic/unicode/punteggiatura che condividono la stessa normalized key ASCII-alphanumerica sono collegati come CERTAIN ma non fusi; TBC e gli altri 4 placeholder restano isolati e UNRESOLVED e non sono mai uniti a squadre reali, anche in caso di collisione della chiave normalizzata. Le 1.903 leghe sono identificate strettamente su (country, competition): omonimi come Premier League non sono mai collassati tra nazioni; Macedonia / North Macedonia con lo stesso competition name sono solo CANDIDATE e restano identità distinte. Audit deterministico con destructive_merges = 0 e cross_country_league_collapses = 0, verificato sui dati reali (21.492 etichette, 70 gruppi CERTAIN, 5 placeholder, 1 TBC, 1.903 coppie, 1.591 nomi, 185 nazioni). Nessuna identità di club omonimi con la stessa stringa è stata presunta; la riconciliazione inter-fonte (CSV/Parquet/API) resta RM-PR-15. SHA del commit, output pytest e aggiornamento di docs/PROJECT_STATUS.md / AGENT_HANDOVER.md in questa PR. Il campo github_pr storico di primo atterraggio era #9; questa PR è quella che soddisfa i criteri di accettazione residui. Gate 3 (t431u): helpers canonical_team_id, canonical_league_id e attach_canonical_ids per i profili/benchmark a valle; le omonimie di campionato non sono mai aggregate sul solo nome.",
       "merge_conditions": "Merge consentito solo con: tutti i test obbligatori della PR verdi; nessuna credenziale nel diff; nessuna perdita informativa; nessuna formula inventata attribuita a Futodds; nessun risultato scientifico dichiarato VALIDATED senza evidenze OOS; revisione documentata; assenza di conflitti con main; rispetto dei lock Codex. Vietato il bypass amministrativo.",
-      "actual_status": "PARTIALLY_COMPLETED",
+      "actual_status": "COMPLETED",
       "owner_agent": "Grok",
       "milestone_id": 3,
       "milestone": "3. Data Warehouse"
@@ -418,23 +418,23 @@
     },
     {
       "roadmap_id": "RM-PR-17",
-      "github_pr": "#11",
+      "github_pr": "#13",
       "title": "Motore universale di interrogazione e finestre temporali",
       "objective": "Esporre interrogazioni point-in-time e finestre configurabili (3,5,10,15,20,30, stagione, storico) casa/trasferta/globale senza leakage.",
-      "technical_description": "FEATURE_STORE e query engine su DuckDB/PyArrow. Qualsiasi feature di una partita puo usare solo informazioni disponibili prima del kickoff. I Parquet LIVE entrano solo come storia precedente.",
+      "technical_description": "Motore di query point-in-time su DuckDB/PyArrow in src/futodds/warehouse/pit_store.py. Qualsiasi storia usata come feature di una partita rispetta kickoff_utc < t_m (stesso kickoff escluso). Le colonne di esito non sono features; prob_* e medie vendor restano TEMPORAL_STATUS_UNVERIFIED_CAVEAT. is_primary non usa id_betfair. Finestre last_n_matches, lookback_days e venue_split casa/trasferta/globale. I Parquet LIVE, se arrivano, entrano solo come storia precedente. FEATURE_STORE già materializzato in PL-9 (25 partizioni ZSTD).",
       "dependencies": [
         "RM-PR-16"
       ],
       "scientific_components": [],
       "inputs_and_sources": "Registry storici, cutoff di kickoff, finestre dichiarate dal mandato owner.",
       "expected_outputs": "Motore di query PIT, FEATURE_STORE, API interna di interrogazione, test anti-leakage.",
-      "files_and_modules": "src/futodds/warehouse (query), tests/leakage.",
-      "required_tests": "tests/leakage (perturbazione timestamp e uso di esiti futuri deve fallire); tests/integration su finestre.",
+      "files_and_modules": "src/futodds/warehouse/pit_store.py, src/futodds/warehouse/availability.py, src/futodds/warehouse/collisions.py, FEATURE_STORE (25 partizioni ZSTD), src/futodds/identity, src/futodds/warehouse/identifiers, tests/warehouse/test_pit_store.py, tests/leakage, tests/numerical/test_aliases_pit_hard.py, tests/real_data/test_aliases_and_pit_store.py.",
+      "required_tests": "tests/warehouse/test_pit_store.py (FAST: cutoff stretto, esclusione stesso kickoff, isolamento target, finestre, anti-leakage sintetico); tests/numerical/test_aliases_pit_hard.py (HARD: perturbazione multi-partizione bit-identica); tests/real_data/test_aliases_and_pit_store.py (REAL_DATA fail-closed: 0 righe future, 0 target leak, perturbazione reale bit-identica, conteggio 271.641 / 272.119).",
       "acceptance_criteria": "Nessuna query di training/previsione puo vedere dati post-kickoff della partita target; le finestre sono configurabili e testate.",
       "security_requirements": "Nessuna credenziale, API key, token OAuth o dataset proprietario nel repository, nei log, nei report o in Drive pubblico. Chiave Futodds solo da secret manager / variabile d'ambiente FUTODDS_API_KEY. Nessun acquisto, deploy pubblico o operazione con denaro reale. Isolamento obbligatorio da BETWATCH, TXODDS, MatchPilot e Pickfair. Nessuna scrittura sui checkpoint o lock MASTER Parquet di Codex. Nessuno sviluppo di motori LIVE in questa roadmap.",
-      "required_evidence": "Non iniziato. SHA del commit, output pytest (conteggio e log), manifest/checksum se tocca dati, riferimenti Drive con ID persistenti, aggiornamento di docs/PROJECT_STATUS.md e della matrice PR/tracciabilità 511. FEATURE_STORE materializzato: 25 partizioni mensili ZSTD, massima 7.605.658 byte (<= 64 MiB). Il motore di interrogazione point-in-time, le finestre configurabili e i test anti-leakage del motore NON sono implementati: lo stato è parziale. Avanzamento PL-9 (integrazione GitHub, Europe/Rome CET, 2026-11-30): artefatti CSV-only, 0 chiamate API, Codex Parquet MASTER non aperto, correzione dizionario PL9-IDNS-001 (id_betfair ≠ event_id/fixture_id), copertura Parquet esplicitamente PARTIAL (1/437), /matches-ai-pregame PENDING_OWNER_JSON_SAMPLE, checksum SHA-256 e restore Drive. Il campo github_pr resta il valore storico di primo atterraggio finché la nuova PR non è numerata; il dettaglio è in docs/PROJECT_STATUS.md. GitHub PR di integrazione PL-9: #11.",
+      "required_evidence": "Completata in questa integrazione (GitHub PR #13, branch feat/rm-pr-13-17-aliases-pit-store). Motore di interrogazione point-in-time in src/futodds/warehouse/pit_store.py su DuckDB/PyArrow: legge le 25 partizioni mensili ZSTD del FEATURE_STORE con cutoff stretto kickoff_utc < as_of_utc (stesso kickoff escluso). Le 10 colonne di esito/status non entrano nella feature matrix; sono restituite solo, su richiesta esplicita, in un frame targets separato. Le colonne vendor prob_* e average sono servite come PREMATCH_CANDIDATE ma sempre contrassegnate TEMPORAL_STATUS_UNVERIFIED_CAVEAT. Deduplicazione is_primary su match_entity_id (altrimenti kickoff_utc|home|away); id_betfair è nel namespace betfair_event_id e un join su di esso solleva IdentityError (PL9-IDNS-001). Finestre last_n_matches, lookback_days e venue_split home/away/overall testate. HARD + REAL_DATA: perturbazione delle partizioni future bit-identica (0 righe future, 0 target leak; su dati reali, 271.641 primary / 272.119 righe a fine archivio). Dataset obbligatori assenti: fail-closed (pytest.fail, zero skip) con FUTODDS_STRICT_DATA=1 / FUTODDS_CERT_MODE=FULL. FEATURE_STORE già materializzato in PL-9; questa PR aggiunge il motore e i test anti-leakage. Il campo github_pr storico di primo atterraggio era #11. Gate 1 (t431u): i risultati storici non usano il solo kickoff; result_available_at_utc / feature_available_at_utc / prediction_cutoff_utc, lag conservativo 180 min con flag AVAILABILITY_ESTIMATED_CONSERVATIVE (mai dichiarato verificato); test su overlapping 15:00 vs 15:30, extra time, ritardi, posticipi e late update. Gate 3: canonical_league_id (country, competition) e canonical_team_id esposti da aliases.py e attaccati alle query PIT. Gate 4: tassonomia IDENTICAL/COMPLEMENTARY/CONFLICTING/UNRESOLVED; nessun first-row win sui conflitti; esclusione dalla vista certificata con originali preservati.",
       "merge_conditions": "Merge consentito solo con: tutti i test obbligatori della PR verdi; nessuna credenziale nel diff; nessuna perdita informativa; nessuna formula inventata attribuita a Futodds; nessun risultato scientifico dichiarato VALIDATED senza evidenze OOS; revisione documentata; assenza di conflitti con main; rispetto dei lock Codex. Vietato il bypass amministrativo.",
-      "actual_status": "PARTIALLY_COMPLETED",
+      "actual_status": "COMPLETED",
       "owner_agent": "Grok",
       "milestone_id": 3,
       "milestone": "3. Data Warehouse"
@@ -1780,8 +1780,8 @@
     }
   ],
   "counts_by_status": {
-    "PARTIALLY_COMPLETED": 32,
-    "COMPLETED": 5,
+    "PARTIALLY_COMPLETED": 30,
+    "COMPLETED": 7,
     "CODEX_OWNED_IN_PROGRESS": 1,
     "NOT_STARTED": 12
   },

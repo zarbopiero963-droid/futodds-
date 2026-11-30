@@ -192,11 +192,11 @@ I 15 campi obbligatori di ciascuna PR sono in [PR_MATRIX.json](PR_MATRIX.json). 
 | ID piano | Titolo | Owner | GitHub PR | Dipendenze | Stato effettivo |
 |---|---|---|---|---|---|
 | `RM-PR-12` | Registro universale delle partite e identificativi | Grok | #9 | RM-PR-06, RM-PR-09, RM-PR-10 | `PARTIALLY_COMPLETED` |
-| `RM-PR-13` | Registro squadre, alias e riconciliazione | Grok | #9 | RM-PR-12 | `PARTIALLY_COMPLETED` |
+| `RM-PR-13` | Registro squadre, alias e riconciliazione | Grok | #13 | RM-PR-12 | `COMPLETED` |
 | `RM-PR-14` | Registro campionati, nazioni e stagioni | Grok | #9 | RM-PR-12 | `PARTIALLY_COMPLETED` |
 | `RM-PR-15` | Riconciliazione CSV, Parquet e API | Grok | — | RM-PR-12, RM-PR-13, RM-PR-14 | `NOT_STARTED` |
 | `RM-PR-16` | Database storico di statistiche, quote e mercati | Grok | — | RM-PR-12, RM-PR-13, RM-PR-14, RM-PR-15 | `NOT_STARTED` |
-| `RM-PR-17` | Motore universale di interrogazione e finestre temporali | Grok | — | RM-PR-16 | `NOT_STARTED` |
+| `RM-PR-17` | Motore universale di interrogazione e finestre temporali | Grok | #13 | RM-PR-16 | `COMPLETED` |
 
 #### `RM-PR-12` — Registro universale delle partite e identificativi
 
@@ -208,7 +208,7 @@ I 15 campi obbligatori di ciascuna PR sono in [PR_MATRIX.json](PR_MATRIX.json). 
 #### `RM-PR-13` — Registro squadre, alias e riconciliazione
 
 - **Obiettivo:** Censire e riconciliare le 21.492 etichette squadra, inclusi alias e TBC, senza identita presunte.
-- **Descrizione tecnica:** TEAM_REGISTRY con normalizzazione nomi gia abbozzata in src/futodds/reconcile/entities.py (PR #9 rifiuta match non dimostrati). Va eseguito il censimento reale e la verifica delle identita.
+- **Descrizione tecnica:** Motore non distruttivo in `src/futodds/warehouse/aliases.py` (GitHub PR #13). Census reale 21.492 etichette; 70 gruppi typographic CERTAIN collegati e non fusi; TBC e placeholder isolati UNRESOLVED; leghe chiave `(country, competition)` (1.903), omonimi non collassati; `Macedonia` / `North Macedonia` solo CANDIDATE. Nessuna identità di club presunta. La riconciliazione inter-fonte resta RM-PR-15.
 - **Criteri di accettazione:** Nessuna identita squadra assunta; TBC restano irrisolti finche non identificati; copertura dichiarata sul totale etichette.
 - **Test obbligatori:** tests/reconcile/test_reconcile.py; test su TBC e omonimie.
 
@@ -236,7 +236,7 @@ I 15 campi obbligatori di ciascuna PR sono in [PR_MATRIX.json](PR_MATRIX.json). 
 #### `RM-PR-17` — Motore universale di interrogazione e finestre temporali
 
 - **Obiettivo:** Esporre interrogazioni point-in-time e finestre configurabili (3,5,10,15,20,30, stagione, storico) casa/trasferta/globale senza leakage.
-- **Descrizione tecnica:** FEATURE_STORE e query engine su DuckDB/PyArrow. Qualsiasi feature di una partita puo usare solo informazioni disponibili prima del kickoff. I Parquet LIVE entrano solo come storia precedente.
+- **Descrizione tecnica:** Motore PIT in `src/futodds/warehouse/pit_store.py` (GitHub PR #13) su DuckDB/PyArrow e sulle 25 partizioni FEATURE_STORE già materializzate. Cutoff stretto `kickoff_utc < t_m`, stesso kickoff escluso, colonne di esito isolate, `prob_*` / medie vendor con caveat temporale, `is_primary` mai su `id_betfair`. Finestre `last_n_matches`, `lookback_days`, venue casa/trasferta/globale. I Parquet LIVE, se arrivano, entrano solo come storia precedente.
 - **Criteri di accettazione:** Nessuna query di training/previsione puo vedere dati post-kickoff della partita target; le finestre sono configurabili e testate.
 - **Test obbligatori:** tests/leakage (perturbazione timestamp e uso di esiti futuri deve fallire); tests/integration su finestre.
 

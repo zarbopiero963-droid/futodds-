@@ -12,6 +12,9 @@ from pathlib import Path
 RAW_CSV_ROWS = 272_119
 UNIQUE_MATCH_ENTITIES = 271_641
 TEAM_STRINGS = 21_492
+CERTAIN_TEAM_ALIAS_GROUPS = 70
+PLACEHOLDER_TEAM_STRINGS = 5
+TBC_TEAM_STRINGS = 1
 COMPETITION_NAMES = 1_591
 COUNTRY_COMPETITION_LEAGUES = 1_903
 COUNTRIES = 185
@@ -73,6 +76,8 @@ def require_pl9_output():
         "FAST tests do not require this dataset. "
         "make test-real-data / make test-full run with FUTODDS_STRICT_DATA=1 and must fail closed."
     )
-    if os.environ.get("FUTODDS_STRICT_DATA", "") == "1":
+    from futodds.benchmark.certification import is_strict_mode
+
+    if is_strict_mode():
         pytest.fail(msg)
     pytest.skip(msg)
