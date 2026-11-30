@@ -51,9 +51,6 @@ MARKETS = {  # report key: (record key, n classes, odds columns, futodds availab
     "correct_score_ft": ("cs", 28, None),
 }
 COMPARATORS = ("bookmaker_shin", "futodds_original", "market_proportional")
-TOP5 = {("England", "Premier League"), ("Spain", "LaLiga"), ("Italy", "Serie A"), ("Germany", "Bundesliga"),
-        ("France", "Ligue 1")}
-
 
 def log(msg: str) -> None:
     print(f"[{datetime.now(ROME):%H:%M:%S} CET] {msg}", flush=True)
@@ -194,7 +191,7 @@ def main() -> None:
         "futodds_temporal_status": "TEMPORAL_STATUS_UNVERIFIED_CAVEAT",
         "scientific_certification": "NONE (preliminary)",
     }
-    (OUT / "prematch_engine_results.json").write_text(json.dumps(summary, indent=1, default=float))
+    (OUT / "prematch_engine_results.json").write_text(json.dumps(summary, separators=(",", ":"), default=float))
     with (OUT / "prematch_engine_league_market_model.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["market", "league", "model", "n", "log_loss", "brier", "ece"])
         w.writeheader()
