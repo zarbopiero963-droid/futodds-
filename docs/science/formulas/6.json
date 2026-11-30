@@ -20,15 +20,21 @@
   ],
   "required_data": "k; lambda; pi",
   "applicability_conditions": "Live scope declared in the catalog: PRE_ONLY. PRE-MATCH components must not ingest post-kickoff information. The domain of the equation (non-negative rates, probabilities in [0,1], odds > 0, etc.) must be respected.",
-  "edge_cases": "λ=0 Poisson mass at 0; negative parameters must be rejected; log-loss clipped at ε; zero-mass distributions cannot be renormalised; future ages (negative) are leakage and must be rejected; π outside [0,1] for ZIP should be rejected (see audit for ±inf). AUDIT: π=±inf does not raise (operator precedence); valid-domain PMF is verified.",
+  "edge_cases": "λ=0: Poisson mass at 0 is mixed with the point mass π. Negative λ is rejected. Mixture weight π is checked in this order: NaN propagates; +inf raises; −inf raises; finite values outside [0,1] raise. See tests/scientific/test_independent_formula_verification.py.",
   "numeric_examples": "See tests/scientific/test_independent_formula_verification.py. Measured max abs error: 2.8e-17 on the valid domain π∈[0,1], λ≥0",
   "expected_results": "2.8e-17 on the valid domain π∈[0,1], λ≥0",
   "variants": "Variants, if any, are listed only when a published alternative is identified. None are invented.",
-  "limitations": "AUDIT: π=±inf does not raise (operator precedence); valid-domain PMF is verified.",
+  "limitations": "π validation precedence (PL-16_MATH_FIXES): NaN is propagated (does not raise); +inf raises; −inf raises; finite values outside [0,1] raise. The pre-fix operator-precedence bug (π=±inf did not raise) is repaired. Valid-domain PMF remains independently verified.",
   "academic_sources": [
     {
       "citation": "Lambert, D. (1992). Zero-inflated Poisson regression, with an application to defects in manufacturing. Technometrics, 34(1), 1–14. Standard ZIP mixture; not a Futodds vendor formula.",
-      "doi_or_standard_ref": "PENDING_LITERATURE_VERIFICATION",
+      "doi_or_standard_ref": "10.2307/1269547",
+      "verified_in_this_batch": true,
+      "crossref_check": "Crossref works API, 2026-11-30 CET (Europe/Rome, UTC+1): title, journal Technometrics, year 1992, author Lambert match. Recorded DOI is the Crossref-registered identifier."
+    },
+    {
+      "citation": "Rejected consultant identifier (not a source): 10.2307/2532662 resolves on Crossref to Thompson, S. K. (1991), Biometrics, “Adaptive Cluster Sampling: Designs with Primary and Secondary Units” — not Lambert (1992) ZIP. The Taylor & Francis candidate 10.1080/00401706.1992.10485228 returned Crossref 404 and is not recorded.",
+      "doi_or_standard_ref": "REJECTED_MISMATCHED_CITATION",
       "verified_in_this_batch": false
     }
   ],
@@ -55,6 +61,14 @@
       "author": "PL-16",
       "destructive": false
     },
-    "2026-11-30 CET (Europe/Rome, UTC+1) PL-16_MATH_FIXES: catalog status IMPLEMENTED; math=VERIFIED_INDEPENDENT; cert=MATHEMATICALLY_VERIFIED_ONLY."
+    "2026-11-30 CET (Europe/Rome, UTC+1) PL-16_MATH_FIXES: catalog status IMPLEMENTED; math=VERIFIED_INDEPENDENT; cert=MATHEMATICALLY_VERIFIED_ONLY.",
+    {
+      "version": "1.0.2-pl16-docs-sync",
+      "date": "2026-11-30",
+      "timezone": "Europe/Rome (UTC+1)",
+      "event": "2026-11-30 CET (Europe/Rome, UTC+1) PL-16 official-docs sync (OpenRouter comparison, t449u point 7): stale card/registry text that still described the pre-fix Shin Σπ_j² bug or ZIP π=±inf non-raise was aligned with the corrected code. Crossref-verified DOIs recorded; mismatched consultant DOIs flagged and not adopted as sources. No AI formula was adopted without independent verification.",
+      "author": "PL-16",
+      "destructive": false
+    }
   ]
 }

@@ -20,15 +20,27 @@
   ],
   "required_data": "decimal odds",
   "applicability_conditions": "Live scope declared in the catalog: PRE_ONLY. PRE-MATCH components must not ingest post-kickoff information. The domain of the equation (non-negative rates, probabilities in [0,1], odds > 0, etc.) must be respected.",
-  "edge_cases": "λ=0 Poisson mass at 0; negative parameters must be rejected; log-loss clipped at ε; zero-mass distributions cannot be renormalised; future ages (negative) are leakage and must be rejected; π outside [0,1] for ZIP should be rejected (see audit for ±inf). AUDIT FINDING: futodds.science.scoring.devig_shin uses Σπ_i² in the discriminant instead of Σπ_i. The resulting z collapses to ~1 and the probabilities diverge from the standard Shin inversion. Multiplicative de-vig on the same slot is independently verified. Not scientifically validated OOS.",
-  "numeric_examples": "Book (1.80, 3.60, 4.50), overround 5.56%. Multiplicative de-vig (verified): ≈ (0.5263, 0.2632, 0.2105). Standard Shin inversion (Σπ denominator, z≈0.0279): ≈ (0.5343, 0.2602, 0.2055). SUT Shin (Σπ², z→1): ≈ (0.7092, 0.1773, 0.1135). The last vector is the recorded discrepancy.",
-  "expected_results": "multiplicative: 0; Shin: max |p_SUT-p_ref| > 0.05 on a 3-way book with 5.56% overround (z_SUT→1, z_ref≈0.028)",
+  "edge_cases": "If 1−z underflows, ScoringError is raised. A same-sign bracket gap on z∈[0,1) falls back to multiplicative de-vig (shin_fallback_multiplicative). Overround ≈ 0 returns the multiplicative probabilities with z=0. A tiny residual-mass renormalization may be applied. The pre-fix Σπ_j² bug is historical and is not current behaviour.",
+  "numeric_examples": "Book (1.80, 3.60, 4.50), overround 5.56%. Multiplicative de-vig (unchanged, independently verified): ≈ (0.5263, 0.2632, 0.2105). Pre-fix SUT Shin (Σπ², z→1, historical): ≈ (0.7092, 0.1773, 0.1135). Post-fix SUT = independent Σπ inversion = mpmath (z≈0.0279): ≈ (0.5343, 0.2602, 0.2055). Max abs error vs the independent NumPy inversion and the mpmath solver is ≤1e-12 on the tested books.",
+  "expected_results": "≤1e-12 vs independent NumPy inversion and mpmath solver",
   "variants": "Variants, if any, are listed only when a published alternative is identified. None are invented.",
   "limitations": "The pre-fix implementation used Σπ_j² in the discriminant (P0). Corrected to β=Σπ_j in PL-16_MATH_FIXES. Mathematical verification is not predictive OOS certification; scientifically_validated_oos remains NO.",
   "academic_sources": [
     {
-      "citation": "Shin, H. S. (1993). Measuring the Incidence of Insider Trading in a Market for State-Contingent Claims. The Economic Journal, 103(420), 1141–1153. Operational inversion as commonly stated by Štrumbelj, E. (2014), International Journal of Forecasting: denominator Σπ_j, not Σπ_j².",
-      "doi_or_standard_ref": "PENDING_LITERATURE_VERIFICATION (Shin 1993 and Štrumbelj 2014 DOIs not re-verified in this batch; formula taken from the standard inversion, not from the SUT)",
+      "citation": "Shin, H. S. (1993). Measuring the Incidence of Insider Trading in a Market for State-Contingent Claims. The Economic Journal, 103(420), 1141–1153.",
+      "doi_or_standard_ref": "10.2307/2234240",
+      "verified_in_this_batch": true,
+      "crossref_check": "Crossref works API, 2026-11-30 CET (Europe/Rome, UTC+1): title, The Economic Journal, year 1993, volume 103, issue 420, page 1141, author Shin match."
+    },
+    {
+      "citation": "Štrumbelj, E. (2014). On determining probability forecasts from betting odds. International Journal of Forecasting. Operational inversion uses denominator Σπ_j, not Σπ_j².",
+      "doi_or_standard_ref": "10.1016/j.ijforecast.2014.02.008",
+      "verified_in_this_batch": true,
+      "crossref_check": "Crossref works API, 2026-11-30 CET (Europe/Rome, UTC+1): title “On determining probability forecasts from betting odds”, International Journal of Forecasting, 2014, author Štrumbelj match."
+    },
+    {
+      "citation": "Rejected consultant identifier (not a source): 10.1016/j.ijforecast.2013.12.003 resolves on Crossref to Sestieri, G. (2014), International Journal of Forecasting, comments on nowcasting euro-area aggregates — not Štrumbelj (2014).",
+      "doi_or_standard_ref": "REJECTED_MISMATCHED_CITATION",
       "verified_in_this_batch": false
     }
   ],
@@ -40,7 +52,7 @@
   "independent_reference_method": "Shin 1993 / Jullien–Salanié closed form p_i(z) with β=Σπ_j (Štrumbelj 2014 operationalisation) and an independent mpmath.findroot solver",
   "test_evidence": "tests/scientific/test_independent_formula_verification.py (PL-16 Batch 1 independent suite; 57 fast + 8 hard, 0 skipped, 0 circular oracles). hard_test_state=PASS. real_data_test_state=NOT_RUN in this batch.",
   "math_equivalence_state": "VERIFIED_INDEPENDENT",
-  "math_max_abs_error": "multiplicative: 0; Shin: max |p_SUT-p_ref| > 0.05 on a 3-way book with 5.56% overround (z_SUT→1, z_ref≈0.028)",
+  "math_max_abs_error": "≤1e-12 vs independent NumPy inversion and mpmath solver",
   "hard_test_state": "PASS",
   "real_data_test_state": "NOT_RUN",
   "predictive_oos_state": "NOT_RUN",
@@ -55,6 +67,14 @@
       "author": "PL-16",
       "destructive": false
     },
-    "2026-11-30 CET (Europe/Rome, UTC+1) PL-16_MATH_FIXES: catalog status IMPLEMENTED; math=VERIFIED_INDEPENDENT; cert=MATHEMATICALLY_VERIFIED_ONLY. Shin inversion corrected to β=Σπ_j and independently verified (closed form + mpmath)."
+    "2026-11-30 CET (Europe/Rome, UTC+1) PL-16_MATH_FIXES: catalog status IMPLEMENTED; math=VERIFIED_INDEPENDENT; cert=MATHEMATICALLY_VERIFIED_ONLY. Shin inversion corrected to β=Σπ_j and independently verified (closed form + mpmath).",
+    {
+      "version": "1.0.2-pl16-docs-sync",
+      "date": "2026-11-30",
+      "timezone": "Europe/Rome (UTC+1)",
+      "event": "2026-11-30 CET (Europe/Rome, UTC+1) PL-16 official-docs sync (OpenRouter comparison, t449u point 7): stale card/registry text that still described the pre-fix Shin Σπ_j² bug or ZIP π=±inf non-raise was aligned with the corrected code. Crossref-verified DOIs recorded; mismatched consultant DOIs flagged and not adopted as sources. No AI formula was adopted without independent verification.",
+      "author": "PL-16",
+      "destructive": false
+    }
   ]
 }

@@ -96,6 +96,46 @@ independent reference or a documented architecture contract
 (`run_walkforward`, `compute_profiles_for_frame` remain
 `SPEC_DOCUMENTED` algorithm components, not invented formulas).
 
+### Official-docs sync and literature DOIs (t449u point 7) — 2026-11-30 CET (Europe/Rome, UTC+1)
+
+The OpenRouter comparison (documentation only; PR #20 was not edited) found
+stale official wording on `8b166fbc` that still described pre-fix defects.
+Those official files are updated in this stream. No consultant formula was
+adopted without independent verification.
+
+- `docs/science/derivations/shin.md` now describes the corrected inversion
+  ($\beta=\sum_j\pi_j$). The $\sum_j\pi_j^2$ behaviour is recorded as
+  historical, not current.
+- Slot 6 `known_limitations` (and the ZIP card) no longer say
+  “π=±inf does not raise”. They state the current precedence:
+  NaN (propagate) > +inf (raise) > −inf (raise) > finite out-of-domain (raise).
+- Official Markdown cards for 220 and PB17 had drifted behind the registry:
+  they still showed `DISCREPANCY_RECORDED` / present-tense $\Sigma\pi^2$ after
+  the code fix. Cards now match the registry (`VERIFIED_INDEPENDENT`,
+  `MATHEMATICALLY_VERIFIED_ONLY`). Version history is append-only.
+- **PB17 identity:** the official slot is `devig_multiplicative`,
+  `devig_shin`, and `overround`. Consultant drafts that substitute Bayesian
+  model averaging, an exponential tilt, or a Shin inversion omitting
+  $\pi_i^2/\beta$ are not this slot and were not adopted.
+
+Crossref Works API checks (2026-11-30 CET, Europe/Rome UTC+1), recorded only
+because the work matched:
+
+| Claimed work | DOI recorded | Crossref resolution |
+|---|---|---|
+| Lambert (1992), *Technometrics*, ZIP (slot 6) | `10.2307/1269547` | Title, journal, year, author Lambert match |
+| Shin (1993), *The Economic Journal* 103(420) (slots 220, PB17) | `10.2307/2234240` | Title, journal, year, volume, issue, author Shin match |
+| Štrumbelj (2014), *International Journal of Forecasting* (slots 220, PB17) | `10.1016/j.ijforecast.2014.02.008` | Title, journal, year, author Štrumbelj match |
+
+Flagged **mismatched** consultant identifiers (not recorded as sources):
+
+- `10.2307/2532662` is Thompson (1991) *Biometrics*, adaptive cluster sampling — **not** Lambert ZIP.
+- `10.1016/j.ijforecast.2013.12.003` is Sestieri (2014) IJF nowcasting comments — **not** Štrumbelj 2014.
+- Candidate `10.1080/00401706.1992.10485228` (Taylor & Francis form sometimes associated with Lambert 1992) returned Crossref 404 and is left unrecorded.
+
+The Batch 1 historical wording below, and `AUDIT_FINDINGS_136_SLOTS_BATCH1_FROZEN.md`,
+are unchanged.
+
 ### Batch 2 extension (137 slots now on main)
 
 Independently recoded standard formulas and documented lab arithmetic are
