@@ -188,6 +188,10 @@ class ArchiveRunner:
         day = source.stem
         day_work = self.work_dir / "work" / day
         result = self.cfg.process_fn(source, day_work, force=True)
+        return self._commit_processed(result, previous)
+
+    def _commit_processed(self, result: dict[str, Any], previous: dict[str, Any] | None) -> dict[str, Any]:
+        day = Path(result["source_file"]).stem
         # Upload every product and require remote SHA-256 restore evidence.
         products_folder = self.cfg.store.mkdir(f"products_{day}")
         product_paths = self._product_paths(result)
@@ -255,7 +259,13 @@ class ArchiveRunner:
                     dest = self.originals_dir / remote.name
                     if not dest.exists() or dest.stat().st_size != remote.size:
                         cfg.store.download(remote.file_id, dest)
-                    result = self._process_and_commit(dest, previous)
+                    # Real pool execution (not just the planner): process_one
+                    # runs in the AdaptiveWorkerPool process. Commit stays
+                    # on this thread so cross-file + fence stay chronological.
+                    day_work = self.work_dir / "work" / dest.stem
+                    proc_fut = _pool.submit(dest, day_work, True, file_sizes=sizes)
+                    processed = proc_fut.result()
+                    result = self._commit_processed(processed, previous)
                     committed.append(result["source_file"])
                     previous = result
                     self.processed.append(result)

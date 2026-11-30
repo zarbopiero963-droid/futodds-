@@ -594,6 +594,53 @@ class GoogleDriveStore:
     ) -> dict[str, Any]:
         if not products:
             raise RestoreMismatchError("DRIVE_RESTORE_PASS requires at least one uploaded product")
+        restore_dir = Path(restore_dir or Path("restore-products"))
+        restore_dir.mkdir(parents=True, exist_ok=True)
+        folder_id = folder_id or self.root_folder_id
+        # One bridge request for the whole product set so a host agent can
+        # upload and re-download in a single fulfillment turn.
+        if isinstance(self.backend, ConnectorBridgeBackend):
+            raw = self.backend._call(
+                "upload_and_verify_products",
+                products=[{"local": str(Path(p).resolve()), "name": Path(p).name} for p in products],
+                folder_id=folder_id,
+                restore_dir=str(restore_dir.resolve()),
+            ) or []
+            by_name = {item.get("name"): item for item in raw if isinstance(item, dict)}
+            items = []
+            for path in products:
+                path = Path(path)
+                name = path.name
+                meta = by_name.get(name) or {}
+                restored = restore_dir / f"restore__{name}"
+                if not restored.exists():
+                    raise RestoreMismatchError(
+                        f"SHA-256 restore missing local download for {name} at {restored}"
+                    )
+                expected = sha256_file(path)
+                actual = sha256_file(restored)
+                ok = expected == actual
+                evidence = {
+                    "name": name,
+                    "file_id": meta.get("file_id"),
+                    "bytes": path.stat().st_size,
+                    "local_sha256": expected,
+                    "remote_sha256": actual,
+                    "local_md5": _md5_file(path),
+                    "remote_md5": meta.get("md5"),
+                    "DRIVE_RESTORE_PASS": ok,
+                    "pass": ok,
+                }
+                if not ok:
+                    raise RestoreMismatchError(
+                        f"SHA-256 restore mismatch for {name}: expected {expected}, got {actual}"
+                    )
+                items.append(evidence)
+            return {
+                "DRIVE_RESTORE_PASS": all(i["DRIVE_RESTORE_PASS"] for i in items),
+                "products": items,
+                "n_products": len(items),
+            }
         items = []
         for path in products:
             items.append(self.upload_and_verify(path, folder_id=folder_id, restore_dir=restore_dir))
