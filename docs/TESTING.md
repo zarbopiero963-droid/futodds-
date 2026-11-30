@@ -21,9 +21,11 @@ Equivalenti pytest:
 ```bash
 pytest -m "not hard and not real_data and not full"   # FAST
 pytest -m "hard"                                      # HARD
-pytest -m "real_data"                                 # REAL DATA
-pytest                                                # FULL (i test real_data restano skip se i dati mancano)
+FUTODDS_STRICT_DATA=1 pytest -m "real_data"           # REAL DATA certificazione
+FUTODDS_STRICT_DATA=1 pytest                          # FULL certificazione
 ```
+
+`make test-real-data` e `make test-full` esportano `FUTODDS_STRICT_DATA=1`. In quel modo i test `real_data` chiamano `pytest.fail` (fail-closed) se i dataset obbligatori PL-9 non sono presenti: una run di certificazione **non** può uscire 0 con quei test skippati. `make test-fast` resta veloce e self-contained su dati sintetici e non richiede `/workspace/futodds/dw_build/output/`. Una invocazione manuale di `pytest -m real_data` *senza* la variabile, su una macchina senza dataset, continua a fare skip pulito (non è una run di certificazione).
 
 I test già presenti e **non marcati** appartengono al livello FAST. I marker sono dichiarati in `pyproject.toml` (`fast`, `hard`, `real_data`, `full`) con `--strict-markers`.
 
@@ -33,8 +35,8 @@ I test già presenti e **non marcati** appartengono al livello FAST. I marker so
 |---|---|---|---|
 | **FAST** | Unit test, contratti, catalogo, audit sintetici, coerenza roadmap, client API mock | Ogni PR, ogni push, qualsiasi agente senza VPS personale | Non prova proprietà estese, non usa dataset reali, non valida scientificamente |
 | **HARD** | Hypothesis (property testing), stress numerici, identità lunghe, test di perturbazione anti-leakage su sintetici | `main` / nightly / manuale | Non sostituisce i test su dati reali né il backtest OOS |
-| **REAL DATA** | Lettura controllata di partizioni CSV/Parquet/warehouse certificate, checksum, conteggi, leakage su dati veri | Manuale o FULL con credenziali Drive autorizzate, mai nel CI FAST | Non equivale da solo a `SCIENTIFICALLY_VALIDATED` |
-| **FULL** | Unione dei tre livelli più e2e di release, restore, security | Release `PRE-MATCH 1.0` o `workflow_dispatch` | Resta soggetto ai gate di [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md) |
+| **REAL DATA** | Lettura controllata di partizioni CSV/Parquet/warehouse certificate, checksum SHA-256, conteggi, leakage su dati veri. `make test-real-data` è fail-closed | Manuale o FULL con dataset obbligatori presenti, mai nel CI FAST | Non equivale da solo a `SCIENTIFICALLY_VALIDATED` |
+| **FULL** | Unione dei tre livelli più e2e di release, restore, security. Con `FUTODDS_STRICT_DATA=1` i dataset reali obbligatori devono essere presenti (`pytest.fail` altrimenti) | Release `PRE-MATCH 1.0`, `make test-full`, o `workflow_dispatch` | Resta soggetto ai gate di [ACCEPTANCE_CRITERIA.md](ACCEPTANCE_CRITERIA.md) |
 
 Hypothesis sarà aggiunto a `requirements.lock` quando nasceranno i primi test in `tests/properties` (lavoro di `RM-PR-05` / laboratori). Non è una dipendenza oggi: non si aggiungono pacchetti non usati al lock.
 

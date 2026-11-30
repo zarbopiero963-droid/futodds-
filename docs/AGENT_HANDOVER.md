@@ -36,17 +36,23 @@ Copia operativa della tabella anche in [AGENTS.md](../AGENTS.md) e [ROADMAP_PREM
 
 ## Stato live di handover (30/11/2026, Europe/Rome, CET, UTC+1)
 
-Aggiornare questa sezione a ogni cambio verificato.
+Aggiornare questa sezione a ogni cambio verificato. `docs/PROJECT_STATUS.md` traccia lo SHA di `main` all'ultimo merge già atterrato.
 
-- `main`: `7e2a83578262b0347bcaa4c47b724e8ac7988b0e` (GitHub PR #9 mergiata) al momento in cui la formalizzazione V6 è stata scritta.
-- Formalizzazione V6: branch `docs/roadmap-prematch-v6` (PL-8).
+- `main` (ultimo merge già atterrato): `0e8594fc9455d40bb70a4106b0486a5987f51605` (GitHub PR #10, formalizzazione ROADMAP MASTER V6, 30/11/2026). La formalizzazione non è più un branch aperto.
+- Predecessore su `main`: `7e2a83578262b0347bcaa4c47b724e8ac7988b0e` (GitHub PR #9).
+- Integrazione PL-9: branch `feat/dw-dictionary-reconciliation-gaps`. Lo SHA di squash-merge di questa PR va annotato dopo il merge (non è ancora `main` al momento della stesura).
 - CSV: 25/25 MASTER_PASS, COMPLETED_DRIVE_VERIFIED (12:35:55 CET del 30/11/2026).
-- Parquet: 11/437 MASTER PASS alla ricognizione, Codex in corso, lock intoccabili da Grok.
-- API: 34/100 collaudate, 66 residue quel giorno, Premium non testato, zero nuove chiamate in PL-8.
-- Catalogo: 53 IMPLEMENTED tecnici, 414 CATALOGUED, 44 UNRESOLVED, 0 TRAINED, 0 VALIDATED. I 54 test della PR #9 non sono una certificazione scientifica.
-- Tracce parallele autorizzate: PL-9 dizionario, PL-10 warehouse/riconciliazione, più profili e primo benchmark quando le dipendenze lo consentono.
-- Token GitHub di push: scope `gist`, `read:org`, `repo` — manca `workflow`. I YAML CI restano in `docs/ci-workflows/`.
-- Nessun processo LIVE, nessun acquisto, nessun deploy pubblico in corso.
+- DW PL-9 (perimetro CSV): 272.119 righe, 271.641 entità, 1.903 leghe `(country, competition)`, 25 partizioni FEATURE_STORE ZSTD ≤ 64 MiB (max 7.605.658 B), 1.079 anomalie, 0 cancellazioni, 4.765 righe di dizionario, 20 link dopo la correzione PL9-IDNS-001 (`id_betfair` 34759166 ≠ `event_id`/`fixture_id` 9568409 sul match di test 2025-09-26). Cartelle Drive `CSV_MASTER/*/PL9` in `docs/drive-map.json`. Integrità: SHA-256 + restore, non solo presenza/size.
+- Parquet dictionary coverage: PARTIAL (1/437, `2025-09-26.parquet`), strutturato per arricchimento futuro. Codex MASTER non aperto e non scritto.
+- `/matches-ai-pregame`: PENDING_OWNER_JSON_SAMPLE (nessun esempio Token JSON già presente sulla box; 0 chiamate API/Token).
+- Parquet MASTER: 11/437 MASTER PASS alla ricognizione, Codex in corso, lock intoccabili da Grok.
+- API: 34/100 collaudate il 30/11/2026, 66 residue quel giorno, Premium non testato, **zero nuove chiamate** in PL-8, PL-9 e in questa integrazione.
+- Catalogo: 53 IMPLEMENTED tecnici, 414 CATALOGUED, 44 UNRESOLVED, 0 TRAINED, 0 VALIDATED. I 54 test della PR #9 non sono una certificazione scientifica; i nuovi test PL-9 non promuovono quei 53 slot.
+- Roadmap (onesto): COMPLETED 5 (`RM-PR-06/10/12/14/16`); PARTIALLY_COMPLETED 25 (incluso `RM-PR-09/11/13/15/17`); CODEX_OWNED_IN_PROGRESS 1; NOT_STARTED 19.
+- Certificazione test: `make test-fast` self-contained; `make test-real-data` / `make test-full` con `FUTODDS_STRICT_DATA=1` sono fail-closed se i dataset obbligatori mancano.
+- Token GitHub di push: scope `gist`, `read:org`, `repo` — manca `workflow`. I YAML CI restano in `docs/ci-workflows/`. Questa PR non tocca `.github/workflows/`.
+- Autorizzazione merge permanente t428u: squash/merge normale dopo gate PASS, vietato il bypass amministrativo.
+- Nessun processo LIVE, nessun acquisto, nessun deploy pubblico in corso, VPS personale non usata in questa integrazione.
 
 ## Recupero da ambiente completamente vuoto
 
