@@ -1,0 +1,23 @@
+[Unit]
+Description=FUTODDS autonomous orchestrator (isolated / safe tasks)
+Documentation=docs/HANDOVER.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/futodds
+Environment=PYTHONUNBUFFERED=1
+Environment=FUTODDS_PARQUET_MODE=isolated
+Environment=FUTODDS_SAFE_ONLY=1
+Environment=FUTODDS_MIN_FREE_RAM_MB=700
+# Set FUTODDS_ALLOW_HEAVY and FUTODDS_HOST_PROFILE in a drop-in, never here with secrets.
+ExecStart=/opt/futodds/.venv/bin/python -m futodds.autonomy --work-dir /opt/futodds/var/autonomy --repo-root /opt/futodds --workers 1 supervise
+Restart=always
+RestartSec=5
+WatchdogSec=0
+Nice=10
+LimitNOFILE=4096
+
+[Install]
+WantedBy=multi-user.target
