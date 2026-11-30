@@ -313,9 +313,11 @@ def tactical_compatibility(style_a: ArrayLike, style_b: ArrayLike, *, scale: Arr
         if s.size != a.size or np.any(s <= 0):
             raise ScienceBatch3Error("scale must be positive, one per feature")
         a, b = a / s, b / s
-    na, nb = np.linalg.norm(a), np.linalg.norm(b)
-    if na == 0 or nb == 0:
+    ma, mb = np.max(np.abs(a)), np.max(np.abs(b))
+    if ma == 0 or mb == 0:
         raise ScienceBatch3Error("zero style vector")
+    a, b = a / ma, b / mb  # rescale first: cosine is scale-invariant and this avoids overflow
+    na, nb = np.linalg.norm(a), np.linalg.norm(b)
     return float(np.clip(a @ b / (na * nb), -1.0, 1.0))
 
 
