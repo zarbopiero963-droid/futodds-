@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Versioned Drive connector-bridge fulfiller (protocol parquet-master-drive-bridge/2.0.0).
+"""Versioned Drive connector-bridge fulfiller (protocol parquet-master-drive-bridge/2.1.0).
 
 Reproducible from GitHub + Google Drive alone. See
 docs/PARQUET_MASTER_DRIVE_BRIDGE.md.
@@ -24,7 +24,7 @@ import sys
 import time
 from pathlib import Path
 
-PROTOCOL_VERSION = "parquet-master-drive-bridge/2.0.0"
+PROTOCOL_VERSION = "parquet-master-drive-bridge/2.1.0"
 
 # Mirrored from futodds.parquet_master.config so this script can be copied
 # on its own; keep in sync.

@@ -223,31 +223,29 @@ class ArchiveRunner:
         return self._commit_processed(result, previous)
 
     def _commit_processed(self, result: dict[str, Any], previous: dict[str, Any] | None) -> dict[str, Any]:
+        # Fence first: a stale owner must not upload or publish anything.
+        self.lock.assert_fence()
+        token = self.lock.fencing_token
+        run_id = self.lock.run_id
+        if token is None:
+            raise FenceError("commit refused: lock has no fencing_token")
         day = Path(result["source_file"]).stem
-        # Upload every product and require remote SHA-256 restore evidence.
         products_folder = self.cfg.store.mkdir(f"products_{day}")
         product_paths = self._product_paths(result)
         restore = self.cfg.store.upload_and_verify_products(
             product_paths,
             folder_id=products_folder.file_id,
             restore_dir=self.restore_dir / day,
+            run_id=run_id,
+            fencing_token=int(token),
+            lock_run_id=run_id,
+            lock_fencing_token=int(token),
         )
-        result["products"] = [{"name": p.name, "path": str(p)} for p in product_paths]
+        result["products"] = [
+            {"name": p.name, "logical_name": p.name, "path": str(p)} for p in product_paths
+        ]
         result["drive_restore"] = restore
         attach_cross_file_gate(result, previous=previous)
-        # Conditional writes carry the fencing token; a stale owner is rejected
-        # at the write itself (If-Match / stored token > writer token), not only
-        # by a pre-check.
-        self.lock.assert_fence()
-        token = self.lock.fencing_token
-        run_id = self.lock.run_id
-        if token is None:
-            raise FenceError("commit refused: lock has no fencing_token")
-        self.cfg.store.commit_product_fence(
-            products_folder.file_id,
-            fencing_token=int(token),
-            run_id=run_id,
-        )
         assert_positive_evidence(result)
         self.checkpoint.commit_day(
             result,

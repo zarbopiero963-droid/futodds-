@@ -1,136 +1,137 @@
-# Parquet MASTER distributed lock: linearizability and residual windows
+# Parquet MASTER distributed lock, immutability, and residual risk
 
-This document is the specification for the acquire/heartbeat/commit protocol
-introduced to close the residual P0 findings in PR #16 (ChatGPT review of
-`4762d94`). It describes the atomic primitives actually used, why the
-InMemory backend is linearizable, and exactly which residual window remains
-on live Google Drive — plus how fencing tokens close that window at the
-write itself.
+This document states honestly what the protocol **guarantees** and what
+**residual risk remains** after the second independent review of PR #16
+at `523dc44`. That review correctly identified three defects: a weak
+connector CAS with a TOCTOU window, a `create_exclusive` name check that
+is not exclusive on Google Drive, and `upload_and_verify(...,
+overwrite=True)` which could let a stale owner clobber certified
+products.
 
-## Identity (PID is never identity)
+The definitive design is: **immutable content-addressed products**,
+an **authoritative conditionally published manifest**, **ticket
+election instead of name-exclusivity**, **weak backends confined to
+isolated mode** unless a verified single-writer handover exists, and a
+**single production writer** after an explicit Codex handover (documented,
+not performed).
 
-A holder is identified only by `run_id`. The generator is:
+## What is guaranteed
+
+### Identity
+
+A holder is identified only by `run_id` (`{uuid4.hex}:{hostname}:{boot_id}`).
+PID is never identity. A missing remote `run_id` is never “same owner.”
+
+### Ticket election (lock acquire)
+
+Acquire does **not** treat a pre-create name check as exclusive (Google
+Drive allows duplicate display names). Every acquirer **creates** a
+uniquely named ticket `MASTER_LOCK_ACQUIRE__{run_id}.json` (`files.create`
+always yields a new file id). The winner is `min(createdTime, id)` among
+tickets of the current lock generation. After create, and again after
+writing `MASTER_LOCK.json`, the writer re-lists; if an earlier same-
+generation ticket is now visible, it fails closed. A missing `createdTime`
+on a peer is fail-closed (the writer cannot elect).
+
+`InMemoryDriveBackend` is mutex-serialized and is linearizable for this
+election. That is what the barrier tests assert over many iterations.
+
+### Immutable products
+
+Production `GoogleDriveStore.upload` **refuses** `overwrite=True`. Product
+uploads always `files.create` a **new** object whose name is
 
 ```
-{uuid4.hex}:{hostname}:{boot_id}
+{logical_stem}__run_{run_id}__sha256_{sha256}{suffix}
 ```
 
-`boot_id` is read from `/proc/sys/kernel/random/boot_id` (fallback:
-`/etc/machine-id`). Two processes on different hosts can share a PID;
-therefore PID, hostname, or boot id alone is never treated as the same
-owner. Official Codex locks may omit `run_id`; a missing remote `run_id`
-is never "same owner". `REQUIRED_LOCK_FIELDS` stays
-`(status, owner, expires_at, acquired_at)` so Codex inspect remains
-compatible (active vs corrupt).
+Verification is a re-download SHA-256, not a metadata hint. A previous
+owner cannot overwrite a certified object: they do not hold its file id
+for an in-place update, `overwrite=True` is rejected, and a late upload
+under a different `run_id` creates a *different* object that readers
+will not trust unless it is in the elected manifest.
 
-## Atomic acquire on Drive
+### Authoritative manifest
 
-Read-modify-write of `MASTER_LOCK.json` followed by a post-write
-read-back is **not** treated as atomic acquisition.
+Readers **must not** infer the certified package from loose files in
+the product folder. They elect a `PRODUCTS_MANIFEST__...json`:
 
-The acquire protocol is:
+- highest `fencing_token` wins;
+- equal top tokens with **different** `run_id`s are rejected;
+- equal token + same `run_id` elects `min(createdTime, id)`;
+- the elected manifest’s token and `run_id` must match the elected lock,
+  or the reader fails closed.
 
-1. **Create-only ticket.** Each acquirer calls `files.create` /
-   `create_exclusive` for a uniquely named file
-   `MASTER_LOCK_ACQUIRE__{run_id}.json` in the lock folder. Google Drive
-   assigns a new file id; the name contains a globally unique `run_id`,
-   so two acquirers never collide on the same object. This is the
-   atomic primitive the Drive API (and the connector's `create_file`)
-   actually provides. Drive allows duplicate *display* names, which is
-   why the canonical lock name alone is not an exclusive create.
-2. **Deterministic election.** The winner is
-   `min(createdTime, file_id)` among tickets of the *current lock
-   generation* (tickets whose `createdTime` is strictly after the
-   canonical lock file's last write, or all tickets if no lock exists
-   yet). Earlier-generation tickets from an expired or released holder
-   cannot beat a new acquirer.
-3. **Conditional write of `MASTER_LOCK.json`.**
-   - If the canonical file exists, update it with `If-Match` / etag
-     (`update_if_match`). HTTP 412 or an etag mismatch becomes
-     `PreconditionFailed` → `TakeoverRefused`.
-   - If it does not exist, `create_exclusive` the name
-     `MASTER_LOCK.json`. A concurrent first-create is refused.
-4. **Stable re-list** after create and after write (configurable
-   `ticket_settle_sec` / `ticket_list_attempts`). If an earlier ticket
-   of this generation becomes visible, the writer fails closed.
+Publication creates a **new** uniquely named manifest (never an
+in-place overwrite). It is conditional on the expected prior manifest
+revision / token. A stale token cannot publish. A concurrent or
+interrupted second publish at the same token is elected deterministically;
+the later writer fails closed if it is not the elected object.
 
-Heartbeat and release also require a matching `run_id` and use
-If-Match CAS. Unconditional Drive overwrite of an existing
-`MASTER_LOCK.json` without an etag is refused.
+### Backends without real atomicity
 
-Local (non-Drive) acquire uses `fcntl.flock` on a sidecar, then
-re-inspects.
+`ConnectorBridgeBackend` has **no** HTTP `If-Match`. `LocalDirBackend`
+and `InMemoryDriveBackend` are test/isolated fakes. Production mode
+(`isolated=False`) **refuses** every backend unless a verified Codex
+single-writer handover record is present (`FUTODDS_CODEX_HANDOVER_PATH`).
+This process **does not perform** that handover. See
+`docs/PARQUET_MASTER_CODEX_HANDOVER.md`.
 
-## Linearizability of the InMemory fake
+`GoogleApiBackend` sends real `If-Match` on updates (HTTP 412 →
+`PreconditionFailed`). That closes lost updates of *mutable* objects
+(the lock body, the checkpoint) **when the official API is used**. It
+does not make a name check exclusive, which is why products and
+manifests no longer rely on name exclusivity.
 
-`InMemoryDriveBackend` is mutex-serialized. `create_exclusive` and
-`update_if_match` run under that mutex. `createdTime` is a monotonic
-fake timestamp, and etag is `rev-{n}-{md5[:12]}`. Under this fake,
-ticket election + If-Match is linearizable: two concurrent acquires of
-a free lock produce exactly one winner. This is what the barrier tests
-in `tests/unit/test_parquet_master_lock_cas.py` assert over many
-iterations.
+## Residual risk (stated honestly)
 
-## Residual window on live Google Drive
+1. **Drive `files.list` is not a linearizable register.** A stale
+   listing may omit an earlier ticket or manifest. Mitigations: unique
+   create-only tickets, post-create and post-write re-list, fail-closed
+   election, immutable products, manifest election. Residual window: if
+   a later writer’s *every* list, including the post-write re-list,
+   still omits an earlier same-generation ticket, that writer may
+   believe it won the lock. Fencing + immutability limits the damage
+   (see below).
 
-Google Drive folder listings are not a single-machine linearizable
-register:
+2. **Connector-bridge TOCTOU.** `update_file_content` has no `If-Match`.
+   A weak etag check (mtime/size) then overwrite still has a window.
+   This backend is **isolated-only** unless a verified single-writer
+   handover exists. Isolated E2E does not write official Codex.
 
-- A stale `files.list` may omit a ticket that was created earlier
-  (the residual listing window).
-- The authenticated Cursor/Grok Drive connector's
-  `update_file_content` does **not** accept an `If-Match` header, and
-  `get_file_metadata` does not currently return `etag` /
-  `headRevisionId`. On the connector-bridge path, `update_if_match` is
-  implemented as a *weak* compare: re-read `modifiedTime`+size (or
-  content hash) and refuse on mismatch, then overwrite. There is a
-  TOCTOU between that check and the write.
-- Two `create_file` calls can also produce two files both named
-  `MASTER_LOCK.json` (Drive permits duplicate names). Duplicate
-  detection inherited from the earlier P0 work still fail-closes
-  inspect/acquire when that happens.
+3. **Duplicate `MASTER_LOCK.json` display names.** Two first-creates can
+   produce two files of that name. Inspect / `require_unique` fail-closes
+   on duplicates. Post-create election also fail-closes the loser. A
+   leftover losing replica may remain in the folder; it is never treated
+   as authoritative.
 
-Mitigations for the listing window: unique create-only tickets,
-deterministic `createdTime+id` election, a settle/re-list after
-create and after write, exclusive create or If-Match of the canonical
-lock, and **fencing CAS on every checkpoint and product commit**.
+4. **Equal fencing tokens from different run_ids** (should not occur
+   under a correctly incremented token, but is tested). Readers and
+   publishers reject the ambiguity.
 
-The official API backend (`GoogleApiBackend`) sends `If-Match` and
-maps HTTP 412 to `PreconditionFailed`. That path is linearizable up
-to Drive's own documented etag semantics (a lost update is rejected).
+These windows are **not** claimed to be linearizable on live Drive.
 
-## Fencing at the write itself
+## Why single-writer + immutability neutralises the residual window
 
-A separate `assert_fence()` before a write is not sufficient. Every
-checkpoint `persist()` / `commit_day(..., fencing_token, run_id,
-expected_etag)` and every product `commit_product_fence()`:
+Once an explicit, verified Codex handover is in force (lock RELEASED,
+checkpoint SHA-256 match, attestations bound to both run_ids), there is
+**one** authorized production writer. A residual stale list cannot
+empower a second authorized writer because none exists. Any
+unauthorized late write:
 
-- carry the writer's fencing token and `run_id` in the written body;
-- reject when the stored token is **greater than** the writer's token
-  (`FenceError`: stale owner cannot persist);
-- require etag If-Match (or exclusive create) when a Drive store is
-  attached. A missing token on a Drive persist is `FenceError`.
+- cannot overwrite a certified product (immutable, content-addressed,
+  `overwrite=True` removed);
+- cannot become the package readers trust unless it publishes a manifest
+  that wins election against the prior token **and** matches the
+  elected lock (a stale token / other `run_id` is rejected);
+- cannot CAS-update the official checkpoint on the official API path
+  without a current etag.
 
-A previous owner whose lock has been taken over therefore cannot
-commit a checkpoint or a product package: the compare-and-swap happens
-on the write, not only as a pre-check. Local commits without a Drive
-store still allow optional fencing for unit tests.
+The residual Drive listing window therefore cannot silently replace a
+certified package. The worst remaining isolated-mode failure (two
+writers, one list never converges) is fail-closed inspect or a rejected
+manifest, not a silent clobber of certified bytes.
 
-## What the concurrency tests cover
-
-Against the faithful InMemory fake:
-
-- two threads synchronized by a barrier, both acquiring a free lock
-  (exactly one wins, many iterations);
-- identical PID + different `run_id` (not the same owner);
-- concurrent heartbeats (only the holder succeeds);
-- expired leases (takeover increments the fencing token);
-- commit attempts by a previous owner (checkpoint and product fence
-  rejected);
-- etag mismatch → `PreconditionFailed`.
-
-A live double-acquire is run by
-`scripts/run_isolated_lock_cas_e2e.py` in the isolated Drive subfolder
-`PL16_LOCK_CAS_E2E` (`1ubH6n7PEqUEnIKVGKtlAt9JCeVGczH4U`), never
-against official Codex folders and never against the released 7-day
-E2E lock/checkpoint in `PL11_E2E_ISOLATED_7DAYS`.
+Until handover is authorized by the owner, the pipeline stays in
+**isolated** mode and must not write official Codex MASTER, lock,
+checkpoint, LOSSLESS products, originals, or BETWATCH.

@@ -1,6 +1,6 @@
 # Parquet MASTER Drive connector bridge
 
-**Protocol version:** `parquet-master-drive-bridge/2.0.0`
+**Protocol version:** `parquet-master-drive-bridge/2.1.0`
 
 This is the versioned, in-repo process that makes the Drive backend
 reproducible from **GitHub + Google Drive alone**. It replaces the
@@ -97,3 +97,26 @@ folders are allowed and are how `reconcile-codex --dry-run` is fed.
 - 7-day E2E root `PL11_E2E_ISOLATED_7DAYS`: `1zOOAQOhglXhX8YNJgaDc109IV6eArL-X`
   (lock already RELEASED; do not clobber the evidence checkpoint).
 - Lock/CAS E2E subfolder `PL16_LOCK_CAS_E2E`: `1ubH6n7PEqUEnIKVGKtlAt9JCeVGczH4U`
+
+
+## v2.1.0 — immutability and create_exclusive
+
+- `create_exclusive` **must always create a new file** (`files.create` /
+  connector `create_file`). It must **not** claim exclusivity by a
+  pre-create name check (Drive allows duplicate names). After create,
+  re-list the same display name, elect `min(createdTime, id)`, and
+  return an error if this writer is not the winner. Include
+  `created_time` on every child (via `get_file_metadata` if `list_folder`
+  omits it).
+- `upload` / product fulfillment must **never** overwrite an existing
+  file id. Products are content-addressed
+  `{stem}__run_{run_id}__sha256_{sha256}{suffix}` and are verified by
+  re-download SHA-256. `overwrite=True` is a protocol error.
+- The batch op `upload_and_verify_products` must use those
+  content-addressed names, create new files only, re-download each
+  product, and leave official Codex folders untouched.
+- `update_if_match` remains isolated-path / official-API only. The
+  connector’s weak etag + overwrite TOCTOU is unchanged; production
+  mode refuses this backend without a verified handover record.
+- The fulfiller continues to deny writes into `CODEX_RESERVED_FOLDER_IDS`
+  unless `--allow-codex-writes` is explicitly passed (default: deny).

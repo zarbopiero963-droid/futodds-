@@ -361,10 +361,19 @@ def test_google_drive_store_upload_and_verify_products(tmp_path: Path):
     b = tmp_path / "nested.parquet"
     a.write_bytes(b"AAAA")
     b.write_bytes(b"BBBB")
-    ev = store.upload_and_verify_products([a, b], folder_id=folder.file_id, restore_dir=tmp_path / "rest")
+    ev = store.upload_and_verify_products(
+        [a, b], folder_id=folder.file_id, restore_dir=tmp_path / "rest",
+        run_id="run-a:h:b", fencing_token=1,
+    )
     assert ev[DRIVE_RESTORE_GATE] is True
     assert ev["n_products"] == 2
     assert ev["products"][0]["local_sha256"] == ev["products"][0]["remote_sha256"]
+    assert ev["products"][0]["immutable"] is True
+    assert "sha256_" in ev["products"][0]["name"]
+    assert ev["manifest"]["fencing_token"] == 1
+    obj, payload = store.elect_products_manifest(folder.file_id, lock_run_id="run-a:h:b", lock_fencing_token=1)
+    assert obj.file_id == ev["manifest"]["file_id"]
+    assert payload["run_id"] == "run-a:h:b"
 
 
 # ---------------------------------------------------------------------------

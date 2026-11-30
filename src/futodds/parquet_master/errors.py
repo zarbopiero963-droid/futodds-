@@ -55,3 +55,7 @@ class PreconditionFailed(DriveError):
 
 class ResourceSuspended(ParquetMasterError):
     """Scheduling is paused because RAM or free disk is below the safe minimum."""
+
+
+class HandoverError(TakeoverRefused):
+    """A Codex single-writer handover record is missing, incomplete, or does not verify."""

@@ -564,7 +564,7 @@ class MasterLock:
             raise TakeoverRefused(f"lost If-Match CAS on MASTER_LOCK.json: {exc}") from exc
         except Exception as exc:
             # A concurrent first-create of the canonical lock file.
-            if "already exists" in str(exc) or "create_exclusive" in str(exc):
+            if "already exists" in str(exc) or "create_exclusive" in str(exc) or "lost post-create election" in str(exc):
                 raise TakeoverRefused(f"lost exclusive create of MASTER_LOCK.json: {exc}") from exc
             raise
 

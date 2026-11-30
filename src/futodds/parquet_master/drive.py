@@ -20,8 +20,13 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from futodds.parquet_master.config import CODEX_RESERVED_FOLDER_IDS
-from futodds.parquet_master.errors import DriveError, FenceError, IsolatedModeError, PreconditionFailed, RestoreMismatchError
+from futodds.parquet_master.errors import DriveError, FenceError, HandoverError, IsolatedModeError, PreconditionFailed, RestoreMismatchError
 from futodds.parquet_master.hashutil import sha256_file
+from futodds.parquet_master.handover import HANDOVER_ENV, verify_handover, verify_handover_file
+from futodds.parquet_master.manifest import (
+    MANIFEST_SCHEMA, content_addressed_name, elect_by_created_time_id, elect_manifest,
+    assert_publish_preconditions, is_manifest_name, manifest_name, sanitize_run_id,
+)
 
 def datetime_utc(ts: float) -> str:
     from datetime import datetime, timezone
@@ -98,6 +103,13 @@ class InMemoryDriveBackend:
         self._lock = threading.Lock()
         # Optional hook to inject a race (second writer) during upload.
         self.race_hook: Any = None
+        # Adversarial stale listing: omit these ids for N list_children calls
+        # (N>0 counts down; N<0 omits forever until cleared).
+        self.stale_omit_ids: set[str] = set()
+        self.stale_omit_calls: int = 0
+        # Capability flags: mutex+etag is linearizable, but this is a test fake.
+        self.provides_real_if_match = True
+        self.isolated_only = True
 
     def _new_id(self) -> str:
         return "mem_" + uuid.uuid4().hex[:16]
@@ -116,6 +128,10 @@ class InMemoryDriveBackend:
         for fid, meta in self._files.items():
             if meta["parent_id"] == folder_id and not meta.get("trashed"):
                 out.append(self.get(fid))
+        if self.stale_omit_ids and self.stale_omit_calls != 0:
+            out = [o for o in out if o.file_id not in self.stale_omit_ids]
+            if self.stale_omit_calls > 0:
+                self.stale_omit_calls -= 1
         return out
 
     def get(self, file_id: str) -> RemoteObject:
@@ -175,17 +191,14 @@ class InMemoryDriveBackend:
             return self.get(file_id)
 
     def create_exclusive(self, local: Path, parent_id: str, name: str) -> RemoteObject:
-        """Create a new named object or fail if the name already exists in the folder.
+        """Always create a new object (Drive allows duplicate names).
 
-        This is the linearizable primitive used for acquire tickets and for the
-        first write of MASTER_LOCK.json. It never updates an existing id and
-        never creates a second file with the same name.
+        Exclusivity is *not* claimed by a pre-create name check. After create,
+        re-list the same name and elect min(createdTime, id). Lose or
+        ambiguity → fail closed. Under this mutex the election is linearizable.
         """
         data = Path(local).read_bytes()
         with self._lock:
-            for child in self.list_children(parent_id):
-                if child.name == name and not child.trashed:
-                    raise DriveError(f"create_exclusive refused: {name!r} already exists as {child.file_id}")
             file_id = self._new_id()
             self._files[file_id] = {
                 "name": name,
@@ -196,7 +209,18 @@ class InMemoryDriveBackend:
             self._rev[file_id] = 1
             self._created[file_id] = self._stamp()
             self._modified[file_id] = self._created[file_id]
-            return self.get(file_id)
+            created = self.get(file_id)
+            peers = [c for c in self.list_children(parent_id) if c.name == name and not c.trashed]
+            # Election must see our own create even if a stale-list hook omitted us.
+            if all(c.file_id != file_id for c in peers):
+                peers.append(created)
+            winner = elect_by_created_time_id(peers)
+            if winner is None or winner.file_id != file_id:
+                raise DriveError(
+                    f"lost post-create election for {name!r}; "
+                    f"winner={None if winner is None else (winner.file_id, winner.created_time)}"
+                )
+            return created
 
     def update_if_match(self, local: Path, file_id: str, etag: str) -> RemoteObject:
         """Overwrite only when the caller's etag is still current (If-Match)."""
@@ -234,6 +258,8 @@ class LocalDirBackend:
     def __init__(self, root: Path) -> None:
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
+        self.provides_real_if_match = False
+        self.isolated_only = True
         self._id_path = self.root / ".ids.json"
         self._ids: dict[str, str] = {}
         if self._id_path.exists():
@@ -364,6 +390,8 @@ class GoogleApiBackend:
     def __init__(self, credentials_path: str | Path, *, service: Any = None) -> None:
         self.credentials_path = Path(credentials_path)
         self._service = service
+        self.provides_real_if_match = True
+        self.isolated_only = False
         if service is None and not self.credentials_path.is_file():
             raise DriveError(
                 f"Google Drive credentials file not found at {self.credentials_path}. "
@@ -505,11 +533,22 @@ class GoogleApiBackend:
         )
 
     def create_exclusive(self, local: Path, parent_id: str, name: str) -> RemoteObject:
-        """files.create of a unique name. Fails closed if the name already exists."""
-        existing = [c for c in self.list_children(parent_id) if c.name == name and not c.trashed]
-        if existing:
-            raise DriveError(f"create_exclusive refused: {name!r} already exists as {existing[0].file_id}")
-        return self.upload(local, parent_id, name, file_id=None)
+        """Always files.create (Drive permits duplicate names). Then re-list and elect.
+
+        A pre-create name check is not exclusive and is not used. If a
+        same-name peer has an earlier (createdTime, id), fail closed.
+        """
+        created = self.upload(local, parent_id, name, file_id=None)
+        peers = [c for c in self.list_children(parent_id) if c.name == name and not c.trashed]
+        if all(c.file_id != created.file_id for c in peers):
+            peers.append(created)
+        winner = elect_by_created_time_id(peers)
+        if winner is None or winner.file_id != created.file_id:
+            raise DriveError(
+                f"lost post-create election for {name!r}; "
+                f"winner={None if winner is None else (winner.file_id, winner.created_time)}"
+            )
+        return created
 
     def update_if_match(self, local: Path, file_id: str, etag: str) -> RemoteObject:
         """files.update with HTTP If-Match: 412 is PreconditionFailed."""
@@ -556,6 +595,9 @@ class ConnectorBridgeBackend:
     """
 
     def __init__(self, spool: str | Path, *, timeout_sec: float = 900.0) -> None:
+        # Weak CAS only (no If-Match). Isolated-only unless a verified handover exists.
+        self.provides_real_if_match = False
+        self.isolated_only = True
         self.spool = Path(spool)
         (self.spool / "requests").mkdir(parents=True, exist_ok=True)
         (self.spool / "responses").mkdir(parents=True, exist_ok=True)
@@ -635,7 +677,9 @@ class GoogleDriveStore:
         self.root_folder_id = root_folder_id
         self.isolated = isolated
         self.authorize_codex = authorize_codex
+        self.handover: dict | None = None
         self._guard_root()
+        self._assert_backend_for_mode()
 
     def _guard_root(self) -> None:
         if self.root_folder_id in CODEX_RESERVED_FOLDER_IDS and (self.isolated or not self.authorize_codex):
@@ -643,6 +687,31 @@ class GoogleDriveStore:
                 f"refusing to use Codex MASTER folder {self.root_folder_id} as a "
                 "writable root. Pass --isolated-root-folder-id for isolated E2E, "
                 "or --authorize-takeover only after an explicit owner authorization."
+            )
+
+    def _assert_backend_for_mode(self) -> None:
+        """Backends without real atomicity, and all production writers, need a handover.
+
+        Isolated mode may use any backend. Production / takeover mode refuses
+        a backend unless a verified Codex single-writer handover record is
+        present. This method never performs a handover.
+        """
+        if self.isolated:
+            return
+        record = self.handover
+        if record is None:
+            path = os.environ.get(HANDOVER_ENV, "").strip()
+            if path:
+                record = verify_handover_file(path)
+                self.handover = record
+        if not record or not record.get("_verified"):
+            kind = type(self.backend).__name__
+            atomic = bool(getattr(self.backend, "provides_real_if_match", False))
+            raise IsolatedModeError(
+                f"production mode refuses backend {kind} (provides_real_if_match={atomic}) "
+                "without a verified Codex single-writer handover record "
+                f"(set {HANDOVER_ENV}). The handover procedure is documented and "
+                "must not be performed by this process."
             )
 
     @classmethod
@@ -697,18 +766,18 @@ class GoogleDriveStore:
         name: str | None = None,
         folder_id: str | None = None,
         *,
-        overwrite: bool = True,
+        overwrite: bool = False,
     ) -> RemoteObject:
+        """Create a new Drive file. Production paths never overwrite an existing id."""
+        if overwrite:
+            raise DriveError(
+                "production upload refuses overwrite=True; products and manifests "
+                "are immutable and must be created as new files"
+            )
         local = Path(local)
         name = name or local.name
         folder_id = folder_id or self.root_folder_id
-        existing = self.require_unique(name, folder_id)
-        file_id = existing.file_id if (existing and overwrite) else None
-        if existing and not overwrite:
-            # A second create would produce a duplicate name. Fail closed.
-            raise DriveError(f"refusing to create a second Drive file named {name!r}")
-        uploaded = self.backend.upload(local, folder_id, name, file_id=file_id)
-        # Post-write read-back: metadata must match the local bytes.
+        uploaded = self.backend.upload(local, folder_id, name, file_id=None)
         readback = self.backend.get(uploaded.file_id)
         if readback.size and readback.size != local.stat().st_size:
             raise DriveError(
@@ -732,7 +801,7 @@ class GoogleDriveStore:
         tmp = tmp_dir / f"{name}.{uuid.uuid4().hex}.json"
         try:
             tmp.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
-            return self.upload(tmp, name=name, folder_id=folder_id, overwrite=True)
+            return self.upload(tmp, name=name, folder_id=folder_id, overwrite=False)
         finally:
             if tmp.exists():
                 tmp.unlink()
@@ -794,35 +863,53 @@ class GoogleDriveStore:
         return self.create_exclusive_json(payload, name, folder_id=folder_id)
 
 
-    def upload_and_verify(self, local: Path, name: str | None = None, folder_id: str | None = None, restore_dir: Path | None = None) -> dict[str, Any]:
+    def upload_and_verify(
+        self,
+        local: Path,
+        name: str | None = None,
+        folder_id: str | None = None,
+        restore_dir: Path | None = None,
+        *,
+        run_id: str,
+        logical_name: str | None = None,
+    ) -> dict[str, Any]:
+        """Create-only content-addressed upload; verify by re-download SHA-256.
+
+        ``name`` if given must already be content-addressed. The original
+        logical name is recorded in evidence and in the product manifest.
+        """
         local = Path(local)
-        name = name or local.name
-        uploaded = self.upload(local, name=name, folder_id=folder_id, overwrite=True)
-        restore_dir = Path(restore_dir or (local.parent / "_restore"))
-        restored = restore_dir / f"restore__{name}"
-        self.download(uploaded.file_id, restored)
+        logical = logical_name or name or local.name
         expected = sha256_file(local)
+        addressed = name or content_addressed_name(logical, run_id, expected)
+        uploaded = self.upload(local, name=addressed, folder_id=folder_id, overwrite=False)
+        restore_dir = Path(restore_dir or (local.parent / "_restore"))
+        restored = restore_dir / f"restore__{addressed}"
+        self.download(uploaded.file_id, restored)
         actual = sha256_file(restored)
         md5_local = _md5_file(local)
         ok = expected == actual
         evidence = {
-            "name": name,
+            "name": addressed,
+            "logical_name": logical,
             "file_id": uploaded.file_id,
             "bytes": local.stat().st_size,
             "local_sha256": expected,
             "remote_sha256": actual,
             "local_md5": md5_local,
             "remote_md5": uploaded.md5,
+            "run_id": run_id,
+            "immutable": True,
             "DRIVE_RESTORE_PASS": ok,
             "pass": ok,
         }
         if not ok:
             raise RestoreMismatchError(
-                f"SHA-256 restore mismatch for {name}: expected {expected}, got {actual}"
+                f"SHA-256 restore mismatch for {addressed}: expected {expected}, got {actual}"
             )
         if uploaded.md5 and uploaded.md5 != md5_local:
             raise RestoreMismatchError(
-                f"Drive md5Checksum mismatch for {name}: expected {md5_local}, got {uploaded.md5}"
+                f"Drive md5Checksum mismatch for {addressed}: expected {md5_local}, got {uploaded.md5}"
             )
         return evidence
 
@@ -831,61 +918,143 @@ class GoogleDriveStore:
         products: list[Path],
         folder_id: str | None = None,
         restore_dir: Path | None = None,
+        *,
+        run_id: str,
+        fencing_token: int,
+        expected_prior_token: int | None = None,
+        expected_prior_id: str | None = None,
+        lock_run_id: str | None = None,
+        lock_fencing_token: int | None = None,
     ) -> dict[str, Any]:
+        """Upload immutable products and conditionally publish the authoritative manifest."""
         if not products:
             raise RestoreMismatchError("DRIVE_RESTORE_PASS requires at least one uploaded product")
+        if not run_id:
+            raise DriveError("upload_and_verify_products requires a run_id for content-addressed names")
         restore_dir = Path(restore_dir or Path("restore-products"))
         restore_dir.mkdir(parents=True, exist_ok=True)
         folder_id = folder_id or self.root_folder_id
-        # One bridge request for the whole product set so a host agent can
-        # upload and re-download in a single fulfillment turn.
-        if isinstance(self.backend, ConnectorBridgeBackend):
-            raw = self.backend._call(
-                "upload_and_verify_products",
-                products=[{"local": str(Path(p).resolve()), "name": Path(p).name} for p in products],
-                folder_id=folder_id,
-                restore_dir=str(restore_dir.resolve()),
-            ) or []
-            by_name = {item.get("name"): item for item in raw if isinstance(item, dict)}
-            items = []
-            for path in products:
-                path = Path(path)
-                name = path.name
-                meta = by_name.get(name) or {}
-                restored = restore_dir / f"restore__{name}"
-                if not restored.exists():
-                    raise RestoreMismatchError(
-                        f"SHA-256 restore missing local download for {name} at {restored}"
-                    )
-                expected = sha256_file(path)
-                actual = sha256_file(restored)
-                ok = expected == actual
-                evidence = {
-                    "name": name,
-                    "file_id": meta.get("file_id"),
-                    "bytes": path.stat().st_size,
-                    "local_sha256": expected,
-                    "remote_sha256": actual,
-                    "local_md5": _md5_file(path),
-                    "remote_md5": meta.get("md5"),
-                    "DRIVE_RESTORE_PASS": ok,
-                    "pass": ok,
-                }
-                if not ok:
-                    raise RestoreMismatchError(
-                        f"SHA-256 restore mismatch for {name}: expected {expected}, got {actual}"
-                    )
-                items.append(evidence)
-            return {
-                "DRIVE_RESTORE_PASS": all(i["DRIVE_RESTORE_PASS"] for i in items),
-                "products": items,
-                "n_products": len(items),
-            }
         items = []
         for path in products:
-            items.append(self.upload_and_verify(path, folder_id=folder_id, restore_dir=restore_dir))
+            items.append(
+                self.upload_and_verify(
+                    path, folder_id=folder_id, restore_dir=restore_dir, run_id=run_id
+                )
+            )
+        restore_ok = all(i["DRIVE_RESTORE_PASS"] for i in items)
+        if not restore_ok:
+            raise RestoreMismatchError("DRIVE_RESTORE_PASS failed for one or more immutable products")
+        manifest = self.publish_products_manifest(
+            items,
+            folder_id=folder_id,
+            fencing_token=int(fencing_token),
+            run_id=run_id,
+            expected_prior_token=expected_prior_token,
+            expected_prior_id=expected_prior_id,
+            lock_run_id=lock_run_id or run_id,
+            lock_fencing_token=lock_fencing_token if lock_fencing_token is not None else int(fencing_token),
+        )
         return {
-            "DRIVE_RESTORE_PASS": all(i["DRIVE_RESTORE_PASS"] for i in items),
+            "DRIVE_RESTORE_PASS": True,
             "products": items,
             "n_products": len(items),
+            "manifest": manifest,
         }
+
+    def list_manifests(self, folder_id: str | None = None) -> list[tuple[RemoteObject, dict]]:
+        folder_id = folder_id or self.root_folder_id
+        found = []
+        for child in self.list_folder(folder_id):
+            if not is_manifest_name(child.name) or child.trashed:
+                continue
+            payload = self.read_json(child.file_id)
+            if isinstance(payload, dict):
+                found.append((child, payload))
+        return found
+
+    def elect_products_manifest(
+        self,
+        folder_id: str | None = None,
+        *,
+        lock_run_id: str | None = None,
+        lock_fencing_token: int | None = None,
+    ) -> tuple[RemoteObject, dict]:
+        return elect_manifest(
+            self.list_manifests(folder_id),
+            lock_run_id=lock_run_id,
+            lock_fencing_token=lock_fencing_token,
+        )
+
+    def publish_products_manifest(
+        self,
+        products: list[dict[str, Any]],
+        *,
+        folder_id: str,
+        fencing_token: int,
+        run_id: str,
+        expected_prior_token: int | None = None,
+        expected_prior_id: str | None = None,
+        lock_run_id: str | None = None,
+        lock_fencing_token: int | None = None,
+    ) -> dict[str, Any]:
+        """Create a new unique manifest file. Never overwrite a prior manifest."""
+        from datetime import datetime, timezone
+        from futodds.parquet_master.hashutil import sha256_bytes
+
+        prior = None
+        existing = self.list_manifests(folder_id)
+        if existing:
+            prior = elect_manifest(existing)  # may raise on ambiguity
+        assert_publish_preconditions(
+            prior,
+            fencing_token=int(fencing_token),
+            run_id=run_id,
+            expected_prior_token=expected_prior_token,
+            expected_prior_id=expected_prior_id,
+        )
+        payload: dict[str, Any] = {
+            "schema": MANIFEST_SCHEMA,
+            "fencing_token": int(fencing_token),
+            "run_id": run_id,
+            "prior_manifest_id": prior[0].file_id if prior else None,
+            "prior_fencing_token": (prior[1].get("fencing_token") if prior else None),
+            "prior_manifest_sha256": None,
+            "published_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "products": products,
+            "DRIVE_RESTORE_PASS": True,
+        }
+        if prior:
+            prior_body = json.dumps(prior[1], sort_keys=True, separators=(",", ":"), default=str).encode()
+            payload["prior_manifest_sha256"] = sha256_bytes(prior_body)
+        raw = json.dumps(payload, indent=2, default=str) + "\n"
+        body_sha = sha256_bytes(raw.encode("utf-8"))
+        name = manifest_name(int(fencing_token), run_id, body_sha)
+        created = self.create_exclusive_json(payload, name, folder_id=folder_id)
+        # Post-create re-list: elect and fail closed if we are not the authority
+        # (duplicate-name or interrupted concurrent publish).
+        elected_obj, elected_payload = elect_manifest(
+            self.list_manifests(folder_id),
+            lock_run_id=lock_run_id or run_id,
+            lock_fencing_token=lock_fencing_token if lock_fencing_token is not None else int(fencing_token),
+        )
+        if elected_obj.file_id != created.file_id:
+            raise FenceError(
+                f"interrupted or concurrent manifest publish lost the election "
+                f"(ours={created.file_id}, elected={elected_obj.file_id}); fail closed"
+            )
+        return {
+            "name": created.name,
+            "file_id": created.file_id,
+            "created_time": created.created_time,
+            "etag": created.etag,
+            "fencing_token": int(fencing_token),
+            "run_id": run_id,
+            "payload": elected_payload,
+        }
+
+    def attach_handover(self, record: dict) -> dict:
+        """Attach an already-verified handover record. Never performs a handover."""
+        verified = record if record.get("_verified") else verify_handover(record)
+        self.handover = verified
+        return verified
+

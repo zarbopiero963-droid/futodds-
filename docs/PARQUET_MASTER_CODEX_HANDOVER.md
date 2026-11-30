@@ -1,0 +1,68 @@
+# Official Codex → Grok single-writer handover
+
+**This procedure is documented only. It must not be performed by this
+process, and it has not been performed.** Takeover remains unauthorized
+until the owner explicitly approves it after review.
+
+The production pipeline requires exactly one writer. Official Codex
+must first **release** its lock. A handover record then binds the
+released lock and the official checkpoint hash to the successor
+`run_id`. Production mode (`isolated=False`) refuses to start without a
+verified copy of that record (`FUTODDS_CODEX_HANDOVER_PATH`).
+
+## Preconditions (all must hold)
+
+1. Official `MASTER_LOCK.json` in `CHECKPOINTS`
+   (`1NTC4t1tBHVl7zju91gj5fSCB9ZLM6PiF`) is **RELEASED**. Record
+   `released_at`, `owner`, and `execution_id`.
+2. Official `MASTER_CHECKPOINT.json` SHA-256 is computed over the exact
+   bytes just read, and matches the hash written in the record.
+3. `last_master_pass` and `master_pass_files` in the checkpoint are
+   copied verbatim into the record (so a later import cannot “lose”
+   certified days by using a stale snapshot).
+4. The successor `run_id` is generated with `make_run_id()` on the
+   machine that will be the single writer, and is not reused.
+5. No second agent is authorized to write official Codex folders.
+
+## Record schema
+
+`schema`: `PARQUET_MASTER_CODEX_HANDOVER_V1`
+
+Required fields (see `futodds.parquet_master.handover.REQUIRED_FIELDS`):
+
+- `official_lock_file_id`, `official_lock_status` (`RELEASED`),
+  `official_lock_released_at`, `official_lock_owner`,
+  `official_lock_execution_id`
+- `official_checkpoint_file_id`, `official_checkpoint_sha256`
+- `official_last_master_pass`, `official_master_pass_files`
+- `codex_run_id` (Codex execution id or declared run_id)
+- `successor_run_id`, `successor_holder`, `issued_at`
+
+Attestations are **not** a PKI signature and no additional
+infrastructure is purchased. Each side binds the canonical JSON payload
+(sorted keys, attestations excluded) to its `run_id`:
+
+```
+sha256(canonical_payload + "\n" + ROLE + "\n" + run_id)
+```
+
+`ROLE` is `CODEX` or `SUCCESSOR`. `verify_handover()` recomputes both
+digests, requires `official_lock_status=RELEASED`, and if a live
+checkpoint / lock snapshot is supplied, requires a SHA-256 match and a
+live RELEASED lock.
+
+Verification never writes to Drive.
+
+## What this process will not do
+
+- It will not write official Codex `MASTER_LOCK.json`,
+  `MASTER_CHECKPOINT.json`, `LOSSLESS_PRODUCTS`, originals, or BETWATCH.
+- It will not suspend Codex.
+- It will not upload, sign, or “complete” a handover record onto an
+  official folder.
+- It will not set `isolated=False` or honour `--authorize-takeover`
+  against a live Codex lock, or without a verified handover file.
+
+When the owner later authorizes takeover, a human review must confirm
+the live RELEASED lock, the checkpoint hash, and the attestations
+before any production writer is started.

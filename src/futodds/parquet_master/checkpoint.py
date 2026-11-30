@@ -136,7 +136,13 @@ def assert_positive_evidence(result: dict[str, Any]) -> dict[str, Any]:
         )
     expected_names = [p.get("name") if isinstance(p, dict) else Path(str(p)).name for p in (result.get("products") or [])]
     if expected_names:
-        got = {p.get("name") for p in products if isinstance(p, dict)}
+        got = set()
+        for p in products:
+            if not isinstance(p, dict):
+                continue
+            got.add(p.get("name"))
+            if p.get("logical_name"):
+                got.add(p.get("logical_name"))
         missing = [n for n in expected_names if n not in got]
         if missing:
             raise EvidenceError(
