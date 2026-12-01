@@ -4,6 +4,12 @@ import uuid
 
 import pytest
 
+from futodds.parquet_master.consolidation_transaction import (
+    InMemoryTransactionalBackend,
+    IsolatedConsolidationTransaction,
+    TransactionConflict,
+)
+
 from futodds.parquet_master.consolidation import (
     AppendOnlyJournal,
     ConsolidationPlanError,
@@ -265,3 +271,69 @@ def test_three_way_reconciliation_detects_missing_changed_and_checkpoint_order()
     assert result["verdict"] == "BLOCKED"
     assert any(error.startswith("sqlite-missing:") for error in result["errors"])
     assert "checkpoint-day-sequence-mismatch" in result["errors"]
+
+
+def transaction_fixture():
+    plan = build_dry_run_plan(snapshot(), as_of_utc=NOW)
+    backend = InMemoryTransactionalBackend(
+        {"status": "BEFORE", "records": ["preserved"]}, etag=11
+    )
+    transaction = IsolatedConsolidationTransaction(
+        plan=plan, backend=backend, fencing_token=23, timestamp_utc=NOW
+    )
+    return plan, backend, transaction
+
+
+def test_isolated_transaction_stage_commit_double_run_and_rollback():
+    plan, backend, tx = transaction_fixture()
+    before = backend.read_state()
+    stage = tx.stage(current_preconditions=plan["preconditions"])
+    assert stage["before_etag"] == "11"
+    assert tx.stage(current_preconditions=plan["preconditions"]) == stage
+    assert tx.recover() == {"status": "STAGED", "next_action": "commit"}
+    assert tx.commit()["status"] == "COMMITTED"
+    assert tx.commit()["status"] == "ALREADY_COMMITTED"
+    assert backend.read_state().value["status"] == "CONSOLIDATED"
+    assert tx.recover()["status"] == "COMMITTED"
+    assert tx.rollback()["status"] == "ROLLED_BACK"
+    assert tx.rollback()["status"] == "ALREADY_ROLLED_BACK"
+    restored = backend.read_state().value
+    assert restored["records"] == before.value["records"]
+    assert restored["fencing_token"] == 23
+    assert tx.recover()["status"] == "ROLLED_BACK"
+
+
+def test_transaction_recovery_after_interruption_between_stage_and_commit():
+    plan, backend, tx = transaction_fixture()
+    tx.stage(current_preconditions=plan["preconditions"])
+    resumed = IsolatedConsolidationTransaction(
+        plan=plan, backend=backend, fencing_token=23, timestamp_utc=NOW
+    )
+    assert resumed.recover() == {"status": "STAGED", "next_action": "commit"}
+    assert resumed.commit()["status"] == "COMMITTED"
+
+
+def test_transaction_cas_conflict_and_stale_fence_fail_closed():
+    plan, backend, tx = transaction_fixture()
+    tx.stage(current_preconditions=plan["preconditions"])
+    backend.cas_state(
+        expected_etag="11", fencing_token=30, value={"status": "FOREIGN"}
+    )
+    with pytest.raises(TransactionConflict, match="CAS precondition"):
+        tx.commit()
+    with pytest.raises(TransactionConflict, match="stale fencing"):
+        backend.cas_state(
+            expected_etag=backend.read_state().etag,
+            fencing_token=22,
+            value={"status": "STALE"},
+        )
+
+
+def test_transaction_refuses_official_backend_and_changed_preconditions():
+    with pytest.raises(ConsolidationPlanError, match="refuses official"):
+        InMemoryTransactionalBackend({}, official=True)
+    plan, _, tx = transaction_fixture()
+    changed = dict(plan["preconditions"])
+    changed["official_checkpoint_sha256"] = "b" * 64
+    with pytest.raises(TransactionConflict, match="stage refused"):
+        tx.stage(current_preconditions=changed)
