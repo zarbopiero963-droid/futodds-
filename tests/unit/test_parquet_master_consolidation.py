@@ -4,6 +4,7 @@ import uuid
 
 import pytest
 
+from futodds.parquet_master.consolidation_cli import main as consolidation_cli_main
 from futodds.parquet_master.consolidation_persistent import PersistentIsolatedBackend
 from futodds.parquet_master.consolidation_transaction import (
     InMemoryTransactionalBackend,
@@ -387,3 +388,67 @@ def test_persistent_backend_cas_conflict_create_only_and_partial_journal(tmp_pat
     backend.journal_path.write_bytes(b'{"sequence":1}')
     with pytest.raises(TransactionConflict, match="partial journal"):
         backend.read_journal()
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value), encoding="utf-8")
+    return str(path)
+
+
+def test_cli_dry_run_validate_apply_recover_and_rollback(tmp_path, capsys):
+    data = snapshot()
+    snapshot_path = write_json(tmp_path / "snapshot.json", data)
+    plan_path = tmp_path / "plan.json"
+    assert consolidation_cli_main([
+        "dry-run", "--snapshot", snapshot_path, "--as-of-utc", NOW,
+        "--output", str(plan_path),
+    ]) == 0
+    plan = json.loads(plan_path.read_text())
+    preconditions_path = write_json(
+        tmp_path / "preconditions.json", plan["preconditions"]
+    )
+    assert consolidation_cli_main([
+        "validate-plan", "--plan", str(plan_path),
+        "--current-preconditions", preconditions_path,
+    ]) == 0
+    initial_path = write_json(
+        tmp_path / "initial.json", {"status": "BEFORE", "records": ["kept"]}
+    )
+    workspace = tmp_path / "workspace"
+    assert consolidation_cli_main([
+        "init-isolated", "--workspace", str(workspace),
+        "--initial-state", initial_path,
+    ]) == 0
+    common = [
+        "--plan", str(plan_path), "--workspace", str(workspace),
+        "--fencing-token", "51", "--timestamp-utc", NOW,
+    ]
+    assert consolidation_cli_main([
+        "apply", *common, "--current-preconditions", preconditions_path,
+    ]) == 3
+    assert PersistentIsolatedBackend(workspace).read_state().value["status"] == "BEFORE"
+    assert consolidation_cli_main([
+        "apply", *common, "--current-preconditions", preconditions_path,
+        "--authorize-apply", "--authorized-vps", "--pr16-approved", "--valid-lock",
+    ]) == 0
+    assert consolidation_cli_main(["recover", *common]) == 0
+    assert consolidation_cli_main(["rollback", *common]) == 3
+    assert consolidation_cli_main([
+        "rollback", *common, "--authorize-rollback",
+    ]) == 0
+    assert PersistentIsolatedBackend(workspace).read_state().value["records"] == ["kept"]
+    assert "official_writes" in capsys.readouterr().out
+
+
+def test_cli_refuses_overwrite_and_invalid_plan(tmp_path):
+    output = tmp_path / "existing.json"
+    output.write_text("preserve", encoding="utf-8")
+    assert consolidation_cli_main([
+        "dry-run", "--snapshot", write_json(tmp_path / "snapshot.json", snapshot()),
+        "--as-of-utc", NOW, "--output", str(output),
+    ]) == 4
+    assert output.read_text() == "preserve"
+    invalid = write_json(tmp_path / "invalid.json", {"verdict": "PASS"})
+    assert consolidation_cli_main([
+        "validate-plan", "--plan", invalid,
+    ]) == 2
