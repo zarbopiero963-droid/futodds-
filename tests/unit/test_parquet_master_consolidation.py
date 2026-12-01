@@ -9,8 +9,11 @@ from futodds.parquet_master.consolidation import (
     ConsolidationPlanError,
     authorize_apply,
     build_dry_run_plan,
+    build_self_contained_manifests,
+    compare_manifest_sqlite_checkpoint,
     make_successor_run_id,
     validate_plan,
+    verify_schema_compatibility,
 )
 
 NOW = "2026-12-01T00:00:00Z"
@@ -29,6 +32,8 @@ def artifact(day, n):
         "rows": 10 + n,
         "schema_version": "1",
         "schema": {"x": {"type": "int64", "nullable": False}},
+        "layout": {"format": "parquet", "partitioning": ["day"]},
+        "semantics": {"grain": "one-row-per-fixture", "units": {}},
         "provenance": {"source": "fixture"},
         "role": "official-product",
         "dependencies": [],
@@ -198,3 +203,65 @@ def test_journal_rejects_tamper_reorder_and_stale_fence():
             precondition_hash=plan["precondition_hash"],
             fencing_token=0,
         )
+
+
+def test_schema_contract_checks_nullability_precision_layout_and_semantics():
+    data = snapshot()
+    data["days"]["2025-09-18"]["artifacts"][0]["schema"]["x"].pop("nullable")
+    assert build_dry_run_plan(data, as_of_utc=NOW)["verdict"] == "BLOCKED"
+    data = snapshot()
+    data["days"]["2025-09-18"]["artifacts"][0]["schema"]["price"] = {
+        "type": "decimal128", "nullable": False
+    }
+    errors = build_dry_run_plan(data, as_of_utc=NOW)["errors"]
+    assert any("missing-decimal-precision" in error for error in errors)
+
+
+def test_cross_day_schema_incompatibility_blocks_rebuild():
+    plan = build_dry_run_plan(snapshot(), as_of_utc=NOW)
+    incompatible = json.loads(json.dumps(plan))
+    incompatible["actual"]["days"][2]["artifacts"][0]["schema"]["x"]["type"] = "string"
+    unsigned = dict(incompatible)
+    unsigned.pop("plan_sha256")
+    incompatible["plan_sha256"] = hashlib.sha256(
+        json.dumps(unsigned, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    ).hexdigest()
+    result = verify_schema_compatibility(incompatible)
+    assert result["verdict"] == "BLOCKED"
+    assert any("schema-incompatible:product-01" in error for error in result["errors"])
+
+
+def test_manifest_and_artifact_commits_are_deterministic_and_self_contained():
+    plan = build_dry_run_plan(snapshot(), as_of_utc=NOW)
+    first = build_self_contained_manifests(plan)
+    second = build_self_contained_manifests(plan)
+    assert first == second and first["verdict"] == "PASS"
+    assert len(first["manifests"]) == 3
+    assert len(first["artifact_commits"]) == 18
+    artifact = first["manifests"][0]["artifacts"][0]
+    for field in (
+        "drive_file_id", "drive_url", "logical_path", "size_bytes", "sha256",
+        "rows", "schema_version", "schema", "layout", "semantics",
+        "provenance", "role", "dependencies", "verification_status",
+    ):
+        assert field in artifact
+
+
+def test_three_way_reconciliation_detects_missing_changed_and_checkpoint_order():
+    plan = build_dry_run_plan(snapshot(), as_of_utc=NOW)
+    rebuilt = build_self_contained_manifests(plan)
+    commits = list(rebuilt["artifact_commits"])
+    days = ["2025-09-16", "2025-09-17", "2025-09-18"]
+    assert compare_manifest_sqlite_checkpoint(
+        rebuilt, sqlite_artifact_commits=commits, checkpoint_days=days
+    )["verdict"] == "PASS"
+    broken = [dict(item) for item in commits[1:]]
+    broken[0]["day"] = "changed"
+    result = compare_manifest_sqlite_checkpoint(
+        rebuilt,
+        sqlite_artifact_commits=broken,
+        checkpoint_days=list(reversed(days)),
+    )
+    assert result["verdict"] == "BLOCKED"
+    assert any(error.startswith("sqlite-missing:") for error in result["errors"])
+    assert "checkpoint-day-sequence-mismatch" in result["errors"]
