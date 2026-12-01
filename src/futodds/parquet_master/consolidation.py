@@ -17,7 +17,7 @@ TARGET_DAYS = ("2025-09-16", "2025-09-17", "2025-09-18")
 REQUIRED_ARTIFACT_FIELDS = (
     "logical_name", "physical_name", "drive_file_id", "drive_url",
     "logical_path", "size_bytes", "sha256", "rows", "schema_version",
-    "schema", "provenance", "role", "dependencies", "verification_status",
+    "schema", "layout", "semantics", "provenance", "role", "dependencies", "verification_status",
 )
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 RUN_ID_RE = re.compile(r"^successor:[a-zA-Z0-9._-]+:[0-9a-f-]{36}$")
@@ -77,6 +77,23 @@ def _artifact_errors(artifact: Mapping[str, Any], day: str) -> list[str]:
         errors.append(f"{day}:{logical}:invalid:schema")
     if not isinstance(artifact.get("dependencies"), list):
         errors.append(f"{day}:{logical}:invalid:dependencies")
+    schema = artifact.get("schema")
+    if isinstance(schema, Mapping):
+        for field_name, descriptor in schema.items():
+            if not isinstance(descriptor, Mapping):
+                errors.append(f"{day}:{logical}:schema:{field_name}:descriptor-not-object")
+                continue
+            if not descriptor.get("type"):
+                errors.append(f"{day}:{logical}:schema:{field_name}:missing-type")
+            if not isinstance(descriptor.get("nullable"), bool):
+                errors.append(f"{day}:{logical}:schema:{field_name}:missing-nullability")
+            if str(descriptor.get("type", "")).lower().startswith("decimal"):
+                if not isinstance(descriptor.get("precision"), int) or not isinstance(descriptor.get("scale"), int):
+                    errors.append(f"{day}:{logical}:schema:{field_name}:missing-decimal-precision")
+    if not isinstance(artifact.get("layout"), Mapping):
+        errors.append(f"{day}:{logical}:invalid:layout")
+    if not isinstance(artifact.get("semantics"), Mapping):
+        errors.append(f"{day}:{logical}:invalid:semantics")
     return errors
 
 
@@ -369,3 +386,147 @@ class AppendOnlyJournal:
         except ConsolidationPlanError as exc:
             return {"verdict": "FAIL", "error": str(exc), "entries": len(self._entries)}
         return {"verdict": "PASS", "tail_hash": self.tail_hash, "entries": len(self._entries)}
+
+
+def schema_contract(artifact: Mapping[str, Any]) -> dict[str, Any]:
+    """Return the structural contract used for cross-day compatibility."""
+    return {
+        "schema_version": artifact.get("schema_version"),
+        "schema": artifact.get("schema"),
+        "layout": artifact.get("layout"),
+        "semantics": artifact.get("semantics"),
+        "role": artifact.get("role"),
+    }
+
+
+def verify_schema_compatibility(plan: Mapping[str, Any]) -> dict[str, Any]:
+    """Compare same logical products across days, including semantic metadata."""
+    validation = validate_plan(plan)
+    errors = list(validation["errors"])
+    contracts: dict[str, tuple[str, str]] = {}
+    checked = 0
+    for day in (plan.get("actual") or {}).get("days") or []:
+        day_name = str(day.get("day"))
+        for artifact in day.get("artifacts") or []:
+            logical = str(artifact.get("logical_name"))
+            contract_hash = sha256_json(schema_contract(artifact))
+            checked += 1
+            previous = contracts.get(logical)
+            if previous and previous[0] != contract_hash:
+                errors.append(
+                    f"schema-incompatible:{logical}:{previous[1]}:{day_name}"
+                )
+            else:
+                contracts[logical] = (contract_hash, day_name)
+    return {
+        "schema": "FUTODDS_MASTER_SCHEMA_COMPATIBILITY_V1",
+        "verdict": "PASS" if not errors else "BLOCKED",
+        "errors": sorted(set(errors)),
+        "artifacts_checked": checked,
+        "logical_contracts": {
+            name: {"contract_sha256": value[0], "first_day": value[1]}
+            for name, value in sorted(contracts.items())
+        },
+        "official_writes": False,
+    }
+
+
+def build_self_contained_manifests(plan: Mapping[str, Any]) -> dict[str, Any]:
+    """Rebuild day manifests and artifact_commits from verified plan evidence."""
+    compatibility = verify_schema_compatibility(plan)
+    if compatibility["verdict"] != "PASS":
+        return {
+            "schema": "FUTODDS_MASTER_REBUILT_MANIFEST_SET_V1",
+            "verdict": "BLOCKED",
+            "errors": compatibility["errors"],
+            "manifests": [],
+            "artifact_commits": [],
+            "official_writes": False,
+        }
+    manifests: list[dict[str, Any]] = []
+    commits: list[dict[str, Any]] = []
+    predecessor: str | None = None
+    for day in (plan.get("actual") or {}).get("days") or []:
+        artifacts = []
+        for artifact in day.get("artifacts") or []:
+            record = {
+                key: artifact[key]
+                for key in REQUIRED_ARTIFACT_FIELDS
+            }
+            record["schema_contract_sha256"] = sha256_json(schema_contract(artifact))
+            record["artifact_sha256"] = sha256_json(record)
+            artifacts.append(record)
+            commit_payload = {
+                "day": day["day"],
+                "logical_name": record["logical_name"],
+                "artifact_sha256": record["artifact_sha256"],
+                "source_sha256": record["sha256"],
+                "provenance": record["provenance"],
+                "dependencies": record["dependencies"],
+                "previous_artifact_commit": predecessor,
+                "plan_sha256": plan["plan_sha256"],
+            }
+            commit_id = sha256_json(commit_payload)
+            commits.append({"artifact_commit_id": commit_id, **commit_payload})
+            predecessor = commit_id
+        manifest_body = {
+            "schema": "FUTODDS_MASTER_SELF_CONTAINED_DAY_MANIFEST_V1",
+            "day": day["day"],
+            "source_tier": day.get("source_tier"),
+            "plan_sha256": plan["plan_sha256"],
+            "precondition_hash": plan["precondition_hash"],
+            "artifacts": artifacts,
+        }
+        manifest_body["manifest_sha256"] = sha256_json(manifest_body)
+        manifests.append(manifest_body)
+    result = {
+        "schema": "FUTODDS_MASTER_REBUILT_MANIFEST_SET_V1",
+        "verdict": "PASS",
+        "errors": [],
+        "manifests": manifests,
+        "artifact_commits": commits,
+        "official_writes": False,
+    }
+    result["manifest_set_sha256"] = sha256_json(result)
+    return result
+
+
+def compare_manifest_sqlite_checkpoint(
+    rebuilt: Mapping[str, Any],
+    *,
+    sqlite_artifact_commits: Sequence[Mapping[str, Any]],
+    checkpoint_days: Sequence[str],
+) -> dict[str, Any]:
+    """Independent value comparison; no source is trusted as authoritative."""
+    errors: list[str] = []
+    expected_commits = {
+        item.get("artifact_commit_id"): item
+        for item in rebuilt.get("artifact_commits") or []
+    }
+    actual_commits = {
+        item.get("artifact_commit_id"): dict(item)
+        for item in sqlite_artifact_commits
+    }
+    if expected_commits != actual_commits:
+        missing = sorted(set(expected_commits) - set(actual_commits))
+        extra = sorted(set(actual_commits) - set(expected_commits))
+        changed = sorted(
+            key for key in set(expected_commits) & set(actual_commits)
+            if expected_commits[key] != actual_commits[key]
+        )
+        errors.extend(f"sqlite-missing:{key}" for key in missing)
+        errors.extend(f"sqlite-extra:{key}" for key in extra)
+        errors.extend(f"sqlite-mismatch:{key}" for key in changed)
+    manifest_days = [item.get("day") for item in rebuilt.get("manifests") or []]
+    if list(checkpoint_days) != manifest_days:
+        errors.append("checkpoint-day-sequence-mismatch")
+    return {
+        "schema": "FUTODDS_MASTER_THREE_WAY_RECONCILIATION_V1",
+        "verdict": "PASS" if not errors else "BLOCKED",
+        "errors": errors,
+        "manifest_days": manifest_days,
+        "checkpoint_days": list(checkpoint_days),
+        "artifact_commits_expected": len(expected_commits),
+        "artifact_commits_actual": len(actual_commits),
+        "official_writes": False,
+    }
