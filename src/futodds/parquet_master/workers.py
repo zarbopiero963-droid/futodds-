@@ -33,6 +33,18 @@ except Exception:  # pragma: no cover
     _mem = None
 
 
+def default_reserve_bytes() -> int:
+    """1.6 GiB reserve is for ~16 GiB hosts. On a 4 GiB dedicated VPS keep 700 MiB."""
+    if _mem is not None:
+        try:
+            total = int(_mem()["total_kb"]) * 1024
+        except Exception:
+            total = 0
+        if 0 < total <= 8 * (1024 ** 3):
+            return 700 * 1024 * 1024
+    return int(RESERVE_GIB * (1024 ** 3))
+
+
 def available_ram_bytes(override: int | None = None) -> int:
     if override is not None:
         return int(override)
@@ -96,7 +108,7 @@ def plan_workers(
     sizes = [int(s) for s in file_sizes]
     largest = max(sizes) if sizes else 0
     avail = available_ram_bytes(available_ram)
-    reserve = int(reserve_bytes if reserve_bytes is not None else RESERVE_GIB * (1024 ** 3))
+    reserve = int(reserve_bytes if reserve_bytes is not None else default_reserve_bytes())
     budget = max(0, avail - reserve)
     disk = free_disk_bytes(disk_path, free_disk)
     min_disk = int(min_free_disk_bytes if min_free_disk_bytes is not None else MIN_FREE_DISK_GIB * (1024 ** 3))

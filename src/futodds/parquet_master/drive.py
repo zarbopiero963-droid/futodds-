@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import tempfile
 import shutil
 import threading
 import time
@@ -271,6 +272,17 @@ class InMemoryDriveBackend:
         return self._data[file_id]
 
 
+def _os_long_path(path: Path | str) -> str:
+    """Return an OS path that survives Windows MAX_PATH (260) limits."""
+    raw = os.path.abspath(str(path))
+    prefix = ("\\" * 2) + "?" + "\\"
+    if os.name == "nt" and not raw.startswith(prefix):
+        if raw.startswith("\\" * 2):
+            return prefix + "UNC" + "\\" + raw[2:]
+        return prefix + raw
+    return raw
+
+
 class LocalDirBackend:
     """Filesystem backend used only by unit tests (not production CLI)."""
 
@@ -282,7 +294,7 @@ class LocalDirBackend:
         self._id_path = self.root / ".ids.json"
         self._ids: dict[str, str] = {}
         if self._id_path.exists():
-            self._ids = json.loads(self._id_path.read_text(encoding="utf-8"))
+            self._ids = json.loads(self._id_path.read_text(encoding="utf-8-sig"))
         root_id = str(root_id or "root")
         if "root" not in self._ids:
             self._ids["root"] = str(self.root)
@@ -352,7 +364,7 @@ class LocalDirBackend:
 
     def mkdir(self, parent_id: str, name: str) -> RemoteObject:
         dest = self._path(parent_id) / name
-        dest.mkdir(parents=True, exist_ok=True)
+        os.makedirs(_os_long_path(dest), exist_ok=True)
         fid = "loc_" + uuid.uuid4().hex[:12]
         self._ids[fid] = str(dest)
         self._persist_ids()
@@ -360,8 +372,8 @@ class LocalDirBackend:
 
     def upload(self, local: Path, parent_id: str, name: str, *, file_id: str | None = None) -> RemoteObject:
         dest = self._path(parent_id) / name
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(local, dest)
+        os.makedirs(_os_long_path(dest.parent), exist_ok=True)
+        shutil.copy2(_os_long_path(local), _os_long_path(dest))
         if file_id is None:
             file_id = "loc_" + uuid.uuid4().hex[:12]
         self._ids[file_id] = str(dest)
@@ -372,9 +384,9 @@ class LocalDirBackend:
         dest = self._path(parent_id) / name
         if dest.exists():
             raise DriveError(f"create_exclusive refused: {name!r} already exists at {dest}")
-        dest.parent.mkdir(parents=True, exist_ok=True)
+        os.makedirs(_os_long_path(dest.parent), exist_ok=True)
         flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY
-        fd = os.open(dest, flags, 0o644)
+        fd = os.open(_os_long_path(dest), flags, 0o644)
         try:
             with os.fdopen(fd, "wb") as fh:
                 fh.write(Path(local).read_bytes())
@@ -395,14 +407,14 @@ class LocalDirBackend:
             raise PreconditionFailed(
                 f"If-Match failed for {file_id}: given {etag!r} current {current!r}"
             )
-        shutil.copy2(local, dest)
+        shutil.copy2(_os_long_path(local), _os_long_path(dest))
         return self.get(file_id)
 
     def download(self, file_id: str, dest: Path) -> Path:
         src = self._path(file_id)
         dest = Path(dest)
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, dest)
+        os.makedirs(_os_long_path(dest.parent), exist_ok=True)
+        shutil.copy2(_os_long_path(src), _os_long_path(dest))
         return dest
 
     def read_bytes(self, file_id: str) -> bytes:
@@ -691,6 +703,25 @@ class ConnectorBridgeBackend:
         return raw if isinstance(raw, RemoteObject) else RemoteObject(**{k: v for k, v in raw.items() if k in RemoteObject.__dataclass_fields__})
 
 
+
+
+def _json_tmp_dir() -> Path:
+    env = os.environ.get("FUTODDS_DRIVE_BRIDGE_DIR", "").strip()
+    if env:
+        d = Path(env) / "drive-json-tmp"
+    elif Path("/workspace").is_dir():
+        d = Path("/workspace") / "drive-json-tmp"
+    else:
+        d = Path(tempfile.gettempdir()) / "futodds-drive-json-tmp"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _safe_fs_name(name: str) -> str:
+    bad = '<>:\"/\\|?*'
+    return ''.join(ch if ch not in '<>:"/\\|?*' else '_' for ch in name)
+
+
 class GoogleDriveStore:
     """High-level production Drive store with SHA-256 restore and fencing helpers."""
 
@@ -854,10 +885,9 @@ class GoogleDriveStore:
         return json.loads(self.read_text(file_id))
 
     def upload_json(self, payload: Any, name: str, folder_id: str | None = None) -> RemoteObject:
-        # Must be under /workspace so the host connector UploadFile tool can send it.
-        tmp_dir = Path(os.environ.get("FUTODDS_DRIVE_BRIDGE_DIR") or "/workspace") / "drive-json-tmp"
-        tmp_dir.mkdir(parents=True, exist_ok=True)
-        tmp = tmp_dir / f"{name}.{uuid.uuid4().hex}.json"
+        # Under FUTODDS_DRIVE_BRIDGE_DIR, /workspace when present, else the OS temp dir.
+        tmp_dir = _json_tmp_dir()
+        tmp = tmp_dir / f"{_safe_fs_name(name)}.{uuid.uuid4().hex}.json"
         try:
             tmp.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
             return self.upload(tmp, name=name, folder_id=folder_id, overwrite=False)
@@ -867,9 +897,8 @@ class GoogleDriveStore:
 
 
     def _stage_json(self, payload: Any, name: str) -> Path:
-        tmp_dir = Path(os.environ.get("FUTODDS_DRIVE_BRIDGE_DIR") or "/workspace") / "drive-json-tmp"
-        tmp_dir.mkdir(parents=True, exist_ok=True)
-        tmp = tmp_dir / f"{name}.{uuid.uuid4().hex}.json"
+        tmp_dir = _json_tmp_dir()
+        tmp = tmp_dir / f"{_safe_fs_name(name)}.{uuid.uuid4().hex}.json"
         tmp.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf-8")
         return tmp
 

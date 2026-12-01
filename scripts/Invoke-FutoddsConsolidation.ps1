@@ -126,7 +126,17 @@ switch ($Action) {
 
 Write-Host "FUTODDS consolidation action: $Action"
 Write-Host 'Official MASTER writes: disabled by the Python backend'
-& $Python @Arguments
-if ($LASTEXITCODE -ne 0) {
-    throw "Consolidation command failed with exit code $LASTEXITCODE"
+if (Test-Path variable:PSNativeCommandUseErrorActionPreference) {
+    $PSNativeCommandUseErrorActionPreference = $false
+}
+$PriorErrorActionPreference = $ErrorActionPreference
+try {
+    $ErrorActionPreference = 'Continue'
+    & $Python @Arguments
+    $NativeExitCode = $LASTEXITCODE
+} finally {
+    $ErrorActionPreference = $PriorErrorActionPreference
+}
+if ($NativeExitCode -ne 0) {
+    throw "Consolidation command failed with exit code $NativeExitCode"
 }
