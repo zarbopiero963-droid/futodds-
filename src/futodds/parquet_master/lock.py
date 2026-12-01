@@ -14,8 +14,8 @@ are CORRUPT — never expired — and block acquisition.
 
 from __future__ import annotations
 
-import fcntl
 import os
+import sys
 import socket
 import time
 import uuid
@@ -601,7 +601,19 @@ class MasterLock:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         flock_path = self.path.with_suffix(self.path.suffix + ".flock")
         with flock_path.open("a+") as fh:
-            fcntl.flock(fh, fcntl.LOCK_EX)
+            if sys.platform == "win32":
+                import msvcrt
+
+                fh.seek(0)
+                if fh.read(1) == "":
+                    fh.write("\\0")
+                    fh.flush()
+                fh.seek(0)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_LOCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(fh, fcntl.LOCK_EX)
             view = inspect_lock(self.path)
             if view.corrupt:
                 raise LockCorruptError(
