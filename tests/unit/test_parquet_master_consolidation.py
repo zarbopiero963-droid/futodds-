@@ -4,6 +4,7 @@ import uuid
 
 import pytest
 
+from futodds.parquet_master.consolidation_persistent import PersistentIsolatedBackend
 from futodds.parquet_master.consolidation_transaction import (
     InMemoryTransactionalBackend,
     IsolatedConsolidationTransaction,
@@ -337,3 +338,52 @@ def test_transaction_refuses_official_backend_and_changed_preconditions():
     changed["official_checkpoint_sha256"] = "b" * 64
     with pytest.raises(TransactionConflict, match="stage refused"):
         tx.stage(current_preconditions=changed)
+
+
+def test_persistent_backend_survives_fresh_process_shape(tmp_path):
+    plan = build_dry_run_plan(snapshot(), as_of_utc=NOW)
+    root = tmp_path / "isolated"
+    backend = PersistentIsolatedBackend(
+        root, create=True, initial_state={"status": "BEFORE", "records": ["kept"]}
+    )
+    tx = IsolatedConsolidationTransaction(
+        plan=plan, backend=backend, fencing_token=41, timestamp_utc=NOW
+    )
+    tx.stage(current_preconditions=plan["preconditions"])
+    reopened = PersistentIsolatedBackend(root)
+    resumed = IsolatedConsolidationTransaction(
+        plan=plan, backend=reopened, fencing_token=41, timestamp_utc=NOW
+    )
+    assert resumed.recover() == {"status": "STAGED", "next_action": "commit"}
+    assert resumed.commit()["status"] == "COMMITTED"
+    reopened_again = PersistentIsolatedBackend(root)
+    final = IsolatedConsolidationTransaction(
+        plan=plan, backend=reopened_again, fencing_token=41, timestamp_utc=NOW
+    )
+    assert final.recover()["status"] == "COMMITTED"
+    assert final.rollback()["status"] == "ROLLED_BACK"
+    assert reopened_again.read_state().value["records"] == ["kept"]
+
+
+def test_persistent_backend_refuses_unmarked_nonempty_and_official(tmp_path):
+    unsafe = tmp_path / "unsafe"
+    unsafe.mkdir()
+    (unsafe / "existing.txt").write_text("do not touch", encoding="utf-8")
+    with pytest.raises(TransactionConflict, match="non-empty unmarked"):
+        PersistentIsolatedBackend(unsafe, create=True, initial_state={})
+    with pytest.raises(ConsolidationPlanError, match="refuses official"):
+        PersistentIsolatedBackend(tmp_path / "official", create=True, official=True)
+
+
+def test_persistent_backend_cas_conflict_create_only_and_partial_journal(tmp_path):
+    root = tmp_path / "isolated"
+    backend = PersistentIsolatedBackend(root, create=True, initial_state={"status": "A"})
+    backend.create_only("receipt.json", {"value": 1})
+    assert backend.create_only("receipt.json", {"value": 1}) == {"value": 1}
+    with pytest.raises(TransactionConflict, match="create-only conflict"):
+        backend.create_only("receipt.json", {"value": 2})
+    with pytest.raises(TransactionConflict, match="CAS mismatch"):
+        backend.cas_state(expected_etag="999", fencing_token=1, value={"status": "B"})
+    backend.journal_path.write_bytes(b'{"sequence":1}')
+    with pytest.raises(TransactionConflict, match="partial journal"):
+        backend.read_journal()
