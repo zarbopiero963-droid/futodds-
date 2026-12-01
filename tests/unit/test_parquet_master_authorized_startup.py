@@ -21,9 +21,9 @@ from futodds.parquet_master.startup import authorized_startup_required, enforce_
 from parquet_master_fixtures import write_daily_parquet
 
 ROOT = Path(__file__).resolve().parents[2]
-PYTHON = Path(os.environ.get("FUTODDS_PYTHON") or ROOT / ".venv" / "bin" / "python")
+PYTHON = Path(os.environ.get("FUTODDS_PYTHON") or sys.executable)
 if not PYTHON.exists():
-    PYTHON = Path("/workspace/.venv-futodds/bin/python")
+    raise RuntimeError(f"test interpreter does not exist: {PYTHON}")
 
 
 def _days(tmp: Path, n: int = 3, rows: int = 2) -> list[Path]:

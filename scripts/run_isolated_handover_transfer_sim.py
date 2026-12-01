@@ -35,6 +35,9 @@ def main(argv=None) -> int:
     store = GoogleDriveStore(backend, root_folder_id="iso-transfer-root", isolated=True)
     ledger = ConsumedNonceLedger(work / "handover-ledger.json")
     ev = run_isolated_transfer_simulation(store, work, ledger=ledger)
+    ev["successor_run_id"] = ev.get("steps", {}).get("handover_issued", {}).get(
+        "successor_run_id"
+    )
     ev["backend"] = "InMemoryDriveBackend"
     ev["note"] = (
         "Simulation uses the latest PR code (MasterLock, immutable products, "

@@ -67,6 +67,32 @@ On Windows, Python `Popen.kill()` uses `TerminateProcess`. Record the full git
 SHA, Python version, JSON result, exit code, and UTC timestamps. Do not mark the Windows gate PASS until the result says `verdict=PASS`, `official_writes=false`,
 `receipt_recovered=true`, `journal_entries_recovered=1`, and `errors=[]`.
 
+## 4a. Native Windows qualification and reboot boundary
+
+The qualification wrapper is pinned to the reviewed PR commit and uses only
+temporary/local isolated backends. It runs the three-consecutive-day fixture,
+forced termination/recovery and Handover V2 validation. It cannot apply a
+migration or acquire the official lock.
+
+```powershell
+.\scripts\Invoke-FutoddsWindowsQualification.ps1 -Phase PreReboot `
+  -ExpectedGitSha '<APPROVED_PR16_FULL_SHA>' `
+  -EvidenceDirectory C:\futodds\evidence\pr16-windows
+```
+
+After the controlled VPS restart, from the same checkout and evidence folder:
+
+```powershell
+.\scripts\Invoke-FutoddsWindowsQualification.ps1 -Phase PostReboot `
+  -ExpectedGitSha '<APPROVED_PR16_FULL_SHA>' `
+  -EvidenceDirectory C:\futodds\evidence\pr16-windows
+```
+
+Both JSON results must say `verdict=PASS`, `official_master_written=false`
+and `master_lock_acquired=false`. This is a software qualification on isolated
+fixtures; it is not permission to process, consolidate or certify real MASTER
+Parquet files.
+
 ## 5. Recover after interruption
 
 Use the same plan, workspace, fencing token and transaction timestamp that were

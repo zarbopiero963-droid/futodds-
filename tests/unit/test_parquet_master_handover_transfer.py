@@ -18,6 +18,7 @@ def test_complete_isolated_transfer_simulation(tmp_path: Path):
     ledger = ConsumedNonceLedger(tmp_path / "ledger.json")
     ev = run_isolated_transfer_simulation(store, tmp_path / "work", ledger=ledger)
     assert ev["all_passed"] is True
+    assert ev["steps"]["handover_issued"]["successor_run_id"]
     assert ev["official_codex_written"] is False
     assert ev["steps"]["full_reconciliation"]["lost_certified"] == []
     assert ev["steps"]["reuse_prevented"]["same_run_id_refused"] is True
