@@ -190,3 +190,182 @@ def build_dry_run_plan(
     }
     body["plan_sha256"] = sha256_json(body)
     return body
+
+
+JOURNAL_GENESIS = "0" * 64
+APPLY_REQUIRED_FLAGS = (
+    "explicit_authorization",
+    "authorised_vps",
+    "pr16_approved",
+    "valid_lock",
+)
+
+
+def validate_plan(
+    plan: Mapping[str, Any],
+    *,
+    current_preconditions: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Independently re-hash a plan and optionally compare live preconditions.
+
+    This function is read-only.  A PASS means only that the plan is internally
+    consistent and still matches the supplied snapshot; it never grants write
+    authority.
+    """
+    errors: list[str] = []
+    if plan.get("schema") != PLAN_SCHEMA:
+        errors.append("unsupported-plan-schema")
+    if plan.get("mode") != "dry-run" or plan.get("official_writes") is not False:
+        errors.append("plan-is-not-no-write-dry-run")
+    if plan.get("apply_enabled") is not False:
+        errors.append("dry-run-apply-enabled")
+    unsigned = dict(plan)
+    claimed_plan_hash = unsigned.pop("plan_sha256", None)
+    if claimed_plan_hash != sha256_json(unsigned):
+        errors.append("plan-hash-mismatch")
+    preconditions = plan.get("preconditions")
+    if not isinstance(preconditions, Mapping):
+        errors.append("preconditions-not-object")
+    else:
+        if plan.get("precondition_hash") != sha256_json(preconditions):
+            errors.append("precondition-hash-mismatch")
+        if current_preconditions is not None:
+            current_hash = sha256_json(dict(current_preconditions))
+            if current_hash != plan.get("precondition_hash"):
+                errors.append("current-preconditions-changed")
+    if plan.get("verdict") != "PASS" or plan.get("errors"):
+        errors.append("source-plan-not-pass")
+    return {
+        "schema": "FUTODDS_MASTER_CONSOLIDATION_PLAN_VALIDATION_V1",
+        "verdict": "PASS" if not errors else "BLOCKED",
+        "errors": sorted(set(errors)),
+        "plan_sha256": claimed_plan_hash,
+        "precondition_hash": plan.get("precondition_hash"),
+        "official_writes": False,
+    }
+
+
+def authorize_apply(
+    plan: Mapping[str, Any],
+    *,
+    current_preconditions: Mapping[str, Any],
+    explicit_authorization: bool = False,
+    authorised_vps: bool = False,
+    pr16_approved: bool = False,
+    valid_lock: bool = False,
+    fencing_token: int | None = None,
+) -> dict[str, Any]:
+    """Evaluate apply gates without performing apply or touching a lock."""
+    validation = validate_plan(plan, current_preconditions=current_preconditions)
+    flags = {
+        "explicit_authorization": explicit_authorization,
+        "authorised_vps": authorised_vps,
+        "pr16_approved": pr16_approved,
+        "valid_lock": valid_lock,
+    }
+    errors = list(validation["errors"])
+    errors.extend(f"missing-apply-gate:{name}" for name in APPLY_REQUIRED_FLAGS if flags[name] is not True)
+    if not isinstance(fencing_token, int) or fencing_token <= 0:
+        errors.append("missing-or-invalid-fencing-token")
+    return {
+        "schema": "FUTODDS_MASTER_CONSOLIDATION_APPLY_AUTH_V1",
+        "verdict": "PASS" if not errors else "BLOCKED",
+        "errors": sorted(set(errors)),
+        "plan_sha256": plan.get("plan_sha256"),
+        "precondition_hash": plan.get("precondition_hash"),
+        "fencing_token": fencing_token,
+        "gates": flags,
+        "apply_performed": False,
+    }
+
+
+class AppendOnlyJournal:
+    """In-memory hash-chain journal used by isolated executors and tests.
+
+    Persistence backends must use create-only append semantics.  This class
+    rejects mutation, reordering and conflicting retries before any backend is
+    called.
+    """
+
+    def __init__(self, entries: Sequence[Mapping[str, Any]] | None = None) -> None:
+        self._entries: list[dict[str, Any]] = []
+        for entry in entries or ():
+            self._append_existing(dict(entry))
+
+    @property
+    def entries(self) -> tuple[dict[str, Any], ...]:
+        return tuple(dict(entry) for entry in self._entries)
+
+    @property
+    def tail_hash(self) -> str:
+        return self._entries[-1]["entry_hash"] if self._entries else JOURNAL_GENESIS
+
+    def _append_existing(self, entry: dict[str, Any]) -> None:
+        expected_sequence = len(self._entries) + 1
+        if entry.get("sequence") != expected_sequence:
+            raise ConsolidationPlanError("journal sequence gap or reorder")
+        if entry.get("previous_hash") != self.tail_hash:
+            raise ConsolidationPlanError("journal previous_hash mismatch")
+        unsigned = dict(entry)
+        claimed = unsigned.pop("entry_hash", None)
+        if claimed != sha256_json(unsigned):
+            raise ConsolidationPlanError("journal entry hash mismatch")
+        self._entries.append(entry)
+
+    def append(
+        self,
+        *,
+        event_id: str,
+        event_type: str,
+        payload: Mapping[str, Any],
+        timestamp_utc: str,
+        plan_sha256: str,
+        precondition_hash: str,
+        fencing_token: int,
+    ) -> dict[str, Any]:
+        _utc(timestamp_utc, "journal.timestamp_utc")
+        if not event_id or not event_type:
+            raise ConsolidationPlanError("journal event id/type is empty")
+        if not SHA256_RE.fullmatch(str(plan_sha256)) or not SHA256_RE.fullmatch(str(precondition_hash)):
+            raise ConsolidationPlanError("journal plan/precondition hash is invalid")
+        if not isinstance(fencing_token, int) or fencing_token <= 0:
+            raise ConsolidationPlanError("journal fencing token is invalid")
+        for existing in self._entries:
+            if existing["event_id"] == event_id:
+                candidate = dict(existing)
+                candidate.pop("sequence")
+                candidate.pop("previous_hash")
+                candidate.pop("entry_hash")
+                desired = {
+                    "event_id": event_id,
+                    "event_type": event_type,
+                    "timestamp_utc": timestamp_utc,
+                    "plan_sha256": plan_sha256,
+                    "precondition_hash": precondition_hash,
+                    "fencing_token": fencing_token,
+                    "payload": dict(payload),
+                }
+                if candidate != desired:
+                    raise ConsolidationPlanError("conflicting retry for existing journal event_id")
+                return dict(existing)
+        entry = {
+            "sequence": len(self._entries) + 1,
+            "event_id": event_id,
+            "event_type": event_type,
+            "timestamp_utc": timestamp_utc,
+            "plan_sha256": plan_sha256,
+            "precondition_hash": precondition_hash,
+            "fencing_token": fencing_token,
+            "previous_hash": self.tail_hash,
+            "payload": dict(payload),
+        }
+        entry["entry_hash"] = sha256_json(entry)
+        self._entries.append(entry)
+        return dict(entry)
+
+    def verify(self) -> dict[str, Any]:
+        try:
+            AppendOnlyJournal(self._entries)
+        except ConsolidationPlanError as exc:
+            return {"verdict": "FAIL", "error": str(exc), "entries": len(self._entries)}
+        return {"verdict": "PASS", "tail_hash": self.tail_hash, "entries": len(self._entries)}
