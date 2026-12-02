@@ -1,0 +1,51 @@
+name: FUTODDS Windows isolated qualification
+on:
+  push:
+    branches:
+      - dot/windows-isolated-qualification-20261202
+    paths:
+      - .github/workflows/futodds-windows-isolated.yml
+permissions:
+  contents: read
+jobs:
+  isolated-windows:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      STRICT_DATA: "0"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Confirm exact parent and isolate credentials
+        shell: pwsh
+        run: |
+          $base = git rev-parse HEAD^
+          if ($base -ne 'ab43ee419f5539f2d0e4f2164126ec0eb2c35619') { throw 'Wrong candidate' }
+          if ($env:RUNNER_OS -ne 'Windows') { throw 'This lane requires native Windows' }
+          Get-ChildItem Env: | Where-Object Name -Match '^(FUTODDS_|GOOGLE_|GDRIVE_|RCLONE_)' | ForEach-Object { Remove-Item ("Env:" + $_.Name) }
+          python -m pip install -r requirements.lock
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip install --no-build-isolation --no-deps -e .
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: PowerShell syntax offline
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD 'scripts/Invoke-FutoddsVpsIsolatedTrial.ps1'), [ref]$tokens, [ref]$errors) > $null
+          if ($errors.Count -ne 0) { $errors | Write-Error; exit 1 }
+      - name: Run isolated candidate contracts and interrupted-process recovery
+        shell: pwsh
+        run: |
+          Get-ChildItem Env: | Where-Object Name -Match '^(FUTODDS_|GOOGLE_|GDRIVE_|RCLONE_)' | ForEach-Object { Remove-Item ("Env:" + $_.Name) }
+          $env:FUTODDS_PYTHON = (Get-Command python).Source
+          python -m pytest -q -ra --tb=short tests/unit/test_autonomous_trial_checkpoint.py tests/unit/test_parquet_master.py tests/unit/test_parquet_master_authorized_startup.py tests/unit/test_parquet_master_autonomous.py tests/unit/test_parquet_master_consolidation.py tests/unit/test_parquet_master_handover_transfer.py tests/unit/test_parquet_master_immutability.py tests/unit/test_parquet_master_lock_cas.py --junitxml="$env:RUNNER_TEMP/qa.xml"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          [xml]$result = Get-Content "$env:RUNNER_TEMP/qa.xml" -Raw
+          if (@($result.SelectNodes('//skipped')).Count -ne 0 -or @($result.SelectNodes('//testcase')).Count -eq 0) { throw 'Selected tests must run without skips' }
