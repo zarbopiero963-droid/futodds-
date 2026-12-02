@@ -9,11 +9,13 @@ import pytest
 
 pytestmark = pytest.mark.real_data
 
+_SCIENCE_OUTPUTS = Path(os.environ.get("FUTODDS_SCIENCE_OUTPUTS", "/workspace/futodds/science_bench/outputs"))
+_PL9_OUTPUT = Path(os.environ.get("FUTODDS_PL9_OUTPUT", "/workspace/futodds/dw_build/output"))
 MANDATORY = {
-    "matches_prepared": Path("/workspace/futodds/science_bench/outputs/matches_prepared.parquet"),
-    "matches_compact": Path("/workspace/futodds/science_bench/outputs/matches_compact.parquet"),
-    "anomalies": Path("/workspace/futodds/dw_build/output/anomalies/csv_anomaly_reconciliation.parquet"),
-    "benchmark_v1": Path("/workspace/futodds/science_bench/outputs/benchmark_walkforward_v1.json"),
+    "matches_prepared": _SCIENCE_OUTPUTS / "matches_prepared.parquet",
+    "matches_compact": _SCIENCE_OUTPUTS / "matches_compact.parquet",
+    "anomalies": _PL9_OUTPUT / "anomalies" / "csv_anomaly_reconciliation.parquet",
+    "benchmark_v1": _SCIENCE_OUTPUTS / "benchmark_walkforward_v1.json",
 }
 
 # V2 artifacts (required once the laboratory has been executed).

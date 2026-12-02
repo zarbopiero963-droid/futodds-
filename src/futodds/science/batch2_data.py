@@ -16,10 +16,12 @@ import pytest
 STRICT_ENV = "FUTODDS_STRICT_DATA"
 CERT_ENV = "FUTODDS_CERT_MODE"
 
+_PL9_OUTPUT = Path(os.environ.get("FUTODDS_PL9_OUTPUT", "/workspace/futodds/dw_build/output"))
+_SCIENCE_OUTPUTS = Path(os.environ.get("FUTODDS_SCIENCE_OUTPUTS", "/workspace/futodds/science_bench/outputs"))
 MANDATORY_REAL_DATA_CANDIDATES = (
-    Path("/workspace/futodds/dw_build/output/dw/FEATURE_STORE"),
-    Path("/workspace/futodds/science_bench/outputs/matches_prepared.parquet"),
-    Path("/workspace/futodds/dw_build/output"),
+    _PL9_OUTPUT / "dw" / "FEATURE_STORE",
+    _SCIENCE_OUTPUTS / "matches_prepared.parquet",
+    _PL9_OUTPUT,
 )
 
 

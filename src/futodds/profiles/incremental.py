@@ -619,12 +619,19 @@ def build_prematch_profiles(
     output_dir: str | Path,
     *,
     batch_matches: int = 2000,
+    write_matches_prepared: bool = True,
 ) -> dict[str, Any]:
     """Load the compact extract, build leak-free profiles, stream-write ZSTD parquets."""
     compact_parquet = Path(compact_parquet)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    df = pd.read_parquet(compact_parquet)
+    profile_columns = [
+        "kickoff", "home", "away", "status", "is_tbc", "source_member",
+        "source_row_num", "home_goals", "away_goals", "ht_home_goals",
+        "ht_away_goals", "corners_home", "corners_away", "competition",
+        "country", "season",
+    ]
+    df = pd.read_parquet(compact_parquet, columns=profile_columns)
     prepared = prepare_match_frame(df)
     report = filter_report_from_frame(prepared)
 
@@ -632,7 +639,8 @@ def build_prematch_profiles(
     team_path = output_dir / "team_profiles_prematch.parquet"
     league_path = output_dir / "league_profiles_prematch.parquet"
     report_path = output_dir / "profile_filter_report.json"
-    _write_parquet(prepared, matches_path)
+    if write_matches_prepared:
+        _write_parquet(prepared, matches_path)
 
     teams: dict[str, TeamHistory] = defaultdict(TeamHistory)
     leagues: dict[str, LeagueHistory] = defaultdict(LeagueHistory)
@@ -713,7 +721,7 @@ def build_prematch_profiles(
         league_writer.close()
 
     report["artifacts"] = {
-        "matches_prepared": str(matches_path),
+        "matches_prepared": str(matches_path) if write_matches_prepared else None,
         "team_profiles_prematch": str(team_path),
         "league_profiles_prematch": str(league_path),
         "team_rows": int(team_rows),
