@@ -18,6 +18,7 @@ REQUIRED_ARTIFACT_FIELDS = (
     "logical_name", "physical_name", "drive_file_id", "drive_url",
     "logical_path", "size_bytes", "sha256", "rows", "schema_version",
     "schema", "layout", "semantics", "provenance", "role", "dependencies", "verification_status",
+    "verification_evidence",
 )
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 RUN_ID_RE = re.compile(r"^successor:[a-zA-Z0-9._-]+:[0-9a-f-]{36}$")
@@ -109,6 +110,26 @@ def _artifact_errors(artifact: Mapping[str, Any], day: str) -> list[str]:
         errors.append(f"{day}:{logical}:invalid:rows")
     if artifact.get("verification_status") != "VERIFIED":
         errors.append(f"{day}:{logical}:not-verified")
+    evidence = artifact.get("verification_evidence")
+    if not isinstance(evidence, Mapping):
+        errors.append(f"{day}:{logical}:invalid:verification_evidence")
+    else:
+        if evidence.get("reference_reachable") is not True:
+            errors.append(f"{day}:{logical}:reference-unreachable")
+        if evidence.get("remote_readback") is not True:
+            errors.append(f"{day}:{logical}:remote-readback-not-verified")
+        if evidence.get("sha256_verified") != digest:
+            errors.append(f"{day}:{logical}:verified-sha256-mismatch")
+        if evidence.get("size_bytes_verified") != size_bytes:
+            errors.append(f"{day}:{logical}:verified-size-mismatch")
+        if evidence.get("rows_verified") != rows:
+            errors.append(f"{day}:{logical}:verified-rows-mismatch")
+        if not isinstance(evidence.get("method"), str) or not evidence.get("method"):
+            errors.append(f"{day}:{logical}:verification-method-missing")
+        try:
+            _utc(evidence.get("verified_at_utc"), "verification_evidence.verified_at_utc")
+        except ConsolidationPlanError as exc:
+            errors.append(f"{day}:{logical}:{exc}")
     if not isinstance(artifact.get("schema"), Mapping) or not artifact.get("schema"):
         errors.append(f"{day}:{logical}:invalid:schema")
     dependencies = artifact.get("dependencies")
@@ -195,6 +216,17 @@ def build_dry_run_plan(
         for artifact in ordered:
             errors.extend(_artifact_errors(artifact, day))
             logical = str(artifact.get("logical_name"))
+            evidence = artifact.get("verification_evidence")
+            if isinstance(evidence, Mapping):
+                try:
+                    verified_at = _utc(
+                        evidence.get("verified_at_utc"),
+                        "verification_evidence.verified_at_utc",
+                    )
+                    if abs((verified_at - as_of).total_seconds()) > clock_skew_tolerance_seconds:
+                        errors.append(f"clock-skew:{day}:{logical}:verification_evidence")
+                except ConsolidationPlanError:
+                    pass  # _artifact_errors emits the precise timestamp error.
             if logical in seen:
                 errors.append(f"{day}:duplicate-logical-name:{logical}")
             seen.add(logical)
@@ -318,6 +350,19 @@ def _plan_semantic_errors(plan: Mapping[str, Any]) -> list[str]:
                 continue
             errors.extend(_artifact_errors(artifact, day_name))
             logical = str(artifact.get("logical_name"))
+            evidence = artifact.get("verification_evidence")
+            if isinstance(evidence, Mapping) and as_of is not None:
+                try:
+                    verified_at = _utc(
+                        evidence.get("verified_at_utc"),
+                        "verification_evidence.verified_at_utc",
+                    )
+                    if abs((verified_at - as_of).total_seconds()) > tolerance:
+                        errors.append(
+                            f"clock-skew:{day_name}:{logical}:verification_evidence"
+                        )
+                except ConsolidationPlanError:
+                    pass  # _artifact_errors emits the precise timestamp error.
             if logical in names:
                 errors.append(f"{day_name}:duplicate-logical-name:{logical}")
             names.add(logical)

@@ -46,6 +46,15 @@ def artifact(day, n):
         "role": "official-product",
         "dependencies": [],
         "verification_status": "VERIFIED",
+        "verification_evidence": {
+            "reference_reachable": True,
+            "remote_readback": True,
+            "sha256_verified": f"{n:064x}",
+            "size_bytes_verified": 100 + n,
+            "rows_verified": 10 + n,
+            "verified_at_utc": NOW,
+            "method": "isolated-fixture-independent-readback",
+        },
     }
 
 
@@ -151,6 +160,44 @@ def test_decimal_scale_cannot_exceed_precision():
     plan = build_dry_run_plan(data, as_of_utc=NOW)
     assert plan["verdict"] == "BLOCKED"
     assert any("missing-decimal-precision" in error for error in plan["errors"])
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "expected_error"),
+    [
+        ("reference_reachable", False, "reference-unreachable"),
+        ("remote_readback", False, "remote-readback-not-verified"),
+        ("sha256_verified", "f" * 64, "verified-sha256-mismatch"),
+        ("size_bytes_verified", 999, "verified-size-mismatch"),
+        ("rows_verified", 999, "verified-rows-mismatch"),
+        ("verified_at_utc", "not-utc", "verification_evidence.verified_at_utc"),
+        ("method", "", "verification-method-missing"),
+    ],
+)
+def test_declared_verified_requires_matching_readback_evidence(
+    field, value, expected_error
+):
+    data = snapshot()
+    evidence = data["days"]["2025-09-16"]["artifacts"][0][
+        "verification_evidence"
+    ]
+    evidence[field] = value
+    plan = build_dry_run_plan(data, as_of_utc=NOW)
+    assert plan["verdict"] == "BLOCKED"
+    assert any(expected_error in error for error in plan["errors"])
+
+
+def test_stale_readback_evidence_is_clock_skew_blocked():
+    data = snapshot()
+    data["days"]["2025-09-16"]["artifacts"][0]["verification_evidence"][
+        "verified_at_utc"
+    ] = "2026-11-30T00:00:00Z"
+    plan = build_dry_run_plan(data, as_of_utc=NOW)
+    assert plan["verdict"] == "BLOCKED"
+    assert (
+        "clock-skew:2025-09-16:product-01:verification_evidence"
+        in plan["errors"]
+    )
 
 
 def test_clock_skew_is_fail_closed():
@@ -334,6 +381,7 @@ def test_manifest_and_artifact_commits_are_deterministic_and_self_contained():
         "drive_file_id", "drive_url", "logical_path", "size_bytes", "sha256",
         "rows", "schema_version", "schema", "layout", "semantics",
         "provenance", "role", "dependencies", "verification_status",
+        "verification_evidence",
     ):
         assert field in artifact
 

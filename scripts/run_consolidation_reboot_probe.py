@@ -46,6 +46,15 @@ def _artifact(day: str, number: int) -> dict[str, Any]:
         "role": "isolated-test-product",
         "dependencies": [],
         "verification_status": "VERIFIED",
+        "verification_evidence": {
+            "reference_reachable": True,
+            "remote_readback": True,
+            "sha256_verified": f"{number:064x}",
+            "size_bytes_verified": 100 + number,
+            "rows_verified": 10 + number,
+            "verified_at_utc": NOW,
+            "method": "generated-isolated-reboot-probe-readback",
+        },
     }
 
 
