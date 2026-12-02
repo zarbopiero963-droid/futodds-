@@ -74,6 +74,14 @@ temporary/local isolated backends. It runs the three-consecutive-day fixture,
 forced termination/recovery and Handover V2 validation. It cannot apply a
 migration or acquire the official lock.
 
+During `PreReboot` it also leaves a deterministic consolidation transaction in
+`STAGED` state inside an explicitly isolated persistent workspace. The reboot
+marker binds the transaction descriptor with SHA-256. During `PostReboot` the
+wrapper must reopen that same workspace, verify the descriptor hash, recover
+the persisted stage and commit it atomically. It then verifies exactly three
+manifests and 18 artifact commits. Creating a fresh transaction after reboot is
+not accepted as cross-reboot evidence.
+
 ```powershell
 .\scripts\Invoke-FutoddsWindowsQualification.ps1 -Phase PreReboot `
   -ExpectedGitSha '<APPROVED_PR16_FULL_SHA>' `

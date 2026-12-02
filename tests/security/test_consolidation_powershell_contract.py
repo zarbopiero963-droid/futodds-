@@ -48,3 +48,14 @@ def test_runbook_documents_validate_apply_recover_and_rollback() -> None:
         assert f"-Action {action}" in runbook
     assert "File presence alone is never PASS" in runbook
     assert "Do not mark the Windows gate PASS" in runbook
+
+
+def test_windows_qualification_persists_a_hash_bound_transaction_across_reboot() -> None:
+    repository = Path(__file__).resolve().parents[2]
+    wrapper = (
+        repository / "scripts" / "Invoke-FutoddsWindowsQualification.ps1"
+    ).read_text(encoding="utf-8")
+    assert "run_consolidation_reboot_probe.py', 'prepare'" in wrapper
+    assert "run_consolidation_reboot_probe.py', 'verify'" in wrapper
+    assert "reboot_probe_descriptor_sha256" in wrapper
+    assert "Get-FileHash -Algorithm SHA256" in wrapper

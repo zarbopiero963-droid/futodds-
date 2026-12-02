@@ -16,6 +16,8 @@ $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $EvidenceDirectory = [System.IO.Path]::GetFullPath($EvidenceDirectory)
 $Marker = Join-Path $EvidenceDirectory 'pre-reboot.json'
 $Result = Join-Path $EvidenceDirectory ("qualification-{0}.json" -f $Phase.ToLowerInvariant())
+$RebootProbeDirectory = Join-Path $EvidenceDirectory 'reboot-probe-workspace'
+$RebootProbeDescriptor = Join-Path $EvidenceDirectory 'reboot-probe.json'
 
 New-Item -ItemType Directory -Force -Path $EvidenceDirectory | Out-Null
 Set-Location $RepoRoot
@@ -52,10 +54,18 @@ if ($Phase -eq 'PreReboot') {
     if (-not $Handover.successor_run_id) { throw 'Handover V2 successor_run_id is empty' }
     $Checks['handover_v2_successor_run_id'] = 'PASS'
 
+    Invoke-Native @('scripts/run_consolidation_reboot_probe.py', 'prepare',
+        '--workspace', $RebootProbeDirectory,
+        '--descriptor', $RebootProbeDescriptor,
+        '--report', (Join-Path $EvidenceDirectory 'reboot-probe-prepare.json'))
+    $ProbeHash = (Get-FileHash -Algorithm SHA256 $RebootProbeDescriptor).Hash.ToLowerInvariant()
+    $Checks['persistent_transaction_staged_for_reboot'] = 'PASS'
+
     [ordered]@{
         schema = 'FUTODDS_WINDOWS_QUALIFICATION_REBOOT_MARKER_V1'
         git_sha = $ActualGitSha
         created_at_utc = [DateTime]::UtcNow.ToString('o')
+        reboot_probe_descriptor_sha256 = $ProbeHash
         official_master_written = $false
     } | ConvertTo-Json | Set-Content -Path $Marker -Encoding utf8NoBOM
 } else {
@@ -64,6 +74,18 @@ if ($Phase -eq 'PreReboot') {
     if ($Before.git_sha -ne $ActualGitSha -or $Before.official_master_written -ne $false) {
         throw 'Pre-reboot marker does not match the isolated qualification contract'
     }
+    if (-not (Test-Path $RebootProbeDescriptor -PathType Leaf)) {
+        throw 'Missing persistent reboot probe descriptor'
+    }
+    $ProbeHash = (Get-FileHash -Algorithm SHA256 $RebootProbeDescriptor).Hash.ToLowerInvariant()
+    if ($ProbeHash -ne $Before.reboot_probe_descriptor_sha256) {
+        throw 'Persistent reboot probe descriptor hash mismatch'
+    }
+    Invoke-Native @('scripts/run_consolidation_reboot_probe.py', 'verify',
+        '--workspace', $RebootProbeDirectory,
+        '--descriptor', $RebootProbeDescriptor,
+        '--report', (Join-Path $EvidenceDirectory 'reboot-probe-verify.json'))
+    $Checks['persistent_transaction_recovered_after_reboot'] = 'PASS'
     Invoke-Native @('-m', 'pytest', '-q',
         'tests/unit/test_parquet_master_authorized_startup.py::test_same_successor_resumes_without_reusing_nonce',
         'tests/unit/test_parquet_master_authorized_startup.py::test_watchdog_restarts_killed_production_cli_and_recovers_checkpoint')
