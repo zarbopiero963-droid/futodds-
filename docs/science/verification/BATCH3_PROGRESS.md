@@ -2,9 +2,9 @@
 
 Catalog: **467 IMPLEMENTED / 0 CATALOGUED / 44 UNRESOLVED** (target 467/511 IMPLEMENTED; the 44 UNRESOLVED stay unresolved).
 
-Batch 3 slots applied: 194 (sub-batches 3A, 3B, 3C, 3D); VERIFIED_INDEPENDENT 144, SPEC_DOCUMENTED 50, REAL_DATA_TESTED 43, LIVE_ONLY 56. scientifically_validated_oos = 0.
+Batch 3 slots applied: 194 (sub-batches 3A, 3B, 3C, 3D); VERIFIED_INDEPENDENT 147, SPEC_DOCUMENTED 47, REAL_DATA_TESTED 43, LIVE_ONLY 56. scientifically_validated_oos = 0.
 
-Math-equivalence state over all 511 slots: SPEC_DOCUMENTED 201, UNRESOLVED 44, VERIFIED_INDEPENDENT 266.
+Math-equivalence state over all 511 slots: SPEC_DOCUMENTED 198, UNRESOLVED 44, VERIFIED_INDEPENDENT 269.
 
 Policy: OpenRouter lab cards are theory input only; no AI formula adopted automatically; multi-AI agreement is not proof. IMPLEMENTED ≠ TRAINED ≠ CALIBRATED ≠ SCIENTIFICALLY_VALIDATED. LIVE_ONLY slots are pure mathematics and are never imported by PRE-MATCH code (tests/science/test_batch3_registry.py).
 
@@ -81,13 +81,13 @@ Policy: OpenRouter lab cards are theory input only; no AI formula adopted automa
 | OP10 | 3B | `futodds.science.odds_pricing_b3::cross_market_consistency` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | OP11 | 3B | `futodds.science.odds_pricing_b3::market_implied_correlation` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | OP12 | 3B | `futodds.science.odds_pricing_b3::fair_odds_uncertainty` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| SP01 | 3B | `futodds.science.stat_physics::hurst_rescaled_range` | STANDARD_SCIENTIFIC | SPEC_DOCUMENTED | NO | PRE_MATCH |
+| SP01 | 3B | `futodds.science.stat_physics::hurst_rescaled_range` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | SP02 | 3B | `futodds.science.stat_physics::linear_system_stability` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| SP03 | 3B | `futodds.science.stat_physics::bocpd_poisson` | STANDARD_SCIENTIFIC | SPEC_DOCUMENTED | NO | PRE_MATCH |
+| SP03 | 3B | `futodds.science.stat_physics::bocpd_poisson` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | SP04 | 3B | `futodds.science.stat_physics::rolling_outcome_entropy` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | SP05 | 3B | `futodds.science.stat_physics::boltzmann_distribution` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | SP06 | 3B | `futodds.science.stat_physics::pagerank` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
-| SP07 | 3B | `futodds.science.stat_physics::detrended_fluctuation_analysis` | STANDARD_SCIENTIFIC | SPEC_DOCUMENTED | NO | PRE_MATCH |
+| SP07 | 3B | `futodds.science.stat_physics::detrended_fluctuation_analysis` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | SP08 | 3B | `futodds.science.stat_physics::brownian_goal_difference` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | SP09 | 3B | `futodds.science.stat_physics::ou_ar1_fit` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | SP10 | 3B | `futodds.science.stat_physics::haar_wavelet_decomposition` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |

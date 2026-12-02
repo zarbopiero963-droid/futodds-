@@ -14,7 +14,7 @@ import math
 import mpmath
 import numpy as np
 import pytest
-from scipy import integrate, linalg, optimize, special, stats
+from scipy import integrate, linalg, optimize, signal, special, stats
 from scipy.spatial.distance import jensenshannon, mahalanobis
 
 from futodds.science import analytics_engines as an
@@ -307,6 +307,32 @@ def _op12():
 
 
 # ---------------------------------------------------------------- SP
+@check("SP01")
+def _sp01():
+    x = np.random.default_rng(20261202).normal(size=512)
+    result = sp.hurst_rescaled_range(x, min_window=8)
+    sizes, rs_values = [], []
+    size = 8
+    while size <= x.size // 2:
+        segment_values = []
+        for start in range(0, x.size - size + 1, size):
+            segment = x[start:start + size]
+            scale = np.std(segment, ddof=0)
+            if scale > 0:
+                profile = np.cumsum(segment - np.mean(segment))
+                segment_values.append(np.ptp(profile) / scale)
+        if segment_values:
+            sizes.append(size)
+            rs_values.append(np.mean(segment_values))
+        size *= 2
+    sizes = np.asarray(sizes)
+    rs_values = np.asarray(rs_values)
+    slope = stats.linregress(np.log(sizes), np.log(rs_values)).slope
+    np.testing.assert_array_equal(result["window_sizes"], sizes)
+    np.testing.assert_allclose(result["rs"], rs_values, rtol=1e-12, atol=1e-12)
+    assert result["hurst"] == pytest.approx(slope, rel=1e-12, abs=1e-12)
+
+
 @check("SP02")
 def _sp02():
     A = np.array([[0.5, 0.4, 0.0], [-0.3, 0.6, 0.1], [0.0, 0.2, 0.9]])
@@ -316,6 +342,33 @@ def _sp02():
     assert r["stable"] == bool(np.max(np.abs(ev)) < 1)
     rc = sp.linear_system_stability(A - np.eye(3), discrete=False)
     assert rc["max_real_part"] == pytest.approx(np.max(linalg.eigvals(A - np.eye(3)).real), abs=1e-12)
+
+
+@check("SP03")
+def _sp03():
+    counts = np.array([0, 1, 0, 2, 1, 5, 6, 4], dtype=int)
+    hazard, a0, b0 = 0.08, 1.3, 0.7
+    result = sp.bocpd_poisson(counts, hazard=hazard, a0=a0, b0=b0)
+    posterior = np.array([1.0])
+    alpha = np.array([a0])
+    beta = np.array([b0])
+    rows = [np.pad(posterior, (0, counts.size))]
+    changepoint = []
+    for value in counts:
+        predictive = stats.nbinom.pmf(value, alpha, beta / (beta + 1.0))
+        next_posterior = np.empty(posterior.size + 1)
+        next_posterior[0] = np.sum(posterior * predictive * hazard)
+        next_posterior[1:] = posterior * predictive * (1.0 - hazard)
+        next_posterior /= next_posterior.sum()
+        changepoint.append(next_posterior[0])
+        rows.append(np.pad(next_posterior, (0, counts.size - next_posterior.size + 1)))
+        alpha = np.r_[a0, alpha + value]
+        beta = np.r_[b0, beta + 1.0]
+        posterior = next_posterior
+    reference = np.vstack(rows)
+    np.testing.assert_allclose(result["run_length_posterior"], reference, rtol=1e-12, atol=1e-12)
+    np.testing.assert_allclose(result["p_changepoint"], changepoint, rtol=1e-12, atol=1e-12)
+    np.testing.assert_array_equal(result["map_run_length"], np.argmax(reference, axis=1))
 
 
 @check("SP04")
@@ -353,6 +406,24 @@ def _sp06():
     vals, vecs = linalg.eig(G.T)
     v = np.real(vecs[:, np.argmax(np.real(vals))])
     np.testing.assert_allclose(sp.pagerank(W), v / v.sum(), atol=1e-10)
+
+
+@check("SP07")
+def _sp07():
+    x = np.random.default_rng(707).normal(size=512)
+    scales = np.array([8, 16, 32, 64])
+    result = sp.detrended_fluctuation_analysis(x, scales=scales)
+    profile = np.cumsum(x - np.mean(x))
+    fluctuations = []
+    for scale in scales:
+        windows = profile[: (profile.size // scale) * scale].reshape(-1, scale)
+        residuals = signal.detrend(windows, axis=1, type="linear")
+        fluctuations.append(np.sqrt(np.mean(residuals**2)))
+    fluctuations = np.asarray(fluctuations)
+    alpha = stats.linregress(np.log(scales), np.log(fluctuations)).slope
+    np.testing.assert_array_equal(result["scales"], scales)
+    np.testing.assert_allclose(result["fluctuation"], fluctuations, rtol=1e-12, atol=1e-12)
+    assert result["alpha"] == pytest.approx(alpha, rel=1e-12, abs=1e-12)
 
 
 @check("SP08")
