@@ -12,12 +12,14 @@ import os
 from pathlib import Path
 
 import pandas as pd
+import pyarrow.parquet as pq
 import pytest
 
 from futodds.benchmark.certification import require_all_mandatory, require_dataset
 from futodds.benchmark.precertification import (
     build_precertification_report,
     future_perturbation_test,
+    UNPROVEN_TIMESTAMP_COLUMN_PREFIXES,
 )
 from futodds.identity import forbid_cross_namespace_join, IdentityError
 
@@ -43,14 +45,30 @@ def test_mandatory_datasets_fail_closed_when_absent():
 def test_feature_timestamps_and_collisions_and_perturbation():
     outputs = _outputs()
     require_all_mandatory(mode=_force_full(), outputs_dir=outputs)
-    matches = pd.read_parquet(outputs / "matches_prepared.parquet")
+    prepared_path = outputs / "matches_prepared.parquet"
+    available = pq.ParquetFile(prepared_path).schema_arrow.names
+    timing_and_collision = [
+        "kickoff", "row_id", "match_key", "is_primary", "is_history_eligible", "is_eval_eligible",
+    ]
+    source_timestamp_families = [
+        col for col in available
+        if any(col.startswith(p) or col == p.rstrip("_") for p in UNPROVEN_TIMESTAMP_COLUMN_PREFIXES)
+    ]
+    matches = pd.read_parquet(prepared_path, columns=timing_and_collision + source_timestamp_families)
     id_path = outputs / "id_betfair_namespace.parquet"
     id_frame = pd.read_parquet(id_path) if id_path.is_file() else None
     bench = json.loads((outputs / "benchmark_walkforward_v1.json").read_text(encoding="utf-8"))
     # OOS n comes from market tables; row ids may not be stored. We still
     # assert that eval eligibility is primary-only on the prepared frame.
     # Real-data perturbation on a chronological slice (fast, still real rows).
-    compact = pd.read_parquet(outputs / "matches_compact.parquet")
+    # Same columns consumed by incremental profile construction; keep the
+    # whole calendar for the chronological slice and all target fields.
+    compact = pd.read_parquet(outputs / "matches_compact.parquet", columns=[
+        "kickoff", "home", "away", "status", "is_tbc", "source_member",
+        "source_row_num", "home_goals", "away_goals", "ht_home_goals",
+        "ht_away_goals", "corners_home", "corners_away", "competition",
+        "country", "season",
+    ])
     compact = compact.sort_values(["kickoff", "home", "away"]).reset_index(drop=True)
     # Take a mid-season slice of 80 real rows.
     start = min(4000, max(0, len(compact) - 120))

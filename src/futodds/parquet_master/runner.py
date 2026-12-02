@@ -12,6 +12,7 @@ import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from datetime import date, timedelta
 from typing import Any, Callable
 
 from futodds.parquet_master.checkpoint import (
@@ -25,6 +26,7 @@ from futodds.parquet_master.config import (
     CODEX_LOSSLESS_FOLDER_ID,
     CODEX_RESERVED_FOLDER_IDS,
     CROSS_FILE_GATE,
+    DRIVE_RESTORE_GATE,
     EXPLICIT_RECERTIFY_FILES,
     ORIGINAL_PARQUET_FOLDER_ID,
     RESERVED_CHECKPOINT_NAME,
@@ -46,6 +48,7 @@ from futodds.parquet_master.startup import (
 )
 from futodds.parquet_master.gates import run_cross_file_gate
 from futodds.parquet_master.lock import MasterLock
+from futodds.parquet_master.hashutil import sha256_file
 from futodds.parquet_master.process import process_one
 from futodds.parquet_master.promote import match_snapshot_paths
 from futodds.parquet_master.workers import AdaptiveWorkerPool, file_sizes_from_paths
@@ -74,6 +77,7 @@ def attach_cross_file_gate(
         return result
     gate = run_cross_file_gate(
         Path(previous["source_path"]),
+        previous["verified_match_paths"] if "verified_match_paths" in previous else
         match_snapshot_paths(previous["work_dir"], previous["source_file"]),
         Path(result["source_path"]),
         match_snapshot_paths(result["work_dir"], result["source_file"]),
@@ -289,6 +293,53 @@ class ArchiveRunner:
         )
         return result
 
+
+    def _restore_isolated_predecessor(
+        self, first_name: str, originals: list[RemoteObject]
+    ) -> dict[str, Any] | None:
+        """Rehydrate a committed predecessor instead of mislabeling a resume as day one."""
+        first_date = date.fromisoformat(Path(first_name).stem)
+        predecessor = f"{(first_date - timedelta(days=1)).isoformat()}.parquet"
+        entries = [
+            entry for entry in self.checkpoint.data.get("committed", [])
+            if not entry.get("preserved") and entry.get("status") == "MASTER_PASS"
+        ]
+        if not entries:
+            return None
+        matched = [entry for entry in entries if entry.get("source_file") == predecessor]
+        if len(matched) != 1:
+            raise DriveError(f"cannot resume {first_name}: no unique certified predecessor {predecessor}")
+        entry = matched[0]
+        if entry.get(DRIVE_RESTORE_GATE) is not True:
+            raise DriveError(f"cannot resume {first_name}: predecessor had no restore PASS")
+        actual = [obj for obj in originals if obj.name == predecessor]
+        if len(actual) != 1:
+            raise DriveError(f"cannot resume {first_name}: original {predecessor} is not unambiguous")
+        restored = self.restore_dir / "_predecessor" / Path(predecessor).stem
+        restored.mkdir(parents=True, exist_ok=True)
+        source = self.cfg.store.download(actual[0].file_id, restored / predecessor)
+        if sha256_file(source) != entry.get("source_sha256"):
+            raise DriveError(f"cannot resume {first_name}: predecessor source SHA-256 mismatch")
+        items = (entry.get("drive_restore") or {}).get("products") or []
+        products = [item for item in items if str(item.get("logical_name", "")).startswith("match_snapshots__")]
+        if not products or len({item.get("logical_name") for item in products}) != len(products):
+            raise DriveError(f"cannot resume {first_name}: predecessor snapshots absent or duplicated")
+        paths = []
+        for item in sorted(products, key=lambda x: x["logical_name"]):
+            name = item["logical_name"]
+            digest = item.get("local_sha256")
+            if (
+                Path(name).name != name or not name.endswith(".parquet")
+                or not item.get("file_id") or not digest
+                or item.get("remote_sha256") != digest or item.get(DRIVE_RESTORE_GATE) is not True
+            ):
+                raise DriveError(f"cannot resume {first_name}: predecessor receipt invalid")
+            target = self.cfg.store.download(item["file_id"], restored / name)
+            if target.stat().st_size != item.get("bytes") or sha256_file(target) != digest:
+                raise DriveError(f"cannot resume {first_name}: predecessor product SHA-256 mismatch")
+            paths.append(target)
+        return dict(source_file=predecessor, source_path=source, verified_match_paths=paths)
+
     def run(self) -> dict[str, Any]:
         cfg = self.cfg
         if cfg.isolated_root_folder_id and cfg.isolated_root_folder_id in CODEX_RESERVED_FOLDER_IDS:
@@ -312,7 +363,8 @@ class ArchiveRunner:
             self.startup = None
         self._hydrate_checkpoint_from_drive()
         self._import_codex_if_needed()
-        originals = discover_originals(cfg.store, cfg.originals_folder_id)
+        all_originals = discover_originals(cfg.store, cfg.originals_folder_id)
+        originals = all_originals
         if cfg.selected_days:
             wanted = {day_name(d) for d in cfg.selected_days}
             originals = [o for o in originals if o.name in wanted]
@@ -352,10 +404,9 @@ class ArchiveRunner:
         committed: list[str] = []
         errors: list[dict[str, Any]] = []
         previous: dict[str, Any] | None = None
-        # If we already have isolated commits, use the last as predecessor.
-        # Cross-file for resume still needs products locally; otherwise treat as no local pred
-        # and require the day to be re-verified when products are on Drive (clean checkout).
         try:
+            if queue and cfg.mode == "isolated" and cfg.selected_days:
+                previous = self._restore_isolated_predecessor(queue[0].name, all_originals)
             with AdaptiveWorkerPool(
                 self.cfg.process_fn, requested=cfg.workers, work_dir=self.work_dir
             ) as _pool:

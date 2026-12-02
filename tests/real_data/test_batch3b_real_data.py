@@ -67,8 +67,14 @@ def test_similarity_anomaly_mi_on_real_rows(rows):  # AN03, AN06, AN07
 
 def test_calibration_slope_of_market_and_vendor(rows):  # AN08
     yb = (rows.y == 0).astype(int).to_numpy()
-    for col in ("mkt_h", "prob_home_win"):
-        p = np.clip(rows[col].to_numpy(dtype=float), 1e-4, 1 - 1e-4)
+    # Vendor 1X2 arrives in percentage points on PL-9/PL-10.
+    # Convert the complete triplet to unit probabilities before clipping.
+    vendor = rows[["prob_home_win", "prob_draw", "prob_away_win"]].to_numpy(dtype=float)
+    total = vendor.sum(axis=1)
+    assert np.all(np.isfinite(vendor)) and np.all(vendor >= 0)
+    assert np.all(total > 0) and np.allclose(total, 100.0, atol=0.11, rtol=0)
+    for p_home in (rows["mkt_h"].to_numpy(dtype=float), vendor[:, 0] / total):
+        p = np.clip(p_home, 1e-4, 1 - 1e-4)
         r = an.calibration_slope_intercept(p, yb)
         assert 0.5 < r["slope"] < 1.5 and r["se_slope"] > 0
 

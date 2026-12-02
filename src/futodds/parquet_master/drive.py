@@ -709,8 +709,6 @@ def _json_tmp_dir() -> Path:
     env = os.environ.get("FUTODDS_DRIVE_BRIDGE_DIR", "").strip()
     if env:
         d = Path(env) / "drive-json-tmp"
-    elif Path("/workspace").is_dir():
-        d = Path("/workspace") / "drive-json-tmp"
     else:
         d = Path(tempfile.gettempdir()) / "futodds-drive-json-tmp"
     d.mkdir(parents=True, exist_ok=True)
@@ -885,7 +883,7 @@ class GoogleDriveStore:
         return json.loads(self.read_text(file_id))
 
     def upload_json(self, payload: Any, name: str, folder_id: str | None = None) -> RemoteObject:
-        # Under FUTODDS_DRIVE_BRIDGE_DIR, /workspace when present, else the OS temp dir.
+        # Under FUTODDS_DRIVE_BRIDGE_DIR when configured, else the OS temp dir.
         tmp_dir = _json_tmp_dir()
         tmp = tmp_dir / f"{_safe_fs_name(name)}.{uuid.uuid4().hex}.json"
         try:

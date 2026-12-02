@@ -67,13 +67,22 @@ def test_certified_sample_and_canonical_ids_on_real_rows():
     _require(MANDATORY, label="inputs")
     import pandas as pd
     from futodds.identity.canonical_entities import make_league_id
-    from futodds.reconcile.certified_sample import prepare_certified_frame
+    import pyarrow.parquet as pq
+    from futodds.reconcile.certified_sample import (
+        IDENTITY_FIELDS, ODDS_PROB_FIELDS, prepare_certified_frame,
+    )
 
-    matches = pd.read_parquet(MANDATORY["matches_prepared"])
+    # Keep every real row and every field the classifier consumes. Loading
+    # hundreds of unrelated raw columns and expanding them into Python dicts
+    # exhausted memory on the full-width lossless PL-10 artifact.
+    p = MANDATORY["matches_prepared"]
+    available = set(pq.ParquetFile(p).schema_arrow.names)
+    required = ("kickoff", "home", "away", "is_tbc", "country", "competition",
+                "source_member", "source_row_num", "row_id", *IDENTITY_FIELDS)
+    columns = list(dict.fromkeys((*required, *(c for c in ODDS_PROB_FIELDS if c in available))))
+    matches = pd.read_parquet(p, columns=columns)
     anomalies = pd.read_parquet(MANDATORY["anomalies"])
-    # Use a one-month slice plus all collisions for speed, still real rows.
-    sample = matches
-    out, report = prepare_certified_frame(sample, anomalies=anomalies)
+    out, report = prepare_certified_frame(matches, anomalies=anomalies)
     assert report["rows_deleted"] == 0
     assert report["original_rows_retained"] == len(matches)
     assert report["rows_excluded_unresolved_or_conflict"] >= 0

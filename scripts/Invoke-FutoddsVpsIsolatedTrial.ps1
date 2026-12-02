@@ -16,6 +16,20 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+$ExpectedDays = @($Days.Split(',') | ForEach-Object { $_.Trim() })
+if ($ExpectedDays.Count -ne 3) { throw 'Exactly three consecutive originals are required' }
+for ($i = 0; $i -lt 3; $i++) {
+    if ($ExpectedDays[$i] -cnotmatch '^\d{4}-\d{2}-\d{2}\.parquet$') { throw 'Invalid original filename' }
+    $dateInName = [datetime]::ParseExact($ExpectedDays[$i].Substring(0,10), 'yyyy-MM-dd', [cultureinfo]::InvariantCulture)
+    if ($i -gt 0 -and $dateInName -ne $previousDate.AddDays(1)) { throw 'Days are not consecutive' }
+    $previousDate = $dateInName
+}
+$Days = $ExpectedDays -join ','
+if ($env:FUTODDS_ISOLATED_LOCAL_STORE) { throw 'Native VPS trial requires Drive, not a local test store' }
+function Get-FutoddsBootUtc {
+    $boot = (Get-CimInstance -ClassName Win32_OperatingSystem).LastBootUpTime
+    return $boot.ToUniversalTime().ToString('o')
+}
 $Python = if ($env:FUTODDS_PYTHON) { $env:FUTODDS_PYTHON } else { 'python' }
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Set-Location $RepoRoot
@@ -50,6 +64,7 @@ if ($Phase -eq 'RunTrial') {
         '--work-dir', $WorkDirectory,
         '--isolated-root-folder-id', $IsolatedRootFolderId,
         '--workers', '1',
+        '--isolated-lease-seconds', '180',
         '--max-files', '3',
         '--days', $Days
     )
@@ -58,8 +73,11 @@ if ($Phase -eq 'RunTrial') {
     if ($Probe.HasExited) {
         throw 'Trial process exited before the forced-interruption boundary; interruption gate NOT TESTED'
     }
-    Stop-Process -Id $Probe.Id -Force
+    # Stop-Process on the supervisor alone could leave the worker alive.
+    & taskkill.exe /PID $Probe.Id /T /F | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'The worker process tree was not force-terminated' }
     $Probe.WaitForExit()
+    $TerminatedBy = 'taskkill_tree'
     $InterruptedExitCode = $Probe.ExitCode
 
     # Resume with exactly the same isolated root, days and workspace.
@@ -71,6 +89,8 @@ if ($Phase -eq 'RunTrial') {
         days = $Days.Split(',')
         workers = 1
         forced_interruption_observed = $true
+        termination_method = $TerminatedBy
+        boot_time_utc = (Get-FutoddsBootUtc)
         interrupted_exit_code = $InterruptedExitCode
         interrupt_after_seconds = $InterruptAfterSeconds
         resumed_same_workspace = $true
@@ -85,13 +105,21 @@ if ($Phase -eq 'RunTrial') {
 
 if (-not (Test-Path $PreMarker -PathType Leaf)) { throw 'Missing pre-reboot trial marker' }
 $Before = Get-Content $PreMarker -Raw | ConvertFrom-Json
-if ($Before.git_sha -ne $ActualGitSha -or $Before.official_master_written -ne $false) {
+if ($Before.git_sha -ne $ActualGitSha -or $Before.official_master_written -ne $false -or
+    $Before.isolated_root_folder_id -ne $IsolatedRootFolderId -or
+    ($Before.days -join ',') -ne $Days -or
+    $Before.forced_interruption_observed -ne $true) {
     throw 'Pre-reboot evidence does not match the isolated contract'
+}
+$CurrentBootUtc = Get-FutoddsBootUtc
+if ([datetimeoffset]::Parse($CurrentBootUtc) -le [datetimeoffset]::Parse($Before.boot_time_utc)) {
+    throw 'No newer Windows boot was observed; reboot gate NOT TESTED'
 }
 & $Python scripts/run_parquet_master_autonomous.py `
     --work-dir $WorkDirectory `
     --isolated-root-folder-id $IsolatedRootFolderId `
     --workers 1 `
+    --isolated-lease-seconds 180 `
     --max-files 3 `
     --days $Days
 if ($LASTEXITCODE -ne 0) { throw 'Post-reboot resume/readback failed' }
@@ -100,6 +128,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Post-reboot resume/readback failed' }
     verdict = 'PASS'
     git_sha = $ActualGitSha
     verified_at_utc = [DateTime]::UtcNow.ToString('o')
+    previous_boot_time_utc = $Before.boot_time_utc
+    current_boot_time_utc = $CurrentBootUtc
     official_master_written = $false
     master_lock_acquired = $false
 } | ConvertTo-Json | Set-Content -Path $PostReport -Encoding utf8NoBOM

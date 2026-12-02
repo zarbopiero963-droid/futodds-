@@ -85,6 +85,7 @@ class AutonomousConfig:
     poll_sec: float = 15.0
     max_cycles: int | None = None
     max_restarts: int = 32
+    isolated_lease_seconds: int | None = None
     authorize_production: bool = False
     progress_log: Path | None = None
     pid_file: Path | None = None
@@ -205,6 +206,7 @@ class AutonomousSupervisor:
             selected_days=self.cfg.selected_days,
             max_files=self.cfg.max_files,
             mode="isolated",
+            lease_seconds=self.cfg.isolated_lease_seconds or 7200,
             successor_run_id=self.cfg.successor_run_id,
             handover_path=self.cfg.handover_path,
             handover_ledger_path=self.cfg.handover_ledger_path,
