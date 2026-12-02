@@ -16,27 +16,46 @@ jobs:
       OPENBLAS_NUM_THREADS: "1"
       STRICT_DATA: "0"
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-          sparse-checkout: |
-            src
-            tests
-            scripts
-            deploy
-            var
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12"
-      - name: Confirm exact parent and isolate credentials
+      - name: Materialize and verify portable files from the exact candidate
         shell: pwsh
         run: |
-          $base = 'ab43ee419f5539f2d0e4f2164126ec0eb2c35619'
-          git merge-base --is-ancestor $base HEAD
-          if ($LASTEXITCODE) { throw 'Wrong candidate ancestry' }
-          $changed = @(git diff --name-only $base HEAD)
-          if ($LASTEXITCODE -or $changed.Count -ne 1 -or $changed[0] -ne '.github/workflows/futodds-windows-isolated.yml') { throw 'Only qualification workflow may differ' }
+          @'
+          import hashlib, io, json, pathlib, re, tarfile, urllib.request
+          rev = "ab43ee419f5539f2d0e4f2164126ec0eb2c35619"
+          tree = "c7a9120c7d5efd9a4b760515d623d1ea10d28832"
+          project = "zarbopiero963-droid/futodds-"
+          def load(url, limit):
+              with urllib.request.urlopen(url, timeout=60) as f:
+                  blob = f.read(limit + 1)
+                  assert len(blob) <= limit
+                  return blob
+          obj = json.loads(load(f"https://api.github.com/repos/{project}/git/trees/{rev}?recursive=1", 10_000_000))
+          assert not obj["truncated"]
+          raw = json.loads(load(f"https://api.github.com/repos/{project}/git/commits/{rev}", 1_000_000))
+          assert raw["sha"] == rev and raw["tree"]["sha"] == tree
+          allowed = {"src", "tests", "scripts", "deploy", "var", "pyproject.toml", "requirements.lock", "README.md"}
+          wanted = {x["path"]: x["sha"] for x in obj["tree"] if x["type"]=="blob" and x["path"].split("/")[0] in allowed}
+          checked = set()
+          data = load(f"https://codeload.github.com/{project}/tar.gz/{rev}", 50_000_000)
+          with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
+              for item in archive:
+                  path = item.name.split("/", 1)[-1]
+                  if path not in wanted:
+                      continue
+                  assert item.isfile() and path not in checked and ".." not in path.split("/") and not re.search(r'[:<>|?*]',path)
+                  buf = archive.extractfile(item).read()
+                  assert hashlib.sha1(f"blob {len(buf)}\0".encode()+buf).hexdigest()==wanted[path], path
+                  out = pathlib.Path(path)
+                  out.parent.mkdir(parents=True, exist_ok=True)
+                  out.write_bytes(buf)
+                  checked.add(path)
+          assert checked == wanted.keys()
+          print(f"Verified {len(checked)} git blobs from {rev}")
+          '@ | python -
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           if ($env:RUNNER_OS -ne 'Windows') { throw 'This lane requires native Windows' }
           Get-ChildItem Env: | Where-Object Name -Match '^(FUTODDS_|GOOGLE_|GDRIVE_|RCLONE_)' | ForEach-Object { Remove-Item ("Env:" + $_.Name) }
           python -m pip install -r requirements.lock
