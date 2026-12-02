@@ -119,6 +119,40 @@ def test_incomplete_artifact_blocks(field):
     assert build_dry_run_plan(data, as_of_utc=NOW)["verdict"] == "BLOCKED"
 
 
+@pytest.mark.parametrize(
+    ("field", "value", "expected_error"),
+    [
+        ("size_bytes", "100", "invalid:size_bytes"),
+        ("size_bytes", 0, "invalid:size_bytes"),
+        ("rows", -1, "invalid:rows"),
+        ("drive_url", "https://drive.google.com/file/d/wrong/view", "invalid:drive_url"),
+        ("schema", {}, "invalid:schema"),
+        ("layout", {}, "invalid:layout"),
+        ("semantics", {}, "invalid:semantics"),
+        ("provenance", {}, "invalid:provenance"),
+        ("dependencies", ["product-a", "product-a"], "invalid:dependencies"),
+    ],
+)
+def test_artifact_metadata_must_be_semantically_valid(
+    field, value, expected_error
+):
+    data = snapshot()
+    data["days"]["2025-09-16"]["artifacts"][0][field] = value
+    plan = build_dry_run_plan(data, as_of_utc=NOW)
+    assert plan["verdict"] == "BLOCKED"
+    assert any(expected_error in error for error in plan["errors"])
+
+
+def test_decimal_scale_cannot_exceed_precision():
+    data = snapshot()
+    data["days"]["2025-09-16"]["artifacts"][0]["schema"]["price"] = {
+        "type": "decimal128", "nullable": False, "precision": 4, "scale": 5,
+    }
+    plan = build_dry_run_plan(data, as_of_utc=NOW)
+    assert plan["verdict"] == "BLOCKED"
+    assert any("missing-decimal-precision" in error for error in plan["errors"])
+
+
 def test_clock_skew_is_fail_closed():
     data = snapshot()
     data["timestamps"]["drive_modified_time"] = "2026-11-30T23:00:00Z"

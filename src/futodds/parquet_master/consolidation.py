@@ -21,6 +21,7 @@ REQUIRED_ARTIFACT_FIELDS = (
 )
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 RUN_ID_RE = re.compile(r"^successor:[a-zA-Z0-9._-]+:[0-9a-f-]{36}$")
+DRIVE_ID_RE = re.compile(r"^[a-zA-Z0-9_-]+$")
 EXPECTED_MUTATIONS = (
     "stage-self-contained-manifests",
     "rebuild-artifact-commits",
@@ -82,11 +83,41 @@ def _artifact_errors(artifact: Mapping[str, Any], day: str) -> list[str]:
     digest = artifact.get("sha256")
     if digest and (not isinstance(digest, str) or not SHA256_RE.fullmatch(digest)):
         errors.append(f"{day}:{logical}:invalid:sha256")
+    for field in ("logical_name", "physical_name", "logical_path", "schema_version", "role"):
+        value = artifact.get(field)
+        if not isinstance(value, str) or not value.strip():
+            errors.append(f"{day}:{logical}:invalid:{field}")
+    drive_file_id = artifact.get("drive_file_id")
+    if not isinstance(drive_file_id, str) or not DRIVE_ID_RE.fullmatch(drive_file_id):
+        errors.append(f"{day}:{logical}:invalid:drive_file_id")
+    drive_url = artifact.get("drive_url")
+    expected_url = (
+        f"https://drive.google.com/file/d/{drive_file_id}/view"
+        if isinstance(drive_file_id, str) else None
+    )
+    if not isinstance(drive_url, str) or drive_url != expected_url:
+        errors.append(f"{day}:{logical}:invalid:drive_url")
+    size_bytes = artifact.get("size_bytes")
+    if (
+        not isinstance(size_bytes, int)
+        or isinstance(size_bytes, bool)
+        or size_bytes <= 0
+    ):
+        errors.append(f"{day}:{logical}:invalid:size_bytes")
+    rows = artifact.get("rows")
+    if not isinstance(rows, int) or isinstance(rows, bool) or rows < 0:
+        errors.append(f"{day}:{logical}:invalid:rows")
     if artifact.get("verification_status") != "VERIFIED":
         errors.append(f"{day}:{logical}:not-verified")
-    if not isinstance(artifact.get("schema"), Mapping):
+    if not isinstance(artifact.get("schema"), Mapping) or not artifact.get("schema"):
         errors.append(f"{day}:{logical}:invalid:schema")
-    if not isinstance(artifact.get("dependencies"), list):
+    dependencies = artifact.get("dependencies")
+    if not isinstance(dependencies, list):
+        errors.append(f"{day}:{logical}:invalid:dependencies")
+    elif (
+        any(not isinstance(item, str) or not item for item in dependencies)
+        or len(set(dependencies)) != len(dependencies)
+    ):
         errors.append(f"{day}:{logical}:invalid:dependencies")
     schema = artifact.get("schema")
     if isinstance(schema, Mapping):
@@ -99,12 +130,24 @@ def _artifact_errors(artifact: Mapping[str, Any], day: str) -> list[str]:
             if not isinstance(descriptor.get("nullable"), bool):
                 errors.append(f"{day}:{logical}:schema:{field_name}:missing-nullability")
             if str(descriptor.get("type", "")).lower().startswith("decimal"):
-                if not isinstance(descriptor.get("precision"), int) or not isinstance(descriptor.get("scale"), int):
+                precision = descriptor.get("precision")
+                scale = descriptor.get("scale")
+                if (
+                    not isinstance(precision, int)
+                    or isinstance(precision, bool)
+                    or precision <= 0
+                    or not isinstance(scale, int)
+                    or isinstance(scale, bool)
+                    or scale < 0
+                    or scale > precision
+                ):
                     errors.append(f"{day}:{logical}:schema:{field_name}:missing-decimal-precision")
-    if not isinstance(artifact.get("layout"), Mapping):
+    if not isinstance(artifact.get("layout"), Mapping) or not artifact.get("layout"):
         errors.append(f"{day}:{logical}:invalid:layout")
-    if not isinstance(artifact.get("semantics"), Mapping):
+    if not isinstance(artifact.get("semantics"), Mapping) or not artifact.get("semantics"):
         errors.append(f"{day}:{logical}:invalid:semantics")
+    if not isinstance(artifact.get("provenance"), Mapping) or not artifact.get("provenance"):
+        errors.append(f"{day}:{logical}:invalid:provenance")
     return errors
 
 
