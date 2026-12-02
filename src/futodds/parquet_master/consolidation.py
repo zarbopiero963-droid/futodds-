@@ -21,6 +21,17 @@ REQUIRED_ARTIFACT_FIELDS = (
 )
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 RUN_ID_RE = re.compile(r"^successor:[a-zA-Z0-9._-]+:[0-9a-f-]{36}$")
+EXPECTED_MUTATIONS = (
+    "stage-self-contained-manifests",
+    "rebuild-artifact-commits",
+    "compare-manifest-sqlite-checkpoint",
+    "atomic-promote-staged-state",
+)
+EXPECTED_ROLLBACK_PLAN = (
+    "verify-journal-tail",
+    "restore-precondition-state-by-hash",
+    "verify-rollback-hash",
+)
 
 
 class ConsolidationPlanError(ValueError):
@@ -129,6 +140,8 @@ def build_dry_run_plan(
             artifacts = []
         if day == "2025-09-17" and len(artifacts) != 16:
             errors.append(f"{day}:expected-16-artifacts:actual-{len(artifacts)}")
+        if not isinstance(record.get("source_tier"), str) or not record.get("source_tier"):
+            errors.append(f"{day}:missing-source-tier")
         ordered = sorted(
             (dict(item) for item in artifacts if isinstance(item, Mapping)),
             key=lambda item: (str(item.get("logical_name")), str(item.get("drive_file_id"))),
@@ -192,17 +205,8 @@ def build_dry_run_plan(
         "actual": {"days": normalized_days, "timestamps": parsed_times},
         "preconditions": preconditions,
         "precondition_hash": sha256_json(preconditions),
-        "mutations": [] if verdict != "PASS" else [
-            "stage-self-contained-manifests",
-            "rebuild-artifact-commits",
-            "compare-manifest-sqlite-checkpoint",
-            "atomic-promote-staged-state",
-        ],
-        "rollback_plan": [
-            "verify-journal-tail",
-            "restore-precondition-state-by-hash",
-            "verify-rollback-hash",
-        ],
+        "mutations": [] if verdict != "PASS" else list(EXPECTED_MUTATIONS),
+        "rollback_plan": list(EXPECTED_ROLLBACK_PLAN),
         "apply_enabled": False,
     }
     body["plan_sha256"] = sha256_json(body)
@@ -216,6 +220,107 @@ APPLY_REQUIRED_FLAGS = (
     "pr16_approved",
     "valid_lock",
 )
+
+
+def _plan_semantic_errors(plan: Mapping[str, Any]) -> list[str]:
+    """Revalidate plan meaning independently of its self-declared hash."""
+    errors: list[str] = []
+    if plan.get("expected") != {
+        "days": list(TARGET_DAYS),
+        "artifacts_2025_09_17": 16,
+    }:
+        errors.append("unexpected-plan-scope")
+    if plan.get("mutations") != list(EXPECTED_MUTATIONS):
+        errors.append("unexpected-mutation-plan")
+    if plan.get("rollback_plan") != list(EXPECTED_ROLLBACK_PLAN):
+        errors.append("unexpected-rollback-plan")
+
+    tolerance = plan.get("clock_skew_tolerance_seconds")
+    if not isinstance(tolerance, int) or isinstance(tolerance, bool) or tolerance < 0:
+        errors.append("invalid-clock-skew-tolerance")
+        tolerance = 0
+    try:
+        as_of = _utc(plan.get("as_of_utc"), "as_of_utc")
+    except ConsolidationPlanError as exc:
+        errors.append(str(exc))
+        as_of = None
+
+    actual = plan.get("actual")
+    if not isinstance(actual, Mapping):
+        return errors + ["actual-not-object"]
+    days = actual.get("days")
+    if not isinstance(days, list):
+        errors.append("actual-days-not-array")
+        days = []
+    actual_day_names = [item.get("day") for item in days if isinstance(item, Mapping)]
+    if len(actual_day_names) != len(days) or actual_day_names != list(TARGET_DAYS):
+        errors.append("actual-day-sequence-mismatch")
+    for day in days:
+        if not isinstance(day, Mapping):
+            continue
+        day_name = str(day.get("day"))
+        if not isinstance(day.get("source_tier"), str) or not day.get("source_tier"):
+            errors.append(f"{day_name}:missing-source-tier")
+        artifacts = day.get("artifacts")
+        if not isinstance(artifacts, list):
+            errors.append(f"{day_name}:artifacts-not-array")
+            continue
+        if day_name == "2025-09-17" and len(artifacts) != 16:
+            errors.append(f"{day_name}:expected-16-artifacts:actual-{len(artifacts)}")
+        names: set[str] = set()
+        ordering: list[tuple[str, str]] = []
+        for artifact in artifacts:
+            if not isinstance(artifact, Mapping):
+                errors.append(f"{day_name}:non-object-artifact")
+                continue
+            errors.extend(_artifact_errors(artifact, day_name))
+            logical = str(artifact.get("logical_name"))
+            if logical in names:
+                errors.append(f"{day_name}:duplicate-logical-name:{logical}")
+            names.add(logical)
+            ordering.append((logical, str(artifact.get("drive_file_id"))))
+        if ordering != sorted(ordering):
+            errors.append(f"{day_name}:artifact-order-not-canonical")
+
+    timestamps = actual.get("timestamps")
+    if not isinstance(timestamps, Mapping):
+        errors.append("actual-timestamps-not-object")
+        timestamps = {}
+    if set(timestamps) != {"payload_time", "drive_modified_time", "commit_time"}:
+        errors.append("timestamp-set-mismatch")
+    for name in ("payload_time", "drive_modified_time", "commit_time"):
+        try:
+            stamp = _utc(timestamps.get(name), name)
+            if as_of is not None and abs((stamp - as_of).total_seconds()) > tolerance:
+                errors.append(f"clock-skew:{name}")
+        except ConsolidationPlanError as exc:
+            errors.append(str(exc))
+
+    preconditions = plan.get("preconditions")
+    if isinstance(preconditions, Mapping):
+        for name in (
+            "official_checkpoint_sha256",
+            "official_sqlite_sha256",
+            "official_manifest_set_sha256",
+        ):
+            value = preconditions.get(name)
+            if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
+                errors.append(f"invalid-precondition:{name}")
+        for name in (
+            "pr16_approved_required",
+            "authorised_vps_required",
+            "valid_lock_required_at_apply",
+        ):
+            if preconditions.get(name) is not True:
+                errors.append(f"invalid-precondition:{name}")
+        try:
+            validate_successor_run_id(
+                preconditions.get("successor_run_id"),
+                preconditions.get("previous_run_id"),
+            )
+        except ConsolidationPlanError as exc:
+            errors.append(str(exc))
+    return errors
 
 
 def validate_plan(
@@ -236,6 +341,7 @@ def validate_plan(
         errors.append("plan-is-not-no-write-dry-run")
     if plan.get("apply_enabled") is not False:
         errors.append("dry-run-apply-enabled")
+    errors.extend(_plan_semantic_errors(plan))
     unsigned = dict(plan)
     claimed_plan_hash = unsigned.pop("plan_sha256", None)
     if claimed_plan_hash != sha256_json(unsigned):

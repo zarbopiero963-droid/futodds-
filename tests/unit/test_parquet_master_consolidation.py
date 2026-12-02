@@ -97,6 +97,14 @@ def test_presence_without_verified_evidence_is_blocked():
     assert plan["mutations"] == []
 
 
+def test_missing_provenance_tier_is_blocked_at_plan_creation():
+    data = snapshot()
+    data["days"]["2025-09-16"]["source_tier"] = ""
+    plan = build_dry_run_plan(data, as_of_utc=NOW)
+    assert plan["verdict"] == "BLOCKED"
+    assert "2025-09-16:missing-source-tier" in plan["errors"]
+
+
 def test_requires_exactly_sixteen_products_for_september_17():
     data = snapshot()
     data["days"]["2025-09-17"]["artifacts"].pop()
@@ -145,6 +153,47 @@ def test_validate_plan_detects_tamper_and_changed_preconditions():
     assert "current-preconditions-changed" in validate_plan(
         plan, current_preconditions=changed
     )["errors"]
+
+
+@pytest.mark.parametrize(
+    ("mutation", "expected_error"),
+    [
+        (lambda p: p["actual"]["days"][0]["artifacts"][0].update(
+            verification_status="DECLARED_ONLY"
+        ), "not-verified"),
+        (lambda p: p["actual"]["days"][1]["artifacts"].pop(),
+         "expected-16-artifacts"),
+        (lambda p: p["actual"]["days"].reverse(), "actual-day-sequence-mismatch"),
+        (lambda p: p["actual"]["timestamps"].update(
+            drive_modified_time="2026-11-30T00:00:00Z"
+        ), "clock-skew:drive_modified_time"),
+        (lambda p: p.update(mutations=["atomic-promote-staged-state"]),
+         "unexpected-mutation-plan"),
+    ],
+)
+def test_rehashed_forged_plan_cannot_bypass_semantic_validation(
+    mutation, expected_error
+):
+    forged = build_dry_run_plan(snapshot(), as_of_utc=NOW)
+    mutation(forged)
+    forged.pop("plan_sha256")
+    forged["plan_sha256"] = hashlib.sha256(
+        json.dumps(
+            forged, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+        ).encode()
+    ).hexdigest()
+    result = validate_plan(forged, current_preconditions=forged["preconditions"])
+    assert result["verdict"] == "BLOCKED"
+    assert any(expected_error in error for error in result["errors"])
+    assert authorize_apply(
+        forged,
+        current_preconditions=forged["preconditions"],
+        explicit_authorization=True,
+        authorised_vps=True,
+        pr16_approved=True,
+        valid_lock=True,
+        fencing_token=99,
+    )["verdict"] == "BLOCKED"
 
 
 def test_apply_is_disabled_until_every_gate_and_fence_match():
