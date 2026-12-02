@@ -1,9 +1,48 @@
 """Dynamic ZSTD partitioning with a hard 64 MiB cap, preserving source order."""
 from __future__ import annotations
-import hashlib, json, math, shutil
+import gc
+import hashlib, json, math, os, shutil, time
 from pathlib import Path
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
+
+
+def _close_parquet(pf) -> None:
+    close = getattr(pf, "close", None)
+    if close is not None:
+        try:
+            close()
+        except Exception:
+            pass
+
+
+def _replace_with_retry(src: Path, dest: Path, attempts: int = 24) -> None:
+    """Rename/replace that survives Windows file locks (WinError 32).
+
+    Linux rename can succeed while a ParquetFile still holds a descriptor;
+    Windows cannot. Close callers must release handles first; this retries
+    and falls back to copy+unlink.
+    """
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    last: OSError | None = None
+    for i in range(attempts):
+        gc.collect()
+        try:
+            os.replace(src, dest)
+            return
+        except OSError as e:
+            last = e
+            time.sleep(0.2 + 0.15 * i)
+    shutil.copy2(src, dest)
+    for i in range(12):
+        gc.collect()
+        try:
+            src.unlink()
+            return
+        except OSError as e:
+            last = e
+            time.sleep(0.3 + 0.2 * i)
+    raise last
 
 LIMIT = 64 * 1024 * 1024
 
@@ -31,6 +70,9 @@ def _write_ranges(src: Path, dest_dir: Path, stem: Path, ranges, schema) -> list
     finally:
         for w in writers:
             w.close()
+        _close_parquet(pf)
+        del pf
+        gc.collect()
     parts = []
     for p, rg, nr in zip(paths, ranges, counts):
         parts.append({
@@ -50,26 +92,39 @@ def partition_if_needed(src: Path, limit: int = LIMIT, safety: float = 0.72) -> 
     """
     size = src.stat().st_size
     if size <= limit:
+        pf = pq.ParquetFile(src)
+        try:
+            n_rows = pf.metadata.num_rows
+        finally:
+            _close_parquet(pf)
+            del pf
+            gc.collect()
         return {
             "logical_product": src.name,
             "partitioned": False,
-            "logical_rows": pq.ParquetFile(src).metadata.num_rows,
+            "logical_rows": n_rows,
             "max_part_bytes": limit,
             "parts": [{
                 "name": src.name,
                 "bytes": size,
-                "rows": pq.ParquetFile(src).metadata.num_rows,
+                "rows": n_rows,
                 "sha256": sha256_file(src),
             }],
         }
     pf = pq.ParquetFile(src)
-    total = pf.metadata.num_rows
-    lo = hi = None
-    for b in pf.iter_batches(batch_size=131072, columns=["source_row_index"]):
-        vals = b.column(0)
-        x, y = pc.min(vals).as_py(), pc.max(vals).as_py()
-        lo = x if lo is None else min(lo, x)
-        hi = y if hi is None else max(hi, y)
+    try:
+        total = pf.metadata.num_rows
+        schema = pf.schema_arrow
+        lo = hi = None
+        for b in pf.iter_batches(batch_size=131072, columns=["source_row_index"]):
+            vals = b.column(0)
+            x, y = pc.min(vals).as_py(), pc.max(vals).as_py()
+            lo = x if lo is None else min(lo, x)
+            hi = y if hi is None else max(hi, y)
+    finally:
+        _close_parquet(pf)
+        del pf
+        gc.collect()
     dest = src.parent / f"{src.stem}_parts"
     if dest.exists():
         shutil.rmtree(dest)
@@ -79,13 +134,13 @@ def partition_if_needed(src: Path, limit: int = LIMIT, safety: float = 0.72) -> 
         ranges = [(s, min(hi, s + span - 1)) for s in range(lo, hi + 1, span)]
         if dest.exists():
             shutil.rmtree(dest)
-        parts = _write_ranges(src, dest, Path(src.stem), ranges, pf.schema_arrow)
+        parts = _write_ranges(src, dest, Path(src.stem), ranges, schema)
         if sum(p["rows"] for p in parts) != total:
             raise RuntimeError(f"partition row mismatch for {src.name}")
         if all(p["bytes"] <= limit for p in parts):
             hold = src.parent / ".unpartitioned"
             hold.mkdir(exist_ok=True)
-            src.rename(hold / src.name)
+            _replace_with_retry(src, hold / src.name)
             for p in dest.glob("*.parquet"):
                 shutil.move(str(p), src.parent / p.name)
             shutil.rmtree(dest, ignore_errors=True)

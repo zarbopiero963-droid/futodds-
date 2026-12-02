@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import json
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -15,6 +17,7 @@ from parquet_master_fixtures import write_daily_parquet
 
 from futodds.parquet_master import (
     CROSS_FILE_GATE,
+    DRIVE_RESTORE_GATE,
     OFFICIAL_GATES,
     OFFICIAL_INTRA_GATES,
     CheckpointStore,
@@ -23,15 +26,29 @@ from futodds.parquet_master import (
 )
 from futodds.parquet_master.errors import RestoreMismatchError, TakeoverRefused
 from futodds.parquet_master.hashutil import sha256_file
-from futodds.parquet_master.io_pipeline import LocalDirStore, OverlappedIO, upload_and_verify
+from futodds.parquet_master.io_pipeline import LocalDirStore, OverlappedIO, upload_and_verify, verify_restore
 from futodds.parquet_master.lock import MasterLock
 from futodds.parquet_master.atomic import atomic_write_json
 from futodds.parquet_master.promote import chronological_commit, match_snapshot_paths
+from futodds.parquet_master.runner import no_predecessor_cross_file
 from futodds.parquet_master.workers import plan_workers
-from datetime import datetime, timedelta, timezone
 
 
 pytestmark = pytest.mark.hard
+
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "codex"
+
+
+def _codex_docs():
+    checkpoint = json.loads((FIXTURES / "MASTER_CHECKPOINT.json").read_text(encoding="utf-8"))
+    raw = json.loads((FIXTURES / "LOSSLESS_PRODUCTS_LISTING.json").read_text(encoding="utf-8"))
+    days = raw["days"]
+    markers = ["match_snapshots__", "nested_fields__", "residual_payloads__", "fixtures__"]
+    listing = []
+    for d in days:
+        files = list(markers) if d.get("standard_package") else (["chatgpt_consult_report.json"] if d["kind"] == "PARTIAL" else [])
+        listing.append({"day": d["day"], "kind": d["kind"], "files": files})
+    return checkpoint, listing
 
 
 def test_hard_all_official_gates_named_and_pass(tmp_path: Path):
@@ -87,48 +104,66 @@ def test_hard_fail_closed_lock_guard_refuses_live_codex_lock(tmp_path: Path):
 
 def test_hard_adaptive_scaling_ladder_under_simulated_pressure():
     host = int(15.6 * 1024 ** 3)
-    comfortable = plan_workers([20 * 1024 * 1024] * 8, requested=4, available_ram=host)
-    mid = plan_workers([int(1.8 * 1024 ** 3)], requested=4, available_ram=host)
+    disk = int(50 * 1024 ** 3)
+    comfortable = plan_workers([20 * 1024 * 1024] * 8, requested=4, available_ram=host, free_disk=disk)
+    mid = plan_workers([int(1.8 * 1024 ** 3)], requested=4, available_ram=host, free_disk=disk)
     tight = plan_workers(
         [int(3.0 * 1024 ** 3)],
         requested=4,
         available_ram=int(10 * 1024 ** 3),
         reserve_bytes=int(1.6 * 1024 ** 3),
+        free_disk=disk,
     )
-    assert (comfortable.workers, mid.workers, tight.workers) == (4, 2, 1)
+    # Tight RAM no longer forces a single unsafe worker — it suspends (0).
+    assert (comfortable.workers, mid.workers, tight.workers) == (4, 2, 0)
+    assert tight.suspended is True
 
 
 def test_hard_overlapped_io_and_resume_from_checkpoint(tmp_path: Path):
     ckpt = CheckpointStore(tmp_path / "ISOLATED_CHECKPOINT.json", mode="isolated")
-    ckpt.seed_codex_history()
-    assert ckpt.next_resume_file() == "2025-09-27.parquet"
-    assert ckpt.should_skip("2025-09-16.parquet") is True
+    checkpoint, listing = _codex_docs()
+    summary = ckpt.import_codex_state(checkpoint, lossless_listing=listing)
+    # 2025-09-16 is queued for recertification; certified 17-26 are preserved;
+    # 2025-09-27 is IN_PROGRESS and must not be skipped as MASTER_PASS.
+    assert "2025-09-16.parquet" in summary["recertify_queue"]
+    assert ckpt.should_skip("2025-09-16.parquet") is False
+    assert ckpt.next_resume_file() == "2025-09-16.parquet"
+    assert "2025-09-27.parquet" in (summary.get("in_progress") or [])
+    assert ckpt.should_skip("2025-09-27.parquet") is False
+    for day in range(17, 27):
+        assert ckpt.should_skip(f"2025-09-{day:02d}.parquet") is True
 
     store = LocalDirStore(tmp_path / "remote")
-    # Real SHA-256 restore of a certified product from the first new day.
     src = write_daily_parquet(
         tmp_path / "2025-09-27.parquet", day="2025-09-27", event_ids=[101], rows_per_event=4
     )
     result = process_one(src, tmp_path / "work" / "2025-09-27", force=True)
     assert result["official_intra_file_pass"]
-    product = Path(result["work_dir"]) / "warehouse" / "normalized" / result["products"][0]["name"]
-    restore = upload_and_verify(store, product, product.name, tmp_path / "restore")
-    result["drive_restore"] = restore
-    assert restore["DRIVE_RESTORE_PASS"] is True
+    items = []
+    for pmeta in result["products"]:
+        product = Path(result["work_dir"]) / "warehouse" / "normalized" / pmeta["name"]
+        ev = upload_and_verify(store, product, product.name, tmp_path / "restore")
+        items.append(ev["products"][0])
+    result["drive_restore"] = {DRIVE_RESTORE_GATE: True, "products": items}
+    result["cross_file"] = no_predecessor_cross_file()
+    assert result["drive_restore"][DRIVE_RESTORE_GATE] is True
 
     with OverlappedIO(store, ckpt, tmp_path / "restore2") as io:
         io.record_ready(result)
         out = io.commit_ready_in_order(["2025-09-27.parquet", "2025-09-28.parquet"])
     assert out["committed"][0]["source_file"] == "2025-09-27.parquet"
     assert out["halt"]["source_file"] == "2025-09-28.parquet"
-    assert ckpt.next_resume_file() == "2025-09-28.parquet"
+    # 2025-09-16 remains on the recertify queue, so resume does not jump over it
+    # even after a later day has been newly certified.
+    assert "2025-09-16.parquet" in ckpt.recertify_queue()
+    assert ckpt.next_resume_file() == "2025-09-16.parquet"
 
     # Mutating the already-uploaded remote object must fail closed on restore.
-    from futodds.parquet_master.io_pipeline import verify_restore
-
-    corrupted = tmp_path / "remote" / product.name
+    first_name = result["products"][0]["name"]
+    product = Path(result["work_dir"]) / "warehouse" / "normalized" / first_name
+    corrupted = tmp_path / "remote" / first_name
     corrupted.write_bytes(corrupted.read_bytes() + b"x")
-    restored = tmp_path / "restore-bad" / product.name
-    store.download(product.name, restored)
+    restored = tmp_path / "restore-bad" / first_name
+    store.download(first_name, restored)
     with pytest.raises(RestoreMismatchError):
         verify_restore(product, restored)

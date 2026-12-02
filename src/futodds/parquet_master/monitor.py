@@ -1,9 +1,25 @@
 """Sample host CPU and RAM while a benchmark is running."""
 from __future__ import annotations
-import os, threading, time
+import os, sys, threading, time
 from pathlib import Path
 
 def _mem():
+    if sys.platform == "win32":
+        import ctypes
+        class MEMORYSTATUSEX(ctypes.Structure):
+            _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
+                ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
+                ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
+                ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
+                ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+        stat = MEMORYSTATUSEX(); stat.dwLength = ctypes.sizeof(stat)
+        if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat)):
+            raise OSError("GlobalMemoryStatusEx failed")
+        total, avail = int(stat.ullTotalPhys), int(stat.ullAvailPhys)
+        used = total - avail
+        return {"total_kb": total // 1024, "available_kb": avail // 1024,
+                "used_kb": used // 1024, "used_mb": used / 1024**2,
+                "used_gb": used / 1024**3, "available_gb": avail / 1024**3}
     info = {}
     for line in Path("/proc/meminfo").read_text().splitlines():
         k, v = line.split(":", 1)
@@ -19,6 +35,15 @@ def _mem():
     }
 
 def _cpu_times():
+    if sys.platform == "win32":
+        import ctypes
+        class FILETIME(ctypes.Structure):
+            _fields_ = [("dwLowDateTime", ctypes.c_ulong), ("dwHighDateTime", ctypes.c_ulong)]
+        idle, kernel, user = FILETIME(), FILETIME(), FILETIME()
+        if not ctypes.windll.kernel32.GetSystemTimes(ctypes.byref(idle), ctypes.byref(kernel), ctypes.byref(user)):
+            raise OSError("GetSystemTimes failed")
+        q = lambda ft: (int(ft.dwHighDateTime) << 32) + int(ft.dwLowDateTime)
+        return q(kernel) + q(user), q(idle)
     parts = Path("/proc/stat").read_text().splitlines()[0].split()
     nums = list(map(int, parts[1:]))
     idle = nums[3] + (nums[4] if len(nums) > 4 else 0)

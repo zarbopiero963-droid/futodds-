@@ -127,8 +127,9 @@ def run_intra_file_gates(source: Path, match_paths: list[Path] | Path, nested_pa
     m = _read_logical(match_paths)
     mis = {}
     for c in s.column_names:
-        neq = pc.invert(pc.equal(s[c], m[c]))
-        n = pc.sum(pc.fill_null(neq, False)).as_py() or 0
+        both_null = pc.and_(pc.is_null(s[c]), pc.is_null(m[c]))
+        neq = pc.fill_null(pc.invert(pc.equal(s[c], m[c])), False)
+        n = pc.sum(pc.and_(neq, pc.invert(both_null))).as_py() or 0
         nm = pc.sum(pc.xor(pc.is_null(s[c]), pc.is_null(m[c]))).as_py() or 0
         if n or nm:
             mis[c] = {"value": n, "null": nm}
