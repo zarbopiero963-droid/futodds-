@@ -28,9 +28,9 @@ $Days = $ExpectedDays -join ','
 if ($env:FUTODDS_ISOLATED_LOCAL_STORE -or $env:FUTODDS_DRIVE_BRIDGE_DIR) {
     throw 'Native VPS trial requires the Google Drive API, not a local store or bridge'
 }
-function Get-FutoddsBootUtc {
+function Get-FutoddsBootTime {
     $boot = (Get-CimInstance -ClassName Win32_OperatingSystem).LastBootUpTime
-    return $boot.ToUniversalTime().ToString('o')
+    return $boot
 }
 $Python = if ($env:FUTODDS_PYTHON) { $env:FUTODDS_PYTHON } else { 'python' }
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
@@ -96,6 +96,7 @@ if ($Phase -eq 'RunTrial') {
     # Resume with exactly the same isolated root, days and workspace.
     & $Python @TrialArgs
     if ($LASTEXITCODE -ne 0) { throw 'Isolated three-day trial failed' }
+    $BootTime = Get-FutoddsBootTime
     [ordered]@{
         schema = 'FUTODDS_VPS_ISOLATED_REAL_TRIAL/v1'
         git_sha = $ActualGitSha
@@ -103,7 +104,8 @@ if ($Phase -eq 'RunTrial') {
         workers = 1
         forced_interruption_observed = $true
         termination_method = $TerminatedBy
-        boot_time_utc = (Get-FutoddsBootUtc)
+        boot_time_utc = $BootTime.ToUniversalTime().ToString('o')
+        boot_filetime = $BootTime.ToFileTimeUtc()
         computer_name = $env:COMPUTERNAME
         work_directory = [System.IO.Path]::GetFullPath($WorkDirectory)
         interrupted_exit_code = $InterruptedExitCode
@@ -128,8 +130,8 @@ if ($Before.git_sha -ne $ActualGitSha -or $Before.official_master_written -ne $f
     $Before.forced_interruption_observed -ne $true) {
     throw 'Pre-reboot evidence does not match the isolated contract'
 }
-$CurrentBootUtc = Get-FutoddsBootUtc
-if ([datetimeoffset]::Parse($CurrentBootUtc) -le [datetimeoffset]::Parse($Before.boot_time_utc)) {
+$CurrentBootTime = Get-FutoddsBootTime
+if ([int64]$Before.boot_filetime -le 0 -or $CurrentBootTime.ToFileTimeUtc() -le [int64]$Before.boot_filetime) {
     throw 'No newer Windows boot was observed; reboot gate NOT TESTED'
 }
 & $Python scripts/run_parquet_master_autonomous.py `
@@ -146,7 +148,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Post-reboot resume/readback failed' }
     git_sha = $ActualGitSha
     verified_at_utc = [DateTime]::UtcNow.ToString('o')
     previous_boot_time_utc = $Before.boot_time_utc
-    current_boot_time_utc = $CurrentBootUtc
+    current_boot_time_utc = $CurrentBootTime.ToUniversalTime().ToString('o')
     official_master_written = $false
     master_lock_acquired = $false
 } | ConvertTo-Json | Set-Content -Path $PostReport -Encoding utf8NoBOM

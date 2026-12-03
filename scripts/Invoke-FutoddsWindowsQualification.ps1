@@ -33,7 +33,9 @@ if ($LASTEXITCODE -ne 0 -or $ActualGitSha -ne $ExpectedGitSha) {
     throw "Refusing qualification: expected git SHA $ExpectedGitSha, actual $ActualGitSha"
 }
 
-$BootUtc = (Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction Stop).LastBootUpTime.ToUniversalTime().ToString('o')
+$BootTime = (Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction Stop).LastBootUpTime
+$BootUtc = $BootTime.ToUniversalTime().ToString('o')
+$BootFileTime = $BootTime.ToFileTimeUtc()
 $StartedUtc = [DateTime]::UtcNow.ToString('o')
 $Checks = [ordered]@{}
 
@@ -69,6 +71,7 @@ if ($Phase -eq 'PreReboot') {
         created_at_utc = [DateTime]::UtcNow.ToString('o')
         computer_name = $env:COMPUTERNAME
         boot_time_utc = $BootUtc
+        boot_filetime = $BootFileTime
         reboot_probe_descriptor_sha256 = $ProbeHash
         official_master_written = $false
     } | ConvertTo-Json | Set-Content -Path $Marker -Encoding utf8NoBOM
@@ -79,7 +82,7 @@ if ($Phase -eq 'PreReboot') {
         throw 'Pre-reboot marker does not match the isolated qualification contract'
     }
     if ($Before.computer_name -ne $env:COMPUTERNAME -or
-        [datetimeoffset]::Parse($BootUtc) -le [datetimeoffset]::Parse($Before.boot_time_utc)) {
+        [int64]$Before.boot_filetime -le 0 -or $BootFileTime -le [int64]$Before.boot_filetime) {
         throw 'Same Windows host and a newer boot required; reboot gate NOT TESTED'
     }
     if (-not (Test-Path $RebootProbeDescriptor -PathType Leaf)) {
