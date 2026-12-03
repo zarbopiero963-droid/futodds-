@@ -523,6 +523,55 @@ def _100():
     assert abs(np.corrcoef(goals, saved)[0, 1]) < 0.01  # independence of the colours
 
 
+@check("104")
+def _104():
+    lh, la, rh, ra, short, opponent, G = 1.45, 1.05, 0.32, 0.21, 0.72, 1.28, 8
+
+    def clipped_poisson(mean):
+        values = stats.poisson.pmf(np.arange(G + 1), mean)
+        values[-1] = stats.poisson.sf(G - 1, mean)
+        return values
+
+    def score_matrix(home_mean, away_mean):
+        return np.outer(clipped_poisson(home_mean), clipped_poisson(away_mean))
+
+    total_red = rh + ra
+    baseline_matrix = score_matrix(lh, la)
+    no_card = math.exp(-total_red) * baseline_matrix
+
+    def home_red_at(t):
+        return rh * math.exp(-total_red * t) * score_matrix(
+            lh * (t + short * (1 - t)), la * (t + opponent * (1 - t))
+        )
+
+    def away_red_at(t):
+        return ra * math.exp(-total_red * t) * score_matrix(
+            lh * (t + opponent * (1 - t)), la * (t + short * (1 - t))
+        )
+
+    with_cards_matrix = no_card + integrate.quad_vec(home_red_at, 0.0, 1.0, epsabs=1e-12)[0]
+    with_cards_matrix += integrate.quad_vec(away_red_at, 0.0, 1.0, epsabs=1e-12)[0]
+
+    def markets(matrix):
+        home, away = np.indices(matrix.shape)
+        return {
+            "home": float(matrix[home > away].sum()),
+            "draw": float(matrix[home == away].sum()),
+            "away": float(matrix[home < away].sum()),
+            "over_2_5": float(matrix[home + away > 2].sum()),
+            "btts": float(matrix[(home > 0) & (away > 0)].sum()),
+        }
+
+    expected_with, expected_base = markets(with_cards_matrix), markets(baseline_matrix)
+    expected_delta = {key: expected_with[key] - expected_base[key] for key in expected_with}
+    result = ms.card_impact_model(
+        lh, la, rh, ra, short_attack_factor=short, opp_attack_factor=opponent, max_goals=G
+    )
+    assert result["with_cards"] == pytest.approx(expected_with, abs=2e-11)
+    assert result["baseline"] == pytest.approx(expected_base, abs=2e-11)
+    assert result["delta"] == pytest.approx(expected_delta, abs=2e-11)
+
+
 def test_verified_set_matches_registry_3c():
     assert set(CHECKS) == {s["slot_id"] for s in reg.SLOTS if s["batch"] == "3C" and s["math_state"] == reg.VI}
 

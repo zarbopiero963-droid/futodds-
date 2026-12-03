@@ -771,10 +771,10 @@ _ROWS: list[tuple] = [
      "Kingman (1993). Poisson Processes (marking/colouring theorem).", "10.1093/oso/9780198536932.001.0001",
      "Rates, P(≥1) and independence of goals/saved compared with Monte Carlo.",
      "DATA GAP: no shot/SoT data in the CSVs.", False),
-    ("104", "3C", "match_state_models", "card_impact_model", STD, SD,
+    ("104", "3C", "match_state_models", "card_impact_model", STD, VI,
      "Δ markets = markets(red-card CTMC) − markets(no-card baseline).",
      "Vecer, Kopriva & Ichiba (2009) JQAS 5(1).", "10.2202/1559-0410.1146",
-     "Property tests: zero card rates ⇒ Δ = 0; Δ sums to 0 across 1X2; sign follows the factors.",
+     "Compared with independent quadrature over first-card time and absorbing-tail Poisson score distributions for every reported market delta.",
      "DATA GAP: depends on external card rates/factors.", False),
 
     # ---- Batch 3D: LIVE_ONLY pure mathematics (futodds.science.live_only; never imported by PRE-MATCH code)

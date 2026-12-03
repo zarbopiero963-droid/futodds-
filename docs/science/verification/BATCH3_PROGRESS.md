@@ -2,9 +2,9 @@
 
 Catalog: **467 IMPLEMENTED / 0 CATALOGUED / 44 UNRESOLVED** (target 467/511 IMPLEMENTED; the 44 UNRESOLVED stay unresolved).
 
-Batch 3 slots applied: 194 (sub-batches 3A, 3B, 3C, 3D); VERIFIED_INDEPENDENT 161, SPEC_DOCUMENTED 33, REAL_DATA_TESTED 43, LIVE_ONLY 56. scientifically_validated_oos = 0.
+Batch 3 slots applied: 194 (sub-batches 3A, 3B, 3C, 3D); VERIFIED_INDEPENDENT 162, SPEC_DOCUMENTED 32, REAL_DATA_TESTED 43, LIVE_ONLY 56. scientifically_validated_oos = 0.
 
-Math-equivalence state over all 511 slots: SPEC_DOCUMENTED 184, UNRESOLVED 44, VERIFIED_INDEPENDENT 283.
+Math-equivalence state over all 511 slots: SPEC_DOCUMENTED 183, UNRESOLVED 44, VERIFIED_INDEPENDENT 284.
 
 Policy: OpenRouter lab cards are theory input only; no AI formula adopted automatically; multi-AI agreement is not proof. IMPLEMENTED ≠ TRAINED ≠ CALIBRATED ≠ SCIENTIFICALLY_VALIDATED. LIVE_ONLY slots are pure mathematics and are never imported by PRE-MATCH code (tests/science/test_batch3_registry.py).
 
@@ -147,7 +147,7 @@ Policy: OpenRouter lab cards are theory input only; no AI formula adopted automa
 | 93 | 3C | `futodds.science.match_state_models::conditional_match_state` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | 99 | 3C | `futodds.science.match_state_models::shot_intensity_model` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 100 | 3C | `futodds.science.match_state_models::shots_on_target_intensity` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| 104 | 3C | `futodds.science.match_state_models::card_impact_model` | STANDARD_SCIENTIFIC | SPEC_DOCUMENTED | NO | PRE_MATCH |
+| 104 | 3C | `futodds.science.match_state_models::card_impact_model` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 69 | 3D | `futodds.science.live_only.goal_events::bayesian_live_update` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | LIVE_ONLY |
 | 78 | 3D | `futodds.science.live_only.goal_events::time_to_next_goal` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | LIVE_ONLY |
 | 79 | 3D | `futodds.science.live_only.goal_events::next_goal_home_probability` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | LIVE_ONLY |
