@@ -258,6 +258,19 @@ def _260():
     assert abs(mk.portfolio_standard_deviation(w, S) - (R @ w).std()) < 2e-3
 
 
+@check("301")
+def _301():
+    class Tree:
+        def __init__(self, importances):
+            self.importances = np.asarray(importances, dtype=float)
+
+    rows = np.array([[0.3, 0.1, 0.0], [0.2, 0.4, 0.1], [0.5, 0.2, 0.2]])
+    result = ms.tree_feature_importance({"trees": [Tree(row) for row in rows]})
+    reference = np.array([sum(row[j] for row in rows) / len(rows) for j in range(rows.shape[1])])
+    reference /= sum(reference)
+    np.testing.assert_allclose(result, reference, rtol=0, atol=1e-15)
+
+
 @check("303")
 def _303():
     probs, y = three_model_probs(200)
@@ -273,6 +286,36 @@ def _303():
     np.testing.assert_allclose(r["shapley"], ref / len(perms), atol=1e-12)
 
 
+@check("304")
+def _304():
+    rng = np.random.default_rng(304)
+    X = rng.normal(size=(80, 3))
+    y = (X[:, 0] - 0.4 * X[:, 1] > 0).astype(int)
+
+    def predictor(values):
+        score = 1.3 * values[:, 0] - 0.6 * values[:, 1]
+        p1 = 1 / (1 + np.exp(-score))
+        return np.column_stack([1 - p1, p1])
+
+    repeats, seed = 4, 91
+    result = ms.permutation_feature_importance(predictor, X, y, n_repeats=repeats, seed=seed)
+    baseline_probs = predictor(X)
+    baseline = float(-np.mean(np.log(np.clip(baseline_probs[np.arange(y.size), y], 1e-15, 1))))
+    ref_rng = np.random.default_rng(seed)
+    deltas = np.empty((X.shape[1], repeats))
+    for feature in range(X.shape[1]):
+        for repeat in range(repeats):
+            permuted = X.copy()
+            order = ref_rng.permutation(X.shape[0])
+            permuted[:, feature] = X[order, feature]
+            probabilities = predictor(permuted)
+            loss = float(-np.mean(np.log(np.clip(probabilities[np.arange(y.size), y], 1e-15, 1))))
+            deltas[feature, repeat] = loss - baseline
+    assert result["baseline_log_loss"] == pytest.approx(baseline, abs=1e-15)
+    np.testing.assert_allclose(result["mean"], deltas.mean(axis=1), rtol=0, atol=1e-15)
+    np.testing.assert_allclose(result["std"], deltas.std(axis=1, ddof=1), rtol=0, atol=1e-15)
+
+
 @check("306")
 def _306():
     probs, y = three_model_probs(400)
@@ -284,6 +327,35 @@ def _306():
     assert abs(r["skill_score"] - (1 - ll / llc)) < 1e-12
 
 
+@check("317")
+def _317():
+    rng = np.random.default_rng(317)
+    y = rng.integers(0, 3, 60)
+    champion = rng.dirichlet([2.0, 2.0, 2.0], size=y.size)
+    challenger = champion.copy()
+    challenger[np.arange(y.size), y] += 0.08
+    challenger /= challenger.sum(axis=1, keepdims=True)
+    block, seed = 7, 44
+    result = ms.champion_challenger_backtest(champion, challenger, y, block=block, seed=seed)
+    loss_c = -np.log(np.clip(champion[np.arange(y.size), y], 1e-15, 1))
+    loss_d = -np.log(np.clip(challenger[np.arange(y.size), y], 1e-15, 1))
+    difference = loss_d - loss_c
+    centred = difference - difference.mean()
+    variance = centred @ centred / difference.size
+    statistic = difference.mean() / math.sqrt(variance / difference.size) * math.sqrt((difference.size - 1) / difference.size)
+    p_value = 2 * stats.t.sf(abs(statistic), df=difference.size - 1)
+    ref_rng = np.random.default_rng(seed)
+    blocks_needed = math.ceil(difference.size / block)
+    starts = ref_rng.integers(0, difference.size - block + 1, size=(2000, blocks_needed))
+    indices = (starts[:, :, None] + np.arange(block)).reshape(2000, -1)[:, :difference.size]
+    interval = np.quantile(difference[indices].mean(axis=1), [0.025, 0.975])
+    assert result["log_loss_champion"] == pytest.approx(loss_c.mean(), abs=1e-15)
+    assert result["log_loss_challenger"] == pytest.approx(loss_d.mean(), abs=1e-15)
+    assert result["dm"]["statistic"] == pytest.approx(statistic, rel=1e-12)
+    assert result["dm"]["p_value"] == pytest.approx(p_value, rel=1e-12)
+    np.testing.assert_allclose(result["mean_diff_ci95"], interval, rtol=0, atol=1e-15)
+
+
 @check("318")
 def _318():
     p = np.array([0.01, 0.04, 0.03, 0.2])
@@ -293,6 +365,31 @@ def _318():
     for r_, i in enumerate(order):
         ref[i] = min(1, max((m - k) * p[order[k]] for k in range(r_ + 1)))
     np.testing.assert_allclose(ms.holm_adjust(p), ref)
+
+
+@check("319")
+def _319():
+    performance = np.array([
+        [0.9, 0.4, 0.7], [0.8, 0.5, 0.6], [0.2, 0.8, 0.5], [0.3, 0.9, 0.4],
+        [0.7, 0.3, 0.8], [0.6, 0.2, 0.9], [0.1, 0.7, 0.3], [0.4, 0.6, 0.2],
+    ])
+    result = ms.probability_of_backtest_overfitting(performance, n_splits=4)
+    blocks = np.array_split(np.arange(performance.shape[0]), 4)
+    logits = []
+    for selected in itertools.combinations(range(4), 2):
+        inside = np.concatenate([blocks[i] for i in selected])
+        outside = np.concatenate([blocks[i] for i in range(4) if i not in selected])
+        best = int(np.argmax([sum(performance[row, col] for row in inside) / inside.size
+                              for col in range(performance.shape[1])]))
+        oos = np.array([sum(performance[row, col] for row in outside) / outside.size
+                        for col in range(performance.shape[1])])
+        rank = stats.rankdata(oos)[best]
+        relative_rank = rank / (performance.shape[1] + 1)
+        logits.append(math.log(relative_rank / (1 - relative_rank)))
+    logits = np.asarray(logits)
+    np.testing.assert_allclose(result["logits"], logits, rtol=0, atol=1e-15)
+    assert result["pbo"] == pytest.approx(np.mean(logits <= 0), abs=0)
+    assert result["n_combinations"] == len(logits)
 
 
 @check("45")
