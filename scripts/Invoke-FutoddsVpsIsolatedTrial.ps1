@@ -25,7 +25,9 @@ for ($i = 0; $i -lt 3; $i++) {
     $previousDate = $dateInName
 }
 $Days = $ExpectedDays -join ','
-if ($env:FUTODDS_ISOLATED_LOCAL_STORE) { throw 'Native VPS trial requires Drive, not a local test store' }
+if ($env:FUTODDS_ISOLATED_LOCAL_STORE -or $env:FUTODDS_DRIVE_BRIDGE_DIR) {
+    throw 'Native VPS trial requires the Google Drive API, not a local store or bridge'
+}
 function Get-FutoddsBootUtc {
     $boot = (Get-CimInstance -ClassName Win32_OperatingSystem).LastBootUpTime
     return $boot.ToUniversalTime().ToString('o')
@@ -58,7 +60,11 @@ if ($Phase -eq 'Validate') {
     exit 0
 }
 
+& $Python -m futodds.parquet_master.drive_auth_probe --isolated-root-folder-id $IsolatedRootFolderId
+if ($LASTEXITCODE -ne 0) { throw 'Native Drive preflight failed; no isolated workload started' }
+
 if ($Phase -eq 'RunTrial') {
+    if (Test-Path $PreMarker) { throw 'Trial already has a pre-reboot marker; preserve it and verify after reboot' }
     $TrialArgs = @(
         'scripts/run_parquet_master_autonomous.py',
         '--work-dir', $WorkDirectory,
@@ -68,7 +74,14 @@ if ($Phase -eq 'RunTrial') {
         '--max-files', '3',
         '--days', $Days
     )
-    $Probe = Start-Process -FilePath $Python -ArgumentList $TrialArgs -PassThru -NoNewWindow
+    # Start-Process joins arguments into one command line. Quote the path
+    # arguments explicitly and reject ambiguous path input.
+    if ($WorkDirectory.Contains('"') -or $WorkDirectory.EndsWith('\')) {
+        throw 'Use an absolute trial work directory without a trailing separator or quote'
+    }
+    $QuotedTrialArgs = $TrialArgs.Clone()
+    $QuotedTrialArgs[2] = '"' + $WorkDirectory + '"'
+    $Probe = Start-Process -FilePath $Python -ArgumentList $QuotedTrialArgs -PassThru -NoNewWindow
     Start-Sleep -Seconds $InterruptAfterSeconds
     if ($Probe.HasExited) {
         throw 'Trial process exited before the forced-interruption boundary; interruption gate NOT TESTED'
@@ -91,6 +104,8 @@ if ($Phase -eq 'RunTrial') {
         forced_interruption_observed = $true
         termination_method = $TerminatedBy
         boot_time_utc = (Get-FutoddsBootUtc)
+        computer_name = $env:COMPUTERNAME
+        work_directory = [System.IO.Path]::GetFullPath($WorkDirectory)
         interrupted_exit_code = $InterruptedExitCode
         interrupt_after_seconds = $InterruptAfterSeconds
         resumed_same_workspace = $true
@@ -107,6 +122,8 @@ if (-not (Test-Path $PreMarker -PathType Leaf)) { throw 'Missing pre-reboot tria
 $Before = Get-Content $PreMarker -Raw | ConvertFrom-Json
 if ($Before.git_sha -ne $ActualGitSha -or $Before.official_master_written -ne $false -or
     $Before.isolated_root_folder_id -ne $IsolatedRootFolderId -or
+    $Before.computer_name -ne $env:COMPUTERNAME -or
+    $Before.work_directory -ne [System.IO.Path]::GetFullPath($WorkDirectory) -or
     ($Before.days -join ',') -ne $Days -or
     $Before.forced_interruption_observed -ne $true) {
     throw 'Pre-reboot evidence does not match the isolated contract'

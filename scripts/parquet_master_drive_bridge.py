@@ -9,7 +9,7 @@ Modes:
                an authenticated Drive connector. Never stores credentials.
   google-api – fulfill with the official Drive API v3 when
                GOOGLE_APPLICATION_CREDENTIALS or FUTODDS_DRIVE_CREDENTIALS_PATH
-               is set (real If-Match).
+               is set (native CAS not qualified).
 
 Refuses writes into official Codex reserved folders unless
 --allow-codex-writes is passed (default: deny).
@@ -97,7 +97,7 @@ def is_codex_write(op: str, args: dict, parent_of: dict | None = None) -> bool:
 
 
 class GoogleApiFulfiller:
-    """Official Drive API v3 fulfiller with real If-Match."""
+    """Official Drive API v3 fulfiller. Native CAS is not qualified."""
 
     def __init__(self) -> None:
         creds_path = os.environ.get("FUTODDS_DRIVE_CREDENTIALS_PATH") or os.environ.get(
@@ -122,7 +122,7 @@ class GoogleApiFulfiller:
             if creds.expired and creds.refresh_token:
                 creds.refresh(Request())
         self.svc = build("drive", "v3", credentials=creds, cache_discovery=False)
-        self.fields = "id,name,size,md5Checksum,mimeType,parents,trashed,etag,createdTime,modifiedTime,headRevisionId"
+        self.fields = "id,name,size,md5Checksum,mimeType,parents,trashed,createdTime,modifiedTime,headRevisionId"
 
     def list_children(self, folder_id: str) -> list[dict]:
         out, token = [], None
@@ -181,16 +181,7 @@ class GoogleApiFulfiller:
         return self.upload(local, parent_id, name)
 
     def update_if_match(self, local: str, file_id: str, etag: str) -> dict:
-        media = self._MediaFileUpload(local, mimetype="application/octet-stream", resumable=True)
-        request = self.svc.files().update(fileId=file_id, media_body=media, fields=self.fields, supportsAllDrives=True)
-        request.headers["If-Match"] = etag
-        try:
-            meta = request.execute()
-        except Exception as exc:  # HttpError 412
-            if "412" in str(exc) or "Precondition" in str(exc) or "conditionNotMet" in str(exc):
-                raise Precondition(str(exc)) from exc
-            raise
-        return remote_from_meta(meta)
+        raise Precondition("DRIVE_CAS_UNQUALIFIED: native Drive conditional update is not certified")
 
 
 class Precondition(Exception):

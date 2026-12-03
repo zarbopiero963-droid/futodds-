@@ -15,12 +15,15 @@ are CORRUPT — never expired — and block acquisition.
 from __future__ import annotations
 
 import os
-import sys
+import re
 import socket
+import subprocess
+import sys
 import time
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -46,8 +49,45 @@ DEFAULT_TICKET_SETTLE_SEC = 0.0
 DEFAULT_TICKET_LIST_ATTEMPTS = 3
 
 
+@lru_cache(maxsize=1)
+def _windows_boot_id() -> str:
+    """Stable startup identity across processes; successful queries only are cached."""
+    system_root = os.environ.get("SystemRoot")
+    if not system_root:
+        raise OSError("SystemRoot unavailable")
+    powershell = Path(system_root) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
+    if not powershell.is_absolute():
+        raise OSError("SystemRoot must be absolute")
+    # Use the provider's recorded boot time, not wall-clock minus uptime (which
+    # can drift across processes). Use UTC FILETIME with invariant formatting
+    # to avoid locale, date rendering and newline differences.
+    command = (
+        "$ErrorActionPreference='Stop'; "
+        "$boot=(Get-CimInstance -ClassName Win32_OperatingSystem -Property LastBootUpTime).LastBootUpTime; "
+        "if ($null -eq $boot) { throw 'LastBootUpTime unavailable' }; "
+        "$boot.ToFileTimeUtc().ToString([System.Globalization.CultureInfo]::InvariantCulture)"
+    )
+    result = subprocess.run(
+        [str(powershell), "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", command],
+        capture_output=True,
+        check=True,
+        timeout=15,
+    )
+    value = result.stdout.strip()
+    if not re.fullmatch(rb"[1-9][0-9]{0,18}", value) or int(value) > 2**63 - 1:
+        raise ValueError("invalid Windows boot FILETIME")
+    return f"win-boot-{value.decode('ascii')}"
+
+
 def read_boot_id() -> str:
     """Best-effort boot / machine identity; never used alone as the run id."""
+    if sys.platform == "win32":
+        try:
+            return _windows_boot_id()
+        except (OSError, ValueError, subprocess.SubprocessError):
+            # Diagnostics must not prevent read-only inspection. "Unknown" is
+            # never proof of a restart or used by itself to infer lock ownership.
+            return "boot-unknown"
     for candidate in (Path("/proc/sys/kernel/random/boot_id"), Path("/etc/machine-id")):
         try:
             text = candidate.read_text(encoding="utf-8").strip()
@@ -497,7 +537,7 @@ class MasterLock:
         # Unique name per acquire attempt so the same authorized successor_run_id
         # can re-acquire after release/crash. Election and generation filtering
         # are unchanged; run_id stays in the ticket body.
-        ticket_name = f"{TICKET_PREFIX}{self.run_id}__{uuid.uuid4().hex[:12]}.json"
+        ticket_name = f"{TICKET_PREFIX}{uuid.uuid4().hex}.json"
         ticket_body = {
             "run_id": self.run_id,
             "host": self.host,
@@ -508,7 +548,7 @@ class MasterLock:
         }
         try:
             ticket = self.store.create_exclusive_json(ticket_body, ticket_name, folder_id=self.folder_id)
-        except Exception as exc:  # name collision is astronomically unlikely for uuid run_id
+        except Exception as exc:  # full random UUID per attempt
             raise TakeoverRefused(f"failed to create acquire ticket {ticket_name}: {exc}") from exc
 
         tickets = self._stable_tickets(ticket.file_id)

@@ -45,7 +45,7 @@ def load_consultations(science: ScienceTree) -> list[dict[str, Any]]:
         payload["_parsed_slots"] = parsed
         payload["_path"] = str(path)
         rows.append(payload)
-    return rows
+    return sorted(rows, key=lambda row: f"{row.get('consultation_id') or Path(row['_path']).stem}.json")
 
 
 def opinions_by_slot(consultations: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:

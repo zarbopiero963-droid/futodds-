@@ -18,8 +18,9 @@ No Google credentials are stored in git.
 1. `GoogleApiBackend` — official Drive API v3, when
    `GOOGLE_APPLICATION_CREDENTIALS` or
    `FUTODDS_DRIVE_CREDENTIALS_PATH` points at a service-account or
-   authorized-user JSON. This path supports real `If-Match` and
-   `etag` / `headRevisionId` / `createdTime`.
+   authorized-user JSON. Drive v3 exposes `headRevisionId` and
+   `createdTime`, not File JSON `etag`. Native conditional writes are blocked
+   pending provider qualification; see [Windows Drive gates](PARQUET_MASTER_WINDOWS_DRIVE_AUTH.md).
 2. `ConnectorBridgeBackend` — when
    `FUTODDS_DRIVE_BRIDGE_DIR` is set. The pipeline writes a request
    JSON and waits (default 900s) for a matching response. A host

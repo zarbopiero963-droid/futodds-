@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import os
-import signal
+import subprocess
+import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -18,7 +20,7 @@ from futodds.parquet_master.config import (
 from futodds.parquet_master.errors import IsolatedModeError
 
 
-def _pipeline(days, kill_after=None):
+def _pipeline(days, kill_after=None, ready=None):
     def _run(sup: AutonomousSupervisor) -> dict:
         state = sup.load_state()
         done = list(state.get("completed_days") or [])
@@ -34,7 +36,9 @@ def _pipeline(days, kill_after=None):
             }
         day = remaining[0]
         if kill_after and day == kill_after:
-            os.kill(os.getpid(), signal.SIGKILL)
+            ready.write_text("READY", encoding="ascii")
+            while True:
+                time.sleep(0.1)
         return {
             "committed": [day],
             "resume_from": remaining[1] if len(remaining) > 1 else None,
@@ -101,34 +105,39 @@ def test_autonomous_progress_log_and_day1_recertify(tmp_path: Path):
     assert ev["committed"] in ([], ["2025-09-17.parquet"])
 
 
+def _start_recovery_fixture(work: Path, phase: str):
+    days = ["2025-09-16.parquet", "2025-09-17.parquet", "2025-09-18.parquet"]
+    cfg = AutonomousConfig(
+        work_dir=work,
+        isolated_root_folder_id="iso-autorunner",
+        poll_sec=0.01,
+        max_cycles=8,
+        run_pipeline=_pipeline(days, days[1] if phase == "before" else None, work / "ready"),
+    )
+    AutonomousSupervisor(cfg).supervise(stop_when_idle=True)
+
+
 def test_autonomous_kill_resume_from_fresh_process(tmp_path: Path):
     days = ["2025-09-16.parquet", "2025-09-17.parquet", "2025-09-18.parquet"]
     work = tmp_path / "work"
     work.mkdir()
-
-    def start(kill_after):
-        cfg = AutonomousConfig(
-            work_dir=work,
-            isolated_root_folder_id="iso-autorunner",
-            poll_sec=0.01,
-            max_cycles=8,
-            run_pipeline=_pipeline(days, kill_after=kill_after),
-        )
-        AutonomousSupervisor(cfg).supervise(stop_when_idle=True)
-
-    pid = os.fork()
-    if pid == 0:
+    cmd = [sys.executable, str(Path(__file__).resolve()), str(work)]
+    env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[2] / "src"))
+    with subprocess.Popen([*cmd, "before"], env=env) as child:
         try:
-            start(kill_after="2025-09-17.parquet")
+            deadline = time.monotonic() + 30
+            while not (work / "ready").exists() and child.poll() is None and time.monotonic() < deadline:
+                time.sleep(0.05)
+            assert (work / "ready").exists(), "worker never reached the durable interruption boundary"
+            assert child.poll() is None
         finally:
-            os._exit(0)
-    os.waitpid(pid, 0)
+            if child.poll() is None:
+                child.kill()  # TerminateProcess on Windows, SIGKILL on POSIX.
+            assert child.wait(timeout=10) != 0
     mid = json.loads((work / "AUTONOMOUS_STATE.json").read_text())
-    assert "2025-09-16.parquet" in mid["completed_days"]
-    assert "2025-09-18.parquet" not in mid["completed_days"]
+    assert mid["completed_days"] == days[:1]
 
-    # Fresh process, same persisted state (empty pid, new supervisor).
-    start(kill_after=None)
+    subprocess.run([*cmd, "after"], env=env, check=True, timeout=30)
     final = json.loads((work / "AUTONOMOUS_STATE.json").read_text())
     assert final["completed_days"] == days
     assert final["information_loss"] == 0
@@ -144,3 +153,7 @@ def test_autonomous_default_pipeline_keeps_archive_runner_controls():
     runner = (Path(__file__).resolve().parents[2] / "src" / "futodds" / "parquet_master" / "runner.py").read_text()
     assert "CROSS_FILE" in runner or "cross_file" in runner
     assert "DRIVE_RESTORE" in runner or "upload_and_verify" in runner
+
+
+if __name__ == "__main__":
+    _start_recovery_fixture(Path(sys.argv[1]), sys.argv[2])

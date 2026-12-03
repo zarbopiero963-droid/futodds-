@@ -21,13 +21,19 @@ not performed).
 
 A holder is identified only by `run_id` (`{uuid4.hex}:{hostname}:{boot_id}`).
 PID is never identity. A missing remote `run_id` is never “same owner.”
+On Windows, `boot_id` uses the OS-reported CIM `LastBootUpTime` as UTC
+FILETIME, stable across processes in one boot. If the provider is unavailable
+the value is `boot-unknown`, not evidence of a restart; the independent
+run UUID still determines ownership.
 
 ### Ticket election (lock acquire)
 
 Acquire does **not** treat a pre-create name check as exclusive (Google
 Drive allows duplicate display names). Every acquirer **creates** a
-uniquely named ticket `MASTER_LOCK_ACQUIRE__{run_id}.json` (`files.create`
-always yields a new file id). The winner is `min(createdTime, id)` among
+uniquely named ticket `MASTER_LOCK_ACQUIRE__{uuid4.hex}.json` (`files.create`
+always yields a new file id). The ticket basename is portable and contains
+no caller-controlled text; the exact `run_id` remains in its JSON body.
+Earlier tickets with the same prefix still participate in election. The winner is `min(createdTime, id)` among
 tickets of the current lock generation. After create, and again after
 writing `MASTER_LOCK.json`, the writer re-lists; if an earlier same-
 generation ticket is now visible, it fails closed. A missing `createdTime`

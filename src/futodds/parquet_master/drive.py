@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from futodds.parquet_master.config import CODEX_RESERVED_FOLDER_IDS
+from futodds.parquet_master.drive_auth import build_drive_service, credential_path
 from futodds.parquet_master.errors import DriveError, FenceError, HandoverError, IsolatedModeError, PreconditionFailed, RestoreMismatchError
 from futodds.parquet_master.hashutil import sha256_file
 from futodds.parquet_master.handover import (
@@ -53,8 +54,6 @@ def datetime_utc_ns(ns: int) -> str:
     return datetime.fromtimestamp(sec, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S") + f".{frac:09d}Z"
 
 
-SCOPES = ("https://www.googleapis.com/auth/drive",)
-CREDENTIAL_ENV_VARS = ("GOOGLE_APPLICATION_CREDENTIALS", "FUTODDS_DRIVE_CREDENTIALS_PATH")
 BRIDGE_ENV = "FUTODDS_DRIVE_BRIDGE_DIR"
 
 
@@ -428,32 +427,19 @@ class GoogleApiBackend:
     ``FUTODDS_DRIVE_CREDENTIALS_PATH``. No secrets are hardcoded.
     """
 
+    _FILE_FIELDS = "id,name,size,md5Checksum,mimeType,parents,trashed,createdTime,modifiedTime,headRevisionId"
+
     def __init__(self, credentials_path: str | Path, *, service: Any = None) -> None:
         self.credentials_path = Path(credentials_path)
         self._service = service
-        self.provides_real_if_match = True
-        self.isolated_only = False
+        self.provides_real_if_match = False
+        self.isolated_only = True
         if service is None and not self.credentials_path.is_file():
-            raise DriveError(
-                f"Google Drive credentials file not found at {self.credentials_path}. "
-                "Set GOOGLE_APPLICATION_CREDENTIALS or FUTODDS_DRIVE_CREDENTIALS_PATH."
-            )
+            raise DriveError("DRIVE_AUTH_FILE: explicit Drive credential file is unavailable")
 
     def _svc(self) -> Any:
-        if self._service is not None:
-            return self._service
-        try:
-            from google.oauth2 import service_account
-            from googleapiclient.discovery import build
-        except ImportError as exc:
-            raise DriveError(
-                "google-api-python-client and google-auth are required for the "
-                "official Drive API backend. Install the 'drive' extra."
-            ) from exc
-        creds = service_account.Credentials.from_service_account_file(
-            str(self.credentials_path), scopes=SCOPES
-        )
-        self._service = build("drive", "v3", credentials=creds, cache_discovery=False)
+        if self._service is None:
+            self._service = build_drive_service(self.credentials_path)
         return self._service
 
     def list_children(self, folder_id: str) -> list[RemoteObject]:
@@ -466,7 +452,7 @@ class GoogleApiBackend:
                 q=q,
                 pageToken=token,
                 pageSize=200,
-                fields="nextPageToken, files(id,name,size,md5Checksum,mimeType,parents,trashed,etag,createdTime,modifiedTime,headRevisionId)",
+                fields=f"nextPageToken,files({self._FILE_FIELDS})",
                 supportsAllDrives=True,
                 includeItemsFromAllDrives=True,
             ).execute()
@@ -480,7 +466,7 @@ class GoogleApiBackend:
     def get(self, file_id: str) -> RemoteObject:
         f = self._svc().files().get(
             fileId=file_id,
-            fields="id,name,size,md5Checksum,mimeType,parents,trashed,etag,createdTime,modifiedTime,headRevisionId",
+            fields=self._FILE_FIELDS,
             supportsAllDrives=True,
         ).execute()
         return self._obj(f)
@@ -495,7 +481,7 @@ class GoogleApiBackend:
             "parents": [parent_id],
         }
         f = self._svc().files().create(
-            body=body, fields="id,name,size,md5Checksum,mimeType,parents,trashed,etag,createdTime,modifiedTime,headRevisionId", supportsAllDrives=True
+            body=body, fields=self._FILE_FIELDS, supportsAllDrives=True
         ).execute()
         return self._obj(f, default_parent=parent_id)
 
@@ -511,7 +497,7 @@ class GoogleApiBackend:
             request = svc.files().update(
                 fileId=file_id,
                 media_body=media,
-                fields="id,name,size,md5Checksum,mimeType,parents,trashed,etag,createdTime,modifiedTime,headRevisionId",
+                fields=self._FILE_FIELDS,
                 supportsAllDrives=True,
             )
         else:
@@ -519,7 +505,7 @@ class GoogleApiBackend:
             request = svc.files().create(
                 body=body,
                 media_body=media,
-                fields="id,name,size,md5Checksum,mimeType,parents,trashed,etag,createdTime,modifiedTime,headRevisionId",
+                fields=self._FILE_FIELDS,
                 supportsAllDrives=True,
             )
         response = None
@@ -592,38 +578,11 @@ class GoogleApiBackend:
         return created
 
     def update_if_match(self, local: Path, file_id: str, etag: str) -> RemoteObject:
-        """files.update with HTTP If-Match: 412 is PreconditionFailed."""
-        try:
-            from googleapiclient.http import MediaFileUpload
-            from googleapiclient.errors import HttpError
-        except ImportError as exc:
-            raise DriveError("google-api-python-client is required for If-Match update") from exc
-        local = Path(local)
-        media = MediaFileUpload(str(local), mimetype="application/octet-stream", resumable=True, chunksize=8 * 1024 * 1024)
-        request = self._svc().files().update(
-            fileId=file_id,
-            media_body=media,
-            fields="id,name,size,md5Checksum,mimeType,parents,trashed,etag,createdTime,modifiedTime,headRevisionId",
-            supportsAllDrives=True,
-        )
-        request.headers["If-Match"] = etag
-        try:
-            response = None
-            while response is None:
-                _, response = request.next_chunk()
-        except HttpError as exc:
-            if int(getattr(exc, "status_code", 0) or getattr(exc, "resp", {}).status or 0) == 412:
-                raise PreconditionFailed(f"If-Match failed for {file_id}: {etag!r}") from exc
-            # googleapiclient HttpError uses resp.status
-            status = None
-            try:
-                status = int(exc.resp.status)
-            except Exception:
-                status = None
-            if status == 412:
-                raise PreconditionFailed(f"If-Match failed for {file_id}: {etag!r}") from exc
-            raise DriveError(f"Drive update_if_match failed: {exc}") from exc
-        return self._obj(response)
+        """Do not perform an unqualified compare-and-swap on native Drive v3."""
+        # Drive v3 removed File.etag from resource metadata. A revision, timestamp,
+        # or version is not a strong HTTP validator. Never forward a fabricated
+        # validator or assume the provider enforces the header on upload commit.
+        raise DriveError("DRIVE_CAS_UNQUALIFIED: native Drive conditional update is not certified")
 
 
 class ConnectorBridgeBackend:
@@ -756,6 +715,8 @@ class GoogleDriveStore:
         """
         if self.isolated:
             return
+        if isinstance(self.backend, GoogleApiBackend) and not self.backend.provides_real_if_match:
+            raise IsolatedModeError("DRIVE_CAS_UNQUALIFIED: native Drive is isolated-only until real CAS is certified")
         record = self.handover
         if record is None:
             path = os.environ.get(HANDOVER_ENV, "").strip()
@@ -812,11 +773,7 @@ class GoogleDriveStore:
         if bridge:
             backend = ConnectorBridgeBackend(bridge)
             return cls(backend, root_folder_id=root_folder_id, isolated=isolated, authorize_codex=authorize_codex)
-        cred_path = ""
-        for var in CREDENTIAL_ENV_VARS:
-            cred_path = os.environ.get(var, "").strip()
-            if cred_path:
-                break
+        cred_path = credential_path() if service is None else ""
         if not cred_path and service is None:
             raise DriveError(
                 "GoogleDriveStore requires GOOGLE_APPLICATION_CREDENTIALS / "
