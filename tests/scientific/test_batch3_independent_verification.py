@@ -437,6 +437,32 @@ def _119():
     assert abs(S.var() - e["variance"]) / e["variance"] < 0.02
 
 
+@check("120")
+def _120():
+    ratings = [0.8, 1.1, -0.2, 0.5, 1.4, 0.1]
+    probabilities = [0.9, 0.8, 0.65, 0.35, 0.2, 0.1]
+    starters = [0, 3, 4]
+    n_starters = 3
+
+    expected_strength = sum(p * r for p, r in zip(probabilities, ratings)) / n_starters
+    variance = sum(p * (1 - p) * r * r for p, r in zip(probabilities, ratings)) / n_starters**2
+    official_strength = sum(ratings[i] for i in starters) / n_starters
+    delta = official_strength - expected_strength
+    result = pm.expected_vs_official_lineup(
+        ratings, probabilities, starters, n_starters=n_starters
+    )
+    expected_scalars = {
+        "official_strength": official_strength,
+        "expected_strength": expected_strength,
+        "delta": delta,
+        "z": delta / math.sqrt(variance),
+    }
+    for key, value in expected_scalars.items():
+        assert result[key] == pytest.approx(value, abs=1e-14)
+    assert result["surprise_starters"] == [3, 4]
+    assert result["surprise_absentees"] == [1, 2]
+
+
 @check("121")
 def _121():
     x, m = np.array([3.0, 1.0, 0.5]), np.array([900, 300, 50.0])
