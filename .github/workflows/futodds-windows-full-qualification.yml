@@ -52,6 +52,25 @@ jobs:
             [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PWD $file), [ref]$tokens, [ref]$errors) > $null
             if ($errors.Count -ne 0) { throw "Invalid PowerShell in ${file}: $errors" }
           }
+      - name: Negative test - same boot cannot certify a reboot
+        shell: pwsh
+        run: |
+          $evidence = Join-Path $env:RUNNER_TEMP 'futodds-same-boot-negative'
+          New-Item -ItemType Directory -Force $evidence | Out-Null
+          $boot = (Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction Stop).LastBootUpTime.ToUniversalTime().ToString('o')
+          @{
+            git_sha = $env:GITHUB_SHA
+            official_master_written = $false
+            computer_name = $env:COMPUTERNAME
+            boot_time_utc = $boot
+          } | ConvertTo-Json | Set-Content (Join-Path $evidence 'pre-reboot.json')
+          try {
+            & ./scripts/Invoke-FutoddsWindowsQualification.ps1 -Phase PostReboot -ExpectedGitSha $env:GITHUB_SHA -EvidenceDirectory $evidence
+            throw 'Unexpected success in same-boot negative test'
+          } catch {
+            if ($_.Exception.Message -notlike '*newer boot required*') { throw }
+          }
+          if (Test-Path (Join-Path $evidence 'qualification-postreboot.json')) { throw 'Same-boot invocation emitted a result' }
       - name: Native Windows lock, continuity, consolidation and recovery
         shell: pwsh
         run: |
