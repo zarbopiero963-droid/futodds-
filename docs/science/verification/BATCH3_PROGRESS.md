@@ -2,9 +2,9 @@
 
 Catalog: **467 IMPLEMENTED / 0 CATALOGUED / 44 UNRESOLVED** (target 467/511 IMPLEMENTED; the 44 UNRESOLVED stay unresolved).
 
-Batch 3 slots applied: 194 (sub-batches 3A, 3B, 3C, 3D); VERIFIED_INDEPENDENT 159, SPEC_DOCUMENTED 35, REAL_DATA_TESTED 43, LIVE_ONLY 56. scientifically_validated_oos = 0.
+Batch 3 slots applied: 194 (sub-batches 3A, 3B, 3C, 3D); VERIFIED_INDEPENDENT 161, SPEC_DOCUMENTED 33, REAL_DATA_TESTED 43, LIVE_ONLY 56. scientifically_validated_oos = 0.
 
-Math-equivalence state over all 511 slots: SPEC_DOCUMENTED 186, UNRESOLVED 44, VERIFIED_INDEPENDENT 281.
+Math-equivalence state over all 511 slots: SPEC_DOCUMENTED 184, UNRESOLVED 44, VERIFIED_INDEPENDENT 283.
 
 Policy: OpenRouter lab cards are theory input only; no AI formula adopted automatically; multi-AI agreement is not proof. IMPLEMENTED ≠ TRAINED ≠ CALIBRATED ≠ SCIENTIFICALLY_VALIDATED. LIVE_ONLY slots are pure mathematics and are never imported by PRE-MATCH code (tests/science/test_batch3_registry.py).
 
@@ -128,13 +128,13 @@ Policy: OpenRouter lab cards are theory input only; no AI formula adopted automa
 | I12 | 3C | `futodds.science.prematch_indicators_b3::lead_protection_index` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | I13 | 3C | `futodds.science.prematch_indicators_b3::equalizer_risk` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | I14 | 3C | `futodds.science.prematch_indicators_b3::next_goal_bias` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| I27 | 3C | `futodds.science.prematch_indicators_b3::red_card_impact_index` | PROPRIETARY_LAB_METHOD | SPEC_DOCUMENTED | NO | PRE_MATCH |
+| I27 | 3C | `futodds.science.prematch_indicators_b3::red_card_impact_index` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | I28 | 3C | `futodds.science.prematch_indicators_b3::corner_pressure_index` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | I29 | 3C | `futodds.science.prematch_indicators_b3::card_pressure_index` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | I30 | 3C | `futodds.science.prematch_indicators_b3::game_state_volatility` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | I32 | 3C | `futodds.science.prematch_indicators_b3::chaos_index` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | I33 | 3C | `futodds.science.prematch_indicators_b3::dead_match_index` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
-| I34 | 3C | `futodds.science.prematch_indicators_b3::false_pressure_index` | PROPRIETARY_LAB_METHOD | SPEC_DOCUMENTED | NO | PRE_MATCH |
+| I34 | 3C | `futodds.science.prematch_indicators_b3::false_pressure_index` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | I48 | 3C | `futodds.science.prematch_indicators_b3::comeback_ability_rating` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | I49 | 3C | `futodds.science.prematch_indicators_b3::lead_retention_rating` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | I50 | 3C | `futodds.science.prematch_indicators_b3::tactical_compatibility` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |

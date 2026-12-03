@@ -315,6 +315,23 @@ def _i14():
     assert abs(r["p_home_next"] - p_home) < 4 * math.sqrt(p_home * (1 - p_home) / n)
 
 
+@check("I27")
+def _i27():
+    p_own, p_opp, f_own, f_opp = 0.13, 0.09, 0.61, 1.24
+
+    # Integrate total match intensity over an independently modelled uniform
+    # card time u. Before u the relative rate is 1; afterwards it is f.
+    def average_relative_intensity(factor):
+        return integrate.quad(lambda u: u + factor * (1 - u), 0.0, 1.0)[0]
+
+    own = average_relative_intensity(f_own)
+    opponent = average_relative_intensity(f_opp)
+    expected = (1 - p_own - p_opp) + p_own * own + p_opp * opponent - 1
+    assert pi.red_card_impact_index(
+        p_own, p_opp, own_attack_factor=f_own, opp_attack_factor=f_opp
+    ) == pytest.approx(expected, abs=1e-14)
+
+
 @check("I29")
 def _i29():
     c, mu, k = [3, 1, 4, 2, 5], 2.2, 4.0
@@ -340,6 +357,23 @@ def _i32():
 def _i33():
     for k in (0, 1, 2):
         assert pi.dead_match_index(poisson_matrix(1.3, 0.9, 30), max_total=k) == pytest.approx(stats.poisson.cdf(k, 2.2), abs=1e-10)
+
+
+@check("I34")
+def _i34():
+    corners, goals = [7, 4, 9, 5, 6], [1, 2, 1, 0, 2]
+    league_ratio, prior_matches, prior_goals = 4.2, 3.5, 1.25
+    pseudo_goals = prior_matches * prior_goals
+    augmented_corners = sum(corners) + pseudo_goals * league_ratio
+    augmented_goals = sum(goals) + pseudo_goals
+    expected = math.log((augmented_corners / augmented_goals) / league_ratio)
+    assert pi.false_pressure_index(
+        corners,
+        goals,
+        league_ratio,
+        prior_matches=prior_matches,
+        prior_goals_per_match=prior_goals,
+    ) == pytest.approx(expected, abs=1e-14)
 
 
 def _beta_quad(s, n, a, b):
