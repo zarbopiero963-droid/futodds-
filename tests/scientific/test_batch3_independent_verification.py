@@ -170,6 +170,46 @@ def _172():
     np.testing.assert_allclose(w, ref.x, atol=2e-3)
 
 
+@check("175")
+def _175():
+    probs, y = three_model_probs(360)
+    leagues = np.repeat(np.array(["A", "B", "C"], dtype=object), [60, 120, 180])
+    k = 75.0
+
+    def simplex_opt(indices):
+        py = np.stack([p[indices, y[indices]] for p in probs])
+
+        def objective(weights):
+            return -np.log(np.clip(weights @ py, 1e-300, None)).sum()
+
+        result = optimize.minimize(
+            objective,
+            np.full(len(probs), 1 / len(probs)),
+            method="SLSQP",
+            bounds=[(0.0, 1.0)] * len(probs),
+            constraints=[{"type": "eq", "fun": lambda weights: weights.sum() - 1.0}],
+            options={"ftol": 1e-14, "maxiter": 2000},
+        )
+        assert result.success
+        return result.x
+
+    result = ms.league_specific_ensemble_weights(probs, y, leagues, shrinkage_k=k)
+    global_ref = simplex_opt(np.arange(y.size))
+    np.testing.assert_allclose(result["global_weights"], global_ref, atol=2e-3)
+
+    for league in ("A", "B", "C"):
+        indices = np.flatnonzero(leagues == league)
+        alpha = indices.size / (indices.size + k)
+        league_ref = simplex_opt(indices)
+        shrunk_ref = alpha * league_ref + (1.0 - alpha) * global_ref
+        actual = result["leagues"][league]
+        assert actual["n"] == indices.size
+        assert actual["alpha"] == pytest.approx(alpha, abs=0.0)
+        np.testing.assert_allclose(actual["weights"], shrunk_ref, atol=2e-3)
+        assert actual["weights"].sum() == pytest.approx(1.0, abs=1e-12)
+        assert np.all(actual["weights"] >= 0.0)
+
+
 @check("179")
 def _179():
     rng = np.random.default_rng(8)
