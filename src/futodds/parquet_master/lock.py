@@ -36,7 +36,7 @@ from futodds.parquet_master.errors import (
     PreconditionFailed,
     TakeoverRefused,
 )
-from futodds.parquet_master.drive import GoogleDriveStore, RemoteObject
+from futodds.parquet_master.drive import GoogleDriveStore, LocalDirBackend, RemoteObject
 
 LOCK_VERSION = "MASTER_UNIFIED_V2"
 DEFAULT_HOLDER = "GROK_PARQUET_MASTER"
@@ -508,7 +508,12 @@ class MasterLock:
                 time.sleep(self.ticket_settle_sec)
         return last
 
-    def _tickets_for_generation(self, tickets: list, view, **_ignored) -> list:
+
+    @staticmethod
+    def _local_ticket_generation(view: LockView) -> dict[str, Any]:
+        return {"lock_id": view.file_id, "lock_etag": view.etag, "fencing_token": view.fencing_token}
+
+    def _tickets_for_generation(self, tickets: list, view) -> list:
         """Ignore tickets that belonged to a previous lock generation.
 
         A ticket is current if there is no canonical lock yet, or if its
@@ -516,14 +521,33 @@ class MasterLock:
         or createdTime). Tickets from a prior election or an expired holder
         must not beat a new acquirer.
         """
-        if not view.exists or not view.file_id or self.store is None:
+        if self.store is None:
             return list(tickets)
+        local = isinstance(self.store.backend, LocalDirBackend)
+        expected = self._local_ticket_generation(view)
+        legacy = []
+        current = []
+        if local:
+            # Windows can report equal (or rounded) create/modify timestamps
+            # for adjacent filesystem writes. Bind isolated filesystem tickets
+            # to the observed lock version, without weakening remote election.
+            for ticket in tickets:
+                body = self.store.read_json(ticket.file_id)
+                if not isinstance(body, dict):
+                    raise LockCorruptError("isolated acquisition ticket is not a JSON object")
+                if "local_lock_generation" not in body:
+                    legacy.append(ticket)
+                elif body["local_lock_generation"] == expected:
+                    current.append(ticket)
+            tickets = legacy
+        if not view.exists or not view.file_id:
+            return [*current, *tickets]
         try:
             lock_obj = self.store.backend.get(view.file_id)
         except Exception:
             return list(tickets)
         cutoff = lock_obj.modified_time or lock_obj.created_time or ""
-        return [t for t in tickets if (t.created_time or "") > cutoff]
+        return [*current, *(t for t in tickets if (t.created_time or "") > cutoff)]
 
     def _acquire_remote_atomic(
         self,
@@ -546,6 +570,9 @@ class MasterLock:
             "holder": self.holder,
             "issued_at": _iso(utc_now()),
         }
+        local = isinstance(self.store.backend, LocalDirBackend)
+        if local:
+            ticket_body["local_lock_generation"] = self._local_ticket_generation(view)
         try:
             ticket = self.store.create_exclusive_json(ticket_body, ticket_name, folder_id=self.folder_id)
         except Exception as exc:  # full random UUID per attempt
@@ -618,10 +645,20 @@ class MasterLock:
         # Post-write re-list uses the *pre-write* cutoff so earlier-generation
         # tickets (previous holders) cannot steal the election, while a
         # previously-invisible earlier ticket from *this* generation still aborts us.
-        tickets = [
-            t for t in self._list_tickets()
-            if (t.created_time or "") > pre_write_cutoff
-        ]
+        if local:
+            # Keep the pre-write generation without re-reading the modified
+            # lock for the timestamp cutoff of legacy filesystem tickets.
+            tickets = []
+            expected = self._local_ticket_generation(view2)
+            for t in self._list_tickets():
+                body = self.store.read_json(t.file_id)
+                if not isinstance(body, dict):
+                    raise LockCorruptError("isolated acquisition ticket is not a JSON object")
+                if (body.get("local_lock_generation") == expected or
+                    ("local_lock_generation" not in body and (t.created_time or "") > pre_write_cutoff)):
+                    tickets.append(t)
+        else:
+            tickets = [t for t in self._list_tickets() if (t.created_time or "") > pre_write_cutoff]
         winner = self._elect_ticket(tickets, ticket.file_id)
         if winner is not None and winner.file_id != ticket.file_id:
             raise TakeoverRefused(

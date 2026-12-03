@@ -14,7 +14,11 @@ from futodds.parquet_master import lock
 from futodds.parquet_master.drive import GoogleDriveStore, LocalDirBackend
 
 
-def test_portable_ticket_roundtrip_through_filesystem(tmp_path):
+@pytest.mark.parametrize("same_timestamp", [False, True])
+def test_portable_ticket_roundtrip_through_filesystem(tmp_path, monkeypatch, same_timestamp):
+    if same_timestamp:
+        # Force the exact Windows timestamp tie independently of OS/filesystem.
+        monkeypatch.setattr("futodds.parquet_master.drive.datetime_utc_ns", lambda _ns: "2026-01-01T00:00:00.000000000Z")
     store = GoogleDriveStore(LocalDirBackend(tmp_path), root_folder_id="root", isolated=True)
     # Legacy run IDs have colons; supplied IDs need not even fit in a basename.
     run_id = 'uuid:host:boot/\\<>:"?*|雪' + 'x' * 255
@@ -29,9 +33,10 @@ def test_portable_ticket_roundtrip_through_filesystem(tmp_path):
     assert re.fullmatch(r"MASTER_LOCK_ACQUIRE__[0-9a-f]{32}\.json", tickets[0].name)
     assert store.read_json(tickets[0].file_id)["run_id"] == run_id
     first = tickets[0].name
+    first_token = acquired["fencing_token"]
     lease.release()
     # An authorized successor may reuse the run ID; it needs a new ticket.
-    lease.acquire()
+    assert lease.acquire()["fencing_token"] == first_token + 1
     tickets = [o for o in store.list_folder() if o.name.startswith(lock.TICKET_PREFIX)]
     assert len(tickets) == 2
     assert {o.name for o in tickets} > {first}
