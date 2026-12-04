@@ -192,6 +192,24 @@ def _ai09():
 
 
 # ---------------------------------------------------------------- indicators
+def _chronological_decay(n, half_life):
+    """Independent literal recode of d_i = 2^(-age_i / h), oldest first."""
+    return [2 ** (-(n - 1 - i) / half_life) for i in range(n)]
+
+
+@check("I01")
+def _i01():
+    features = [[7.0, 3.0, 12.0], [9.0, 4.0, 10.0], [5.0, 6.0, 14.0], [11.0, 5.0, 13.0]]
+    mean, sd, weights, half_life = [8.0, 4.0, 11.0], [2.0, 1.5, 2.5], [0.5, 1.5, 2.0], 3.25
+    per_match = []
+    for row in features:
+        z = [(value - mu) / sigma for value, mu, sigma in zip(row, mean, sd)]
+        per_match.append(sum(w * value for w, value in zip(weights, z)) / sum(weights))
+    decay = _chronological_decay(len(features), half_life)
+    expected = sum(w * value for w, value in zip(decay, per_match)) / sum(decay)
+    assert pi.pressure_index(features, mean, sd, weights=weights, half_life=half_life) == pytest.approx(expected, abs=1e-14)
+
+
 @check("I02")
 def _i02():
     lam, phi = 2.6, 0.44
@@ -208,6 +226,47 @@ def _i05():
     p_none = sum(np.prod([qq if b else 1 - qq for qq, b in zip(q, bits)]) for bits in itertools.product([0, 1], repeat=4) if not any(bits))
     p_any = sum(np.prod([qq if b else 1 - qq for qq, b in zip(q, bits)]) for bits in itertools.product([0, 1], repeat=4) if any(bits))
     assert pi.vulnerable_score(s, w) == pytest.approx(p_any, abs=1e-12) and p_any + p_none == pytest.approx(1)
+
+
+@check("I07")
+def _i07():
+    for_hist, against_hist, half_life, prior = [3, 8, 4, 7, 6], [6, 2, 5, 3, 4], 4.5, 1.75
+    decay = _chronological_decay(len(for_hist), half_life)
+    attack = sum(w * value for w, value in zip(decay, for_hist))
+    defence = sum(w * value for w, value in zip(decay, against_hist))
+    expected = (attack - defence) / (attack + defence + 2 * prior)
+    assert pi.territorial_dominance(for_hist, against_hist, half_life=half_life, prior=prior) == pytest.approx(expected, abs=1e-14)
+
+
+@check("I10")
+def _i10():
+    goals, corners = [1, 0, 2, 1, 3], [4, 7, 3, 6, 8]
+    league_goals, league_corners, weights, half_life = 1.35, 5.2, (0.65, 0.35), 5.5
+    decay = _chronological_decay(len(goals), half_life)
+    mean_goals = sum(w * value for w, value in zip(decay, goals)) / sum(decay)
+    mean_corners = sum(w * value for w, value in zip(decay, corners)) / sum(decay)
+    expected = (weights[0] * mean_goals / league_goals + weights[1] * mean_corners / league_corners) / sum(weights)
+    assert pi.defensive_stress_index(
+        goals, corners, league_goals, league_corners, weights=weights, half_life=half_life
+    ) == pytest.approx(expected, abs=1e-14)
+
+
+@check("I28")
+def _i28():
+    team, opponent, mu, prior, line = [6, 7, 4, 8], [5, 3, 7], 5.4, 4.25, 4.5
+    attack = (sum(team) + prior * mu) / ((len(team) + prior) * mu)
+    concede = (sum(opponent) + prior * mu) / ((len(opponent) + prior) * mu)
+    lam = mu * attack * concede
+    cutoff = math.floor(line)
+    p_over = 1 - sum(math.exp(-lam) * lam**k / math.factorial(k) for k in range(cutoff + 1))
+    result = pi.corner_pressure_index(team, opponent, mu, prior_matches=prior, line=line)
+    assert result == pytest.approx({
+        "cpi": attack * concede,
+        "attack_ratio": attack,
+        "opp_concede_ratio": concede,
+        "expected_corners": lam,
+        "p_over": p_over,
+    }, abs=1e-13)
 
 
 @check("I11")
@@ -256,6 +315,23 @@ def _i14():
     assert abs(r["p_home_next"] - p_home) < 4 * math.sqrt(p_home * (1 - p_home) / n)
 
 
+@check("I27")
+def _i27():
+    p_own, p_opp, f_own, f_opp = 0.13, 0.09, 0.61, 1.24
+
+    # Integrate total match intensity over an independently modelled uniform
+    # card time u. Before u the relative rate is 1; afterwards it is f.
+    def average_relative_intensity(factor):
+        return integrate.quad(lambda u: u + factor * (1 - u), 0.0, 1.0)[0]
+
+    own = average_relative_intensity(f_own)
+    opponent = average_relative_intensity(f_opp)
+    expected = (1 - p_own - p_opp) + p_own * own + p_opp * opponent - 1
+    assert pi.red_card_impact_index(
+        p_own, p_opp, own_attack_factor=f_own, opp_attack_factor=f_opp
+    ) == pytest.approx(expected, abs=1e-14)
+
+
 @check("I29")
 def _i29():
     c, mu, k = [3, 1, 4, 2, 5], 2.2, 4.0
@@ -281,6 +357,23 @@ def _i32():
 def _i33():
     for k in (0, 1, 2):
         assert pi.dead_match_index(poisson_matrix(1.3, 0.9, 30), max_total=k) == pytest.approx(stats.poisson.cdf(k, 2.2), abs=1e-10)
+
+
+@check("I34")
+def _i34():
+    corners, goals = [7, 4, 9, 5, 6], [1, 2, 1, 0, 2]
+    league_ratio, prior_matches, prior_goals = 4.2, 3.5, 1.25
+    pseudo_goals = prior_matches * prior_goals
+    augmented_corners = sum(corners) + pseudo_goals * league_ratio
+    augmented_goals = sum(goals) + pseudo_goals
+    expected = math.log((augmented_corners / augmented_goals) / league_ratio)
+    assert pi.false_pressure_index(
+        corners,
+        goals,
+        league_ratio,
+        prior_matches=prior_matches,
+        prior_goals_per_match=prior_goals,
+    ) == pytest.approx(expected, abs=1e-14)
 
 
 def _beta_quad(s, n, a, b):
@@ -428,6 +521,55 @@ def _100():
     p1 = np.mean(goals >= 1)
     assert abs(p1 - r["p_at_least_one_goal"]) < 4 * math.sqrt(p1 * (1 - p1) / n)
     assert abs(np.corrcoef(goals, saved)[0, 1]) < 0.01  # independence of the colours
+
+
+@check("104")
+def _104():
+    lh, la, rh, ra, short, opponent, G = 1.45, 1.05, 0.32, 0.21, 0.72, 1.28, 8
+
+    def clipped_poisson(mean):
+        values = stats.poisson.pmf(np.arange(G + 1), mean)
+        values[-1] = stats.poisson.sf(G - 1, mean)
+        return values
+
+    def score_matrix(home_mean, away_mean):
+        return np.outer(clipped_poisson(home_mean), clipped_poisson(away_mean))
+
+    total_red = rh + ra
+    baseline_matrix = score_matrix(lh, la)
+    no_card = math.exp(-total_red) * baseline_matrix
+
+    def home_red_at(t):
+        return rh * math.exp(-total_red * t) * score_matrix(
+            lh * (t + short * (1 - t)), la * (t + opponent * (1 - t))
+        )
+
+    def away_red_at(t):
+        return ra * math.exp(-total_red * t) * score_matrix(
+            lh * (t + opponent * (1 - t)), la * (t + short * (1 - t))
+        )
+
+    with_cards_matrix = no_card + integrate.quad_vec(home_red_at, 0.0, 1.0, epsabs=1e-12)[0]
+    with_cards_matrix += integrate.quad_vec(away_red_at, 0.0, 1.0, epsabs=1e-12)[0]
+
+    def markets(matrix):
+        home, away = np.indices(matrix.shape)
+        return {
+            "home": float(matrix[home > away].sum()),
+            "draw": float(matrix[home == away].sum()),
+            "away": float(matrix[home < away].sum()),
+            "over_2_5": float(matrix[home + away > 2].sum()),
+            "btts": float(matrix[(home > 0) & (away > 0)].sum()),
+        }
+
+    expected_with, expected_base = markets(with_cards_matrix), markets(baseline_matrix)
+    expected_delta = {key: expected_with[key] - expected_base[key] for key in expected_with}
+    result = ms.card_impact_model(
+        lh, la, rh, ra, short_attack_factor=short, opp_attack_factor=opponent, max_goals=G
+    )
+    assert result["with_cards"] == pytest.approx(expected_with, abs=2e-11)
+    assert result["baseline"] == pytest.approx(expected_base, abs=2e-11)
+    assert result["delta"] == pytest.approx(expected_delta, abs=2e-11)
 
 
 def test_verified_set_matches_registry_3c():

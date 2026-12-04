@@ -9,12 +9,14 @@ not predictive validation.
 from __future__ import annotations
 
 import itertools
+import hashlib
+import json
 import math
 
 import mpmath
 import numpy as np
 import pytest
-from scipy import integrate, linalg, optimize, special, stats
+from scipy import integrate, linalg, optimize, signal, special, stats
 from scipy.spatial.distance import jensenshannon, mahalanobis
 
 from futodds.science import analytics_engines as an
@@ -195,6 +197,31 @@ def _qr11():
     assert r["mu_mean"] == pytest.approx(muN, abs=1e-12) and r["tau_mean"] == pytest.approx(Et, rel=1e-9)
 
 
+@check("QR12")
+def _qr12():
+    t = np.linspace(0.0, 4.0, 9)
+    y = np.sin(t) + np.array([0.03, -0.02, 0.01, 0.0, -0.01, 0.02, -0.03, 0.01, 0.0])
+    result = qr.gp_fit_hyperparameters(t, y, init=(0.8, 1.2, 0.15))
+    centred = y - y.mean()
+    distance2 = (t[:, None] - t[None, :]) ** 2
+
+    def reference_lml(log_parameters):
+        variance, length_scale, noise = np.exp(log_parameters)
+        covariance = variance * np.exp(-0.5 * distance2 / length_scale**2) + noise**2 * np.eye(t.size)
+        sign, logdet = np.linalg.slogdet(covariance)
+        if sign <= 0:
+            return -np.inf
+        return float(-0.5 * centred @ np.linalg.solve(covariance, centred)
+                     - 0.5 * logdet - 0.5 * t.size * math.log(2 * math.pi))
+
+    fitted = np.log([result["variance"], result["length_scale"], result["noise"]])
+    assert result["log_marginal_likelihood"] == pytest.approx(reference_lml(fitted), rel=1e-9, abs=1e-9)
+    independent = optimize.differential_evolution(
+        lambda z: -reference_lml(z), [(-8.0, 8.0)] * 3, seed=1212, tol=1e-8, polish=True,
+    )
+    assert result["log_marginal_likelihood"] >= -independent.fun - 1e-5
+
+
 @check("QR13")
 def _qr13():
     x = stats.genpareto.rvs(0.2, scale=1.5, size=4000, random_state=3) + 2.0
@@ -307,6 +334,32 @@ def _op12():
 
 
 # ---------------------------------------------------------------- SP
+@check("SP01")
+def _sp01():
+    x = np.random.default_rng(20261202).normal(size=512)
+    result = sp.hurst_rescaled_range(x, min_window=8)
+    sizes, rs_values = [], []
+    size = 8
+    while size <= x.size // 2:
+        segment_values = []
+        for start in range(0, x.size - size + 1, size):
+            segment = x[start:start + size]
+            scale = np.std(segment, ddof=0)
+            if scale > 0:
+                profile = np.cumsum(segment - np.mean(segment))
+                segment_values.append(np.ptp(profile) / scale)
+        if segment_values:
+            sizes.append(size)
+            rs_values.append(np.mean(segment_values))
+        size *= 2
+    sizes = np.asarray(sizes)
+    rs_values = np.asarray(rs_values)
+    slope = stats.linregress(np.log(sizes), np.log(rs_values)).slope
+    np.testing.assert_array_equal(result["window_sizes"], sizes)
+    np.testing.assert_allclose(result["rs"], rs_values, rtol=1e-12, atol=1e-12)
+    assert result["hurst"] == pytest.approx(slope, rel=1e-12, abs=1e-12)
+
+
 @check("SP02")
 def _sp02():
     A = np.array([[0.5, 0.4, 0.0], [-0.3, 0.6, 0.1], [0.0, 0.2, 0.9]])
@@ -316,6 +369,33 @@ def _sp02():
     assert r["stable"] == bool(np.max(np.abs(ev)) < 1)
     rc = sp.linear_system_stability(A - np.eye(3), discrete=False)
     assert rc["max_real_part"] == pytest.approx(np.max(linalg.eigvals(A - np.eye(3)).real), abs=1e-12)
+
+
+@check("SP03")
+def _sp03():
+    counts = np.array([0, 1, 0, 2, 1, 5, 6, 4], dtype=int)
+    hazard, a0, b0 = 0.08, 1.3, 0.7
+    result = sp.bocpd_poisson(counts, hazard=hazard, a0=a0, b0=b0)
+    posterior = np.array([1.0])
+    alpha = np.array([a0])
+    beta = np.array([b0])
+    rows = [np.pad(posterior, (0, counts.size))]
+    changepoint = []
+    for value in counts:
+        predictive = stats.nbinom.pmf(value, alpha, beta / (beta + 1.0))
+        next_posterior = np.empty(posterior.size + 1)
+        next_posterior[0] = np.sum(posterior * predictive * hazard)
+        next_posterior[1:] = posterior * predictive * (1.0 - hazard)
+        next_posterior /= next_posterior.sum()
+        changepoint.append(next_posterior[0])
+        rows.append(np.pad(next_posterior, (0, counts.size - next_posterior.size + 1)))
+        alpha = np.r_[a0, alpha + value]
+        beta = np.r_[b0, beta + 1.0]
+        posterior = next_posterior
+    reference = np.vstack(rows)
+    np.testing.assert_allclose(result["run_length_posterior"], reference, rtol=1e-12, atol=1e-12)
+    np.testing.assert_allclose(result["p_changepoint"], changepoint, rtol=1e-12, atol=1e-12)
+    np.testing.assert_array_equal(result["map_run_length"], np.argmax(reference, axis=1))
 
 
 @check("SP04")
@@ -353,6 +433,24 @@ def _sp06():
     vals, vecs = linalg.eig(G.T)
     v = np.real(vecs[:, np.argmax(np.real(vals))])
     np.testing.assert_allclose(sp.pagerank(W), v / v.sum(), atol=1e-10)
+
+
+@check("SP07")
+def _sp07():
+    x = np.random.default_rng(707).normal(size=512)
+    scales = np.array([8, 16, 32, 64])
+    result = sp.detrended_fluctuation_analysis(x, scales=scales)
+    profile = np.cumsum(x - np.mean(x))
+    fluctuations = []
+    for scale in scales:
+        windows = profile[: (profile.size // scale) * scale].reshape(-1, scale)
+        residuals = signal.detrend(windows, axis=1, type="linear")
+        fluctuations.append(np.sqrt(np.mean(residuals**2)))
+    fluctuations = np.asarray(fluctuations)
+    alpha = stats.linregress(np.log(scales), np.log(fluctuations)).slope
+    np.testing.assert_array_equal(result["scales"], scales)
+    np.testing.assert_allclose(result["fluctuation"], fluctuations, rtol=1e-12, atol=1e-12)
+    assert result["alpha"] == pytest.approx(alpha, rel=1e-12, abs=1e-12)
 
 
 @check("SP08")
@@ -395,10 +493,52 @@ def _sp10():
 
 
 # ---------------------------------------------------------------- SD
+@check("SD01")
+def _sd01():
+    x = np.linspace(-1.0, 1.0, 31)
+    y = 0.7 + 1.8 * x - 0.4 * x**3 + 0.01 * np.cos(7 * x)
+    result = sd.symbolic_regression_search(x, y, max_terms=2)
+    basis = {
+        "x": x, "x^2": x**2, "x^3": x**3, "sqrt(x)": np.sqrt(np.abs(x)),
+        "log(1+|x|)": np.log1p(np.abs(x)), "exp(x)": np.exp(x),
+        "sin(x)": np.sin(x), "1/(1+x^2)": 1 / (1 + x**2),
+    }
+    candidates = []
+    for count in range(3):
+        for terms in itertools.combinations(basis, count):
+            design = np.column_stack([np.ones(x.size)] + [basis[name] for name in terms])
+            coefficients, *_ = linalg.lstsq(design, y)
+            rss = float(np.sum((y - design @ coefficients) ** 2))
+            bic = x.size * math.log(max(rss / x.size, 1e-300)) + design.shape[1] * math.log(x.size)
+            candidates.append((bic, terms, coefficients, rss))
+    reference = min(candidates, key=lambda row: row[0])
+    assert result["best"]["terms"] == reference[1]
+    np.testing.assert_allclose(result["best"]["coef"], reference[2], rtol=1e-10, atol=1e-10)
+    assert result["best"]["rss"] == pytest.approx(reference[3], rel=1e-10, abs=1e-12)
+    assert result["best"]["bic"] == pytest.approx(reference[0], rel=1e-10, abs=1e-12)
+
+
 @check("SD03")
 def _sd03():
     p = np.random.default_rng(0).uniform(size=40) ** 3
     np.testing.assert_allclose(sd.benjamini_hochberg(p)["p_adjusted"], stats.false_discovery_control(p, method="bh"), atol=1e-12)
+
+
+@check("SD04")
+def _sd04():
+    grid = {"beta": [2, 4], "alpha": [0.1, 0.3]}
+
+    def experiment(alpha, beta, seed):
+        return {"value": alpha * beta, "seed": seed}
+
+    result = sd.run_experiment_grid(experiment, grid, seed=17)
+    expected = []
+    for alpha, beta in itertools.product(grid["alpha"], grid["beta"]):
+        config = {"alpha": alpha, "beta": beta}
+        digest = hashlib.sha256(json.dumps({"cfg": config, "seed": 17}, sort_keys=True).encode()).hexdigest()
+        expected.append({"config": config, "config_sha256": digest,
+                         "result": {"value": alpha * beta, "seed": int(digest[:8], 16)}})
+    assert result == expected
 
 
 @check("SD05")
@@ -441,6 +581,32 @@ def _sd08():
             ei, ej = np.eye(3)[i] * h, np.eye(3)[j] * h
             H[i, j] = (ll(beta + ei + ej) - ll(beta + ei - ej) - ll(beta - ei + ej) + ll(beta - ei - ej)) / (4 * h * h)
     np.testing.assert_allclose(sd.poisson_glm_identifiability(X, beta)["fisher_information"], -H, rtol=1e-5)
+
+
+@check("SD09")
+def _sd09():
+    X = np.array([[-1.0, 0.2], [-0.4, -0.3], [0.1, 0.5], [0.7, -0.2], [1.2, 0.4]])
+    y = np.array([0, 0, 1, 1, 1])
+
+    def predict_proba(values):
+        score = 1.4 * values[:, 0] - 0.6 * values[:, 1]
+        p1 = 1 / (1 + np.exp(-score))
+        return np.column_stack([1 - p1, p1])
+
+    levels, repeats, seed = (0.0, 0.2, 0.6), 4, 909
+    result = sd.robustness_lab(predict_proba, X, y, noise_levels=levels, n_repeats=repeats, seed=seed)
+    rng = np.random.default_rng(seed)
+    column_sd = X.std(axis=0)
+    reference = {}
+    for level in levels:
+        losses = []
+        for _ in range(repeats):
+            probabilities = predict_proba(X + rng.normal(size=X.shape) * column_sd * level)
+            losses.append(float(-np.mean(np.log(np.clip(probabilities[np.arange(y.size), y], 1e-15, 1.0)))))
+        reference[level] = float(np.mean(losses))
+    np.testing.assert_allclose(list(result["log_loss"].values()), list(reference.values()), rtol=1e-12, atol=1e-12)
+    base = reference[0.0]
+    np.testing.assert_allclose(list(result["degradation"].values()), [v - base for v in reference.values()], rtol=1e-12, atol=1e-12)
 
 
 @check("SD10")

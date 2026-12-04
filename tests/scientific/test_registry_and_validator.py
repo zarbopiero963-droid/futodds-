@@ -37,7 +37,7 @@ def test_single_registry_has_511_rows_and_family_counts():
     math = {r["math_equivalence_state"] for r in rows}
     assert math <= {"VERIFIED_INDEPENDENT", "SPEC_DOCUMENTED", "NOT_YET_VERIFIED", "UNRESOLVED", "DISCREPANCY_RECORDED"}
     assert "DISCREPANCY_RECORDED" not in {r["math_equivalence_state"] for r in rows}
-    assert sum(1 for r in rows if r["math_equivalence_state"] == "VERIFIED_INDEPENDENT") == 266
+    assert sum(1 for r in rows if r["math_equivalence_state"] == "VERIFIED_INDEPENDENT") == 289
     assert sum(1 for r in rows if r["catalog_technical_status"] == "IMPLEMENTED") == 467
 
 
