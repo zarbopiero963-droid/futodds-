@@ -225,6 +225,58 @@ def _179():
     assert abs(r2["statistic"] - t.statistic) < 1e-10 and abs(r2["p_value"] - t.pvalue) < 1e-10
 
 
+@check("180")
+def _180():
+    rng = np.random.default_rng(180)
+    champion = rng.normal(0.72, 0.08, 800)
+    loss_difference = rng.normal(-0.025, 0.015, champion.size)
+    challenger = champion + loss_difference
+
+    alpha = 0.01
+    tolerance = 0.004
+    t_ref = stats.ttest_1samp(loss_difference, 0.0)
+    expected_win = bool(loss_difference.mean() < 0 and t_ref.pvalue < alpha)
+    expected_promote = (
+        champion.size >= 500
+        and expected_win
+        and 0.023 <= 0.020 + tolerance
+    )
+    result = ms.model_promotion_gate(
+        champion,
+        challenger,
+        ece_champion=0.020,
+        ece_challenger=0.023,
+        alpha=alpha,
+        ece_tolerance=tolerance,
+        min_n=500,
+    )
+    assert result["n"] == champion.size
+    assert result["mean_diff"] == pytest.approx(loss_difference.mean(), abs=1e-15)
+    assert result["statistic"] == pytest.approx(t_ref.statistic, abs=1e-12)
+    assert result["p_value"] == pytest.approx(t_ref.pvalue, abs=1e-12)
+    assert result["challenger_wins"] is expected_win
+    assert result["promote"] is expected_promote
+    assert result["reasons"] == []
+
+    short_champion = champion[:300]
+    short_challenger = short_champion + 0.001
+    blocked = ms.model_promotion_gate(
+        short_champion,
+        short_challenger,
+        ece_champion=0.020,
+        ece_challenger=0.031,
+        alpha=alpha,
+        ece_tolerance=tolerance,
+        min_n=500,
+    )
+    assert blocked["promote"] is False
+    assert blocked["reasons"] == [
+        "n=300 < min_n=500",
+        "no significant loss improvement",
+        "calibration (ECE) degraded beyond tolerance",
+    ]
+
+
 @check("182")
 def _182():
     r = mc.antithetic_control_variate_home_win(1.5, 1.1, n_pairs=40000, seed=1)

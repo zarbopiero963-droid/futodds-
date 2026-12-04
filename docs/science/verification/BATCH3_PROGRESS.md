@@ -2,9 +2,9 @@
 
 Catalog: **467 IMPLEMENTED / 0 CATALOGUED / 44 UNRESOLVED** (target 467/511 IMPLEMENTED; the 44 UNRESOLVED stay unresolved).
 
-Batch 3 slots applied: 194 (sub-batches 3A, 3B, 3C, 3D); VERIFIED_INDEPENDENT 164, SPEC_DOCUMENTED 30, REAL_DATA_TESTED 43, LIVE_ONLY 56. scientifically_validated_oos = 0.
+Batch 3 slots applied: 194 (sub-batches 3A, 3B, 3C, 3D); VERIFIED_INDEPENDENT 165, SPEC_DOCUMENTED 29, REAL_DATA_TESTED 43, LIVE_ONLY 56. scientifically_validated_oos = 0.
 
-Math-equivalence state over all 511 slots: SPEC_DOCUMENTED 181, UNRESOLVED 44, VERIFIED_INDEPENDENT 286.
+Math-equivalence state over all 511 slots: SPEC_DOCUMENTED 180, UNRESOLVED 44, VERIFIED_INDEPENDENT 287.
 
 Policy: OpenRouter lab cards are theory input only; no AI formula adopted automatically; multi-AI agreement is not proof. IMPLEMENTED ≠ TRAINED ≠ CALIBRATED ≠ SCIENTIFICALLY_VALIDATED. LIVE_ONLY slots are pure mathematics and are never imported by PRE-MATCH code (tests/science/test_batch3_registry.py).
 
@@ -31,7 +31,7 @@ Policy: OpenRouter lab cards are theory input only; no AI formula adopted automa
 | 175 | 3A | `futodds.science.model_selection::league_specific_ensemble_weights` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 178 | 3A | `futodds.science.model_selection::automatic_model_selection` | ALGORITHM_ARCHITECTURE_COMPONENT | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | 179 | 3A | `futodds.science.model_selection::diebold_mariano_test` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
-| 180 | 3A | `futodds.science.model_selection::model_promotion_gate` | PROPRIETARY_LAB_METHOD | SPEC_DOCUMENTED | NO | PRE_MATCH |
+| 180 | 3A | `futodds.science.model_selection::model_promotion_gate` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 182 | 3A | `futodds.science.monte_carlo_ext::antithetic_control_variate_home_win` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 183 | 3A | `futodds.science.monte_carlo_ext::simulate_match_outcomes` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 186 | 3A | `futodds.science.monte_carlo_ext::conditional_mc_home_win` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
