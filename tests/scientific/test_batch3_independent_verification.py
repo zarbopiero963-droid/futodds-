@@ -145,6 +145,58 @@ def _163():
     assert np.array_equal(r["labels"], lab)
 
 
+@check("164")
+def _164():
+    n, n_classes, n_splits = 120, 3, 3
+    X = np.arange(n, dtype=float)[:, None]
+    y = np.tile(np.array([0, 1, 2, 0, 1]), 24)
+
+    def prior_fit(X_train, y_train, classes):
+        counts = np.bincount(y_train, minlength=classes).astype(float) + 1.0
+        return counts / counts.sum()
+
+    def reverse_fit(X_train, y_train, classes):
+        return prior_fit(X_train, y_train, classes)[::-1]
+
+    def uniform_fit(X_train, y_train, classes):
+        return np.full(classes, 1.0 / classes)
+
+    def constant_predict(model, X_test):
+        return np.repeat(model[None, :], len(X_test), axis=0)
+
+    candidates = {
+        "prior": (prior_fit, constant_predict),
+        "reverse": (reverse_fit, constant_predict),
+        "uniform": (uniform_fit, constant_predict),
+    }
+    min_train = n // (n_splits + 1)
+    horizon = (n - min_train) // n_splits
+    expected = {}
+    for name, (fit, predict) in candidates.items():
+        fold_losses = []
+        for split in range(n_splits):
+            train_end = min_train + split * horizon
+            test_end = train_end + horizon if split < n_splits - 1 else n
+            train = np.arange(train_end)
+            test = np.arange(train_end, test_end)
+            probabilities = predict(fit(X[train], y[train], n_classes), X[test])
+            fold_losses.append(-np.log(probabilities[np.arange(test.size), y[test]]).mean())
+        expected[name] = float(np.mean(fold_losses))
+
+    result = ml.automl_select(X, y, n_classes, candidates, n_splits=n_splits)
+    expected_best = min(expected, key=lambda name: (expected[name], name))
+    assert result["best"] == expected_best
+    assert list(result["leaderboard"]) == sorted(expected, key=expected.get)
+    for name, loss in expected.items():
+        assert result["leaderboard"][name] == pytest.approx(loss, abs=1e-15)
+
+    tied = {
+        "z_uniform": (uniform_fit, constant_predict),
+        "a_uniform": (uniform_fit, constant_predict),
+    }
+    assert ml.automl_select(X, y, n_classes, tied, n_splits=n_splits)["best"] == "a_uniform"
+
+
 @check("166")
 def _166():
     X, y = binary_data(120)

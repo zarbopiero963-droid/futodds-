@@ -2,9 +2,9 @@
 
 Catalog: **467 IMPLEMENTED / 0 CATALOGUED / 44 UNRESOLVED** (target 467/511 IMPLEMENTED; the 44 UNRESOLVED stay unresolved).
 
-Batch 3 slots applied: 194 (sub-batches 3A, 3B, 3C, 3D); VERIFIED_INDEPENDENT 166, SPEC_DOCUMENTED 28, REAL_DATA_TESTED 43, LIVE_ONLY 56. scientifically_validated_oos = 0.
+Batch 3 slots applied: 194 (sub-batches 3A, 3B, 3C, 3D); VERIFIED_INDEPENDENT 167, SPEC_DOCUMENTED 27, REAL_DATA_TESTED 43, LIVE_ONLY 56. scientifically_validated_oos = 0.
 
-Math-equivalence state over all 511 slots: SPEC_DOCUMENTED 179, UNRESOLVED 44, VERIFIED_INDEPENDENT 288.
+Math-equivalence state over all 511 slots: SPEC_DOCUMENTED 178, UNRESOLVED 44, VERIFIED_INDEPENDENT 289.
 
 Policy: OpenRouter lab cards are theory input only; no AI formula adopted automatically; multi-AI agreement is not proof. IMPLEMENTED ≠ TRAINED ≠ CALIBRATED ≠ SCIENTIFICALLY_VALIDATED. LIVE_ONLY slots are pure mathematics and are never imported by PRE-MATCH code (tests/science/test_batch3_registry.py).
 
@@ -23,7 +23,7 @@ Policy: OpenRouter lab cards are theory input only; no AI formula adopted automa
 | 161 | 3A | `futodds.science.ml_models::mlp_fit` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 162 | 3A | `futodds.science.ml_models::ward_hierarchical_clustering` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 163 | 3A | `futodds.science.ml_models::kmeans_fit` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| 164 | 3A | `futodds.science.ml_models::automl_select` | ALGORITHM_ARCHITECTURE_COMPONENT | SPEC_DOCUMENTED | NO | PRE_MATCH |
+| 164 | 3A | `futodds.science.ml_models::automl_select` | ALGORITHM_ARCHITECTURE_COMPONENT | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 165 | 3A | `futodds.science.ml_models::tpe_minimize` | ALGORITHM_ARCHITECTURE_COMPONENT | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | 166 | 3A | `futodds.science.ml_models::time_decay_logistic_fit` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | 171 | 3A | `futodds.science.model_selection::chronological_stacking` | ALGORITHM_ARCHITECTURE_COMPONENT | SPEC_DOCUMENTED | NO | PRE_MATCH |
