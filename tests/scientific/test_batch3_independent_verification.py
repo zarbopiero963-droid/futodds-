@@ -210,6 +210,54 @@ def _175():
         assert np.all(actual["weights"] >= 0.0)
 
 
+@check("178")
+def _178():
+    rng = np.random.default_rng(178)
+    n = 600
+    best_loss = rng.normal(0.65, 0.06, n)
+
+    def centred_difference(mean, scale):
+        noise = rng.normal(0.0, scale, n)
+        return noise - noise.mean() + mean
+
+    losses = np.column_stack([
+        best_loss,
+        best_loss + centred_difference(0.0003, 0.020),
+        best_loss + centred_difference(0.0400, 0.015),
+        best_loss + centred_difference(0.0800, 0.020),
+    ])
+    names = ["baseline", "near_tie", "weaker", "weakest"]
+    alpha = 0.05
+
+    means = losses.mean(axis=0)
+    best = int(np.argmin(means))
+    assert best == 0
+    others = [j for j in range(losses.shape[1]) if j != best]
+    raw_p = [float(stats.ttest_1samp(losses[:, j] - losses[:, best], 0.0).pvalue)
+             for j in others]
+    order = np.argsort(raw_p, kind="mergesort")
+    adjusted = np.empty(len(raw_p))
+    running = 0.0
+    for rank, position in enumerate(order):
+        running = max(running, (len(raw_p) - rank) * raw_p[position])
+        adjusted[position] = min(1.0, running)
+    expected_keep = [names[best]] + [
+        names[j] for j, p_value in zip(others, adjusted) if p_value >= alpha
+    ]
+
+    result = ms.automatic_model_selection(losses, names, alpha=alpha)
+    assert result["best"] == names[best]
+    for name, mean in zip(names, means):
+        assert result["mean_loss"][name] == pytest.approx(mean, abs=1e-15)
+    assert result["not_significantly_worse"] == expected_keep
+    np.testing.assert_allclose(
+        [result["holm_p_vs_best"][names[j]] for j in others],
+        adjusted,
+        rtol=0,
+        atol=1e-12,
+    )
+
+
 @check("179")
 def _179():
     rng = np.random.default_rng(8)
