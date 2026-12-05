@@ -1,12 +1,13 @@
 """Durable state, budget reservation and Linux process/resource guards."""
 import contextlib
-import fcntl
+import errno
 import hashlib
 import json
 import os
 import shutil
 import tempfile
 import time
+import stat
 from pathlib import Path
 
 CAP = 5_000_000
@@ -30,11 +31,28 @@ def canonical(value):
 
 
 def sync_dir(path):
+    require(os.name != "nt", "DIRECTORY_SYNC_NOT_QUALIFIED_ON_WINDOWS")
     fd = os.open(path, os.O_DIRECTORY)
     try:
         os.fsync(fd)
     finally:
         os.close(fd)
+
+
+def _replace_state(source, target):
+    if os.name == "nt":
+        # State and staged file share a directory. No cross-volume copy fallback.
+        import ctypes
+        from ctypes import wintypes
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        move = kernel.MoveFileExW
+        move.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.DWORD]
+        move.restype = wintypes.BOOL
+        if not move(str(source), str(target), 0x1 | 0x8):  # REPLACE_EXISTING | WRITE_THROUGH
+            raise ctypes.WinError(ctypes.get_last_error())
+    else:
+        os.replace(source, target)
+        sync_dir(target.parent)
 
 
 @contextlib.contextmanager
@@ -46,9 +64,9 @@ def atomic_file(path):
             output.flush()
             os.fsync(output.fileno())
             output.close()
-            os.replace(temporary, path)
-            sync_dir(path.parent)
+            _replace_state(temporary, path)
         finally:
+            output.close()
             temporary.unlink(missing_ok=True)
 
 
@@ -66,14 +84,36 @@ def read(path):
         raise Stop("STATE_MISSING_OR_CORRUPT") from None
 
 
+def _plain_lock_path(path):
+    if path.is_symlink():
+        return False
+    if not path.exists():
+        return True
+    st = path.lstat()
+    attrs = getattr(st,"st_file_attributes",0)
+    return stat.S_ISREG(st.st_mode) and not attrs & getattr(stat,"FILE_ATTRIBUTE_REPARSE_POINT",0)
+
+
 @contextlib.contextmanager
 def lock(path):
-    require(not path.is_symlink(), "SYMLINK_LOCK")
-    with path.open("a+b") as handle:
+    require(_plain_lock_path(path), "SYMLINK_LOCK")
+    flags = os.O_RDWR | os.O_CREAT | getattr(os,"O_BINARY",0) | getattr(os,"O_NOFOLLOW",0)
+    fd = os.open(path, flags, 0o600)
+    with os.fdopen(fd,"r+b",buffering=0) as handle:
+        require(_plain_lock_path(path) and os.path.samestat(path.stat(),os.fstat(fd)), "LOCK_PATH_CHANGED")
         try:
-            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            raise Stop("ALREADY_RUNNING") from None
+            if os.name == "nt":
+                import msvcrt
+                handle.seek(0)
+                # A byte-range lock may extend past EOF; don't write or truncate the file.
+                msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            if isinstance(exc, BlockingIOError) or exc.errno in {errno.EACCES,errno.EAGAIN,errno.EDEADLK} or getattr(exc,"winerror",None) in {32,33}:
+                raise Stop("ALREADY_RUNNING") from None
+            raise Stop("LOCK_UNAVAILABLE") from None
         yield
 
 
