@@ -15,6 +15,7 @@ from .state import (Journal, Stop, budget, canonical, chunks, fingerprint, guard
                     matches, read, require, save, sync_dir)
 from .transport import identifier
 from .native import create_remote
+from .drive_v3_upload import DriveV3Uploads
 
 VERSION = "futodds-agent37/v2"
 LADDER = (1_000_000, 5_000_000, 10_000_000, 15_000_000, 20_000_000)
@@ -50,6 +51,17 @@ def publish(remote, journal, path, entry, name):
     """Write intent before mutation. An unresolved Drive write blocks duplicates."""
     objects = journal.data["objects"]
     state = objects.setdefault(name, {})
+    if isinstance(remote,DriveV3Uploads):
+        checkpoint=journal.path.parent / f"native-upload-{signature(name)}.json"
+        intent={"name":name,"folder":remote.folder,"size":entry["size"],"sha256":entry["sha256"]}
+        if state.get("drive_id"):
+            require(state.get("native_intent")==intent and remote._confirmed(intent,state["drive_id"]),
+                    "DRIVE_UPLOAD_REUSE_NOT_VERIFIED")
+            return state["drive_id"]
+        drive_id=remote.upload(path,name,entry,checkpoint)
+        state.update(drive_id=drive_id,location_confirmed=True,native_intent=intent)
+        journal.record("NATIVE_DRIVE_TRANSFER",object=name)
+        return drive_id
     if not state.get("box_id"):
         digest = sha1_file(path)
         state["box_id"] = remote.stage(path, name, entry["size"], digest)
@@ -327,7 +339,10 @@ def process(remote, directory, source, segment_bytes, previous=None, first=False
         if not data["objects"].get(name, {}).get("drive_id"):
             archive.materialize(packed, part, scratch)
         drive_id = publish(remote, journal, scratch, part, name)
-        segments.append({**part, "drive_id": drive_id, "name": name, "box_id": data["objects"][name]["box_id"]})
+        segment={**part,"drive_id":drive_id,"name":name}
+        if "box_id" in data["objects"][name]:
+            segment["box_id"]=data["objects"][name]["box_id"]
+        segments.append(segment)
     manifest = {"schema": VERSION, "source": source, "gates": data["gates"], "members": data["members"],
                 "archive": {**data["archive"], "segments": segments}, "previous": previous,
                 "destination": remote.folder, "normalization": data["normalization"]}
@@ -420,6 +435,8 @@ def create_probe(path, size, seed):
 
 
 def profile_identity(config):
+    if config.get("transport")=="drive-v3":
+        return {"transport":"drive-v3","drive_folder":config.get("drive_folder")}
     return {"transport": "agent37-managed-v2.2", "drive_folder": config.get("drive_folder"),
             "box_folder": config.get("box_folder"), "legacy_module_dir": config.get("legacy_module_dir")}
 
@@ -465,6 +482,8 @@ def stop_handler(_signum, _frame):
 
 
 def command(mode, root, config):
+    if config.get("transport")=="drive-v3":
+        return command_drive_v3(mode,root,config)
     run_root = init_dir(root / "v2-data")
     if mode == "restore":
         reference = read(Path(config["restore_reference"]))
@@ -542,6 +561,69 @@ def command(mode, root, config):
             expected = source
     finally:
         remote.close()
+
+
+
+def command_drive_v3(mode, root, config):
+    """Native path remains QA-only, explicit and independent from staging services."""
+    from .drive_v3_oauth import GoogleOAuth
+
+    require(mode in {"probe","canary","restore","discover-inventory"},"NATIVE_MODE_NOT_AUTHORIZED")
+    require("box_folder" not in config and "legacy_module_dir" not in config
+            and not config.get("box_cleanup_enabled"),"NATIVE_STAGING_CONFIG_REFUSED")
+    run_root=init_dir(root/"native-v3-data")
+    folder=identifier(config.get("drive_folder"))
+    allowed=[identifier(config.get("originals_folder"))]
+    if value:=config.get("predecessor_read_folder"):
+        allowed.append(identifier(value))
+    if mode in {"probe","canary"}:
+        qa=read(root/"FUTODDS_NATIVE_QA_AUTHORIZED.json")
+        require(qa=={"drive_folder":folder,"scope":"QA_ONLY"},
+                "NATIVE_QA_DESTINATION_NOT_AUTHORIZED")
+    if mode=="canary":
+        prior=config.get("predecessor_manifest")
+        originals=inventory(config)
+        files,expected=selection(config,originals)
+        require([i["name"] for i in files]==["2025-09-29.parquet","2025-09-30.parquet","2025-10-01.parquet"]
+                and expected and expected["name"]=="2025-09-28.parquet"
+                and isinstance(prior,dict) and prior.get("kind")=="DW2_DIRECTORY"
+                and prior.get("folder") in allowed,"NATIVE_CANARY_SEQUENCE_NOT_AUTHORIZED")
+        profile=read(run_root/"segment-profile.json")
+        require(profile["identity"]==profile_identity(config) and profile["passed"]
+                and list(LADDER[:len(profile["passed"])])==profile["passed"],"UNVERIFIED_SEGMENT_PROFILE")
+    grant=config.get("drive_oauth_file")
+    require(type(grant) is str and Path(grant).is_absolute(),"NATIVE_OAUTH_FILE_REQUIRED")
+    auth=GoogleOAuth(grant)
+    try:
+        if mode in {"restore","discover-inventory"}:
+            from .drive_v3 import DriveV3Reads
+            remote=DriveV3Reads(auth,folders=[*allowed,folder])
+        else:
+            remote=DriveV3Uploads(auth,folders=allowed,write_folder=folder)
+            remote.config={"transport":"drive-v3","drive_folder":folder}
+        try:
+            if mode=="discover-inventory":
+                from .discovery import recover_inventory
+                recover_inventory(remote,run_root/"inventory-candidate.json",allowed[0])
+            elif mode=="restore":
+                restore_ref=read(Path(config["restore_reference"]))
+                archive.validate_entry(restore_ref)
+                target=init_dir(run_root/"standalone-restore")
+                remote.download(restore_ref["drive_id"],target/"manifest.json",restore_ref["size"])
+                require(matches(fingerprint(target/"manifest.json"),restore_ref),"MANIFEST_HASH_MISMATCH")
+                restore(remote,read(target/"manifest.json"),target,extract=True)
+            elif mode=="probe":
+                probe(remote,run_root)
+            else:
+                for source in files:
+                    require(not stopped,"STOP_REQUESTED")
+                    final=process(remote,run_root/("job-"+source["drive_id"]),source,max(profile["passed"]),
+                                  prior,False,expected)
+                    prior,expected=final["manifest"],source
+        finally:
+            remote.close()
+    finally:
+        auth.close()
 
 
 def main():

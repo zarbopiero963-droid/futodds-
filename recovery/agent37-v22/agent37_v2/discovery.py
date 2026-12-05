@@ -40,7 +40,9 @@ def blob_reference(file):
 def recover_inventory(remote, output, folder):
     folder = identifier(folder)
     rows = []
-    for file in list_files(remote, folder, "name contains '.parquet'"):
+    native_listing=getattr(remote,"list_originals",None)
+    items=native_listing(folder) if callable(native_listing) else list_files(remote, folder, "name contains '.parquet'")
+    for file in items:
         reference = blob_reference(file)
         row = {"file_id": reference["drive_id"], "name": file["name"],
                "size": reference["size"], "expected_sha256": reference["sha256"]}
