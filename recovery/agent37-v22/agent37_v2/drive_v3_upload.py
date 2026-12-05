@@ -24,13 +24,22 @@ def _session(url):
             "DRIVE_UPLOAD_SESSION_UNTRUSTED")
     try:
         parts=urlsplit(url)
-        query=parse_qs(parts.query,keep_blank_values=True,strict_parsing=True,max_num_fields=4)
+        query=parse_qs(parts.query,keep_blank_values=True,strict_parsing=True,max_num_fields=5)
     except ValueError:
         raise Stop("DRIVE_UPLOAD_SESSION_UNTRUSTED") from None
+    # The canonical Drive endpoint may echo POST selectors and include an
+    # opaque session credential. Both tokens must stay private; preserve the
+    # returned URL verbatim for resume without accepting arbitrary selectors.
+    constants={"uploadType":"resumable", "supportsAllDrives":"true", "fields":"id"}
+    allowed=set(constants)|{"upload_id","session_crd"}
     require(parts.scheme=="https" and parts.netloc=="www.googleapis.com" and parts.path=="/upload/drive/v3/files"
-            and not parts.fragment and set(query)<={"upload_id","uploadType"} and len(query.get("upload_id",[]))==1
+            and not parts.fragment and set(query)<=allowed and len(query.get("upload_id",[]))==1
             and re.fullmatch(r"[A-Za-z0-9_-]{1,2048}",query["upload_id"][0])
-            and query.get("uploadType",["resumable"])==["resumable"],"DRIVE_UPLOAD_SESSION_UNTRUSTED")
+            and all(key not in query or query[key]==[value] for key,value in constants.items())
+            and ("session_crd" not in query or
+                 (len(query["session_crd"])==1 and
+                  re.fullmatch(r"[A-Za-z0-9_-]{1,2048}={0,2}",query["session_crd"][0]))),
+            "DRIVE_UPLOAD_SESSION_UNTRUSTED")
     return url
 
 
