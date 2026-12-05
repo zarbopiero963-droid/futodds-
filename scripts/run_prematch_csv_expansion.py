@@ -126,14 +126,14 @@ def paired_comparison(candidates, y, days, holdout, *, min_n=MIN_SAMPLE):
     return report
 
 
-def league_report(frame,anomalies,country,competition,*,record_stream=None):
+def league_report(frame,anomalies,country,competition,*,record_stream=None,decision_lead_seconds=0):
     rows=frame.loc[(frame["country"]==country)&(frame["competition"]==competition),COLS]
     if not len(rows):
         return {"country":country,"competition":competition,"status":"NO_INPUT_ROWS","markets":{}}
     certified,_=prepare_certified_frame(rows,anomalies=anomalies)
     if not certified["is_certified_eval"].any():
         return {"country":country,"competition":competition,"status":"NO_ELIGIBLE_OUTCOMES","markets":{}}
-    framed=prepare_walkforward_frame(certified,policy="next_day_utc")
+    framed=prepare_walkforward_frame(certified,policy="next_day_utc",decision_lead_seconds=decision_lead_seconds)
     records=run_walkforward_v2(framed,models=LAB_MODELS)["records"]
     report={"country":country,"competition":competition,"input_rows":len(rows),
             "eligible_rows":int(certified["is_certified_eval"].sum()),"markets":{}}
@@ -186,7 +186,11 @@ def main():
     parser.add_argument("--report",type=Path,required=True)
     parser.add_argument("--paired-report",type=Path,help="Optional aggregate-only all-candidate projection")
     parser.add_argument("--private-records",type=Path,help="Optional owner-only match-level output; never commit")
+    parser.add_argument("--decision-lead-seconds",type=int,default=0,metavar="0..86400",
+                        help="Positive pre-kickoff lead; zero preserves historic replay semantics")
     opt=parser.parse_args()
+    if not 0 <= opt.decision_lead_seconds <= 86400:
+        parser.error("--decision-lead-seconds must be between 0 and 86400")
     pairs=[tuple(x.split("|")) for x in opt.league]
     if any(len(x)!=2 or not all(x) for x in pairs) or len(set(pairs))!=len(pairs):
         raise SystemExit("Require distinct country|competition pairs")
@@ -201,18 +205,23 @@ def main():
         if opt.private_records:
             fd=os.open(opt.private_records,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
             private=stack.enter_context(os.fdopen(fd,"w",encoding="utf-8"))
-        leagues=[league_report(frame,anomalies,*pair,record_stream=private) for pair in pairs]
+        leagues=[league_report(frame,anomalies,*pair,record_stream=private,
+                               decision_lead_seconds=opt.decision_lead_seconds) for pair in pairs]
     result={"stage":"PREDICTIVE_PILOT_NOT_CERTIFIED",
             "availability":"ESTIMATED_NEXT_DAY_UTC_WITH_MIN_LAG","vendor":"NOT_RUN_TIMESTAMPS_NOT_VERIFIED",
             "minimum_common_holdout_n":MIN_SAMPLE,"bootstrap_draws":N_BOOT,"bootstrap_seed":SEED,
             "paired_delta_direction":"CANDIDATE_MINUS_EMPIRICAL_BASELINE_LOWER_LOSS_IS_BETTER",
             "unsupported_or_not_yet_tested":PENDING,
             "leagues":leagues}
+    if opt.decision_lead_seconds:
+        result["decision_lead_seconds"] = opt.decision_lead_seconds
     opt.report.write_text(json.dumps(result,indent=2,sort_keys=True,allow_nan=False)+"\n",encoding="utf-8")
     if opt.paired_report:
         public = {k: result[k] for k in ("stage", "availability", "vendor", "bootstrap_draws",
                                          "bootstrap_seed", "paired_delta_direction",
                                          "unsupported_or_not_yet_tested")}
+        if opt.decision_lead_seconds:
+            public["decision_lead_seconds"] = opt.decision_lead_seconds
         public["cells"] = [
             {"country": league["country"], "league": league["competition"], "market": market,
              **summary["paired_all_candidates"]}
