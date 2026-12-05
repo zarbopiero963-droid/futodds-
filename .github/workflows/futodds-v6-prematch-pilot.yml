@@ -1,0 +1,59 @@
+name: FUTODDS V6 permanent mathematics
+on:
+  push:
+    branches: ['dot/futodds-v6-prematch-pilot']
+  pull_request:
+    branches: ['main']
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/futodds-v6-prematch-pilot')
+    env:
+      FUTODDS_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    name: Five-stage ledger and mathematics (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.FUTODDS_CANDIDATE_SHA }}
+          persist-credentials: false
+          fetch-depth: 0 # Historical security tests compare immutable Git commits.
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install development dependencies
+        id: install
+        run: python -m pip install .[dev]
+      - name: Verify the five-stage ledger
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          python scripts/v6_certification_matrix.py --out evidence-v6
+          python -c "from pathlib import Path; names=('SCIENCE_FIVE_STAGES.csv','V6_UNITS_EVIDENCE.csv'); assert all((Path('evidence-v6')/n).read_bytes()==(Path('docs/v6-prematch-evidence')/n).read_bytes() for n in names)"
+      - name: Independent reference, properties and targeted mutants
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python scripts/v6_permanent_gate_report.py --run-reference --evidence evidence-v6 --sha ${{ env.FUTODDS_CANDIDATE_SHA }}
+      - name: FAST
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python -m pytest -q -m "fast and not real_data" --junitxml=evidence-v6/fast.xml
+      - name: HARD
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python -m pytest -q -m "hard and not real_data" --junitxml=evidence-v6/hard.xml
+      - name: REGRESSION
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python scripts/v6_regression_exit_evidence.py
+      - name: Emit exact-SHA evidence, including missing checks
+        if: always()
+        run: python scripts/v6_permanent_gate_report.py --evidence evidence-v6 --sha ${{ env.FUTODDS_CANDIDATE_SHA }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: v6-evidence-${{ matrix.os }}-${{ env.FUTODDS_CANDIDATE_SHA }}
+          path: evidence-v6/
+          if-no-files-found: error
+          retention-days: 7

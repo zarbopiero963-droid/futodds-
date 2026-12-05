@@ -202,3 +202,14 @@ def test_completeness_validator_scans_all_511_and_blocks_empty_tree(tmp_path, ba
     assert report.blocker_count >= 511
     missing = {issue.slot_id for issue in report.blockers if issue.code == "missing_card"}
     assert missing == {slot.slot_id for slot in slots}
+
+
+def test_unparseable_budget_ledger_is_not_reset(tmp_path):
+    from futodds.scientific_lab.budget import BudgetConfigurationError
+
+    ledger = tmp_path / "ledger.json"
+    previous = b'{"spent_usd":'
+    ledger.write_bytes(previous)
+    with pytest.raises(BudgetConfigurationError, match="invalid budget ledger"):
+        BudgetGuard(ledger)
+    assert ledger.read_bytes() == previous

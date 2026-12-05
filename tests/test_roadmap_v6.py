@@ -279,4 +279,12 @@ def test_authorization_and_handover_docs_exist():
     assert (ci_dir / "ci-fast.yml").is_file()
     assert (ci_dir / "ci-hard.yml").is_file()
     assert (ci_dir / "ci-full.yml").is_file()
-    assert not (ROOT / ".github/workflows").exists()
+    # Historical workflow drafts remain required. The owner additionally
+    # authorized exactly the live V6 gate on this candidate; no other real
+    # workflow is implied by the handover.
+    workflow_dir = ROOT / ".github/workflows"
+    if workflow_dir.exists():
+        contents = {entry.name for entry in workflow_dir.iterdir()}
+        assert contents == {"futodds-v6-prematch-pilot.yml"}
+        workflow = workflow_dir / "futodds-v6-prematch-pilot.yml"
+        assert workflow.is_file() and not workflow.is_symlink()

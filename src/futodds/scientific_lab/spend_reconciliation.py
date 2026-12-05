@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from futodds.scientific_lab.client import redact_secrets
+from futodds.scientific_lab.documentation import consultation_filename
 from futodds.scientific_lab.runner import extract_assistant_text
 
 GENERATION_URL = "https://openrouter.ai/api/v1/generation"
@@ -486,7 +487,7 @@ def write_reconciliation(
         )
         ev = []
         if row.consultation_id:
-            ev.append(f"consultations/{row.consultation_id}.json")
+            ev.append(f"../openrouter_consultations/{consultation_filename(row.consultation_id)}")
         ev.append(f"fp `{row.fingerprint[:16]}`")
         if row.card_paths:
             ev.append("; ".join(row.card_paths[:4]))

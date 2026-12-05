@@ -62,3 +62,53 @@ def test_inspect_codex_lock_is_read_only(tmp_path: Path):
     assert info["read_only"] is True
     # The file must still be exactly what we wrote (no mutation).
     assert path.is_file()
+
+
+def test_windows_pid_probe_is_non_signalling_and_fail_closed():
+    from types import SimpleNamespace
+    from futodds.orchestrator.locks import _windows_pid_is_alive
+
+    closed = []
+    calls = []
+
+    def op(access, inherit, pid):
+        calls.append((access, inherit, pid))
+        if pid in {11, 12}:
+            exc = OSError("inaccessible")
+            exc.winerror = 87 if pid == 11 else 5
+            raise exc
+        return pid
+
+    def wait(handle, timeout):
+        assert timeout == 0
+        if handle == 13:
+            raise OSError("wait failed")
+        return 0 if handle == 10 else 258
+
+    api = SimpleNamespace(OpenProcess=op, WaitForSingleObject=wait, CloseHandle=closed.append)
+    assert not _windows_pid_is_alive(10, api)
+    assert not _windows_pid_is_alive(11, api)
+    assert _windows_pid_is_alive(12, api)
+    assert _windows_pid_is_alive(13, api)
+    assert _windows_pid_is_alive(14, api)
+    assert not _windows_pid_is_alive(2**32, api)
+    assert calls == [(0x00100000, False, n) for n in range(10, 15)]
+    assert closed == [10, 13, 14]
+
+
+def test_pid_probe_does_not_signal_running_child():
+    import os
+    import subprocess
+    import sys
+    from futodds.orchestrator.locks import _pid_is_alive
+
+    # Execute on both native Windows and Linux; no synthetic platform override.
+    with subprocess.Popen([sys.executable, "-c", "import time; time.sleep(20)"]) as child:
+        try:
+            assert _pid_is_alive(os.getpid())
+            assert _pid_is_alive(child.pid)
+            assert child.poll() is None
+        finally:
+            child.terminate()
+            child.wait(timeout=10)
+        assert not _pid_is_alive(child.pid)
