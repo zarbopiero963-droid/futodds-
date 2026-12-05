@@ -31,6 +31,35 @@ def init_dir(path):
     return path
 
 
+def prepare_normalization_workspace(payload, evidence, source_name):
+    """Quarantine derivative output while retaining the durable shard ledger.
+
+    Ingest validates every preserved shard against the source, schema and
+    implementation before reuse. This preparation never interprets a shard as
+    evidence of completed normalization and never moves the ledger in transit.
+    """
+    warehouse = init_dir(payload / "warehouse")
+    resume = warehouse / ".resume"
+    require(not resume.is_symlink(), "SYMLINK_NORMALIZATION_RESUME")
+    if resume.exists():
+        require(resume.is_dir(), "INVALID_NORMALIZATION_RESUME")
+        require(all(p.name == source_name and not p.is_symlink() and p.is_dir()
+                    for p in resume.iterdir()), "INVALID_NORMALIZATION_RESUME")
+    old_products = [item for item in warehouse.iterdir() if item.name != ".resume"]
+    if old_products:
+        quarantine = init_dir(evidence / f"incomplete-warehouse-{time.time_ns()}")
+        for item in old_products:
+            item.rename(quarantine / item.name)
+        sync_dir(quarantine)
+        sync_dir(warehouse)
+        sync_dir(evidence)
+    checkpoints = payload / "local_checkpoints"
+    if checkpoints.is_symlink() or checkpoints.exists():
+        checkpoints.rename(evidence / f"incomplete-local_checkpoints-{time.time_ns()}")
+        sync_dir(payload)
+        sync_dir(evidence)
+
+
 def stable_tree(root):
     for directory, _, filenames in os.walk(root, topdown=False):
         for name in filenames:
@@ -220,6 +249,7 @@ def run_science(action, source, root, extra=None):
     save(config, {"action": action, "source": str(source), "extra": extra or {}})
     result.unlink(missing_ok=True)
     environment = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1",
+                       ARROW_DEFAULT_MEMORY_POOL="system", MALLOC_ARENA_MAX="2",
                        FUTODDS_V2_SPILL=str(root.parent / "duck-spill"),
                        FUTODDS_V2_SCIENCE_PARENT=str(os.getpid()))
     proc = subprocess.Popen([sys.executable, "-m", "agent37_v2.worker", "science", str(root)],
@@ -289,10 +319,7 @@ def process(remote, directory, source, segment_bytes, previous=None, first=False
         journal.record("VERIFY_ORIGINAL")
 
     if "members" not in data:
-        for name in ("warehouse", "local_checkpoints"):
-            incomplete = payload / name
-            if incomplete.exists():
-                incomplete.rename(evidence / f"incomplete-{name}-{time.time_ns()}")
+        prepare_normalization_workspace(payload, evidence, source["name"])
         normalize = run_science("normalize", local, payload)
         stable_tree(payload)
         (payload / "science-input.json").unlink(missing_ok=True)

@@ -56,3 +56,19 @@ Il ripristino conserva in output i membri ricostruiti, inclusi originale e prodo
 ## Rollback
 
 L'installazione scrive un ID nel report `FUTODDS_V2_*.log`. Da una copia estratta e verificata del pacchetto, eseguire `bash install.sh --rollback ID`. L'installatore ripristina il precedente puntatore V2 o lo rimuove al primo rilascio, valida nuovamente i sorgenti della release precedente, conserva copie V1 e mantiene la sospensione. I backup non vengono riversati sul contatore, perché sostituirlo con una versione precedente potrebbe azzerare spesa già sostenuta.
+
+### Qualifica Windows limitata al checkpoint
+
+Il test Windows in CI effettua il checkout del solo sottoalbero recuperato.
+Prova lock esclusivo fra processi, conservazione dell'ultima ricevuta dopo
+terminazione forzata e sostituzione del file di stato con file temporaneo
+nella stessa directory. Il confronto non avvia servizi, non usa Drive,
+non scrive dati MASTER e non simula un riavvio del sistema.
+
+Su Windows vengono usati il [lock a intervallo di byte di Python](https://docs.python.org/3/library/msvcrt.html)
+e [MoveFileExW](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-movefileexw)
+con replace e write-through; Linux conserva flock e sincronizzazione
+della directory. Il worker completo (albero processi, limiti memoria,
+OAuth ACL, gate scientifici e installatore) non è qualificato da questo
+test: funzioni che richiedono sync di directory, cgroup e prctl non
+sono sostituite da no-op o PASS su Windows.
