@@ -79,3 +79,38 @@ del report. Se un input o lo SHA cambia il checkpoint non viene riutilizzato.
 Il notebook è in `notebooks/FUTODDS_TRAINING_CENTER.ipynb`: su Colab è un
 pilot interattivo, non un servizio persistente. Nessun dato/credenziale nel
 notebook versionato.
+
+### TC-02 · quotazioni senza provisioning
+
+`scripts/futodds_training_quotes.py` espone due operazioni read-only:
+[ricerca offerte Vast.ai](https://docs.vast.ai/api-reference/search/search-offers)
+per singola GPU on-demand e
+[catalogo secure cloud di RunPod](https://docs.runpod.io/sdks/graphql/manage-pods)
+per singolo modello GPU. Entrambe usano POST per una ricerca, senza
+operazioni create/deploy. I metodi `vast_quotes` / `runpod_quotes` richiedono
+una credenziale esplicita, non la leggono dal notebook e non la salvano nelle
+offerte. RunPod documenta l'uso di `api_key` nella query: non loggare l'URL.
+Nessun redirect, proxy ereditato, retry o dump delle risposte. Test di
+contratto su fixture; richiesta autenticata a provider reali non eseguita.
+
+Il planner CLI legge solo file locali e non fa richieste. Salvare le
+istantanee delle quotazioni come `{"quotes":[...snapshot()]}`. Per ogni
+workload e GPU specificare in `{"costs":[...]}` campi `provider`, `gpu`,
+`workload_sha256`, `benchmark_sha256`, `cost_evidence_sha256`, `minutes`,
+`storage_usd`, `transfer_usd`, `other_usd`. Gli SHA identificano evidenze
+locali: non attestano da soli veridicità o rappresentatività. Includere nei
+costi accessori solo quanto non già compreso nella tariffa oraria; indicare
+anche eventuali costi dopo stop e fino alla rimozione dello storage. Mai
+assumere zero in mancanza di informazioni. Il confronto manuale/automatico
+richiede VRAM sufficiente, stock, benchmark pertinente e tariffa fresca;
+la scadenza locale è al massimo 10 minuti, non una garanzia del provider.
+Importi in USD, solo stime, sempre `provisioning=DISABLED`.
+
+```bash
+python -m scripts.futodds_training_quotes --quotes quotes.json --costs costs.json \
+  --budget 1.00 --min-vram-mb 16000 --workload-sha256 WORKLOAD_SHA256
+```
+
+Per una scelta manuale aggiungere `--manual vast OFFER_ID` oppure
+`--manual runpod "GPU ID"`. L'assegnazione GPU o l'acquisto non fanno parte
+di TC-02.
