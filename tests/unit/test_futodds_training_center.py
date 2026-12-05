@@ -1,5 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
-from decimal import Decimal
+from decimal import Decimal, ROUND_FLOOR, localcontext
 import sqlite3
 
 import pytest
@@ -69,3 +69,24 @@ def test_retry_after_interruption_then_refuse_corruption(tmp_path):
         db.execute("UPDATE result SET body=?", (b"{}",))
     with pytest.raises(ValueError, match="corrupted"):
         checkpoint(tmp_path, {"sha": "a"}, lambda: None)
+
+
+@pytest.mark.hard
+def test_exact_budget_guard_even_when_global_context_rounds_down():
+    offer = Offer("vast", "a", "A", Decimal("1"), Decimal(0), 1)
+    # 1/60 USD exceeds the first bound, but not the next trillionth.
+    with localcontext() as ctx:
+        ctx.prec, ctx.rounding = 1, ROUND_FLOOR
+        assert compare_offers([offer], Decimal("0.016666666666")) == [
+            (offer, Decimal("0.016666666667"), False)]
+        assert compare_offers([offer], Decimal("0.016666666667")) == [
+            (offer, Decimal("0.016666666667"), True)]
+
+
+@pytest.mark.hard
+def test_exact_ranking_when_display_rounding_hides_difference():
+    high = Offer("vast", "a", "A", Decimal("0.000000000002"), Decimal(0), 1)
+    low = Offer("runpod", "z", "B", Decimal("0.000000000001"), Decimal(0), 1)
+    rows = compare_offers([high, low], Decimal("0.000000000001"))
+    assert [offer for offer, _, _ in rows] == [low, high]
+    assert all(estimate == Decimal("0.000000000001") and ok for _, estimate, ok in rows)

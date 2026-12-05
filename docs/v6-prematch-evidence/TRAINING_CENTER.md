@@ -104,7 +104,7 @@ anche eventuali costi dopo stop e fino alla rimozione dello storage. Mai
 assumere zero in mancanza di informazioni. Il confronto manuale/automatico
 richiede VRAM sufficiente, stock, benchmark pertinente e tariffa fresca;
 la scadenza locale è al massimo 10 minuti, non una garanzia del provider.
-Importi in USD, solo stime, sempre `provisioning=DISABLED`.
+Importi in USD, solo stime, sempre `provisioning=DISABLED`. Il confronto col budget e la classifica usano importi razionali esatti; il valore mostrato è arrotondato per eccesso al massimo a 12 decimali. Il contesto numerico del runtime non può ridurre artificialmente un preventivo.
 
 ```bash
 python -m scripts.futodds_training_quotes --quotes quotes.json --costs costs.json \

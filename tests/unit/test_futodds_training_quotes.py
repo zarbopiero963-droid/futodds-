@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
+from decimal import Decimal, ROUND_FLOOR, localcontext
 import json
 import subprocess
 import sys
@@ -146,3 +146,15 @@ def test_cli_without_api_creds_compares_local_snapshots(tmp_path):
     obj=json.loads(out)
     assert obj["provisioning"]=="DISABLED" and obj["suggestion"] is None
     assert obj["excluded"][0]["reason"]=="UNAVAILABLE_OR_STALE"
+
+
+@pytest.mark.hard
+def test_vram_and_extra_costs_are_context_independent():
+    with localcontext() as ctx:
+        ctx.prec, ctx.rounding = 1, ROUND_FLOOR
+        available = catalog()
+        assert available[1].vram_mb == Decimal(16000)
+        res = q.plan(available, costs(), budget=Decimal("0.49"), min_vram_mb=12000,
+                     workload=WORK, now=T)
+        assert [Decimal(r["estimated_total_usd"]) for r in res["ranked"]] == [Decimal(".50"), Decimal(".80")]
+        assert res["suggestion"] is None

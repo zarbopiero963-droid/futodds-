@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from contextlib import closing
 from decimal import Decimal
+from fractions import Fraction
 import hashlib
 from importlib.metadata import version
 import platform
@@ -20,6 +21,7 @@ from scripts import futodds_training_checkpoint_bundle as portable
 ROOT = Path(__file__).resolve().parents[1]
 BACKENDS = ("local-cpu", "colab", "vast", "runpod")
 REMOTE = frozenset(("vast", "runpod"))
+USD_SCALE = 10**12
 
 
 def encode(value):
@@ -36,19 +38,33 @@ class Offer:
     estimated_minutes: int  # Benchmark for this workload on this device, not a billing guarantee.
 
 
+def valid_usd(value):
+    # Bound exact-rational work and reject negative/nonfinite inputs.
+    return (isinstance(value, Decimal) and value.is_finite() and 0 <= value < 10**15
+            and -12 <= value.as_tuple().exponent <= 15)
+
+
+def _display_cost(cost):
+    # Ceiling to a trillionth of a dollar, independent of global Decimal context.
+    n, d = cost.numerator * USD_SCALE, cost.denominator
+    whole, fractional = divmod((n + d - 1) // d, USD_SCALE)
+    return Decimal(f"{whole}.{fractional:012d}".rstrip("0").rstrip("."))
+
+
 def compare_offers(offers, budget_usd):
-    if not isinstance(budget_usd, Decimal) or not budget_usd.is_finite() or budget_usd < 0:
+    if not valid_usd(budget_usd):
         raise ValueError("Invalid budget")
+    budget = Fraction(budget_usd)
     rows = []
     for offer in offers:
         if (offer.provider not in BACKENDS or not offer.offer_id or not offer.device
-                or type(offer.estimated_minutes) is not int or offer.estimated_minutes < 1
-                or any(not isinstance(x, Decimal) or not x.is_finite() or x < 0
-                       for x in (offer.hourly_usd, offer.extras_usd))):
+                or type(offer.estimated_minutes) is not int or not 1 <= offer.estimated_minutes <= 60 * 24 * 7
+                or any(not valid_usd(x) for x in (offer.hourly_usd, offer.extras_usd))):
             raise ValueError("Missing or invalid pricing evidence")
-        cost = offer.hourly_usd * Decimal(offer.estimated_minutes) / 60 + offer.extras_usd
-        rows.append((offer, cost, cost <= budget_usd))
-    return sorted(rows, key=lambda x: (not x[2], x[1], x[0].estimated_minutes, x[0].provider, x[0].offer_id))
+        exact = Fraction(offer.hourly_usd) * offer.estimated_minutes / 60 + Fraction(offer.extras_usd)
+        rows.append((offer, exact, exact <= budget))
+    ranked = sorted(rows, key=lambda x: (not x[2], x[1], x[0].estimated_minutes, x[0].provider, x[0].offer_id))
+    return [(offer, _display_cost(exact), ok) for offer, exact, ok in ranked]
 
 
 def select_backend(requested, *, in_colab, accelerator):

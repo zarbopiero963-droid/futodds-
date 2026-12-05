@@ -4,7 +4,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
+from decimal import Context, Decimal, localcontext
 import json
 from pathlib import Path
 import re
@@ -22,6 +22,13 @@ SKU = re.compile(r"[A-Za-z0-9][A-Za-z0-9 _+./()\-]{0,95}")
 SHA256 = re.compile("[a-f0-9]{64}")
 TOKENS = re.compile(r"[A-Za-z0-9_.\-]{8,256}")
 MAX_ROWS = 100
+
+
+def _decimal_operation(calculate):
+    # Inputs from number() have at most 12 integer plus 12 fractional digits.
+    # Three additions or the fixed VRAM scale fit without rounding here.
+    with localcontext(Context(prec=40)):
+        return calculate()
 
 
 class QuoteError(ValueError):
@@ -189,7 +196,7 @@ def runpod_quotes(api_key, *, gpu_id, now=None, send=None):
         counts = price.get("availableGpuCounts")
         if not isinstance(counts, list) or not any(type(x) is int and x == 1 for x in counts):
             continue
-        out.append(quote("runpod", gpu_id, row.get("displayName"), number(row.get("memoryInGb")) * 1000,
+        out.append(quote("runpod", gpu_id, row.get("displayName"), _decimal_operation(lambda: number(row.get("memoryInGb")) * 1000),
                          price.get("uninterruptablePrice"), seen, seen + TTL, True))
     return out
 
@@ -234,10 +241,11 @@ def plan(quotes, costs, *, budget, min_vram_mb, workload, now, manual=None):
         if reason:
             excluded.append({"provider": q.provider, "offer_id": q.offer_id, "reason": reason})
         else:
-            extras = sum((number(b[k]) for k in ("storage_usd", "transfer_usd", "other_usd")), Decimal(0))
+            extras = _decimal_operation(lambda: sum(
+                (number(b[k]) for k in ("storage_usd", "transfer_usd", "other_usd")), Decimal(0)))
             offers.append(Offer(q.provider, q.offer_id, q.gpu, q.hourly_usd, extras, b["minutes"]))
     ranked = [{**references[(o.provider,o.offer_id)].snapshot(), "estimated_total_usd": str(cost),
-               "currency": "USD", "estimated_minutes": o.estimated_minutes, "within_budget": ok,
+               "currency": "USD", "cost_rounding": "UP_TO_1E-12_USD", "estimated_minutes": o.estimated_minutes, "within_budget": ok,
                "benchmark_sha256": profiles[(o.provider, o.device, workload)]["benchmark_sha256"],
                "cost_evidence_sha256": profiles[(o.provider, o.device, workload)]["cost_evidence_sha256"]}
               for o,cost,ok in compare_offers(offers, budget)]
