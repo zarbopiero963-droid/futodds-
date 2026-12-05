@@ -96,3 +96,19 @@ with ScienceCheckpoint(journal, source, [product], []) as checkpoint:
     with ScienceCheckpoint(journal, source, [product], []) as checkpoint:
         assert len(checkpoint.receipts()) == 1
         assert run(source, product, checkpoint)["complete"]
+
+
+@pytest.mark.parametrize("start,end", [(2, 3), (0, 1), (1, 3)])
+def test_resume_rejects_skipped_duplicated_or_widened_blocks(tmp_path, start, end):
+    source, product = prepare(tmp_path)
+    journal = tmp_path / "receipt.json"
+    with ScienceCheckpoint(journal, source, [product], []) as checkpoint:
+        assert run(source, product, checkpoint)["complete"]
+        first = checkpoint.receipts()[0]
+        # Even with a valid outer journal digest, nonsensical ranges must fail.
+        checkpoint.journal.data["events"] = []
+        checkpoint.append(first)
+        checkpoint.append(dict(first, start=start, end=end))
+    with pytest.raises(ValueError, match="Invalid nested verification receipt"):
+        with ScienceCheckpoint(journal, source, [product], []) as checkpoint:
+            run(source, product, checkpoint)
