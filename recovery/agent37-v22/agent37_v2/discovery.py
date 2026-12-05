@@ -6,7 +6,6 @@ from .state import fingerprint, matches, read, require, save
 from .transport import identifier
 from .worker import init_dir, inventory, predecessor, source_entry, verify_manifest
 
-RAW_ARCHIVE = "1PB_vaUp7q_vo11BU9YxO1OoW7xzEBvna"
 FIELDS = "id,name,size,sha256Checksum,parents,trashed,mimeType,version"
 
 
@@ -38,9 +37,10 @@ def blob_reference(file):
     return entry
 
 
-def recover_inventory(remote, output):
+def recover_inventory(remote, output, folder):
+    folder = identifier(folder)
     rows = []
-    for file in list_files(remote, RAW_ARCHIVE, "name contains '.parquet'"):
+    for file in list_files(remote, folder, "name contains '.parquet'"):
         reference = blob_reference(file)
         row = {"file_id": reference["drive_id"], "name": file["name"],
                "size": reference["size"], "expected_sha256": reference["sha256"]}
@@ -48,7 +48,7 @@ def recover_inventory(remote, output):
         rows.append(row)
     require(len(rows) == len({row["file_id"] for row in rows}) == len({row["name"] for row in rows}) == 437,
             "AUTHORITATIVE_INVENTORY_NOT_437_UNIQUE")
-    save(output, {"files": sorted(rows, key=lambda row: row["name"]), "folder": RAW_ARCHIVE,
+    save(output, {"files": sorted(rows, key=lambda row: row["name"]), "folder": folder,
                   "hash_source": "Drive SHA-256 metadata of the original immutable blobs"})
     print(fingerprint(output)["sha256"])
 
