@@ -204,14 +204,14 @@ def test_authoritative_inventory_uses_drive_blob_digests(tmp_path):
     class Listing:
         def action(self, tool, args):
             assert tool == "GOOGLEDRIVE_LIST_FILES"
-            assert discovery.RAW_ARCHIVE in args["q"]
+            assert "fixture-originals" in args["q"]
             return {"files": [{"id": f"orig-{index}", "size": "32",
                                "name": f"{date(2025, 9, 16) + timedelta(days=index)}.parquet",
-                               "parents": [discovery.RAW_ARCHIVE], "trashed": False,
+                               "parents": ["fixture-originals"], "trashed": False,
                                "sha256Checksum": "a" * 64} for index in range(437)]}
 
     path = tmp_path / "inventory.json"
-    discovery.recover_inventory(Listing(), path)
+    discovery.recover_inventory(Listing(), path, "fixture-originals")
     assert len(worker.inventory({"inventory": str(path), "inventory_sha256": fingerprint(path)["sha256"]})) == 437
 
 

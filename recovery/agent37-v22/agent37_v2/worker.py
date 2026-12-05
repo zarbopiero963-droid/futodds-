@@ -82,6 +82,11 @@ def source_entry(item):
     entry = {"name": archive.safe_name(item["name"]), "size": item["size"],
              "sha256": item["expected_sha256"], "drive_id": identifier(item["file_id"])}
     require(re.fullmatch(r"\d{4}-\d{2}-\d{2}\.parquet", entry["name"]), "INVALID_SOURCE_NAME")
+    from datetime import date
+    try:
+        date.fromisoformat(entry["name"].removesuffix(".parquet"))
+    except ValueError:
+        require(False,"INVALID_SOURCE_DATE")
     archive.validate_entry(entry)
     return entry
 
@@ -163,6 +168,9 @@ def restore(remote, manifest, directory, extract=False, on_segment=lambda _: Non
 
 def prior_from_manifest(remote, reference, directory, expected_predecessor):
     require(reference and expected_predecessor, "MISSING_PREDECESSOR_EVIDENCE")
+    if type(reference) is dict and reference.get("kind") == "DW2_DIRECTORY":
+        from .legacy_directory import restore_predecessor_directory
+        return restore_predecessor_directory(remote, reference, directory, expected_predecessor)
     init_dir(directory)
     path = directory / "manifest.json"
     if not path.is_file() or not matches(fingerprint(path), reference):
@@ -476,7 +484,7 @@ def command(mode, root, config):
         remote = create_remote(root, config)
         try:
             if mode == "discover-inventory":
-                recover_inventory(remote, run_root / "inventory-candidate.json")
+                recover_inventory(remote, run_root / "inventory-candidate.json", config.get("originals_folder"))
             else:
                 recover_predecessor(remote, run_root, config)
         finally:
