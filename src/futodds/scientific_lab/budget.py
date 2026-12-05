@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+import sqlite3
 import threading
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -19,12 +20,6 @@ from decimal import ROUND_HALF_UP, ROUND_UP, Decimal
 from pathlib import Path
 from typing import Any, Iterator
 from uuid import uuid4
-
-try:
-    import fcntl
-except ImportError:  # pragma: no cover - non-POSIX fallback
-    fcntl = None  # type: ignore[assignment]
-
 
 DEFAULT_MAX_SPEND_USD = Decimal("5.00")
 MONEY_QUANTUM = Decimal("0.00000001")  # 1e-8 USD
@@ -85,21 +80,8 @@ class BudgetGuard:
         self._ensure_ledger()
 
     def _ensure_ledger(self) -> None:
-        if not self.ledger_path.exists():
-            self._atomic_write(
-                {
-                    "max_spend_usd": format(self.max_spend_usd, "f"),
-                    "spent_usd": "0",
-                    "reserved_usd": "0",
-                    "currency": "USD",
-                    "entries": [],
-                    "created_at": _utc_now(),
-                    "updated_at": _utc_now(),
-                }
-            )
-            return
-        # If a ledger already exists, never silently raise its cap.
-        with self._locked_ledger() as payload:
+        # Serialize first creation and cap changes with all subsequent writers.
+        with self._locked_ledger(allow_new=True) as payload:
             existing_cap = _to_money(payload["max_spend_usd"], rounding=ROUND_HALF_UP)
             if self.max_spend_usd > existing_cap:
                 raise BudgetConfigurationError(
@@ -311,16 +293,21 @@ class BudgetGuard:
             raise
 
     @contextmanager
-    def _locked_ledger(self, write: bool = True) -> Iterator[dict[str, Any]]:
+    def _locked_ledger(self, write: bool = True, *, allow_new: bool = False) -> Iterator[dict[str, Any]]:
+        # Stable sidecar lock; the JSON is atomically replaced while protected.
+        # SQLite provides the process lock on POSIX and Windows. This is a
+        # local-filesystem ledger, not a network-share locking contract.
+        lock_path = self.ledger_path.with_name(self.ledger_path.name + ".lock.sqlite3")
         with self._thread_lock:
-            self.ledger_path.parent.mkdir(parents=True, exist_ok=True)
-            self.ledger_path.touch(exist_ok=True)
-            with open(self.ledger_path, "r+", encoding="utf-8") as handle:
-                if fcntl is not None:
-                    fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+            conn = sqlite3.connect(lock_path, isolation_level=None, timeout=15.0)
+            try:
+                conn.execute("BEGIN IMMEDIATE")
                 try:
-                    raw = handle.read()
-                    payload = json.loads(raw) if raw.strip() else {
+                    raw = self.ledger_path.read_text(encoding="utf-8")
+                except FileNotFoundError:
+                    if not allow_new:
+                        raise BudgetConfigurationError("budget ledger missing")
+                    payload = {
                         "max_spend_usd": format(self.max_spend_usd, "f"),
                         "spent_usd": "0",
                         "reserved_usd": "0",
@@ -329,14 +316,16 @@ class BudgetGuard:
                         "created_at": _utc_now(),
                         "updated_at": _utc_now(),
                     }
-                    yield payload
-                    if write:
-                        handle.seek(0)
-                        handle.truncate()
-                        json.dump(payload, handle, indent=2, sort_keys=False)
-                        handle.write("\n")
-                        handle.flush()
-                        os.fsync(handle.fileno())
-                finally:
-                    if fcntl is not None:
-                        fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+                else:
+                    try:
+                        payload = json.loads(raw)
+                    except (ValueError, UnicodeError) as exc:
+                        raise BudgetConfigurationError("invalid budget ledger") from exc
+                    if not isinstance(payload, dict):
+                        raise BudgetConfigurationError("invalid budget ledger")
+                yield payload
+                if write:
+                    self._atomic_write(payload)
+            finally:
+                # The sidecar is only a mutex: there is no guard state to commit.
+                conn.close()

@@ -61,17 +61,24 @@ def canonicalize_for_product(payload, root: str | Path):
             text = str(value)
             # Relativise a pure path or any embedded absolute work-dir prefix
             # so product documents stay bit-stable across work directories.
-            variants = (root_s, root_s.replace("\\", "/"), str(root))
-            for prefix in variants:
-                if not prefix:
-                    continue
-                if text == prefix:
-                    return "."
-                fwd = prefix.replace("\\", "/")
-                text = text.replace(prefix + "/", "").replace(fwd + "/", "")
-                if text.startswith(prefix):
-                    text = text[len(prefix):].lstrip("/").lstrip("\\")
+            text = _relative_product_text(text, (root_s, str(root)))
             return text
         return value
 
     return walk(payload)
+
+
+def _relative_product_text(text: str, roots: tuple[str, ...]) -> str:
+    """Strip recognized work-root prefixes in pure paths and diagnostic text."""
+    prefixes = {root for raw in roots if raw for root in
+                (raw, raw.replace("\\", "/"), raw.replace("/", "\\"))}
+    for prefix in sorted(prefixes, key=lambda p: (-len(p), p)):
+        if text == prefix:
+            return "."
+        for sep in ("/", "\\"):
+            marker = prefix + sep
+            if text.startswith(marker):
+                # The whole field begins with a known work path.
+                return text[len(marker):].replace("\\", "/")
+            text = text.replace(marker, "")
+    return text
