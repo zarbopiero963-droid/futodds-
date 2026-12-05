@@ -4,6 +4,7 @@ import hashlib, json, math, shutil
 from pathlib import Path
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
+from futodds.parquet_master.read_profile import PRODUCT_MAX_ROWS, open_parquet, serial_batches
 
 LIMIT = 64 * 1024 * 1024
 
@@ -19,9 +20,9 @@ def _write_ranges(src: Path, dest_dir: Path, stem: Path, ranges, schema) -> list
     paths = [dest_dir / f"{stem}.part-{i:04d}.parquet" for i in range(1, len(ranges) + 1)]
     writers = [pq.ParquetWriter(p, schema, compression="zstd") for p in paths]
     counts = [0] * len(writers)
-    pf = pq.ParquetFile(src)
+    pf = open_parquet(src)
     try:
-        for batch in pf.iter_batches(batch_size=131072):
+        for batch in serial_batches(pf,max_rows=PRODUCT_MAX_ROWS):
             idx = batch.column(batch.schema.get_field_index("source_row_index"))
             for i, (lo, hi) in enumerate(ranges):
                 q = batch.filter(pc.and_(pc.greater_equal(idx, lo), pc.less_equal(idx, hi)))
@@ -62,10 +63,10 @@ def partition_if_needed(src: Path, limit: int = LIMIT, safety: float = 0.72) -> 
                 "sha256": sha256_file(src),
             }],
         }
-    pf = pq.ParquetFile(src)
+    pf = open_parquet(src)
     total = pf.metadata.num_rows
     lo = hi = None
-    for b in pf.iter_batches(batch_size=131072, columns=["source_row_index"]):
+    for b in serial_batches(pf,max_rows=PRODUCT_MAX_ROWS,columns=["source_row_index"]):
         vals = b.column(0)
         x, y = pc.min(vals).as_py(), pc.max(vals).as_py()
         lo = x if lo is None else min(lo, x)

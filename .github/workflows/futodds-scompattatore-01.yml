@@ -1,7 +1,7 @@
 name: FUTODDS recovery - archive, predecessor and Drive offline
 on:
   push:
-    branches: ['dot/futodds-scompattatore-01-archive', 'dot/futodds-scompattatore-02-predecessor', 'dot/futodds-scompattatore-03-native-drive']
+    branches: ['dot/futodds-scompattatore-01-archive', 'dot/futodds-scompattatore-02-predecessor', 'dot/futodds-scompattatore-03-native-drive', 'dot/futodds-scompattatore-04-bounded-science']
 permissions:
   contents: read
 jobs:
@@ -23,4 +23,4 @@ jobs:
           r="$PWD/recovery/agent37-v22"
           export PYTHONPATH="$r:$r/src:$r/tests/unit"
           unset ALL_PROXY HTTPS_PROXY HTTP_PROXY all_proxy https_proxy http_proxy
-          python -m pytest -o addopts= "$r/tests/unit/test_lossless_archive_recovery.py" "$r/tests/unit/test_lossless_legacy_directory.py" "$r/tests/unit/test_agent37_v2.py" "$r/tests/unit/test_drive_v3_reads.py" "$r/tests/unit/test_drive_v3_upload.py" "$r/tests/unit/test_drive_v3_oauth.py" "$r/tests/hard/test_agent37_v2_hard.py" -q
+          python -m pytest -o pythonpath= -o addopts= "$r/tests/unit/test_lossless_archive_recovery.py" "$r/tests/unit/test_lossless_legacy_directory.py" "$r/tests/unit/test_agent37_v2.py" "$r/tests/unit/test_drive_v3_reads.py" "$r/tests/unit/test_drive_v3_upload.py" "$r/tests/unit/test_drive_v3_oauth.py" "$r/tests/hard/test_agent37_v2_hard.py" "$r/tests/unit/test_bounded_read_profile.py" "$r/tests/unit/test_incremental_normalization.py" -q

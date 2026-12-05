@@ -220,6 +220,7 @@ def run_science(action, source, root, extra=None):
     save(config, {"action": action, "source": str(source), "extra": extra or {}})
     result.unlink(missing_ok=True)
     environment = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1",
+                       ARROW_DEFAULT_MEMORY_POOL="system", MALLOC_ARENA_MAX="2",
                        FUTODDS_V2_SPILL=str(root.parent / "duck-spill"),
                        FUTODDS_V2_SCIENCE_PARENT=str(os.getpid()))
     proc = subprocess.Popen([sys.executable, "-m", "agent37_v2.worker", "science", str(root)],

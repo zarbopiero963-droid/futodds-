@@ -11,6 +11,7 @@ import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
 from futodds.parquet_master.hashutil import sha256_file
+from futodds.parquet_master.read_profile import PRODUCT_MAX_ROWS, open_parquet, serial_batches
 
 JSON_COLS = [
     "scores", "timer", "stats", "opta_data", "pressure_indices",
@@ -83,34 +84,27 @@ def _json_loads(txt):
         return json.loads(txt)
 
 def discover_json_cols(source: Path, official=JSON_COLS) -> list[str]:
-    pf = pq.ParquetFile(source)
-    sample = next(pf.iter_batches(batch_size=1000), None)
-    if sample is None:
-        return [name for name in pf.schema_arrow.names if name in official]
-    json_cols = []
-    for name in sample.column_names:
-        if name in official:
-            json_cols.append(name)
-            continue
-        try:
-            vals = sample[name].to_pylist()
-            if any(isinstance(v, str) and v.lstrip()[:1] in ("{", "[") for v in vals if v is not None):
-                json_cols.append(name)
-        except Exception:
-            pass
-    return json_cols
+    pf = open_parquet(source)
+    discovered = set(official)
+    for sample in serial_batches(pf,limit=1000):
+        for name in sample.column_names:
+            if name in discovered:
+                continue
+            try:
+                vals = sample[name].to_pylist()
+                if any(isinstance(v, str) and v.lstrip()[:1] in ("{", "[") for v in vals if v is not None):
+                    discovered.add(name)
+            except Exception:
+                pass
+    return [name for name in pf.schema_arrow.names if name in discovered]
 
-def _read_logical(paths: list[Path]):
-    if len(paths) == 1:
-        return pq.read_table(paths[0])
-    return pa.concat_tables([pq.read_table(p) for p in paths])
 
 def run_intra_file_gates(source: Path, match_paths: list[Path] | Path, nested_paths: list[Path], residual: Path | list[Path]) -> dict:
     gates, details, issues = {}, {}, []
     if isinstance(match_paths, Path):
         match_paths = [match_paths]
     residual_paths = [residual] if isinstance(residual, Path) else residual
-    sp = pq.ParquetFile(source)
+    sp = open_parquet(source)
     match_rows = sum(pq.ParquetFile(p).metadata.num_rows for p in match_paths)
     match_cols = pq.ParquetFile(match_paths[0]).metadata.num_columns
     match = match_paths[0]  # used only as a representative path name in places
@@ -142,12 +136,12 @@ def run_intra_file_gates(source: Path, match_paths: list[Path] | Path, nested_pa
                     normalized_fields.get_field_index(field.name) >= 0
                     and normalized_fields.field(field.name).equals(field, check_metadata=True)
                     for field in original_fields)
-    streams = chain.from_iterable(pq.ParquetFile(p).iter_batches(batch_size=512) for p in match_paths)
+    streams = chain.from_iterable(serial_batches(open_parquet(p)) for p in match_paths)
     normalized = next(streams, None)
     canonical_source_file = normalized["source_file"][0].as_py() if normalized is not None else None
     cursor = position = 0
     values_ok = index_ok = file_ok = True
-    for original in sp.iter_batches(batch_size=512):
+    for original in serial_batches(sp):
         consumed = 0
         while normalized is not None and consumed < original.num_rows:
             count = min(normalized.num_rows - cursor, original.num_rows - consumed)
@@ -201,7 +195,7 @@ def run_intra_file_gates(source: Path, match_paths: list[Path] | Path, nested_pa
     parse_errors = []
     cols = ["id", "event_id"] + json_cols
     ri = 0
-    for batch in pq.ParquetFile(source).iter_batches(batch_size=200, columns=cols):
+    for batch in serial_batches(open_parquet(source), columns=cols):
         for row in batch.to_pylist():
             for col in json_cols:
                 txt = row[col]
@@ -219,7 +213,7 @@ def run_intra_file_gates(source: Path, match_paths: list[Path] | Path, nested_pa
     ah = hashlib.sha256()
     ac = 0
     for nested in nested_paths:
-        for batch in pq.ParquetFile(nested).iter_batches(batch_size=10000):
+        for batch in serial_batches(open_parquet(nested),max_rows=PRODUCT_MAX_ROWS):
             for r in batch.to_pylist():
                 ah.update(enc((
                     r["source_file"], r["source_row_index"], r["snapshot_id"], r["event_id"],
