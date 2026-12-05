@@ -4,6 +4,7 @@ from collections import Counter
 import csv
 from hashlib import sha256
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -22,6 +23,35 @@ def test_result(path):
     return {"status":status,**counts,"sha256":sha256(path.read_bytes()).hexdigest()}
 
 
+def expected_cases(entry):
+    """The test module alone does not identify a reference check."""
+    cases = entry.get("case_counts")
+    if (type(cases) is not dict or not cases or
+            any(not re.fullmatch(r"test_[a-zA-Z0-9_]+", name) or type(count) is not int
+                or not 1 <= count <= 10000 for name, count in cases.items())):
+        raise ValueError("Missing or invalid per-formula reference case counts")
+    return cases
+
+
+def reference_case_counts(entry, root):
+    """Count distinct passing JUnit case identities for each nominated test."""
+    expected = expected_cases(entry)
+    stem = Path(entry["oracle"]).stem
+    counts, names = Counter(), set()
+    for case in (() if root is None else root.iter("testcase")):
+        cls = case.attrib.get("classname", "").rsplit(".", 1)[-1]
+        name = case.attrib.get("name", "")
+        test = name.split("[", 1)[0]
+        if cls != stem or test not in expected:
+            continue
+        if name in names:
+            raise ValueError("Duplicate reference testcase evidence")
+        names.add(name)
+        if all(case.find(flag) is None for flag in ("skipped", "failure", "error")):
+            counts[test] += 1
+    return {name: counts[name] for name in expected}
+
+
 def emit(root,evidence,expected_sha):
     sha=subprocess.check_output(["git","rev-parse","HEAD"],cwd=root,text=True).strip()
     if sha!=expected_sha:
@@ -38,7 +68,7 @@ def emit(root,evidence,expected_sha):
         raise ValueError("Invalid certification inventory")
     suites={name:test_result(evidence/f"{name}.xml") for name in ("reference","fast","hard","regression")}
     xml=evidence/"reference.xml"
-    classes={x.attrib.get("classname","").rsplit(".",1)[-1] for x in ET.parse(xml).iter("testcase")} if xml.is_file() else set()
+    reference_xml=ET.parse(xml).getroot() if xml.is_file() else None
     proof=[]
     for key,entry in entries.items():
         filenames={entry["formula"],entry["oracle"],entry["symbol"].split("::",1)[0],"pyproject.toml","requirements.lock"}
@@ -50,10 +80,13 @@ def emit(root,evidence,expected_sha):
             if not p.is_relative_to(root) or not p.is_file():
                 raise ValueError("Invalid formula provenance path")
             files[filename]=sha256(p.read_bytes()).hexdigest()
+        expected = expected_cases(entry)
+        observed = reference_case_counts(entry, reference_xml)
         status=("REFERENCE_VERIFIED" if suites["reference"]["status"]=="PASS" and
-                Path(entry["oracle"]).stem in classes else "NOT_VERIFIED")
+                observed == expected else "NOT_VERIFIED")
         proof.append({"id":key,"formula_version":entry["version"],"status":status,
-                      "scope":entry["scope"],"source":entry["source"],"sha":sha,"input_hashes":files})
+                      "scope":entry["scope"],"source":entry["source"],"sha":sha,"input_hashes":files,
+                      "expected_reference_cases":expected,"passing_reference_cases":observed})
     return {"candidate_sha":sha,"evidence_policy":"NO_CARRY_OVER_TO_A_DIFFERENT_SHA",
             "slots":511,"units":50,"historical_code_implemented":sum(r["code"]=="YES" for r in slots),
             "registered_formulas_in_this_gate":len(entries),
@@ -70,6 +103,8 @@ def emit(root,evidence,expected_sha):
 
 def reference_paths(root):
     registry = json.loads((root / "docs/v6-prematch-evidence/FORMULA_REGISTRY.json").read_bytes())
+    for entry in registry["entries"]:
+        expected_cases(entry)
     paths = sorted({entry["oracle"] for entry in registry["entries"]})
     if not paths or any(
         not (root / path).resolve().is_relative_to(root / "tests")
@@ -101,7 +136,8 @@ def main():
     result=emit(root,opts.evidence,opts.sha)
     opts.evidence.mkdir(parents=True,exist_ok=True)
     (opts.evidence/"v6-science-report.json").write_text(json.dumps(result,indent=2,sort_keys=True)+"\n",encoding="utf-8")
-    if any(s["status"]!="PASS" for s in result["suites"].values()):
+    if (any(s["status"]!="PASS" for s in result["suites"].values()) or
+            result["independent_reference_verified_this_run"] != result["registered_formulas_in_this_gate"]):
         raise SystemExit("Required evidence missing, incomplete, or failing")
 
 
