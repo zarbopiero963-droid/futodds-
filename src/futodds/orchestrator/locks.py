@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import socket
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -23,9 +24,32 @@ def _utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _windows_pid_is_alive(pid: int, api) -> bool:
+    # POSIX kill(pid, 0) is not a probe on Windows: zero is CTRL_C_EVENT.
+    # A process becomes signaled on exit; request only SYNCHRONIZE access.
+    if not 0 < pid <= 0xFFFFFFFF:
+        return False
+    try:
+        handle = api.OpenProcess(0x00100000, False, pid)  # SYNCHRONIZE
+    except OSError as exc:
+        # ERROR_INVALID_PARAMETER: PID does not identify a process. Access
+        # denied or an unknown OS error must not make a lock available.
+        return getattr(exc, "winerror", None) != 87
+    try:
+        return api.WaitForSingleObject(handle, 0) != 0  # WAIT_OBJECT_0 = exited
+    except OSError:
+        return True
+    finally:
+        api.CloseHandle(handle)
+
+
 def _pid_is_alive(pid: int) -> bool:
     if pid <= 0:
         return False
+    if sys.platform == "win32":
+        import _winapi
+
+        return _windows_pid_is_alive(pid, _winapi)
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
