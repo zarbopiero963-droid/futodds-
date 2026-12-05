@@ -20,6 +20,7 @@ Layout (permanent GitHub directory, to be merged into docs/science/):
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from dataclasses import asdict, dataclass, field
@@ -30,6 +31,16 @@ from typing import Any, Mapping
 from futodds.scientific_lab.batching import Slot
 from futodds.scientific_lab.client import redact_secrets
 from futodds.scientific_lab.consensus import REGISTRY_EXTENDED_FIELDS, REGISTRY_FIELDS, empty_registry_row
+
+def consultation_filename(consultation_id: str) -> str:
+    """Map the stable scientific identifier to a bounded, portable filename.
+
+    The ID itself (including colons, alphabetic case, and provider metadata)
+    lives in the JSON record and stays unchanged in registries and card links.
+    """
+    digest = hashlib.sha256(consultation_id.encode("utf-8")).hexdigest()
+    return f"consultation-{digest}.json"
+
 
 SCIENCE_SUBDIRS: tuple[str, ...] = (
     "formulas",
@@ -158,7 +169,7 @@ class ScienceTree:
         return paths
 
     def consultation_path(self, consultation_id: str) -> Path:
-        return self.science / "openrouter_consultations" / f"{consultation_id}.json"
+        return self.science / "openrouter_consultations" / consultation_filename(consultation_id)
 
     def version_path(self, slot_id: str, version_id: str) -> Path:
         return self.science / "versions" / f"{slot_id}_{version_id}.json"

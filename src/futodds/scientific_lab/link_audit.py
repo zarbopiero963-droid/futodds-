@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from futodds.scientific_lab.batching import load_official_catalog, repo_root_from
-from futodds.scientific_lab.documentation import FAMILY_DIR
+from futodds.scientific_lab.documentation import FAMILY_DIR, consultation_filename
 
 DOI_RE = re.compile(r"10\.\d{4,}/[^\s\"'<>]+")
 
@@ -125,7 +125,23 @@ def audit_links(repo_root: str | Path) -> dict[str, Any]:
     # 2. Card -> consultation files
     missing_consult_refs = []
     dangling_slot_in_consult = []
-    consult_files = {p.stem: p for p in consult_dir.glob("*.json")}
+    consult_files = {}
+    for path in sorted(consult_dir.glob("*.json")):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            issues.append({"code": "corrupt_consultation", "path": str(path)})
+            continue
+        cid = payload.get("consultation_id") if isinstance(payload, dict) else None
+        if not isinstance(cid, str) or not cid:
+            issues.append({"code": "invalid_consultation_id", "path": str(path)})
+            continue
+        if path.name != consultation_filename(cid):
+            issues.append({"code": "misnamed_consultation", "path": str(path)})
+        if cid in consult_files:
+            issues.append({"code": "duplicate_consultation_id", "path": str(path)})
+            continue
+        consult_files[cid] = (path, payload)
     for slot in slots:
         paths = card_by_id[slot.slot_id]
         if not paths["lab_json"] or not paths["lab_json"].is_file():
@@ -137,12 +153,7 @@ def audit_links(repo_root: str | Path) -> dict[str, Any]:
 
     # 3. Consultation -> official slot ids
     known = {s.slot_id for s in slots}
-    for stem, path in consult_files.items():
-        try:
-            payload = json.loads(path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            issues.append({"code": "corrupt_consultation", "path": str(path)})
-            continue
+    for stem, (_, payload) in consult_files.items():
         for sid in payload.get("slot_ids") or []:
             if str(sid) not in known:
                 dangling_slot_in_consult.append({"consultation_id": stem, "slot_id": sid})
@@ -157,6 +168,7 @@ def audit_links(repo_root: str | Path) -> dict[str, Any]:
     requests = spend.get("requests") or []
     missing_spend_consult = []
     broken_card_paths = []
+    broken_evidence_paths = []
     attributed = 0
     for req in requests:
         cid = req.get("consultation_id")
@@ -164,12 +176,19 @@ def audit_links(repo_root: str | Path) -> dict[str, Any]:
             missing_spend_consult.append(cid)
         else:
             attributed += 1
+        if cid in consult_files and req.get("evidence_consultation_path"):
+            expected = consult_files[cid][0].relative_to(root).as_posix()
+            if req["evidence_consultation_path"] != expected:
+                broken_evidence_paths.append(req["evidence_consultation_path"])
         for rel in req.get("card_paths") or []:
             full = root / rel if not Path(rel).is_absolute() else Path(rel)
             if not full.is_file():
                 broken_card_paths.append(rel)
     if missing_spend_consult:
         issues.append({"code": "spend_consultation_missing", "ids": missing_spend_consult[:20], "count": len(missing_spend_consult)})
+    if broken_evidence_paths:
+        issues.append({"code": "spend_broken_evidence_path", "count": len(broken_evidence_paths),
+                       "paths": broken_evidence_paths[:20]})
     if broken_card_paths:
         issues.append({"code": "spend_broken_card_path", "paths": broken_card_paths[:20], "count": len(broken_card_paths)})
 
@@ -254,7 +273,7 @@ def rewrite_spend_card_paths(repo_root: str | Path) -> dict[str, int]:
             updated += 1
         cid = req.get("consultation_id")
         if cid:
-            rel = f"docs/science/openrouter_consultations/{cid}.json"
+            rel = f"docs/science/openrouter_consultations/{consultation_filename(cid)}"
             req["evidence_consultation_path"] = rel
             # Keep any historic cache path but do not require it in the repo.
     spend_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
