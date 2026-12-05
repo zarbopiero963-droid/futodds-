@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from futodds.benchmark.walkforward_v2 import prepare_walkforward_frame, run_walkforward_v2
-from futodds.engines.league_walkforward import (LAB_MODELS, MarketData, metrics, run_league_engines,
+from futodds.engines.league_walkforward import (LAB_MODELS, MarketData, day_block_delta_ci, metrics, run_league_engines,
                                                 run_stacked_engine)
 from futodds.reconcile.certified_sample import prepare_certified_frame
 if __package__:
@@ -80,6 +80,52 @@ def common_table(candidates, y, days, test, *, min_n=MIN_SAMPLE):
     return result
 
 
+def paired_comparison(candidates, y, days, holdout, *, min_n=MIN_SAMPLE):
+    """Match all available model/engine columns on exactly the same holdout rows."""
+    baseline = "empirical_baseline"
+    eligible = holdout & (y >= 0)
+    matched = eligible.copy()
+    valid = {}
+    classes = candidates[baseline].shape[1]
+    if np.any(y[eligible] >= classes):
+        raise ValueError("Outcome outside the market class order")
+    for name, p in candidates.items():
+        if p.shape != (len(y), classes):
+            raise ValueError("Candidate market class dimensions differ")
+        valid[name] = ~np.isnan(p).all(axis=1)
+        observed = p[eligible & valid[name]]
+        if (not np.isfinite(observed).all() or np.any((observed < 0) | (observed > 1))
+                or not np.allclose(observed.sum(axis=1), 1, rtol=0, atol=1e-8)):
+            raise ValueError("Invalid holdout probability vector")
+        matched &= valid[name]
+    counts = {name: int((ok & eligible).sum()) for name, ok in valid.items()}
+    blocks = int(len(np.unique(days[matched])))
+    report = {"eligible": int(eligible.sum()), "matched_n": int(matched.sum()),
+              "utc_day_blocks": blocks, "per_candidate": counts, "baseline": baseline,
+              "scores": {}, "deltas_vs_baseline": {}}
+    if len(candidates) < 2 or report["matched_n"] < min_n or blocks < 8:
+        report["status"] = "INSUFFICIENT_COMMON_SAMPLE_NO_COMPARISON"
+        return report
+    actual = y[matched]
+    idx = np.arange(len(actual))
+
+    def loss(p):
+        return (-np.log(np.clip(p[idx, actual], 1e-15, 1)),
+                ((p - np.eye(p.shape[1])[actual]) ** 2).sum(axis=1))
+
+    reference = loss(candidates[baseline][matched])
+    for name, full in candidates.items():
+        p = full[matched]
+        report["scores"][name] = vector_scores(p, actual)
+        if name != baseline:
+            report["deltas_vs_baseline"][name] = {
+                metric: day_block_delta_ci(a, b, days[matched], n_boot=N_BOOT, seed=SEED)
+                for metric, a, b in zip(("log_loss", "brier"), loss(p), reference)
+            }
+    report["status"] = "DESCRIPTIVE_PAIRED_HOLDOUT_NOT_MODEL_PROMOTION"
+    return report
+
+
 def league_report(frame,anomalies,country,competition,*,record_stream=None):
     rows=frame.loc[(frame["country"]==country)&(frame["competition"]==competition),COLS]
     if not len(rows):
@@ -104,23 +150,29 @@ def league_report(frame,anomalies,country,competition,*,record_stream=None):
               for m in LAB_MODELS}
         md=MarketData(market,leagues,cutoffs,avail,y,base)
         solo=common_table(base,y,days,holdout)
+        engine_predictions = {}
         if int((holdout&(y>=0)).sum())<MIN_SAMPLE or int(((~holdout)&(y>=0)).sum())<150:
             engine={"status":"INSUFFICIENT_HISTORY_OR_HOLDOUT_NO_RANK"}
         else:
             fits=run_league_engines(md,calibrators=("raw","temperature"),n_min_league=150,n_min_pooled=150,n_min_select=100)
             ensemble=run_stacked_engine(md,n_min_league=150,n_min_pooled=150)
-            engine=common_table({"empirical_baseline":base["empirical_baseline"],
-                                 "monthly_selection_and_calibration":fits["engine"],
-                                 "log_linear_ensemble":ensemble["engine"]},y,days,holdout)
-        report["markets"][market]={"single_models":solo,"engines_and_ensembles":engine}
+            engine_predictions = {"monthly_selection_and_calibration": fits["engine"],
+                                  "log_linear_ensemble": ensemble["engine"]}
+            engine=common_table({"empirical_baseline": base["empirical_baseline"], **engine_predictions},
+                                y,days,holdout)
+        report["markets"][market]={"single_models":solo,"engines_and_ensembles":engine,
+                                  "paired_all_candidates": paired_comparison(
+                                      {**base, **engine_predictions}, y, days, holdout)}
         if record_stream is not None:
             for i,r in enumerate(records):
                 if not holdout[i] or y[i]<0:
                     continue
                 single={m:Q[i].tolist() for m,Q in base.items() if np.isfinite(Q[i]).all()}
-                record_stream.write(json.dumps({"competition":competition,"market":market,"row_id":r["row_id"],
+                engines = {m: q[i].tolist() for m, q in engine_predictions.items() if np.isfinite(q[i]).all()}
+                record_stream.write(json.dumps({"country":country,"competition":competition,
+                    "market":market,"row_id":r["row_id"],"match_day_utc":r["kickoff_utc_date"],
                     "prediction_cutoff_utc":r["prediction_cutoff_utc"],"result_index":int(y[i]),
-                    "single_models":single},allow_nan=False)+"\n")
+                    "single_models":single,"engines_and_ensembles":engines},allow_nan=False)+"\n")
     return report
 
 
@@ -132,6 +184,7 @@ def main():
     parser.add_argument("--anomalies-sha256",required=True)
     parser.add_argument("--league",action="append",required=True,help="Exact country|competition; repeat to select multiple")
     parser.add_argument("--report",type=Path,required=True)
+    parser.add_argument("--paired-report",type=Path,help="Optional aggregate-only all-candidate projection")
     parser.add_argument("--private-records",type=Path,help="Optional owner-only match-level output; never commit")
     opt=parser.parse_args()
     pairs=[tuple(x.split("|")) for x in opt.league]
@@ -152,9 +205,23 @@ def main():
     result={"stage":"PREDICTIVE_PILOT_NOT_CERTIFIED",
             "availability":"ESTIMATED_NEXT_DAY_UTC_WITH_MIN_LAG","vendor":"NOT_RUN_TIMESTAMPS_NOT_VERIFIED",
             "minimum_common_holdout_n":MIN_SAMPLE,"bootstrap_draws":N_BOOT,"bootstrap_seed":SEED,
+            "paired_delta_direction":"CANDIDATE_MINUS_EMPIRICAL_BASELINE_LOWER_LOSS_IS_BETTER",
             "unsupported_or_not_yet_tested":PENDING,
             "leagues":leagues}
     opt.report.write_text(json.dumps(result,indent=2,sort_keys=True,allow_nan=False)+"\n",encoding="utf-8")
+    if opt.paired_report:
+        public = {k: result[k] for k in ("stage", "availability", "vendor", "bootstrap_draws",
+                                         "bootstrap_seed", "paired_delta_direction",
+                                         "unsupported_or_not_yet_tested")}
+        public["cells"] = [
+            {"country": league["country"], "league": league["competition"], "market": market,
+             **summary["paired_all_candidates"]}
+            for league in leagues for market, summary in sorted(league["markets"].items())
+        ]
+        public["matched_match_market_rows"] = sum(cell["matched_n"] for cell in public["cells"])
+        opt.paired_report.write_text(json.dumps(public, indent=2, sort_keys=True, allow_nan=False)
+                                     + "\n", encoding="utf-8")
+
 
 
 if __name__=="__main__":

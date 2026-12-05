@@ -100,3 +100,42 @@ cutoff. Il nuovo runner `scripts/run_prematch_csv_expansion.py` accetta
 privati con SHA-256. Usa `--private-records` soltanto in una directory QA
 protetta fuori repository. Niente promozione dei livelli predittivo e
 operativo o modifica del catalogo ufficiale.
+
+## Confronti abbinati fra modelli e motori
+
+[Tabella dei confronti abbinati](CSV_PAIRED_HOLDOUT.json). Per ogni mercato,
+la nuova tabella interseca il campione finale dei sei modelli e, quando
+addestrabili, della selezione mensile e dell'ensemble. Nessun candidato
+può beneficiare di un insieme di incontri diverso. Le metriche delle
+due tabelle storiche restano disponibili e possono avere denominatori
+diversi: non confrontare direttamente i loro ranghi con la tabella unificata.
+
+I delta sono la perdita del candidato meno quella della baseline empirica:
+un delta negativo è favorevole. Si ricampionano, con lo stesso seed e gli
+stessi blocchi UTC per entrambi, le differenze osservate sugli stessi
+incontri. Gli intervalli al 95% sono descrittivi e non corretti per confronti
+multipli. Meno di 50 incontri o meno di otto giornate condivise non produce
+una stima comparativa. Una probabilità parziale, non finita o non
+normalizzata viene respinta, non trasformata in una previsione utilizzabile.
+
+Sono tracciati il confronto dei modelli (RM-PR-20) e la validazione fuori
+campione del motore (RM-PR-39), senza chiudere quelle unità né promuovere
+i componenti individuali. L'export privato opzionale contiene anche
+probabilità dei motori, cutoff e giornata UTC; il JSON pubblicato contiene
+solo aggregati, senza identificativi delle partite. La disponibilità degli
+esiti resta stimata; nessun confronto Futodds finché non è verificato il cutoff
+del fornitore e nessuna validazione operativa.
+
+Riproduzione: aggiungere `--paired-report percorso.json` al comando
+dell'estensione Serie A/Serie B. La prova privata controlla 170 incontri
+unici, 850 coppie incontro/mercato senza duplicati e lo stesso cutoff per
+tutti i mercati di ciascun incontro. Ricalcolati separatamente con
+aritmetica Python i 140 delta puntuali Log Loss e Brier. Due esecuzioni
+degli stessi input producono lo stesso report aggregato.
+
+Esempio descrittivo: nell'1X2 di Serie A l'ensemble risulta a −0,1255
+Log Loss rispetto alla baseline (intervallo appaiato −0,2225 a −0,0268,
+81 incontri). In Serie B il delta è −0,0287 (−0,0874 a +0,0239, 89
+incontri): l'intervallo include zero. Non è selezione del modello per la
+produzione. Il benchmark non amplia la copertura dei campionati in questo
+lotto.
