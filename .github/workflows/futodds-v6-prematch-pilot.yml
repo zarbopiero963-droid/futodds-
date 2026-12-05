@@ -1,0 +1,26 @@
+name: FUTODDS V6 PRE-MATCH pilot software
+on:
+  push:
+    branches: ['dot/futodds-v6-prematch-pilot']
+permissions:
+  contents: read
+jobs:
+  audit:
+    name: Five-stage ledger and pilot software
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: python -m pip install .[dev]
+      - name: Verify the five-stage ledger and run software tests
+        run: |
+          set -euo pipefail
+          python scripts/v6_certification_matrix.py --out "$RUNNER_TEMP/ledger"
+          cmp docs/v6-prematch-evidence/SCIENCE_FIVE_STAGES.csv "$RUNNER_TEMP/ledger/SCIENCE_FIVE_STAGES.csv"
+          cmp docs/v6-prematch-evidence/V6_UNITS_EVIDENCE.csv "$RUNNER_TEMP/ledger/V6_UNITS_EVIDENCE.csv"
+          python -m pytest -q tests/unit/test_prematch_csv_pilot.py
