@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from contextlib import closing
 from decimal import Decimal
 import hashlib
+from importlib.metadata import version
+import platform
 import json
 from pathlib import Path
 import re
@@ -12,6 +14,8 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+
+from scripts import futodds_training_checkpoint_bundle as portable
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKENDS = ("local-cpu", "colab", "vast", "runpod")
@@ -85,6 +89,33 @@ def checkpoint(root, key, execute):
         return json.loads(body), False
 
 
+def runtime_identity():
+    return {"python_minor": list(sys.version_info[:2]), "machine": platform.machine(),
+            "system": platform.system(),
+            "packages": {name:version(name) for name in ("numpy","scipy","pandas","pyarrow","duckdb")}}
+
+
+def ensure_local_checkpoint_dir(path):
+    resolved=path.resolve()
+    if resolved.parts[:3] == ("/","content","drive"):
+        raise ValueError("Checkpoints must use local storage, not the Colab Drive mount")
+    # Linux hosted runners expose filesystem type for native, remote and FUSE mounts.
+    mounts=Path("/proc/self/mountinfo")
+    if mounts.is_file():
+        relevant=[]
+        for line in mounts.read_text(encoding="utf-8").splitlines():
+            left, right=line.split(" - ",1)
+            raw_mount=left.split()[4]
+            target=Path(re.sub(r"\\([0-7]{3})",lambda m:chr(int(m[1],8)),raw_mount))
+            if resolved.is_relative_to(target):
+                relevant.append((len(target.parts),right.split()[0]))
+        if relevant:
+            fs=max(relevant)[1]
+            if fs.startswith(("fuse","nfs","cifs","smb","9p","ceph","glusterfs")):
+                raise ValueError("Network and FUSE mounts are not eligible for SQLite checkpoints")
+    return path
+
+
 def git(*args):
     return subprocess.check_output(["git", "-C", str(ROOT), *args], text=True).strip()
 
@@ -99,7 +130,11 @@ def main(argv=None):
     p.add_argument("--anomalies-sha256", required=True)
     p.add_argument("--league", action="append", required=True)
     p.add_argument("--checkpoints", type=Path, required=True, help="Local persistent filesystem; not a Drive mount")
-    p.add_argument("--report", type=Path, required=True)
+    p.add_argument("--report", type=Path)
+    p.add_argument("--restore-checkpoint",type=Path,help="Local copy of a private checkpoint bundle")
+    p.add_argument("--checkpoint-sha256",help="SHA-256 retained independently of the checkpoint bundle")
+    p.add_argument("--export-checkpoint",type=Path,help="New private local checkpoint bundle destination")
+    p.add_argument("--snapshot-only",action="store_true",help="Export completed local jobs; never launch fitting")
     p.add_argument("--workers", type=int, default=1)
     args = p.parse_args(argv)
     try:
@@ -109,6 +144,14 @@ def main(argv=None):
     else:
         in_colab = True
     backend = select_backend(args.backend, in_colab=in_colab, accelerator=args.accelerator)
+    if args.snapshot_only:
+        if not args.export_checkpoint or args.restore_checkpoint or args.report:
+            p.error("Snapshot-only requires export and no restore or training report")
+    elif not args.report:
+        p.error("Provide a new private report path")
+    if bool(args.restore_checkpoint) != bool(args.checkpoint_sha256):
+        p.error("Provide the checkpoint and its independently retained SHA-256 together")
+    ensure_local_checkpoint_dir(args.checkpoints)
     if not 1 <= args.workers <= 2:
         p.error("Choose 1 or 2 workers")
     if len(set(args.league)) != len(args.league) or any(
@@ -122,9 +165,19 @@ def main(argv=None):
         if not re.fullmatch("[a-f0-9]{64}", want) or digest(path) != want:
             p.error("Source SHA-256 mismatch")
 
+    runtime = runtime_identity()
+    keys = {league: {"sha":sha, "prepared":args.prepared_sha256, "anomalies":args.anomalies_sha256,
+                     "league":league, "backend":backend, "schema":2, "runtime":runtime}
+            for league in args.league}
+    if args.snapshot_only:
+        result=portable.snapshot(args.checkpoints,keys.values(),args.export_checkpoint)
+        print(json.dumps(result,sort_keys=True))
+        return
+    if args.restore_checkpoint:
+        portable.restore(args.restore_checkpoint,args.checkpoint_sha256,args.checkpoints,keys.values())
+
     def league_job(league):
-        key = {"sha": sha, "prepared": args.prepared_sha256, "anomalies": args.anomalies_sha256,
-               "league": league, "backend": backend, "schema": 1}
+        key = keys[league]
 
         def run():
             with tempfile.TemporaryDirectory() as work:
@@ -145,6 +198,9 @@ def main(argv=None):
     # Output is an explicit new file. Release/publication is a separate step.
     with args.report.open("xb") as f:
         f.write(encode(report) + b"\n")
+    if args.export_checkpoint:
+        result = portable.snapshot(args.checkpoints,keys.values(),args.export_checkpoint)
+        print(json.dumps(result,sort_keys=True))
 
 
 if __name__ == "__main__":

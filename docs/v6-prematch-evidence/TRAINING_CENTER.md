@@ -114,3 +114,35 @@ python -m scripts.futodds_training_quotes --quotes quotes.json --costs costs.jso
 Per una scelta manuale aggiungere `--manual vast OFFER_ID` oppure
 `--manual runpod "GPU ID"`. L'assegnazione GPU o l'acquisto non fanno parte
 di TC-02.
+
+### TC-03 · checkpoint CPU portabile (tranche offline)
+
+Il runner CLI non dipende da Colab. I checkpoint v2 sono legati allo SHA
+del checkout, ai due hash dei dati, al campionato, al backend CPU e
+all'impronta di Python, sistema/architettura e librerie. I checkpoint
+v1 restano intatti ma non si riutilizzano implicitamente come v2.
+
+Aggiungere `--export-checkpoint /percorso/privato/bundle.json` al comando
+CPU. Per salvare **solo** le leghe già concluse, eseguire con gli stessi
+input e `--snapshot-only --export-checkpoint ...`, senza `--report`.
+Conservare il valore `bundle_sha256` separatamente. Per riprendere in un
+nuovo ambiente locale equivalente con gli stessi input, aggiungere
+`--restore-checkpoint /copia/locale/bundle.json --checkpoint-sha256 HASH`
+e specificare una nuova directory locale per `--checkpoints`.
+Il notebook espone gli stessi parametri; non carica automaticamente nulla.
+
+Il bundle è JSON verifica-integrità, non un'immagine del database, né
+un modello serializzato o il dataset. Esporta solo aggregati di leghe già
+committate, senza dati per partita. Un ripristino parziale è ripetibile e
+non sovrascrive i risultati locali. Non tenere database SQLite su mount
+Drive. Se si usa un archivio privato autorizzato per il bundle, ricopiarlo
+prima su disco locale e verificare lo SHA-256 indipendentemente dal file.
+Il materiale non va su GitHub e, se privato, va conservato con permessi
+adeguati; il bundle non è cifrato.
+
+Il test di ripresa usa due processi distinti e una copia locale
+verificata. **Drive autenticato, collaudo Colab reale e GPU non qualificati**.
+Si riprende dalla lega conclusa, non da metà di un fit o da uno stato
+dell'ottimizzatore. Worker GPU, immagine distribuita, scrittura/rilettura
+remota autorizzata e integrazione scientifica Champion/Challenger restano
+fuori da questa tranche.
