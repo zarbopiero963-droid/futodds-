@@ -23,7 +23,9 @@ def check_readiness(remote, config, sources, previous):
     require(tuple(s["name"] for s in sources) == DAYS and previous
             and previous["name"] == "2025-09-28.parquet", "NATIVE_CANARY_SEQUENCE_NOT_AUTHORIZED")
     prior = config.get("predecessor_manifest")
-    require(type(prior) is dict and set(prior) == {"kind", "folder", *PRIOR_REFS}
+    require(type(prior) is dict and set(prior) in (
+                {"kind", "folder", *PRIOR_REFS},
+                {"kind", "folder", *PRIOR_REFS, "official_snapshot_manifest"})
             and prior["kind"] == "DW2_DIRECTORY"
             and prior["folder"] == config["predecessor_read_folder"], "QA_PREDECESSOR_REFERENCE")
     folder = remote._get_json(_API + "/" + destination, {

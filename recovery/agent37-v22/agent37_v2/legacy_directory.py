@@ -101,6 +101,44 @@ def _bounded_entry(value, limit):
     return value
 
 
+def resolve_snapshot_recompression(ref, resolved, source, original_id):
+    """Only a pinned MASTER manifest may supersede the old snapshot bytes."""
+    from pathlib import Path
+    from .state import fingerprint, matches, read
+
+    require(type(ref) is dict and set(ref) == {"path", "size", "sha256"},
+            "LEGACY_OFFICIAL_MANIFEST_REFERENCE")
+    validate_entry(ref)
+    path = Path(ref["path"])
+    require(path.is_absolute() and not path.is_symlink() and path.is_file()
+            and ref["size"] <= 1_000_000 and matches(fingerprint(path), ref),
+            "LEGACY_OFFICIAL_MANIFEST_HASH")
+    manifest = read(path)
+    require(manifest.get("manifest_version") == "FUTODDS_MASTER_UNIFIED_V2"
+            and manifest.get("source_file") == source.name
+            and manifest.get("source_drive_id") == original_id
+            and manifest.get("source_rows") == source.rows
+            and manifest.get("status") == "MASTER_PASS"
+            and manifest.get("information_loss") == 0
+            and manifest.get("unresolved_discrepancies") == 0
+            and all(manifest.get("gates", {}).get(k) is True for k in
+                    ("PRESERVATION_PASS", "ROUNDTRIP_PASS", "REMOTE_SHA256_PASS")),
+            "LEGACY_OFFICIAL_MANIFEST_MISMATCH")
+    name = "match_snapshots__" + source.name
+    rows = [r for r in manifest.get("artifacts", []) if r.get("name") == name]
+    prior = resolved[name]
+    require(len(rows) == 1 and rows[0].get("drive_id") == prior["drive_id"]
+            and rows[0].get("category") == "LOSSLESS_NORMALIZED"
+            and rows[0].get("rows") == prior["rows"] == source.rows
+            and rows[0].get("remote_sha256_verified") is True,
+            "LEGACY_SNAPSHOT_SUPERSESSION_MISMATCH")
+    current = {**prior, "size": rows[0].get("bytes"), "sha256": rows[0].get("sha256")}
+    validate_entry(current)
+    require(current["sha256"] != prior["sha256"], "LEGACY_SNAPSHOT_SUPERSESSION_NO_CHANGE")
+    resolved[name] = current
+    return {"name": name, "manifest_sha256": ref["sha256"], "old": prior, "current": current}
+
+
 def restore_predecessor_directory(remote, reference, directory, expected_predecessor):
     """Check all independent product bytes against trusted DW-2 manifests.
 
@@ -115,7 +153,7 @@ def restore_predecessor_directory(remote, reference, directory, expected_predece
     from .transport import identifier
 
     fields = {"kind", "folder", "reconciliation", "partition_manifest", "checksums"}
-    require(type(reference) is dict and set(reference) == fields
+    require(type(reference) is dict and set(reference) in (fields, fields | {"official_snapshot_manifest"})
             and reference["kind"] == "DW2_DIRECTORY", "LEGACY_PREDECESSOR_REFERENCE")
     folder = identifier(reference["folder"])
     caps = {"reconciliation": 8_000_000, "partition_manifest": 8_000_000, "checksums": 128_000}
@@ -180,7 +218,14 @@ def restore_predecessor_directory(remote, reference, directory, expected_predece
         require(object_id not in seen,"LEGACY_DUPLICATE_OBJECT")
         seen.add(object_id)
         resolved[item.name] = {**asdict(item),"drive_id":object_id}
-    bind(directory/"dw2-readback-plan.json", {"objects":resolved,"original":expected_predecessor})
+    supersession = None
+    if "official_snapshot_manifest" in reference:
+        supersession = resolve_snapshot_recompression(
+            reference["official_snapshot_manifest"], resolved, plan.source, original_id)
+    plan_record = {"objects": resolved, "original": expected_predecessor}
+    if supersession is not None:
+        plan_record["snapshot_supersession"] = supersession
+    bind(directory/"dw2-readback-plan.json", plan_record)
 
     contents = subdir(directory/"contents")
     warehouse = subdir(contents/"warehouse")
@@ -189,6 +234,17 @@ def restore_predecessor_directory(remote, reference, directory, expected_predece
     ensure(original,expected_predecessor)
     for filename,item in resolved.items():
         ensure(normalized/filename,item)
+    if supersession is not None:
+        from .snapshot_parity import verify
+        from .state import Stop
+        try:
+            rows, columns = verify(original, normalized/snapshots, plan.source.sha256,
+                                   supersession["current"]["sha256"], name, plan.source.rows)
+        except ValueError as exc:
+            raise Stop("LEGACY_SNAPSHOT_SEMANTIC_PARITY_FAILED") from exc
+        bind(directory/"dw2-snapshot-parity.json", {"snapshot": supersession,
+             "source_sha256": plan.source.sha256, "rows": rows, "columns": columns,
+             "status": "EXACT_RAW_ROW_PARITY", "science_certified": False})
     bind(directory/"dw2-byte-evidence.json", {"format":"DW2_DIRECTORY","original_sha256":plan.source.sha256,
            "objects":len(resolved),"phase":"BYTES_ONLY","science_certified":False})
     return original, normalized

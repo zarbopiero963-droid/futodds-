@@ -27,3 +27,12 @@ non la sessione del connettore ChatGPT. Conservare il file privato fuori dal
 pacchetto e dal repository; su Linux deve essere leggibile solo dal proprietario.
 Il preflight verifica cartella QA privata, inventario selezionato e riferimenti
 del predecessore. Non scrive sul Drive e non certifica upload o LOSSLESS.
+
+Il bootstrap facoltativo `packaging/google_drive_oauth_setup.py` accetta un
+client Desktop Google e salva una nuova credenziale locale a permessi 0600.
+Usa un listener esclusivamente su 127.0.0.1:8765; nessuna porta pubblica.
+Il default richiede lettura Drive; `--qa-write` aggiunge solo `drive.file`,
+non lo scope Drive completo. Con `drive.file` una cartella esistente può
+richiedere apertura/selezione esplicita da quella stessa app. Se Google
+nega l'accesso, non ampliare lo scope in automatico. Il consenso non esegue
+trasferimenti, non installa lo scompattatore e non avvia il batch.
