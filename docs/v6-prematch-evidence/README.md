@@ -139,3 +139,43 @@ Log Loss rispetto alla baseline (intervallo appaiato −0,2225 a −0,0268,
 incontri): l'intervallo include zero. Non è selezione del modello per la
 produzione. Il benchmark non amplia la copertura dei campionati in questo
 lotto.
+
+## Champion/Challenger fuori campione
+
+Il modulo `futodds.engines.champion_challenger` valuta **una coppia
+preregistrata** per campionato e mercato, senza cambiare modelli operativi.
+Il pilot Serie A/B e l'espansione già letta Championship/MLS non costituiscono
+una nuova finestra di conferma. Nessun candidato reale è stato promosso.
+
+1. Congelare prima degli esiti: artefatti, regola di ammissibilità, ordine delle
+   classi, finestra, cutoff di selezione e ultima data già esaminata, famiglia
+   dei confronti e soglie. Il fingerprint del protocollo deve essere quello
+   attestato fuori dal valutatore. Anche l'elenco completo degli incontri
+   attesi e la provenienza dei timestamp devono essere attestati a parte.
+2. Una riga rappresenta due previsioni con lo stesso incontro, mercato,
+   esito e cutoff. Il codice respinge duplicati, modelli difformi, input
+   disponibili dopo il cutoff, risultati mancanti e cohort incompleto.
+   Il runner è per artefatti fissi: un futuro adapter walk-forward dovrà
+   attestare i singoli fit per fold, non sostituire i digest di nascosto.
+3. Primaria: Log Loss appaiata. Controlli: Brier multiclass sommato, ECE
+   macro a dieci bin, tre finestre temporali e accuratezza descrittiva.
+   L'intervallo usa ricampionamento appaiato di blocchi settimana UTC e
+   soglia a una coda corretta per tre metriche e numero di confronti
+   dichiarati. Le soglie conservative qui sono un protocollo pilota,
+   non un ottimo appreso dai dati. L'uso di differenze appaiate è
+   coerente con [Diebold e Mariano](https://www.nber.org/system/files/working_papers/t0169/t0169.pdf);
+   questa implementazione **non** esegue il loro test.
+4. Si verifica la proiezione della stessa distribuzione score congiunta
+   per 1X2, O/U 2,5, Goal/No Goal e Correct Score con `OTHER`. Nessuna
+   rinormalizzazione di massa mancante. Per combinare modelli per mercato
+   occorre anche la verifica `coherent_bundle` sul candidato completo.
+   Mercati del primo tempo e distribuzioni con code non rappresentate
+   richiedono un adapter distinto: nessun PASS per analogia.
+5. Il gate restituisce `KEEP_CHAMPION`, `INCONCLUSIVE` o
+   `REVIEW_CHALLENGER`. Anche l'ultimo è un'indicazione di revisione,
+   non un'autorizzazione o una promozione operativa. Niente confronto
+   Futodds finché non c'è prova di pari partita, mercato e cutoff.
+
+Collega RM-PR-20/39 e i controlli di convergenza di Roadmap V6 come
+evidenza software; non chiude unità né promuove i 511 componenti.
+I test sono sintetici con perdite calcolabili indipendentemente.
