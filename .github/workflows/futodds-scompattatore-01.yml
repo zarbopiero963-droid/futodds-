@@ -2,10 +2,17 @@ name: FUTODDS recovery - archive, predecessor and Drive offline
 on:
   push:
     branches: ['dot/futodds-scompattatore-01-archive', 'dot/futodds-scompattatore-02-predecessor', 'dot/futodds-scompattatore-03-native-drive', 'dot/futodds-scompattatore-04-bounded-science']
+  pull_request:
+    branches: ['fix/agent37-lossless-v22-recovery']
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'recovery/agent37-v22/**'
+      - '.github/workflows/futodds-scompattatore-01.yml'
 permissions:
   contents: read
 jobs:
   archive:
+    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/futodds-scompattatore-04-bounded-science')
     name: Recovery archive and manifest (Linux offline)
     runs-on: ubuntu-latest
     timeout-minutes: 12
