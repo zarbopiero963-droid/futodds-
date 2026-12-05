@@ -20,9 +20,11 @@ JSON_COLS = [
 ]
 LIMIT = 64 * 1024 * 1024
 
-def _connect():
+def _connect(*, bounded=False):
     connection = duckdb.connect()
-    connection.execute("SET memory_limit='2GB'")
+    connection.execute("SET memory_limit='512MB'" if bounded else "SET memory_limit='2GB'")
+    if bounded:
+        connection.execute("SET threads=1")
     if spill := os.environ.get("FUTODDS_V2_SPILL"):
         connection.execute("SET threads=1")
         connection.execute("SET temp_directory=?", [spill])
@@ -99,7 +101,7 @@ def discover_json_cols(source: Path, official=JSON_COLS) -> list[str]:
     return [name for name in pf.schema_arrow.names if name in discovered]
 
 
-def run_intra_file_gates(source: Path, match_paths: list[Path] | Path, nested_paths: list[Path], residual: Path | list[Path]) -> dict:
+def run_intra_file_gates(source: Path, match_paths: list[Path] | Path, nested_paths: list[Path], residual: Path | list[Path], *, checkpoint=None) -> dict:
     gates, details, issues = {}, {}, []
     if isinstance(match_paths, Path):
         match_paths = [match_paths]
@@ -139,6 +141,8 @@ def run_intra_file_gates(source: Path, match_paths: list[Path] | Path, nested_pa
     streams = chain.from_iterable(serial_batches(open_parquet(p)) for p in match_paths)
     normalized = next(streams, None)
     canonical_source_file = normalized["source_file"][0].as_py() if normalized is not None else None
+    if checkpoint is not None:
+        canonical_source_file = source.name
     cursor = position = 0
     values_ok = index_ok = file_ok = True
     for original in serial_batches(sp):
@@ -165,9 +169,57 @@ def run_intra_file_gates(source: Path, match_paths: list[Path] | Path, nested_pa
                             "source_row_index_exact": index_ok, "source_file_exact": file_ok,
                             "rows_compared": position}
 
-    con = _connect()
-    nested_files = [str(p) for p in nested_paths]
     json_cols = discover_json_cols(source)
+
+    if checkpoint is None:
+        eh = hashlib.sha256()
+        ec = 0
+        parse_errors = []
+        cols = ["id", "event_id"] + json_cols
+        ri = 0
+        for batch in serial_batches(open_parquet(source), columns=cols):
+            for row in batch.to_pylist():
+                for col in json_cols:
+                    txt = row[col]
+                    if txt is None or txt == "":
+                        continue
+                    try:
+                        v = _json_loads(txt)
+                    except Exception as e:
+                        parse_errors.append({"row": ri, "column": col, "error": str(e)})
+                        continue
+                    for path, typ, st, rv in walk(v, col):
+                        eh.update(enc((canonical_source_file, ri, row["id"], row["event_id"], col, path, typ, st, rv, False)))
+                        ec += 1
+                ri += 1
+        ah = hashlib.sha256()
+        ac = 0
+        for nested in nested_paths:
+            for batch in serial_batches(open_parquet(nested),max_rows=PRODUCT_MAX_ROWS):
+                for r in batch.to_pylist():
+                    ah.update(enc((
+                        r["source_file"], r["source_row_index"], r["snapshot_id"], r["event_id"],
+                        r["column_name"], r["path"], r["json_type"], r["value_state"],
+                        r["value_raw"], r["truncated"],
+                    )))
+                    ac += 1
+        gates["NESTED_COMPLETE_PASS"] = ec == ac and eh.hexdigest() == ah.hexdigest() and not parse_errors
+        details["nested_equivalence"] = {
+            "expected_rows": ec,
+            "actual_rows": ac,
+            "expected_hash": eh.hexdigest(),
+            "actual_hash": ah.hexdigest(),
+            "parse_errors": parse_errors,
+        }
+    else:
+        from .nested_verify import verify
+        result = verify(source, nested_paths, canonical_source_file, json_cols, walk,
+                        _json_loads, checkpoint, target_bytes=checkpoint.target_bytes)
+        gates["NESTED_COMPLETE_PASS"] = result["complete"]
+        details["nested_equivalence"] = result
+
+    con = _connect(bounded=checkpoint is not None)
+    nested_files = [str(p) for p in nested_paths]
     bad_refs = con.execute(
         """select count(*) from read_parquet(?) n
            left join read_parquet(?) m on n.source_row_index=m.source_row_index
@@ -188,46 +240,6 @@ def run_intra_file_gates(source: Path, match_paths: list[Path] | Path, nested_pa
         "truncated_values": trunc,
         "unknown_structured_columns": bad_col,
         "json_columns": json_cols,
-    }
-
-    eh = hashlib.sha256()
-    ec = 0
-    parse_errors = []
-    cols = ["id", "event_id"] + json_cols
-    ri = 0
-    for batch in serial_batches(open_parquet(source), columns=cols):
-        for row in batch.to_pylist():
-            for col in json_cols:
-                txt = row[col]
-                if txt is None or txt == "":
-                    continue
-                try:
-                    v = _json_loads(txt)
-                except Exception as e:
-                    parse_errors.append({"row": ri, "column": col, "error": str(e)})
-                    continue
-                for path, typ, st, rv in walk(v, col):
-                    eh.update(enc((canonical_source_file, ri, row["id"], row["event_id"], col, path, typ, st, rv, False)))
-                    ec += 1
-            ri += 1
-    ah = hashlib.sha256()
-    ac = 0
-    for nested in nested_paths:
-        for batch in serial_batches(open_parquet(nested),max_rows=PRODUCT_MAX_ROWS):
-            for r in batch.to_pylist():
-                ah.update(enc((
-                    r["source_file"], r["source_row_index"], r["snapshot_id"], r["event_id"],
-                    r["column_name"], r["path"], r["json_type"], r["value_state"],
-                    r["value_raw"], r["truncated"],
-                )))
-                ac += 1
-    gates["NESTED_COMPLETE_PASS"] = ec == ac and eh.hexdigest() == ah.hexdigest() and not parse_errors
-    details["nested_equivalence"] = {
-        "expected_rows": ec,
-        "actual_rows": ac,
-        "expected_hash": eh.hexdigest(),
-        "actual_hash": ah.hexdigest(),
-        "parse_errors": parse_errors,
     }
 
     tests = {}
