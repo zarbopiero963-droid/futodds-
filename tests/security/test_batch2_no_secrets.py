@@ -17,7 +17,7 @@ V6_BASE = "ae86708e16c6f2129f392b443efd0da9327fbc68"
 V6_WORKFLOW = ".github/workflows/futodds-v6-prematch-pilot.yml"
 # Explicitly reviewed bytes (LF-normalized) for this candidate only. Future
 # permissions, trigger, checkout or step changes must also update this approval.
-V6_WORKFLOW_SHA256 = "7cc9c5eb1cb02b48b85ae5f8ba362c90899a6431e47061816fdce635aa1d27f8"
+V6_WORKFLOW_SHA256 = "d0266446b9f86a48f00bbb5776fa9ec26cbe8ed5b6d874edddbd5e01a6e3a409"
 
 SUSPICIOUS = (
     "BEGIN PRIVATE KEY",
