@@ -1,0 +1,207 @@
+"""Portable, zero-spend FUTODDS PRE-MATCH runner. Never provisions cloud compute."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
+from contextlib import closing
+from decimal import Decimal
+import hashlib
+from importlib.metadata import version
+import platform
+import json
+from pathlib import Path
+import re
+import sqlite3
+import subprocess
+import sys
+import tempfile
+
+from scripts import futodds_training_checkpoint_bundle as portable
+
+ROOT = Path(__file__).resolve().parents[1]
+BACKENDS = ("local-cpu", "colab", "vast", "runpod")
+REMOTE = frozenset(("vast", "runpod"))
+
+
+def encode(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False).encode("utf-8")
+
+
+@dataclass(frozen=True)
+class Offer:
+    provider: str
+    offer_id: str
+    device: str
+    hourly_usd: Decimal
+    extras_usd: Decimal  # Total planned storage, network and other non-compute charges.
+    estimated_minutes: int  # Benchmark for this workload on this device, not a billing guarantee.
+
+
+def compare_offers(offers, budget_usd):
+    if not isinstance(budget_usd, Decimal) or not budget_usd.is_finite() or budget_usd < 0:
+        raise ValueError("Invalid budget")
+    rows = []
+    for offer in offers:
+        if (offer.provider not in BACKENDS or not offer.offer_id or not offer.device
+                or type(offer.estimated_minutes) is not int or offer.estimated_minutes < 1
+                or any(not isinstance(x, Decimal) or not x.is_finite() or x < 0
+                       for x in (offer.hourly_usd, offer.extras_usd))):
+            raise ValueError("Missing or invalid pricing evidence")
+        cost = offer.hourly_usd * Decimal(offer.estimated_minutes) / 60 + offer.extras_usd
+        rows.append((offer, cost, cost <= budget_usd))
+    return sorted(rows, key=lambda x: (not x[2], x[1], x[0].estimated_minutes, x[0].provider, x[0].offer_id))
+
+
+def select_backend(requested, *, in_colab, accelerator):
+    if requested == "auto":
+        requested = "colab" if in_colab else "local-cpu"
+    if requested not in BACKENDS:
+        raise ValueError("Unknown backend")
+    if requested in REMOTE:
+        raise PermissionError("Paid provisioning disabled: no provider call was made")
+    if requested == "colab" and not in_colab:
+        raise ValueError("Colab backend requires a Colab runtime")
+    if accelerator != "cpu":
+        raise ValueError("The V6 walk-forward runner currently supports CPU only")
+    return requested
+
+
+def digest(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def checkpoint(root, key, execute):
+    """Use one durable transaction per league; no promotion of interrupted reports."""
+    identity = hashlib.sha256(encode(key)).hexdigest()
+    root.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(root / (identity + ".sqlite3"), timeout=30)) as db, db:
+        db.execute("PRAGMA synchronous=FULL")
+        db.execute("CREATE TABLE IF NOT EXISTS result (id INTEGER PRIMARY KEY CHECK(id=1), body BLOB, sha TEXT)")
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute("SELECT body, sha FROM result WHERE id=1").fetchone()
+        if row:
+            body, sha = row
+            if hashlib.sha256(body).hexdigest() != sha:
+                raise ValueError("Checkpoint corrupted; refusing to reuse it")
+            return json.loads(body), True
+        body = encode(execute())
+        db.execute("INSERT INTO result VALUES (1, ?, ?)", (body, hashlib.sha256(body).hexdigest()))
+        return json.loads(body), False
+
+
+def runtime_identity():
+    return {"python_minor": list(sys.version_info[:2]), "machine": platform.machine(),
+            "system": platform.system(),
+            "packages": {name:version(name) for name in ("numpy","scipy","pandas","pyarrow","duckdb")}}
+
+
+def ensure_local_checkpoint_dir(path):
+    resolved=path.resolve()
+    if resolved.parts[:3] == ("/","content","drive"):
+        raise ValueError("Checkpoints must use local storage, not the Colab Drive mount")
+    # Linux hosted runners expose filesystem type for native, remote and FUSE mounts.
+    mounts=Path("/proc/self/mountinfo")
+    if mounts.is_file():
+        relevant=[]
+        for line in mounts.read_text(encoding="utf-8").splitlines():
+            left, right=line.split(" - ",1)
+            raw_mount=left.split()[4]
+            target=Path(re.sub(r"\\([0-7]{3})",lambda m:chr(int(m[1],8)),raw_mount))
+            if resolved.is_relative_to(target):
+                relevant.append((len(target.parts),right.split()[0]))
+        if relevant:
+            fs=max(relevant)[1]
+            if fs.startswith(("fuse","nfs","cifs","smb","9p","ceph","glusterfs")):
+                raise ValueError("Network and FUSE mounts are not eligible for SQLite checkpoints")
+    return path
+
+
+def git(*args):
+    return subprocess.check_output(["git", "-C", str(ROOT), *args], text=True).strip()
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--backend", choices=("auto", *BACKENDS), default="auto")
+    p.add_argument("--accelerator", choices=("cpu", "gpu"), default="cpu")
+    p.add_argument("--prepared", type=Path, required=True)
+    p.add_argument("--prepared-sha256", required=True)
+    p.add_argument("--anomalies", type=Path, required=True)
+    p.add_argument("--anomalies-sha256", required=True)
+    p.add_argument("--league", action="append", required=True)
+    p.add_argument("--checkpoints", type=Path, required=True, help="Local persistent filesystem; not a Drive mount")
+    p.add_argument("--report", type=Path)
+    p.add_argument("--restore-checkpoint",type=Path,help="Local copy of a private checkpoint bundle")
+    p.add_argument("--checkpoint-sha256",help="SHA-256 retained independently of the checkpoint bundle")
+    p.add_argument("--export-checkpoint",type=Path,help="New private local checkpoint bundle destination")
+    p.add_argument("--snapshot-only",action="store_true",help="Export completed local jobs; never launch fitting")
+    p.add_argument("--workers", type=int, default=1)
+    args = p.parse_args(argv)
+    try:
+        import google.colab  # noqa: F401
+    except ImportError:
+        in_colab = False
+    else:
+        in_colab = True
+    backend = select_backend(args.backend, in_colab=in_colab, accelerator=args.accelerator)
+    if args.snapshot_only:
+        if not args.export_checkpoint or args.restore_checkpoint or args.report:
+            p.error("Snapshot-only requires export and no restore or training report")
+    elif not args.report:
+        p.error("Provide a new private report path")
+    if bool(args.restore_checkpoint) != bool(args.checkpoint_sha256):
+        p.error("Provide the checkpoint and its independently retained SHA-256 together")
+    ensure_local_checkpoint_dir(args.checkpoints)
+    if not 1 <= args.workers <= 2:
+        p.error("Choose 1 or 2 workers")
+    if len(set(args.league)) != len(args.league) or any(
+        not re.fullmatch(r"[^|\r\n]+\|[^|\r\n]+", league) for league in args.league
+    ):
+        p.error("Use distinct country|competition pairs")
+    sha = git("rev-parse", "HEAD")
+    if git("status", "--porcelain", "--untracked-files=no"):
+        p.error("Use a clean checkout to bind results to its exact commit")
+    for path, want in ((args.prepared, args.prepared_sha256), (args.anomalies, args.anomalies_sha256)):
+        if not re.fullmatch("[a-f0-9]{64}", want) or digest(path) != want:
+            p.error("Source SHA-256 mismatch")
+
+    runtime = runtime_identity()
+    keys = {league: {"sha":sha, "prepared":args.prepared_sha256, "anomalies":args.anomalies_sha256,
+                     "league":league, "backend":backend, "schema":2, "runtime":runtime}
+            for league in args.league}
+    if args.snapshot_only:
+        result=portable.snapshot(args.checkpoints,keys.values(),args.export_checkpoint)
+        print(json.dumps(result,sort_keys=True))
+        return
+    if args.restore_checkpoint:
+        portable.restore(args.restore_checkpoint,args.checkpoint_sha256,args.checkpoints,keys.values())
+
+    def league_job(league):
+        key = keys[league]
+
+        def run():
+            with tempfile.TemporaryDirectory() as work:
+                tmp = Path(work) / "report.json"
+                subprocess.run([sys.executable, "-m", "scripts.run_prematch_csv_expansion",
+                                "--prepared", str(args.prepared.resolve()), "--prepared-sha256", args.prepared_sha256,
+                                "--anomalies", str(args.anomalies.resolve()), "--anomalies-sha256", args.anomalies_sha256,
+                                "--league", league, "--report", str(tmp)], check=True, cwd=ROOT)
+                return json.loads(tmp.read_bytes())
+
+        result, reused = checkpoint(args.checkpoints, key, run)
+        return {"league": league, "resumed": reused, "result": result}
+
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        results = list(pool.map(league_job, args.league))
+    report = {"commit": sha, "backend": backend, "accelerator": "cpu", "provisioning": "DISABLED",
+              "stage": "PREDICTIVE_PILOT_NOT_CERTIFIED", "jobs": results}
+    # Output is an explicit new file. Release/publication is a separate step.
+    with args.report.open("xb") as f:
+        f.write(encode(report) + b"\n")
+    if args.export_checkpoint:
+        result = portable.snapshot(args.checkpoints,keys.values(),args.export_checkpoint)
+        print(json.dumps(result,sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
