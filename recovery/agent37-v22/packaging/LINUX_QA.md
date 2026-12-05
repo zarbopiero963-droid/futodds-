@@ -15,3 +15,15 @@ senza rete e senza privilegi. Richiede un percorso nuovo. Il comando separato di
 avvio è `"$HOME/futodds-qa/start-qa.sh" /percorso/qa /percorso/qa.json`.
 Non avviarlo prima di disporre di autorizzazione, profilo segmenti e grant
 Drive esaminati. Il pacchetto non contiene credenziali, origini o dati QA.
+
+Prima del collaudo con invii, usare il controllo nativo dei soli metadati:
+
+```sh
+"$HOME/futodds-qa/start-qa.sh" --preflight /percorso/qa /percorso/qa.json
+```
+
+Serve un grant OAuth Google rinnovabile già approvato e configurato localmente,
+non la sessione del connettore ChatGPT. Conservare il file privato fuori dal
+pacchetto e dal repository; su Linux deve essere leggibile solo dal proprietario.
+Il preflight verifica cartella QA privata, inventario selezionato e riferimenti
+del predecessore. Non scrive sul Drive e non certifica upload o LOSSLESS.
