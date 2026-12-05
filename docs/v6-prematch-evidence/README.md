@@ -59,3 +59,44 @@ I prossimi lotti estendono l'analisi alle competizioni e ai mercati con
 supporto sufficiente, con test scientifici, calibrazione sul passato,
 previsioni e report point-in-time. Gli esiti a bassa numerosità non vanno
 presentati come identificazione del miglior modello di un campionato.
+
+## Estensione: Serie A e Serie B, cinque mercati
+
+[Report aggregato e intervalli bootstrap](CSV_EXPANSION_AGGREGATE.json).
+Sono stati rieseguiti 6 modelli singoli (baseline empirica, Poisson,
+Dixon-Coles, Elo dinamico, Gamma-Poisson ed empirical Bayes gerarchico).
+La selezione mensile con calibrazione e l'ensemble log-lineare sono
+riportati separatamente. Le relative stime sono rifatte sul passato
+disponibile, mai sul blocco da predire. Per confrontare i modelli singoli
+la classifica usa soltanto righe presenti per tutti, con soglia minima
+50. I risultati sotto sono descrittivi del campione, non decisioni di
+promozione o dimostrazioni di superiorità.
+
+| Mercato | Serie A, 81 incontri holdout | Serie B, 89 incontri holdout |
+|---|---|---|
+| 1X2 | Elo dinamico | Elo dinamico |
+| Over/Under 2,5 FT | Baseline empirica | Empirical Bayes gerarchico |
+| Goal/No Goal FT | Empirical Bayes gerarchico | Baseline empirica |
+| Correct Score FT | Gamma-Poisson | Elo dinamico |
+| Over/Under 0,5 primo tempo | Elo dinamico | Elo dinamico |
+
+Il report riporta accuratezza, Brier, Log Loss ed ECE con intervalli
+bootstrap descrittivi al 95% da 200 ricampionamenti per blocco-giorno UTC.
+Non sono intervalli per confronti multipli; non dimostrano che il modello
+in cima sia realmente migliore nei prossimi campioni. Esempio: nella
+Serie A 1X2, Log Loss Elo 0,949 (0,872–1,024), ensemble 0,935
+(0,823–1,048). L'ensemble non è automaticamente preferibile. Le 850
+coppie incontro/mercato sono 170 incontri distinti, non 850 partite.
+Le probabilità e i risultati a livello di incontro restano in
+un file di prova privato e non sono pubblicati nel repository.
+
+Il mercato **Over/Under 0,5 primo tempo non è il risultato 1X2 del primo
+tempo**. Risultato primo tempo, Asian Handicap, corner e cartellini non
+sono ancora certificati: servono supporto dati, schema esito e baseline
+applicabile (per handicap: anche push e linee spezzate). Futodds
+comparatore ancora non eseguito per assenza di prova di allineamento al
+cutoff. Il nuovo runner `scripts/run_prematch_csv_expansion.py` accetta
+`--league 'Italy|Serie A' --league 'Italy|Serie B'` e gli stessi input
+privati con SHA-256. Usa `--private-records` soltanto in una directory QA
+protetta fuori repository. Niente promozione dei livelli predittivo e
+operativo o modifica del catalogo ufficiale.

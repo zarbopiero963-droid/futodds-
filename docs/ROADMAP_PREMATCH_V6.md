@@ -2,6 +2,8 @@
 
 Stato ufficiale della pianificazione. Sostituisce operativamente la Roadmap V5 della issue #2 per lo sviluppo applicativo, **conservando ogni requisito precedente** e rinviando esplicitamente i motori LIVE a una roadmap separata, solo dopo il gate `PRE-MATCH 1.0`.
 
+**Addendum 5 dicembre 2026:** [certificazione matematica e software permanente](v6-prematch-evidence/CERTIFICAZIONE_PERMANENTE.md), coordinata nella Issue #35. Integra i gate esistenti senza modificare lo stato storico delle unità V6.
+
 - Identificativi di piano: `RM-PR-01` … `RM-PR-50`.
 - Numeri GitHub reali: ad esempio la pull request GitHub `#9` (già mergiata in `main` allo SHA `7e2a83578262b0347bcaa4c47b724e8ac7988b0e`).
 - **Non confondere** `RM-PR-09` (Dizionario universale) con la GitHub PR `#9` (foundation package).

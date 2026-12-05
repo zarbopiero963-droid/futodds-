@@ -1,0 +1,109 @@
+"""Generate exact-SHA math evidence from CI without carrying historical PASS."""
+import argparse
+from collections import Counter
+import csv
+from hashlib import sha256
+import json
+from pathlib import Path
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+
+
+def test_result(path):
+    if not path.is_file():
+        return {"status":"NOT_RUN","tests":0,"failures":0,"errors":0,"skipped":0}
+    xml=ET.parse(path).getroot()
+    suites=[xml] if xml.tag=="testsuite" else list(xml.iter("testsuite"))
+    counts={key:sum(int(x.attrib.get(key,"0")) for x in suites)
+            for key in ("tests","failures","errors","skipped")}
+    status="FAILED" if counts["failures"] or counts["errors"] else (
+        "PASS" if counts["tests"] and not counts["skipped"] else "INCOMPLETE")
+    return {"status":status,**counts,"sha256":sha256(path.read_bytes()).hexdigest()}
+
+
+def emit(root,evidence,expected_sha):
+    sha=subprocess.check_output(["git","rev-parse","HEAD"],cwd=root,text=True).strip()
+    if sha!=expected_sha:
+        raise ValueError("CI did not test the nominated Git SHA")
+    registry=json.loads((root/"docs/v6-prematch-evidence/FORMULA_REGISTRY.json").read_bytes())
+    with (root/"docs/v6-prematch-evidence/SCIENCE_FIVE_STAGES.csv").open(newline="",encoding="utf-8") as file:
+        slots=list(csv.DictReader(file))
+    with (root/"docs/v6-prematch-evidence/V6_UNITS_EVIDENCE.csv").open(newline="",encoding="utf-8") as file:
+        roadmap=list(csv.DictReader(file))
+    all_ids={s["slot_id"] for s in slots}
+    entries={x["id"]:x for x in registry["entries"]}
+    if (len(all_ids)!=511 or len(slots)!=511 or len(roadmap)!=50
+            or len(entries)!=len(registry["entries"]) or not entries.keys()<=all_ids):
+        raise ValueError("Invalid certification inventory")
+    suites={name:test_result(evidence/f"{name}.xml") for name in ("reference","fast","hard","regression")}
+    xml=evidence/"reference.xml"
+    classes={x.attrib.get("classname","").rsplit(".",1)[-1] for x in ET.parse(xml).iter("testcase")} if xml.is_file() else set()
+    proof=[]
+    for key,entry in entries.items():
+        filenames={entry["formula"],entry["oracle"],entry["symbol"].split("::",1)[0],"pyproject.toml","requirements.lock"}
+        if not set(entry["dependencies"])<=entries.keys():
+            raise ValueError("Unregistered formula dependency")
+        files={}
+        for filename in filenames:
+            p=(root/filename).resolve()
+            if not p.is_relative_to(root) or not p.is_file():
+                raise ValueError("Invalid formula provenance path")
+            files[filename]=sha256(p.read_bytes()).hexdigest()
+        status=("REFERENCE_VERIFIED" if suites["reference"]["status"]=="PASS" and
+                Path(entry["oracle"]).stem in classes else "NOT_VERIFIED")
+        proof.append({"id":key,"formula_version":entry["version"],"status":status,
+                      "scope":entry["scope"],"source":entry["source"],"sha":sha,"input_hashes":files})
+    return {"candidate_sha":sha,"evidence_policy":"NO_CARRY_OVER_TO_A_DIFFERENT_SHA",
+            "slots":511,"units":50,"historical_code_implemented":sum(r["code"]=="YES" for r in slots),
+            "registered_formulas_in_this_gate":len(entries),
+            "independent_reference_verified_this_run":sum(r["status"]=="REFERENCE_VERIFIED" for r in proof),
+            "software_certified_this_run":0,
+            "historical_real_data_exercised":sum(r["real_data_exercised"]=="YES" for r in slots),
+            "historical_predictive_certified":sum(r["predictive_oos_certified"]=="YES" for r in slots),
+            "historical_units_completed":sum(r["actual_status"]=="COMPLETED" for r in roadmap),
+            "unresolved_slots":[{"id":r["slot_id"],"reason":r["unresolved_reason"]} for r in slots if r["unresolved_reason"]],
+            "operational_state_counts":dict(Counter(r["operational"] for r in slots)),
+            "regression_failures":suites["regression"]["failures"]+suites["regression"]["errors"],
+            "suites":suites,"proof":proof}
+
+
+def reference_paths(root):
+    registry = json.loads((root / "docs/v6-prematch-evidence/FORMULA_REGISTRY.json").read_bytes())
+    paths = sorted({entry["oracle"] for entry in registry["entries"]})
+    if not paths or any(
+        not (root / path).resolve().is_relative_to(root / "tests")
+        or not path.startswith("tests/")
+        or not path.endswith(".py")
+        or not (root / path).is_file()
+        for path in paths
+    ):
+        raise ValueError("Invalid or empty mathematical reference suite")
+    return paths
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--evidence",type=Path,required=True)
+    parser.add_argument("--sha",required=True)
+    parser.add_argument("--run-reference",action="store_true")
+    opts=parser.parse_args()
+    root=Path(__file__).resolve().parents[1]
+    if opts.run_reference:
+        sha=subprocess.check_output(["git","rev-parse","HEAD"],cwd=root,text=True).strip()
+        if sha!=opts.sha:
+            raise ValueError("Reference suite must examine the nominated Git SHA")
+        opts.evidence.mkdir(parents=True,exist_ok=True)
+        raise SystemExit(subprocess.call([
+            sys.executable,"-m","pytest","-q",
+            f"--junitxml={opts.evidence.resolve() / 'reference.xml'}",*reference_paths(root),
+        ],cwd=root))
+    result=emit(root,opts.evidence,opts.sha)
+    opts.evidence.mkdir(parents=True,exist_ok=True)
+    (opts.evidence/"v6-science-report.json").write_text(json.dumps(result,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+    if any(s["status"]!="PASS" for s in result["suites"].values()):
+        raise SystemExit("Required evidence missing, incomplete, or failing")
+
+
+if __name__=="__main__":
+    main()
