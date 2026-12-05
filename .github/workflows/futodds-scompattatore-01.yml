@@ -65,7 +65,10 @@ jobs:
           if ($resolved -cne $env:CANDIDATE_SHA) { throw 'Fetched SHA does not match candidate' }
           # No working-tree checkout: historical paths outside this subtree
           # contain colons and are invalid on Windows.
-          git -C $objectRepo archive --format=zip --output=$archive $resolved -- recovery/agent37-v22/
+          $treeish = '{0}:recovery/agent37-v22' -f $resolved
+          $recoveryTree = (git -C $objectRepo rev-parse $treeish).Trim()
+          if ((git -C $objectRepo cat-file -t $recoveryTree).Trim() -cne 'tree') { throw 'Recovery subtree missing' }
+          git -C $objectRepo archive --format=zip --output=$archive --prefix=recovery/agent37-v22/ $recoveryTree
           Expand-Archive -LiteralPath $archive -DestinationPath $env:GITHUB_WORKSPACE
           if (-not (Test-Path -LiteralPath 'recovery/agent37-v22/tests/unit/test_portable_state_recovery.py' -PathType Leaf)) {
             throw 'Recovery test file missing from candidate subtree'
