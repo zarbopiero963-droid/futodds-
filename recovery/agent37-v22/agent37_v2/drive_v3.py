@@ -18,6 +18,16 @@ _FIELDS = "id,name,parents,trashed,size,sha256Checksum,version,mimeType"
 _RANGE = re.compile(r"bytes ([0-9]+)-([0-9]+)/([0-9]+)")
 
 
+def _same_blob_with_nondecreasing_version(before, after):
+    """Drive may advance File.version without changing the downloadable blob."""
+    if type(before) is not dict or set(before) != set(after):
+        return False
+    version = before.get("version")
+    return (type(version) is str and version.isascii() and version.isdecimal()
+            and len(version) <= 32 and int(version) <= int(after["version"])
+            and all(before[key] == value for key, value in after.items() if key != "version"))
+
+
 class DriveV3Reads:
     def __init__(self, token_supplier, *, folders, transport=None):
         require(callable(token_supplier), "DRIVE_TOKEN_SUPPLIER_REQUIRED")
@@ -95,13 +105,18 @@ class DriveV3Reads:
         identity=dst.with_name(dst.name+".partial.identity.json")
         for path in (dst,partial,identity):
             require(not path.is_symlink() and (not path.exists() or path.is_file()),"DRIVE_UNSAFE_DESTINATION")
+        offset=partial.stat().st_size if partial.exists() else 0
+        total=meta["size"]
         if identity.exists():
-            require(read(identity)==meta,"DRIVE_RESUME_VERSION_CHANGED")
+            bound=read(identity)
+            # Never append bytes across version boundaries. A complete staged
+            # blob can be rechecked below without another media request.
+            require(bound==meta or (partial.is_file() and offset==total
+                    and _same_blob_with_nondecreasing_version(bound,meta)),
+                    "DRIVE_RESUME_VERSION_CHANGED")
         else:
             require(not partial.exists(),"DRIVE_UNBOUND_PARTIAL")
             save(identity,meta)
-        offset=partial.stat().st_size if partial.exists() else 0
-        total=meta["size"]
         require(offset<=total,"DRIVE_PARTIAL_EXCEEDS_SIZE")
         if offset<total:
             guard(dst.parent,total-offset)
@@ -130,7 +145,8 @@ class DriveV3Reads:
                 raise Stop("DRIVE_TRANSPORT",True) from None
         require(offset==total,"DRIVE_DOWNLOAD_TRUNCATED")
         require(matches(fingerprint(partial),meta),"DRIVE_DOWNLOAD_SHA256")
-        require(self._metadata(file_id)==meta,"DRIVE_OBJECT_CHANGED_DURING_DOWNLOAD")
+        require(_same_blob_with_nondecreasing_version(meta,self._metadata(file_id)),
+                "DRIVE_OBJECT_CHANGED_DURING_DOWNLOAD")
         os.replace(partial,dst)
         sync_dir(dst.parent)
         identity.unlink()
