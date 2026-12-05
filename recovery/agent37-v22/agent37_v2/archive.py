@@ -5,7 +5,7 @@ import re
 import zipfile
 from pathlib import PurePosixPath
 
-from .state import BLOCK, atomic_file, chunks, fingerprint, guard, matches, measure, read, require, save, canonical
+from .state import BLOCK, atomic_file, chunks, fingerprint, guard, matches, read, require, save, canonical
 
 
 def safe_name(name):
@@ -23,41 +23,77 @@ def validate_entry(entry):
             and re.fullmatch(r"[a-f0-9]{64}", entry["sha256"]), "INVALID_MANIFEST_ENTRY")
 
 
+def _member_map(members):
+    expected = {}
+    seen = set()
+    for member in members:
+        validate_entry(member)
+        name = safe_name(member["name"])
+        key = name.casefold()
+        require(key not in seen, "DUPLICATE_MEMBER")
+        seen.add(key)
+        expected[name] = member
+    return expected
+
+
+def _copy_verified(source, member, output=None):
+    digest, size = hashlib.sha256(), 0
+    for block in chunks(source):
+        size += len(block)
+        require(size <= member["size"], "ZIP_MEMBER_SIZE")
+        digest.update(block)
+        if output is not None:
+            output.write(block)
+    require(matches({"size": size, "sha256": digest.hexdigest()}, member), "ZIP_MEMBER_HASH")
+
+
 def pack(root, members, target):
-    guard(root, sum(member["size"] for member in members) + BLOCK)
+    expected = _member_map(members)
+    guard(root, sum(member["size"] for member in expected.values()) + BLOCK)
     with atomic_file(target) as output:
         with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED, compresslevel=3, allowZip64=True) as archive:
-            for member in members:
-                name = safe_name(member["name"])
+            for name in sorted(expected):
+                member = expected[name]
                 target_path = root / name
-                require(matches(fingerprint(target_path), member), "LOCAL_MEMBER_CHANGED")
-                archive.write(target_path, name)
+                require(target_path.resolve().is_relative_to(root.resolve()) and not target_path.is_symlink(),
+                        "UNSAFE_PACK_SOURCE")
+                # Explicit metadata avoids differences caused by source mtime, umask, callers' input order,
+                # or local host attributes. Compressed bytes are reproducible for a pinned zlib runtime.
+                info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+                info.create_system = 3
+                info.external_attr = 0o100600 << 16
+                info.compress_type = zipfile.ZIP_DEFLATED
+                info.file_size = member["size"]
+                # Public compress_level is available starting with Python 3.13.
+                if hasattr(info, "compress_level"):
+                    info.compress_level = 3
+                else:
+                    info._compresslevel = 3
+                with target_path.open("rb") as source, archive.open(info, "w", force_zip64=True) as entry:
+                    _copy_verified(source, member, entry)
     return fingerprint(target)
 
 
 def verify_zip(path, members, extract=None, selected=None):
-    expected = {safe_name(member["name"]): member for member in members}
-    require(len(expected) == len(members), "DUPLICATE_MEMBER")
+    expected = _member_map(members)
     with zipfile.ZipFile(path) as archive:
         entries = archive.infolist()
         require(len(entries) == len(expected) and {entry.filename for entry in entries} == set(expected),
                 "ZIP_MEMBER_SET_MISMATCH")
         for entry in entries:
             member = expected[entry.filename]
-            require(entry.file_size == member["size"], "ZIP_MEMBER_SIZE")
+            require(not entry.is_dir() and entry.file_size == member["size"], "ZIP_MEMBER_SIZE")
             with archive.open(entry) as source:
                 if extract is None or (selected is not None and not selected(entry.filename)):
-                    actual = measure(source)
+                    _copy_verified(source, member)
                 else:
                     target = extract / safe_name(entry.filename)
-                    target.parent.mkdir(parents=True, exist_ok=True)
                     require(target.resolve().is_relative_to(extract.resolve()), "UNSAFE_EXTRACTION")
+                    target.parent.mkdir(parents=True, exist_ok=True)
                     guard(extract, entry.file_size)
+                    # Verify before atomic_file publishes rather than hashing already-published bytes.
                     with atomic_file(target) as output:
-                        for block in chunks(source):
-                            output.write(block)
-                    actual = fingerprint(target)
-            require(matches(actual, member), "ZIP_MEMBER_HASH")
+                        _copy_verified(source, member, output)
 
 
 def segment_plan(path, segment_bytes):
