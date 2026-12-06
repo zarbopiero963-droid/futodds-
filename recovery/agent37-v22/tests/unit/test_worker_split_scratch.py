@@ -49,3 +49,42 @@ def test_download_target_is_on_scratch_but_worker_journal_is_durable(split,monke
                        1000,scratch_directory=scratch)
     assert (scratch/"worker-scratch.json").is_file()
     assert not (durable/"payload").exists()
+
+
+def test_rebuild_restarts_only_local_work_and_keeps_audit_events(split):
+    from agent37_v2.state import Journal
+    durable,scratch=split
+    context={"name":"a"}
+    j=Journal(durable/"checkpoint.json",context)
+    j.data["original"]={"sha256":"a"*64}
+    j.record("VERIFY_ORIGINAL")
+    j.data["members"]=[{"name":"old"}]
+    j.record("NORMALIZATION")
+    worker._bind_scratch(durable,scratch,context,j.data,
+                         rebuild=lambda:worker._rebuild_before_publication(durable,j))
+    saved=Journal(j.path,context).data
+    assert [e["phase"] for e in saved["events"]]==["VERIFY_ORIGINAL","NORMALIZATION","SPLIT_SCRATCH_REBUILD"]
+    assert "original" not in saved and "members" not in saved
+    assert (scratch/"worker-scratch.json").is_file()
+
+
+@pytest.mark.parametrize("reason",["publish_begin","orphan_intent","append_intent"])
+def test_split_rebuild_never_resets_uncertain_remote_side_effects(split,reason):
+    from agent37_v2.state import Journal
+    durable,scratch=split
+    context={"name":"a"}
+    state=durable/"worker"
+    state.mkdir(mode=0o700)
+    j=Journal(state/"checkpoint.json",context)
+    j.record("SEGMENTATION")
+    if reason=="publish_begin":
+        j.record("SPLIT_PUBLISH_BEGIN")
+    elif reason=="orphan_intent":
+        (state/"native-upload-pending.json").touch()
+    else:
+        (durable/"append-intent.json").touch()
+    original=j.path.read_bytes()
+    with pytest.raises(Stop,match="WORKER_SPLIT_SCRATCH_LOST"):
+        worker._bind_scratch(state,scratch,context,j.data,
+                             rebuild=lambda:worker._rebuild_before_publication(state,j))
+    assert j.path.read_bytes()==original and not scratch.exists()

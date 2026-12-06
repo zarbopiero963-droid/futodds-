@@ -324,9 +324,33 @@ def _private_split_dir(path):
             "WORKER_SPLIT_PRIVATE_ROOT")
 
 
-def _bind_scratch(directory, work, context, journal):
-    # A missing marker after any recorded work is ambiguous. Never create a
-    # replacement generation or reset upload offsets merely because scratch vanished.
+_REBUILDABLE_KEYS = {"original", "members", "normalization", "gates", "archive", "plan"}
+_REBUILDABLE_PHASES = {
+    "DOWNLOAD_ORIGINAL", "VERIFY_ORIGINAL", "NORMALIZATION", "SCIENTIFIC_GATE_RESULTS",
+    "SCIENTIFIC_GATES_PASS", "COMPRESSION", "SEGMENTATION", "SPLIT_SCRATCH_REBUILD",
+}
+
+
+def _rebuild_before_publication(directory, journal):
+    """Discard only checkpointed local computations, never a remote upload intent."""
+    data=journal.data
+    require(set(data) <= {"identity","events","objects"} | _REBUILDABLE_KEYS
+            and type(data.get("events")) is list
+            and all(type(e) is dict and e.get("phase") in _REBUILDABLE_PHASES
+                    for e in data["events"])
+            and data.get("objects")=={}
+            and not any(directory.glob("native-upload-*.json"))
+            and not os.path.lexists(directory/"receipt.json")
+            and not os.path.lexists(directory.parent/"append-intent.json"),
+            "WORKER_SPLIT_SCRATCH_LOST")
+    for key in _REBUILDABLE_KEYS:
+        data.pop(key,None)
+    journal.record("SPLIT_SCRATCH_REBUILD")
+
+
+def _bind_scratch(directory, work, context, journal, rebuild=None):
+    # Rebuild only when the durable journal proves all recorded work was local.
+    # Never create a replacement generation once publication may have begun.
     _private_split_dir(directory)
     _private_split_dir(work.parent)
     require(not (directory == work or directory in work.parents or work in directory.parents)
@@ -341,9 +365,17 @@ def _bind_scratch(directory, work, context, journal):
     if marker.is_file():
         require(read(marker) == binding, "WORKER_SPLIT_REBIND")
         return
-    require(not marker.exists() and not journal.get("events") and
-            not any(key in journal for key in ("original","members","archive","plan")) and
-            not journal.get("objects"), "WORKER_SPLIT_SCRATCH_LOST")
+    require(not marker.exists() and (not work.exists() or not any(work.iterdir())),
+            "WORKER_SPLIT_NOT_EMPTY")
+    if journal.get("events") or any(key in journal for key in _REBUILDABLE_KEYS) or journal.get("objects"):
+        require(rebuild is not None, "WORKER_SPLIT_SCRATCH_LOST")
+        rebuild()
+    elif rebuild is not None:
+        # Even a newly created journal must not ignore a surviving upload intent.
+        require(not any(directory.glob("native-upload-*.json"))
+                and not os.path.lexists(directory/"receipt.json")
+                and not os.path.lexists(directory.parent/"append-intent.json"),
+                "WORKER_SPLIT_SCRATCH_LOST")
     init_dir(work)
     require(not any(work.iterdir()), "WORKER_SPLIT_NOT_EMPTY")
     save(marker,binding)
@@ -360,7 +392,8 @@ def process(remote, directory, source, segment_bytes, previous=None, first=False
     journal = Journal(directory / "checkpoint.json", context)
     data = journal.data
     if scratch_directory is not None:
-        _bind_scratch(directory, work, context, data)
+        rebuild=(lambda: _rebuild_before_publication(directory,journal)) if isinstance(remote,DriveV3Uploads) else None
+        _bind_scratch(directory, work, context, data, rebuild=rebuild)
     local = work / "payload" / source["name"]
     packed = work / "production.zip"
     scratch = work / "segment.upload"
@@ -426,6 +459,9 @@ def process(remote, directory, source, segment_bytes, previous=None, first=False
     generation = signature({"identity": context, "archive": data["archive"], "segments": data["plan"]})[:28]
     if isinstance(remote, DriveV3Uploads):
         admit_native_day(remote, data, generation)
+        if scratch_directory is not None and not any(
+                event.get("phase")=="SPLIT_PUBLISH_BEGIN" for event in data["events"]):
+            journal.record("SPLIT_PUBLISH_BEGIN")
     segments = []
     for part in data["plan"]:
         if stopped:
