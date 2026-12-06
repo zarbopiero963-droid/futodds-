@@ -16,6 +16,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
@@ -32,11 +33,41 @@ jobs:
           sha256sum --strict --check package.sha256
           tar -xzf FUTODDS-LINUX-QA.tar.gz
           test "$(cat FUTODDS-LINUX-QA/RELEASE_COMMIT)" = "$GITHUB_SHA"
-          bash FUTODDS-LINUX-QA/packaging/install-linux-qa.sh --prefix "$d/install"
-          if "$d/install/start-qa.sh" "$d/missing" "$d/missing.json" > guard.txt 2>&1; then
+          install -d -m 0700 "$d/qa-releases"
+          bash FUTODDS-LINUX-QA/packaging/install-linux-qa.sh --prefix "$d/qa-releases/release-$GITHUB_SHA"
+          if "$d/qa-releases/release-$GITHUB_SHA/start-qa.sh" "$d/missing" "$d/missing.json" > guard.txt 2>&1; then
             echo "QA inadvertently accepted a missing workspace"; exit 1
           fi
           grep -qx INVALID_QA_WORKSPACE guard.txt
+      - name: Verify QA version switch and rollback without touching state
+        run: |
+          set -euo pipefail
+          export FUTODDS_INSTALL_PYTHON="$(command -v python)"
+          d="$RUNNER_TEMP/futodds-qa"
+          r="$d/qa-releases"
+          candidate="$GITHUB_SHA"
+          previous="$(git -C "$GITHUB_WORKSPACE" rev-parse "$candidate^")"
+          selector="$d/FUTODDS-LINUX-QA/packaging/select-linux-qa.sh"
+          mkdir "$d/previous" "$d/private-state"
+          printf '%s\n' 'QA checkpoint marker' > "$d/private-state/checkpoint"
+          sha256sum "$d/private-state/checkpoint" > "$d/state.sha256"
+          bash "$GITHUB_WORKSPACE/recovery/agent37-v22/packaging/build-linux-qa.sh" "$GITHUB_WORKSPACE" "$previous" "$d/previous/previous.tar.gz"
+          tar -xzf "$d/previous/previous.tar.gz" -C "$d/previous"
+          test "$(cat "$d/previous/FUTODDS-LINUX-QA/RELEASE_COMMIT")" = "$previous"
+          bash "$d/previous/FUTODDS-LINUX-QA/packaging/install-linux-qa.sh" --prefix "$r/release-$previous"
+          {
+            bash "$selector" "$r" none "$previous"
+            bash "$selector" "$r" "$previous" "$candidate"
+            test "$(cat "$r/qa-current/RELEASE_COMMIT")" = "$candidate"
+            if bash "$selector" "$r" "$previous" "$previous" > "$d/stale.txt" 2>&1; then
+              echo "The selector accepted a stale expected version"; exit 1
+            fi
+            grep -qx QA_SELECTION_STALE "$d/stale.txt"
+            test "$(cat "$r/qa-current/RELEASE_COMMIT")" = "$candidate"
+            bash "$selector" "$r" "$candidate" "$previous"
+            test "$(cat "$r/qa-current/RELEASE_COMMIT")" = "$previous"
+            sha256sum --strict --check "$d/state.sha256"
+          } > "$d/rollback-qa.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: futodds-linux-qa-${{ github.sha }}
@@ -44,6 +75,7 @@ jobs:
             ${{ runner.temp }}/futodds-qa/FUTODDS-LINUX-QA.tar.gz
             ${{ runner.temp }}/futodds-qa/package.sha256
             ${{ runner.temp }}/futodds-qa/guard.txt
+            ${{ runner.temp }}/futodds-qa/rollback-qa.txt
           compression-level: 0
           if-no-files-found: error
           retention-days: 7
