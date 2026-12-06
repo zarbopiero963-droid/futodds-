@@ -30,7 +30,8 @@ def _cursor_binding(snapshot, pins, epoch, writer):
 
 
 def run_one_day(*, workspace, cas, reader, uploader, segment_bytes, lease_probe,
-                epoch, writer, pins, first_previous, run_worker=process, recovery_only=False):
+                epoch, writer, pins, first_previous, run_worker=process, recovery_only=False,
+                scratch_workspace=None):
     """Process or recover one entry; never silently skip an ambiguous write.
 
     A caller may loop only on APPEND_OBSERVED. All holds stop the cycle. This
@@ -39,6 +40,11 @@ def run_one_day(*, workspace, cas, reader, uploader, segment_bytes, lease_probe,
     """
     root = Path(workspace)
     _check_private(root)
+    scratch_root=None if scratch_workspace is None else Path(scratch_workspace)
+    if scratch_root is not None:
+        _check_private(scratch_root)
+        require(not (scratch_root == root or scratch_root in root.parents or root in scratch_root.parents)
+                and root.stat().st_dev != scratch_root.stat().st_dev, "ARCHIVE_CYCLE_SPLIT_LAYOUT")
     require(isinstance(cas, PinnedRecordCAS) and isinstance(reader, DriveV3Reads)
             and isinstance(uploader, DriveV3Uploads) and reader is not uploader
             and uploader.folder == pins["destination"] and pins["destination"] in reader.allowed,
@@ -102,8 +108,9 @@ def run_one_day(*, workspace, cas, reader, uploader, segment_bytes, lease_probe,
             return "APPEND_HOLD_ABSENT"
         require(catalog["master_pass"] == index, "ARCHIVE_CYCLE_NO_DURABLE_INTENT")
         previous=first_previous if index == BASELINE_COUNT else catalog["records"][-1]["manifest"]
+        extra={} if scratch_root is None else {"scratch_directory":scratch_root/day.name}
         output=run_worker(uploader,day/"worker",files[index],segment_bytes,
-                          previous,False,files[index-1])
+                          previous,False,files[index-1],**extra)
         before, rechecked=view()
         require(before == snapshot and rechecked["master_pass"] == index,
                 "ARCHIVE_CYCLE_SNAPSHOT_CHANGED")

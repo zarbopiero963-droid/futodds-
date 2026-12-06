@@ -317,27 +317,65 @@ def admit_native_day(remote, data, generation):
     return remote.require_storage(remaining)
 
 
-def process(remote, directory, source, segment_bytes, previous=None, first=False, expected_previous=None):
+def _private_split_dir(path):
+    require(path.is_absolute() and path == path.resolve() and path.is_dir()
+            and not path.is_symlink() and (os.name != "posix" or
+                (path.stat().st_uid == os.geteuid() and path.stat().st_mode & 0o077 == 0)),
+            "WORKER_SPLIT_PRIVATE_ROOT")
+
+
+def _bind_scratch(directory, work, context, journal):
+    # A missing marker after any recorded work is ambiguous. Never create a
+    # replacement generation or reset upload offsets merely because scratch vanished.
+    _private_split_dir(directory)
+    _private_split_dir(work.parent)
+    require(not (directory == work or directory in work.parents or work in directory.parents)
+            and directory.stat().st_dev != work.parent.stat().st_dev, "WORKER_SPLIT_LAYOUT")
+    marker = work / "worker-scratch.json"
+    if work.exists() or work.is_symlink():
+        _private_split_dir(work)
+    if journal.get("receipt") is not None and not work.exists():
+        return
+    binding = {"checkpoint_dir": str(directory), "identity": signature(context)}
+    require(not marker.is_symlink(), "WORKER_SPLIT_MARKER")
+    if marker.is_file():
+        require(read(marker) == binding, "WORKER_SPLIT_REBIND")
+        return
+    require(not marker.exists() and not journal.get("events") and
+            not any(key in journal for key in ("original","members","archive","plan")) and
+            not journal.get("objects"), "WORKER_SPLIT_SCRATCH_LOST")
+    init_dir(work)
+    require(not any(work.iterdir()), "WORKER_SPLIT_NOT_EMPTY")
+    save(marker,binding)
+
+
+def process(remote, directory, source, segment_bytes, previous=None, first=False, expected_previous=None,
+            *, scratch_directory=None):
     init_dir(directory)
     context = {"schema": VERSION, "folder": remote.folder, "source": source, "first": first,
                "previous": previous, "expected_previous": expected_previous}
+    work = directory if scratch_directory is None else Path(scratch_directory)
+    if scratch_directory is not None:
+        context["scratch_layout"] = signature({"path":str(work)})
     journal = Journal(directory / "checkpoint.json", context)
     data = journal.data
-    payload = init_dir(directory / "payload")
-    local = payload / source["name"]
-    packed = directory / "production.zip"
-    scratch = directory / "segment.upload"
+    if scratch_directory is not None:
+        _bind_scratch(directory, work, context, data)
+    local = work / "payload" / source["name"]
+    packed = work / "production.zip"
+    scratch = work / "segment.upload"
     evidence = init_dir(directory / "evidence")
     receipt = directory / "receipt.json"
     if "receipt" in data:
         require(read(receipt) == data["receipt"], "RECEIPT_CHANGED")
-        cleanup(directory, journal)
+        cleanup(work, journal)
         purge_certified(remote, journal, evidence)
         return data["receipt"]
 
+    payload = init_dir(work / "payload")
     if "original" not in data:
         if not local.exists() or not matches(fingerprint(local), source):
-            guard(directory, source["size"])
+            guard(work, source["size"])
             remote.download(source["drive_id"], local, source["size"])
         journal.record("DOWNLOAD_ORIGINAL")
     require(matches(fingerprint(local), source), "ORIGINAL_SHA256_OR_SIZE")
@@ -346,7 +384,8 @@ def process(remote, directory, source, segment_bytes, previous=None, first=False
         journal.record("VERIFY_ORIGINAL")
 
     if "members" not in data:
-        prepare_normalization_workspace(payload, evidence, source["name"])
+        quarantine = evidence if work == directory else init_dir(work / "scratch-evidence")
+        prepare_normalization_workspace(payload, quarantine, source["name"])
         normalize = run_science("normalize", local, payload)
         stable_tree(payload)
         (payload / "science-input.json").unlink(missing_ok=True)
@@ -367,7 +406,7 @@ def process(remote, directory, source, segment_bytes, previous=None, first=False
     if "gates" not in data:
         extra = {"first": first}
         if not first:
-            prior, norm = prior_from_manifest(remote, previous, directory / "predecessor", expected_previous)
+            prior, norm = prior_from_manifest(remote, previous, work / "predecessor", expected_previous)
             extra.update(previous_source=str(prior), previous_norm=str(norm))
         gates = run_science("certify", local, payload, extra)
         save(evidence / "gates.json", gates)
@@ -431,7 +470,7 @@ def process(remote, directory, source, segment_bytes, previous=None, first=False
     save(receipt, final)
     data["receipt"] = final
     journal.record("FINAL_RECEIPT")
-    cleanup(directory, journal)
+    cleanup(work, journal)
     purge_certified(remote, journal, evidence)
     return final
 
@@ -473,7 +512,7 @@ def purge_certified(remote, journal, evidence, staged_manifest_only=False):
 def cleanup(directory, journal):
     if journal.data.get("cleaned"):
         return
-    for name in ("payload", "restore", "predecessor", "duck-spill"):
+    for name in ("payload", "restore", "predecessor", "duck-spill", "scratch-evidence"):
         path = directory / name
         if path.exists():
             shutil.rmtree(path)
