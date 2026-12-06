@@ -73,6 +73,22 @@ class DriveV3Reads:
         except ValueError:
             raise Stop("DRIVE_METADATA_SCHEMA") from None
 
+    def require_storage(self, planned_bytes, *, reserve_bytes=16 * 1024**2):
+        """Check account quota, not a reservation or certification of the batch."""
+        require(type(planned_bytes) is int and planned_bytes >= 0
+                and type(reserve_bytes) is int and reserve_bytes > 0,
+                "DRIVE_QUOTA_BAD_PLAN")
+        response = self._get_json("https://www.googleapis.com/drive/v3/about",
+                                  {"fields": "storageQuota(limit,usage)"})
+        quota = response.get("storageQuota")
+        require(type(quota) is dict, "DRIVE_QUOTA_UNKNOWN")
+        limit, usage = quota.get("limit"), quota.get("usage")
+        require(all(type(value) is str and re.fullmatch(r"[0-9]{1,24}", value)
+                    for value in (limit, usage)), "DRIVE_QUOTA_UNKNOWN")
+        free = max(0, int(limit) - int(usage))
+        require(free >= planned_bytes + reserve_bytes, "DRIVE_QUOTA_INSUFFICIENT")
+        return free
+
     def _metadata(self, file_id, *, missing_ok=False):
         file_id=identifier(file_id)
         blob=self._get_json(_API+"/"+file_id,{"fields":_FIELDS,"supportsAllDrives":"true"},missing_ok=missing_ok)

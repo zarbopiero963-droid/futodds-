@@ -290,6 +290,33 @@ def science_child(root):
         save(root / "science-output.json", {"__error__": exc.code if isinstance(exc, Stop) else type(exc).__name__})
 
 
+def segment_target(generation, part):
+    return f"futodds-v2-{generation}-{part['index']:06d}-{part['sha256'][:16]}.bin"
+
+
+def admit_native_day(remote, data, generation):
+    """Count all segments not yet confirmed, plus a reserve for the manifest."""
+    plan = data["plan"]
+    require(type(plan) is list and bool(plan) and
+            all(type(part.get("size")) is int and part["size"] > 0 for part in plan)
+            and sum(part["size"] for part in plan) == data["archive"]["size"],
+            "DRIVE_QUOTA_BAD_PLAN")
+    targets = [segment_target(generation, part) for part in plan]
+    require(len(set(targets)) == len(targets), "DRIVE_QUOTA_BAD_PLAN")
+    remaining = 0
+    for part, name in zip(plan, targets):
+        state = data["objects"].get(name, {})
+        if state.get("drive_id"):
+            intent = {"name": name, "folder": remote.folder,
+                      "size": part["size"], "sha256": part["sha256"]}
+            require(state.get("native_intent") == intent
+                    and remote._confirmed(intent, state["drive_id"]),
+                    "DRIVE_UPLOAD_REUSE_NOT_VERIFIED")
+        else:
+            remaining += part["size"]
+    return remote.require_storage(remaining)
+
+
 def process(remote, directory, source, segment_bytes, previous=None, first=False, expected_previous=None):
     init_dir(directory)
     context = {"schema": VERSION, "folder": remote.folder, "source": source, "first": first,
@@ -358,11 +385,13 @@ def process(remote, directory, source, segment_bytes, previous=None, first=False
         journal.record("SEGMENTATION", bytes_per_segment=segment_bytes)
     require(all(part["size"] <= segment_bytes for part in data["plan"]), "RESUME_PLAN_EXCEEDS_NATIVE_PROFILE")
     generation = signature({"identity": context, "archive": data["archive"], "segments": data["plan"]})[:28]
+    if isinstance(remote, DriveV3Uploads):
+        admit_native_day(remote, data, generation)
     segments = []
     for part in data["plan"]:
         if stopped:
             raise Stop("STOP_REQUESTED")
-        name = f"futodds-v2-{generation}-{part['index']:06d}-{part['sha256'][:16]}.bin"
+        name = segment_target(generation, part)
         if not data["objects"].get(name, {}).get("drive_id"):
             archive.materialize(packed, part, scratch)
         drive_id = publish(remote, journal, scratch, part, name)
