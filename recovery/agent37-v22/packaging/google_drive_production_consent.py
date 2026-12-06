@@ -92,11 +92,9 @@ def main():
         stages=[]
         for i,scope in enumerate(scopes):
             state,verifier=secrets.token_urlsafe(32),secrets.token_urlsafe(64)
-            q=authorize_params(client,choices[i],redirect,state,verifier)
-            if i>0:
-                q.pop("allow_multiple",None)
-            if i==3:
-                q["allow_folder_selection"]="true"
+            # Keep the already working Picker view, but require one pinned
+            # target for each callback; an incorrect selection is not saved.
+            q=authorize_params(client,targets,redirect,state,verifier,allow_folder=True)
             if scope==READ_ONLY:
                 for key in ("trigger_onepick","allow_multiple","file_ids","allow_folder_selection"):
                     q.pop(key,None)
