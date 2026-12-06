@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 import runpy
+import sys
+from unittest.mock import patch
 import unittest
 from urllib.parse import urlencode
 
@@ -63,3 +65,44 @@ class TestGooglePickerGrant(unittest.TestCase):
                     {"file_ids":[FILES[0]],"folder_id":"dedicated_output_123"}):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 selector(bad)
+
+
+class TestProductionConsentStages(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        path = Path(__file__).resolve().parents[2] / "packaging"
+        with patch.object(sys, "path", [str(path), *sys.path]):
+            cls.stage_query = staticmethod(runpy.run_path(
+                str(path / "google_drive_production_consent.py"))["stage_query"])
+
+    def test_writer_requests_match_the_only_callback_selection(self):
+        targets = FILES + ["dedicated_output_123"]
+        for step, target in enumerate(targets, 1):
+            query = self.stage_query(CLIENT, targets, step, "loopback", "check", "verifier")
+            with self.subTest(step=step):
+                self.assertEqual(query["file_ids"], target)
+                self.assertNotIn("allow_multiple", query)
+                self.assertEqual("allow_folder_selection" in query, step == 3)
+                self.assertEqual(query["scope"], SCOPE)
+                self.assertEqual(query["code_challenge_method"], "S256")
+                self.assertEqual(CALLBACK(callback(picked_file_ids=target), "check", [target]), "fake-code")
+                with self.assertRaisesRegex(ValueError, "^SELECTION_MISMATCH$"):
+                    CALLBACK(callback(picked_file_ids=",".join(targets)), "check", [target])
+        reader = self.stage_query(CLIENT, targets, 0, "loopback", "check", "verifier")
+        self.assertEqual(reader["scope"], "https://www.googleapis.com/auth/drive.readonly")
+        for field in ("trigger_onepick", "file_ids", "allow_multiple", "allow_folder_selection"):
+            self.assertNotIn(field, reader)
+
+    def test_callback_failure_categories_never_expose_parameter_values(self):
+        for change, reason in (
+            ({"state": "sensitivé"}, "STATE_MISMATCH"),
+            ({"state": ["one", "two"]}, "MISSING_STATE"),
+            ({"error": "sensitive-provider-error"}, "PROVIDER_DECLINED"),
+            ({"picked_file_ids": ""}, "SELECTION_NOT_CONFIRMED"),
+            ({"picked_file_ids": "other_sensitive_123"}, "SELECTION_MISMATCH"),
+            ({"scope": "sensitive-scope-extra"}, "SCOPE_MISMATCH"),
+            ({"scope": ""}, "SCOPE_NOT_CONFIRMED"),
+            ({"code": ["sensitive-1", "sensitive-2"]}, "CODE_NOT_CONFIRMED"),
+        ):
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, "^" + reason + "$"):
+                CALLBACK(callback(**change), "check", FILES)

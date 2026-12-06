@@ -71,22 +71,41 @@ def authorize_params(client, subject_files, redirect, state, verifier, *, allow_
     return params
 
 
+class PickerCallbackRejected(ValueError):
+    """Fixed reason code only; never includes callback parameters."""
+
+    def __init__(self, reason):
+        super().__init__(reason)
+        self.reason = reason
+
+
 def parse_callback(url, state, subject_files):
-    parsed = urlsplit(url)
-    if parsed.path != CALLBACK_PATH or parsed.netloc:
-        raise ValueError("wrong callback")
-    args = parse_qs(parsed.query, max_num_fields=16, keep_blank_values=True)
-    for field in ("state", "code", "picked_file_ids", "scope"):
+    try:
+        parsed = urlsplit(url)
+        if parsed.path != CALLBACK_PATH or parsed.netloc:
+            raise PickerCallbackRejected("WRONG_PATH")
+        args = parse_qs(parsed.query, max_num_fields=16, keep_blank_values=True)
+    except PickerCallbackRejected:
+        raise
+    except ValueError:
+        raise PickerCallbackRejected("INVALID_QUERY") from None
+    if len(args.get("state", [])) != 1 or not args["state"][0]:
+        raise PickerCallbackRejected("MISSING_STATE")
+    if not secrets.compare_digest(args["state"][0].encode("utf-8"), state.encode("ascii")):
+        raise PickerCallbackRejected("STATE_MISMATCH")
+    if "error" in args:
+        raise PickerCallbackRejected("PROVIDER_DECLINED")
+    for field, reason in (("code", "CODE_NOT_CONFIRMED"),
+                          ("picked_file_ids", "SELECTION_NOT_CONFIRMED"),
+                          ("scope", "SCOPE_NOT_CONFIRMED")):
         if len(args.get(field, [])) != 1 or not args[field][0]:
-            raise ValueError("missing or duplicate callback field")
-    if (not secrets.compare_digest(args["state"][0], state) or "error" in args
-            or args["scope"][0].split() != [SCOPE]):
-        raise ValueError("callback parameters refused")
+            raise PickerCallbackRejected(reason)
+    if args["scope"][0].split() != [SCOPE]:
+        raise PickerCallbackRejected("SCOPE_MISMATCH")
     actual = args["picked_file_ids"][0].split(",")
     if len(actual) != len(subject_files) or set(actual) != set(subject_files):
-        raise ValueError("different files selected")
+        raise PickerCallbackRejected("SELECTION_MISMATCH")
     return args["code"][0]
-
 
 class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):

@@ -1,4 +1,4 @@
-"""Owner-only two-step Google consent behind a loopback SSH tunnel."""
+"""Owner-only staged Google consent behind a loopback SSH tunnel."""
 from __future__ import annotations
 
 import argparse
@@ -14,7 +14,7 @@ from urllib.request import build_opener, ProxyHandler, Request
 
 from google_drive_picker_grant import (AUTH_URI, CALLBACK_PATH, MAX_RESPONSE,
     NoRedirect, SCOPE, TOKEN_URI, authorize_params, authorized_selection,
-    parse_callback, read_private)
+    parse_callback, PickerCallbackRejected, read_private)
 
 READ_ONLY = "https://www.googleapis.com/auth/drive.readonly"
 
@@ -52,6 +52,24 @@ def save_grant(path, stage, scope, client, code, redirect):
     dfd=os.open(path.parent,os.O_RDONLY|os.O_DIRECTORY)
     try:os.fsync(dfd)
     finally:os.close(dfd)
+
+
+def stage_query(client, targets, step, redirect, state, verifier):
+    """Expose exactly the object that the callback for this stage accepts."""
+    if len(targets) != 3 or len(set(targets)) != 3 or not 0 <= step <= 3:
+        raise ValueError("invalid consent stage")
+    # Keep validating all three configured target identifiers before using one.
+    q = authorize_params(client, targets, redirect, state, verifier)
+    q.pop("allow_multiple")
+    if step == 0:
+        q.pop("trigger_onepick")
+        q.pop("file_ids")
+        q["scope"] = READ_ONLY
+    else:
+        q["file_ids"] = targets[step - 1]
+        if step == 3:
+            q["allow_folder_selection"] = "true"
+    return q
 
 
 def main():
@@ -92,13 +110,7 @@ def main():
         stages=[]
         for i,scope in enumerate(scopes):
             state,verifier=secrets.token_urlsafe(32),secrets.token_urlsafe(64)
-            # Keep the already working Picker view, but require one pinned
-            # target for each callback; an incorrect selection is not saved.
-            q=authorize_params(client,targets,redirect,state,verifier,allow_folder=True)
-            if scope==READ_ONLY:
-                for key in ("trigger_onepick","allow_multiple","file_ids","allow_folder_selection"):
-                    q.pop(key,None)
-                q["scope"]=READ_ONLY
+            q=stage_query(client,targets,i,redirect,state,verifier)
             stages.append({"state":state,"verifier":verifier,"url":AUTH_URI+"?"+urlencode(q)})
         fatal=False
 
@@ -136,6 +148,13 @@ def main():
                 try:
                     code=(reader_callback(self.path,stage["state"]) if completed==0 else
                           parse_callback(self.path,stage["state"],choices[completed]))
+                except PickerCallbackRejected as err:
+                    print(f"WRITER_CALLBACK_REFUSED_STEP_{completed} {err.reason}",flush=True)
+                    if err.reason in ("SELECTION_NOT_CONFIRMED","SELECTION_MISMATCH"):
+                        self.page(400,"Selezione non confermata: riapri /start e scegli l'unico elemento proposto.")
+                    else:
+                        self.page(400,"Consenso di scrittura non confermato. Torna in chat.")
+                    return
                 except (ValueError,TypeError):
                     if parsed.path==CALLBACK_PATH:
                         print("CALLBACK_REFUSED_NO_GRANT",flush=True)
