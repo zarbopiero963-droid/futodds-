@@ -62,6 +62,13 @@ class MasterCloneTransaction:
         self._folder = folder_id
         self._inventory = tuple(inventory)
         self._inventory_hash = _digest(_json(inventory))
+        self._intent_scope = _digest(_json([file_id, folder_id, title, self._base,
+                                           self._inventory_hash, self._predecessor]))
+
+    @property
+    def intent_scope(self):
+        return self._intent_scope
+
 
     def close(self):
         self._cas.close()
@@ -110,6 +117,10 @@ class MasterCloneTransaction:
     def stage(self, *, epoch, writer, receipt, manifest_bytes):
         require(type(epoch) is int and epoch > 0 and isinstance(writer, str)
                 and _RUN.fullmatch(writer), "TX_STALE_WRITER")
+        entry, manifest = self.validate_stage(receipt, manifest_bytes)
+        return self._write_validated_stage(epoch, writer, entry, manifest)
+
+    def validate_stage(self, receipt, manifest_bytes):
         require(type(receipt) is dict and receipt.get("status") == "VERIFIED"
                 and type(receipt.get("integrity")) is dict
                 and all(receipt["integrity"].get(g) is True for g in _GATES),
@@ -127,11 +138,25 @@ class MasterCloneTransaction:
             raise Stop("TX_MANIFEST_PIN") from None
         require(type(manifest) is dict and manifest.get("source") == source
                 and manifest.get("destination") == self._folder, "TX_MANIFEST_BINDING")
+        entry = {"source": source.get("name"), "manifest_id": ref["drive_id"],
+                 "manifest_sha256": ref["sha256"], "status": "CLONE_STAGED"}
+        require(type(entry["source"]) is str and entry["source"] in self._inventory[13:],
+                "TX_SOURCE_OUT_OF_ORDER")
+        return entry, manifest
+
+    def observe_stage(self, entry):
+        """Read only: authenticate an exact append by its source and manifest identity."""
+        _, d = self._read()
+        existing = next((e for e in d["pending_commits"] if e["source"] == entry["source"]), None)
+        if existing is None:
+            return False
+        require(existing == entry, "TX_REPLAY_MISMATCH")
+        return True
+
+    def _write_validated_stage(self, epoch, writer, entry, manifest):
         snap, d = self._read()
         require((d["epoch"], d["writer"]) == (epoch, writer), "TX_STALE_WRITER")
         entries = d["pending_commits"]
-        entry = {"source": source.get("name"), "manifest_id": ref["drive_id"],
-                 "manifest_sha256": ref["sha256"], "status": "CLONE_STAGED"}
         existing = next((e for e in entries if e["source"] == entry["source"]), None)
         if existing is not None:
             require(existing == entry, "TX_REPLAY_MISMATCH")
