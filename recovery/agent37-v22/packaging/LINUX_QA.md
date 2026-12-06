@@ -1,4 +1,4 @@
-# Pacchetto Linux QA (CPython 3.12, x86-64)
+# Pacchetto Linux QA (CPython 3.11 e 3.12, x86-64)
 
 Questo pacchetto contiene solo il profilo di collaudo nativo Drive. Non è una
 release certificata, non abilita la produzione e non installa servizi di sistema.
@@ -7,8 +7,14 @@ prima di estrarlo, e controllare che RELEASE_COMMIT sia il candidato atteso.
 Dopo l'estrazione, da FUTODDS-LINUX-QA:
 
 ```sh
-bash packaging/install-linux-qa.sh --prefix "$HOME/futodds-qa"
+FUTODDS_INSTALL_PYTHON=python3.11 bash packaging/install-linux-qa.sh --prefix "$HOME/futodds-qa"
 ```
+
+Scegliere l'artefatto per la propria versione Python; il comando sopra è per
+CPython 3.11, su CPython 3.12 usare il pacchetto corrispondente e
+`FUTODDS_INSTALL_PYTHON=python3.12`. `RELEASE_RUNTIME` è incluso nel
+manifest e il programma rifiuta un runtime diverso prima di creare il prefisso.
+Un'installazione QA non dimostra l'avvio automatico dopo reboot di Agent37.
 
 L'installazione verifica il manifest interno e usa le wheel già incluse,
 senza rete e senza privilegi. Richiede un percorso nuovo. Il comando separato di

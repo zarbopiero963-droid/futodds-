@@ -16,7 +16,12 @@ mkdir -- "$base"
 git -C "$repo" archive "$tree" -- agent37_v2 src packaging | tar -xf - -C "$base"
 printf '%s\n' "$sha" > "$base/RELEASE_COMMIT"
 python_bin="${FUTODDS_INSTALL_PYTHON:-python3.12}"
-"$python_bin" -I -c 'import platform,sys; assert sys.platform=="linux" and platform.machine()=="x86_64" and sys.version_info[:2]==(3,12)'
+if [[ -f "$base/packaging/linux_qa_runtime.py" ]]; then
+    "$python_bin" -I "$base/packaging/linux_qa_runtime.py" > "$base/RELEASE_RUNTIME"
+else
+    # The former 3.12-only format remains buildable for rollback testing.
+    "$python_bin" -I -c 'import platform,sys; sys.exit(0 if sys.platform=="linux" and platform.machine()=="x86_64" and sys.version_info[:2]==(3,12) else "QA_BUNDLE_REVISION_NOT_PORTABLE")'
+fi
 "$python_bin" -I -m pip --isolated --disable-pip-version-check download --only-binary=:all: \
     --no-deps --dest "$base/wheelhouse" -r "$base/packaging/requirements-linux-qa.lock"
 (

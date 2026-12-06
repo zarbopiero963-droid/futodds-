@@ -16,7 +16,11 @@ prefix="$parent/$name"
     sha256sum --strict --check --quiet SHA256SUMS
 )
 python_bin="${FUTODDS_INSTALL_PYTHON:-python3.12}"
-"$python_bin" -I -c 'import platform,sys; assert sys.platform=="linux" and platform.machine()=="x86_64" and sys.version_info[:2]==(3,12)'
+actual_runtime="$("$python_bin" -I "$bundle/packaging/linux_qa_runtime.py")"
+if [[ ! -f "$bundle/RELEASE_RUNTIME" || "$(cat -- "$bundle/RELEASE_RUNTIME")" != "$actual_runtime" ]]; then
+    echo QA_BUNDLE_RUNTIME_MISMATCH >&2
+    exit 2
+fi
 # Atomic reservation protects an existing or concurrently installed prefix.
 mkdir -- "$prefix"
 trap 'echo "Installazione non completata: nessun comando di avvio pubblicato." >&2' ERR
@@ -34,6 +38,7 @@ cp -R -- "$bundle/agent37_v2" "$bundle/src" "$prefix/lib/"
         "$prefix/venv/bin/python" -P -m agent37_v2.native_qa_supervisor --help >/dev/null
 )
 cp -- "$bundle/RELEASE_COMMIT" "$prefix/RELEASE_COMMIT"
+cp -- "$bundle/RELEASE_RUNTIME" "$prefix/RELEASE_RUNTIME"
 cp -- "$bundle/packaging/start-linux-qa.sh" "$prefix/.start-qa.sh.new"
 chmod 0700 "$prefix/.start-qa.sh.new"
 mv -T -- "$prefix/.start-qa.sh.new" "$prefix/start-qa.sh"
