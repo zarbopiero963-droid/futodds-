@@ -50,3 +50,7 @@ QA evidence: the existing Testing credential was refreshed against Google.
 The returned scope set matched its configured pair. The exact-writer check
 correctly refused it; there was no file mutation. The separate Personal
 credentials, Picker selection, and target host have not been provisioned.
+
+### Separate disk admission (read-only)
+
+The original preflight profile is unchanged. The opt-in `ARCHIVE_PRODUCTION_PREFLIGHT_V2` profile adds the exact `scratch_workspace` path. Both paths must be private, nonoverlapping directories on distinct devices; credential files must not be stored in scratch. The check requires 2 GiB available for scratch and initially reserves 256 MiB on the state volume. The latter is a preflight threshold, not a measured bound on production state growth. This profile does not bind scratch to the worker or admit a launch, a loss-of-scratch recovery, or a custody transfer. It does not write anything to Drive.
