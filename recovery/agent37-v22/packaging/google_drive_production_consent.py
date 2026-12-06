@@ -71,23 +71,32 @@ def main():
         targets,allow_folder=authorized_selection(read_private(private/"production-selection.json"))
         if not allow_folder:
             raise ValueError("two control files and a separate output folder required")
-        files=[private/"drive-production-reader.json",private/"drive-production-writer.json"]
+        # The Desktop Picker in a phone browser may not support multi-select.
+        # Each successful selection belongs to this same Personal OAuth app.
+        files=[private/"drive-production-reader.json",private/"drive-writer-step-1.json",
+               private/"drive-writer-step-2.json",private/"drive-production-writer.json"]
         for file in files:
             if file.is_symlink() or (file.exists() and not file.is_file()):
                 raise ValueError("unsafe output")
-        if files[1].exists() and not files[0].exists():
+        present=[f.exists() for f in files]
+        completed=sum(present)
+        if present!=[i<completed for i in range(len(files))]:
             raise ValueError("invalid consent order")
-        completed=int(files[0].exists())+int(files[1].exists())
-        if completed==2:
+        if completed==len(files):
             print("CONSENT_FILES_ALREADY_PRESENT_NO_DRIVE_WRITES")
             return 0
         host=f"127.0.0.1:{args.port}"
         redirect="http://"+host+CALLBACK_PATH
-        scopes=[READ_ONLY,SCOPE]
+        scopes=[READ_ONLY,SCOPE,SCOPE,SCOPE]
+        choices=[targets,*([target] for target in targets)]
         stages=[]
-        for scope in scopes:
+        for i,scope in enumerate(scopes):
             state,verifier=secrets.token_urlsafe(32),secrets.token_urlsafe(64)
-            q=authorize_params(client,targets,redirect,state,verifier,allow_folder=True)
+            q=authorize_params(client,choices[i],redirect,state,verifier)
+            if i>0:
+                q.pop("allow_multiple",None)
+            if i==3:
+                q["allow_folder_selection"]="true"
             if scope==READ_ONLY:
                 for key in ("trigger_onepick","allow_multiple","file_ids","allow_folder_selection"):
                     q.pop(key)
@@ -119,16 +128,16 @@ def main():
                     self.page(400,"Apri il link locale tramite SSH.");return
                 parsed=urlsplit(self.path)
                 if not parsed.netloc and parsed.path in ("/","/start"):
-                    if completed==2:
+                    if completed==len(files):
                         self.page(200,"Consensi ricevuti. Torna in chat e scrivi autorizzato.");return
-                    print("START_READER" if completed==0 else "START_WRITER",flush=True)
+                    print("START_READER" if completed==0 else f"START_WRITER_{completed}_OF_3",flush=True)
                     self.page(303,"Apertura Google.",stages[completed]["url"]);return
-                if completed==2:
+                if completed==len(files):
                     self.page(200,"Consensi ricevuti. Torna in chat e scrivi autorizzato.");return
                 stage=stages[completed]
                 try:
                     code=(reader_callback(self.path,stage["state"]) if completed==0 else
-                          parse_callback(self.path,stage["state"],targets))
+                          parse_callback(self.path,stage["state"],choices[completed]))
                 except (ValueError,TypeError):
                     if parsed.path==CALLBACK_PATH:
                         print("CALLBACK_REFUSED_NO_GRANT",flush=True)
@@ -141,9 +150,10 @@ def main():
                     self.page(400,"Google non ha confermato il permesso esatto. Torna in chat.");return
                 completed+=1
                 print("READER_SAVED_NO_DRIVE_WRITES" if completed==1 else
-                      "WRITER_SAVED_NO_DRIVE_WRITES",flush=True)
-                if completed==1:
-                    self.page(303,"Ora seleziona i due registri e la cartella di destinazione.","/start")
+                      "WRITER_SAVED_NO_DRIVE_WRITES" if completed==len(files) else
+                      f"WRITER_STEP_{completed-1}_SAVED_NO_DRIVE_WRITES",flush=True)
+                if completed<len(files):
+                    self.page(303,"Ora seleziona il prossimo elemento.","/start")
                 else:
                     self.page(200,"Consensi ricevuti. Torna in chat e scrivi autorizzato.")
 
@@ -151,9 +161,9 @@ def main():
             server.timeout=1
             deadline=time.monotonic()+1800
             print("LOOPBACK_CONSENT_READY",flush=True)
-            while not fatal and completed<2 and time.monotonic()<deadline:
+            while not fatal and completed<len(files) and time.monotonic()<deadline:
                 server.handle_request()
-        return 0 if completed==2 else 2
+        return 0 if completed==len(files) else 2
     except (OSError,ValueError,TypeError,KeyError) as exc:
         print("CONSENT_SETUP_REFUSED "+type(exc).__name__,file=sys.stderr)
         return 2
