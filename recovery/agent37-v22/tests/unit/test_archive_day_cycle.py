@@ -92,3 +92,16 @@ def test_on_lost_reply_never_starts_another_day(cycle_case,monkeypatch):
     monkeypatch.setattr(cycle.ArchiveAppendIntent,"recover",lambda _:"APPEND_OBSERVED")
     assert cycle.run_one_day(**options)=="APPEND_OBSERVED"
     assert [record[0] for record in calls]==["worker"]
+
+
+def test_recovery_only_has_no_worker_path(cycle_case,monkeypatch):
+    options,calls,files=cycle_case
+    assert cycle.run_one_day(**options,recovery_only=True)=="APPEND_HOLD_ABSENT"
+    assert not calls and not (Path(options["workspace"])/"archive-cycle.json").exists()
+    def before_send(*_,**__):
+        raise Stop("SNAPSHOT_INCOMPLETE")
+    monkeypatch.setattr(cycle,"append_verified_day",before_send)
+    with pytest.raises(Stop,match="SNAPSHOT_INCOMPLETE"):
+        cycle.run_one_day(**options)
+    assert cycle.run_one_day(**options,recovery_only=True)=="APPEND_HOLD_ABSENT"
+    assert [row[0] for row in calls]==["worker"]

@@ -30,7 +30,7 @@ def _cursor_binding(snapshot, pins, epoch, writer):
 
 
 def run_one_day(*, workspace, cas, reader, uploader, segment_bytes, lease_probe,
-                epoch, writer, pins, first_previous, run_worker=process):
+                epoch, writer, pins, first_previous, run_worker=process, recovery_only=False):
     """Process or recover one entry; never silently skip an ambiguous write.
 
     A caller may loop only on APPEND_OBSERVED. All holds stop the cycle. This
@@ -67,6 +67,8 @@ def run_one_day(*, workspace, cas, reader, uploader, segment_bytes, lease_probe,
                     and BASELINE_COUNT <= pos["position"] < len(files), "ARCHIVE_CYCLE_STATE_BINDING")
             index = pos["position"]
         else:
+            if recovery_only:
+                return "APPEND_HOLD_ABSENT"
             index = catalog["master_pass"]
             if index == len(files):
                 return "ARCHIVE_COMPLETE"
@@ -96,6 +98,8 @@ def run_one_day(*, workspace, cas, reader, uploader, segment_bytes, lease_probe,
             outcome = intent.recover()
             return confirm() if outcome=="APPEND_OBSERVED" else outcome
 
+        if recovery_only:
+            return "APPEND_HOLD_ABSENT"
         require(catalog["master_pass"] == index, "ARCHIVE_CYCLE_NO_DURABLE_INTENT")
         previous=first_previous if index == BASELINE_COUNT else catalog["records"][-1]["manifest"]
         output=run_worker(uploader,day/"worker",files[index],segment_bytes,
