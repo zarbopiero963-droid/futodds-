@@ -37,7 +37,7 @@ def validate_inventory(raw, expected_sha):
 
 
 def inspect_checkpoint(raw, *, checkpoint_sha, baseline_sha, inventory_raw,
-                       inventory_sha, destination):
+                       inventory_sha, destination, predecessor_sha):
     """Fail closed on legacy or QA staging bytes used as a new checkpoint.
 
     The caller supplies independent pins. This parser is not an authorization
@@ -46,11 +46,14 @@ def inspect_checkpoint(raw, *, checkpoint_sha, baseline_sha, inventory_raw,
     require(_pinned(raw, checkpoint_sha, 8_000_000), "ARCHIVE_CATALOG_CHECKPOINT_PIN")
     data = _mapping(raw)
     require(set(data) == {"checkpoint_version", "baseline", "baseline_sha256",
-                          "inventory_sha256", "destination", "epoch", "writer", "commits"}
+                          "inventory_sha256", "destination", "epoch", "writer", "commits",
+                          "predecessor_sha256"}
             and data["checkpoint_version"] == SCHEMA, "ARCHIVE_CATALOG_CHECKPOINT_SCHEMA")
     require(data["baseline_sha256"] == baseline_sha
             and data["inventory_sha256"] == inventory_sha
-            and data["destination"] == identifier(destination),
+            and data["destination"] == identifier(destination)
+            and type(predecessor_sha) is str and _SHA.fullmatch(predecessor_sha)
+            and data["predecessor_sha256"] == predecessor_sha,
             "ARCHIVE_CATALOG_CHECKPOINT_BINDING")
     try:
         baseline = base64.b64decode(data["baseline"], validate=True)
@@ -64,7 +67,8 @@ def inspect_checkpoint(raw, *, checkpoint_sha, baseline_sha, inventory_raw,
             and old.get("last_master_pass") == files[BASELINE_COUNT-1]["name"]
             and old.get("next_file") == files[BASELINE_COUNT]["name"]
             and type(old.get("state_sqlite_sha256")) is str
-            and _SHA.fullmatch(old["state_sqlite_sha256"]),
+            and _SHA.fullmatch(old["state_sqlite_sha256"])
+            and identifier(old.get("last_manifest_drive_id")),
             "ARCHIVE_CATALOG_BASELINE_SCHEMA")
     require(type(data["epoch"]) is int and data["epoch"] > 0
             and type(data["writer"]) is str and re.fullmatch(r"[a-zA-Z0-9_-]{1,80}", data["writer"]),
@@ -93,9 +97,13 @@ def inspect_checkpoint(raw, *, checkpoint_sha, baseline_sha, inventory_raw,
         if prior_ref is None:
             require(type(previous) is dict and previous.get("kind") == "DW2_DIRECTORY"
                     and type(previous.get("official_snapshot_manifest")) is dict
-                    and previous["official_snapshot_manifest"].get("drive_id") == old.get("last_manifest_drive_id")
+                    and digest(canonical(previous)) == predecessor_sha
+                    and type(previous["official_snapshot_manifest"].get("path")) is str
+                    and bool(previous["official_snapshot_manifest"]["path"])
                     and type(previous["official_snapshot_manifest"].get("sha256")) is str
-                    and _SHA.fullmatch(previous["official_snapshot_manifest"]["sha256"]),
+                    and _SHA.fullmatch(previous["official_snapshot_manifest"]["sha256"])
+                    and type(previous["official_snapshot_manifest"].get("size")) is int
+                    and 0 < previous["official_snapshot_manifest"]["size"] <= 8_000_000,
                     "ARCHIVE_CATALOG_FIRST_PREDECESSOR")
         else:
             require(canonical(previous) == canonical(prior_ref), "ARCHIVE_CATALOG_CHAIN")

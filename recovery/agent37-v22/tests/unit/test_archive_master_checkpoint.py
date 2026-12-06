@@ -26,7 +26,7 @@ def case():
                 "state_sqlite_sha256":"a"*64,"last_manifest_drive_id":"historical-anchor",
                 "keep_this_field":"original history"})
     prior = {"kind":"DW2_DIRECTORY","official_snapshot_manifest":{
-        "drive_id":"historical-anchor","sha256":"b"*64,"size":921}}
+        "path":"/private/pinned-predecessor.json","sha256":"b"*64,"size":921}}
     r1 = {"drive_id":"new-manifest-1","size":100,"sha256":"d"*64}
     flags = {n:True for n in ("DRIVE_RESTORE_PASS","ZIP_MEMBERS_SHA256_PASS",
                               "ORIGINAL_SHA256_PASS","MANIFEST_READBACK_PASS")}
@@ -36,8 +36,9 @@ def case():
          "previous":dict(r1),"status":"MASTER_PASS","integrity":dict(flags)}]
     checkpoint={"checkpoint_version":SCHEMA,"baseline":base64.b64encode(base).decode(),
                 "baseline_sha256":digest(base),"inventory_sha256":digest(inv),"destination":"production-artifacts",
-                "writer":"one","epoch":1,"commits":entries}
-    args={"baseline_sha":digest(base),"destination":"production-artifacts","inventory_raw":inv,"inventory_sha":digest(inv)}
+                "writer":"one","epoch":1,"commits":entries,
+                "predecessor_sha256":digest(raw(prior))}
+    args={"baseline_sha":digest(base),"predecessor_sha":digest(raw(prior)),"destination":"production-artifacts","inventory_raw":inv,"inventory_sha":digest(inv)}
     return base, rows, checkpoint, args
 
 
@@ -77,7 +78,7 @@ def test_bad_chain_cannot_raise_count(case,kind,code):
     if kind=="broken_chain":
         second["previous"]["sha256"]="f"*64
     if kind=="wrong_first_predecessor":
-        first["previous"]["official_snapshot_manifest"]["drive_id"]="not-the-pinned-history"
+        first["previous"]["official_snapshot_manifest"]["path"]="/private/not-the-pinned-history"
     encoded=raw(doc)
     pin="0"*64 if kind=="stale_pin" else digest(encoded)
     with pytest.raises(Stop,match=code):
