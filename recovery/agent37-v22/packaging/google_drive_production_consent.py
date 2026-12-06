@@ -99,7 +99,7 @@ def main():
                 q["allow_folder_selection"]="true"
             if scope==READ_ONLY:
                 for key in ("trigger_onepick","allow_multiple","file_ids","allow_folder_selection"):
-                    q.pop(key)
+                    q.pop(key,None)
                 q["scope"]=READ_ONLY
             stages.append({"state":state,"verifier":verifier,"url":AUTH_URI+"?"+urlencode(q)})
         fatal=False
