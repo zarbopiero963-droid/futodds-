@@ -58,3 +58,28 @@ def test_rebind_and_rollback_refused(tmp_path):
     with pytest.raises(Stop,match="ARCHIVE_INTENT_REMOTE_ROLLBACK"):
         intent.recover()
     assert cas.sends==1
+
+
+def test_reopen_after_write_but_before_observation(tmp_path):
+    tmp_path.chmod(0o700)
+    cas=CASMemory("lost_sent")
+    path=tmp_path/"pending.json"
+    first=ArchiveAppendIntent(path,cas)
+    with pytest.raises(Stop,match="CAS_OUTCOME_UNKNOWN"):
+        first.commit_one(cas.original,b"after")
+    reopened=ArchiveAppendIntent(path,cas)
+    # A caller now sees the appended record and the planner gives a no-op.
+    assert reopened.commit_one(cas.state,cas.state.body)=="APPEND_OBSERVED"
+    assert '"OBSERVED"' in path.read_text()
+    assert cas.sends==1
+
+
+def test_recover_divergence_does_not_send(tmp_path):
+    tmp_path.chmod(0o700)
+    cas=CASMemory("lost_not_sent")
+    intent=ArchiveAppendIntent(tmp_path/"pending.json",cas)
+    with pytest.raises(Stop,match="CAS_OUTCOME_UNKNOWN"):
+        intent.commit_one(cas.original,b"after")
+    cas.state=Snapshot("one",'"etag3"',b"competing writer")
+    assert intent.recover()=="APPEND_HOLD_DIVERGED"
+    assert cas.sends==1

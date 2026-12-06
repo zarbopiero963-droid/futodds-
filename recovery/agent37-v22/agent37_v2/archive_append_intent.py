@@ -90,13 +90,17 @@ class ArchiveAppendIntent:
         """One attempt only; subsequent calls observe, never resend on absent bytes."""
         require(type(snapshot) is Snapshot and type(candidate) is bytes
                 and 0 < len(candidate) <= LIMIT, "ARCHIVE_INTENT_INPUT")
-        if candidate == snapshot.body:
-            require(self.cas.snapshot() == snapshot, "ARCHIVE_INTENT_SNAPSHOT_CHANGED")
-            return "APPEND_ALREADY_PRESENT"
         desired = {"record": snapshot.record_id, "etag": snapshot.etag,
                    "before": digest(snapshot.body), "after": digest(candidate), "state": "PENDING"}
         with lock(self.path.with_suffix(".lock")):
             old = self._load()
+            if candidate == snapshot.body:
+                require(self.cas.snapshot() == snapshot, "ARCHIVE_INTENT_SNAPSHOT_CHANGED")
+                if old:
+                    require(old.get("record") == snapshot.record_id and old.get("after") == desired["after"],
+                            "ARCHIVE_INTENT_REBIND")
+                    return self._observe(old)
+                return "APPEND_ALREADY_PRESENT"
             if old:
                 require(all(old.get(k) == desired[k] for k in ("record","etag","before","after")),
                         "ARCHIVE_INTENT_REBIND")
