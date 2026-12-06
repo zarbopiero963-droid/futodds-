@@ -23,3 +23,12 @@ No Drive changes or production execution were made in this rehearsal.
 Production still needs a compatible transaction writer and rollback path on
 the actual VPS, narrowly granted Drive writes, durable OAuth, and the remaining
 install/recovery gates.
+
+The separate empty catalog can now be rehearsed in memory. It requires the
+stable, independently pinned pause pair, complete pinned inventory, the exact
+historical predecessor object and bytes with its historical gates, and distinct
+identities for old controls, input files, new catalog and archive destination.
+The candidate retains the original checkpoint bytes and projects 13/437,
+starting at 2025-09-29. It neither publishes the seed nor claims exclusive
+custody. Empty provider scheduler lists are not evidence that an external
+legacy writer cannot mutate MASTER.
