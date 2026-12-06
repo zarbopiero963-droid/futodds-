@@ -1,0 +1,25 @@
+# Rehearsal of the MASTER catalog transition
+
+This is a read-only compatibility check, not a cutover or a release. The
+historical checkpoint and SQLite snapshot are pinned independently. Legacy
+`MASTER_PASS` rows keep their original meaning; QA entries are routed to archive
+members and are never added to the legacy count.
+
+The actual historical checkpoint and database reconciled to 13 PASS dates
+through 2025-09-28, with 215 direct artifact records covering 10 of those dates.
+September 16–18 have no direct artifact rows in this SQLite. That is an index
+coverage finding: it does not establish that artifacts are absent from Drive,
+nor invalidate their recorded historical status. Restore through the three
+original pinned manifests still needs to be checked before declaring a
+complete dual-format catalog.
+
+The three authentic chronological pilot manifest receipts projected to three
+staged entries only. Cross-day reconstruction had respectively 38, 20 and 9
+shared events, with the scientific gate true for all three. The projection used
+a temporary in-memory representation of their staging references. Official
+next date stayed at 2025-09-29; the QA cursor alone advanced to 2025-10-02.
+No Drive changes or production execution were made in this rehearsal.
+
+Production still needs a compatible transaction writer and rollback path on
+the actual VPS, narrowly granted Drive writes, durable OAuth, and the remaining
+install/recovery gates.
