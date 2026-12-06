@@ -50,3 +50,16 @@ class TestGooglePickerGrant(unittest.TestCase):
             client = CLIENT | {field: "https://example.com/"}
             with self.subTest(field=field), self.assertRaises(ValueError):
                 PARAMS(client, FILES, "loopback", "check", "verifier")
+
+
+    def test_folder_requires_two_controls_and_one_distinct_id(self):
+        selector = NS["authorized_selection"]
+        chosen, folder = selector({"file_ids": FILES, "folder_id":"dedicated_output_123"})
+        query = PARAMS(CLIENT, chosen, "loopback", "check", "verifier", allow_folder=folder)
+        self.assertEqual(query["allow_folder_selection"], "true")
+        self.assertEqual(query["file_ids"].split(","), chosen)
+        self.assertNotIn("allow_folder_selection", PARAMS(CLIENT, FILES, "loopback", "check", "verifier"))
+        for bad in ({"file_ids":FILES,"folder_id":FILES[0]},
+                    {"file_ids":[FILES[0]],"folder_id":"dedicated_output_123"}):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                selector(bad)

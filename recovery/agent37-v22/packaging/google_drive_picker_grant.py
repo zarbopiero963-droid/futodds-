@@ -35,7 +35,21 @@ def read_private(path: Path) -> dict:
     return json.loads(data)
 
 
-def authorize_params(client, subject_files, redirect, state, verifier):
+def authorized_selection(profile):
+    if type(profile) is not dict or set(profile) not in ({"file_ids"}, {"file_ids", "folder_id"}):
+        raise ValueError("exact selection required")
+    files = profile["file_ids"]
+    if type(files) is not list:
+        raise ValueError("exact selection required")
+    folder = profile.get("folder_id")
+    if "folder_id" in profile:
+        if type(folder) is not str or len(files) != 2 or folder in files:
+            raise ValueError("folder must be distinct from both control records")
+        return files + [folder], True
+    return files, False
+
+
+def authorize_params(client, subject_files, redirect, state, verifier, *, allow_folder=False):
     if (client.get("token_uri") != TOKEN_URI or
             client.get("auth_uri") not in {AUTH_URI, "https://accounts.google.com/o/oauth2/auth"} or
             not re.fullmatch(r"[A-Za-z0-9._-]+\.apps\.googleusercontent\.com", client["client_id"])):
@@ -45,11 +59,16 @@ def authorize_params(client, subject_files, redirect, state, verifier):
                 for item in subject_files) or len(set(subject_files)) != len(subject_files)):
         raise ValueError("exact file identifiers required")
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode("ascii")).digest()).decode().rstrip("=")
-    return dict(client_id=client["client_id"], response_type="code", scope=SCOPE,
+    params = dict(client_id=client["client_id"], response_type="code", scope=SCOPE,
                 redirect_uri=redirect, access_type="offline", prompt="consent",
                 trigger_onepick="true", allow_multiple="true", file_ids=",".join(subject_files),
                 include_granted_scopes="false", state=state,
                 code_challenge=challenge, code_challenge_method="S256")
+    if allow_folder:
+        if len(subject_files) != 3:
+            raise ValueError("two exact control files and one exact folder required")
+        params["allow_folder_selection"] = "true"
+    return params
 
 
 def parse_callback(url, state, subject_files):
@@ -96,8 +115,8 @@ def main():
         state = secrets.token_urlsafe(32)
         verifier = secrets.token_urlsafe(64)
         client = read_private(args.client)["installed"]
-        files = read_private(args.selection)["file_ids"]
-        query = authorize_params(client, files, redirect, state, verifier)
+        files, allow_folder = authorized_selection(read_private(args.selection))
+        query = authorize_params(client, files, redirect, state, verifier, allow_folder=allow_folder)
         accepted = []
 
         class Callback(BaseHTTPRequestHandler):
