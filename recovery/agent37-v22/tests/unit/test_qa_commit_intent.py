@@ -106,3 +106,113 @@ def test_uncertified_intent_never_persists(tmp_path):
     assert p.db.execute("SELECT COUNT(*) FROM record").fetchone()==(0,)
     p.close()
     tx.close()
+
+
+def _leave_unsent(tx, ledger, monkeypatch):
+    def interrupted(**kwargs):
+        raise Stop("LOCAL_INTERRUPTION")
+    with monkeypatch.context() as m:
+        m.setattr(tx,"stage",interrupted)
+        with pytest.raises(Stop,match="LOCAL_INTERRUPTION"):
+            ledger.stage_once(epoch=1,writer="old",**candidate())
+
+
+def test_retry_retires_old_fence_before_durable_new_attempt(tmp_path, monkeypatch):
+    f=CloneDrive()
+    tx=f.clone()
+    tx.fence(expected_epoch=0,new_writer="old")
+    path=tmp_path/"local.sqlite"
+    ledger=QACommitIntent(path,tx)
+    _leave_unsent(tx,ledger,monkeypatch)
+    ledger.close()
+    ledger=QACommitIntent(path,tx)
+    assert ledger.recover(INVENTORY[13])=="PENDING_NOT_OBSERVED"
+    original_stage=tx.stage
+
+    def checked_stage(**kwargs):
+        import sqlite3
+        with sqlite3.connect(path) as observer:
+            assert observer.execute("SELECT epoch, writer FROM attempt").fetchone()==(2,"new")
+        with pytest.raises(Stop,match="TX_STALE_WRITER"):
+            original_stage(epoch=1,writer="old",**candidate())
+        return original_stage(**kwargs)
+
+    monkeypatch.setattr(tx,"stage",checked_stage)
+    assert ledger.retry_after_fence(expected_epoch=1,new_writer="new",**candidate())=="OBSERVED_QA_ONLY"
+    assert ledger.retry_after_fence(expected_epoch=2,new_writer="other",**candidate())=="OBSERVED_QA_ONLY"
+    assert tx.status()==(2,"new",1)
+    assert f.writes==3
+    ledger.close()
+    tx.close()
+
+
+def test_retry_if_original_append_arrived_is_read_only(tmp_path, monkeypatch):
+    f=CloneDrive()
+    tx=f.clone()
+    tx.fence(expected_epoch=0,new_writer="old")
+    ledger=QACommitIntent(tmp_path/"local.sqlite",tx)
+    _leave_unsent(tx,ledger,monkeypatch)
+    tx.stage(epoch=1,writer="old",**candidate())
+    assert ledger.retry_after_fence(expected_epoch=1,new_writer="new",**candidate())=="OBSERVED_QA_ONLY"
+    assert tx.status()==(1,"old",1)
+    assert f.writes==2
+    ledger.close()
+    tx.close()
+
+
+def test_lost_fence_response_never_dispatches_until_fresh_fence(tmp_path, monkeypatch):
+    f=CloneDrive()
+    tx=f.clone()
+    tx.fence(expected_epoch=0,new_writer="old")
+    ledger=QACommitIntent(tmp_path/"local.sqlite",tx)
+    _leave_unsent(tx,ledger,monkeypatch)
+    f.timeout=True
+    with pytest.raises(Stop,match="CAS_OUTCOME_UNKNOWN"):
+        ledger.retry_after_fence(expected_epoch=1,new_writer="new",**candidate())
+    f.timeout=False
+    assert tx.status()==(2,"new",0)
+    assert ledger.recover(INVENTORY[13])=="PENDING_NOT_OBSERVED"
+    with pytest.raises(Stop,match="TX_STALE_WRITER"):
+        ledger.retry_after_fence(expected_epoch=1,new_writer="new",**candidate())
+    assert ledger.retry_after_fence(expected_epoch=2,new_writer="third",**candidate())=="OBSERVED_QA_ONLY"
+    assert tx.status()==(3,"third",1)
+    ledger.close()
+    tx.close()
+
+
+def test_legacy_unbound_attempt_never_retries(tmp_path, monkeypatch):
+    f=CloneDrive()
+    tx=f.clone()
+    tx.fence(expected_epoch=0,new_writer="old")
+    ledger=QACommitIntent(tmp_path/"local.sqlite",tx)
+    _leave_unsent(tx,ledger,monkeypatch)
+    ledger.db.execute("DELETE FROM attempt")
+    with pytest.raises(Stop,match="INTENT_LEGACY_HOLD"):
+        ledger.retry_after_fence(expected_epoch=1,new_writer="new",**candidate())
+    assert f.writes==1
+    ledger.close()
+    tx.close()
+
+
+def test_old_append_wins_fence_race_no_second_dispatch(tmp_path, monkeypatch):
+    f=CloneDrive()
+    tx=f.clone()
+    tx.fence(expected_epoch=0,new_writer="old")
+    ledger=QACommitIntent(tmp_path/"local.sqlite",tx)
+    _leave_unsent(tx,ledger,monkeypatch)
+    replace=tx._cas.replace
+
+    def competing_replace(snapshot, body):
+        with monkeypatch.context() as m:
+            m.setattr(tx._cas,"replace",replace)
+            tx.stage(epoch=1,writer="old",**candidate())
+        return replace(snapshot,body)
+
+    with monkeypatch.context() as m:
+        m.setattr(tx._cas,"replace",competing_replace)
+        with pytest.raises(Stop,match="CAS_"):
+            ledger.retry_after_fence(expected_epoch=1,new_writer="new",**candidate())
+    assert ledger.recover(INVENTORY[13])=="OBSERVED_QA_ONLY"
+    assert tx.status()==(1,"old",1)
+    ledger.close()
+    tx.close()

@@ -1,4 +1,4 @@
-"""QA-only durable append intent with recovery by observation, never replay."""
+"""QA-only append intent: observe first, retry only after an explicit fresh fence."""
 import json
 import os
 from pathlib import Path
@@ -33,6 +33,8 @@ class QACommitIntent:
             self.db.execute("CREATE TABLE IF NOT EXISTS scope (k INTEGER PRIMARY KEY CHECK(k=1), pin TEXT NOT NULL)")
             self.db.execute("CREATE TABLE IF NOT EXISTS record (source TEXT PRIMARY KEY, entry TEXT NOT NULL,"
                             " state TEXT NOT NULL CHECK(state IN ('PENDING','OBSERVED')))")
+            self.db.execute("CREATE TABLE IF NOT EXISTS attempt (source TEXT PRIMARY KEY,"
+                            " epoch INTEGER NOT NULL CHECK(epoch > 0), writer TEXT NOT NULL)")
             self.db.execute("INSERT OR IGNORE INTO scope VALUES(1,?)",(tx.intent_scope,))
             require(self.db.execute("SELECT pin FROM scope WHERE k=1").fetchone()==(tx.intent_scope,),
                     "INTENT_SCOPE_MISMATCH")
@@ -77,6 +79,7 @@ class QACommitIntent:
                 require(self.db.execute("SELECT 1 FROM record WHERE state='PENDING'").fetchone() is None,
                         "INTENT_UNRESOLVED_PRIOR")
                 self.db.execute("INSERT INTO record VALUES(?,?,'PENDING')",(source,encoded))
+                self.db.execute("INSERT INTO attempt VALUES(?,?,?)",(source,epoch,writer))
                 first=True
             self.db.commit()
         except BaseException:
@@ -84,6 +87,38 @@ class QACommitIntent:
             raise
         if first:
             # Unknown response or hard stop leaves PENDING preserved; a
-            # replacement process is always an observer, never a sender.
+            # ordinary recovery is always by observation.
             self.tx.stage(epoch=epoch,writer=writer,receipt=receipt,manifest_bytes=manifest_bytes)
+        return self.recover(source)
+
+
+    def retry_after_fence(self, *, expected_epoch, new_writer, receipt, manifest_bytes):
+        """QA only. A durable new attempt may send once, at a new epoch only."""
+        entry,_=self.tx.validate_stage(receipt,manifest_bytes)
+        source=entry["source"]
+        encoded=json.dumps(entry,sort_keys=True,separators=(",",":"))
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            stored,state=self._get(source)
+            require(stored==encoded, "INTENT_REBIND")
+            if state=="OBSERVED":
+                require(self.tx.observe_stage(entry), "INTENT_REMOTE_ROLLBACK")
+                observed=True
+            else:
+                previous=self.db.execute("SELECT epoch FROM attempt WHERE source=?",(source,)).fetchone()
+                require(previous is not None, "INTENT_LEGACY_HOLD")
+                observed=self.tx.fence_absent_stage(entry,prior_epoch=previous[0],
+                                                    expected_epoch=expected_epoch,new_writer=new_writer)
+                if observed:
+                    self.db.execute("UPDATE record SET state='OBSERVED' WHERE source=?",(source,))
+                else:
+                    self.db.execute("UPDATE attempt SET epoch=?, writer=? WHERE source=?",
+                                    (expected_epoch+1,new_writer,source))
+            self.db.commit()
+        except BaseException:
+            self.db.rollback()
+            raise
+        if observed:
+            return "OBSERVED_QA_ONLY"
+        self.tx.stage(epoch=expected_epoch+1,writer=new_writer,receipt=receipt,manifest_bytes=manifest_bytes)
         return self.recover(source)

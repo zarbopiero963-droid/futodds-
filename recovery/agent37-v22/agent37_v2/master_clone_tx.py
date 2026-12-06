@@ -144,14 +144,35 @@ class MasterCloneTransaction:
                 "TX_SOURCE_OUT_OF_ORDER")
         return entry, manifest
 
-    def observe_stage(self, entry):
-        """Read only: authenticate an exact append by its source and manifest identity."""
-        _, d = self._read()
+    @staticmethod
+    def _entry_is_present(d, entry):
         existing = next((e for e in d["pending_commits"] if e["source"] == entry["source"]), None)
         if existing is None:
             return False
         require(existing == entry, "TX_REPLAY_MISMATCH")
         return True
+
+    def observe_stage(self, entry):
+        """Read only: authenticate an exact append by its source and manifest identity."""
+        _, d = self._read()
+        return self._entry_is_present(d, entry)
+
+    def fence_absent_stage(self, entry, *, prior_epoch, expected_epoch, new_writer):
+        """Prove absence at a new fenced epoch, or observe the original append."""
+        require(type(prior_epoch) is int and type(expected_epoch) is int
+                and 0 < prior_epoch <= expected_epoch
+                and type(new_writer) is str and _RUN.fullmatch(new_writer),
+                "TX_WRITER_INVALID")
+        snap, d = self._read()
+        if self._entry_is_present(d, entry):
+            return True
+        require(d["epoch"] == expected_epoch and d["writer"] != new_writer, "TX_STALE_WRITER")
+        d["epoch"], d["writer"] = expected_epoch + 1, new_writer
+        self._cas.replace(snap, _json(d))
+        _, observed = self._read()
+        require((observed["epoch"], observed["writer"]) == (expected_epoch + 1, new_writer),
+                "TX_STALE_WRITER")
+        return self._entry_is_present(observed, entry)
 
     def _write_validated_stage(self, epoch, writer, entry, manifest):
         snap, d = self._read()
