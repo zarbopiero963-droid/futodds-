@@ -117,9 +117,11 @@ def main():
                 nonlocal completed,fatal
                 if self.headers.get("Host")!=host:
                     self.page(400,"Apri il link locale tramite SSH.");return
-                if self.path in ("/","/start"):
+                parsed=urlsplit(self.path)
+                if not parsed.netloc and parsed.path in ("/","/start"):
                     if completed==2:
                         self.page(200,"Consensi ricevuti. Torna in chat e scrivi autorizzato.");return
+                    print("START_READER" if completed==0 else "START_WRITER",flush=True)
                     self.page(303,"Apertura Google.",stages[completed]["url"]);return
                 if completed==2:
                     self.page(200,"Consensi ricevuti. Torna in chat e scrivi autorizzato.");return
@@ -128,6 +130,8 @@ def main():
                     code=(reader_callback(self.path,stage["state"]) if completed==0 else
                           parse_callback(self.path,stage["state"],targets))
                 except (ValueError,TypeError):
+                    if parsed.path==CALLBACK_PATH:
+                        print("CALLBACK_REFUSED_NO_GRANT",flush=True)
                     self.page(400,"Consenso o selezione non confermati. Torna al link /start.");return
                 try:
                     save_grant(files[completed],stage,scopes[completed],client,code,redirect)
