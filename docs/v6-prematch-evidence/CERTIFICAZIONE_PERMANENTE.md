@@ -64,3 +64,18 @@ blocchi motivati e unità chiuse. Obiettivi: 511/511 censiti, copertura
 applicabile 100%, zero regressioni, discrepanze irrisolte, false
 certificazioni o leakage accertato. I blocchi non fermano il lavoro
 indipendente già autorizzato.
+
+### Applicazione E04 (Linux)
+
+Il workflow permanente esamina il candidato Git esatto di ciascuna PR interna
+verso `main` e i commit su `main`, usando un ambiente Python nuovo e il lock
+delle versioni. Per i riferimenti registrati, l'attestazione include lo SHA del
+candidato e un'impronta di formula, sorgente, oracolo e dipendenze transitive.
+Un grafo ciclico, un riferimento inesistente o prove mancanti fanno fallire
+il gate. L'intero insieme di oracoli registrati viene rieseguito come misura
+conservativa, non solo il sottoinsieme il cui fingerprint cambia. Non si
+riconoscono PASS da un candidato precedente. Gli slot non registrati non
+acquisiscono alcuna attestazione da questo gate.
+
+L'esecuzione CI non configura da sola una regola di protezione di `main` e non
+qualifica FULL STRICT_DATA senza gli input autorizzati.

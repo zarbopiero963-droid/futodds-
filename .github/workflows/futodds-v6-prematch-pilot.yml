@@ -1,14 +1,14 @@
 name: FUTODDS V6 permanent mathematics
 on:
   push:
-    branches: ['dot/futodds-v6-prematch-pilot']
+    branches: ['main']
   pull_request:
     branches: ['main']
 permissions:
   contents: read
 jobs:
   audit:
-    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/futodds-v6-prematch-pilot')
+    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository)
     env:
       FUTODDS_CANDIDATE_SHA: ${{ github.sha }}
     name: Five-stage ledger and mathematics (${{ matrix.os }})
@@ -17,7 +17,7 @@ jobs:
       matrix:
         os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 18
+    timeout-minutes: 24
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -27,9 +27,18 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
-      - name: Install development dependencies
+      - name: Install and verify clean Linux runtime from lock
         id: install
-        run: python -m pip install .[dev]
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$FUTODDS_CANDIDATE_SHA"
+          runtime="$RUNNER_TEMP/futodds-v6-runtime"
+          python -m venv "$runtime"
+          "$runtime/bin/python" -m pip --isolated install --no-deps --only-binary=:all: -r requirements.lock
+          "$runtime/bin/python" -m pip --isolated install --no-deps --no-build-isolation .
+          "$runtime/bin/python" -m pip check
+          "$runtime/bin/python" -m scripts.futodds_training_dependency_lock
+          echo "$runtime/bin" >> "$GITHUB_PATH"
       - name: Verify the five-stage ledger
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
