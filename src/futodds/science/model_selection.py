@@ -197,6 +197,10 @@ def model_promotion_gate(loss_champion: ArrayLike, loss_challenger: ArrayLike, *
     """Deterministic promotion rule: promote iff n ≥ min_n, the challenger has
     significantly lower OOS loss (DM/HLN, α) and its ECE is not worse than the
     champion's by more than ``ece_tolerance``. Reasons are always returned."""
+    ece_champion = require_probability("ece_champion", ece_champion)
+    ece_challenger = require_probability("ece_challenger", ece_challenger)
+    ece_tolerance = require_probability("ece_tolerance", ece_tolerance)
+    min_n = require_int("min_n", min_n)
     cmp_ = champion_challenger_compare(loss_champion, loss_challenger, alpha=alpha)
     reasons = []
     if cmp_["n"] < min_n:
