@@ -10,12 +10,12 @@ jobs:
   audit:
     if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'dot/futodds-v6-prematch-pilot')
     env:
-      FUTODDS_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      FUTODDS_CANDIDATE_SHA: ${{ github.sha }}
     name: Five-stage ledger and mathematics (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 18
     steps:

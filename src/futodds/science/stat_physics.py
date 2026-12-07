@@ -56,12 +56,18 @@ def linear_system_stability(A: ArrayLike, *, discrete: bool = True) -> dict[str,
 # --------------------------------------------------------------------------- SP03
 def bocpd_poisson(counts: ArrayLike, *, hazard: float = 1 / 50, a0: float = 1.0, b0: float = 1.0) -> dict[str, Any]:
     """Bayesian online change-point detection (Adams & MacKay 2007) with a
-    Poisson–Gamma conjugate model: run-length posterior P(r_t | x_1:t)."""
+    Poisson–Gamma conjugate model: run-length posterior P(r_t | x_1:t).
+
+    With constant hazard, the run-length-zero entry equals the hazard after
+    normalization; use the full posterior or MAP for a data-dependent signal.
+    """
     x = as_vector(counts)
     if np.any(x < 0) or np.any(x != np.round(x)):
         raise ScienceBatch3Error("counts must be non-negative integers")
     if not (0 < hazard < 1):
         raise ScienceBatch3Error("hazard must lie in (0,1)")
+    a0 = require_positive("a0", a0)
+    b0 = require_positive("b0", b0)
     T = x.size
     R = np.zeros((T + 1, T + 1)); R[0, 0] = 1.0
     a, b = np.array([a0]), np.array([b0])
@@ -74,7 +80,10 @@ def bocpd_poisson(counts: ArrayLike, *, hazard: float = 1 / 50, a0: float = 1.0,
         cp = float(np.sum(R[t, : t + 1] * pred * hazard))
         R[t + 1, 1 : t + 2] = growth
         R[t + 1, 0] = cp
-        R[t + 1] /= R[t + 1].sum()
+        normalizer = float(R[t + 1].sum())
+        if not math.isfinite(normalizer) or normalizer <= 0.0:
+            raise ScienceBatch3Error("no finite positive run-length posterior mass")
+        R[t + 1] /= normalizer
         a = np.r_[a0, a + x[t]]
         b = np.r_[b0, b + 1]
     return {"run_length_posterior": R, "map_run_length": R.argmax(axis=1), "p_changepoint": R[1:, 0]}

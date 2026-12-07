@@ -11,6 +11,16 @@ I conteggi di `mathematics_verified` nella tracciabilità e di
 `VERIFIED_INDEPENDENT` nel prospetto Batch 3 misurano criteri diversi;
 non sono stati sostituiti l'uno all'altro. L'operatività LIVE resta rinviata.
 
+## Riconciliazione E01 → E02
+
+La colonna `e01_reference` collega 23 riscontri sintetici distinti al
+[manifest E01](../science/verification/E01_SYNTHETIC_EVIDENCE.json). È
+separata da `math_evidence`: i 144 riscontri concordanti restano invariati;
+gli 89 da corroborare e i 33 non eseguiti restano nella roadmap. La
+rigenerazione fallisce se gli identificativi non coincidono con il catalogo
+o se la sola evidenza E01 viene promossa a verifica matematica. Non sommare
+i 23 al totale certificato.
+
 ## Pilot: 1X2, Serie A, senza attendere i Parquet residui
 
 Usato il candidato PL-10 ricostruito dal CSV verificato, con manifest di
@@ -100,3 +110,95 @@ cutoff. Il nuovo runner `scripts/run_prematch_csv_expansion.py` accetta
 privati con SHA-256. Usa `--private-records` soltanto in una directory QA
 protetta fuori repository. Niente promozione dei livelli predittivo e
 operativo o modifica del catalogo ufficiale.
+
+## Confronti abbinati fra modelli e motori
+
+[Tabella dei confronti abbinati](CSV_PAIRED_HOLDOUT.json). Per ogni mercato,
+la nuova tabella interseca il campione finale dei sei modelli e, quando
+addestrabili, della selezione mensile e dell'ensemble. Nessun candidato
+può beneficiare di un insieme di incontri diverso. Le metriche delle
+due tabelle storiche restano disponibili e possono avere denominatori
+diversi: non confrontare direttamente i loro ranghi con la tabella unificata.
+
+I delta sono la perdita del candidato meno quella della baseline empirica:
+un delta negativo è favorevole. Si ricampionano, con lo stesso seed e gli
+stessi blocchi UTC per entrambi, le differenze osservate sugli stessi
+incontri. Gli intervalli al 95% sono descrittivi e non corretti per confronti
+multipli. Meno di 50 incontri o meno di otto giornate condivise non produce
+una stima comparativa. Una probabilità parziale, non finita o non
+normalizzata viene respinta, non trasformata in una previsione utilizzabile.
+
+Sono tracciati il confronto dei modelli (RM-PR-20) e la validazione fuori
+campione del motore (RM-PR-39), senza chiudere quelle unità né promuovere
+i componenti individuali. L'export privato opzionale contiene anche
+probabilità dei motori, cutoff e giornata UTC; il JSON pubblicato contiene
+solo aggregati, senza identificativi delle partite. La disponibilità degli
+esiti resta stimata; nessun confronto Futodds finché non è verificato il cutoff
+del fornitore e nessuna validazione operativa.
+
+Riproduzione: aggiungere `--paired-report percorso.json` al comando
+dell'estensione Serie A/Serie B. La prova privata controlla 170 incontri
+unici, 850 coppie incontro/mercato senza duplicati e lo stesso cutoff per
+tutti i mercati di ciascun incontro. Ricalcolati separatamente con
+aritmetica Python i 140 delta puntuali Log Loss e Brier. Due esecuzioni
+degli stessi input producono lo stesso report aggregato.
+
+Esempio descrittivo: nell'1X2 di Serie A l'ensemble risulta a −0,1255
+Log Loss rispetto alla baseline (intervallo appaiato −0,2225 a −0,0268,
+81 incontri). In Serie B il delta è −0,0287 (−0,0874 a +0,0239, 89
+incontri): l'intervallo include zero. Non è selezione del modello per la
+produzione. Il benchmark non amplia la copertura dei campionati in questo
+lotto.
+
+## Champion/Challenger fuori campione
+
+Il modulo `futodds.engines.champion_challenger` valuta **una coppia
+preregistrata** per campionato e mercato, senza cambiare modelli operativi.
+Il pilot Serie A/B e l'espansione già letta Championship/MLS non costituiscono
+una nuova finestra di conferma. Nessun candidato reale è stato promosso.
+
+1. Congelare prima degli esiti: artefatti, regola di ammissibilità, ordine delle
+   classi, finestra, cutoff di selezione e ultima data già esaminata, famiglia
+   dei confronti e soglie. Il fingerprint del protocollo deve essere quello
+   attestato fuori dal valutatore. Anche l'elenco completo degli incontri
+   attesi e la provenienza dei timestamp devono essere attestati a parte.
+2. Una riga rappresenta due previsioni con lo stesso incontro, mercato,
+   esito e cutoff. Il codice respinge duplicati, modelli difformi, input
+   disponibili dopo il cutoff, risultati mancanti e cohort incompleto.
+   Il runner è per artefatti fissi: un futuro adapter walk-forward dovrà
+   attestare i singoli fit per fold, non sostituire i digest di nascosto.
+3. Primaria: Log Loss appaiata. Controlli: Brier multiclass sommato, ECE
+   macro a dieci bin, tre finestre temporali e accuratezza descrittiva.
+   L'intervallo usa ricampionamento appaiato di blocchi settimana UTC e
+   soglia a una coda corretta per tre metriche e numero di confronti
+   dichiarati. Le soglie conservative qui sono un protocollo pilota,
+   non un ottimo appreso dai dati. L'uso di differenze appaiate è
+   coerente con [Diebold e Mariano](https://www.nber.org/system/files/working_papers/t0169/t0169.pdf);
+   questa implementazione **non** esegue il loro test.
+4. Si verifica la proiezione della stessa distribuzione score congiunta
+   per 1X2, O/U 2,5, Goal/No Goal e Correct Score con `OTHER`. Nessuna
+   rinormalizzazione di massa mancante. Per combinare modelli per mercato
+   occorre anche la verifica `coherent_bundle` sul candidato completo.
+   Mercati del primo tempo e distribuzioni con code non rappresentate
+   richiedono un adapter distinto: nessun PASS per analogia.
+5. Il gate restituisce `KEEP_CHAMPION`, `INCONCLUSIVE` o
+   `REVIEW_CHALLENGER`. Anche l'ultimo è un'indicazione di revisione,
+   non un'autorizzazione o una promozione operativa. Niente confronto
+   Futodds finché non c'è prova di pari partita, mercato e cutoff.
+
+Collega RM-PR-20/39 e i controlli di convergenza di Roadmap V6 come
+evidenza software; non chiude unità né promuove i 511 componenti.
+I test sono sintetici con perdite calcolabili indipendentemente.
+
+### Riconciliazione delle etichette matematiche
+
+La CI pubblica `V6_MATH_EVIDENCE_CROSSWALK.csv` (511 ID) e il riepilogo
+JSON con SHA del checkout e delle tre tabelle di origine. Nel confronto
+iniziale sullo SHA `95664b5dcafb2648e0e02ce87bccafa7d896c0d5`, il
+registro scientifico riporta 266 etichette `VERIFIED_INDEPENDENT` e la
+matrice operativa ne riporta 144. L'incrocio trova 144 concordanze, 89
+dichiarazioni storiche con un metodo registrato da riesaminare e 33 con
+riferimento ancora indicato come non eseguito. Restano 201 specifiche
+documentate e 44 slot irrisolti. I riferimenti ai file sono piste di
+verifica, non risultati di esecuzione. Nessuna certificazione viene
+promossa dal confronto; i dati reali, il training e l'OOS restano distinti.

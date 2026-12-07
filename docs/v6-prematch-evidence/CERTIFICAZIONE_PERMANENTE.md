@@ -1,5 +1,7 @@
 # FUTODDS V6 · Mandato matematico e certificazione continua
 
+**Ambiente di rilascio V6 (decisione del 7 dicembre 2026): Linux**, su cloud o VPS. Windows è fuori dal perimetro di qualifica e non blocca merge, certificazione o release. Restano obbligatori su Linux FAST, HARD, REGRESSION, REAL DATA/FULL STRICT_DATA, integrazione e revisione indipendente, secondo applicabilità. La decisione riguarda V6 e Training Center, non lo scompattatore Parquet, MASTER o altri progetti.
+
 [Issue #35](https://github.com/zarbopiero963-droid/futodds-/issues/35).
 Integra, senza sostituire, i piani A/B e i cinque livelli della Roadmap V6.
 PRE-MATCH prima, LIVE dopo. Nessuna modifica a MASTER, PR #16 o VPS
@@ -43,7 +45,7 @@ né divulgazione di formule di terzi.
   conservativamente tutti gli oracoli registrati per qualsiasi modifica.
   Storico versionato; modifiche intenzionali richiedono motivazione
   scientifica, versione nuova e revisione indipendente.
-- Test Linux e Windows, CI sul candidato al merge, suite obbligatorie
+- Test Linux, CI sul candidato al merge, suite obbligatorie
   bloccanti. Un workflow non equivale a protezione del ramo: il required
   check va configurato e verificato separatamente, senza bypass.
   Non dichiarare attiva la protezione se non osservata.

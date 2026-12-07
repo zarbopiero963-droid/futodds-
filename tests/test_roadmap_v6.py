@@ -60,11 +60,11 @@ POLICY_UNRESOLVED = {
 
 
 def _load_matrix():
-    return json.loads((DOCS / "PR_MATRIX.json").read_text())
+    return json.loads((DOCS / "PR_MATRIX.json").read_text(encoding="utf-8"))
 
 
 def _load_graph():
-    return json.loads((DOCS / "DEPENDENCY_GRAPH.json").read_text())
+    return json.loads((DOCS / "DEPENDENCY_GRAPH.json").read_text(encoding="utf-8"))
 
 
 def _load_trace():
@@ -73,7 +73,7 @@ def _load_trace():
 
 
 def _load_catalog():
-    return json.loads(CATALOG.read_text())
+    return json.loads(CATALOG.read_text(encoding="utf-8"))
 
 
 def test_pr_matrix_has_fifty_prs_and_mandatory_fields():
@@ -263,16 +263,16 @@ def test_authorization_and_handover_docs_exist():
         "Makefile",
     ]:
         assert (ROOT / rel).is_file(), rel
-    agents = (ROOT / "AGENTS.md").read_text()
-    roadmap = (ROOT / "docs/ROADMAP_PREMATCH_V6.md").read_text()
-    handover = (ROOT / "docs/AGENT_HANDOVER.md").read_text()
+    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+    roadmap = (ROOT / "docs/ROADMAP_PREMATCH_V6.md").read_text(encoding="utf-8")
+    handover = (ROOT / "docs/AGENT_HANDOVER.md").read_text(encoding="utf-8")
     for text, label in [(agents, "AGENTS.md"), (roadmap, "ROADMAP"), (handover, "HANDOVER")]:
         assert "autorizzazione" in text.lower() or "authorization" in text.lower(), label
         assert "VPS" in text, label
         assert "PRE-MATCH" in text, label
         assert "MASTER" in text, label
     # Token workflow scope note lives in testing/roadmap, not in secrets.
-    testing = (ROOT / "docs/TESTING.md").read_text()
+    testing = (ROOT / "docs/TESTING.md").read_text(encoding="utf-8")
     assert "workflow" in testing.lower()
     assert "gist" in testing and "read:org" in testing and "repo" in testing
     ci_dir = ROOT / "docs/ci-workflows"
@@ -285,6 +285,7 @@ def test_authorization_and_handover_docs_exist():
     workflow_dir = ROOT / ".github/workflows"
     if workflow_dir.exists():
         contents = {entry.name for entry in workflow_dir.iterdir()}
-        assert contents == {"futodds-v6-prematch-pilot.yml"}
-        workflow = workflow_dir / "futodds-v6-prematch-pilot.yml"
-        assert workflow.is_file() and not workflow.is_symlink()
+        assert contents == {"futodds-v6-prematch-pilot.yml", "futodds-v6-e01-oracles.yml"}
+        for name in contents:
+            workflow = workflow_dir / name
+            assert workflow.is_file() and not workflow.is_symlink()
