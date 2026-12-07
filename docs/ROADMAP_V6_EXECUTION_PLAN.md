@@ -41,6 +41,8 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 
 ## Schede esecutive
 
+Le tre sezioni operative **Integrare**, **Testare** e **Certificare** esplicitano rispettivamente implementazione e collegamento, collaudi ed evidenze verificabili. Sono obiettivi, non PASS già conseguiti; restano validi tutti i gate, prerequisiti e limiti originali. Implementato non significa testato, testato non significa certificato, e certificato matematicamente non significa validato dal punto di vista predittivo.
+
 ### V6-E01
 
 **Oracoli Batch 3** · [#30](https://github.com/zarbopiero963-droid/futodds-/pull/30)
@@ -52,6 +54,27 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Prerequisiti:** —. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
 - **Test obbligatori:** FAST/HARD/REGRESSION, oracle separato, validità numerica e test dei mutanti applicabili.
 - **Accettazione ed evidenze di merge:** Verbale per tutti i 23 ID (fonte, test, esito e SHA Linux); nessuna promozione da sola etichetta.
+
+#### Integrare
+
+- 23 oracoli matematici indipendenti.
+- Correzioni delle formule e dei difetti individuati.
+- Collegamento al registro scientifico dei 511 componenti.
+
+#### Testare
+
+- FAST, HARD e REGRESSION.
+- Precisione numerica.
+- Mutazione intenzionale delle formule.
+- Confronto con riferimenti matematici indipendenti.
+
+#### Certificare
+
+- Correttezza matematica dei singoli componenti esaminati.
+- Assenza di doppio conteggio delle certificazioni.
+- Riproducibilità delle evidenze.
+
+**Nota operativa:** PR #30 integrata.
 
 ### V6-E02
 
@@ -65,6 +88,29 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Test obbligatori:** Linux, FAST/HARD/REGRESSION, rigenerazione byte-identica, anti-leakage.
 - **Accettazione ed evidenze di merge:** Run sullo SHA esatto e manifest del pilot. Matrice coerente; nessun PASS OOS generale.
 
+#### Integrare
+
+- Matrice scientifica dei 511 componenti.
+- Laboratorio PRE-MATCH.
+- Dataset CSV e benchmark.
+- Separazione tra evidenze matematiche, dati reali e validazione predittiva.
+
+#### Testare
+
+- Riproduzione dei pronostici storici.
+- Assenza di contaminazione da risultati futuri.
+- Rigenerazione identica degli artefatti.
+- FAST, HARD e REGRESSION.
+
+#### Certificare
+
+- Tracciabilità dei 511 componenti.
+- Riproducibilità dei pilot.
+- Coerenza della matrice scientifica.
+- Rispetto del cutoff temporale nel perimetro collaudato.
+
+**Nota operativa:** PR #36 integrata.
+
 ### V6-E03
 
 **Training Center: qualificazione CPU e interfaccia unica** · [#38](https://github.com/zarbopiero963-droid/futodds-/pull/38)
@@ -76,6 +122,31 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Prerequisiti:** 02. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
 - **Test obbligatori:** Fit su CSV verificati, checkpoint interrotto e ripreso, Linux, policy zero-spesa.
 - **Accettazione ed evidenze di merge:** SHA dati/config/modello e metriche; output riprodotto e budget invariato.
+
+#### Integrare
+
+- Motore di addestramento CPU.
+- Interfaccia unica del Training Center.
+- Checkpoint portabili.
+- Salvataggio dei modelli e delle configurazioni.
+- Predisposizione dei backend esterni.
+
+#### Testare
+
+- Addestramento su partite reali.
+- Interruzione e ripristino.
+- Ripresa senza riaddestramento.
+- Trasferimento dei checkpoint.
+- Rifiuto dei checkpoint alterati.
+
+#### Certificare
+
+- Funzionamento del Training Center CPU.
+- Riproducibilità dei risultati.
+- Integrità dei checkpoint.
+- Assenza di attivazioni a pagamento non autorizzate.
+
+**Nota operativa:** PR #38 integrata.
 
 ### V6-E04
 
@@ -89,6 +160,30 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Test obbligatori:** Install da zero e FAST/HARD/REGRESSION su Linux (Windows non richiesto), modifica formula e del suo dipendente.
 - **Accettazione ed evidenze di merge:** Workflow exact-SHA e prova che una regressione blocchi la promozione; nessuna modifica alle protezioni main senza gate.
 
+#### Integrare
+
+- Runtime Linux indipendente.
+- Dipendenze software bloccate.
+- GitHub Actions permanente.
+- Registro delle impronte SHA-256.
+- Invalidazione automatica delle certificazioni quando cambia il codice.
+
+#### Testare
+
+- Installazione da zero.
+- FAST, HARD e REGRESSION.
+- Modifica intenzionale delle formule.
+- Invalidazione delle certificazioni dei componenti dipendenti.
+
+#### Certificare
+
+- Riproducibilità dell'ambiente Linux.
+- Esecuzione permanente degli oracoli registrati.
+- Integrità delle attestazioni.
+- Blocco obbligatorio delle integrazioni non conformi.
+
+**Nota operativa:** PR #39 integrata. Residuo noto: la protezione obbligatoria del merge su GitHub non risultava ancora attivata nell'ultima verifica.
+
 ### V6-E05
 
 **Drive, checkpoint e raccordo LOSSLESS**
@@ -100,6 +195,33 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Prerequisiti:** 04; #31 per input ufficiali. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
 - **Test obbligatori:** SHA-256, crash/restart, concorrenti, continuità, FULL STRICT_DATA sui dati ammessi.
 - **Accettazione ed evidenze di merge:** Manifest MASTER verificabile e prova reale di ripristino; senza #31 completata RM-PR-07 rimane aperta.
+
+#### Integrare
+
+- Accesso al Data Warehouse.
+- Collegamento agli archivi MASTER certificati.
+- Checkpoint persistenti.
+- Meccanismi di backup e ripristino.
+- Controlli di scrittura esclusiva.
+
+#### Testare
+
+- Upload e rilettura.
+- Confronto SHA-256.
+- Interruzioni improvvise.
+- Ripartenza automatica.
+- Concorrenza tra processi.
+- FULL STRICT_DATA.
+
+#### Certificare
+
+- Integrità dei dati.
+- Assenza di perdite informative.
+- Assenza di duplicazioni e sovrascritture concorrenti.
+- Ripristino effettivo.
+- Compatibilità con l'archivio LOSSLESS.
+
+**Nota operativa:** La certificazione dell'intero archivio rimane subordinata al completamento della Issue #31, senza modificare il worker operativo.
 
 ### V6-E06
 
@@ -113,6 +235,32 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Test obbligatori:** Contratti, rate limit/budget, idempotenza, integrità, HARD REAL DATA su sorgenti autorizzate.
 - **Accettazione ed evidenze di merge:** Inventario gap con esiti e manifest SHA; endpoint e accessi non dimostrati rimangono bloccati.
 
+#### Integrare
+
+- Client API FUTODDS.
+- Dizionario completo dei dati.
+- Storico CSV PRE-MATCH.
+- Collegamento ai dati Parquet certificati.
+- Registro dei dati mancanti.
+- Recupero incrementale.
+
+#### Testare
+
+- Contratti API.
+- Limiti delle richieste.
+- Gestione degli errori.
+- Idempotenza.
+- Compatibilità CSV, Parquet e API.
+- HARD REAL DATA.
+
+#### Certificare
+
+- Provenienza dei dati.
+- Integrità delle fonti.
+- Copertura storica effettiva.
+- Corrispondenza tra le diverse sorgenti.
+- Gestione verificabile dei dati mancanti.
+
 ### V6-E07
 
 **Specifiche originali e 44 implementazioni mancanti**
@@ -124,6 +272,30 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Prerequisiti:** 01,02; ricerca documentata per i 44. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
 - **Test obbligatori:** Join 511/511, unit/HARD, oracoli e riferimenti per implementazione, controlli delle fonti.
 - **Accettazione ed evidenze di merge:** Schede versionate con ORIGINAL_RECOVERED oppure REPLACEMENT_APPROVED, log delle fonti, formula e oracolo indipendente per ID. Nessuna attribuzione al fornitore per i sostituti.
+
+#### Integrare
+
+- Recupero delle definizioni originali.
+- Implementazione delle formule mancanti.
+- Sostituzione scientifica autorizzata delle formule irrecuperabili.
+- Aggiornamento del catalogo dei 511 componenti.
+
+#### Testare
+
+- Test unitari per ciascun calcolo.
+- HARD matematici.
+- Oracoli indipendenti.
+- Controllo dei duplicati.
+- Verifica delle fonti.
+
+#### Certificare
+
+- Implementazione completa 511/511.
+- Identità e provenienza di ogni componente.
+- Correttezza delle formule implementate.
+- Distinzione tra originali recuperati e sostituzioni autorizzate.
+
+**Nota operativa:** Censimento di riferimento: 23 calendario/giocatori/arbitri, 18 matematica delle quote, 3 ensemble/Monte Carlo/copule; totale 44.
 
 ### V6-E08
 
@@ -137,6 +309,31 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Test obbligatori:** FAST/HARD/PROPERTY/REGRESSION/MUTATION, stress, HARD REAL DATA applicabile.
 - **Accettazione ed evidenze di merge:** Esito indipendente per ID, precisione/tolleranze e SHA; nessuna promozione massiva.
 
+#### Integrare
+
+- Riferimenti matematici indipendenti.
+- Test permanenti per ogni componente applicabile.
+- Registro delle tolleranze numeriche.
+- Riconciliazione delle 122 evidenze storiche residue.
+
+#### Testare
+
+- FAST.
+- HARD.
+- PROPERTY.
+- REGRESSION.
+- MUTATION.
+- Stress numerico.
+- HARD REAL DATA applicabile.
+
+#### Certificare
+
+- Correttezza delle formule.
+- Precisione numerica.
+- Stabilità e convergenza.
+- Comportamento nei casi estremi.
+- Evidenza indipendente per ciascun ID.
+
 ### V6-E09
 
 **97 indicatori: integrazione e dati reali**
@@ -148,6 +345,31 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Prerequisiti:** 06,08. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
 - **Test obbligatori:** HARD, oracoli, fixture estreme, HARD REAL DATA e integrazione per slot.
 - **Accettazione ed evidenze di merge:** Traccia formula-input-output, disponibilità temporale e copertura singola; LIVE non attivato.
+
+#### Integrare
+
+- Formule dei 97 indicatori.
+- Collegamento dei 67 indicatori PRE-MATCH al motore.
+- Feature storiche utilizzabili prima della partita.
+- Contratti input/output.
+- Gestione dei dati insufficienti.
+
+#### Testare
+
+- Correttezza matematica.
+- Valori estremi.
+- Dati reali.
+- Integrazione individuale.
+- Disponibilità temporale delle informazioni.
+
+#### Certificare
+
+- Tracciabilità dei 97 indicatori.
+- Funzionamento operativo dei 67 PRE-MATCH applicabili.
+- Assenza di contaminazione temporale.
+- Separazione dei 30 indicatori LIVE, differiti alla fase successiva.
+
+**Nota operativa:** 97 indicatori: 67 PRE-MATCH, 30 LIVE differiti.
 
 ### V6-E10
 
@@ -161,6 +383,34 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Test obbligatori:** Oracoli, proiezioni PMF e code, monotonicità, contract test e replay reale.
 - **Accettazione ed evidenze di merge:** Distribuzioni congiunte/marginali riconciliate senza normalizzazioni che occultano errori.
 
+#### Integrare
+
+- 1X2.
+- Doppia chance.
+- Draw No Bet.
+- Handicap.
+- Gol squadra.
+- Over/Under.
+- Goal/No Goal.
+- Risultato esatto HT e FT.
+- Distribuzioni congiunte dei risultati.
+
+#### Testare
+
+- Oracoli matematici.
+- Distribuzioni di probabilità.
+- Coerenza tra mercati.
+- Monotonicità.
+- Replay delle partite reali.
+- Casi estremi delle distribuzioni.
+
+#### Certificare
+
+- Coerenza matematica delle probabilità.
+- Riconciliazione tra distribuzioni congiunte e marginali.
+- Correttezza delle proiezioni.
+- Funzionamento dei motori sui dati ammessi.
+
 ### V6-E11
 
 **Timing, primo gol, corner e cartellini**
@@ -172,6 +422,29 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Prerequisiti:** 06,08,09. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
 - **Test obbligatori:** Oracoli, censura/edge cases, HARD REAL DATA e walk-forward PIT.
 - **Accettazione ed evidenze di merge:** Matrice campionato/mercato con feed attestato, metrica e limiti espliciti.
+
+#### Integrare
+
+- Distribuzione temporale dei gol.
+- Probabilità del primo gol.
+- Motori corner.
+- Motori cartellini.
+- Distribuzioni specifiche per campionato e mercato.
+
+#### Testare
+
+- Oracoli matematici.
+- Casi senza eventi.
+- Casi estremi.
+- HARD REAL DATA.
+- Walk-forward temporale.
+
+#### Certificare
+
+- Correttezza delle distribuzioni.
+- Compatibilità con i feed disponibili.
+- Copertura per campionato e mercato.
+- Limiti delle previsioni.
 
 ### V6-E12
 
@@ -185,6 +458,29 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Test obbligatori:** Anti-leakage (future perturbation), invarianti identità, HARD REAL DATA e ripetibilità.
 - **Accettazione ed evidenze di merge:** Dataset manifest con disponibilità per feature e nessun dato post-cutoff.
 
+#### Integrare
+
+- Profili statistici delle squadre.
+- Profili dei campionati.
+- Feature storiche incrementali.
+- Snapshot PRE-MATCH.
+- Disponibilità temporale Point-in-Time (PIT).
+
+#### Testare
+
+- Aggiornamento dei profili.
+- Modifica intenzionale dei risultati futuri.
+- Identità delle squadre.
+- Riproducibilità.
+- HARD REAL DATA.
+
+#### Certificare
+
+- Integrità dei profili.
+- Provenienza delle feature.
+- Assenza di dati successivi al cutoff.
+- Riproducibilità dello stato precedente a ogni partita.
+
 ### V6-E13
 
 **Training per campionato e checkpoint su Drive**
@@ -196,6 +492,29 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Prerequisiti:** 03,12. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
 - **Test obbligatori:** Fit/restore tra due ambienti, digest modello, parità CPU/Colab se accessibile e test guardia provisioning.
 - **Accettazione ed evidenze di merge:** Manifest dati/modelli/config, read-back Drive, metriche a parità di split e nessuna spesa.
+
+#### Integrare
+
+- Addestramento specializzato per campionato.
+- Salvataggio dei modelli su Google Drive.
+- Checkpoint di addestramento.
+- Configurazioni riproducibili.
+- Google Colab, dove disponibile.
+
+#### Testare
+
+- Training su dati reali.
+- Ripristino tra ambienti differenti.
+- Integrità dei modelli.
+- Confronto CPU e Colab.
+- Ripresa senza riaddestramento.
+
+#### Certificare
+
+- Riproducibilità del training.
+- Integrità dei modelli salvati.
+- Persistenza autentica su Drive.
+- Equivalenza dei risultati a parità di configurazione e dataset.
 
 ### V6-E14
 
@@ -209,6 +528,33 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Test obbligatori:** FAST/HARD/REGRESSION offline; idempotenza, timeout, costo, lifecycle e prove autentiche solo se gratuite/autorizzate.
 - **Accettazione ed evidenze di merge:** Esiti separati per CPU, Colab, Vast.ai e RunPod; nessuna attivazione a pagamento.
 
+#### Integrare
+
+- Adattatori CPU, Google Colab, Vast.ai e RunPod.
+- Preventivi dei costi.
+- Gestione delle risorse.
+- Trasferimento dei checkpoint.
+- Arresto e rilascio delle risorse.
+- Controllo centralizzato.
+
+#### Testare
+
+- Compatibilità dei backend.
+- Timeout.
+- Idempotenza.
+- Ripristino.
+- Limiti di spesa.
+- Equivalenza degli addestramenti.
+
+#### Certificare
+
+- Portabilità del Training Center.
+- Compatibilità effettiva di ogni backend collaudato.
+- Assenza di attivazioni non autorizzate.
+- Equivalenza dei risultati entro le tolleranze previste.
+
+**Nota operativa:** Architettura prevista: unica interfaccia CPU/Colab/Vast.ai/RunPod. I backend a pagamento non possono essere dichiarati operativamente certificati sulla sola base di test offline.
+
 ### V6-E15
 
 **Ensemble, walk-forward e calibrazione**
@@ -220,6 +566,31 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Prerequisiti:** 10,11,12,13. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
 - **Test obbligatori:** Confronti paired, leakage, Brier/Log Loss/ECE, intervalli a blocchi, mutanti e stabilità.
 - **Accettazione ed evidenze di merge:** Protocollo preregistrato, manifest e artefatti; il campione esplorativo non decide promozioni.
+
+#### Integrare
+
+- Ensemble dei modelli probabilistici.
+- Walk-forward.
+- Calibratori delle probabilità.
+- Sistema Champion/Challenger.
+- Separazione training, calibrazione e holdout.
+
+#### Testare
+
+- Log Loss.
+- Brier Score.
+- ECE.
+- Stabilità delle previsioni.
+- Confronti tra modelli.
+- Intervalli statistici.
+- Assenza di leakage.
+
+#### Certificare
+
+- Qualità della calibrazione.
+- Riproducibilità del backtest.
+- Stabilità statistica.
+- Criteri oggettivi di selezione dei modelli.
 
 ### V6-E16
 
@@ -233,6 +604,31 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Test obbligatori:** Metriche paired, bootstrap temporale, robustezza, calibrazione e qualità per mercato.
 - **Accettazione ed evidenze di merge:** Esiti positivi e negativi, prove point-in-time; niente superiorità senza evidenza statistica.
 
+#### Integrare
+
+- Baseline scientifiche.
+- Benchmark per campionato.
+- Benchmark per mercato.
+- Holdout indipendenti.
+- Ranking dei modelli.
+
+#### Testare
+
+- Previsioni Out-of-Sample.
+- Confronti a parità di partita e cutoff.
+- Bootstrap temporale.
+- Robustezza.
+- Qualità della calibrazione.
+
+#### Certificare
+
+- Prestazioni predittive effettivamente misurate.
+- Validità temporale.
+- Generalizzazione nei campionati collaudati.
+- Limiti statistici dei modelli.
+
+**Nota operativa:** Il confronto con i pronostici del fornitore FUTODDS rimane facoltativo.
+
 ### V6-E17
 
 **Generatore PRE-MATCH, backend e MCP sola lettura**
@@ -244,6 +640,35 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Prerequisiti:** 10,11,12,15. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
 - **Test obbligatori:** E2E su dati ammessi, schema/negative test MCP, timeout, storage, replay e separazione PRE/LIVE.
 - **Accettazione ed evidenze di merge:** Traccia per partita, versione del modello, evidenza di non mutazione e dataset SHA.
+
+#### Integrare
+
+- Pipeline completa di generazione pronostici.
+- Calcoli e indicatori applicabili.
+- Motori probabilistici.
+- Persistenza delle previsioni.
+- Backend.
+- API interne.
+- Server MCP in sola lettura.
+
+#### Testare
+
+- Intero ciclo end-to-end.
+- Contratti MCP.
+- Schemi input/output.
+- Errori e timeout.
+- Replay storico.
+- Separazione PRE-MATCH e LIVE.
+
+#### Certificare
+
+- Generazione completa del pronostico.
+- Tracciabilità per partita.
+- Versione del modello utilizzato.
+- Integrità dei risultati.
+- Funzionamento del server MCP nel perimetro collaudato.
+
+**Nota operativa:** Flusso: acquisizione dati → calcoli e indicatori → feature PRE-MATCH → motori probabilistici → ensemble e calibrazione → pronostico finale → backend e MCP.
 
 ### V6-E18
 
@@ -257,6 +682,31 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Test obbligatori:** UI e API integration, accesso autorizzato, snapshot reali, regressione Linux.
 - **Accettazione ed evidenze di merge:** Casi verificabili dalla fonte alla schermata; output privato, niente diffusione di dati proprietari.
 
+#### Integrare
+
+- Dashboard del programma.
+- Consultazione delle partite.
+- Consultazione delle squadre.
+- Consultazione dei campionati.
+- Storico dei pronostici.
+- Metriche e provenienza dei risultati.
+
+#### Testare
+
+- Interfaccia utente.
+- Collegamento frontend/backend.
+- API.
+- Accessi autorizzati.
+- Visualizzazione dei dati reali.
+- Regressione Linux.
+
+#### Certificare
+
+- Corrispondenza tra dati sorgente e schermate.
+- Correttezza delle informazioni visualizzate.
+- Funzionamento della consultazione.
+- Protezione dei dati proprietari.
+
 ### V6-E19
 
 **Automazione PRE-MATCH H24 e riaddestramento**
@@ -268,6 +718,34 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Prerequisiti:** 06,13,14,16,17. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
 - **Test obbligatori:** Recovery, SIGTERM/SIGKILL, checkpoint, lock, backfill, previsioni emesse prima dell’evento.
 - **Accettazione ed evidenze di merge:** Ciclo automatico verificato con log/SHA e allarmi; nessuna interferenza col worker Parquet.
+
+#### Integrare
+
+- Acquisizione automatica dei dati.
+- Aggiornamento delle feature.
+- Generazione automatica delle previsioni.
+- Valutazione dei risultati.
+- Monitoraggio.
+- Riaddestramento.
+- Promozione controllata dei modelli.
+
+#### Testare
+
+- Funzionamento continuativo.
+- Interruzioni SIGTERM e SIGKILL.
+- Recovery.
+- Checkpoint.
+- Lock.
+- Recupero delle elaborazioni arretrate.
+- Emissione delle previsioni prima degli eventi.
+
+#### Certificare
+
+- Ciclo automatico completo.
+- Continuità operativa dimostrata.
+- Ripartenza senza perdite.
+- Assenza di duplicazioni.
+- Indipendenza dal worker Parquet.
 
 ### V6-E20
 
@@ -281,6 +759,35 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Test obbligatori:** Linux FAST/HARD/REGRESSION, REAL DATA/FULL STRICT_DATA, integrazione, E2E e revisione indipendente.
 - **Accettazione ed evidenze di merge:** SHA esatto, dataset, report indipendente e artefatti verificati. Congelare il candidato tecnico, senza pubblicare la release prima di E21.
 
+#### Integrare
+
+- Tutti i moduli applicabili.
+- Pacchetto di installazione Linux.
+- Configurazioni cloud e VPS.
+- Backup e recovery.
+- Hardening.
+- Candidato tecnico alla release.
+
+#### Testare
+
+- FAST completo.
+- HARD completo.
+- REGRESSION completa.
+- REAL DATA.
+- FULL STRICT_DATA.
+- Integrazione.
+- End-to-end.
+- Installazione e ripristino.
+
+#### Certificare
+
+- Completezza del candidato tecnico.
+- Tutte le unità operative applicabili.
+- Evidenze scientifiche individuali.
+- Funzionamento del programma integrato.
+- Revisione indipendente.
+- SHA-256 del candidato definitivo.
+
 ### V6-E21
 
 **Riconciliazione finale del README e manuale scientifico**
@@ -291,3 +798,56 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Prerequisiti:** E20 e tutte le PR funzionali; nuovo SHA finale da collaudare.
 - **Test obbligatori:** CI Linux permanente, corrispondenza 511/511 e conteggi, link/simboli/test effettivi, negative test per dati mancanti, evidenze incoerenti e contenuti riservati.
 - **Accettazione ed evidenze di merge:** riconciliazione indipendente di README, manuale, prove, catalogo, codice e roadmap; manifest versionato e run exact-SHA. Documenti e controlli documentali soltanto, nessuna promozione scientifica. Pubblicazione della release e chiusura della #35 solo dopo il PASS E21 e tutti gli altri gate.
+
+#### Integrare
+
+- README ufficiale come copertina del programma.
+- Manuale scientifico.
+- Catalogo dei 511 componenti.
+- Formule matematiche LaTeX.
+- Variabili e unità di misura.
+- Collegamenti al codice.
+- Collegamenti ai test.
+- Evidenze di certificazione.
+- Architettura del programma.
+- Istruzioni di installazione.
+- Documentazione API e MCP.
+- Licenze e limitazioni.
+
+#### Testare
+
+- Corrispondenza documentazione/codice.
+- Completezza 511/511.
+- Validità dei collegamenti.
+- Coerenza delle formule.
+- Coerenza delle certificazioni.
+- Assenza di informazioni riservate non autorizzate.
+- CI Linux sullo SHA finale.
+
+#### Certificare
+
+- Completezza documentale.
+- Corrispondenza tra quanto dichiarato e quanto implementato.
+- Riconciliazione del catalogo scientifico.
+- Revisione indipendente finale.
+- Idoneità documentale alla pubblicazione della release.
+
+
+## Obiettivo finale delle 21 PR
+
+327 calcoli, 97 indicatori proprietari, 18 famiglie probabilistiche, 12 componenti analitici e 57 componenti di ricerca: 511 componenti totali.
+
+| Obiettivo | Traguardo previsto |
+|---|---|
+| Componenti implementati | 511/511 |
+| Unità operative | 50/50, secondo applicabilità |
+| Certificazione matematica | Permanente |
+| Training Center | Universale |
+| Motori probabilistici | Specializzati |
+| Generatore PRE-MATCH | Automatico |
+| Server MCP | Operativo in sola lettura |
+| Dashboard | Integrata |
+| Automazione | H24 |
+| Ambiente di rilascio | Linux cloud/VPS |
+| README e manuale | Riconciliati |
+| Release | FUTODDS PRE-MATCH 1.0 |
