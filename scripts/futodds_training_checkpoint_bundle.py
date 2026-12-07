@@ -2,6 +2,7 @@
 from contextlib import closing
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -73,16 +74,107 @@ def validate_report(result, key):
             or league["country"]+"|"+league["competition"] != key["league"]
             or type(league.get("markets")) is not dict):
         raise ValueError("Portable result belongs to a different league or schema")
-    stack = [result]
-    while stack:
-        node = stack.pop()
-        if type(node) is dict:
-            if node.keys() & {"row_id","match_ref","fixture_id","api_key","token","predictions","source_member",
-                              "password","prepared_path","anomalies_path","secret"}:
-                raise ValueError("Private non-aggregate field in checkpoint")
-            stack.extend(node.values())
-        elif type(node) is list:
-            stack.extend(node)
+    if not (
+        result["availability"] in ("ESTIMATED_NEXT_DAY_UTC_WITH_MIN_LAG", "SYNTHETIC", "ESTIMATED")
+        and all(_count(result[k]) for k in ("minimum_common_holdout_n", "bootstrap_draws", "bootstrap_seed"))
+        and result.get("paired_delta_direction", _DIRECTION) == _DIRECTION
+        and _map(result["unsupported_or_not_yet_tested"], _PENDING, lambda _: True)
+        and all(reason == _PENDING[market] for market, reason in result["unsupported_or_not_yet_tested"].items())
+        and all(_count(league[k]) for k in ("input_rows", "eligible_rows") if k in league)
+        and league.get("status", "OK") in ("OK", "NO_INPUT_ROWS", "NO_ELIGIBLE_OUTCOMES")
+        and _map(league["markets"], _MARKETS, _market)
+    ):
+        raise ValueError("Unexpected or non-aggregate field in portable result")
+
+
+# Deliberately independent of the fit process: adding fields or model names to the
+# producer does not silently expand what may leave the training workspace.
+_DIRECTION = "CANDIDATE_MINUS_EMPIRICAL_BASELINE_LOWER_LOSS_IS_BETTER"
+_PENDING = {
+    "1x2_ht": "NO_TESTED_ENGINE_PATH",
+    "asian_handicap": "NEEDS_PUSH_AND_SPLIT_SETTLEMENT_MODEL",
+    "cards": "NEEDS_VERIFIED_TARGET_AND_PIT_FEATURES",
+    "corners": "NEEDS_VERIFIED_TARGET_AND_PIT_FEATURES",
+}
+_MARKETS = {"1x2_ft", "over_under_2_5_ft", "btts_ft", "correct_score_ft", "over_under_0_5_ht"}
+_MODELS = {
+    "empirical_baseline", "poisson", "dixon_coles", "dynamic_elo", "gamma_poisson",
+    "hierarchical_eb", "monthly_selection_and_calibration", "log_linear_ensemble",
+}
+_METRICS = {"accuracy", "brier", "ece", "log_loss"}
+_COUNTS = {"eligible", "matched_n", "utc_day_blocks"}
+
+
+def _count(value):
+    return type(value) is int and 0 <= value <= 2**53 - 1
+
+
+def _number(value):
+    return (type(value) is int and abs(value) <= 2**53 - 1
+            or type(value) is float and math.isfinite(value))
+
+
+def _map(value, keys, check):
+    return type(value) is dict and value.keys() <= set(keys) and all(check(v) for v in value.values())
+
+
+def _interval(value):
+    return type(value) is list and len(value) == 2 and all(_number(v) for v in value) and value[0] <= value[1]
+
+
+def _score(value, with_intervals):
+    keys = _METRICS | {"n"}
+    if with_intervals:
+        keys.add("interval_95_utc_day_bootstrap")
+    return (type(value) is dict and value.keys() == keys and _count(value["n"])
+            and all(_number(value[k]) for k in _METRICS)
+            and (not with_intervals or _map(value["interval_95_utc_day_bootstrap"], _METRICS, _interval)))
+
+
+def _delta(value):
+    return (type(value) is dict and value.keys() == {"delta", "low", "high", "n_days"}
+            and _count(value["n_days"]) and all(_number(value[k]) for k in ("delta", "low", "high"))
+            and value["low"] <= value["high"])
+
+
+def _table(value, *, paired=False, engine=False):
+    if type(value) is not dict:
+        return False
+    status = value.get("status")
+    if engine and status == "INSUFFICIENT_HISTORY_OR_HOLDOUT_NO_RANK":
+        return value.keys() == {"status"}
+    keys = _COUNTS | {"status", "per_candidate"}
+    if paired:
+        keys |= {"baseline", "scores", "deltas_vs_baseline"}
+        valid = ("INSUFFICIENT_COMMON_SAMPLE_NO_COMPARISON", "DESCRIPTIVE_PAIRED_HOLDOUT_NOT_MODEL_PROMOTION")
+    else:
+        keys.add("models")
+        valid = ("INSUFFICIENT_COMMON_SAMPLE_NO_RANK", "DESCRIPTIVE_HOLDOUT_NOT_MODEL_PROMOTION")
+        if status == valid[1]:
+            keys.add("descriptive_logloss_rank")
+    if (value.keys() != keys or status not in valid or not all(_count(value[k]) for k in _COUNTS)
+            or not _map(value["per_candidate"], _MODELS, _count)):
+        return False
+    if paired:
+        return (value["baseline"] == "empirical_baseline"
+                and _map(value["scores"], _MODELS, lambda v: _score(v, False))
+                and _map(value["deltas_vs_baseline"], _MODELS - {"empirical_baseline"},
+                         lambda v: _map(v, {"log_loss", "brier"}, _delta)))
+    if not _map(value["models"], _MODELS, lambda v: _score(v, True)):
+        return False
+    if status == valid[0]:
+        return not value["models"]
+    ranks = value["descriptive_logloss_rank"]
+    return (type(ranks) is list and len(ranks) == len(value["models"])
+            and all(type(m) is str and m in value["models"] for m in ranks)
+            and len(set(ranks)) == len(ranks))
+
+
+def _market(value):
+    return (type(value) is dict and value.keys() == {"single_models", "engines_and_ensembles", "paired_all_candidates"}
+            and _table(value["single_models"])
+            and _table(value["engines_and_ensembles"], engine=True)
+            and _table(value["paired_all_candidates"], paired=True))
 
 
 def _path(root, job_id):

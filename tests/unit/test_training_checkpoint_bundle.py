@@ -136,3 +136,57 @@ def test_colab_drive_mount_is_not_sqlite_checkpoint_source():
         pytest.skip("Colab runtime path is a POSIX guard")
     with pytest.raises(ValueError,match="Drive mount"):
         ensure_local_checkpoint_dir(Path("/content/drive/MyDrive/futodds"))
+
+
+def _populated_report():
+    value = report()
+    counts = dict(eligible=50, matched_n=50, utc_day_blocks=12,
+                  per_candidate={"empirical_baseline": 50})
+    scores = dict(accuracy=0.5, brier=0.5, ece=0.1, log_loss=0.7, n=50)
+    value["leagues"][0]["markets"]["1x2_ft"] = {
+        "single_models": dict(**counts, status="DESCRIPTIVE_HOLDOUT_NOT_MODEL_PROMOTION",
+                              models={"empirical_baseline": dict(**scores, interval_95_utc_day_bootstrap={
+                                  "log_loss": [0.6, 0.8]})}, descriptive_logloss_rank=["empirical_baseline"]),
+        "engines_and_ensembles": {"status": "INSUFFICIENT_HISTORY_OR_HOLDOUT_NO_RANK"},
+        "paired_all_candidates": dict(**counts, status="INSUFFICIENT_COMMON_SAMPLE_NO_COMPARISON",
+                                       baseline="empirical_baseline", scores={}, deltas_vs_baseline={}),
+    }
+    return value
+
+
+@pytest.mark.hard
+@pytest.mark.parametrize("change", ["rows", "model_name", "metric_string", "confidence_shape", "availability", "pending"])
+def test_portable_strict_nested_schema_refuses_freshly_hashed_invalid_data(tmp_path, change):
+    result = _populated_report()
+    src = tmp_path / "source"
+    checkpoint(src, A, lambda: result)
+    good = tmp_path / "good.json"
+    assert b.snapshot(src, [A], good)["completed_jobs"] == 1
+    bundle = b.parse(good.read_bytes())
+    original = bundle["records"][0]
+    result = original["result"]
+    table = result["leagues"][0]["markets"]["1x2_ft"]["single_models"]
+    model = table["models"]["empirical_baseline"]
+    if change == "rows":
+        table["rows"] = [{"not_a_reserved_key": "unexpected"}]
+    elif change == "model_name":
+        table["models"]["unexpected"] = model
+    elif change == "metric_string":
+        model["log_loss"] = "unexpected"
+    elif change == "confidence_shape":
+        model["interval_95_utc_day_bootstrap"]["log_loss"] = [0.6, 0.8, 0.9]
+    elif change == "availability":
+        result["availability"] = {"unrecognized": "unexpected"}
+    else:
+        result["unsupported_or_not_yet_tested"] = {"corners": "unexpected"}
+    original["result_sha256"] = b.sha(b.encode(result))
+    invalid = tmp_path / "invalid.json"
+    invalid.write_bytes(b.encode(bundle))
+    with pytest.raises(ValueError, match="non-aggregate"):
+        b.restore(invalid, b.sha(invalid.read_bytes()), tmp_path / "destination", [A])
+    assert not (tmp_path / "destination").exists()
+    invalid_source = tmp_path / "invalid-source"
+    checkpoint(invalid_source, A, lambda: result)
+    with pytest.raises(ValueError, match="non-aggregate"):
+        b.snapshot(invalid_source, [A], tmp_path / "never.json")
+    assert not (tmp_path / "never.json").exists()
