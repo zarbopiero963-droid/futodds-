@@ -171,3 +171,51 @@ def test_legacy_named_entry_requires_the_exact_route_and_evidence(tmp_path,versi
     with pytest.raises(Stop,match=f"CATALOG_HISTORICAL_MANIFEST_{error}"):
         restore_historical(r,**kw)
     assert len(r.reads)==1
+
+
+def reuse_fixture(tmp_path, *, change=lambda reference:None):
+    from agent37_v2.state import canonical
+    def old_manifest(m):
+        m.clear()
+        m.update(schema_version="master-1",source_file=DAY,source_drive_id="old-raw",
+                 source_sha256="b"*64,master_audit={"status":"MASTER_PASS","unresolved_discrepancies":0},
+                 verified_products={"match_snapshots":{"bytes":len(DATA),
+                                                      "sha256":hashlib.sha256(DATA).hexdigest()}})
+    kw,r = fallback_fixture(tmp_path,mutate=old_manifest)
+    kw["category"]="HISTORICAL_MASTER1_PRODUCT"
+    descriptor={"source":DAY,"role":"match_snapshots","name":PRODUCT,
+                "drive_id":"historic-product","size":len(DATA),"sha256":hashlib.sha256(DATA).hexdigest()}
+    change(descriptor)
+    raw=canonical(descriptor)
+    kw["product_pin"]=(raw,hashlib.sha256(raw).hexdigest())
+    return kw,r
+
+
+def test_reused_master1_binds_product_role_digest_and_full_download(tmp_path):
+    kw,r=reuse_fixture(tmp_path)
+    assert restore_historical(r,**kw).read_bytes()==DATA
+    assert [a for a,_ in r.reads]==["historical-manifest","historic-product"]
+
+
+@pytest.mark.parametrize("change,error", [
+    ({"source":"2025-09-29.parquet"},"PIN"),
+    ({"name":"unrelated.parquet"},"PIN"),
+    ({"role":"checksums"},"PIN"),
+    ({"role":"nested_fields"},"BINDING"),
+    ({"sha256":"0"*64},"BINDING"),
+    ({"size":999},"BINDING"),
+    ({"drive_id":"old-raw"},"BINDING"),
+])
+def test_reused_master1_refuses_unbound_identity(tmp_path,change,error):
+    kw,r=reuse_fixture(tmp_path,change=lambda ref:ref.update(change))
+    with pytest.raises(Stop,match=f"CATALOG_MASTER1_PRODUCT_{error}"):
+        restore_historical(r,**kw)
+    assert len(r.reads)==1
+
+
+def test_reused_master1_refuses_descriptor_bytes_without_external_pin(tmp_path):
+    kw,r=reuse_fixture(tmp_path)
+    kw["product_pin"]=(kw["product_pin"][0],"0"*64)
+    with pytest.raises(Stop,match="CATALOG_MASTER1_PRODUCT_PIN"):
+        restore_historical(r,**kw)
+    assert len(r.reads)==1

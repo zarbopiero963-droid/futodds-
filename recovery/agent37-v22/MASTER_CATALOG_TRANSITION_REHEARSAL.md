@@ -59,3 +59,13 @@ an exact named, verified `MASTER_AUTONOMOUS_V1` product.
 manifest tied to the certified SQLite day. Anonymous partitions, unpinned
 reused objects and `master-1` references without product IDs remain
 unsupported by these routes; they are not guessed or recertified.
+
+The `master-1` subset can use `HISTORICAL_MASTER1_PRODUCT` with an
+independently pinned, canonical product descriptor from the private
+reconciliation. It must bind the exact historical role, source, name,
+authorized object ID, size and digest to the corresponding manifest
+product. The transport must already constrain folder access. No remote
+search, name-based fallback, descriptor generation or archive promotion
+is performed by this reader. Broken, duplicate and unsupported references
+must remain blocked. The descriptor and its independently stored pin must
+not be published.

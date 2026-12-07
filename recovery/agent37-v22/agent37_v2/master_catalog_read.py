@@ -35,7 +35,7 @@ def _fresh_work(workdir):
     return location
 
 
-def _historical_manifest_entry(remote, manifest_reference, day, category, product, workspace):
+def _historical_manifest_entry(remote, manifest_reference, day, category, product, workspace, product_pin):
     """Use a separately pinned official manifest, never a by-name remote search."""
     from .legacy_directory import _bounded_entry
     from .master_transition import _mapping
@@ -46,7 +46,7 @@ def _historical_manifest_entry(remote, manifest_reference, day, category, produc
     remote.download(ref["drive_id"], metadata, ref["size"])
     require(matches(fingerprint(metadata), ref), "CATALOG_HISTORICAL_MANIFEST_HASH")
     manifest = _mapping(metadata.read_bytes())
-    row = _historical_manifest_row(manifest, day, category, product)
+    row = _historical_manifest_row(manifest, day, category, product, product_pin)
     require(row.get("drive_id") != ref["drive_id"], "CATALOG_HISTORICAL_MANIFEST_PRODUCT")
     return row.get("drive_id"), row.get("sha256"), row.get("bytes")
 
@@ -75,7 +75,40 @@ def _rows(record, key):
     return rows
 
 
-def _historical_manifest_row(manifest, day, category, product):
+def _historical_master1(manifest, day, product, product_pin):
+    from .state import canonical
+    from .master_transition import _mapping, _pinned
+
+    audit = manifest.get("master_audit")
+    require(manifest.get("source_file") == day and _sha(manifest.get("source_sha256"))
+            and type(audit) is dict and audit.get("status") == "MASTER_PASS"
+            and type(audit.get("unresolved_discrepancies")) is int
+            and audit["unresolved_discrepancies"] == 0,
+            "CATALOG_HISTORICAL_MANIFEST_STATE")
+    raw, sha = product_pin
+    require(_pinned(raw, sha, 16_384), "CATALOG_MASTER1_PRODUCT_PIN")
+    pin = _mapping(raw)
+    require(set(pin) == {"source", "role", "name", "drive_id", "size", "sha256"}
+            and pin["source"] == day and pin["name"] == product
+            and type(pin["role"]) is str
+            and pin["role"] in {"match_snapshots", "nested_fields", "residual_payloads"}
+            and canonical(pin) == raw, "CATALOG_MASTER1_PRODUCT_PIN")
+    products = manifest.get("verified_products")
+    row = products.get(pin["role"]) if type(products) is dict else None
+    require(type(row) is dict and type(row.get("bytes")) is int and row["bytes"] > 0
+            and type(pin["size"]) is int and pin["size"] == row["bytes"]
+            and _sha(row.get("sha256")) and pin["sha256"] == row["sha256"]
+            and identifier(pin["drive_id"]) != identifier(manifest.get("source_drive_id")),
+            "CATALOG_MASTER1_PRODUCT_BINDING")
+    return {"drive_id": pin["drive_id"], "sha256": pin["sha256"], "bytes": pin["size"]}
+
+
+def _historical_manifest_row(manifest, day, category, product, product_pin=None):
+    if manifest.get("schema_version") == "master-1":
+        require(category == "HISTORICAL_MASTER1_PRODUCT" and product_pin is not None,
+                "CATALOG_MASTER1_PRODUCT_PIN")
+        return _historical_master1(manifest, day, product, product_pin)
+    require(product_pin is None, "CATALOG_MASTER1_PRODUCT_PIN")
     version = manifest.get("manifest_version")
     if version == "FUTODDS_MASTER_UNIFIED_V2":
         require(manifest.get("source_file") == day and manifest.get("status") == "MASTER_PASS"
@@ -115,10 +148,14 @@ def _historical_manifest_row(manifest, day, category, product):
 
 
 def restore_historical(remote, sqlite_snapshot, checkpoint_bytes, *, checkpoint_sha,
-                       day, category, product, workdir, manifest_reference=None):
+                       day, category, product, workdir, manifest_reference=None,
+                       product_pin=None):
     """Resolve and hash an exact historic product; optional pinned fallback for index gaps."""
     require(_sha(checkpoint_sha) and hashlib.sha256(checkpoint_bytes).hexdigest() == checkpoint_sha
             and _simple_day(day), "CATALOG_CHECKPOINT_PIN")
+    require(product_pin is None or (type(product_pin) is tuple and len(product_pin) == 2
+            and manifest_reference is not None and category == "HISTORICAL_MASTER1_PRODUCT"),
+            "CATALOG_MASTER1_PRODUCT_PIN")
     checkpoint = json.loads(checkpoint_bytes)
     state = Path(sqlite_snapshot)
     expected = checkpoint["state_sqlite_sha256"]
@@ -144,7 +181,7 @@ def restore_historical(remote, sqlite_snapshot, checkpoint_bytes, *, checkpoint_
                 "CATALOG_HISTORICAL_MANIFEST_BINDING")
         root = _fresh_work(workdir)
         require(name != "official-manifest.json", "CATALOG_DIRECT_METADATA")
-        remote_id, sha, size = _historical_manifest_entry(remote, manifest_reference, day, category, name, root)
+        remote_id, sha, size = _historical_manifest_entry(remote, manifest_reference, day, category, name, root, product_pin)
     else:
         require(len(rows) == 1, "CATALOG_DIRECT_NOT_UNIQUE")
         remote_id, sha, size = rows[0]
