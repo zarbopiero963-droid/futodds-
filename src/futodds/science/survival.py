@@ -105,11 +105,11 @@ def exponential_hazard_model(
     t = as_float_array(time)
     if np.any(t[np.isfinite(t)] < 0):
         raise ScienceBatch2Error("time must be >= 0")
-    surv = np.exp(-rate * t)
-    cdf = 1.0 - surv
+    cum = rate * t
+    surv = np.exp(-cum)
+    cdf = -np.expm1(-cum)
     haz = np.full(t.shape, rate, dtype=float)
     haz = np.where(np.isfinite(t), haz, np.nan)
-    cum = rate * t
     pdf = rate * surv
     return {"hazard": haz, "survival": surv, "cdf": cdf, "cumulative_hazard": cum, "pdf": pdf}
 
@@ -130,13 +130,13 @@ def weibull_hazard_model(
     if np.any(t[np.isfinite(t)] < 0):
         raise ScienceBatch2Error("time must be >= 0")
     z = t / scale
-    surv = np.exp(-np.power(z, shape))
+    cum = np.power(z, shape)
+    surv = np.exp(-cum)
     # h(0) is 0 for k>1, inf for k<1, 1/λ for k=1
     with np.errstate(divide="ignore", invalid="ignore"):
         haz = (shape / scale) * np.power(z, shape - 1.0)
     haz = np.where(t == 0.0, (0.0 if shape > 1.0 else (math.inf if shape < 1.0 else 1.0 / scale)), haz)
-    cum = np.power(z, shape)
-    cdf = 1.0 - surv
+    cdf = -np.expm1(-cum)
     pdf = haz * surv
     pdf = np.where(np.isfinite(t), pdf, np.nan)
     return {"hazard": haz, "survival": surv, "cdf": cdf, "cumulative_hazard": cum, "pdf": pdf}
@@ -203,14 +203,16 @@ def competing_risks_cif(
     if np.any(t[np.isfinite(t)] < 0):
         raise ScienceBatch2Error("time must be >= 0")
     total = float(lam.sum())
-    event_cdf = 1.0 - np.exp(-total * t)
+    exposure = total * t
+    event_cdf = -np.expm1(-exposure)
+    surv = np.exp(-exposure)
     if total == 0.0:
         cifs = np.zeros((lam.size, t.size if t.ndim else 1), dtype=float)
         if t.ndim == 0:
             cifs = cifs.reshape(lam.size)
         else:
             cifs = np.zeros((lam.size,) + t.shape, dtype=float)
-        return {"cif": cifs, "event_cdf": event_cdf, "survival": 1.0 - event_cdf, "rates": lam}
+        return {"cif": cifs, "event_cdf": event_cdf, "survival": surv, "rates": lam}
     shares = lam / total
     cif = shares[(...,) + (None,) * t.ndim] * event_cdf
-    return {"cif": cif, "event_cdf": event_cdf, "survival": 1.0 - event_cdf, "rates": lam}
+    return {"cif": cif, "event_cdf": event_cdf, "survival": surv, "rates": lam}
