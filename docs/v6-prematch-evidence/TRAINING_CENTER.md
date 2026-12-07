@@ -146,3 +146,17 @@ Si riprende dalla lega conclusa, non da metà di un fit o da uno stato
 dell'ottimizzatore. Worker GPU, immagine distribuita, scrittura/rilettura
 remota autorizzata e integrazione scientifica Champion/Challenger restano
 fuori da questa tranche.
+
+### TC-03 · preflight del worker CPU indipendente
+
+Su un checkout pulito, il worker CPU può essere avviato da un secondo
+processo senza Colab. Aggiungere `--expected-commit SHA_GITHUB` per legare
+l'esecuzione al candidato scelto e `--check-only` per verificare checkout,
+input locali, impronta delle librerie e percorso checkpoint senza
+addestrare, creare file, iniziare un ripristino o contattare servizi.
+Il controllo non dimostra l'idoneità scientifica dei dati. Senza
+`--check-only` valgono gli stessi controlli prima del fitting: report e
+bundle devono essere percorsi nuovi e distinti, con directory padre già
+esistenti. Non passare credenziali o dati proprietari a una piattaforma
+esterna; prova su altro host, immagine distribuita e Drive restano gate
+separati.

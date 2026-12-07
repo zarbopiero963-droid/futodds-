@@ -136,6 +136,45 @@ def git(*args):
     return subprocess.check_output(["git", "-C", str(ROOT), *args], text=True).strip()
 
 
+
+def preflight(args, sha):
+    """Report CPU readiness without fitting, restoring, or creating output files."""
+    if not re.fullmatch(r"[a-f0-9]{40}", sha):
+        raise ValueError("Invalid checkout SHA")
+    if args.expected_commit is not None and args.expected_commit != sha:
+        raise ValueError("Exact checkout SHA mismatch")
+    if git("status", "--porcelain", "--untracked-files=no", "--ignore-submodules=none"):
+        raise ValueError("Use a clean checkout to bind results to its exact commit")
+    inputs = ((args.prepared, args.prepared_sha256), (args.anomalies, args.anomalies_sha256))
+    occupied = set()
+    for path, want in inputs:
+        if path.is_symlink() or not path.is_file() or not re.fullmatch(r"[a-f0-9]{64}", want) or digest(path) != want:
+            raise ValueError("Source SHA-256 mismatch or unsafe source")
+        occupied.add(path.resolve())
+    if len(occupied) != len(inputs):
+        raise ValueError("Distinct input files required")
+    if args.restore_checkpoint:
+        path = args.restore_checkpoint
+        if path.is_symlink() or not path.is_file() or path.resolve() in occupied:
+            raise ValueError("Unsafe or aliased checkpoint bundle")
+        occupied.add(path.resolve())
+    for path in (args.report, args.export_checkpoint):
+        if path:
+            resolved = path.resolve()
+            if path.is_symlink() or path.exists() or resolved in occupied:
+                raise ValueError("Use distinct new output files")
+            if not path.parent.is_dir():
+                raise ValueError("Output parent must already exist")
+            occupied.add(resolved)
+    ensure_local_checkpoint_dir(args.checkpoints)
+    root = args.checkpoints.resolve()
+    if args.checkpoints.is_symlink() or (root.exists() and not root.is_dir()):
+        raise ValueError("Unsafe checkpoint directory")
+    if root in occupied:
+        raise ValueError("Checkpoint directory aliases a file")
+    return runtime_identity()
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--backend", choices=("auto", *BACKENDS), default="auto")
@@ -152,6 +191,8 @@ def main(argv=None):
     p.add_argument("--export-checkpoint",type=Path,help="New private local checkpoint bundle destination")
     p.add_argument("--snapshot-only",action="store_true",help="Export completed local jobs; never launch fitting")
     p.add_argument("--workers", type=int, default=1)
+    p.add_argument("--expected-commit", help="Exact approved checkout SHA for an independent CPU worker")
+    p.add_argument("--check-only", action="store_true", help="Check CPU worker and inputs, without fitting or mutating state")
     args = p.parse_args(argv)
     try:
         import google.colab  # noqa: F401
@@ -163,11 +204,14 @@ def main(argv=None):
     if args.snapshot_only:
         if not args.export_checkpoint or args.restore_checkpoint or args.report:
             p.error("Snapshot-only requires export and no restore or training report")
-    elif not args.report:
+    elif not args.report and not args.check_only:
         p.error("Provide a new private report path")
     if bool(args.restore_checkpoint) != bool(args.checkpoint_sha256):
         p.error("Provide the checkpoint and its independently retained SHA-256 together")
-    ensure_local_checkpoint_dir(args.checkpoints)
+    if args.check_only and (not args.expected_commit or args.snapshot_only or args.restore_checkpoint):
+        p.error("Check-only requires an exact commit and does not restore or export checkpoints")
+    if args.check_only and args.export_checkpoint:
+        p.error("Check-only does not export checkpoints")
     if not 1 <= args.workers <= 2:
         p.error("Choose 1 or 2 workers")
     if len(set(args.league)) != len(args.league) or any(
@@ -175,13 +219,15 @@ def main(argv=None):
     ):
         p.error("Use distinct country|competition pairs")
     sha = git("rev-parse", "HEAD")
-    if git("status", "--porcelain", "--untracked-files=no"):
-        p.error("Use a clean checkout to bind results to its exact commit")
-    for path, want in ((args.prepared, args.prepared_sha256), (args.anomalies, args.anomalies_sha256)):
-        if not re.fullmatch("[a-f0-9]{64}", want) or digest(path) != want:
-            p.error("Source SHA-256 mismatch")
-
-    runtime = runtime_identity()
+    try:
+        runtime = preflight(args, sha)
+    except (OSError, ValueError) as exc:
+        p.error(str(exc))
+    if args.check_only:
+        print(json.dumps({"status":"CPU_PREFLIGHT_ONLY", "commit":sha, "runtime":runtime,
+                          "backend":backend, "jobs":len(args.league), "fit_started":False,
+                          "provisioning":"DISABLED"}, sort_keys=True))
+        return
     keys = {league: {"sha":sha, "prepared":args.prepared_sha256, "anomalies":args.anomalies_sha256,
                      "league":league, "backend":backend, "schema":2, "runtime":runtime}
             for league in args.league}

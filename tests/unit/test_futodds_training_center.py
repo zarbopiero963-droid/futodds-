@@ -90,3 +90,61 @@ def test_exact_ranking_when_display_rounding_hides_difference():
     rows = compare_offers([high, low], Decimal("0.000000000001"))
     assert [offer for offer, _, _ in rows] == [low, high]
     assert all(estimate == Decimal("0.000000000001") and ok for _, estimate, ok in rows)
+
+
+def worker_arguments(tmp_path, *, sha=None):
+    from scripts.futodds_training_center import digest, git
+    a, b = [tmp_path / name for name in ("prepared.parquet", "anomalies.parquet")]
+    a.write_bytes(b"synthetic-input-a")
+    b.write_bytes(b"synthetic-input-b")
+    return ["--backend","local-cpu","--expected-commit",sha or git("rev-parse","HEAD"),
+            "--prepared",str(a),"--prepared-sha256",digest(a),
+            "--anomalies",str(b),"--anomalies-sha256",digest(b),
+            "--league","Test|Test division","--checkpoints",str(tmp_path / "checkpoint")]
+
+
+@pytest.mark.fast
+def test_independent_worker_check_never_launches_or_creates_files(tmp_path, monkeypatch, capsys):
+    import json
+    from scripts import futodds_training_center as worker
+    monkeypatch.setattr(worker, "git", lambda *args: "" if args[0] == "status" else "a"*40)
+    def impossible(*_, **__):
+        pytest.fail("No fit or restore during check-only")
+    monkeypatch.setattr(worker, "checkpoint", impossible)
+    monkeypatch.setattr(worker.portable, "restore", impossible)
+    monkeypatch.setattr(worker, "runtime_identity", lambda: {"python_minor":[3,12]})
+    worker.main(worker_arguments(tmp_path, sha="a"*40) + ["--check-only"])
+    report = json.loads(capsys.readouterr().out)
+    assert report["status"] == "CPU_PREFLIGHT_ONLY"
+    assert report["fit_started"] is False
+    assert report["provisioning"] == "DISABLED"
+    assert set(p.name for p in tmp_path.iterdir()) == {"prepared.parquet","anomalies.parquet"}
+
+
+@pytest.mark.hard
+@pytest.mark.parametrize("case", ["wrong-pin", "same-output", "existing-report", "dirty-checkout", "missing-input"])
+def test_worker_rejects_bad_job_before_any_fit_or_output(tmp_path, monkeypatch, capsys, case):
+    from scripts import futodds_training_center as worker
+    def git(*args):
+        return (" M tracked.py" if case == "dirty-checkout" else "") if args[0] == "status" else "a"*40
+    monkeypatch.setattr(worker, "git", git)
+    def impossible(*_, **__):
+        pytest.fail("Work must not run when preflight fails")
+    monkeypatch.setattr(worker, "checkpoint", impossible)
+    args = worker_arguments(tmp_path, sha=("b" if case == "wrong-pin" else "a")*40)
+    output = tmp_path / "report.json"
+    args += ["--report", str(output)]
+    if case == "same-output":
+        args += ["--export-checkpoint",str(output)]
+    elif case == "existing-report":
+        output.write_bytes(b"preserved")
+    elif case == "missing-input":
+        (tmp_path / "prepared.parquet").unlink()
+    with pytest.raises(SystemExit) as exc:
+        worker.main(args)
+    assert exc.value.code == 2
+    assert not (tmp_path / "checkpoint").exists()
+    if case == "existing-report":
+        assert output.read_bytes() == b"preserved"
+    else:
+        assert not output.exists()
