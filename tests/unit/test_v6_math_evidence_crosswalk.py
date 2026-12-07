@@ -44,3 +44,31 @@ def test_crosswalk_rejects_bad_join(tmp_path, monkeypatch, defect):
         c[0]["math_evidence"] = "YES_INDEPENDENT"
     with pytest.raises(ValueError):
         audit.crosswalk(a,b,c,tmp_path)
+
+
+@pytest.mark.fast
+def test_named_hard_evidence_requires_exact_class_and_preserves_outcome(tmp_path):
+    for file in (audit.SURVIVAL_FILE, audit.SURVIVAL_SOURCE):
+        p = tmp_path / file
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("pinned", encoding="utf-8")
+    xml = tmp_path/"hard.xml"
+    assert audit.named_survival_evidence(tmp_path, xml) == {}
+    module = audit.SURVIVAL_FILE.removesuffix(".py").replace("/", ".")
+    names = {slot: case[0] for slot, case in audit.SURVIVAL_CASES.items()}
+    xml.write_text(
+        f'<testsuite><testcase classname="{module}" name="{names["74"]}"/>'
+        f'<testcase classname="{module}" name="{names["75"]}"><skipped/></testcase>'
+        f'<testcase classname="{module}" name="{names["77"]}"><failure/></testcase>'
+        f'<testcase classname="other" name="{names["77"]}"/></testsuite>',
+        encoding="utf-8",
+    )
+    result = audit.named_survival_evidence(tmp_path, xml)
+    assert {k: v["status"] for k, v in result["slots"].items()} == {
+        "74": "HARD_CASE_PASSED", "75": "HARD_CASE_SKIPPED", "77": "HARD_CASE_FAILED",
+    }
+    assert set(result["code_sha256"]) == {audit.SURVIVAL_FILE, audit.SURVIVAL_SOURCE}
+    duplicate = f'<testcase classname="{module}" name="{names["74"]}"/>'
+    xml.write_text(f"<testsuite>{duplicate}{duplicate}</testsuite>", encoding="utf-8")
+    with pytest.raises(ValueError, match="Duplicate named HARD case"):
+        audit.named_survival_evidence(tmp_path, xml)

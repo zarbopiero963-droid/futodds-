@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+from xml.etree import ElementTree
 
 REGISTRY = "docs/science/MASTER_SCIENTIFIC_FORMULA_REGISTRY.csv"
 TRACE = "docs/SCIENTIFIC_TRACEABILITY.csv"
@@ -71,6 +72,50 @@ def crosswalk(registry, trace, matrix, root):
     return output
 
 
+SURVIVAL_FILE = "tests/scientific/test_v6_survival_precision.py"
+SURVIVAL_SOURCE = "src/futodds/science/survival.py"
+SURVIVAL_CASES = {
+    "74": ("test_slot_74_exponential_preserves_early_event_mass", "SciPy exponential CDF and survival"),
+    "75": ("test_slot_75_weibull_preserves_early_event_mass", "SciPy Weibull CDF and survival"),
+    "77": ("test_slot_77_competing_risks_matches_density_integration_and_survival", "Independent density quadrature"),
+}
+
+
+def named_survival_evidence(root, hard_xml):
+    """Report only exact, uniquely observed HARD cases; never promote a slot."""
+    hard_xml = Path(hard_xml)
+    if not hard_xml.is_file():
+        return {}
+    if hard_xml.is_symlink() or hard_xml.stat().st_size > 16_000_000:
+        raise ValueError("Invalid HARD report")
+    raw = hard_xml.read_bytes()
+    if b"<!DOCTYPE" in raw or b"<!ENTITY" in raw:
+        raise ValueError("Invalid HARD report")
+    parsed = ElementTree.fromstring(raw)
+    if parsed.tag not in {"testsuite", "testsuites"}:
+        raise ValueError("Invalid HARD report")
+    module = SURVIVAL_FILE.removesuffix(".py").replace("/", ".")
+    cases = {}
+    for slot, (name, method) in SURVIVAL_CASES.items():
+        matches = [c for c in parsed.iter("testcase")
+                   if c.get("classname") == module and c.get("name") == name]
+        if len(matches) > 1:
+            raise ValueError("Duplicate named HARD case")
+        if not matches:
+            continue
+        outcome = "HARD_CASE_PASSED"
+        if matches[0].find("skipped") is not None:
+            outcome = "HARD_CASE_SKIPPED"
+        if any(matches[0].find(tag) is not None for tag in ("error", "failure")):
+            outcome = "HARD_CASE_FAILED"
+        cases[slot] = {"status": outcome, "nodeid": SURVIVAL_FILE + "::" + name, "oracle": method}
+    if not cases:
+        return {}
+    return {"hard_junit_sha256": hashlib.sha256(raw).hexdigest(),
+            "code_sha256": {p: hashlib.sha256((Path(root)/p).read_bytes()).hexdigest()
+                            for p in (SURVIVAL_FILE, SURVIVAL_SOURCE)}, "slots": cases}
+
+
 def emit(root, out, sha):
     paths = [root/p for p in (REGISTRY,TRACE,MATRIX)]
     rows = crosswalk(*(read_csv(path) for path in paths), root)
@@ -85,6 +130,7 @@ def emit(root, out, sha):
                "crosswalk":dict(Counter(r["crosswalk"] for r in rows)),
                "input_sha256":{str(p.relative_to(root).as_posix()):hashlib.sha256(p.read_bytes()).hexdigest()
                                for p in paths},
+               "named_hard_evidence":named_survival_evidence(root, out/"hard.xml"),
                "certifications_added":0}
     (out/"V6_MATH_EVIDENCE_CROSSWALK.json").write_text(
         json.dumps(summary, sort_keys=True, indent=2)+"\n", encoding="utf-8", newline="\n")
