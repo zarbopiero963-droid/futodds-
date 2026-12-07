@@ -46,25 +46,72 @@ def _historical_manifest_entry(remote, manifest_reference, day, category, produc
     remote.download(ref["drive_id"], metadata, ref["size"])
     require(matches(fingerprint(metadata), ref), "CATALOG_HISTORICAL_MANIFEST_HASH")
     manifest = _mapping(metadata.read_bytes())
-    require(manifest.get("manifest_version") == "FUTODDS_MASTER_UNIFIED_V2"
-            and manifest.get("source_file") == day
-            and manifest.get("status") == "MASTER_PASS"
-            and type(manifest.get("information_loss")) is int and manifest["information_loss"] == 0
-            and type(manifest.get("unresolved_discrepancies")) is int
-            and manifest["unresolved_discrepancies"] == 0
-            and type(manifest.get("gates")) is dict
-            and all(manifest["gates"].get(key) is True for key in
-                    ("PRESERVATION_PASS", "ROUNDTRIP_PASS", "REMOTE_SHA256_PASS")),
-            "CATALOG_HISTORICAL_MANIFEST_STATE")
-    artifacts = manifest.get("artifacts")
-    require(type(artifacts) is list and all(type(row) is dict for row in artifacts),
-            "CATALOG_HISTORICAL_MANIFEST_METADATA")
-    rows = [row for row in artifacts if row.get("name") == product and row.get("category") == category]
-    require(len(rows) == 1 and rows[0].get("remote_sha256_verified") is True,
-            "CATALOG_HISTORICAL_MANIFEST_PRODUCT")
-    row = rows[0]
+    row = _historical_manifest_row(manifest, day, category, product)
     require(row.get("drive_id") != ref["drive_id"], "CATALOG_HISTORICAL_MANIFEST_PRODUCT")
     return row.get("drive_id"), row.get("sha256"), row.get("bytes")
+
+
+_LEGACY_GATES = (
+    "READ_PASS", "PRESERVATION_PASS", "ROUNDTRIP_PASS", "TRACEABILITY_PASS",
+    "NESTED_COMPLETE_PASS", "CROSS_FILE_RECONSTRUCTION_PASS", "QUERY_PASS",
+    "TEMPORAL_PASS", "PARTITION_SIZE_PASS", "ANTI_LEAKAGE_PASS",
+)
+
+
+def _zero_loss(record):
+    return all(type(record.get(key)) is int and record[key] == 0
+               for key in ("information_loss", "unresolved_discrepancies"))
+
+
+def _all_gates(record, keys):
+    gates = record.get("gates")
+    return type(gates) is dict and all(gates.get(key) is True for key in keys)
+
+
+def _rows(record, key):
+    rows = record.get(key)
+    require(type(rows) is list and all(type(row) is dict for row in rows),
+            "CATALOG_HISTORICAL_MANIFEST_METADATA")
+    return rows
+
+
+def _historical_manifest_row(manifest, day, category, product):
+    version = manifest.get("manifest_version")
+    if version == "FUTODDS_MASTER_UNIFIED_V2":
+        require(manifest.get("source_file") == day and manifest.get("status") == "MASTER_PASS"
+                and _zero_loss(manifest)
+                and _all_gates(manifest, ("PRESERVATION_PASS", "ROUNDTRIP_PASS", "REMOTE_SHA256_PASS")),
+                "CATALOG_HISTORICAL_MANIFEST_STATE")
+        rows = [row for row in _rows(manifest, "artifacts")
+                if row.get("name") == product and row.get("category") == category]
+        require(len(rows) == 1 and rows[0].get("remote_sha256_verified") is True,
+                "CATALOG_HISTORICAL_MANIFEST_PRODUCT")
+        return rows[0]
+
+    require(version in ("MASTER_AUTONOMOUS_V1", "MASTER_UNIFIED_V2"),
+            "CATALOG_HISTORICAL_MANIFEST_UNSUPPORTED")
+    source, verification = manifest.get("source"), manifest.get("verification")
+    require(type(source) is dict and source.get("name") == day
+            and type(verification) is dict
+            and verification.get("master_status") == "MASTER_PASS"
+            and _zero_loss(verification) and _all_gates(verification, _LEGACY_GATES),
+            "CATALOG_HISTORICAL_MANIFEST_STATE")
+    if version == "MASTER_AUTONOMOUS_V1":
+        require(category == "HISTORICAL_VERIFIED_PRODUCT", "CATALOG_HISTORICAL_MANIFEST_CATEGORY")
+        options = _rows(manifest, "products")
+        counts = [verification.get(k) for k in ("remote_products_verified", "remote_products_total")]
+        require(bool(options) and all(type(c) is int and c == len(options) for c in counts)
+                and all(o.get("status") == "VERIFIED" and o.get("remote_readback_verified") is True
+                        for o in options), "CATALOG_HISTORICAL_MANIFEST_STATE")
+    else:
+        require(category == "HISTORICAL_VERIFIED_INDEX", "CATALOG_HISTORICAL_MANIFEST_CATEGORY")
+        require(verification.get("remote_readback") == "PASS", "CATALOG_HISTORICAL_MANIFEST_STATE")
+        # No guessing identities for anonymous partitions or reused product references.
+        options = _rows(manifest, "indices")
+    rows = [row for row in options if row.get("name") == product]
+    require(len(rows) == 1 and rows[0].get("remote_readback_verified") is True
+            and rows[0].get("drive_id") != source.get("drive_id"), "CATALOG_HISTORICAL_MANIFEST_PRODUCT")
+    return rows[0]
 
 
 def restore_historical(remote, sqlite_snapshot, checkpoint_bytes, *, checkpoint_sha,

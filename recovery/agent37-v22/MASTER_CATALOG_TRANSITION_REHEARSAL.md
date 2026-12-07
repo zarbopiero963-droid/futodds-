@@ -50,3 +50,12 @@ the requested name and category. The reader downloads and hashes the entire
 product again. It never uses this route to override an indexed product, to
 resolve a new archive member, or to promote a day. The three historical gaps
 still require authentic, independently pinned restore qualification.
+
+Two historical variants use explicit internal route selectors rather than
+assuming categories in the Drive data. `HISTORICAL_VERIFIED_PRODUCT` selects
+an exact named, verified `MASTER_AUTONOMOUS_V1` product.
+`HISTORICAL_VERIFIED_INDEX` selects an exact named, verified
+`MASTER_UNIFIED_V2` index. Both require the old ten-gate bundle and a pinned
+manifest tied to the certified SQLite day. Anonymous partitions, unpinned
+reused objects and `master-1` references without product IDs remain
+unsupported by these routes; they are not guessed or recertified.

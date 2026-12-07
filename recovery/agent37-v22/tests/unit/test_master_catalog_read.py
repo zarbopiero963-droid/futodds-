@@ -126,3 +126,48 @@ def test_manifest_bytes_must_match_independent_pin_before_product_lookup(tmp_pat
     with pytest.raises(Stop,match="CATALOG_HISTORICAL_MANIFEST_HASH"):
         restore_historical(r,**kw)
     assert len(r.reads)==1
+
+
+def old_format(m, version):
+    from agent37_v2.master_catalog_read import _LEGACY_GATES
+    row, = m["artifacts"]
+    row.pop("remote_sha256_verified")
+    row["remote_readback_verified"] = True
+    row["status"] = "VERIFIED"
+    m.clear()
+    m.update(manifest_version=version, source={"name":DAY,"drive_id":"old-original"},
+             verification={"master_status":"MASTER_PASS","information_loss":0,
+                           "unresolved_discrepancies":0,"gates":dict.fromkeys(_LEGACY_GATES, True),
+                           "remote_products_verified":1,"remote_products_total":1,
+                           "remote_readback":"PASS"})
+    m["products" if version=="MASTER_AUTONOMOUS_V1" else "indices"] = [row]
+
+
+@pytest.mark.parametrize("version,route", [
+    ("MASTER_AUTONOMOUS_V1","HISTORICAL_VERIFIED_PRODUCT"),
+    ("MASTER_UNIFIED_V2","HISTORICAL_VERIFIED_INDEX"),
+])
+def test_restore_named_legacy_product_or_index(tmp_path,version,route):
+    kw,r = fallback_fixture(tmp_path,mutate=lambda m:old_format(m,version))
+    kw["category"] = route
+    assert restore_historical(r,**kw).read_bytes() == DATA
+    assert [a for a,_ in r.reads] == ["historical-manifest","historic-product"]
+
+
+@pytest.mark.parametrize("version,route,mut,error", [
+    ("MASTER_AUTONOMOUS_V1","LOSSLESS_NORMALIZED",lambda m:None,"CATEGORY"),
+    ("MASTER_AUTONOMOUS_V1","HISTORICAL_VERIFIED_PRODUCT",lambda m:m["verification"].update(remote_products_total=2),"STATE"),
+    ("MASTER_UNIFIED_V2","HISTORICAL_VERIFIED_INDEX",lambda m:m["verification"].update(remote_readback="NOT_RUN"),"STATE"),
+    ("MASTER_UNIFIED_V2","HISTORICAL_VERIFIED_INDEX",lambda m:m["verification"]["gates"].pop("READ_PASS"),"STATE"),
+    ("MASTER_UNIFIED_V2","HISTORICAL_VERIFIED_INDEX",lambda m:m["indices"][0].update(drive_id="old-original"),"PRODUCT"),
+    ("MASTER_UNIFIED_V2","HISTORICAL_VERIFIED_INDEX",lambda m:m.update(indices=[],products=m["indices"]),"PRODUCT"),
+])
+def test_legacy_named_entry_requires_the_exact_route_and_evidence(tmp_path,version,route,mut,error):
+    def remodel(m):
+        old_format(m,version)
+        mut(m)
+    kw,r = fallback_fixture(tmp_path,mutate=remodel)
+    kw["category"] = route
+    with pytest.raises(Stop,match=f"CATALOG_HISTORICAL_MANIFEST_{error}"):
+        restore_historical(r,**kw)
+    assert len(r.reads)==1
