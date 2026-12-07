@@ -136,6 +136,10 @@ def main():
     result=emit(root,opts.evidence,opts.sha)
     opts.evidence.mkdir(parents=True,exist_ok=True)
     (opts.evidence/"v6-science-report.json").write_text(json.dumps(result,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+    # Keep the byte-pinned workflow unchanged. Its existing artifact step
+    # already verifies the checkout and runs regardless of the suite outcomes.
+    from v6_math_evidence_crosswalk import emit as emit_historical_crosswalk
+    emit_historical_crosswalk(root, opts.evidence, result["candidate_sha"])
     if (any(s["status"]!="PASS" for s in result["suites"].values()) or
             result["independent_reference_verified_this_run"] != result["registered_formulas_in_this_gate"]):
         raise SystemExit("Required evidence missing, incomplete, or failing")
