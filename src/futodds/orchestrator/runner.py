@@ -80,7 +80,12 @@ def _fingerprint(ctx: RunContext, stage: str) -> str:
     extra: dict[str, Any] = {"stage": stage, "parquet_target": ctx.config.parquet_target}
     if stage == "sync-drive":
         listing = list_source_files(ctx.transport)
-        extra["remote"] = {item.path: item.sha256 for item in listing}
+        ctx.drive_listing = listing
+        extra["verified_restore_version"] = 1
+        extra["remote"] = sorted(
+            ((item.path, item.size, item.sha256, item.file_id) for item in listing),
+            key=repr,
+        )
     return fingerprint_stage_inputs(paths, extra=extra)
 
 

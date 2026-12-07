@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import os
 import shutil
+import re
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Protocol
@@ -234,11 +236,57 @@ def make_transport(
 
 
 def manifest_from_listing(files: list[RemoteFile]) -> dict[str, Any]:
-    entries = {
-        f.path: {"sha256": f.sha256, "size": f.size, "file_id": f.file_id}
-        for f in sorted(files, key=lambda x: x.path)
-    }
+    entries = {}
+    for item in sorted(files, key=lambda x: x.path):
+        parts = item.path.split("/")
+        if any(part in {"", ".", ".."} for part in parts) or any(
+            char in item.path for char in ("\\", "\x00", ":")
+        ):
+            raise IntegrityError("Invalid relative path in Drive listing.")
+        if item.path in entries:
+            raise IntegrityError("Duplicate path in Drive listing.")
+        if type(item.size) is not int or item.size < 0:
+            raise IntegrityError("Missing or invalid size in Drive listing.")
+        if not isinstance(item.sha256, str) or re.fullmatch(r"[a-fA-F0-9]{64}", item.sha256) is None:
+            raise IntegrityError("Missing or invalid SHA-256 in Drive listing.")
+        entries[item.path] = {
+            "sha256": item.sha256.lower(), "size": item.size, "file_id": item.file_id
+        }
     return {"schema": "futodds.orchestrator.drive_manifest.v1", "files": entries, "n_files": len(entries)}
+
+
+def restore_verified_source(transport: DriveTransport, remote: RemoteFile, root: Path) -> bool:
+    """Materialize one pinned source without publishing unverified bytes."""
+    entry = manifest_from_listing([remote])["files"][remote.path]
+    root = root.resolve()
+    dest = root / remote.path
+    # Incoming is private runner state. Do not follow pre-existing aliases.
+    if dest.resolve() != dest or dest.is_symlink():
+        raise IntegrityError("Drive source destination is a symbolic link.")
+    if dest.exists() and not dest.is_file():
+        raise IntegrityError("Drive source destination is not a regular file.")
+    if (dest.is_file() and dest.stat().st_size == entry["size"]
+            and sha256_file(dest) == entry["sha256"]):
+        return False
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".futodds-restore-", dir=dest.parent) as temp:
+        candidate = Path(temp) / "download.tmp"
+        returned = Path(transport.download(remote, candidate))
+        if (returned != candidate or candidate.is_symlink() or not candidate.is_file()
+                or candidate.stat().st_size != entry["size"]):
+            raise IntegrityError("Restored file path or size does not match the Drive listing.")
+        verify_restore(candidate, entry["sha256"])
+        with candidate.open("rb") as stream:
+            os.fsync(stream.fileno())
+        os.replace(candidate, dest)
+        if os.name == "posix":
+            fd = os.open(dest.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+    return True
 
 
 def diff_manifest(previous: dict[str, Any] | None, current: dict[str, Any]) -> dict[str, list[str]]:

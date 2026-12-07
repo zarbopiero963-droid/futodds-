@@ -9,7 +9,7 @@ from typing import Any, Callable
 from futodds.orchestrator.atomic import atomic_write_json, canonicalize_for_product
 from futodds.orchestrator.checkpoint import CheckpointStore
 from futodds.orchestrator.config import OrchestratorConfig
-from futodds.orchestrator.drive_sync import DriveTransport
+from futodds.orchestrator.drive_sync import DriveTransport, RemoteFile
 
 
 @dataclass
@@ -33,6 +33,8 @@ class RunContext:
     # Test hooks. Never used in production CLI unless explicitly passed.
     after_outputs: Callable[[str, StageResult], None] | None = None
     mcp_call: Callable[..., Any] | None = None
+
+    drive_listing: list[RemoteFile] | None = None
 
     def product(self, *parts: str) -> Path:
         path = self.config.products_dir.joinpath(*parts)
