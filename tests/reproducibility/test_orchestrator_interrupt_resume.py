@@ -51,3 +51,14 @@ def test_interrupt_and_resume_matches_clean_run_and_has_no_duplicate_outputs(tmp
     clean_map = {rec["path"]: rec["sha256"] for rec in clean_manifest["files"]}
     resume_map = {rec["path"]: rec["sha256"] for rec in resumed_manifest["files"]}
     assert resume_map == clean_map
+
+
+def test_windows_work_roots_do_not_leak_into_product_diagnostics():
+    from futodds.orchestrator.atomic import _relative_product_text
+
+    for root in (r"C:\work\clean", r"C:\work\resumed"):
+        pure = root + r"\products\trace.json"
+        note = "unavailable: " + root + r"\products\trace.json"
+        assert _relative_product_text(pure, (root,)) == "products/trace.json"
+        assert _relative_product_text(note, (root,)) == r"unavailable: products\trace.json"
+        assert _relative_product_text(root + "-other", (root,)) == root + "-other"

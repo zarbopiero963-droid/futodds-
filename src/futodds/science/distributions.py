@@ -285,7 +285,7 @@ def negative_binomial_pmf(k: ArrayLike, mu: ArrayLike, alpha: ArrayLike) -> NDAr
 
     nb_mask = ~poisson_mask
     if np.any(nb_mask):
-        r = 1.0 / av[nb_mask]
+        alpha_nb = av[nb_mask]
         mu_nb = mv[nb_mask]
         k_nb = kv[nb_mask]
         # When μ=0, NB places all mass at 0
@@ -294,17 +294,40 @@ def negative_binomial_pmf(k: ArrayLike, mu: ArrayLike, alpha: ArrayLike) -> NDAr
         part[zero_mu] = np.where(k_nb[zero_mu] == 0, 1.0, 0.0)
         pos = ~zero_mu
         if np.any(pos):
-            r_p = r[pos]
-            mu_p = mu_nb[pos]
-            k_p = k_nb[pos]
-            # log C(k+r-1, k) = gammaln(k+r) - gammaln(k+1) - gammaln(r)
-            log_p = (
-                gammaln(k_p + r_p)
-                - gammaln(k_p + 1.0)
-                - gammaln(r_p)
-                + r_p * np.log(r_p / (r_p + mu_p))
-                + k_p * np.log(mu_p / (r_p + mu_p))
-            )
+            a, m, k_pos = alpha_nb[pos], mu_nb[pos], k_nb[pos]
+            small = k_pos <= 256
+            log_p = np.empty_like(m)
+            if np.any(small):
+                # Cancel alpha analytically before evaluating the count
+                # coefficient. Gamma differences lose all precision near
+                # alpha=0, and 1/alpha can overflow for subnormal alpha.
+                a_s, m_s, k_s = a[small], m[small], k_pos[small]
+                log_a, log_m = np.log(a_s), np.log(m_s)
+                z = log_a + log_m
+                log_den = np.logaddexp(0.0, z)
+                # log1p(alpha * mu)/alpha tends to mu. Below exp(-37)
+                # the correction is below binary64 relative resolution.
+                base = m_s.copy()
+                outside_limit = z > -37.0
+                base[outside_limit] = log_den[outside_limit] / a_s[outside_limit]
+                value = k_s * (log_m - log_den) - gammaln(k_s + 1.0) - base
+                for j in range(1, int(k_s.max())):
+                    contributes = k_s > j
+                    value[contributes] += np.logaddexp(0.0, log_a[contributes] + math.log(j))
+                log_p[small] = value
+            if np.any(~small):
+                # Existing general-count path. The stable finite product
+                # above is bounded to keep the runtime independent of
+                # arbitrarily large count values.
+                r_p = 1.0 / a[~small]
+                mu_p, k_p = m[~small], k_pos[~small]
+                log_p[~small] = (
+                    gammaln(k_p + r_p)
+                    - gammaln(k_p + 1.0)
+                    - gammaln(r_p)
+                    + r_p * np.log(r_p / (r_p + mu_p))
+                    + k_p * np.log(mu_p / (r_p + mu_p))
+                )
             part[pos] = np.exp(log_p)
         result[nb_mask] = part
 

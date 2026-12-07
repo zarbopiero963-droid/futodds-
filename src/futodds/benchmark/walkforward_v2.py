@@ -98,11 +98,17 @@ def prepare_walkforward_frame(
     *,
     baseline_minutes: int = DEFAULT_FT_LAG_MINUTES,
     policy: str = "lag",
+    decision_lead_seconds: int = 0,
 ) -> pd.DataFrame:
-    """Attach availability timestamps to a certified frame."""
+    """Attach availability; a positive lead moves only the decision timestamp."""
+    if type(decision_lead_seconds) is not int or not 0 <= decision_lead_seconds <= 86400:
+        raise ValueError("Decision lead must be an integer in [0, 86400] seconds")
     recs = [attach_availability(r, baseline_minutes=baseline_minutes, policy=policy) for r in certified.to_dict("records")]
     out = pd.DataFrame.from_records(recs)
     out["prediction_cutoff_utc"] = pd.to_datetime(out["prediction_cutoff_utc"], utc=True)
+    if decision_lead_seconds:
+        out["fixture_kickoff_utc"] = out["prediction_cutoff_utc"].copy()
+        out["prediction_cutoff_utc"] -= pd.Timedelta(seconds=decision_lead_seconds)
     out["result_available_at_utc"] = pd.to_datetime(out["result_available_at_utc"], utc=True)
     out["feature_available_at_utc"] = pd.to_datetime(out["feature_available_at_utc"], utc=True)
     out["kickoff_utc_date"] = out["prediction_cutoff_utc"].dt.strftime("%Y-%m-%d")
@@ -120,6 +126,7 @@ def run_walkforward_v2(
     mutate_goals_after: pd.Timestamp | None = None,
     mutation_fn: Callable[[dict[str, Any]], None] | None = None,
     materialize_preds: bool = True,
+    emit_timing_provenance: bool = False,
 ) -> dict[str, Any]:
     """Single availability-aware chronological pass.
 
@@ -131,6 +138,11 @@ def run_walkforward_v2(
     rows whose ``result_available_at_utc`` is strictly after the mutation
     threshold, *before* they are ingested. Predictions at cutoffs ``<=``
     the threshold must be bit-identical to an unmutated run.
+
+    ``emit_timing_provenance`` requires an explicit positive decision lead.
+    It records an upper bound on the result availability in the base
+    model state, not vendor-published timestamps, calibrator provenance,
+    a separately trained artifact digest or a deployment attestation.
     """
     state = LabState()
     recs = prepared.to_dict("records")
@@ -138,6 +150,16 @@ def run_walkforward_v2(
     stored: list[dict[str, Any]] = []
     n_pred = 0
     n_ingest = 0
+    n_unverified_ingested = 0
+    last_ingested_availability = None
+    if emit_timing_provenance:
+        if "fixture_kickoff_utc" not in prepared:
+            raise ValueError("Timing provenance requires a strict pre-kickoff frame")
+        for r in recs:
+            cutoff, kickoff, available = map(_utc, (
+                r["prediction_cutoff_utc"], r["fixture_kickoff_utc"], r["result_available_at_utc"]))
+            if not (cutoff < kickoff < available):
+                raise ValueError("Invalid fixture timing: expected cutoff < kickoff < result")
     n_skipped_future_result_at_predict = 0
     pending_lams: dict[int, tuple[float, float] | None] = {}
     current_month = ""
@@ -177,6 +199,9 @@ def run_walkforward_v2(
             t_obs = _utc(row.get("kickoff") or row["prediction_cutoff_utc"])
             update_state(state, lab, t_obs, pending_lams.pop(ev.index, None))
             n_ingest += 1
+            if emit_timing_provenance:
+                last_ingested_availability = ev.when
+                n_unverified_ingested += not bool(row.get("availability_is_verified", False))
             continue
 
         # PREDICT
@@ -217,6 +242,17 @@ def run_walkforward_v2(
                     "_comp": comp,
                 }
             )
+            if emit_timing_provenance:
+                if last_ingested_availability is not None and last_ingested_availability > t:
+                    raise RuntimeError("Result availability exceeded decision cutoff")
+                stored[-1]["timing_provenance"] = {
+                    "fixture_kickoff_utc": _utc(row["fixture_kickoff_utc"]).isoformat(),
+                    "base_state_max_result_availability_utc": (
+                        last_ingested_availability.isoformat() if last_ingested_availability is not None else None),
+                    "base_state_result_events": n_ingest,
+                    "base_state_estimated_result_events": n_unverified_ingested,
+                    "target_availability_is_verified": bool(row.get("availability_is_verified", False)),
+                }
             n_pred += 1
         else:
             lh, la, _, _ = state.predict_lambdas(

@@ -21,7 +21,7 @@ from futodds.scientific_lab.budget import BudgetExceededError, BudgetGuard
 from futodds.scientific_lab.cache import ResponseCache
 from futodds.scientific_lab.catalog import ModelPricing, OpenRouterCatalog
 from futodds.scientific_lab.client import OpenRouterLabClient, redact_secrets
-from futodds.scientific_lab.documentation import ConsultationRecord, ScienceTree
+from futodds.scientific_lab.documentation import ConsultationRecord, ScienceTree, consultation_filename
 from futodds.scientific_lab.parsing import parse_slot_payloads
 from futodds.scientific_lab.prompts import build_messages
 
@@ -575,7 +575,7 @@ class LabRun:
         )
         self.science.write_consultation(record)
         # Also keep a run-local copy.
-        local = self.root / "consultations" / f"{consultation_id}.json"
+        local = self.root / "consultations" / consultation_filename(consultation_id)
         local.parent.mkdir(parents=True, exist_ok=True)
         local.write_text(
             json.dumps(record.to_sanitized_dict(), indent=2, ensure_ascii=False) + "\n",

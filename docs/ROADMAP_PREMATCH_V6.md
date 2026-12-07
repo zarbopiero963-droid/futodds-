@@ -1,6 +1,15 @@
 # FUTODDS — ROADMAP MASTER V6 (PRE-MATCH ONLY)
 
+**Ambiente di rilascio V6 (decisione del 7 dicembre 2026): Linux**, su cloud o VPS. Windows è fuori dal perimetro di qualifica e non blocca merge, certificazione o release. Restano obbligatori su Linux FAST, HARD, REGRESSION, REAL DATA/FULL STRICT_DATA, integrazione e revisione indipendente, secondo applicabilità. La decisione riguarda V6 e Training Center, non lo scompattatore Parquet, MASTER o altri progetti.
+
+## Decisioni operative del 7 dicembre 2026
+
+1. **Fornitore FUTODDS:** [decisione del proprietario](https://github.com/zarbopiero963-droid/futodds-/issues/35#issuecomment-7483939689). Il confronto con le probabilità del fornitore è facoltativo e informativo; né il confronto né il suo esito costituiscono gate di merge, certificazione, release o chiusura. Se non svolto si registra `OPTIONAL_NOT_RUN`, senza eccezione o waiver. Se svolto, confronto solo con partite, mercati e cutoff allineati e fonte verificata. Restano obbligatori baseline scientifiche appropriate, validazione indipendente, dati reali applicabili, backtest temporale, calibrazione e riproducibilità.
+2. **44 slot di RM-PR-18:** [decisione del proprietario](https://github.com/zarbopiero963-droid/futodds-/issues/35#issuecomment-7483998627). Cercare prima le definizioni originali nella Issue #1 e in MatchPilot #94 (sola lettura). Per ogni ID: definizione verificata → `ORIGINAL_RECOVERED`; quando irrecuperabile dopo ricerca documentata → `REPLACEMENT_APPROVED`, un nuovo calcolo della stessa categoria, senza duplicati e mai attribuito al fornitore. Conservare ID, origine, storico, fonti, dati, applicabilità PRE-MATCH/LIVE e test indipendenti. L'autorizzazione non promuove nessuno slot: oggi gli ID ancora privi di evidenza restano `UNRESOLVED`.
+
 Stato ufficiale della pianificazione. Sostituisce operativamente la Roadmap V5 della issue #2 per lo sviluppo applicativo, **conservando ogni requisito precedente** e rinviando esplicitamente i motori LIVE a una roadmap separata, solo dopo il gate `PRE-MATCH 1.0`.
+
+**Addendum 5 dicembre 2026:** [certificazione matematica e software permanente](v6-prematch-evidence/CERTIFICAZIONE_PERMANENTE.md), coordinata nella Issue #35. Integra i gate esistenti senza modificare lo stato storico delle unità V6.
 
 - Identificativi di piano: `RM-PR-01` … `RM-PR-50`.
 - Numeri GitHub reali: ad esempio la pull request GitHub `#9` (già mergiata in `main` allo SHA `7e2a83578262b0347bcaa4c47b724e8ac7988b0e`).
@@ -8,13 +17,80 @@ Stato ufficiale della pianificazione. Sostituisce operativamente la Roadmap V5 d
 - Non aprire 50 pull request GitHub vuote. Si apre una PR GitHub solo quando esistono codice, documentazione tecnica o prodotti concreti da revisionare.
 - Matrice macchina: [PR_MATRIX.json](PR_MATRIX.json), [DEPENDENCY_GRAPH.json](DEPENDENCY_GRAPH.json), [SCIENTIFIC_TRACEABILITY.csv](SCIENTIFIC_TRACEABILITY.csv).
 
+## Riconciliazione operativa · 7 dicembre 2026
+
+**Piano esecutivo corrente:** [21 PR numerate, con schede e criteri di merge](ROADMAP_V6_EXECUTION_PLAN.md). Dopo E20 e prima della release PRE-MATCH, [E21](v6-prematch-evidence/README_RELEASE_RECONCILIATION.md) riconcilia README e manuale; è un gate di RM-PR-50, non una nuova unità.
+
+**43 unità della Roadmap V6 restano da chiudere.** Le 50 unità di lavoro non corrispondono a 50 pull request GitHub. La rilettura mantiene 7 chiusure nel rispettivo perimetro storico; il quadro operativo è **34 parziali, 1 in esecuzione, 8 da avviare**. La matrice storica riporta 32/1/10: RM-PR-38 (codice candidato nella #36) e RM-PR-49 (codice già integrato con #14/#28/#29) non sono più “da avviare”; non soddisfano però tutti i gate. La tabella sotto aggiorna il backlog operativo senza alterare la baseline storica o promuovere certificazioni.
+
+- **3 PR GitHub scientifiche aperte:** [#30](https://github.com/zarbopiero963-droid/futodds-/pull/30) oracoli, [#36](https://github.com/zarbopiero963-droid/futodds-/pull/36) PRE-MATCH, [#38](https://github.com/zarbopiero963-droid/futodds-/pull/38) Training Center. Le PR [#16](https://github.com/zarbopiero963-droid/futodds-/pull/16) e [#37](https://github.com/zarbopiero963-droid/futodds-/pull/37) sono corsie Parquet/MASTER: 5 PR aperte nel repo al controllo, non 5 PR scientifiche. Le altre PR GitHub saranno numerate alla creazione, quando esistono deliverable da revisionare. Non stimare il lavoro contando ticket o duplicando Training Center e V6.
+- **511 componenti ricontati alla revisione candidata `daf62fb27fb9ff87a9e5daaf6d48595cebe4ab7a`**: 467 con codice e unit test, 44 senza implementazione (23 calendario/giocatori/arbitri; 18 quote; 3 ensemble/Monte Carlo/copule, senza definizioni originali verificabili nel registro). Matrice: 144 marcati con evidenza matematica indipendente, 323 con test sintetici senza quel riscontro registrato, 331 HARD, 97 esercitati su dati reali, 9 addestrati, 0 certificati predittivamente OOS. Nessuno con integrazione attestata individualmente nella matrice; questo non significa assenza totale di integrazione nel codice. 58 slot implementati sono “LIVE differito” e non autorizzano l’avvio di LIVE.
+- Il [riconcilio storico](https://github.com/zarbopiero963-droid/futodds-/blob/daf62fb27fb9ff87a9e5daaf6d48595cebe4ab7a/scripts/v6_math_evidence_crosswalk.py) separa le 266 voci di registro da 144 etichette concordanti, 89 solo storiche da verificare e 33 con metodo indicato come non eseguito. La #30 contiene 23 nuove prove proposte per altrettanti ID qui marcati sintetici, ma non è integrata e non risulta una run per il suo SHA: non sommare 23 ai contatori. Le prove mirate della #36 e i nuovi report HARD non promuovono automaticamente gli stati nella matrice.
+- [CI candidata](https://github.com/zarbopiero963-droid/futodds-/actions/runs/47812387622): matrice, riferimenti mirati, FAST, HARD e REGRESSION eseguiti con successo su Linux e Windows. È CI software della #36, non un PASS di FULL STRICT_DATA, per tutti i 511, per il rilascio o per la capacità predittiva. La #38 ha runner CPU e handoff sintetico verificato nelle due piattaforme separatamente; Colab autentico, restore Drive fra ambienti e Vast.ai/RunPod restano da qualificare. I preventivi via API hanno test di contratto, non provider autenticati.
+- Fonti fissate: [`main`](https://github.com/zarbopiero963-droid/futodds-/tree/ae86708e16c6f2129f392b443efd0da9327fbc68), [matrice unità](https://github.com/zarbopiero963-droid/futodds-/blob/daf62fb27fb9ff87a9e5daaf6d48595cebe4ab7a/docs/v6-prematch-evidence/V6_UNITS_EVIDENCE.csv), [matrice scientifica](https://github.com/zarbopiero963-droid/futodds-/blob/daf62fb27fb9ff87a9e5daaf6d48595cebe4ab7a/docs/v6-prematch-evidence/SCIENCE_FIVE_STAGES.csv), [Issue #35](https://github.com/zarbopiero963-droid/futodds-/issues/35) e [Issue #31](https://github.com/zarbopiero963-droid/futodds-/issues/31). Stati operativi verificati rispetto a file, PR e CI citati; non è una riesecuzione indipendente dei 511 calcoli né delle prove reali.
+
+**Ordine residuo senza perdere requisiti:** (1) fondamenta, fonti e gate 01–05, 08–09, 11, 15, mentre 07 resta sulla corsia #31; (2) catalogo, matematica e indicatori 18–27, senza inventare i 44 elementi; (3) motori e feature 28–36; (4) training, calibrazione e validazione 37–43, con CSV verificati dove bastano e coorte non ancora osservata; (5) prodotto, recupero e qualifica 44–50, con le dipendenze individuali sotto. Per ogni chiusura: SHA, test richiesti, prova pertinente e revisione. Nessun merge sul MASTER, spesa o avvio LIVE implicito.
+
+| Unità | Esito operativo | Perimetro | Dipendenze RM-PR | Riscontro | Resta da chiudere |
+|---|---|---|---|---|---|
+| RM-PR-01 | Parziale | Struttura repository Python e architettura generale | — | #9: package e contratti di base | Chiudere collaudo installazione pulita e contratti finali tra moduli |
+| RM-PR-02 | Parziale | Ambiente, dipendenze, configurazioni e sicurezza | 01 | #9 e #38: runtime base e lock CPU candidato | Completare qualificazione configurazioni, lock e sicurezza per il rilascio |
+| RM-PR-03 | Parziale | Integrazione Google Drive e gestione archivi | 01, 02 | #11, #34 e #37: warehouse CSV e trasporto Drive su corsia separata | Qualificare accesso end-to-end al warehouse ufficiale e vincolare le destinazioni |
+| RM-PR-04 | Parziale | Checkpoint, lock, manifest e ripristino | 01, 02 | #14 e #36: checkpoint, lock e prove ripresa; #37 staging | Convalidare checkpoint, writer unico e ripristino sul perimetro di rilascio |
+| RM-PR-05 | Parziale | Test automatici, GitHub Actions e controllo qualita | 01, 02 | #36: FAST/HARD/REGRESSION su Linux e Windows | Rendere obbligatori i gate, includere dati reali applicabili e invalidazione a ogni modifica |
+| RM-PR-06 | Chiuso nel perimetro | Audit LOSSLESS dei 25 ZIP CSV | 01, 04 | #9: audit 25 ZIP CSV | Chiuso per lo storico CSV, non per i Parquet |
+| RM-PR-07 | In corso | Completamento e verifica MASTER dei 437 Parquet | 01, 04 | #37: elaborazione reale in Drive privato; MASTER 13/437 all’ultimo controllo | Chiudere inventario, verifica e promozione ufficiale senza concorrenza di writer |
+| RM-PR-08 | Parziale | Collaudo API Premium con 100 richieste | 01, 02 | #9: client, budget e test | Completare casi documentati con quota e accesso autorizzati |
+| RM-PR-09 | Parziale | Dizionario universale CSV, Parquet, Token e API | 06, 08 | #9/#11: schemi e riconciliazione noti | Validare copertura campi Parquet e API, unità e provenienza |
+| RM-PR-10 | Chiuso nel perimetro | Analisi completezza, anomalie e qualita dei dati | 06, 09 | #9/#11: audit qualità e lacune | Chiuso per il perimetro documentato |
+| RM-PR-11 | Parziale | Motore incrementale per recuperare lo storico mancante | 08, 09, 10 | #11: registro lacune e riconciliazione | Implementare recupero automatico e riconciliazione autenticata dei giorni mancanti |
+| RM-PR-12 | Chiuso nel perimetro | Registro universale delle partite e identificativi | 06, 09, 10 | #9/#11: registro partite e ID | Chiuso per il perimetro documentato |
+| RM-PR-13 | Chiuso nel perimetro | Registro squadre, alias e riconciliazione | 12 | #13: alias e test canonici | Chiuso per il perimetro documentato |
+| RM-PR-14 | Chiuso nel perimetro | Registro campionati, nazioni e stagioni | 12 | #9: entità campionato/paese/stagione | Chiuso per il perimetro documentato |
+| RM-PR-15 | Parziale | Riconciliazione CSV, Parquet e API | 12, 13, 14 | #11: confronto e collisioni CSV | Riconciliare le sorgenti applicabili, con esiti verificabili ed eccezioni tracciate |
+| RM-PR-16 | Chiuso nel perimetro | Database storico di statistiche, quote e mercati | 12, 13, 14, 15 | #11: DW storico CSV | Chiuso nel perimetro CSV; non certifica l’archivio Parquet |
+| RM-PR-17 | Chiuso nel perimetro | Motore universale di interrogazione e finestre temporali | 16 | #13: motore PIT e test finestre | Chiuso nel perimetro documentato |
+| RM-PR-18 | Parziale | Catalogo scientifico, formule e grafo delle dipendenze | 01 | #9, #18–25, #30 e #36: catalogo, sorgenti e riferimenti parziali | Risolvere i 44 ID senza specifica e documentare fonte, formula, dipendenze e prova per slot |
+| RM-PR-19 | Parziale | Statistica descrittiva, dispersione e correlazioni | 18 | #12/#18–25: statistica descrittiva e calcoli | Riferimenti indipendenti, HARD individuali e prove su dati reali applicabili |
+| RM-PR-20 | Parziale | Distribuzioni probabilistiche e combinatoria | 18 | #9/#36: modelli delle distribuzioni e oracoli mirati | Completare casi limite e invarianti, massa nelle code e integrazione |
+| RM-PR-21 | Parziale | Inferenza bayesiana e modelli gerarchici | 18, 20 | #12/#18–25: shrinkage e modelli; pilot #36 | Verificare famiglie bayesiane applicabili e calibrazione su campione indipendente |
+| RM-PR-22 | Parziale | Regressioni, rating e analisi temporale | 18, 19 | #9/#12/#36: rating e benchmark temporale | Completare stabilità, oracoli e verifica temporale delle feature e dei modelli |
+| RM-PR-23 | Parziale | Simulazioni, ottimizzazione e laboratorio scientifico | 18, 20, 21, 22 | #18–25 e #36: moduli scientifici e pilot | Chiudere convergenza, riproducibilità, Monte Carlo e prove reali |
+| RM-PR-24 | Parziale | Indicatori offensivi, difensivi e di efficienza | 18, 19, 22 | #9/#12: indicatori base | Completare oracoli e integrazione degli indicatori offensivi e difensivi |
+| RM-PR-25 | Parziale | Indicatori di forma, stabilita, trend e forza | 18, 22 | #12: indicatori e profili incrementali | Verificare finestre PIT, stabilità e applicabilità per campionato |
+| RM-PR-26 | Parziale | Indicatori gol, corner, cartellini, timing e xG | 18, 20, 22 | #9/#12 e inventario #36: indicatori presenti a catalogo | Validare semantica dei feed, finestre, copertura e output su dati autentici |
+| RM-PR-27 | Parziale | Completamento, test e integrazione dei 97 indicatori | 24, 25, 26 | #36: 97/97 a codice; 30 con riferimento indipendente e 18 su dati reali nella matrice | Collegare al motore e chiudere evidenze individuali, distinguendo 67 PRE-MATCH e 30 LIVE differiti |
+| RM-PR-28 | Parziale | Motori probabilistici 1X2, doppia chance, DNB e handicap | 20, 22, 27 | #9 e #36: 1X2 e proiezioni/benchmark parziali | Completare doppia chance, DNB, handicap e coerenza con scoreline |
+| RM-PR-29 | Parziale | Motori Over/Under, BTTS e gol squadra | 20, 27 | #9/#36: Over/Under e BTTS presenti nei pilot | Completare gol squadra e coerenza con la distribuzione congiunta |
+| RM-PR-30 | Parziale | Motori risultati esatti HT, FT e altri risultati | 20, 28, 29 | #9/#36: distribuzioni score e proiezioni FT | Completare HT, esiti Altro, code e compatibilità HT/FT |
+| RM-PR-31 | Da avviare | Motori timing, primo gol e distribuzione temporale | 20, 21, 26 | Nessun candidato end-to-end del motore nelle evidenze esaminate | Implementare e verificare motore timing e primo gol con feed idonei |
+| RM-PR-32 | Da avviare | Motori corner, cartellini e statistiche avanzate | 20, 26 | Indicatori non equivalgono a motori corner/cartellini | Implementare e certificare motori per i campionati e feed applicabili |
+| RM-PR-33 | Parziale | Motori analisi quote, probabilita e coerenza tra mercati | 28, 29, 30, 31, 32 | #9/#36: scoring e proiezioni di coerenza nel gate offline | Completare vincoli congiunti per mercati e verifica prezzi/baseline |
+| RM-PR-34 | Parziale | Profili dinamici di tutte le squadre | 13, 16, 17, 25 | #12: profili squadra incrementali | Verificare copertura, alias, sparse data e freeze PIT |
+| RM-PR-35 | Parziale | Profili statistici di tutti i campionati | 14, 16, 17 | #12: profili campionato incrementali | Validare copertura, stagioni, segregazione e dati insufficienti |
+| RM-PR-36 | Parziale | Feature engineering e controllo data leakage | 16, 17, 27, 34, 35 | #12/#17/#36: motore PIT, cutoff esplicito e perturbazione sui risultati | Attestare il timestamp reale delle feature e ripetere sull’insieme dei campionati |
+| RM-PR-37 | Parziale | Training modelli globali e specifici per campionato | 36 | #27/#29 e #38: training walk-forward e runner CPU | Congelare artefatti/modelli riproducibili; chiudere TC e matrice campionato/mercato |
+| RM-PR-38 | Parziale | Ensemble, selezione modelli e quantificazione dell'incertezza | 33, 37 | #36: ensemble valutato e gate Champion/Challenger implementato offline | Integrare artefatti congelati, campione confermativo indipendente, incertezza e coerenza tra mercati; nessuna promozione |
+| RM-PR-39 | Parziale | Backtesting cronologico walk-forward | 36, 38 | #17/#27/#36: walk-forward e replay, confronto su campione abbinato | Rivalidare con timestamp autentici, holdout intatto e mercati/campionati rimanenti |
+| RM-PR-40 | Parziale | Calibrazione probabilistica | 39 | #27/#36: calibratori e misure pilota | Congelare split di calibrazione, verificare reliability e test OOS senza selezione retroattiva |
+| RM-PR-41 | Parziale | Confronto con probabilita bookmaker ed Exchange | 39, 40 | #12/#17: benchmark e scoring storico | Allineare quote bookmaker/exchange per partita, mercato e timestamp e convalidare costi/margini applicabili |
+| RM-PR-42 | Parziale | Confronto scientifico diretto con Futodds | 39, 40, 41 | #27/#36: strumenti di confronto e campioni parziali | Confronto facoltativo a pari cutoff; altrimenti OPTIONAL_NOT_RUN, senza bloccare RM-PR-43 |
+| RM-PR-43 | Da avviare | Validazione finale per campionato, mercato e modello | 41 | Nessun esito finale; i pilot non sono il gate finale | Eseguire prova confermativa indipendente, con soglie preregistrate e gate per campionato/mercato/modello |
+| RM-PR-44 | Parziale | Generatore universale di previsioni PRE-MATCH | 33, 38 | #9/#14: generatore di base e stadio orchestrato | Collegare i nuovi motori, calibratori e feature con prova E2E e fallback espliciti |
+| RM-PR-45 | Da avviare | Backend, database applicativo e API interne | 44 | Nessun backend applicativo V6 qualificato; DW e CLI non bastano | Implementare backend e API interne, includere il contratto MCP read-only richiesto nella #35 |
+| RM-PR-46 | Da avviare | Frontend, dashboard, partite, squadre e campionati | 45 | Nessun frontend V6 attestato | Implementare dashboard, schede partita/squadra/campionato e collaudo |
+| RM-PR-47 | Da avviare | Consultazione probabilita, indicatori, risultati e performance | 46 | Report offline, nessuna consultazione V6 integrata attestata | Integrare consultazione, provenienza, risultati e metriche di performance |
+| RM-PR-48 | Da avviare | Recupero retroattivo e riconciliazione dei giorni mancanti | 11, 15 | #11: gap registry, nessun recupero retroattivo end-to-end attestato | Raccogliere gli originali mancanti autorizzati, riconciliare e verificare idempotenza |
+| RM-PR-49 | Parziale | Aggiornamento automatico, monitoraggio e aggiornamento modelli | 44, 45, 48 | #14/#28/#29 già integrati: coda, supervisore e hook training | Collegare aggiornamento dati e modelli all’applicazione, qualificare monitoraggio, H24 e riavvio |
+| RM-PR-50 | Da avviare | Collaudo integrale, sicurezza, ripristino e release PRE-MATCH 1.0 | 05, 07, 43, 47, 49 | Suite parziali disponibili; rilascio PRE-MATCH 1.0 non avviato | Superare integrazione end-to-end, ripristino, sicurezza, dati e revisione indipendente prima del rilascio |
+
 ## Indipendenza degli agenti (nessuna VPS personale obbligatoria)
 
 | Superficie | Ruolo permanente |
 |---|---|
 | **GitHub** (`zarbopiero963-droid/futodds-`) | Centro operativo: codice, formule, PR, test, specifiche, handover, issue. |
 | **Google Drive** (ID in [drive-map.json](drive-map.json)) | Dati, originali immutabili, prodotti MASTER, modelli, checkpoint, audit, manifest. |
-| **Ambiente di calcolo** | Qualsiasi ambiente autorizzato. Prioritario il Box Linux 8 vCPU / 15,6 GB RAM. La VPS Windows (4 GB) è opzionale e già dimostrata utilizzabile in streaming; **non è il centro di controllo** e non è richiesta a un agente per riprendere il lavoro. |
+| **Ambiente di calcolo** | Ambiente Linux autorizzato, in cloud o su VPS. Nessuna VPS personale obbligatoria. |
 
 Qualsiasi agente autorizzato (Grok, Codex, Claude Code, Cursor o successore) può riprendere il lavoro da GitHub + Drive, senza accesso a una VPS personale. Vedi [AGENT_HANDOVER.md](AGENT_HANDOVER.md) e [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
 
@@ -54,7 +130,7 @@ Tabella permanente. Vale per ogni agente autorizzato, indipendentemente dalla ma
 | Apertura di PR GitHub successive | Autonoma, quando esistono artefatti concreti e le dipendenze sono rispettate | Evidenze, test e criteri di accettazione obbligatori. |
 | Merge di una PR GitHub **dopo che tutti i gate sono PASS** | Autonoma con squash/merge normale (t428u) | Vietato il bypass amministrativo. Gate: test verdi, zero segreti, DAG valido, tracciabilità 511 coerente, zero conflitti con `main`, rispetto dei lock Codex. |
 | Release `PRE-MATCH 1.0` (RM-PR-50) | **Non autonoma** | Approvazione esplicita dell'owner. |
-| Ambiente di calcolo | Uso del Box Linux prioritario; VPS Windows opzionale dopo benchmark | Nessun acquisto di VPS o GPU senza autorizzazione. Nessuna VPS personale obbligatoria. |
+| Ambiente di calcolo | Cloud Linux o VPS Linux autorizzata | Nessun acquisto di VPS o GPU senza autorizzazione. Nessuna VPS personale obbligatoria. |
 | API Futodds | Uso solo con ledger persistente e motivazione tecnica precisa | Chiave solo in cassaforte / `FUTODDS_API_KEY`. Mai in GitHub, Drive pubblico, log o report. Conservare il budget residuo (66/100 al 30/11/2026 CET). |
 | Acquisti, denaro reale, deploy pubblico, GPU a pagamento | Vietati | Solo con autorizzazione esplicita e budget dell'owner. |
 | Motori LIVE | Vietati in questa roadmap | I Parquet LIVE sono solo patrimonio storico per statistiche PRE-MATCH. Una roadmap LIVE sarà definita soltanto dopo `PRE-MATCH 1.0`. |
@@ -281,9 +357,9 @@ I 15 campi obbligatori di ciascuna PR sono in [PR_MATRIX.json](PR_MATRIX.json). 
 
 #### `RM-PR-18` — Catalogo scientifico, formule e grafo delle dipendenze
 
-- **Obiettivo:** Mantenere i 511 slot, risolvere o documentare come non identificabili i 44 UNRESOLVED, e tracciare dipendenze e stati di certificazione, senza inventare formule.
+- **Obiettivo:** Mantenere i 511 slot, risolvere i 44 UNRESOLVED via recupero documentato o sostituzione scientifica autorizzata, preservando ID, storico e provenienza.
 - **Descrizione tecnica:** catalog_511.json e test di catalogo sono in PR #9: 53 IMPLEMENTED tecnici, 414 CATALOGUED, 44 UNRESOLVED (ID 108,110-112,114,116,128-138,145-150,176,192-193,233-250) ancora senza nome. Questa roadmap PR aggiunge SCIENTIFIC_TRACEABILITY.csv e la matrice a 9 stati. I 53 IMPLEMENTED non sono VALIDATED ne TRAINED. I componenti LIVE-only sono classificazione + uso storico, non motori LIVE. Tutti i 511 slot sono tracciati da questa PR come catalogo; l'implementazione specifica resta nelle PR dedicate. I 44 UNRESOLVED restano senza formula.
-- **Criteri di accettazione:** 511 slot tracciati 1:1; 44 UNRESOLVED invariati finche identificati su fonte originale; stati IMPLEMENTED/TRAINED/VALIDATED separati; 9 stati di certificazione coerenti con l'evidenza.
+- **Criteri di accettazione:** 511 slot tracciati 1:1; risoluzione documentata dei 44 tramite ORIGINAL_RECOVERED o REPLACEMENT_APPROVED, con verifica indipendente. Stati IMPLEMENTED/TRAINED/VALIDATED separati.
 - **Test obbligatori:** test_catalog_* esistenti; tests/test_roadmap_v6.py (511 righe, 44 UNRESOLVED, mapping PR).
 
 #### `RM-PR-19` — Statistica descrittiva, dispersione e correlazioni
@@ -464,7 +540,7 @@ I 15 campi obbligatori di ciascuna PR sono in [PR_MATRIX.json](PR_MATRIX.json). 
 | `RM-PR-40` | Calibrazione probabilistica | Grok | #9 | RM-PR-39 | `PARTIALLY_COMPLETED` |
 | `RM-PR-41` | Confronto con probabilita bookmaker ed Exchange | Grok | — | RM-PR-39, RM-PR-40 | `NOT_STARTED` |
 | `RM-PR-42` | Confronto scientifico diretto con Futodds | Grok | — | RM-PR-39, RM-PR-40, RM-PR-41 | `NOT_STARTED` |
-| `RM-PR-43` | Validazione finale per campionato, mercato e modello | Grok | — | RM-PR-41, RM-PR-42 | `NOT_STARTED` |
+| `RM-PR-43` | Validazione finale per campionato, mercato e modello | Grok | — | RM-PR-41 | `NOT_STARTED` |
 
 #### `RM-PR-39` — Backtesting cronologico walk-forward
 
@@ -489,16 +565,16 @@ I 15 campi obbligatori di ciascuna PR sono in [PR_MATRIX.json](PR_MATRIX.json). 
 
 #### `RM-PR-42` — Confronto scientifico diretto con Futodds
 
-- **Obiettivo:** Confrontare fuori campione le probabilita del sistema con quelle originali Futodds sulle stesse fixture/mercati/cutoff, senza dichiarare superiorita in assenza di evidenza.
-- **Descrizione tecnica:** Requisito Gate P V5 conservato. Se le probabilita storiche Futodds non sono dimostrabilmente pre-kickoff, lo stato del benchmark e NOT_VERIFIED.
-- **Criteri di accettazione:** Nessuna dichiarazione di superiorita senza OOS dimostrato; benchmark NOT_VERIFIED se manca la prova pre-kickoff.
-- **Test obbligatori:** tests/backtesting e documentazione del criterio PIT Futodds.
+- **Obiettivo:** Confronto facoltativo e informativo con Futodds; se svolto, solo fuori campione e sulle stesse fixture, mercati e cutoff.
+- **Descrizione tecnica:** Prevale la decisione del 7 dicembre: OPTIONAL_NOT_RUN se non svolto, oppure NOT_VERIFIED se dati e timestamp non sono verificabili. Nessuno dei due stati blocca i gate obbligatori.
+- **Criteri di accettazione:** Nessun confronto con il fornitore richiesto; non dichiarare superiorità senza evidenza statistica. Conservare criteri PIT se il confronto informativo viene svolto.
+- **Test obbligatori:** Obblighi del backtest scientifico in RM-PR-39/43. Solo se si confronta il fornitore: comparabilità PIT e incertezza.
 
 #### `RM-PR-43` — Validazione finale per campionato, mercato e modello
 
 - **Obiettivo:** Gate scientifico: promuovere a SCIENTIFICALLY_VALIDATED solo i componenti con evidenze OOS per campionato, mercato e modello.
 - **Descrizione tecnica:** Questa e la PR di certificazione scientifica. I 53 IMPLEMENTED di PR #9 partono da zero su questo asse. I componenti non validabili restano tracciati con motivo. Gate owner prima di PRE-MATCH 1.0. Tutti i 511 slot hanno questa PR come validazione finale o intermedia, ma i 44 UNRESOLVED non possono essere validati inventando formule.
-- **Criteri di accettazione:** Nessuno slot e SCIENTIFICALLY_VALIDATED senza evidenza OOS; i 44 UNRESOLVED non vengono validati inventando formule; il sistema non e dichiarato superiore a Futodds in assenza di prova.
+- **Criteri di accettazione:** Nessuno slot e SCIENTIFICALLY_VALIDATED senza evidenza OOS; i 44 slot seguono la decisione RM-PR-18 e non vengono promossi senza prove indipendenti; il sistema non e dichiarato superiore a Futodds in assenza di prova.
 - **Test obbligatori:** tests/backtesting, tests/calibration, tests/reproducibility; checklist di promozione automatizzata.
 
 ### Milestone 9 — Piattaforma proprietaria (RM-PR-44–47)
@@ -556,7 +632,7 @@ I 15 campi obbligatori di ciascuna PR sono in [PR_MATRIX.json](PR_MATRIX.json). 
 #### `RM-PR-49` — Aggiornamento automatico, monitoraggio e aggiornamento modelli
 
 - **Obiettivo:** Scheduler di aggiornamento incrementale, monitoraggio, retraining su trigger di drift/nuovi dati secondo policy e budget, senza retraining indiscriminato quotidiano.
-- **Descrizione tecnica:** Requisito V5 P17 conservato (scheduler, profili automatici). Eseguibile su ambiente autorizzato (Box Linux prioritario; VPS Windows opzionale). Non richiede una VPS personale dell'operatore.
+- **Descrizione tecnica:** Requisito V5 P17 conservato (scheduler, profili automatici). Eseguibile in ambiente Linux autorizzato, cloud o VPS. Non richiede una VPS personale dell'operatore.
 
 - **Predisposizione t432u / GitHub PR #14:** i comandi permanenti `python -m futodds.orchestrator run-all --resume` e i target `orch-*` sono la base eseguibile dello scheduler quotidiano. `RM-PR-49` resta `NOT_STARTED` fino all'introduzione dello scheduler, del monitoraggio e dell'aggiornamento automatico dei modelli su ambiente autorizzato.
 - **Criteri di accettazione:** Idempotenza; nessun training a pagamento implicito; recovery documentato; isolamento dai lock Codex.

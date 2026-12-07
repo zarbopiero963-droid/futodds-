@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import subprocess
 from pathlib import Path
 
@@ -11,6 +12,14 @@ pytestmark = pytest.mark.fast
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE = "62d242f2927efa7f6440f2e0b78de6e66c6edca3"
+PL15_END = "b1b376306bacdf36a9f9f28cf456cc7276edf8e9"
+V6_BASE = "ae86708e16c6f2129f392b443efd0da9327fbc68"
+V6_WORKFLOW = ".github/workflows/futodds-v6-prematch-pilot.yml"
+E01_MERGE = "9f0dcb6465b31624fe735d51af2657fa4c950686"
+E01_WORKFLOW = ".github/workflows/futodds-v6-e01-oracles.yml"
+# Explicitly reviewed bytes (LF-normalized) for this candidate only. Future
+# permissions, trigger, checkout or step changes must also update this approval.
+V6_WORKFLOW_SHA256 = "d0266446b9f86a48f00bbb5776fa9ec26cbe8ed5b6d874edddbd5e01a6e3a409"
 
 SUSPICIOUS = (
     "BEGIN PRIVATE KEY",
@@ -82,17 +91,39 @@ def test_no_large_binaries_or_parquet_in_payload():
     assert offenders == []
 
 
+def _git_paths(*args: str) -> set[str]:
+    return set(filter(None, subprocess.check_output(
+        ["git", *args], cwd=ROOT, text=True, encoding="utf-8",
+    ).split("\0")))
+
+
 def test_no_github_workflow_edits():
-    """This PR must not add, modify, or delete GitHub Actions workflows."""
-    out = subprocess.check_output(
-        ["git", "diff", "--name-only", BASE, "--", ".github/workflows"],
-        cwd=ROOT,
-        text=True,
+    """The historical PL-15 unit was not authorized to change workflows."""
+    assert not _git_paths("diff", "--name-only", "-z", BASE, PL15_END, "--", ".github/workflows")
+
+
+def test_v6_only_exact_approved_workflow_is_changed():
+    """Do not waive unrelated changes or drift in the newly authorized workflow."""
+    workflow_dir = ".github/workflows"
+    changed = _git_paths("diff", "--name-only", "-z", V6_BASE, "--", workflow_dir)
+    untracked = _git_paths("ls-files", "-z", "--others", "--exclude-standard", "--", workflow_dir)
+    assert changed == {V6_WORKFLOW, E01_WORKFLOW}
+    assert not untracked
+    e01 = ROOT / E01_WORKFLOW
+    assert e01.is_file() and not e01.is_symlink()
+    approved_e01 = subprocess.check_output(
+        ["git", "show", f"{E01_MERGE}:{E01_WORKFLOW}"], cwd=ROOT,
     )
-    untracked = subprocess.check_output(
-        ["git", "ls-files", "--others", "--exclude-standard", "--", ".github/workflows"],
-        cwd=ROOT,
-        text=True,
-    )
-    changed = [l for l in (out + untracked).splitlines() if l.strip()]
-    assert changed == []
+    assert e01.read_bytes() == approved_e01
+    workflow = ROOT / V6_WORKFLOW
+    assert workflow.is_file() and not workflow.is_symlink()
+    text = workflow.read_text(encoding="utf-8")
+    # Linux-only and the exact GitHub merge SHA are the two scoped changes.
+    # Restore the historical literals before checking the original approval.
+    linux = "        os: [ubuntu-latest]\n"
+    assert text.count(linux) == 1
+    baseline = text.replace(linux, "        os: [ubuntu-latest, windows-latest]\n", 1)
+    candidate = "      FUTODDS_CANDIDATE_SHA: ${{ github.sha }}\n"
+    assert baseline.count(candidate) == 1
+    baseline = baseline.replace(candidate, "      FUTODDS_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}\n", 1)
+    assert hashlib.sha256(baseline.encode("utf-8")).hexdigest() == V6_WORKFLOW_SHA256
