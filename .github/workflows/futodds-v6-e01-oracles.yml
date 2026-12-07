@@ -1,0 +1,49 @@
+name: FUTODDS E01 oracle qualification
+on:
+  push:
+    branches: ['codex/science-oracles-sp-batch']
+    paths: ['.github/workflows/futodds-v6-e01-oracles.yml']
+permissions:
+  contents: read
+jobs:
+  oracles:
+    if: github.repository == 'zarbopiero963-droid/futodds-' && github.event.repository.private == false
+    name: E01 exact source (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 8
+    env:
+      CANDIDATE: 4583433259d4d5807a74dcfca78a78f8a466395e
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ env.CANDIDATE }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /tests/
+            /scripts/
+            /pyproject.toml
+            /README.md
+            /AGENTS.md
+            /docs/scientific_registry/
+            /docs/science/
+            !/docs/science/openrouter_consultations/
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Check exact source and install
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          python -m pip install .[dev]
+      - name: Run named E01 tests
+        shell: bash
+        run: |
+          python -m pytest -q -o addopts= tests/scientific/test_batch3_independent_verification.py tests/scientific/test_batch3b_independent_verification.py tests/scientific/test_batch3c_independent_verification.py tests/scientific/test_registry_and_validator.py --junitxml=e01.xml
+          python -c "import xml.etree.ElementTree as E; nodes=list(E.parse('e01.xml').iter('testcase')); assert len(nodes)==136 and not any(any(n.find(k) is not None for k in ('failure','error','skipped')) for n in nodes); print('E01_EXACT_136_PASS')"
