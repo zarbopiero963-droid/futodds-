@@ -7,11 +7,14 @@ independent loop recode. Mathematical agreement only; not predictive validation.
 
 from __future__ import annotations
 
+import json
+
 import itertools
 import math
 
 import numpy as np
 import pytest
+from pathlib import Path
 from scipy import integrate, linalg, optimize, special, stats
 from scipy.spatial.distance import cosine
 
@@ -573,7 +576,11 @@ def _104():
 
 
 def test_verified_set_matches_registry_3c():
-    assert set(CHECKS) == {s["slot_id"] for s in reg.SLOTS if s["batch"] == "3C" and s["math_state"] == reg.VI}
+    recorded = {s["slot_id"] for s in reg.SLOTS if s["batch"] == "3C" and s["math_state"] == reg.VI}
+    manifest = Path(__file__).resolve().parents[2] / "docs/science/verification/E01_SYNTHETIC_EVIDENCE.json"
+    synthetic = set(json.loads(manifest.read_text(encoding="utf-8"))["batches"]["3C"])
+    assert recorded.isdisjoint(synthetic)
+    assert set(CHECKS) == recorded | synthetic
 
 
 @pytest.mark.parametrize("sid", sorted(CHECKS))

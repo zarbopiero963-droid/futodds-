@@ -2,9 +2,11 @@
 
 Catalog: **467 IMPLEMENTED / 0 CATALOGUED / 44 UNRESOLVED** (target 467/511 IMPLEMENTED; the 44 UNRESOLVED stay unresolved).
 
-Batch 3 slots applied: 194 (sub-batches 3A, 3B, 3C, 3D); VERIFIED_INDEPENDENT 167, SPEC_DOCUMENTED 27, REAL_DATA_TESTED 43, LIVE_ONLY 56. scientifically_validated_oos = 0.
+Batch 3 slots applied: 194 (sub-batches 3A, 3B, 3C, 3D); VERIFIED_INDEPENDENT 144, SPEC_DOCUMENTED 50, REAL_DATA_TESTED 43, LIVE_ONLY 56. scientifically_validated_oos = 0.
 
-Math-equivalence state over all 511 slots: SPEC_DOCUMENTED 178, UNRESOLVED 44, VERIFIED_INDEPENDENT 289.
+Legacy registry labels over all 511 slots (historical snapshot, not an audit result): SPEC_DOCUMENTED 201, UNRESOLVED 44, VERIFIED_INDEPENDENT 266.
+
+E01: [reconciled evidence and residual checks](E01_RECONCILIATION.md). The 266 historical labels split into 144 concordant, 89 awaiting corroboration and 33 not executed; no new certification is claimed here.
 
 Policy: OpenRouter lab cards are theory input only; no AI formula adopted automatically; multi-AI agreement is not proof. IMPLEMENTED ≠ TRAINED ≠ CALIBRATED ≠ SCIENTIFICALLY_VALIDATED. LIVE_ONLY slots are pure mathematics and are never imported by PRE-MATCH code (tests/science/test_batch3_registry.py).
 
@@ -23,15 +25,15 @@ Policy: OpenRouter lab cards are theory input only; no AI formula adopted automa
 | 161 | 3A | `futodds.science.ml_models::mlp_fit` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 162 | 3A | `futodds.science.ml_models::ward_hierarchical_clustering` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 163 | 3A | `futodds.science.ml_models::kmeans_fit` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| 164 | 3A | `futodds.science.ml_models::automl_select` | ALGORITHM_ARCHITECTURE_COMPONENT | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
+| 164 | 3A | `futodds.science.ml_models::automl_select` | ALGORITHM_ARCHITECTURE_COMPONENT | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | 165 | 3A | `futodds.science.ml_models::tpe_minimize` | ALGORITHM_ARCHITECTURE_COMPONENT | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | 166 | 3A | `futodds.science.ml_models::time_decay_logistic_fit` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | 171 | 3A | `futodds.science.model_selection::chronological_stacking` | ALGORITHM_ARCHITECTURE_COMPONENT | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | 172 | 3A | `futodds.science.model_selection::meta_learner_weights` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
-| 175 | 3A | `futodds.science.model_selection::league_specific_ensemble_weights` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| 178 | 3A | `futodds.science.model_selection::automatic_model_selection` | ALGORITHM_ARCHITECTURE_COMPONENT | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
+| 175 | 3A | `futodds.science.model_selection::league_specific_ensemble_weights` | PROPRIETARY_LAB_METHOD | SPEC_DOCUMENTED | NO | PRE_MATCH |
+| 178 | 3A | `futodds.science.model_selection::automatic_model_selection` | ALGORITHM_ARCHITECTURE_COMPONENT | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | 179 | 3A | `futodds.science.model_selection::diebold_mariano_test` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
-| 180 | 3A | `futodds.science.model_selection::model_promotion_gate` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
+| 180 | 3A | `futodds.science.model_selection::model_promotion_gate` | PROPRIETARY_LAB_METHOD | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | 182 | 3A | `futodds.science.monte_carlo_ext::antithetic_control_variate_home_win` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 183 | 3A | `futodds.science.monte_carlo_ext::simulate_match_outcomes` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 186 | 3A | `futodds.science.monte_carlo_ext::conditional_mc_home_win` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
@@ -40,18 +42,18 @@ Policy: OpenRouter lab cards are theory input only; no AI formula adopted automa
 | 209 | 3A | `futodds.science.market_engines_b3::goal_threshold_engine` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | 213 | 3A | `futodds.science.market_engines_b3::conditional_event_engine` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | 260 | 3A | `futodds.science.market_engines_b3::portfolio_standard_deviation` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| 301 | 3A | `futodds.science.model_selection::tree_feature_importance` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
+| 301 | 3A | `futodds.science.model_selection::tree_feature_importance` | STANDARD_SCIENTIFIC | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | 303 | 3A | `futodds.science.model_selection::model_contribution_shapley` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| 304 | 3A | `futodds.science.model_selection::permutation_feature_importance` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
+| 304 | 3A | `futodds.science.model_selection::permutation_feature_importance` | STANDARD_SCIENTIFIC | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | 306 | 3A | `futodds.science.model_selection::market_predictability` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
-| 317 | 3A | `futodds.science.model_selection::champion_challenger_backtest` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
+| 317 | 3A | `futodds.science.model_selection::champion_challenger_backtest` | STANDARD_SCIENTIFIC | SPEC_DOCUMENTED | YES | PRE_MATCH |
 | 318 | 3A | `futodds.science.model_selection::model_version_comparison` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| 319 | 3A | `futodds.science.model_selection::probability_of_backtest_overfitting` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
+| 319 | 3A | `futodds.science.model_selection::probability_of_backtest_overfitting` | STANDARD_SCIENTIFIC | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | 45 | 3A | `futodds.science.player_models::gaussian_process_team_strength` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 117 | 3A | `futodds.science.player_models::suspension_impact` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 118 | 3A | `futodds.science.player_models::lineup_strength` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 119 | 3A | `futodds.science.player_models::lineup_sniper_expected_strength` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| 120 | 3A | `futodds.science.player_models::expected_vs_official_lineup` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
+| 120 | 3A | `futodds.science.player_models::expected_vs_official_lineup` | PROPRIETARY_LAB_METHOD | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | 121 | 3A | `futodds.science.player_models::player_xg_contribution` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 122 | 3A | `futodds.science.player_models::player_elo_contribution` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 123 | 3A | `futodds.science.player_models::missing_player_impact` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
@@ -70,7 +72,7 @@ Policy: OpenRouter lab cards are theory input only; no AI formula adopted automa
 | QR09 | 3B | `futodds.science.quant_research::smc_tempered_poisson_rate` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | QR10 | 3B | `futodds.science.quant_research::metropolis_poisson_rate` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | QR11 | 3B | `futodds.science.quant_research::cavi_normal_gamma` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| QR12 | 3B | `futodds.science.quant_research::gp_fit_hyperparameters` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
+| QR12 | 3B | `futodds.science.quant_research::gp_fit_hyperparameters` | STANDARD_SCIENTIFIC | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | QR13 | 3B | `futodds.science.quant_research::gpd_peaks_over_threshold_fit` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | QR14 | 3B | `futodds.science.quant_research::ipw_average_treatment_effect` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | QR15 | 3B | `futodds.science.quant_research::project_to_simplex` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
@@ -81,25 +83,25 @@ Policy: OpenRouter lab cards are theory input only; no AI formula adopted automa
 | OP10 | 3B | `futodds.science.odds_pricing_b3::cross_market_consistency` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | OP11 | 3B | `futodds.science.odds_pricing_b3::market_implied_correlation` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | OP12 | 3B | `futodds.science.odds_pricing_b3::fair_odds_uncertainty` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| SP01 | 3B | `futodds.science.stat_physics::hurst_rescaled_range` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
+| SP01 | 3B | `futodds.science.stat_physics::hurst_rescaled_range` | STANDARD_SCIENTIFIC | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | SP02 | 3B | `futodds.science.stat_physics::linear_system_stability` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| SP03 | 3B | `futodds.science.stat_physics::bocpd_poisson` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
+| SP03 | 3B | `futodds.science.stat_physics::bocpd_poisson` | STANDARD_SCIENTIFIC | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | SP04 | 3B | `futodds.science.stat_physics::rolling_outcome_entropy` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | SP05 | 3B | `futodds.science.stat_physics::boltzmann_distribution` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | SP06 | 3B | `futodds.science.stat_physics::pagerank` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
-| SP07 | 3B | `futodds.science.stat_physics::detrended_fluctuation_analysis` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
+| SP07 | 3B | `futodds.science.stat_physics::detrended_fluctuation_analysis` | STANDARD_SCIENTIFIC | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | SP08 | 3B | `futodds.science.stat_physics::brownian_goal_difference` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | SP09 | 3B | `futodds.science.stat_physics::ou_ar1_fit` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | SP10 | 3B | `futodds.science.stat_physics::haar_wavelet_decomposition` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| SD01 | 3B | `futodds.science.scientific_discovery::symbolic_regression_search` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
+| SD01 | 3B | `futodds.science.scientific_discovery::symbolic_regression_search` | STANDARD_SCIENTIFIC | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | SD02 | 3B | `futodds.science.scientific_discovery::genetic_programming_regression` | ALGORITHM_ARCHITECTURE_COMPONENT | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | SD03 | 3B | `futodds.science.scientific_discovery::benjamini_hochberg` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| SD04 | 3B | `futodds.science.scientific_discovery::run_experiment_grid` | ALGORITHM_ARCHITECTURE_COMPONENT | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
+| SD04 | 3B | `futodds.science.scientific_discovery::run_experiment_grid` | ALGORITHM_ARCHITECTURE_COMPONENT | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | SD05 | 3B | `futodds.science.scientific_discovery::local_elasticities` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | SD06 | 3B | `futodds.science.scientific_discovery::sobol_indices` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | SD07 | 3B | `futodds.science.scientific_discovery::expected_improvement` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | SD08 | 3B | `futodds.science.scientific_discovery::poisson_glm_identifiability` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| SD09 | 3B | `futodds.science.scientific_discovery::robustness_lab` | ALGORITHM_ARCHITECTURE_COMPONENT | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
+| SD09 | 3B | `futodds.science.scientific_discovery::robustness_lab` | ALGORITHM_ARCHITECTURE_COMPONENT | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | SD10 | 3B | `futodds.science.scientific_discovery::score_distribution_gof` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | AN03 | 3B | `futodds.science.analytics_engines::match_similarity_knn` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | AN04 | 3B | `futodds.science.analytics_engines::scenario_simulation` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
@@ -119,22 +121,22 @@ Policy: OpenRouter lab cards are theory input only; no AI formula adopted automa
 | AI08 | 3C | `futodds.science.ai_models::nt_xent_loss` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | AI09 | 3C | `futodds.science.ai_models::l2sp_finetune` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | AI10 | 3C | `futodds.science.ai_models::reptile_meta_learn` | ALGORITHM_ARCHITECTURE_COMPONENT | SPEC_DOCUMENTED | NO | PRE_MATCH |
-| I01 | 3C | `futodds.science.prematch_indicators_b3::pressure_index` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
+| I01 | 3C | `futodds.science.prematch_indicators_b3::pressure_index` | PROPRIETARY_LAB_METHOD | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | I02 | 3C | `futodds.science.prematch_indicators_b3::goal_pressure` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | I05 | 3C | `futodds.science.prematch_indicators_b3::vulnerable_score` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| I07 | 3C | `futodds.science.prematch_indicators_b3::territorial_dominance` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| I10 | 3C | `futodds.science.prematch_indicators_b3::defensive_stress_index` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
+| I07 | 3C | `futodds.science.prematch_indicators_b3::territorial_dominance` | PROPRIETARY_LAB_METHOD | SPEC_DOCUMENTED | NO | PRE_MATCH |
+| I10 | 3C | `futodds.science.prematch_indicators_b3::defensive_stress_index` | PROPRIETARY_LAB_METHOD | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | I11 | 3C | `futodds.science.prematch_indicators_b3::comeback_pressure` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | I12 | 3C | `futodds.science.prematch_indicators_b3::lead_protection_index` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | I13 | 3C | `futodds.science.prematch_indicators_b3::equalizer_risk` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | I14 | 3C | `futodds.science.prematch_indicators_b3::next_goal_bias` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| I27 | 3C | `futodds.science.prematch_indicators_b3::red_card_impact_index` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| I28 | 3C | `futodds.science.prematch_indicators_b3::corner_pressure_index` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
+| I27 | 3C | `futodds.science.prematch_indicators_b3::red_card_impact_index` | PROPRIETARY_LAB_METHOD | SPEC_DOCUMENTED | NO | PRE_MATCH |
+| I28 | 3C | `futodds.science.prematch_indicators_b3::corner_pressure_index` | PROPRIETARY_LAB_METHOD | SPEC_DOCUMENTED | YES | PRE_MATCH |
 | I29 | 3C | `futodds.science.prematch_indicators_b3::card_pressure_index` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | I30 | 3C | `futodds.science.prematch_indicators_b3::game_state_volatility` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | I32 | 3C | `futodds.science.prematch_indicators_b3::chaos_index` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | I33 | 3C | `futodds.science.prematch_indicators_b3::dead_match_index` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
-| I34 | 3C | `futodds.science.prematch_indicators_b3::false_pressure_index` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
+| I34 | 3C | `futodds.science.prematch_indicators_b3::false_pressure_index` | PROPRIETARY_LAB_METHOD | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | I48 | 3C | `futodds.science.prematch_indicators_b3::comeback_ability_rating` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | I49 | 3C | `futodds.science.prematch_indicators_b3::lead_retention_rating` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | I50 | 3C | `futodds.science.prematch_indicators_b3::tactical_compatibility` | PROPRIETARY_LAB_METHOD | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
@@ -147,7 +149,7 @@ Policy: OpenRouter lab cards are theory input only; no AI formula adopted automa
 | 93 | 3C | `futodds.science.match_state_models::conditional_match_state` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | YES | PRE_MATCH |
 | 99 | 3C | `futodds.science.match_state_models::shot_intensity_model` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
 | 100 | 3C | `futodds.science.match_state_models::shots_on_target_intensity` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
-| 104 | 3C | `futodds.science.match_state_models::card_impact_model` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | PRE_MATCH |
+| 104 | 3C | `futodds.science.match_state_models::card_impact_model` | STANDARD_SCIENTIFIC | SPEC_DOCUMENTED | NO | PRE_MATCH |
 | 69 | 3D | `futodds.science.live_only.goal_events::bayesian_live_update` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | LIVE_ONLY |
 | 78 | 3D | `futodds.science.live_only.goal_events::time_to_next_goal` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | LIVE_ONLY |
 | 79 | 3D | `futodds.science.live_only.goal_events::next_goal_home_probability` | STANDARD_SCIENTIFIC | VERIFIED_INDEPENDENT | NO | LIVE_ONLY |

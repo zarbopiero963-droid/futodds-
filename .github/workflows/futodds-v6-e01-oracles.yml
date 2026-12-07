@@ -1,12 +1,14 @@
 name: FUTODDS E01 oracle qualification
 on:
   push:
-    branches: ['codex/science-oracles-sp-batch']
+    branches: ['codex/science-oracles-sp-batch', 'main']
+  pull_request:
+    branches: ['main']
 permissions:
   contents: read
 jobs:
   oracles:
-    if: github.repository == 'zarbopiero963-droid/futodds-' && github.event.repository.private == false
+    if: github.repository == 'zarbopiero963-droid/futodds-' && github.event.repository.private == false && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     name: E01 exact source (${{ matrix.os }})
     strategy:
       fail-fast: false
@@ -46,3 +48,6 @@ jobs:
         run: |
           python -m pytest -q -o addopts= tests/scientific/test_batch3_independent_verification.py tests/scientific/test_batch3b_independent_verification.py tests/scientific/test_batch3c_independent_verification.py tests/scientific/test_registry_and_validator.py --junitxml=e01.xml
           python -c "import xml.etree.ElementTree as E; nodes=list(E.parse('e01.xml').iter('testcase')); assert len(nodes)==138 and not any(any(n.find(k) is not None for k in ('failure','error','skipped')) for n in nodes); print('E01_EXACT_138_PASS')"
+      - name: Run Batch 3 FAST and HARD regression
+        run: |
+          python -m pytest -q -o addopts= tests/science/test_batch3_unit.py tests/science/test_batch3_hard.py tests/science/test_batch3b_unit.py tests/science/test_batch3b_hard.py tests/science/test_batch3c_unit.py tests/science/test_batch3c_hard.py
