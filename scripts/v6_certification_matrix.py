@@ -26,6 +26,19 @@ def generate(root):
             or "" in expected or len(expected)!=511 or len(trace)!=511 or len(catalog)!=511 or len(matrix)!=50
             or {r["roadmap_id"] for r in matrix}!=units):
         raise ValueError("Catalog, traceability or V6 roadmap denominator drift")
+    e01=json.loads((root/"docs/science/verification/E01_SYNTHETIC_EVIDENCE.json").read_bytes())
+    if (e01.get("schema")!="E01_SYNTHETIC_EVIDENCE_V1"
+            or set(e01.get("batches",{}))!={"3A","3B","3C"}
+            or e01.get("overlap_with_concordant_historical")!=0
+            or e01.get("certification_promotions")!=0):
+        raise ValueError("Invalid E01 evidence manifest")
+    e01_ids=[sid for group in e01["batches"].values() for sid in group]
+    e01_slots=set(e01_ids)
+    if len(e01_ids)!=23 or len(e01_slots)!=23 or not e01_slots <= expected:
+        raise ValueError("E01 synthetic evidence inventory drift")
+    by_id={row["slot_id"]:row for row in trace}
+    if any(by_id[sid]["mathematics_verified"]!="YES_SYNTHETIC_UNIT" for sid in e01_slots):
+        raise ValueError("E01 fixture evidence must not change the math certification ledger")
     out=[]
     for r in sorted(trace,key=lambda row:order[row["slot_id"]]):
         pr_impl,pr_validation=r["implementation_roadmap_id"],r["validation_roadmap_id"]
@@ -42,6 +55,7 @@ def generate(root):
             "predictive_oos_certified":r["scientifically_validated_oos"],"predictive_validation":r["validation_status"],
             "operational":operational,"unresolved_reason":r["unresolved_reason"],
             "resolution_authority":"SEARCH_THEN_REPLACE_IF_UNRECOVERABLE" if r["slot_id"] in authorized else "",
+            "e01_reference":"SYNTHETIC_REFERENCE_ONLY" if r["slot_id"] in e01_slots else "",
         })
     return out, sorted(matrix,key=lambda row:row["roadmap_id"])
 

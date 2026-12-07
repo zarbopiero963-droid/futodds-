@@ -11,6 +11,16 @@ I conteggi di `mathematics_verified` nella tracciabilità e di
 `VERIFIED_INDEPENDENT` nel prospetto Batch 3 misurano criteri diversi;
 non sono stati sostituiti l'uno all'altro. L'operatività LIVE resta rinviata.
 
+## Riconciliazione E01 → E02
+
+La colonna `e01_reference` collega 23 riscontri sintetici distinti al
+[manifest E01](../science/verification/E01_SYNTHETIC_EVIDENCE.json). È
+separata da `math_evidence`: i 144 riscontri concordanti restano invariati;
+gli 89 da corroborare e i 33 non eseguiti restano nella roadmap. La
+rigenerazione fallisce se gli identificativi non coincidono con il catalogo
+o se la sola evidenza E01 viene promossa a verifica matematica. Non sommare
+i 23 al totale certificato.
+
 ## Pilot: 1X2, Serie A, senza attendere i Parquet residui
 
 Usato il candidato PL-10 ricostruito dal CSV verificato, con manifest di
