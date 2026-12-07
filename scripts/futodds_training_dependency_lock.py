@@ -15,16 +15,24 @@ def normalized(name):
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
-def parse_lock(raw):
-    result = {}
+def parse_lock(raw, *, platform=None):
+    if platform is None:
+        platform = sys.platform
+    result, seen = {}, set()
     for row in raw.decode("utf-8").splitlines():
-        p = _PIN.fullmatch(row)
-        if p is None:
+        pin, separator, marker = row.partition("; ")
+        p = _PIN.fullmatch(pin)
+        # Match the deliberately narrow marker grammar this lock uses. Never
+        # skip an unknown condition: it could hide a package from attestation.
+        windows_only = separator == "; " and marker == 'sys_platform == "win32"'
+        if p is None or (separator and not windows_only):
             raise ValueError("Lock contains a non-exact dependency")
         name, version = normalized(p[1]), p[2]
-        if name in result or name in {"pip", "futodds"}:
+        if name in seen or name in {"pip", "futodds"}:
             raise ValueError("Duplicate or reserved dependency")
-        result[name] = version
+        seen.add(name)
+        if not windows_only or platform == "win32":
+            result[name] = version
     if not result:
         raise ValueError("Empty dependency lock")
     return result
