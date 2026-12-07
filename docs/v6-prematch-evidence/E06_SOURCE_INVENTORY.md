@@ -25,3 +25,27 @@ l'API FUTODDS e non riconcilia come equivalenti dati di natura diversa.
 Restano da qualificare contratti, rate limit e budget del client, il
 recupero incrementale autentico e il raccordo con i Parquet certificati.
 Nessuna spesa, chiamata API, variazione al worker o al MASTER.
+
+## Contratto client operativo solo dopo qualifica del budget
+
+Rete disattivata per impostazione predefinita. Il ramo storico consente
+solo GET al percorso risultati registrato nelle evidenze della matrice
+PR, con origine HTTPS fissata, nessun redirect o proxy implicito e
+addebito locale durevole **prima** dell'invio. Un lock Linux serializza
+ammissione e risultato sullo stesso ledger e disco; timeout e processo
+interrotto non rimborsano l'addebito. Nessun replay automatico. La
+risposta 429 persiste la scadenza Retry-After (o attesa prudenziale
+se assente) e una nuova istanza la rispetta. Non è una quota condivisa
+tra host.
+
+Prove offline con trasporto mock e chiavi fittizie: richieste fuori
+contratto respinte, credito visibile prima dell'invio, timeout senza
+replay, ultimo credito non duplicato da client concorrenti,
+attesa 429 dopo riapertura, abbandono senza rimborso. La chiave non
+finisce nel registro o nei parametri. L'inventario conta a parte le
+eventuali date esterne alla finestra storica.
+
+Nessuna nuova chiamata al provider. I 66 residui riportati storicamente
+non attestano il contatore attuale: prima di abilitare la rete occorrono
+la fonte della quota gratuita e un ledger privato riconciliato. Il
+recupero di risultati non ricrea le feature PRE-MATCH mancanti.

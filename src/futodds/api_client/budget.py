@@ -8,6 +8,9 @@ from __future__ import annotations
 
 import json
 import os
+import math
+import tempfile
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -34,6 +37,10 @@ REDACT_KEYS = frozenset(
 
 class BudgetExhausted(RuntimeError):
     """Raised when the remaining free-request budget is 0."""
+
+
+class BudgetThrottled(RuntimeError):
+    """The local request slot is occupied or not yet available."""
 
 
 class BudgetError(ValueError):
@@ -97,21 +104,88 @@ class ApiBudget:
         for key in ("budget", "used", "remaining", "events"):
             if key not in data:
                 raise BudgetError(f"ledger missing {key}")
-        if data["used"] + data["remaining"] != data["budget"]:
-            raise BudgetError("ledger used+remaining does not equal budget")
-        # Defence in depth: refuse to load a ledger that accidentally stored a key
-        blob = json.dumps(data).lower()
-        # We cannot know the real key; just reject obvious fields
+        if (any(type(data[k]) is not int or data[k] < 0 for k in ("used", "remaining", "budget"))
+                or data["budget"] != self.budget
+                or data["used"] + data["remaining"] != data["budget"]
+                or not isinstance(data["events"], list)):
+            raise BudgetError("Ledger budget, counters or events do not match configuration.")
         return data
+
+    @contextmanager
+    def request_gate(self):
+        """One process at a time for the same private Linux ledger."""
+        try:
+            import fcntl
+        except ImportError as exc:
+            raise BudgetError("Native ledger requires Linux file locking.") from exc
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        guard = self.path.with_name(self.path.name + ".request")
+        fd = os.open(guard, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        try:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise BudgetThrottled("Another request holds the local ledger.") from exc
+            yield
+        finally:
+            os.close(fd)
 
     def save(self, data: dict[str, Any]) -> None:
         data = _redact(data)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.path.with_suffix(self.path.suffix + ".tmp")
-        with tmp.open("w", encoding="utf-8") as fh:
-            json.dump(data, fh, indent=2, ensure_ascii=False)
-            fh.write("\n")
-        tmp.replace(self.path)
+        path = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                dir=self.path.parent, prefix=".api-budget-", mode="w", encoding="utf-8", delete=False,
+            ) as fh:
+                path = Path(fh.name)
+                json.dump(data, fh, indent=2, ensure_ascii=False)
+                fh.write("\n")
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(path, self.path)
+            fd = os.open(self.path.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+        finally:
+            if path is not None:
+                path.unlink(missing_ok=True)
+
+    def charge_request(self, *, method: str, url: str, now: float, count: int) -> int:
+        """Charge before network admission; call only while holding request_gate."""
+        if type(count) is not int or count < 0 or not math.isfinite(now):
+            raise BudgetError("Invalid request admission.")
+        data = self.load()
+        available_at = data.get("available_at_unix", 0)
+        if type(available_at) not in (int, float) or not math.isfinite(available_at):
+            raise BudgetError("Invalid rate limit state.")
+        if data["remaining"] < count:
+            raise BudgetExhausted("No request allowance remains.")
+        if now < available_at:
+            raise BudgetThrottled("The persisted request cooldown is active.")
+        data["remaining"] -= count
+        data["used"] += count
+        data["updated_at_utc"] = _utc_now()
+        data["available_at_unix"] = now + 1
+        data["events"].append({
+            "at_utc": data["updated_at_utc"], "method": method, "url": url,
+            "status_code": None, "ok": False, "consumed": count, "request_state": "CHARGED",
+        })
+        self.save(data)
+        return len(data["events"]) - 1
+
+    def finish_request(self, index: int, *, status_code: int | None, ok: bool, not_before: float) -> None:
+        """Record result while holding request_gate, without charging again."""
+        data = self.load()
+        event = data["events"][index]
+        if event.get("request_state") != "CHARGED" or not math.isfinite(not_before):
+            raise BudgetError("Request completion is invalid.")
+        event.update({"request_state": "FINISHED", "ok": ok, "status_code": status_code})
+        data["available_at_unix"] = max(data["available_at_unix"], not_before)
+        data["updated_at_utc"] = _utc_now()
+        self.save(data)
 
     def snapshot(self) -> dict[str, Any]:
         data = self.load()
@@ -139,31 +213,32 @@ class ApiBudget:
         """Persist a consumed (or zero-cost) request. ``consumed`` may be 0
         for local validations that never hit the network.
         """
-        if consumed < 0:
-            raise BudgetError("consumed cannot be negative")
-        data = self.load()
-        if consumed > data["remaining"]:
-            raise BudgetExhausted(
-                f"API budget exhausted or insufficient: remaining={data['remaining']}, "
-                f"requested={consumed} (cap {data['budget']})"
+        with self.request_gate():
+            if type(consumed) is not int or consumed < 0:
+                raise BudgetError("consumed cannot be negative")
+            data = self.load()
+            if consumed > data["remaining"]:
+                raise BudgetExhausted(
+                    f"API budget exhausted or insufficient: remaining={data['remaining']}, "
+                    f"requested={consumed} (cap {data['budget']})"
+                )
+            event = _redact(
+                {
+                    "at_utc": _utc_now(),
+                    "method": method,
+                    "url": url,
+                    "status_code": status_code,
+                    "ok": ok,
+                    "consumed": consumed,
+                    "metadata": metadata or {},
+                }
             )
-        event = _redact(
-            {
-                "at_utc": _utc_now(),
-                "method": method,
-                "url": url,
-                "status_code": status_code,
-                "ok": ok,
-                "consumed": consumed,
-                "metadata": metadata or {},
-            }
-        )
-        data["used"] += consumed
-        data["remaining"] -= consumed
-        data["updated_at_utc"] = _utc_now()
-        data["events"].append(event)
-        self.save(data)
-        return self.snapshot()
+            data["used"] += consumed
+            data["remaining"] -= consumed
+            data["updated_at_utc"] = _utc_now()
+            data["events"].append(event)
+            self.save(data)
+            return self.snapshot()
 
     def reserve(self, count: int = 1) -> None:
         """Raise if ``count`` requests cannot be spent, without recording yet."""

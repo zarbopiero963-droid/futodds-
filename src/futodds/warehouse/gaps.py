@@ -39,6 +39,9 @@ def catalog_gaps(source_file_dates: Iterable[str]) -> dict:
     inventory_sha256 = hashlib.sha256("\n".join(file_dates).encode("ascii")).hexdigest()
     expected = daterange(ARCHIVE_START, ARCHIVE_END)
     missing_in_span = [d for d in expected if d not in observed]
+    span_observed = [d for d in file_dates if ARCHIVE_START.isoformat() <= d <= ARCHIVE_END.isoformat()]
+    outside_span = [d for d in file_dates if d < ARCHIVE_START.isoformat() or d > ARCHIVE_END.isoformat()]
+
     pre = daterange(*PRE_ARCHIVE)
     oct_historical_gap = daterange(*MID_ARCHIVE_GAP)
     oct_gap = [d for d in oct_historical_gap if d not in observed]
@@ -119,6 +122,8 @@ def catalog_gaps(source_file_dates: Iterable[str]) -> dict:
     return {
         "api_calls_made": 0,
         "n_source_file_dates": len(file_dates),
+        "n_source_file_dates_in_observed_span": len(span_observed),
+        "source_file_dates_outside_observed_span": outside_span,
         "source_date_inventory_sha256": inventory_sha256,
         "expected_days_in_observed_span": len(expected),
         "missing_source_file_dates_in_observed_span": missing_in_span,

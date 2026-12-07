@@ -63,3 +63,101 @@ def test_client_requires_env_key_and_counts_mocked_calls(tmp_path, monkeypatch):
     assert client.remaining() == 2
     ledger = (tmp_path / "ledger.json").read_text()
     assert "test-key-not-for-github" not in ledger
+
+
+def test_external_network_is_disabled_by_default(tmp_path, monkeypatch):
+    monkeypatch.setenv(API_KEY_ENV, "synthetic-token")
+    budget = ApiBudget(tmp_path / "ledger.json")
+    client = FutoddsApiClient(budget=budget)
+    with pytest.raises(ApiConfigError, match="disabled"):
+        client.get("matches-ended-result")
+    assert not budget.path.exists()
+
+
+@pytest.mark.parametrize("method,path,params", [
+    ("POST", "games", {}),
+    ("GET", "https://example.test/games", {}),
+    ("GET", "games", {"api_key": "do-not-send"}),
+])
+def test_unqualified_requests_do_not_charge(tmp_path, monkeypatch, method, path, params):
+    monkeypatch.setenv(API_KEY_ENV, "synthetic-token")
+    budget = ApiBudget(tmp_path / "ledger.json")
+    transport = httpx.MockTransport(lambda req: pytest.fail("unexpected send"))
+    client = FutoddsApiClient(budget=budget, transport=transport)
+    with pytest.raises(ApiConfigError):
+        client.request(method, path, params=params)
+    assert not budget.path.exists()
+
+
+def test_charge_survives_transport_error_and_no_automatic_retry(tmp_path, monkeypatch):
+    monkeypatch.setenv(API_KEY_ENV, "synthetic-token")
+    budget = ApiBudget(tmp_path / "ledger.json", budget=2)
+    dispatched = []
+    def handler(req):
+        dispatched.append(str(req.url))
+        assert budget.remaining() == 1
+        assert budget.load()["events"][-1]["request_state"] == "CHARGED"
+        raise httpx.ReadTimeout("fixture timeout")
+    client = FutoddsApiClient(budget=budget, transport=httpx.MockTransport(handler), clock=lambda: 10.0)
+    with pytest.raises(httpx.ReadTimeout):
+        client.get("games")
+    assert len(dispatched) == 1
+    assert budget.load()["events"][-1]["request_state"] == "FINISHED"
+    assert budget.remaining() == 1
+
+
+def test_429_cooldown_survives_client_reconstruction(tmp_path, monkeypatch):
+    from futodds.api_client.budget import BudgetThrottled
+    monkeypatch.setenv(API_KEY_ENV, "synthetic-token")
+    path = tmp_path / "ledger.json"
+    epoch = [100.0]
+    requests = []
+    def handler(req):
+        requests.append(req)
+        return httpx.Response(429, headers={"Retry-After": "17"}) if len(requests) == 1 else httpx.Response(200)
+    def client():
+        return FutoddsApiClient(budget=ApiBudget(path, budget=3), transport=httpx.MockTransport(handler),
+                               clock=lambda: epoch[0])
+    assert client().get("games").status_code == 429
+    epoch[0] = 116.9
+    with pytest.raises(BudgetThrottled):
+        client().get("games")
+    assert len(requests) == 1 and client().remaining() == 2
+    epoch[0] = 117
+    assert client().get("games").status_code == 200
+    assert client().remaining() == 1
+
+
+def test_simultaneous_client_cannot_double_send_last_unit(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+    from futodds.api_client.budget import BudgetThrottled
+    monkeypatch.setenv(API_KEY_ENV, "synthetic-token")
+    path = tmp_path / "ledger.json"
+    started, release = Event(), Event()
+    def handler(req):
+        started.set()
+        assert release.wait(5)
+        return httpx.Response(200)
+    def client(handler):
+        return FutoddsApiClient(budget=ApiBudget(path, budget=1), transport=httpx.MockTransport(handler))
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(client(handler).get, "games")
+        try:
+            assert started.wait(5)
+            with pytest.raises(BudgetThrottled):
+                client(lambda req: pytest.fail("unexpected second send")).get("games")
+        finally:
+            release.set()
+        assert future.result(timeout=5).status_code == 200
+    assert ApiBudget(path, budget=1).remaining() == 0
+
+
+def test_abandoned_charge_is_not_refunded(tmp_path):
+    path = tmp_path / "ledger.json"
+    budget = ApiBudget(path, budget=1)
+    with budget.request_gate():
+        budget.charge_request(method="GET", url="https://example.test/games", now=10.0, count=1)
+    restarted = ApiBudget(path, budget=1)
+    assert restarted.remaining() == 0
+    assert restarted.load()["events"][0]["request_state"] == "CHARGED"

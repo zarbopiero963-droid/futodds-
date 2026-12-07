@@ -56,3 +56,10 @@ def test_repeated_source_dates_do_not_change_manifest_fingerprint():
     one = catalog_gaps(["2026-10-12", "2026-11-29"])
     two = catalog_gaps(["2026-11-29", "2026-10-12", "2026-10-12"])
     assert one["source_date_inventory_sha256"] == two["source_date_inventory_sha256"]
+
+
+def test_new_source_date_outside_historical_span_is_reported_separately():
+    doc = catalog_gaps(["2026-11-29", "2026-12-01"])
+    assert doc["n_source_file_dates"] == 2
+    assert doc["n_source_file_dates_in_observed_span"] == 1
+    assert doc["source_file_dates_outside_observed_span"] == ["2026-12-01"]
