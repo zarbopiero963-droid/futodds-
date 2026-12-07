@@ -109,4 +109,10 @@ def test_v6_only_exact_approved_workflow_is_changed():
     assert not untracked
     workflow = ROOT / V6_WORKFLOW
     assert workflow.is_file() and not workflow.is_symlink()
-    assert hashlib.sha256(workflow.read_text(encoding="utf-8").encode("utf-8")).hexdigest() == V6_WORKFLOW_SHA256
+    text = workflow.read_text(encoding="utf-8")
+    # The owner authorized exactly one CI change: Linux is the sole V6 runner.
+    # Reconstruct the historical pinned workflow to reject any other byte drift.
+    linux = "        os: [ubuntu-latest]\n"
+    assert text.count(linux) == 1
+    baseline = text.replace(linux, "        os: [ubuntu-latest, windows-latest]\n", 1)
+    assert hashlib.sha256(baseline.encode("utf-8")).hexdigest() == V6_WORKFLOW_SHA256

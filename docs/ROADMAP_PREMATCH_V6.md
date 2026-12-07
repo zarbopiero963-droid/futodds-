@@ -1,5 +1,7 @@
 # FUTODDS — ROADMAP MASTER V6 (PRE-MATCH ONLY)
 
+**Ambiente di rilascio V6 (decisione del 7 dicembre 2026): Linux**, su cloud o VPS. Windows è fuori dal perimetro di qualifica e non blocca merge, certificazione o release. Restano obbligatori su Linux FAST, HARD, REGRESSION, REAL DATA/FULL STRICT_DATA, integrazione e revisione indipendente, secondo applicabilità. La decisione riguarda V6 e Training Center, non lo scompattatore Parquet, MASTER o altri progetti.
+
 ## Decisioni operative del 7 dicembre 2026
 
 1. **Fornitore FUTODDS:** [decisione del proprietario](https://github.com/zarbopiero963-droid/futodds-/issues/35#issuecomment-7483939689). Il confronto con le probabilità del fornitore è facoltativo e informativo; né il confronto né il suo esito costituiscono gate di merge, certificazione, release o chiusura. Se non svolto si registra `OPTIONAL_NOT_RUN`, senza eccezione o waiver. Se svolto, confronto solo con partite, mercati e cutoff allineati e fonte verificata. Restano obbligatori baseline scientifiche appropriate, validazione indipendente, dati reali applicabili, backtest temporale, calibrazione e riproducibilità.
@@ -88,7 +90,7 @@ Stato ufficiale della pianificazione. Sostituisce operativamente la Roadmap V5 d
 |---|---|
 | **GitHub** (`zarbopiero963-droid/futodds-`) | Centro operativo: codice, formule, PR, test, specifiche, handover, issue. |
 | **Google Drive** (ID in [drive-map.json](drive-map.json)) | Dati, originali immutabili, prodotti MASTER, modelli, checkpoint, audit, manifest. |
-| **Ambiente di calcolo** | Qualsiasi ambiente autorizzato. Prioritario il Box Linux 8 vCPU / 15,6 GB RAM. La VPS Windows (4 GB) è opzionale e già dimostrata utilizzabile in streaming; **non è il centro di controllo** e non è richiesta a un agente per riprendere il lavoro. |
+| **Ambiente di calcolo** | Ambiente Linux autorizzato, in cloud o su VPS. Nessuna VPS personale obbligatoria. |
 
 Qualsiasi agente autorizzato (Grok, Codex, Claude Code, Cursor o successore) può riprendere il lavoro da GitHub + Drive, senza accesso a una VPS personale. Vedi [AGENT_HANDOVER.md](AGENT_HANDOVER.md) e [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
 
@@ -128,7 +130,7 @@ Tabella permanente. Vale per ogni agente autorizzato, indipendentemente dalla ma
 | Apertura di PR GitHub successive | Autonoma, quando esistono artefatti concreti e le dipendenze sono rispettate | Evidenze, test e criteri di accettazione obbligatori. |
 | Merge di una PR GitHub **dopo che tutti i gate sono PASS** | Autonoma con squash/merge normale (t428u) | Vietato il bypass amministrativo. Gate: test verdi, zero segreti, DAG valido, tracciabilità 511 coerente, zero conflitti con `main`, rispetto dei lock Codex. |
 | Release `PRE-MATCH 1.0` (RM-PR-50) | **Non autonoma** | Approvazione esplicita dell'owner. |
-| Ambiente di calcolo | Uso del Box Linux prioritario; VPS Windows opzionale dopo benchmark | Nessun acquisto di VPS o GPU senza autorizzazione. Nessuna VPS personale obbligatoria. |
+| Ambiente di calcolo | Cloud Linux o VPS Linux autorizzata | Nessun acquisto di VPS o GPU senza autorizzazione. Nessuna VPS personale obbligatoria. |
 | API Futodds | Uso solo con ledger persistente e motivazione tecnica precisa | Chiave solo in cassaforte / `FUTODDS_API_KEY`. Mai in GitHub, Drive pubblico, log o report. Conservare il budget residuo (66/100 al 30/11/2026 CET). |
 | Acquisti, denaro reale, deploy pubblico, GPU a pagamento | Vietati | Solo con autorizzazione esplicita e budget dell'owner. |
 | Motori LIVE | Vietati in questa roadmap | I Parquet LIVE sono solo patrimonio storico per statistiche PRE-MATCH. Una roadmap LIVE sarà definita soltanto dopo `PRE-MATCH 1.0`. |
@@ -630,7 +632,7 @@ I 15 campi obbligatori di ciascuna PR sono in [PR_MATRIX.json](PR_MATRIX.json). 
 #### `RM-PR-49` — Aggiornamento automatico, monitoraggio e aggiornamento modelli
 
 - **Obiettivo:** Scheduler di aggiornamento incrementale, monitoraggio, retraining su trigger di drift/nuovi dati secondo policy e budget, senza retraining indiscriminato quotidiano.
-- **Descrizione tecnica:** Requisito V5 P17 conservato (scheduler, profili automatici). Eseguibile su ambiente autorizzato (Box Linux prioritario; VPS Windows opzionale). Non richiede una VPS personale dell'operatore.
+- **Descrizione tecnica:** Requisito V5 P17 conservato (scheduler, profili automatici). Eseguibile in ambiente Linux autorizzato, cloud o VPS. Non richiede una VPS personale dell'operatore.
 
 - **Predisposizione t432u / GitHub PR #14:** i comandi permanenti `python -m futodds.orchestrator run-all --resume` e i target `orch-*` sono la base eseguibile dello scheduler quotidiano. `RM-PR-49` resta `NOT_STARTED` fino all'introduzione dello scheduler, del monitoraggio e dell'aggiornamento automatico dei modelli su ambiente autorizzato.
 - **Criteri di accettazione:** Idempotenza; nessun training a pagamento implicito; recovery documentato; isolamento dai lock Codex.

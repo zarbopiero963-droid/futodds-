@@ -1,5 +1,7 @@
 # FUTODDS V6 · Piano esecutivo di chiusura della Issue #35
 
+**Ambiente di rilascio V6 (decisione del 7 dicembre 2026): Linux**, su cloud o VPS. Windows è fuori dal perimetro di qualifica e non blocca merge, certificazione o release. Restano obbligatori su Linux FAST, HARD, REGRESSION, REAL DATA/FULL STRICT_DATA, integrazione e revisione indipendente, secondo applicabilità. La decisione riguarda V6 e Training Center, non lo scompattatore Parquet, MASTER o altri progetti.
+
 ## Decisioni operative del 7 dicembre 2026
 
 1. **Fornitore FUTODDS:** [decisione del proprietario](https://github.com/zarbopiero963-droid/futodds-/issues/35#issuecomment-7483939689). Il confronto con le probabilità del fornitore è facoltativo e informativo; né il confronto né il suo esito costituiscono gate di merge, certificazione, release o chiusura. Se non svolto si registra `OPTIONAL_NOT_RUN`, senza eccezione o waiver. Se svolto, confronto solo con partite, mercati e cutoff allineati e fonte verificata. Restano obbligatori baseline scientifiche appropriate, validazione indipendente, dati reali applicabili, backtest temporale, calibrazione e riproducibilità.
@@ -11,7 +13,7 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 
 **266 ≠ 144.** La comparazione per ID del registro storico con la matrice evidenze separa 144 marcature concordanti, 89 che compaiono solo nel registro storico e attendono verifica di metodo/evidenza, 33 marcate nel registro ma con metodo non eseguito. 89+33 = **122 casi da risolvere** per quella discrepanza. E01 non somma le 23 proposte di #30 a uno dei due totali senza controlli exact-SHA e riconciliazione ID; E08 riclassifica le evidenze una per una, conservando lo storico. Le fonti o le formule proprietarie mancanti non si sostituiscono con ipotesi.
 
-**Gate comuni.** Ogni PR deve fissare SHA del candidato e SHA degli input applicabili, dipendenze, test, criteri di assenza di regressioni, prova di integrazione e revisione. Superamento Linux e Windows quando applicabile, richiesta di evidenza autentica per dati/operatività, test sintetici solo per software. Componenti e unità chiusi solo dopo evidenza applicabile. Verifica preliminare e integrazione su ramo candidato; main/MASTER non si modificano per il solo fatto che un lotto è verde. Il rilascio passa per E20 e per la revisione indipendente. Ogni blocco di dati, specifica o autorizzazione è distinto da un difetto software.
+**Gate comuni.** Ogni PR deve fissare SHA del candidato e SHA degli input applicabili, dipendenze, test, criteri di assenza di regressioni, prova di integrazione e revisione. Superamento Linux nell’ambiente cloud o VPS target, richiesta di evidenza autentica per dati/operatività, test sintetici solo per software. Componenti e unità chiusi solo dopo evidenza applicabile. Verifica preliminare e integrazione su ramo candidato; main/MASTER non si modificano per il solo fatto che un lotto è verde. Il rilascio passa per E20 e per la revisione indipendente. Ogni blocco di dati, specifica o autorizzazione è distinto da un difetto software.
 
 | Pacchetto | GitHub | Intervento | Unità in chiusura | Prerequisiti (riferimenti esecutivi) |
 |---|---|---|---|---|
@@ -48,7 +50,7 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Da implementare/verificare:** Rieseguire gli oracoli sul candidato esatto, confrontarli col registro, risolvere sovrapposizioni con #36 senza doppio conteggio.
 - **Prerequisiti:** —. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
 - **Test obbligatori:** FAST/HARD/REGRESSION, oracle separato, validità numerica e test dei mutanti applicabili.
-- **Accettazione ed evidenze di merge:** Verbale per tutti i 23 ID (fonte, test, esito e SHA Linux/Windows); nessuna promozione da sola etichetta.
+- **Accettazione ed evidenze di merge:** Verbale per tutti i 23 ID (fonte, test, esito e SHA Linux); nessuna promozione da sola etichetta.
 
 ### V6-E02
 
@@ -59,7 +61,7 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Già presente:** CSV, formule campione, benchmark e cutoff esplicito; CI software presente.
 - **Da implementare/verificare:** Riconciliare la matrice coi risultati #30, cristallizzare i pilot e separare prove matematiche, real-data e OOS.
 - **Prerequisiti:** 01 prima di integrazione comune; prove in parallelo. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
-- **Test obbligatori:** Linux/Windows, FAST/HARD/REGRESSION, rigenerazione byte-identica, anti-leakage.
+- **Test obbligatori:** Linux, FAST/HARD/REGRESSION, rigenerazione byte-identica, anti-leakage.
 - **Accettazione ed evidenze di merge:** Run sullo SHA esatto e manifest del pilot. Matrice coerente; nessun PASS OOS generale.
 
 ### V6-E03
@@ -71,7 +73,7 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Già presente:** Runner CPU, notebook, checkpoint e handoff sintetico; preventivi su fixture.
 - **Da implementare/verificare:** Qualificare fit CPU reale riproducibile, freeze artefatti, no provisioning implicito.
 - **Prerequisiti:** 02. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
-- **Test obbligatori:** Fit su CSV verificati, checkpoint interrotto e ripreso, Linux/Windows, policy zero-spesa.
+- **Test obbligatori:** Fit su CSV verificati, checkpoint interrotto e ripreso, Linux, policy zero-spesa.
 - **Accettazione ed evidenze di merge:** SHA dati/config/modello e metriche; output riprodotto e budget invariato.
 
 ### V6-E04
@@ -251,7 +253,7 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Già presente:** Report offline, nessuna consultazione integrata attestata.
 - **Da implementare/verificare:** Dashboard e navigazione partita/squadra/campionato, provenienza, metriche e storico.
 - **Prerequisiti:** 17. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
-- **Test obbligatori:** UI e API integration, accesso autorizzato, snapshot reali, regressione Linux/Windows.
+- **Test obbligatori:** UI e API integration, accesso autorizzato, snapshot reali, regressione Linux.
 - **Accettazione ed evidenze di merge:** Casi verificabili dalla fonte alla schermata; output privato, niente diffusione di dati proprietari.
 
 ### V6-E19
@@ -275,5 +277,5 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Già presente:** Collaudi mirati e candidato; release finale non attestata.
 - **Da implementare/verificare:** Integrare soltanto dopo tutte le unità applicabili e chiudere evidenze, hardening, installazione, backup e ripristino.
 - **Prerequisiti:** 04,05,06,07,08,09,10,11,12,13,14,15,16,17,18,19. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
-- **Test obbligatori:** Linux/Windows FAST/HARD/REGRESSION, REAL DATA/FULL STRICT_DATA, integrazione, E2E e revisione indipendente.
+- **Test obbligatori:** Linux FAST/HARD/REGRESSION, REAL DATA/FULL STRICT_DATA, integrazione, E2E e revisione indipendente.
 - **Accettazione ed evidenze di merge:** SHA esatto, dataset, report indipendente, artefatti verificati; chiudere #35 solo dopo release definitiva.
