@@ -52,6 +52,58 @@ def reference_case_counts(entry, root):
     return {name: counts[name] for name in expected}
 
 
+def formula_dependencies(entries):
+    """Dependency closure including each slot itself; a bad graph cannot pass."""
+    cache, visiting = {}, set()
+
+    def visit(slot):
+        if slot in visiting:
+            raise ValueError("Circular formula dependency")
+        if slot in cache:
+            return cache[slot]
+        if slot not in entries:
+            raise ValueError("Unregistered formula dependency")
+        parents = entries[slot]["dependencies"]
+        if (type(parents) is not list or any(type(p) is not str for p in parents)
+                or len(parents) != len(set(parents))):
+            raise ValueError("Invalid formula dependency declaration")
+        visiting.add(slot)
+        result = {slot}
+        for parent in parents:
+            result.update(visit(parent))
+        visiting.remove(slot)
+        cache[slot] = frozenset(result)
+        return cache[slot]
+
+    return {slot: visit(slot) for slot in entries}
+
+
+def formula_provenance(root, entries):
+    closures = formula_dependencies(entries)
+    shared = {"pyproject.toml", "requirements.lock", "scripts/v6_permanent_gate_report.py"}
+    hashes = {}
+    paths = {}
+    for slot, entry in entries.items():
+        filenames = {entry["formula"], entry["oracle"], entry["symbol"].split("::", 1)[0]}
+        paths[slot] = filenames
+        for filename in filenames | shared:
+            if filename not in hashes:
+                p = (root / filename).resolve()
+                if not p.is_relative_to(root) or not p.is_file():
+                    raise ValueError("Invalid formula provenance path")
+                hashes[filename] = sha256(p.read_bytes()).hexdigest()
+    proof = {}
+    for slot, closure in closures.items():
+        filenames = shared.union(*(paths[parent] for parent in closure))
+        files = {path: hashes[path] for path in sorted(filenames)}
+        references = {parent: entries[parent] for parent in sorted(closure)}
+        encoded = json.dumps({"files": files, "references": references}, sort_keys=True,
+                             separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        proof[slot] = {"dependency_closure": sorted(closure - {slot}), "input_hashes": files,
+                       "formula_dependency_fingerprint": sha256(encoded).hexdigest()}
+    return proof
+
+
 def emit(root,evidence,expected_sha):
     sha=subprocess.check_output(["git","rev-parse","HEAD"],cwd=root,text=True).strip()
     if sha!=expected_sha:
@@ -70,22 +122,14 @@ def emit(root,evidence,expected_sha):
     xml=evidence/"reference.xml"
     reference_xml=ET.parse(xml).getroot() if xml.is_file() else None
     proof=[]
+    provenance = formula_provenance(root, entries)
     for key,entry in entries.items():
-        filenames={entry["formula"],entry["oracle"],entry["symbol"].split("::",1)[0],"pyproject.toml","requirements.lock"}
-        if not set(entry["dependencies"])<=entries.keys():
-            raise ValueError("Unregistered formula dependency")
-        files={}
-        for filename in filenames:
-            p=(root/filename).resolve()
-            if not p.is_relative_to(root) or not p.is_file():
-                raise ValueError("Invalid formula provenance path")
-            files[filename]=sha256(p.read_bytes()).hexdigest()
         expected = expected_cases(entry)
         observed = reference_case_counts(entry, reference_xml)
         status=("REFERENCE_VERIFIED" if suites["reference"]["status"]=="PASS" and
                 observed == expected else "NOT_VERIFIED")
         proof.append({"id":key,"formula_version":entry["version"],"status":status,
-                      "scope":entry["scope"],"source":entry["source"],"sha":sha,"input_hashes":files,
+                      "scope":entry["scope"],"source":entry["source"],"sha":sha,**provenance[key],
                       "expected_reference_cases":expected,"passing_reference_cases":observed})
     return {"candidate_sha":sha,"evidence_policy":"NO_CARRY_OVER_TO_A_DIFFERENT_SHA",
             "slots":511,"units":50,"historical_code_implemented":sum(r["code"]=="YES" for r in slots),

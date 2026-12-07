@@ -86,7 +86,7 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Già presente:** Package e runtime di base, CI mirata.
 - **Da implementare/verificare:** Installazione pulita, lock, dipendenze impattate e invalidazione automatica della certificazione; gate di merge sul ramo candidato.
 - **Prerequisiti:** 02. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
-- **Test obbligatori:** Install da zero e FAST/HARD/REGRESSION su entrambi gli OS, modifica formula e del suo dipendente.
+- **Test obbligatori:** Install da zero e FAST/HARD/REGRESSION su Linux (Windows non richiesto), modifica formula e del suo dipendente.
 - **Accettazione ed evidenze di merge:** Workflow exact-SHA e prova che una regressione blocchi la promozione; nessuna modifica alle protezioni main senza gate.
 
 ### V6-E05

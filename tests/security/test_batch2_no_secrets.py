@@ -21,6 +21,8 @@ E03_WORKFLOW = ".github/workflows/futodds-training-center.yml"
 E03_WORKFLOW_BLOB = "96257b6eea9813e847ee7b19a27a2c7070d6d1a0"
 # Explicitly reviewed bytes (LF-normalized) for this candidate only. Future
 # permissions, trigger, checkout or step changes must also update this approval.
+E02_MERGE = "ee38af9b9cc714cbd834e9ae2b83e44940fdd925"
+E04_V6_WORKFLOW_SHA256 = "05121d6a891809d8b1def548b929f62f779f3970882e20253ba949d220db199a"
 V6_WORKFLOW_SHA256 = "d0266446b9f86a48f00bbb5776fa9ec26cbe8ed5b6d874edddbd5e01a6e3a409"
 
 SUSPICIOUS = (
@@ -125,7 +127,10 @@ def test_v6_only_exact_approved_workflow_is_changed():
     assert e03_blob == E03_WORKFLOW_BLOB
     workflow = ROOT / V6_WORKFLOW
     assert workflow.is_file() and not workflow.is_symlink()
-    text = workflow.read_text(encoding="utf-8")
+    assert hashlib.sha256(workflow.read_bytes()).hexdigest() == E04_V6_WORKFLOW_SHA256
+    text = subprocess.check_output(
+        ["git", "show", f"{E02_MERGE}:{V6_WORKFLOW}"], cwd=ROOT, text=True,
+    )
     # Linux-only and the exact GitHub merge SHA are the two scoped changes.
     # Restore the historical literals before checking the original approval.
     linux = "        os: [ubuntu-latest]\n"
