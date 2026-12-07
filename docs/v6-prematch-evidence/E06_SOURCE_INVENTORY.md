@@ -1,0 +1,27 @@
+# E06 · Inventario storico verificato delle sorgenti CSV
+
+Perimetro: gli archivi ZIP PRE-MATCH già autorizzati, non l'archivio
+operativo Parquet. Il controllo non estrae file su disco, non chiama
+l'API FUTODDS e non riconcilia come equivalenti dati di natura diversa.
+
+- **25/25 ZIP**: 421.026.775 byte locali verificati SHA-256 contro i
+  manifest di sorgente. Per tutti e 25 i metadati autenticati Drive
+  riportano nome, dimensione e SHA-256 uguali alla copia verificata.
+  Non è un nuovo scaricamento di tutti i 421 MB da Drive.
+- **742 date / 750 attese**. Confermate le otto date assenti
+  11–18 ottobre 2026. Non sono stati recuperati contenuti o imputati
+  risultati. Il registro distingue un file riapparso dalla verifica
+  delle colonne originali e non confonde un risultato API con le
+  caratteristiche PRE-MATCH originali.
+- Impronta aggregata degli ZIP
+  `e616f0e9fea91d4600e118ed943e3e50eaf6d994e1316d6a3938275fb500e312`;
+  inventario delle date
+  `1f8b39654b242301705060daa6629fc0b56951752a84fae6740897675070d0c8`.
+  Gli identificativi privati e i manifest completi non sono pubblicati.
+- Nove test mirati locali su registro e inventario, inclusi rilevamento
+  della modifica a parità di dimensione, data inattesa, inventario discordante
+  e ripetibilità. Nessun servizio o credenziale usati nei test.
+
+Restano da qualificare contratti, rate limit e budget del client, il
+recupero incrementale autentico e il raccordo con i Parquet certificati.
+Nessuna spesa, chiamata API, variazione al worker o al MASTER.
