@@ -1,5 +1,7 @@
 # FUTODDS TRAINING CENTER · Estensione della Roadmap V6
 
+**Ambiente di rilascio V6 (decisione del 7 dicembre 2026): Linux**, su cloud o VPS. Windows è fuori dal perimetro di qualifica e non blocca merge, certificazione o release. Restano obbligatori su Linux FAST, HARD, REGRESSION, REAL DATA/FULL STRICT_DATA, integrazione e revisione indipendente, secondo applicabilità. La decisione riguarda V6 e Training Center, non lo scompattatore Parquet, MASTER o altri progetti.
+
 Mandato del 5 dicembre 2026, coordinato nella Issue #35. Aggiunge lavoro alle
 unità RM-PR-37/38 (training e calibrazione), 39–43 (fuori campione e confronto)
 e 49/50 (automazione e qualificazione). Nessuna promozione delle 50 unità o
@@ -25,7 +27,7 @@ Non usare sessioni Colab gratuite come worker distribuiti o supervisore H24.
    Parquet qualificati con SHA-256, checkout pulito, stesso motore V6,
    stessi cutoff, metriche aggregate. No ripresa a metà del fit: riparte
    soltanto il campionato non concluso. Compatibilità notebook reale e
-   Windows da collaudare. Nessun impatto su main/MASTER, VPS o PR #16.
+   il collaudo target è su Linux cloud o VPS. Nessun impatto su main/MASTER, VPS o PR #16.
 2. **TC-02, integrazione:** quotazioni di sola lettura Vast.ai e RunPod;
    salvare fonte, valuta, data/scadenza, GPU/VRAM, disponibilità, benchmark
    del modello e costi accessori. Se manca un dato necessario, l'offerta
@@ -161,7 +163,7 @@ esistenti. Non passare credenziali o dati proprietari a una piattaforma
 esterna; prova su altro host, immagine distribuita e Drive restano gate
 separati.
 
-La CI avvia la CLI reale in un sottoprocesso separato su Linux e Windows.
+La CI attuale avvia la CLI reale in un sottoprocesso Linux separato; eventuali esiti Windows storici non sono gate.
 Con input sintetici, verifica lo SHA candidato, la risposta al preflight
 e il rifiuto di un digest errato. Deve risultare nessuna creazione di
 checkpoint o report. Questo controllo non legge Parquet scientifici, non
