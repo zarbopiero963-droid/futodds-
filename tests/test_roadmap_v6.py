@@ -285,7 +285,8 @@ def test_authorization_and_handover_docs_exist():
     workflow_dir = ROOT / ".github/workflows"
     if workflow_dir.exists():
         contents = {entry.name for entry in workflow_dir.iterdir()}
-        assert contents == {"futodds-v6-prematch-pilot.yml", "futodds-v6-e01-oracles.yml"}
+        assert contents == {"futodds-v6-prematch-pilot.yml", "futodds-v6-e01-oracles.yml",
+                            "futodds-training-center.yml"}
         for name in contents:
             workflow = workflow_dir / name
             assert workflow.is_file() and not workflow.is_symlink()

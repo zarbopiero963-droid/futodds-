@@ -3,8 +3,8 @@ on:
   push:
     branches: ['dot/futodds-training-center']
   pull_request:
-    branches: ['dot/futodds-v6-prematch-pilot']
-    types: [opened, synchronize, reopened]
+    branches: ['main']
+    types: [opened, synchronize, reopened, edited]
 permissions:
   contents: read
 jobs:
@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
@@ -29,7 +29,7 @@ jobs:
       - id: bundle
         name: Emit one synthetic completed checkpoint (no artifact storage)
         env:
-          FUTODDS_CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+          FUTODDS_CANDIDATE: ${{ github.sha }}
         run: python -m scripts.futodds_training_checkpoint_smoke produce --expected-commit "$FUTODDS_CANDIDATE"
   portable:
     needs: [synthetic-donor]
@@ -44,8 +44,9 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 0 # Historical workflow pins require committed ancestry.
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
@@ -63,14 +64,17 @@ jobs:
       - name: Check targeted FAST and HARD fixtures; never call compute providers
         shell: bash
         run: '"$FUTODDS_CPU_PY" -m pytest -q tests/unit/test_futodds_training_center.py tests/unit/test_futodds_training_quotes.py tests/unit/test_training_checkpoint_bundle.py tests/unit/test_futodds_training_dependency_lock.py'
+      - name: Verify the approved workflow fences
+        run: '"$FUTODDS_CPU_PY" -m pytest -q tests/security/test_batch2_no_secrets.py tests/test_roadmap_v6.py'
+        shell: bash
       - name: Run exact-SHA CPU worker preflight in a separate process
         env:
-          FUTODDS_CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+          FUTODDS_CANDIDATE: ${{ github.sha }}
         run: '"$FUTODDS_CPU_PY" -m scripts.futodds_training_worker_smoke --expected-commit "$FUTODDS_CANDIDATE"'
         shell: bash
       - name: Fit real calibrator on synthetic CPU rows and reopen its checkpoint
         env:
-          FUTODDS_CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+          FUTODDS_CANDIDATE: ${{ github.sha }}
           OPENBLAS_NUM_THREADS: '1'
           OMP_NUM_THREADS: '1'
         run: '"$FUTODDS_CPU_PY" -m scripts.futodds_training_fit_smoke --expected-commit "$FUTODDS_CANDIDATE"'
@@ -78,7 +82,7 @@ jobs:
       - name: Recover synthetic checkpoint from a separate Linux runner
         if: runner.os == 'Linux'
         env:
-          FUTODDS_CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+          FUTODDS_CANDIDATE: ${{ github.sha }}
           FUTODDS_SYNTHETIC_BUNDLE: ${{ needs.synthetic-donor.outputs.synthetic_bundle }}
           FUTODDS_SYNTHETIC_SHA: ${{ needs.synthetic-donor.outputs.bundle_sha256 }}
         shell: bash
