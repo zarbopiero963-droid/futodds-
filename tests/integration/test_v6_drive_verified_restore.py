@@ -95,3 +95,15 @@ def test_disappearing_source_needs_reconciliation(seeded_env):
     assert "reconciliation required" in refused.error
     assert (Path(seeded_env.incoming_dir) / source).read_bytes() == b"keep"
     assert manifest.read_bytes() == previous
+
+
+@pytest.mark.hard
+@pytest.mark.parametrize("filename", ["extra.zip", "extra.parquet"])
+def test_unlisted_ingest_input_cannot_inherit_successful_sync(seeded_env, filename):
+    incoming = Path(seeded_env.incoming_dir)
+    (incoming / "local-only").mkdir(parents=True)
+    (incoming / "local-only" / filename).write_bytes(b"not in remote inventory")
+    failed = run_pipeline(seeded_env, only=["sync-drive"])
+    assert not failed.success
+    assert "Unlisted ingest input" in failed.error
+    assert not (seeded_env.state_dir / "drive_manifest.json").exists()

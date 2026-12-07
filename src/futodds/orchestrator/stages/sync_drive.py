@@ -42,6 +42,12 @@ def run(ctx: RunContext) -> StageResult:
     incoming.mkdir(parents=True, exist_ok=True)
     if delta["removed"]:
         raise IntegrityError("Drive sources disappeared; reconciliation required before continuing.")
+    # The ingest stages enumerate ZIP/Parquet inputs below incoming_dir.
+    # An unlisted input there must not inherit the successful sync checkpoint.
+    for path in incoming.rglob("*"):
+        if (path.is_file() and path.suffix.lower() in {".zip", ".parquet"}
+                and path.relative_to(incoming).as_posix() not in current["files"]):
+            raise IntegrityError("Unlisted ingest input; reconciliation required before continuing.")
     downloaded = [
         str(incoming / remote.path) for remote in sorted(listing, key=lambda item: item.path)
         if restore_verified_source(ctx.transport, remote, incoming)

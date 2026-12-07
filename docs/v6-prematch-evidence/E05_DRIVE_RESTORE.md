@@ -3,6 +3,7 @@
 Il recupero usa lo stesso inventario della decisione di ripresa. Ogni
 sorgente deve avere una dimensione e una SHA-256 esplicite; nomi duplicati
 o rimozioni da un inventario già acquisito richiedono riconciliazione.
+ZIP e Parquet locali non inventariati bloccano la sincronizzazione.
 Il download rimane temporaneo finché dimensione e SHA-256 non coincidono,
 poi sostituisce il file locale con una rinomina atomica. Il manifesto
 avanza solo dopo la verifica di tutte le sorgenti. Un download interrotto
@@ -13,7 +14,7 @@ con dimensione e hash verificati. Non è una transazione multi-file e non
 ## Evidenze iniziali
 
 - Linux: casi di bytes errati della stessa dimensione, riparazione dopo
-  corruzione locale, inventario unico, metadati insufficienti e duplicati.
+  corruzione locale, inventario unico, metadati insufficienti, duplicati e input locali non inventariati.
   Il set mirato include anche le prove esistenti di lock locale e ripresa.
 - Input reale privato PRE-MATCH: ripristino Linux da copia locale già
   riletta storicamente da Drive, 92.056.835 byte e 272.119 righe scansionate,
