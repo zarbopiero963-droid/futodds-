@@ -40,3 +40,13 @@ even when the bytes match. This is observation of drift, not an
 exclusion lease: independent legacy writer fencing and confirmation
 before changing production readers are still required. No deployment
 is authorized by this guard.
+
+For a gap in the historical direct-product index, the dual-format reader can
+now use an explicitly supplied official manifest pin. The manifest's Drive ID
+must match the certified day in the pinned historical SQLite, and the complete
+manifest bytes must match its separately supplied length and SHA-256. It must
+certify the same day and identify exactly one previously read-back product for
+the requested name and category. The reader downloads and hashes the entire
+product again. It never uses this route to override an indexed product, to
+resolve a new archive member, or to promote a day. The three historical gaps
+still require authentic, independently pinned restore qualification.

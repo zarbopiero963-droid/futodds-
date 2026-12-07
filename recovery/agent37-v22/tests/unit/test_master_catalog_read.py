@@ -21,14 +21,15 @@ class Reader:
         target.write_bytes(self.value)
 
 
-def inputs(tmp_path, *, duplicate=False, pass_status="MASTER_PASS"):
+def inputs(tmp_path, *, duplicate=False, pass_status="MASTER_PASS", no_direct=False):
     p = tmp_path/"legacy.sqlite3"
     with sqlite3.connect(p) as db:
-        db.execute("CREATE TABLE master_files(source_file,status,information_loss,unresolved_discrepancies)")
+        db.execute("CREATE TABLE master_files(source_file,status,information_loss,unresolved_discrepancies,manifest_drive_id)")
         db.execute("CREATE TABLE artifact_commits(source_file,category,name,drive_id,sha256,bytes)")
-        db.execute("INSERT INTO master_files VALUES(?,?,0,0)",(DAY,pass_status))
+        db.execute("INSERT INTO master_files VALUES(?,?,0,0,?)",(DAY,pass_status,"historical-manifest"))
         row=(DAY,"LOSSLESS_NORMALIZED",PRODUCT,"id-old-123",hashlib.sha256(DATA).hexdigest(),len(DATA))
-        db.execute("INSERT INTO artifact_commits VALUES(?,?,?,?,?,?)",row)
+        if not no_direct:
+            db.execute("INSERT INTO artifact_commits VALUES(?,?,?,?,?,?)",row)
         if duplicate:
             db.execute("INSERT INTO artifact_commits VALUES(?,?,?,?,?,?)",row)
     checkpoint=json.dumps({"state_sqlite_sha256":hashlib.sha256(p.read_bytes()).hexdigest()}).encode()
@@ -57,3 +58,71 @@ def test_rejects_duplicate_or_uncertified_record(tmp_path,duplicate,pass_status)
 def test_rejects_wrong_payload(tmp_path):
     with pytest.raises(Stop,match="CATALOG_DIRECT_HASH_MISMATCH"):
         restore_historical(Reader(b"bad"),**inputs(tmp_path))
+
+
+def fallback_fixture(tmp_path, *, mutate=lambda m:None, no_direct=True):
+    kw = inputs(tmp_path, no_direct=no_direct)
+    payload = {"manifest_version":"FUTODDS_MASTER_UNIFIED_V2", "source_file":DAY,
+               "status":"MASTER_PASS", "information_loss":0, "unresolved_discrepancies":0,
+               "gates":{k:True for k in ("PRESERVATION_PASS","ROUNDTRIP_PASS","REMOTE_SHA256_PASS")},
+               "artifacts":[{"category":kw["category"],"name":PRODUCT,"drive_id":"historic-product",
+                             "sha256":hashlib.sha256(DATA).hexdigest(),"bytes":len(DATA),
+                             "remote_sha256_verified":True}]}
+    mutate(payload)
+    raw = json.dumps(payload).encode()
+    kw["manifest_reference"] = {"drive_id":"historical-manifest","size":len(raw),
+                                "sha256":hashlib.sha256(raw).hexdigest()}
+
+    class ManifestReader(Reader):
+        def download(self, ident, target, maximum):
+            self.reads.append((ident,maximum))
+            target.write_bytes({"historical-manifest":raw,"historic-product":DATA}[ident])
+
+    return kw, ManifestReader()
+
+
+def test_index_gap_falls_back_to_pinned_certified_manifest_and_rehashes(tmp_path):
+    kw,r = fallback_fixture(tmp_path)
+    assert restore_historical(r,**kw).read_bytes() == DATA
+    assert r.reads == [("historical-manifest",kw["manifest_reference"]["size"]),
+                       ("historic-product",len(DATA))]
+
+
+@pytest.mark.parametrize("alter", [
+    lambda kw: kw["manifest_reference"].update(drive_id="wrong-id"),
+    lambda kw: kw.update(day="2025-09-29.parquet"),
+])
+def test_manifest_id_and_day_must_be_certified_in_pinned_sqlite(tmp_path,alter):
+    kw,r = fallback_fixture(tmp_path)
+    alter(kw)
+    with pytest.raises(Stop,match="CATALOG_HISTORICAL_MANIFEST_BINDING"):
+        restore_historical(r,**kw)
+    assert not r.reads
+
+
+@pytest.mark.parametrize("mutate,error", [
+    (lambda m:m.update(source_file="2025-09-29.parquet"),"STATE"),
+    (lambda m:m["gates"].update(ROUNDTRIP_PASS=False),"STATE"),
+    (lambda m:m["artifacts"].append(dict(m["artifacts"][0])),"PRODUCT"),
+    (lambda m:m["artifacts"][0].update(remote_sha256_verified=False),"PRODUCT"),
+])
+def test_historical_manifest_cannot_promote_uncertified_or_ambiguous_product(tmp_path,mutate,error):
+    kw,r = fallback_fixture(tmp_path,mutate=mutate)
+    with pytest.raises(Stop,match=f"CATALOG_HISTORICAL_MANIFEST_{error}"):
+        restore_historical(r,**kw)
+    assert len(r.reads)==1
+
+
+def test_manifest_fallback_does_not_override_a_direct_index(tmp_path):
+    kw,r = fallback_fixture(tmp_path,no_direct=False)
+    with pytest.raises(Stop,match="CATALOG_HISTORICAL_MANIFEST_BINDING"):
+        restore_historical(r,**kw)
+    assert not r.reads
+
+
+def test_manifest_bytes_must_match_independent_pin_before_product_lookup(tmp_path):
+    kw,r = fallback_fixture(tmp_path)
+    kw["manifest_reference"]["sha256"] = "0"*64
+    with pytest.raises(Stop,match="CATALOG_HISTORICAL_MANIFEST_HASH"):
+        restore_historical(r,**kw)
+    assert len(r.reads)==1

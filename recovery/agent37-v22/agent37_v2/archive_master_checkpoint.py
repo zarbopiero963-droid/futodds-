@@ -114,15 +114,17 @@ def inspect_checkpoint(raw, *, checkpoint_sha, baseline_sha, inventory_raw,
 
 
 def restore_catalog_product(remote, projection, sqlite_snapshot, *, baseline_sha, day,
-                            destination, member, workdir, historical_category=None):
+                            destination, member, workdir, historical_category=None, historical_manifest_reference=None):
     """Resolve old direct products or archive members using the same read entry point."""
     entries = [row for row in projection["records"] if row["source"]["name"] == day]
     if not entries:
         require(historical_category is not None, "ARCHIVE_CATALOG_NOT_FOUND")
         return restore_historical(remote, sqlite_snapshot, projection["historic_checkpoint"],
                                   checkpoint_sha=baseline_sha, day=day,
-                                  category=historical_category, product=member, workdir=workdir)
-    require(isinstance(remote, DriveV3Reads) and len(entries) == 1 and historical_category is None,
+                                  category=historical_category, product=member, workdir=workdir,
+                                  manifest_reference=historical_manifest_reference)
+    require(isinstance(remote, DriveV3Reads) and len(entries) == 1 and historical_category is None
+            and historical_manifest_reference is None,
             "ARCHIVE_CATALOG_AMBIGUOUS_PRODUCT")
     record = entries[0]
     receipt = {**record, "status": "VERIFIED"}
