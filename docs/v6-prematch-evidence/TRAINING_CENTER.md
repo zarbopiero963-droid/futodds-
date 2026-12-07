@@ -166,3 +166,10 @@ Con input sintetici, verifica lo SHA candidato, la risposta al preflight
 e il rifiuto di un digest errato. Deve risultare nessuna creazione di
 checkpoint o report. Questo controllo non legge Parquet scientifici, non
 avvia il fitting e non certifica ripristino cross-host, Colab o GPU.
+
+La prova CPU usa un ambiente Python 3.12 pulito: dipendenze esterne
+binarie da `requirements.lock`, pacchetto FUTODDS dal checkout fissato
+e confronto esatto delle versioni installate prima del preflight.
+Il report conserva lo SHA-256 del lock. Non è un attestato delle impronte
+dei singoli wheel, del compilatore o dell'immagine di base; un runtime
+distribuito firmato, Colab/Drive e GPU restano gate separati.
