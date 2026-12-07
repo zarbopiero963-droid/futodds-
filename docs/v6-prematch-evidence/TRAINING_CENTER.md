@@ -160,3 +160,9 @@ bundle devono essere percorsi nuovi e distinti, con directory padre già
 esistenti. Non passare credenziali o dati proprietari a una piattaforma
 esterna; prova su altro host, immagine distribuita e Drive restano gate
 separati.
+
+La CI avvia la CLI reale in un sottoprocesso separato su Linux e Windows.
+Con input sintetici, verifica lo SHA candidato, la risposta al preflight
+e il rifiuto di un digest errato. Deve risultare nessuna creazione di
+checkpoint o report. Questo controllo non legge Parquet scientifici, non
+avvia il fitting e non certifica ripristino cross-host, Colab o GPU.
