@@ -179,3 +179,16 @@ una nuova finestra di conferma. Nessun candidato reale è stato promosso.
 Collega RM-PR-20/39 e i controlli di convergenza di Roadmap V6 come
 evidenza software; non chiude unità né promuove i 511 componenti.
 I test sono sintetici con perdite calcolabili indipendentemente.
+
+### Riconciliazione delle etichette matematiche
+
+La CI pubblica `V6_MATH_EVIDENCE_CROSSWALK.csv` (511 ID) e il riepilogo
+JSON con SHA del checkout e delle tre tabelle di origine. Nel confronto
+iniziale sullo SHA `95664b5dcafb2648e0e02ce87bccafa7d896c0d5`, il
+registro scientifico riporta 266 etichette `VERIFIED_INDEPENDENT` e la
+matrice operativa ne riporta 144. L'incrocio trova 144 concordanze, 89
+dichiarazioni storiche con un metodo registrato da riesaminare e 33 con
+riferimento ancora indicato come non eseguito. Restano 201 specifiche
+documentate e 44 slot irrisolti. I riferimenti ai file sono piste di
+verifica, non risultati di esecuzione. Nessuna certificazione viene
+promossa dal confronto; i dati reali, il training e l'OOS restano distinti.

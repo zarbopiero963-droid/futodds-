@@ -35,6 +35,9 @@ jobs:
         run: |
           python scripts/v6_certification_matrix.py --out evidence-v6
           python -c "from pathlib import Path; names=('SCIENCE_FIVE_STAGES.csv','V6_UNITS_EVIDENCE.csv'); assert all((Path('evidence-v6')/n).read_bytes()==(Path('docs/v6-prematch-evidence')/n).read_bytes() for n in names)"
+      - name: Reconcile historical and five-stage evidence labels
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: python scripts/v6_math_evidence_crosswalk.py --out evidence-v6 --sha ${{ env.FUTODDS_CANDIDATE_SHA }}
       - name: Independent reference, properties and targeted mutants
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python scripts/v6_permanent_gate_report.py --run-reference --evidence evidence-v6 --sha ${{ env.FUTODDS_CANDIDATE_SHA }}
