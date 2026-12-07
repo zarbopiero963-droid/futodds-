@@ -17,7 +17,9 @@ from futodds.orchestrator.drive_sync import (
     load_manifest,
     manifest_from_listing,
     save_manifest,
+    restore_verified_source,
 )
+from futodds.orchestrator.errors import IntegrityError
 from futodds.orchestrator.stages.base import RunContext, StageResult
 
 STAGE = "sync-drive"
@@ -31,26 +33,25 @@ def input_paths(ctx: RunContext) -> list[Path]:
 
 
 def run(ctx: RunContext) -> StageResult:
-    listing = list_source_files(ctx.transport)
+    listing = ctx.drive_listing if ctx.drive_listing is not None else list_source_files(ctx.transport)
     current = manifest_from_listing(listing)
     manifest_path = ctx.config.state_dir / "drive_manifest.json"
     previous = load_manifest(manifest_path)
     delta = diff_manifest(previous, current)
     incoming = Path(ctx.config.incoming_dir)
     incoming.mkdir(parents=True, exist_ok=True)
-    downloaded: list[str] = []
-    for rel in delta["added"] + delta["changed"]:
-        dest = incoming / rel
-        remote = next(item for item in listing if item.path == rel)
-        ctx.transport.download(remote, dest)
-        downloaded.append(str(dest))
-    # Unchanged files are still materialised if missing locally (first sync / resume).
-    for rel in delta["unchanged"]:
-        dest = incoming / rel
-        if not dest.is_file():
-            remote = next(item for item in listing if item.path == rel)
-            ctx.transport.download(remote, dest)
-            downloaded.append(str(dest))
+    if delta["removed"]:
+        raise IntegrityError("Drive sources disappeared; reconciliation required before continuing.")
+    # The ingest stages enumerate ZIP/Parquet inputs below incoming_dir.
+    # An unlisted input there must not inherit the successful sync checkpoint.
+    for path in incoming.rglob("*"):
+        if (path.is_file() and path.suffix.lower() in {".zip", ".parquet"}
+                and path.relative_to(incoming).as_posix() not in current["files"]):
+            raise IntegrityError("Unlisted ingest input; reconciliation required before continuing.")
+    downloaded = [
+        str(incoming / remote.path) for remote in sorted(listing, key=lambda item: item.path)
+        if restore_verified_source(ctx.transport, remote, incoming)
+    ]
     save_manifest(manifest_path, current)
     report = ctx.product("sync-drive", "sync_report.json")
     _product_json(ctx, report,

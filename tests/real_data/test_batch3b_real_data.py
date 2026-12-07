@@ -19,7 +19,7 @@ from futodds.science import odds_pricing_b3 as op
 from futodds.science import quant_research as qr
 from futodds.science import scientific_discovery as sd
 from futodds.science import stat_physics as sp
-from tests.real_data.batch3_real import load_market_rows
+from tests.real_data.batch3_real import load_market_rows, vendor_1x2_probability_triplets
 
 pytestmark = pytest.mark.real_data
 REAL_3B = {"OP02", "OP10", "OP11", "AN03", "AN06", "AN07", "AN08", "SP04", "SP06", "SP09", "SD10", "QR03"}
@@ -67,8 +67,11 @@ def test_similarity_anomaly_mi_on_real_rows(rows):  # AN03, AN06, AN07
 
 def test_calibration_slope_of_market_and_vendor(rows):  # AN08
     yb = (rows.y == 0).astype(int).to_numpy()
-    for col in ("mkt_h", "prob_home_win"):
-        p = np.clip(rows[col].to_numpy(dtype=float), 1e-4, 1 - 1e-4)
+    vendor = vendor_1x2_probability_triplets(rows[
+        ["prob_home_win", "prob_draw", "prob_away_win"]
+    ].to_numpy(dtype=float))
+    for probability in (rows.mkt_h.to_numpy(dtype=float), vendor[:, 0]):
+        p = np.clip(probability, 1e-4, 1 - 1e-4)
         r = an.calibration_slope_intercept(p, yb)
         assert 0.5 < r["slope"] < 1.5 and r["se_slope"] > 0
 

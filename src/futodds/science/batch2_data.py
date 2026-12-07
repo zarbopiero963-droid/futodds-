@@ -31,14 +31,22 @@ def cert_mode_fail_closed() -> bool:
 
 def require_real_data() -> Path:
     """Return a usable real-data path, or pytest.fail (never skip) in cert mode."""
-    for path in MANDATORY_REAL_DATA_CANDIDATES:
+    configured = []
+    warehouse = os.environ.get("FUTODDS_PL9_OUTPUT")
+    prepared = os.environ.get("FUTODDS_PREPARED_MATCHES")
+    if warehouse:
+        configured.append(Path(warehouse) / "dw" / "FEATURE_STORE")
+    if prepared:
+        configured.append(Path(prepared))
+    candidates = tuple(configured) if configured else MANDATORY_REAL_DATA_CANDIDATES
+    for path in candidates:
         if path.is_file() and path.stat().st_size > 0:
             return path
         if path.is_dir() and any(path.glob("*.parquet")):
             return path
     message = (
         "fail-closed: mandatory real datasets are absent "
-        f"(looked in {', '.join(str(p) for p in MANDATORY_REAL_DATA_CANDIDATES)})"
+        f"(looked in {', '.join(str(p) for p in candidates)})"
     )
     if cert_mode_fail_closed():
         pytest.fail(message)
