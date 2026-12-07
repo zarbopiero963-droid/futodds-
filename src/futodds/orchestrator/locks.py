@@ -84,6 +84,7 @@ class PipelineLock:
         self.pid = int(pid if pid is not None else os.getpid())
         self.host = socket.gethostname()
         self._held = False
+        self._fd: int | None = None
 
     def _read(self) -> dict[str, Any] | None:
         if not self.path.exists():
@@ -123,6 +124,37 @@ class PipelineLock:
 
     def acquire(self, *, stage: str = "run-all") -> dict[str, Any]:
         assert_not_codex_master_path(self.path)
+        if self._held:
+            raise LockError("This orchestrator lock instance is already held.")
+        if sys.platform.startswith("linux"):
+            import fcntl
+
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            guard_path = self.path.with_name(self.path.name + ".writer")
+            # A stable inode stays in the work directory across lock handoffs.
+            # Unlinking it would let contenders flock two different inodes.
+            fd = os.open(guard_path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                os.close(fd)
+                raise LockError("Orchestrator lock is held by another local writer.") from exc
+            except BaseException:
+                os.close(fd)
+                raise
+            self._fd = fd
+        try:
+            return self._acquire_record(stage)
+        except BaseException:
+            self._close_writer()
+            raise
+
+    def _close_writer(self) -> None:
+        if self._fd is not None:
+            fd, self._fd = self._fd, None
+            os.close(fd)
+
+    def _acquire_record(self, stage: str) -> dict[str, Any]:
         existing = self._read()
         if existing is not None:
             holder_pid = int(existing.get("pid") or 0)
@@ -158,19 +190,17 @@ class PipelineLock:
     def release(self) -> None:
         if not self._held:
             return
-        existing = self._read()
-        if existing is None:
-            self._held = False
-            return
-        if int(existing.get("pid") or 0) != self.pid:
-            # Do not delete a lock we no longer own.
-            self._held = False
-            return
         try:
-            self.path.unlink()
-        except FileNotFoundError:
-            pass
-        self._held = False
+            existing = self._read()
+            if existing is None or int(existing.get("pid") or 0) != self.pid:
+                return
+            try:
+                self.path.unlink()
+            except FileNotFoundError:
+                pass
+        finally:
+            self._held = False
+            self._close_writer()
 
     def __enter__(self) -> "PipelineLock":
         self.acquire()

@@ -112,3 +112,65 @@ def test_pid_probe_does_not_signal_running_child():
             child.terminate()
             child.wait(timeout=10)
         assert not _pid_is_alive(child.pid)
+
+
+def test_linux_writers_contend_on_stable_inode_and_recover_after_sigkill(tmp_path):
+    import os
+    import selectors
+    import subprocess
+    import sys
+
+    if not sys.platform.startswith("linux"):
+        pytest.skip("Linux-only writer lease certification")
+    path = tmp_path / "orchestrator.lock"
+    ready_pipe = """
+from pathlib import Path
+from futodds.orchestrator.locks import PipelineLock
+from futodds.orchestrator.errors import LockError
+import sys
+lock = PipelineLock(Path(sys.argv[1]), owner='child')
+sys.stdin.readline()
+try:
+    lock.acquire()
+except LockError:
+    print('BUSY', flush=True)
+else:
+    print('HELD', flush=True)
+    sys.stdin.readline()
+    lock.release()
+"""
+    kids = []
+    try:
+        for _ in range(2):
+            kids.append(subprocess.Popen(
+                [sys.executable, "-c", ready_pipe, str(path)],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                text=True, env=os.environ.copy(),
+            ))
+        with selectors.DefaultSelector() as selector:
+            for child in kids:
+                selector.register(child.stdout, selectors.EVENT_READ, child)
+                child.stdin.write("go\n")
+                child.stdin.flush()
+            answers = {}
+            while len(answers) < 2:
+                readable = selector.select(timeout=10)
+                assert readable, "children did not report the writer lease"
+                for key, _ in readable:
+                    answers[key.data] = key.fileobj.readline().strip()
+                    selector.unregister(key.fileobj)
+        assert sorted(answers.values()) == ["BUSY", "HELD"]
+        holder = next(child for child, answer in answers.items() if answer == "HELD")
+        holder.kill()
+        assert holder.wait(timeout=10) == -9
+        recovered = PipelineLock(path, owner="restart")
+        receipt = recovered.acquire(stage="sync-drive")
+        assert receipt["stolen_from"]["pid"] == holder.pid
+        recovered.release()
+        assert not path.exists()
+        assert path.with_name(path.name + ".writer").is_file()
+    finally:
+        for child in kids:
+            if child.poll() is None:
+                child.kill()
+            child.wait(timeout=10)

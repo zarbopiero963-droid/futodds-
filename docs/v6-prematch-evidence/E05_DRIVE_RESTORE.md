@@ -73,3 +73,14 @@ colonne di controllo aggiunte (130 colonne complessive in input),
 DataFrame di output e report esattamente equivalenti. Prima di
 attribuire il gate sull'intero candidato, ripetere gli shard e legare
 l'esito all'albero esatto. Non è una qualificazione del MASTER LIVE.
+
+## Scrittura esclusiva locale su Linux
+
+Il registro JSON è diagnostico, non sufficiente per arbitrare due avvii
+simultanei. Sullo stesso disco Linux il candidato usa un lock di kernel
+su un inode stabile per tutta la durata del worker PRE-MATCH, senza
+riutilizzare il file MASTER o cancellare l'inode tra i passaggi. Un
+collaudo a due processi osserva un solo titolare, poi lo termina con
+SIGKILL e verifica il recupero del record al riavvio. È una prova locale:
+non autorizza scrittori di release diverse nella stessa directory,
+esecuzioni cross-host né alcuna modifica al worker Parquet.
