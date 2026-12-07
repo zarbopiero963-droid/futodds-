@@ -6,7 +6,7 @@ This guard is a cutover prerequisite, not a fencing lease or a write permit.
 from datetime import date
 import re
 
-from .drive_v2_cas import Snapshot
+from .drive_v2_cas import Snapshot, _STRONG_ETAG
 from .master_transition import _mapping, _pinned
 from .state import require
 
@@ -67,7 +67,13 @@ class LegacyPauseGuard:
     between a read of one object and a write to another object.
     """
 
-    def __init__(self, checkpoint_reader, lock_reader, *, checkpoint_sha, lock_sha):
+    def __init__(self, checkpoint_reader, lock_reader, *, checkpoint_sha, lock_sha,
+                 expected_etags=None):
+        require(expected_etags is None or (type(expected_etags) is tuple
+                and len(expected_etags) == 2 and all(type(tag) is str and _STRONG_ETAG.fullmatch(tag)
+                                                    for tag in expected_etags)),
+                "HANDOFF_LEGACY_ETAG_PIN")
+        self._expected_etags = expected_etags
         self._checkpoint_reader = checkpoint_reader
         self._lock_reader = lock_reader
         self._pins = {"checkpoint_sha": checkpoint_sha, "lock_sha": lock_sha}
@@ -85,6 +91,9 @@ class LegacyPauseGuard:
         inspect_handoff(lambda: observed(self._checkpoint_reader),
                         lambda: observed(self._lock_reader), **self._pins)
         stable = tuple(pair[:2])
+        if self._expected_etags is not None:
+            require(tuple(item.etag for item in stable) == self._expected_etags,
+                    "HANDOFF_LEGACY_VERSION_DRIFT")
         if self._observed is None:
             self._observed = stable
         require(stable == self._observed, "HANDOFF_LEGACY_VERSION_DRIFT")

@@ -125,3 +125,44 @@ def test_changed_legacy_pause_stops_day_before_append(cycle_case):
         cycle.run_one_day(**options)
     assert calls == [("worker",)] and options["cas"].counter == 13
     assert (options["workspace"] / "archive-cycle.json").is_file()
+
+
+def test_guarded_day_rechecks_active_lease_before_publication(cycle_case):
+    from agent37_v2.legacy_handoff_gate import LegacyPauseGuard
+    from test_legacy_handoff_gate import pair, pins
+    options,calls,_ = cycle_case
+    cp,lk = pair()
+    options["legacy_guard"] = LegacyPauseGuard(lambda:cp,lambda:lk,**pins(cp,lk))
+    enabled = True
+    options["lease_probe"] = lambda *_: enabled
+    def worker(*_, before_remote_publication):
+        nonlocal enabled
+        enabled = False
+        before_remote_publication()
+        calls.append(("sent",))
+        return {"receipt":True}
+    options["run_worker"] = worker
+    with pytest.raises(Stop,match="ARCHIVE_CYCLE_LEASE_REQUIRED"):
+        cycle.run_one_day(**options)
+    assert not calls and options["cas"].counter == 13
+
+
+def test_guarded_day_rechecks_etag_immediately_before_replace(cycle_case,monkeypatch):
+    from agent37_v2.legacy_handoff_gate import LegacyPauseGuard
+    from test_legacy_handoff_gate import pair,pins
+    options,calls,_ = cycle_case
+    cp,lk=pair()
+    options["legacy_guard"] = LegacyPauseGuard(lambda:cp,lambda:lk,**pins(cp,lk))
+    current = options["cas"].snapshot()
+    latest = current
+    monkeypatch.setattr(options["cas"],"snapshot",lambda:latest)
+    options["run_worker"] = lambda *_, **__: {"receipt":True}
+    def apply(_intent, _reader, **args):
+        nonlocal latest
+        latest=Snapshot(current.record_id,'"changed"',current.body)
+        args["before_replace"]()
+        calls.append(("sent",))
+    monkeypatch.setattr(cycle,"append_verified_day",apply)
+    with pytest.raises(Stop,match="ARCHIVE_CYCLE_SNAPSHOT_CHANGED"):
+        cycle.run_one_day(**options)
+    assert not calls and options["cas"].counter==13

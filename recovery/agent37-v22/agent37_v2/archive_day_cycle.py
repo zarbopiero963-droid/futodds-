@@ -116,9 +116,14 @@ def run_one_day(*, workspace, cas, reader, uploader, segment_bytes, lease_probe,
             return "APPEND_HOLD_ABSENT"
         require(catalog["master_pass"] == index, "ARCHIVE_CYCLE_NO_DURABLE_INTENT")
         previous=first_previous if index == BASELINE_COUNT else catalog["records"][-1]["manifest"]
+        def check_publication():
+            current, current_catalog = view()
+            require(current == snapshot and current_catalog["master_pass"] == index,
+                    "ARCHIVE_CYCLE_SNAPSHOT_CHANGED")
+
         extra={} if scratch_root is None else {"scratch_directory":scratch_root/day.name}
         if legacy_guard is not None:
-            extra["before_remote_publication"] = check_legacy
+            extra["before_remote_publication"] = check_publication
         output=run_worker(uploader,day/"worker",files[index],segment_bytes,
                           previous,False,files[index-1],**extra)
         before, rechecked=view()
@@ -126,6 +131,6 @@ def run_one_day(*, workspace, cas, reader, uploader, segment_bytes, lease_probe,
                 "ARCHIVE_CYCLE_SNAPSHOT_CHANGED")
         outcome=append_verified_day(intent,reader,epoch=epoch,writer=writer,receipt=output,
                                     source=files[index],previous=previous,pins=pins,workspace=day,
-                                    **({"before_replace": check_legacy} if legacy_guard is not None else {}))
+                                    **({"before_replace": check_publication} if legacy_guard is not None else {}))
         require(outcome != "APPEND_ALREADY_PRESENT", "ARCHIVE_CYCLE_NO_DURABLE_INTENT")
         return confirm() if outcome=="APPEND_OBSERVED" else outcome

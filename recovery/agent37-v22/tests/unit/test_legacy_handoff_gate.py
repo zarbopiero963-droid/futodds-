@@ -82,3 +82,22 @@ def test_guard_keeps_original_etags_over_entire_session(role):
     state[role] = Snapshot(previous.record_id, '"new"', previous.body)
     with pytest.raises(Stop, match="HANDOFF_LEGACY_VERSION_DRIFT"):
         guard.check()
+
+
+def test_external_version_pins_prevent_same_byte_rebind_on_restart():
+    from agent37_v2.legacy_handoff_gate import LegacyPauseGuard
+    cp,lk=pair()
+    prior=(cp.etag,lk.etag)
+    assert LegacyPauseGuard(lambda:cp,lambda:lk,expected_etags=prior,**pins(cp,lk)).check()
+    revoked=Snapshot(cp.record_id,'"other-version"',cp.body)
+    with pytest.raises(Stop,match="HANDOFF_LEGACY_VERSION_DRIFT"):
+        LegacyPauseGuard(lambda:revoked,lambda:lk,expected_etags=prior,**pins(cp,lk))
+
+
+@pytest.mark.parametrize("pins_invalid", [("weak", '"ok"'), ('W/"weak"', '"ok"'), ('"only"',)])
+def test_bad_version_pins_require_no_read(pins_invalid):
+    from agent37_v2.legacy_handoff_gate import LegacyPauseGuard
+    def no_read(): pytest.fail("Invalid version pin invoked a reader")
+    with pytest.raises(Stop,match="HANDOFF_LEGACY_ETAG_PIN"):
+        LegacyPauseGuard(no_read,no_read,checkpoint_sha="a"*64,lock_sha="b"*64,
+                         expected_etags=pins_invalid)

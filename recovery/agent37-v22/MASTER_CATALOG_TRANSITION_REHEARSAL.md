@@ -69,3 +69,10 @@ search, name-based fallback, descriptor generation or archive promotion
 is performed by this reader. Broken, duplicate and unsupported references
 must remain blocked. The descriptor and its independently stored pin must
 not be published.
+
+Guarded cycles also re-read the *new* catalog and verify the active lease
+before each remote publication and immediately before the final compare-
+and-swap. A different ETag, even for identical bytes, stops that attempt.
+The legacy guard can be constructed with two strong externally retained
+ETag pins, so a restart cannot silently adopt a changed pause version.
+Neither check acquires a production lease or excludes the old credentials.
