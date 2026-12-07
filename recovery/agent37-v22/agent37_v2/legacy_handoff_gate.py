@@ -58,3 +58,34 @@ def inspect_handoff(checkpoint_reader, lock_reader, *, checkpoint_sha, lock_sha)
     require(consecutive, "HANDOFF_DAY_MISMATCH")
     return {"status": "LEGACY_PAUSE_PAIR_OBSERVED", "master_pass": 13, "total": 437,
             "legacy_writer_excluded": False, "production_write_authorized_by_report": False}
+
+
+class LegacyPauseGuard:
+    """Stop on any legacy version drift throughout one candidate service session.
+
+    This detects drift; only operational writer exclusion can close the gap
+    between a read of one object and a write to another object.
+    """
+
+    def __init__(self, checkpoint_reader, lock_reader, *, checkpoint_sha, lock_sha):
+        self._checkpoint_reader = checkpoint_reader
+        self._lock_reader = lock_reader
+        self._pins = {"checkpoint_sha": checkpoint_sha, "lock_sha": lock_sha}
+        self._observed = None
+        self.check()
+
+    def check(self):
+        pair = []
+
+        def observed(reader):
+            value = reader()
+            pair.append(value)
+            return value
+
+        inspect_handoff(lambda: observed(self._checkpoint_reader),
+                        lambda: observed(self._lock_reader), **self._pins)
+        stable = tuple(pair[:2])
+        if self._observed is None:
+            self._observed = stable
+        require(stable == self._observed, "HANDOFF_LEGACY_VERSION_DRIFT")
+        return True

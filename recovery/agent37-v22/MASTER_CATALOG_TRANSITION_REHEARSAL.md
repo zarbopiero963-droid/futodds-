@@ -32,3 +32,11 @@ The candidate retains the original checkpoint bytes and projects 13/437,
 starting at 2025-09-29. It neither publishes the seed nor claims exclusive
 custody. Empty provider scheduler lists are not evidence that an external
 legacy writer cannot mutate MASTER.
+
+An opt-in archive-service guard now rechecks the exact legacy pause pair
+throughout a candidate session, including before native publication and
+before the append attempt. A change to either ETag stops the session
+even when the bytes match. This is observation of drift, not an
+exclusion lease: independent legacy writer fencing and confirmation
+before changing production readers are still required. No deployment
+is authorized by this guard.

@@ -12,6 +12,7 @@ from .drive_v2_cas import PinnedRecordCAS
 from .drive_v3 import DriveV3Reads
 from .drive_v3_upload import DriveV3Uploads
 from .master_transition import _mapping
+from .legacy_handoff_gate import LegacyPauseGuard
 from .state import canonical, lock, read, require, save
 from .worker import process
 
@@ -31,7 +32,7 @@ def _cursor_binding(snapshot, pins, epoch, writer):
 
 def run_one_day(*, workspace, cas, reader, uploader, segment_bytes, lease_probe,
                 epoch, writer, pins, first_previous, run_worker=process, recovery_only=False,
-                scratch_workspace=None):
+                scratch_workspace=None, legacy_guard=None):
     """Process or recover one entry; never silently skip an ambiguous write.
 
     A caller may loop only on APPEND_OBSERVED. All holds stop the cycle. This
@@ -51,9 +52,16 @@ def run_one_day(*, workspace, cas, reader, uploader, segment_bytes, lease_probe,
             "ARCHIVE_CYCLE_TRANSPORT_BINDING")
     require(type(segment_bytes) is int and 0 < segment_bytes <= 1024**3, "ARCHIVE_CYCLE_SEGMENT")
     require(digest(canonical(first_previous)) == pins["predecessor_sha"], "ARCHIVE_CYCLE_PREDECESSOR_PIN")
+    require(legacy_guard is None or type(legacy_guard) is LegacyPauseGuard,
+            "ARCHIVE_CYCLE_LEGACY_GUARD")
     files = validate_inventory(pins["inventory_raw"], pins["inventory_sha"])
 
+    def check_legacy():
+        if legacy_guard is not None:
+            legacy_guard.check()
+
     def view():
+        check_legacy()
         snapshot = cas.snapshot()
         require(lease_probe(snapshot, epoch, writer) is True, "ARCHIVE_CYCLE_LEASE_REQUIRED")
         doc = _mapping(snapshot.body)
@@ -109,12 +117,15 @@ def run_one_day(*, workspace, cas, reader, uploader, segment_bytes, lease_probe,
         require(catalog["master_pass"] == index, "ARCHIVE_CYCLE_NO_DURABLE_INTENT")
         previous=first_previous if index == BASELINE_COUNT else catalog["records"][-1]["manifest"]
         extra={} if scratch_root is None else {"scratch_directory":scratch_root/day.name}
+        if legacy_guard is not None:
+            extra["before_remote_publication"] = check_legacy
         output=run_worker(uploader,day/"worker",files[index],segment_bytes,
                           previous,False,files[index-1],**extra)
         before, rechecked=view()
         require(before == snapshot and rechecked["master_pass"] == index,
                 "ARCHIVE_CYCLE_SNAPSHOT_CHANGED")
         outcome=append_verified_day(intent,reader,epoch=epoch,writer=writer,receipt=output,
-                                    source=files[index],previous=previous,pins=pins,workspace=day)
+                                    source=files[index],previous=previous,pins=pins,workspace=day,
+                                    **({"before_replace": check_legacy} if legacy_guard is not None else {}))
         require(outcome != "APPEND_ALREADY_PRESENT", "ARCHIVE_CYCLE_NO_DURABLE_INTENT")
         return confirm() if outcome=="APPEND_OBSERVED" else outcome

@@ -83,3 +83,15 @@ def test_recover_divergence_does_not_send(tmp_path):
     cas.state=Snapshot("one",'"etag3"',b"competing writer")
     assert intent.recover()=="APPEND_HOLD_DIVERGED"
     assert cas.sends==1
+
+
+def test_late_legacy_guard_decline_never_writes_or_journals_intent(tmp_path):
+    tmp_path.chmod(0o700)
+    cas = CASMemory("normal")
+    path = tmp_path / "pending.json"
+    intent = ArchiveAppendIntent(path,cas)
+    def stop():
+        raise Stop("HANDOFF_LEGACY_VERSION_DRIFT")
+    with pytest.raises(Stop, match="HANDOFF_LEGACY_VERSION_DRIFT"):
+        intent.commit_one(cas.original,b"after",before_replace=stop)
+    assert cas.sends == 0 and not path.exists()

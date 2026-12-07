@@ -86,7 +86,7 @@ class ArchiveAppendIntent:
             require(pending is not None, "ARCHIVE_INTENT_MISSING")
             return self._observe(pending)
 
-    def commit_one(self, snapshot, candidate):
+    def commit_one(self, snapshot, candidate, *, before_replace=None):
         """One attempt only; subsequent calls observe, never resend on absent bytes."""
         require(type(snapshot) is Snapshot and type(candidate) is bytes
                 and 0 < len(candidate) <= LIMIT, "ARCHIVE_INTENT_INPUT")
@@ -105,12 +105,15 @@ class ArchiveAppendIntent:
                 require(all(old.get(k) == desired[k] for k in ("record","etag","before","after")),
                         "ARCHIVE_INTENT_REBIND")
                 return self._observe(old)
+            if before_replace is not None:
+                before_replace()
             save(self.path, desired)
             self.cas.replace(snapshot, candidate)
             return self._observe(desired)
 
 
-def append_verified_day(intent, remote, *, epoch, writer, receipt, source, previous, pins, workspace):
+def append_verified_day(intent, remote, *, epoch, writer, receipt, source, previous, pins, workspace,
+                        before_replace=None):
     """Drive readback + candidate validation + durable CAS in one guarded call.
 
     No worker launch, legacy lock change, or implicit permission upgrade.
@@ -122,4 +125,4 @@ def append_verified_day(intent, remote, *, epoch, writer, receipt, source, previ
                                 receipt=receipt, workspace=workspace)
     proposed = prepare_append(snapshot, epoch=epoch, writer=writer, receipt=receipt,
                               raw_manifest=raw, previous_pin=previous, pins=pins)
-    return intent.commit_one(snapshot, proposed)
+    return intent.commit_one(snapshot, proposed, before_replace=before_replace)

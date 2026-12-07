@@ -69,3 +69,16 @@ def test_alias_and_bad_pin_rejected():
     with pytest.raises(Stop, match="HANDOFF_RECORD_PIN_MISMATCH"):
         inspect_handoff(lambda: cp, lambda: lk, checkpoint_sha="0"*64,
                         lock_sha=pins(cp, lk)["lock_sha"])
+
+
+@pytest.mark.parametrize("role", [0, 1])
+def test_guard_keeps_original_etags_over_entire_session(role):
+    from agent37_v2.legacy_handoff_gate import LegacyPauseGuard
+    cp, lk = pair()
+    state = [cp, lk]
+    guard = LegacyPauseGuard(lambda: state[0], lambda: state[1], **pins(cp, lk))
+    assert guard.check() is True
+    previous = state[role]
+    state[role] = Snapshot(previous.record_id, '"new"', previous.body)
+    with pytest.raises(Stop, match="HANDOFF_LEGACY_VERSION_DRIFT"):
+        guard.check()

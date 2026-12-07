@@ -382,7 +382,7 @@ def _bind_scratch(directory, work, context, journal, rebuild=None):
 
 
 def process(remote, directory, source, segment_bytes, previous=None, first=False, expected_previous=None,
-            *, scratch_directory=None):
+            *, scratch_directory=None, before_remote_publication=lambda:None):
     init_dir(directory)
     context = {"schema": VERSION, "folder": remote.folder, "source": source, "first": first,
                "previous": previous, "expected_previous": expected_previous}
@@ -457,6 +457,7 @@ def process(remote, directory, source, segment_bytes, previous=None, first=False
         journal.record("SEGMENTATION", bytes_per_segment=segment_bytes)
     require(all(part["size"] <= segment_bytes for part in data["plan"]), "RESUME_PLAN_EXCEEDS_NATIVE_PROFILE")
     generation = signature({"identity": context, "archive": data["archive"], "segments": data["plan"]})[:28]
+    before_remote_publication()
     if isinstance(remote, DriveV3Uploads):
         admit_native_day(remote, data, generation)
         if scratch_directory is not None and not any(
@@ -469,6 +470,7 @@ def process(remote, directory, source, segment_bytes, previous=None, first=False
         name = segment_target(generation, part)
         if not data["objects"].get(name, {}).get("drive_id"):
             archive.materialize(packed, part, scratch)
+        before_remote_publication()
         drive_id = publish(remote, journal, scratch, part, name)
         segment={**part,"drive_id":drive_id,"name":name}
         if "box_id" in data["objects"][name]:
@@ -491,6 +493,7 @@ def process(remote, directory, source, segment_bytes, previous=None, first=False
     local_manifest = evidence / "manifest.json"
     save(local_manifest, manifest)
     raw = fingerprint(local_manifest)
+    before_remote_publication()
     manifest_id = publish(remote, journal, local_manifest, raw,
                           f"futodds-v2-{generation}-{raw['sha256'][:16]}.manifest.json")
     manifest_readback = evidence / "manifest.readback.json"

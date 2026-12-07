@@ -105,3 +105,23 @@ def test_recovery_only_has_no_worker_path(cycle_case,monkeypatch):
         cycle.run_one_day(**options)
     assert cycle.run_one_day(**options,recovery_only=True)=="APPEND_HOLD_ABSENT"
     assert [row[0] for row in calls]==["worker"]
+
+
+def test_changed_legacy_pause_stops_day_before_append(cycle_case):
+    from agent37_v2.legacy_handoff_gate import LegacyPauseGuard
+    from test_legacy_handoff_gate import pair, pins
+    options, calls, _ = cycle_case
+    cp, lk = pair()
+    state = [cp, lk]
+    guard = LegacyPauseGuard(lambda: state[0], lambda: state[1], **pins(cp, lk))
+    options["legacy_guard"] = guard
+    def worker(*_, before_remote_publication):
+        calls.append(("worker",))
+        before_remote_publication()
+        state[1] = Snapshot(lk.record_id, '"changed"', lk.body)
+        return {"receipt": True}
+    options["run_worker"] = worker
+    with pytest.raises(Stop, match="HANDOFF_LEGACY_VERSION_DRIFT"):
+        cycle.run_one_day(**options)
+    assert calls == [("worker",)] and options["cas"].counter == 13
+    assert (options["workspace"] / "archive-cycle.json").is_file()
