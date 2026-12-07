@@ -175,3 +175,13 @@ e confronto esatto delle versioni installate prima del preflight.
 Il report conserva lo SHA-256 del lock. Non è un attestato delle impronte
 dei singoli wheel, del compilatore o dell'immagine di base; un runtime
 distribuito firmato, Colab/Drive e GPU restano gate separati.
+
+## Smoke Linux · fit CPU sintetico e ripresa locale
+
+Un job CPU limitato fa realmente il fit del calibratore temperature del motore
+su 60 righe generate, senza provider. Verifica 20 previsioni dell’ultimo periodo,
+la conservazione della massa, l’invarianza al cambio dei risultati futuri di
+quel periodo e la rilettura del checkpoint SQLite senza ripetere il fit. Il
+report espone gli SHA di fixture, checkout e predizioni senza pubblicare righe reali.
+Il marker `CPU_SYNTHETIC_FIT_REUSED_PASS` attesta solo questo collaudo software,
+non prestazioni predittive, training su partite reali, Colab, Drive o GPU.

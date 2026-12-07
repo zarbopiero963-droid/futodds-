@@ -68,6 +68,13 @@ jobs:
           FUTODDS_CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
         run: '"$FUTODDS_CPU_PY" -m scripts.futodds_training_worker_smoke --expected-commit "$FUTODDS_CANDIDATE"'
         shell: bash
+      - name: Fit real calibrator on synthetic CPU rows and reopen its checkpoint
+        env:
+          FUTODDS_CANDIDATE: ${{ github.event.pull_request.head.sha || github.sha }}
+          OPENBLAS_NUM_THREADS: '1'
+          OMP_NUM_THREADS: '1'
+        run: '"$FUTODDS_CPU_PY" -m scripts.futodds_training_fit_smoke --expected-commit "$FUTODDS_CANDIDATE"'
+        shell: bash
       - name: Recover synthetic checkpoint from a separate Linux runner
         if: runner.os == 'Linux'
         env:
