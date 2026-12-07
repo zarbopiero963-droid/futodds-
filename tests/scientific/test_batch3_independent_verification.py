@@ -737,3 +737,18 @@ def test_verified_set_matches_registry():
 @pytest.mark.parametrize("sid", sorted(CHECKS, key=lambda s: (len(s), s)))
 def test_independent_reference(sid):
     CHECKS[sid]()
+
+
+def test_promotion_rejects_invalid_calibration_inputs():
+    from futodds.science.b3_common import ScienceBatch3Error
+
+    champion = np.full(12, 0.7)
+    challenger = champion - np.linspace(0.01, 0.04, champion.size)
+    valid = dict(ece_champion=0.02, ece_challenger=0.02, ece_tolerance=0.005, min_n=10)
+    assert ms.model_promotion_gate(champion, challenger, **valid)["promote"]
+    for field in ("ece_champion", "ece_challenger", "ece_tolerance"):
+        for bad in (float("nan"), float("inf"), -0.01, 1.01):
+            with pytest.raises(ScienceBatch3Error, match=field):
+                ms.model_promotion_gate(champion, challenger, **{**valid, field: bad})
+    with pytest.raises(ScienceBatch3Error, match="min_n"):
+        ms.model_promotion_gate(champion, challenger, **{**valid, "min_n": 0})

@@ -2,7 +2,6 @@ name: FUTODDS E01 oracle qualification
 on:
   push:
     branches: ['codex/science-oracles-sp-batch']
-    paths: ['.github/workflows/futodds-v6-e01-oracles.yml']
 permissions:
   contents: read
 jobs:
@@ -16,7 +15,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 8
     env:
-      CANDIDATE: 4583433259d4d5807a74dcfca78a78f8a466395e
+      CANDIDATE: ${{ github.sha }}
       PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -46,4 +45,4 @@ jobs:
         shell: bash
         run: |
           python -m pytest -q -o addopts= tests/scientific/test_batch3_independent_verification.py tests/scientific/test_batch3b_independent_verification.py tests/scientific/test_batch3c_independent_verification.py tests/scientific/test_registry_and_validator.py --junitxml=e01.xml
-          python -c "import xml.etree.ElementTree as E; nodes=list(E.parse('e01.xml').iter('testcase')); assert len(nodes)==136 and not any(any(n.find(k) is not None for k in ('failure','error','skipped')) for n in nodes); print('E01_EXACT_136_PASS')"
+          python -c "import xml.etree.ElementTree as E; nodes=list(E.parse('e01.xml').iter('testcase')); assert len(nodes)==138 and not any(any(n.find(k) is not None for k in ('failure','error','skipped')) for n in nodes); print('E01_EXACT_138_PASS')"

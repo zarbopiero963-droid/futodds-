@@ -725,3 +725,19 @@ def test_verified_set_matches_registry_3b():
 @pytest.mark.parametrize("sid", sorted(CHECKS))
 def test_independent_reference_3b(sid):
     CHECKS[sid]()
+
+
+def test_sp03_rejects_invalid_gamma_priors_and_checks_constant_hazard():
+    from futodds.science.b3_common import ScienceBatch3Error
+
+    x = [0, 0, 1, 0, 7, 9, 8, 7]
+    for name in ("a0", "b0"):
+        for bad in (0.0, -0.1, float("nan"), float("inf")):
+            with pytest.raises(ScienceBatch3Error, match=name):
+                sp.bocpd_poisson(x, **{name: bad})
+    result = sp.bocpd_poisson(x, hazard=0.17)
+    posterior = result["run_length_posterior"]
+    np.testing.assert_allclose(posterior.sum(axis=1), 1.0, atol=1e-14)
+    np.testing.assert_allclose(result["p_changepoint"], 0.17, atol=1e-14)
+    same_length_constant = sp.bocpd_poisson([0] * len(x), hazard=0.17)
+    assert not np.allclose(posterior[-1], same_length_constant["run_length_posterior"][-1])
