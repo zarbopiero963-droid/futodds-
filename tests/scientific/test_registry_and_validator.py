@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -39,6 +40,16 @@ def test_single_registry_has_511_rows_and_family_counts():
     assert "DISCREPANCY_RECORDED" not in {r["math_equivalence_state"] for r in rows}
     assert sum(1 for r in rows if r["math_equivalence_state"] == "VERIFIED_INDEPENDENT") == 266
     assert sum(1 for r in rows if r["catalog_technical_status"] == "IMPLEMENTED") == 467
+    # Reconciled E01 fixture attestations do not upgrade historical slot labels.
+    manifest = json.loads((ROOT / "docs/science/verification/E01_SYNTHETIC_EVIDENCE.json").read_text(encoding="utf-8"))
+    by_id = {r["slot_id"]: r for r in rows}
+    ids = [sid for slots in manifest["batches"].values() for sid in slots]
+    assert len(ids) == len(set(ids)) == 23
+    assert all(by_id[sid]["math_equivalence_state"] == "SPEC_DOCUMENTED" for sid in ids)
+    assert manifest["concordant_historical"] == 144
+    assert manifest["historical_to_corroborate"] == 89
+    assert manifest["historical_not_executed"] == 33
+    assert manifest["overlap_with_concordant_historical"] == manifest["certification_promotions"] == 0
 
 
 @pytest.mark.fast

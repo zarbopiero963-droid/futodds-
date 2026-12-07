@@ -4,7 +4,9 @@ Catalog: **467 IMPLEMENTED / 0 CATALOGUED / 44 UNRESOLVED** (target 467/511 IMPL
 
 Batch 3 slots applied: 194 (sub-batches 3A, 3B, 3C, 3D); VERIFIED_INDEPENDENT 144, SPEC_DOCUMENTED 50, REAL_DATA_TESTED 43, LIVE_ONLY 56. scientifically_validated_oos = 0.
 
-Math-equivalence state over all 511 slots: SPEC_DOCUMENTED 201, UNRESOLVED 44, VERIFIED_INDEPENDENT 266.
+Legacy registry labels over all 511 slots (historical snapshot, not an audit result): SPEC_DOCUMENTED 201, UNRESOLVED 44, VERIFIED_INDEPENDENT 266.
+
+E01: [reconciled evidence and residual checks](E01_RECONCILIATION.md). The 266 historical labels split into 144 concordant, 89 awaiting corroboration and 33 not executed; no new certification is claimed here.
 
 Policy: OpenRouter lab cards are theory input only; no AI formula adopted automatically; multi-AI agreement is not proof. IMPLEMENTED ≠ TRAINED ≠ CALIBRATED ≠ SCIENTIFICALLY_VALIDATED. LIVE_ONLY slots are pure mathematics and are never imported by PRE-MATCH code (tests/science/test_batch3_registry.py).
 
