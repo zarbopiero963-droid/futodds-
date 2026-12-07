@@ -17,6 +17,8 @@ V6_BASE = "ae86708e16c6f2129f392b443efd0da9327fbc68"
 V6_WORKFLOW = ".github/workflows/futodds-v6-prematch-pilot.yml"
 E01_MERGE = "9f0dcb6465b31624fe735d51af2657fa4c950686"
 E01_WORKFLOW = ".github/workflows/futodds-v6-e01-oracles.yml"
+E03_WORKFLOW = ".github/workflows/futodds-training-center.yml"
+E03_WORKFLOW_BLOB = "96257b6eea9813e847ee7b19a27a2c7070d6d1a0"
 # Explicitly reviewed bytes (LF-normalized) for this candidate only. Future
 # permissions, trigger, checkout or step changes must also update this approval.
 V6_WORKFLOW_SHA256 = "d0266446b9f86a48f00bbb5776fa9ec26cbe8ed5b6d874edddbd5e01a6e3a409"
@@ -107,7 +109,7 @@ def test_v6_only_exact_approved_workflow_is_changed():
     workflow_dir = ".github/workflows"
     changed = _git_paths("diff", "--name-only", "-z", V6_BASE, "--", workflow_dir)
     untracked = _git_paths("ls-files", "-z", "--others", "--exclude-standard", "--", workflow_dir)
-    assert changed == {V6_WORKFLOW, E01_WORKFLOW}
+    assert changed == {V6_WORKFLOW, E01_WORKFLOW, E03_WORKFLOW}
     assert not untracked
     e01 = ROOT / E01_WORKFLOW
     assert e01.is_file() and not e01.is_symlink()
@@ -115,6 +117,12 @@ def test_v6_only_exact_approved_workflow_is_changed():
         ["git", "show", f"{E01_MERGE}:{E01_WORKFLOW}"], cwd=ROOT,
     )
     assert e01.read_bytes() == approved_e01
+    e03 = ROOT / E03_WORKFLOW
+    assert e03.is_file() and not e03.is_symlink()
+    e03_blob = subprocess.check_output(
+        ["git", "hash-object", "--no-filters", E03_WORKFLOW], cwd=ROOT, text=True,
+    ).strip()
+    assert e03_blob == E03_WORKFLOW_BLOB
     workflow = ROOT / V6_WORKFLOW
     assert workflow.is_file() and not workflow.is_symlink()
     text = workflow.read_text(encoding="utf-8")
