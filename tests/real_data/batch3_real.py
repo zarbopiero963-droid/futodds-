@@ -39,6 +39,23 @@ def load_1x2_rows(n: int = 6000) -> pd.DataFrame:
     return df
 
 
+def vendor_1x2_probability_triplets(values: np.ndarray) -> np.ndarray:
+    """Convert a declared, consistent 1X2 scale without clipping bad inputs."""
+    x = np.asarray(values, dtype=float)
+    if x.ndim != 2 or x.shape[1] != 3 or x.shape[0] == 0:
+        raise ValueError("Invalid vendor 1X2 triplet shape")
+    if not np.all(np.isfinite(x)) or np.any(x < 0):
+        raise ValueError("Invalid vendor 1X2 values")
+    totals = x.sum(axis=1)
+    # Both exports round each item; allow at most 0.1 percentage point
+    # (plus floating-point tolerance). Refuse mixed or undocumented units.
+    if np.all(x <= 1) and np.all(np.abs(totals - 1) <= 0.001000001):
+        return x
+    if np.all(x <= 100) and np.all(np.abs(totals - 100) <= 0.1000001):
+        return x / 100
+    raise ValueError("Inconsistent vendor 1X2 probability scale")
+
+
 def load_market_rows(n: int = 4000) -> pd.DataFrame:
     """Chronological primary rows with complete 1X2, O/U 2.5 and BTTS odds (de-vigged
     proportionally per market) plus vendor probabilities and FT goals."""

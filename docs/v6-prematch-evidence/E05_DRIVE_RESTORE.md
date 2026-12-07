@@ -29,3 +29,30 @@ RM-PR-03/04/07 rimangono aperte nei rispettivi perimetri. L'inventario
 MASTER certificato, la prova nativa con grant isolato e la continuità
 LOSSLESS ufficiale restano separati da questo incremento PRE-MATCH.
 Nessuna modifica a worker, credenziali, PR #16 o MASTER.
+
+## Nuova osservazione Drive e ambiente Linux
+
+- Nuovo recupero autenticato tramite connettore del dataset reale sopra
+  riportato e controllo SHA-256 indipendente. La copia appena recuperata
+  è passata attraverso il restore E05: l'intera lettura Parquet ha prodotto
+  272.119 righe, 576 colonne, senza riutilizzare i byte del collaudo
+  storico.
+- Upload con connettore in cartella QA proprietario-only, fuori dal MASTER:
+  file sintetico di 71 byte, rilettura autenticata e SHA-256 identica
+  `f719a5064bc1ce7b8ab163cb6b53f785b961d2001e9f784090f3599a897d7b46`.
+  Trasferimenti separati, non una certificazione del writer nativo o della
+  concorrenza su Drive.
+- I collaudi reali possono selezionare PL-9 e PL-10 in un runner Linux
+  con `FUTODDS_PL9_OUTPUT`, `FUTODDS_SCIENCE_OUTPUTS` e
+  `FUTODDS_PREPARED_MATCHES`. Restano obbligatori gli stessi file e i
+  controlli strict. Il tentativo integrale non è un PASS: il processo è
+  stato terminato con exit 137; proseguire per gruppi isolati, registrando
+  anche gli errori effettivi. Nessun aggiornamento del MASTER.
+
+Il controllo AN08 sui dati autentici ha isolato una regressione nella
+preparazione del test: lo storico fornitore usava percentuali, che erano
+trattate come probabilità unitarie e quasi tutte saturavano a 0,9999.
+Il test verifica somma e scala coerenti su tutte le terne, divide per
+100 solo se l'intero campione è in percentuale e rifiuta unità miste.
+Non cambia il modello, le soglie o le partite; non è una certificazione
+delle probabilità del fornitore o della loro disponibilità temporale.

@@ -9,12 +9,20 @@ import pytest
 
 pytestmark = pytest.mark.real_data
 
-MANDATORY = {
-    "matches_prepared": Path("/workspace/futodds/science_bench/outputs/matches_prepared.parquet"),
-    "matches_compact": Path("/workspace/futodds/science_bench/outputs/matches_compact.parquet"),
-    "anomalies": Path("/workspace/futodds/dw_build/output/anomalies/csv_anomaly_reconciliation.parquet"),
-    "benchmark_v1": Path("/workspace/futodds/science_bench/outputs/benchmark_walkforward_v1.json"),
-}
+def mandatory_inputs(outputs_dir: Path, warehouse_dir: Path) -> dict[str, Path]:
+    """Resolve the same required artifacts on an isolated Linux runner."""
+    return {
+        "matches_prepared": outputs_dir / "matches_prepared.parquet",
+        "matches_compact": outputs_dir / "matches_compact.parquet",
+        "anomalies": warehouse_dir / "anomalies" / "csv_anomaly_reconciliation.parquet",
+        "benchmark_v1": outputs_dir / "benchmark_walkforward_v1.json",
+    }
+
+
+MANDATORY = mandatory_inputs(
+    Path(os.environ.get("FUTODDS_SCIENCE_OUTPUTS", "/workspace/futodds/science_bench/outputs")),
+    Path(os.environ.get("FUTODDS_PL9_OUTPUT", "/workspace/futodds/dw_build/output")),
+)
 
 # V2 artifacts (required once the laboratory has been executed).
 def _first_existing(*candidates: Path) -> Path:
