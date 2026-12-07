@@ -6,6 +6,7 @@ are distinct problems. This module does not call the Futodds API.
 from __future__ import annotations
 
 from datetime import date, timedelta
+import hashlib
 from typing import Iterable, Sequence
 
 ARCHIVE_START = date(2024, 11, 11)
@@ -29,13 +30,22 @@ def catalog_gaps(source_file_dates: Iterable[str]) -> dict:
 
     No API calls are made. Recovery actions are recorded as candidates only.
     """
-    file_dates = sorted(set(source_file_dates))
+    observed = set()
+    for raw in source_file_dates:
+        if not isinstance(raw, str) or date.fromisoformat(raw).isoformat() != raw:
+            raise ValueError("Source archive dates must use YYYY-MM-DD.")
+        observed.add(raw)
+    file_dates = sorted(observed)
+    inventory_sha256 = hashlib.sha256("\n".join(file_dates).encode("ascii")).hexdigest()
     expected = daterange(ARCHIVE_START, ARCHIVE_END)
-    missing_in_span = [d for d in expected if d not in set(file_dates)]
+    missing_in_span = [d for d in expected if d not in observed]
     pre = daterange(*PRE_ARCHIVE)
-    oct_gap = daterange(*MID_ARCHIVE_GAP)
+    oct_historical_gap = daterange(*MID_ARCHIVE_GAP)
+    oct_gap = [d for d in oct_historical_gap if d not in observed]
+    oct_present = [d for d in oct_historical_gap if d in observed]
     parquet_after = daterange(*PARQUET_LAG)
-    other = [d for d in missing_in_span if d not in set(oct_gap)]
+    csv_in_parquet_lag = [d for d in parquet_after if d in observed]
+    other = [d for d in missing_in_span if d not in oct_gap]
 
     gaps = [
         {
@@ -53,9 +63,17 @@ def catalog_gaps(source_file_dates: Iterable[str]) -> dict:
             "dates": oct_gap,
             "n_days": len(oct_gap),
             "kind": "MID_ARCHIVE_GAP",
+            "historical_gap_dates": oct_historical_gap,
+            "source_dates_now_observed": oct_present,
             "in_observed_csv_span": True,
-            "csv_original_545col_prematch_features": "MISSING_FROM_OCTOBER_2026_ZIP",
-            "historical_results_recovery": "CANDIDATE_VIA_API_NOT_EXECUTED",
+            "csv_original_545col_prematch_features": (
+                "MISSING_FROM_OCTOBER_2026_ZIP" if not oct_present
+                else "SOURCE_DATES_OBSERVED_CONTENT_NOT_ATTESTED"
+            ),
+            "historical_results_recovery": (
+                "CANDIDATE_VIA_API_NOT_EXECUTED" if oct_gap
+                else "SOURCE_DATES_OBSERVED_RESULTS_NOT_ATTESTED"
+            ),
             "api_calls_made": 0,
         },
         {
@@ -64,8 +82,15 @@ def catalog_gaps(source_file_dates: Iterable[str]) -> dict:
             "n_days": len(parquet_after),
             "kind": "PARQUET_COVERAGE_LAG_VS_CSV",
             "in_observed_csv_span": True,
-            "csv_original_545col_prematch_features": "PRESENT_IN_CSV_MASTER",
-            "historical_results_recovery": "NOT_APPLICABLE_CSV_ALREADY_PRESENT",
+            "csv_source_dates_observed": csv_in_parquet_lag,
+            "csv_original_545col_prematch_features": (
+                "PRESENT_IN_CSV_MASTER" if csv_in_parquet_lag == parquet_after
+                else "CSV_COVERAGE_INCOMPLETE"
+            ),
+            "historical_results_recovery": (
+                "NOT_APPLICABLE_CSV_ALREADY_PRESENT" if csv_in_parquet_lag == parquet_after
+                else "SOURCE_INVENTORY_INCOMPLETE_NOT_EXECUTED"
+            ),
             "api_calls_made": 0,
         },
     ]
@@ -94,6 +119,7 @@ def catalog_gaps(source_file_dates: Iterable[str]) -> dict:
     return {
         "api_calls_made": 0,
         "n_source_file_dates": len(file_dates),
+        "source_date_inventory_sha256": inventory_sha256,
         "expected_days_in_observed_span": len(expected),
         "missing_source_file_dates_in_observed_span": missing_in_span,
         "result_recovery_is_not_feature_recovery": True,
