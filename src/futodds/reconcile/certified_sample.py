@@ -269,16 +269,24 @@ def prepare_certified_frame(
     league_ids: list[str] = []
     team_h: list[str] = []
     team_a: list[str] = []
-    recs = out.to_dict("records")
-    attached = [attach_canonical_ids(r) for r in recs]
-    for r in attached:
-        league_ids.append(r["league_id"])
-        team_h.append(r["team_id_home"])
-        team_a.append(r["team_id_away"])
+    identity_columns = {"kickoff", "kickoff_utc", "home", "away", "country", "competition",
+                        "is_tbc", "source_member", "source_row_num"}
+    # Only materialize fields read by row-level logic. The original, wide
+    # frame stays intact on the output; hundreds of raw columns otherwise
+    # get copied into several whole-frame lists of Python dictionaries.
+    def records(fields):
+        return out.loc[:, out.columns.isin(fields)].to_dict("records")
+
+    for raw in records(identity_columns):
+        row = attach_canonical_ids(raw)
+        league_ids.append(row["league_id"])
+        team_h.append(row["team_id_home"])
+        team_a.append(row["team_id_away"])
     out["league_id"] = league_ids
     out["team_id_home"] = team_h
     out["team_id_away"] = team_a
-    recs = out.to_dict("records")
+    grouping = {"kickoff", "home", "away", "country", "competition", "league_id"}
+    recs = records(grouping | set(IDENTITY_FIELDS) | set(ODDS_PROB_FIELDS))
 
     groups: dict[tuple[Any, str, str], list[int]] = defaultdict(list)
     for i, r in enumerate(recs):
@@ -345,6 +353,8 @@ def prepare_certified_frame(
     out["keep_separate_entity"] = keep_separate
     out["excluded_unresolved_or_conflict"] = exclude
 
+    del recs, groups
+
     # Primary selection: for keep-separate groups, primary is first of each
     # (kickoff, home, away, league_id). Otherwise first/richest of the group.
     out = out.sort_values(
@@ -354,7 +364,9 @@ def prepare_certified_frame(
         kind="mergesort",
     ).reset_index(drop=True)
     # Recompute richness-based primary for merged groups.
-    recs = out.to_dict("records")
+    recs = records(grouping | set(ODDS_PROB_FIELDS) | {
+        "keep_separate_entity", "source_row_num", "row_id"
+    })
     is_primary = np.zeros(len(recs), dtype=bool)
     groups2: dict[tuple, list[int]] = defaultdict(list)
     for i, r in enumerate(recs):
@@ -374,10 +386,16 @@ def prepare_certified_frame(
     if "row_id" not in out.columns or out["row_id"].isna().any():
         out["row_id"] = np.arange(len(out), dtype=np.int64)
 
+    del recs, groups2
+
     # History / eval eligibility
     hist = []
     reasons = []
-    for rec in out.to_dict("records"):
+    for rec in records({
+        "is_primary", "is_tbc", "status", "home_goals", "away_goals",
+        "home", "away", "excluded_unresolved_or_conflict", "duplicate_class",
+        "is_certified_primary",
+    }):
         reason = None
         if rec.get("excluded_unresolved_or_conflict"):
             ok = False

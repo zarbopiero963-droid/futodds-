@@ -75,3 +75,18 @@ def test_multi_leg_different_league_kept_separate():
     assert int(pair["is_certified_primary"].sum()) == 2
     assert pair["league_id"].nunique() == 2
     assert int(pair["is_certified_eval"].sum()) == 2
+
+
+def test_wide_columns_survive_certified_reconciliation_unchanged():
+    rows = [_row(source_row_num=1, odds_ft_home=1.5),
+            _row(source_row_num=2, odds_ft_home=2.1, odds_ft_draw=3.0),
+            _row(source_row_num=3, home="TBC", is_tbc=True)]
+    df = pd.DataFrame(rows)
+    wide = pd.concat([df, pd.DataFrame({f"raw_{i}": [i, None, str(i)] for i in range(160)})], axis=1)
+    small_out, small_report = prepare_certified_frame(df)
+    wide_out, wide_report = prepare_certified_frame(wide)
+    pd.testing.assert_frame_equal(wide_out[list(small_out.columns)], small_out)
+    assert wide_report == small_report
+    rows_sorted = wide_out.sort_values("source_row_num", kind="stable").reset_index(drop=True)
+    raw_columns = wide.columns[len(df.columns):]
+    pd.testing.assert_frame_equal(rows_sorted[raw_columns], wide[raw_columns])

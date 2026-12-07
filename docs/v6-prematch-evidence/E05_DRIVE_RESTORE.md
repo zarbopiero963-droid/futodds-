@@ -56,3 +56,20 @@ Il test verifica somma e scala coerenti su tutte le terne, divide per
 100 solo se l'intero campione è in percentuale e rifiuta unità miste.
 Non cambia il modello, le soglie o le partite; non è una certificazione
 delle probabilità del fornitore o della loro disponibilità temporale.
+
+## Verifica su archivio largo senza ridurre il campione
+
+Gli shard reali precedenti hanno completato 38 prove; il solo benchmark
+V2 ha terminato con exit 137, senza report conclusivo. Il riconciliatore
+non duplicava soltanto le righe, ma anche tutte le colonne grezze in più
+liste di dizionari. Ora le fasi interne leggono esclusivamente i campi
+che consumano, mantenendo completo il DataFrame restituito. Non sono
+state tagliate righe, colonne di output o asserzioni del benchmark.
+
+Con il cambiamento, i tre test strict del benchmark V2, incluso il
+collaudo reale integrale, e quattro test di riconciliazione sono passati.
+Confronto separato con la funzione precedente: 8.192 righe reali con
+colonne di controllo aggiunte (130 colonne complessive in input),
+DataFrame di output e report esattamente equivalenti. Prima di
+attribuire il gate sull'intero candidato, ripetere gli shard e legare
+l'esito all'albero esatto. Non è una qualificazione del MASTER LIVE.
