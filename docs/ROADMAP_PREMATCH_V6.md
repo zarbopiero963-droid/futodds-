@@ -19,7 +19,7 @@ Stato ufficiale della pianificazione. Sostituisce operativamente la Roadmap V5 d
 
 ## Riconciliazione operativa · 7 dicembre 2026
 
-**Piano esecutivo corrente:** [20 PR numerate, con schede e criteri di merge](ROADMAP_V6_EXECUTION_PLAN.md).
+**Piano esecutivo corrente:** [21 PR numerate, con schede e criteri di merge](ROADMAP_V6_EXECUTION_PLAN.md). Dopo E20 e prima della release PRE-MATCH, [E21](v6-prematch-evidence/README_RELEASE_RECONCILIATION.md) riconcilia README e manuale; è un gate di RM-PR-50, non una nuova unità.
 
 **43 unità della Roadmap V6 restano da chiudere.** Le 50 unità di lavoro non corrispondono a 50 pull request GitHub. La rilettura mantiene 7 chiusure nel rispettivo perimetro storico; il quadro operativo è **34 parziali, 1 in esecuzione, 8 da avviare**. La matrice storica riporta 32/1/10: RM-PR-38 (codice candidato nella #36) e RM-PR-49 (codice già integrato con #14/#28/#29) non sono più “da avviare”; non soddisfano però tutti i gate. La tabella sotto aggiorna il backlog operativo senza alterare la baseline storica o promuovere certificazioni.
 

@@ -81,4 +81,5 @@ Tutti i punti seguenti devono essere PASS, oppure oggetto di **waiver scritto de
 - Aggiornamento incrementale e monitoraggio documentati.
 - MASTER Parquet completato **oppure** waiver owner se Gate A dimostra che non è fonte essenziale.
 - Zero segreti nel repository, isolation Codex rispettata, motori LIVE assenti, progetti terzi intatti.
+- Gate documentale obbligatorio [E21](v6-prematch-evidence/README_RELEASE_RECONCILIATION.md) dopo E20 e prima della release: riconciliazione verificata di README/manuale, 511 ID, formule, codice, stati e prove; controllo CI Linux permanente sullo SHA di rilascio. Nessuna diffusione di contenuti riservati senza autorizzazione.
 - Approvazione esplicita dell'owner alla release. Solo dopo si potrà definire una roadmap LIVE separata.

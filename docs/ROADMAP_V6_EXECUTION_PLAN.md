@@ -7,13 +7,13 @@
 1. **Fornitore FUTODDS:** [decisione del proprietario](https://github.com/zarbopiero963-droid/futodds-/issues/35#issuecomment-7483939689). Il confronto con le probabilità del fornitore è facoltativo e informativo; né il confronto né il suo esito costituiscono gate di merge, certificazione, release o chiusura. Se non svolto si registra `OPTIONAL_NOT_RUN`, senza eccezione o waiver. Se svolto, confronto solo con partite, mercati e cutoff allineati e fonte verificata. Restano obbligatori baseline scientifiche appropriate, validazione indipendente, dati reali applicabili, backtest temporale, calibrazione e riproducibilità.
 2. **44 slot di RM-PR-18:** [decisione del proprietario](https://github.com/zarbopiero963-droid/futodds-/issues/35#issuecomment-7483998627). Cercare prima le definizioni originali nella Issue #1 e in MatchPilot #94 (sola lettura). Per ogni ID: definizione verificata → `ORIGINAL_RECOVERED`; quando irrecuperabile dopo ricerca documentata → `REPLACEMENT_APPROVED`, un nuovo calcolo della stessa categoria, senza duplicati e mai attribuito al fornitore. Conservare ID, origine, storico, fonti, dati, applicabilità PRE-MATCH/LIVE e test indipendenti. L'autorizzazione non promuove nessuno slot: oggi gli ID ancora privi di evidenza restano `UNRESOLVED`.
 
-**20 PR nel piano esecutivo iniziale: 3 aperte (#30, #36, #38) e 17 nuove da aprire con modifiche concrete.** Le **43 unità residue** sono assegnate esattamente una volta come responsabilità di chiusura. I primi tre pacchetti e il pacchetto backend sono abilitanti: non duplicano unità. È un conteggio del perimetro riconciliato, non un tetto: ulteriori PR solo se necessarie, con motivo, impatto e dipendenze registrati.
+**21 PR nel piano esecutivo: 3 aperte (#30, #36, #38) e 18 da aprire con modifiche concrete.** E21 è la riconciliazione documentale finale e non aggiunge una nuova unità V6. Le **43 unità residue** sono assegnate esattamente una volta come responsabilità di chiusura. I primi tre pacchetti e il pacchetto backend sono abilitanti: non duplicano unità. È un conteggio del perimetro riconciliato, non un tetto: ulteriori PR solo se necessarie, con motivo, impatto e dipendenze registrati.
 
 Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazione-operativa--7-dicembre-2026), [matrice originale](PR_MATRIX.json), [registro dei 511](v6-prematch-evidence/SCIENCE_FIVE_STAGES.csv). Restano 34 parziali, 1 in esecuzione (scompattatore separato) e 8 da avviare. Master/worker Parquet restano indipendenti; RM-PR-07 è una dipendenza documentale in questo piano, non un'autorizzazione a fermare o modificare la produzione. Non toccare la PR #16. PRE-MATCH prima, LIVE dopo; nessun costo/deploy o cambiamenti di accesso impliciti.
 
 **266 ≠ 144.** La comparazione per ID del registro storico con la matrice evidenze separa 144 marcature concordanti, 89 che compaiono solo nel registro storico e attendono verifica di metodo/evidenza, 33 marcate nel registro ma con metodo non eseguito. 89+33 = **122 casi da risolvere** per quella discrepanza. E01 non somma le 23 proposte di #30 a uno dei due totali senza controlli exact-SHA e riconciliazione ID; E08 riclassifica le evidenze una per una, conservando lo storico. Le fonti o le formule proprietarie mancanti non si sostituiscono con ipotesi.
 
-**Gate comuni.** Ogni PR deve fissare SHA del candidato e SHA degli input applicabili, dipendenze, test, criteri di assenza di regressioni, prova di integrazione e revisione. Superamento Linux nell’ambiente cloud o VPS target, richiesta di evidenza autentica per dati/operatività, test sintetici solo per software. Componenti e unità chiusi solo dopo evidenza applicabile. Verifica preliminare e integrazione su ramo candidato; main/MASTER non si modificano per il solo fatto che un lotto è verde. Il rilascio passa per E20 e per la revisione indipendente. Ogni blocco di dati, specifica o autorizzazione è distinto da un difetto software.
+**Gate comuni.** Ogni PR deve fissare SHA del candidato e SHA degli input applicabili, dipendenze, test, criteri di assenza di regressioni, prova di integrazione e revisione. Superamento Linux nell’ambiente cloud o VPS target, richiesta di evidenza autentica per dati/operatività, test sintetici solo per software. Componenti e unità chiusi solo dopo evidenza applicabile. Verifica preliminare e integrazione su ramo candidato; main/MASTER non si modificano per il solo fatto che un lotto è verde. Il rilascio richiede E20 (audit del candidato tecnico), E21 (riconciliazione documentale) e revisione indipendente sullo SHA definitivo. Ogni blocco di dati, specifica o autorizzazione è distinto da un difetto software.
 
 | Pacchetto | GitHub | Intervento | Unità in chiusura | Prerequisiti (riferimenti esecutivi) |
 |---|---|---|---|---|
@@ -36,7 +36,8 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 | [V6-E17](#v6-e17) | Da aprire | Generatore PRE-MATCH, backend e MCP sola lettura | RM-PR-44, RM-PR-45 | 10,11,12,15 |
 | [V6-E18](#v6-e18) | Da aprire | Dashboard e consultazione | RM-PR-46, RM-PR-47 | 17 |
 | [V6-E19](#v6-e19) | Da aprire | Automazione PRE-MATCH H24 e riaddestramento | RM-PR-49 | 06,13,14,16,17 |
-| [V6-E20](#v6-e20) | Da aprire | Audit indipendente e release PRE-MATCH 1.0 | RM-PR-50 | 04,05,06,07,08,09,10,11,12,13,14,15,16,17,18,19 |
+| [V6-E20](#v6-e20) | Da aprire | Audit indipendente e candidato PRE-MATCH 1.0 | RM-PR-50 | 04,05,06,07,08,09,10,11,12,13,14,15,16,17,18,19 |
+| [V6-E21](#v6-e21) | Da aprire | Riconciliazione finale del README e manuale scientifico | Gate di RM-PR-50, senza unità aggiuntiva | E20 e chiusura delle PR funzionali |
 
 ## Schede esecutive
 
@@ -270,7 +271,7 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 
 ### V6-E20
 
-**Audit indipendente e release PRE-MATCH 1.0**
+**Audit indipendente e candidato PRE-MATCH 1.0**
 
 - **Unità da chiudere:** RM-PR-50
 - **Componenti:** Trasversale/infrastruttura; nessun nuovo slot individuale attribuito senza test.. IDs tracciati nelle unità interessate secondo la matrice: non sono promossi automaticamente.
@@ -278,4 +279,15 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Da implementare/verificare:** Integrare soltanto dopo tutte le unità applicabili e chiudere evidenze, hardening, installazione, backup e ripristino.
 - **Prerequisiti:** 04,05,06,07,08,09,10,11,12,13,14,15,16,17,18,19. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
 - **Test obbligatori:** Linux FAST/HARD/REGRESSION, REAL DATA/FULL STRICT_DATA, integrazione, E2E e revisione indipendente.
-- **Accettazione ed evidenze di merge:** SHA esatto, dataset, report indipendente, artefatti verificati; chiudere #35 solo dopo release definitiva.
+- **Accettazione ed evidenze di merge:** SHA esatto, dataset, report indipendente e artefatti verificati. Congelare il candidato tecnico, senza pubblicare la release prima di E21.
+
+### V6-E21
+
+**Riconciliazione finale del README e manuale scientifico**
+
+- **Unità supportata:** RM-PR-50. Nessuna unità o certificazione duplicata; copertura 511/511 nel rispetto delle autorizzazioni di pubblicazione.
+- **Già presente:** README, catalogo, schede e matrici di tracciabilità separati; riconciliazione conclusiva non eseguita.
+- **Da implementare/verificare:** README come copertina e indice dei 511 ID, manuale scientifico canonico con formule LaTeX dove applicabili, collegamenti a codice, test, evidenze e licenze. Vedere la [specifica E21](v6-prematch-evidence/README_RELEASE_RECONCILIATION.md).
+- **Prerequisiti:** E20 e tutte le PR funzionali; nuovo SHA finale da collaudare.
+- **Test obbligatori:** CI Linux permanente, corrispondenza 511/511 e conteggi, link/simboli/test effettivi, negative test per dati mancanti, evidenze incoerenti e contenuti riservati.
+- **Accettazione ed evidenze di merge:** riconciliazione indipendente di README, manuale, prove, catalogo, codice e roadmap; manifest versionato e run exact-SHA. Documenti e controlli documentali soltanto, nessuna promozione scientifica. Pubblicazione della release e chiusura della #35 solo dopo il PASS E21 e tutti gli altri gate.
