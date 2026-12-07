@@ -1,5 +1,10 @@
 # FUTODDS V6 · Piano esecutivo di chiusura della Issue #35
 
+## Decisioni operative del 7 dicembre 2026
+
+1. **Fornitore FUTODDS:** [decisione del proprietario](https://github.com/zarbopiero963-droid/futodds-/issues/35#issuecomment-7483939689). Il confronto con le probabilità del fornitore è facoltativo e informativo; né il confronto né il suo esito costituiscono gate di merge, certificazione, release o chiusura. Se non svolto si registra `OPTIONAL_NOT_RUN`, senza eccezione o waiver. Se svolto, confronto solo con partite, mercati e cutoff allineati e fonte verificata. Restano obbligatori baseline scientifiche appropriate, validazione indipendente, dati reali applicabili, backtest temporale, calibrazione e riproducibilità.
+2. **44 slot di RM-PR-18:** [decisione del proprietario](https://github.com/zarbopiero963-droid/futodds-/issues/35#issuecomment-7483998627). Cercare prima le definizioni originali nella Issue #1 e in MatchPilot #94 (sola lettura). Per ogni ID: definizione verificata → `ORIGINAL_RECOVERED`; quando irrecuperabile dopo ricerca documentata → `REPLACEMENT_APPROVED`, un nuovo calcolo della stessa categoria, senza duplicati e mai attribuito al fornitore. Conservare ID, origine, storico, fonti, dati, applicabilità PRE-MATCH/LIVE e test indipendenti. L'autorizzazione non promuove nessuno slot: oggi gli ID ancora privi di evidenza restano `UNRESOLVED`.
+
 **20 PR nel piano esecutivo iniziale: 3 aperte (#30, #36, #38) e 17 nuove da aprire con modifiche concrete.** Le **43 unità residue** sono assegnate esattamente una volta come responsabilità di chiusura. I primi tre pacchetti e il pacchetto backend sono abilitanti: non duplicano unità. È un conteggio del perimetro riconciliato, non un tetto: ulteriori PR solo se necessarie, con motivo, impatto e dipendenze registrati.
 
 Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazione-operativa--7-dicembre-2026), [matrice originale](PR_MATRIX.json), [registro dei 511](v6-prematch-evidence/SCIENCE_FIVE_STAGES.csv). Restano 34 parziali, 1 in esecuzione (scompattatore separato) e 8 da avviare. Master/worker Parquet restano indipendenti; RM-PR-07 è una dipendenza documentale in questo piano, non un'autorizzazione a fermare o modificare la produzione. Non toccare la PR #16. PRE-MATCH prima, LIVE dopo; nessun costo/deploy o cambiamenti di accesso impliciti.
@@ -16,7 +21,7 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 | [V6-E04](#v6-e04) | Da aprire | Fondazioni, runtime e CI permanente | RM-PR-01, RM-PR-02, RM-PR-05 | 02 |
 | [V6-E05](#v6-e05) | Da aprire | Drive, checkpoint e raccordo LOSSLESS | RM-PR-03, RM-PR-04, RM-PR-07 | 04; #31 per input ufficiali |
 | [V6-E06](#v6-e06) | Da aprire | Fonti, API, dizionario e recupero storico | RM-PR-08, RM-PR-09, RM-PR-11, RM-PR-15, RM-PR-48 | 04; 05 per equivalenza con Parquet |
-| [V6-E07](#v6-e07) | Da aprire | Specifiche originali e 44 implementazioni mancanti | RM-PR-18 | 01,02; fonti originali per i 44 |
+| [V6-E07](#v6-e07) | Da aprire | Specifiche originali e 44 implementazioni mancanti | RM-PR-18 | 01,02; ricerca documentata per i 44 |
 | [V6-E08](#v6-e08) | Da aprire | Riferimenti matematici, stabilità e test permanenti | RM-PR-19, RM-PR-20, RM-PR-21, RM-PR-22, RM-PR-23 | 01,02,04; 07 solo per gli slot che ne dipendono |
 | [V6-E09](#v6-e09) | Da aprire | 97 indicatori: integrazione e dati reali | RM-PR-24, RM-PR-25, RM-PR-26, RM-PR-27 | 06,08 |
 | [V6-E10](#v6-e10) | Da aprire | Motori 1X2, handicap, gol e scoreline | RM-PR-28, RM-PR-29, RM-PR-30, RM-PR-33 | 08,09; 11 per coerenza completa di RM-PR-33 |
@@ -112,10 +117,10 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Unità da chiudere:** RM-PR-18
 - **Componenti:** `107`, `108`, `109`, `110`, `111`, `112`, `113`, `114`, `115`, `116`, `117`, `118`, `119`, `120`, `121`, `122`, `123`, `124`, `125`, `126`, `127`, `128`, `129`, `130`, `131`, `132`, `133`, `134`, `135`, `136`, `137`, `138`, `139`, `140`, `141`, `142`, `143`, `144`, `145`, `146`, `147`, `148`, `149`, `150`, `176`, `192`, `193`, `233`, `234`, `235`, `236`, `237`, `238`, `239`, `240`, `241`, `242`, `243`, `244`, `245`, `246`, `247`, `248`, `249`, `250`. IDs tracciati nelle unità interessate secondo la matrice: non sono promossi automaticamente.
 - **Già presente:** Catalogo presente e 467 implementazioni registrate.
-- **Da implementare/verificare:** Identificare 23 calendario/giocatori/arbitri, 18 quote e 3 ensemble/Monte Carlo/copule; documentare e implementare solo specifiche verificabili.
-- **Prerequisiti:** 01,02; fonti originali per i 44. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
+- **Da implementare/verificare:** Per 23 calendario/giocatori/arbitri, 18 quote e 3 ensemble/Monte Carlo/copule, documentare la ricerca in Issue #1 e MatchPilot #94. Implementare l'originale verificato o, se irrecuperabile, un nuovo calcolo della stessa categoria senza duplicati.
+- **Prerequisiti:** 01,02; ricerca documentata per i 44. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
 - **Test obbligatori:** Join 511/511, unit/HARD, oracoli e riferimenti per implementazione, controlli delle fonti.
-- **Accettazione ed evidenze di merge:** Schede originali versionate; niente formula sostitutiva attribuita al provider. Una fonte assente blocca il relativo slot.
+- **Accettazione ed evidenze di merge:** Schede versionate con ORIGINAL_RECOVERED oppure REPLACEMENT_APPROVED, log delle fonti, formula e oracolo indipendente per ID. Nessuna attribuzione al fornitore per i sostituti.
 
 ### V6-E08
 
@@ -220,7 +225,7 @@ Baseline: [riconciliazione delle 50 unità](ROADMAP_PREMATCH_V6.md#riconciliazio
 - **Unità da chiudere:** RM-PR-41, RM-PR-42, RM-PR-43
 - **Componenti:** Trasversale/infrastruttura; nessun nuovo slot individuale attribuito senza test.. IDs tracciati nelle unità interessate secondo la matrice: non sono promossi automaticamente.
 - **Già presente:** Pipeline benchmarking e pilot reali.
-- **Da implementare/verificare:** Allineare bookmaker/exchange e Futodds alla stessa partita/cutoff; holdout indipendente, ranking e gate per lega/mercato.
+- **Da implementare/verificare:** Allineare baseline scientifiche e bookmaker/exchange alla stessa partita e cutoff; holdout indipendente, ranking e gate per lega/mercato. Il confronto con Futodds è facoltativo e informativo.
 - **Prerequisiti:** 15; fonti con stessa disponibilità temporale. I vincoli RM-PR puntuali restano quelli di `PR_MATRIX.json`; una PR può iniziare prima della chiusura di un prerequisito non necessario a quel lotto, ma non chiudere la relativa unità prima dell'evidenza.
 - **Test obbligatori:** Metriche paired, bootstrap temporale, robustezza, calibrazione e qualità per mercato.
 - **Accettazione ed evidenze di merge:** Esiti positivi e negativi, prove point-in-time; niente superiorità senza evidenza statistica.

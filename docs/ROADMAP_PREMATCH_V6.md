@@ -1,5 +1,10 @@
 # FUTODDS — ROADMAP MASTER V6 (PRE-MATCH ONLY)
 
+## Decisioni operative del 7 dicembre 2026
+
+1. **Fornitore FUTODDS:** [decisione del proprietario](https://github.com/zarbopiero963-droid/futodds-/issues/35#issuecomment-7483939689). Il confronto con le probabilità del fornitore è facoltativo e informativo; né il confronto né il suo esito costituiscono gate di merge, certificazione, release o chiusura. Se non svolto si registra `OPTIONAL_NOT_RUN`, senza eccezione o waiver. Se svolto, confronto solo con partite, mercati e cutoff allineati e fonte verificata. Restano obbligatori baseline scientifiche appropriate, validazione indipendente, dati reali applicabili, backtest temporale, calibrazione e riproducibilità.
+2. **44 slot di RM-PR-18:** [decisione del proprietario](https://github.com/zarbopiero963-droid/futodds-/issues/35#issuecomment-7483998627). Cercare prima le definizioni originali nella Issue #1 e in MatchPilot #94 (sola lettura). Per ogni ID: definizione verificata → `ORIGINAL_RECOVERED`; quando irrecuperabile dopo ricerca documentata → `REPLACEMENT_APPROVED`, un nuovo calcolo della stessa categoria, senza duplicati e mai attribuito al fornitore. Conservare ID, origine, storico, fonti, dati, applicabilità PRE-MATCH/LIVE e test indipendenti. L'autorizzazione non promuove nessuno slot: oggi gli ID ancora privi di evidenza restano `UNRESOLVED`.
+
 Stato ufficiale della pianificazione. Sostituisce operativamente la Roadmap V5 della issue #2 per lo sviluppo applicativo, **conservando ogni requisito precedente** e rinviando esplicitamente i motori LIVE a una roadmap separata, solo dopo il gate `PRE-MATCH 1.0`.
 
 **Addendum 5 dicembre 2026:** [certificazione matematica e software permanente](v6-prematch-evidence/CERTIFICAZIONE_PERMANENTE.md), coordinata nella Issue #35. Integra i gate esistenti senza modificare lo stato storico delle unità V6.
@@ -67,8 +72,8 @@ Stato ufficiale della pianificazione. Sostituisce operativamente la Roadmap V5 d
 | RM-PR-39 | Parziale | Backtesting cronologico walk-forward | 36, 38 | #17/#27/#36: walk-forward e replay, confronto su campione abbinato | Rivalidare con timestamp autentici, holdout intatto e mercati/campionati rimanenti |
 | RM-PR-40 | Parziale | Calibrazione probabilistica | 39 | #27/#36: calibratori e misure pilota | Congelare split di calibrazione, verificare reliability e test OOS senza selezione retroattiva |
 | RM-PR-41 | Parziale | Confronto con probabilita bookmaker ed Exchange | 39, 40 | #12/#17: benchmark e scoring storico | Allineare quote bookmaker/exchange per partita, mercato e timestamp e convalidare costi/margini applicabili |
-| RM-PR-42 | Parziale | Confronto scientifico diretto con Futodds | 39, 40, 41 | #27/#36: strumenti di confronto e campioni parziali | Acquisire probabilità Futodds autentiche a pari cutoff, misurare e documentare copertura |
-| RM-PR-43 | Da avviare | Validazione finale per campionato, mercato e modello | 41, 42 | Nessun esito finale; i pilot non sono il gate finale | Eseguire prova confermativa indipendente, con soglie preregistrate e gate per campionato/mercato/modello |
+| RM-PR-42 | Parziale | Confronto scientifico diretto con Futodds | 39, 40, 41 | #27/#36: strumenti di confronto e campioni parziali | Confronto facoltativo a pari cutoff; altrimenti OPTIONAL_NOT_RUN, senza bloccare RM-PR-43 |
+| RM-PR-43 | Da avviare | Validazione finale per campionato, mercato e modello | 41 | Nessun esito finale; i pilot non sono il gate finale | Eseguire prova confermativa indipendente, con soglie preregistrate e gate per campionato/mercato/modello |
 | RM-PR-44 | Parziale | Generatore universale di previsioni PRE-MATCH | 33, 38 | #9/#14: generatore di base e stadio orchestrato | Collegare i nuovi motori, calibratori e feature con prova E2E e fallback espliciti |
 | RM-PR-45 | Da avviare | Backend, database applicativo e API interne | 44 | Nessun backend applicativo V6 qualificato; DW e CLI non bastano | Implementare backend e API interne, includere il contratto MCP read-only richiesto nella #35 |
 | RM-PR-46 | Da avviare | Frontend, dashboard, partite, squadre e campionati | 45 | Nessun frontend V6 attestato | Implementare dashboard, schede partita/squadra/campionato e collaudo |
@@ -350,9 +355,9 @@ I 15 campi obbligatori di ciascuna PR sono in [PR_MATRIX.json](PR_MATRIX.json). 
 
 #### `RM-PR-18` — Catalogo scientifico, formule e grafo delle dipendenze
 
-- **Obiettivo:** Mantenere i 511 slot, risolvere o documentare come non identificabili i 44 UNRESOLVED, e tracciare dipendenze e stati di certificazione, senza inventare formule.
+- **Obiettivo:** Mantenere i 511 slot, risolvere i 44 UNRESOLVED via recupero documentato o sostituzione scientifica autorizzata, preservando ID, storico e provenienza.
 - **Descrizione tecnica:** catalog_511.json e test di catalogo sono in PR #9: 53 IMPLEMENTED tecnici, 414 CATALOGUED, 44 UNRESOLVED (ID 108,110-112,114,116,128-138,145-150,176,192-193,233-250) ancora senza nome. Questa roadmap PR aggiunge SCIENTIFIC_TRACEABILITY.csv e la matrice a 9 stati. I 53 IMPLEMENTED non sono VALIDATED ne TRAINED. I componenti LIVE-only sono classificazione + uso storico, non motori LIVE. Tutti i 511 slot sono tracciati da questa PR come catalogo; l'implementazione specifica resta nelle PR dedicate. I 44 UNRESOLVED restano senza formula.
-- **Criteri di accettazione:** 511 slot tracciati 1:1; 44 UNRESOLVED invariati finche identificati su fonte originale; stati IMPLEMENTED/TRAINED/VALIDATED separati; 9 stati di certificazione coerenti con l'evidenza.
+- **Criteri di accettazione:** 511 slot tracciati 1:1; risoluzione documentata dei 44 tramite ORIGINAL_RECOVERED o REPLACEMENT_APPROVED, con verifica indipendente. Stati IMPLEMENTED/TRAINED/VALIDATED separati.
 - **Test obbligatori:** test_catalog_* esistenti; tests/test_roadmap_v6.py (511 righe, 44 UNRESOLVED, mapping PR).
 
 #### `RM-PR-19` — Statistica descrittiva, dispersione e correlazioni
@@ -533,7 +538,7 @@ I 15 campi obbligatori di ciascuna PR sono in [PR_MATRIX.json](PR_MATRIX.json). 
 | `RM-PR-40` | Calibrazione probabilistica | Grok | #9 | RM-PR-39 | `PARTIALLY_COMPLETED` |
 | `RM-PR-41` | Confronto con probabilita bookmaker ed Exchange | Grok | — | RM-PR-39, RM-PR-40 | `NOT_STARTED` |
 | `RM-PR-42` | Confronto scientifico diretto con Futodds | Grok | — | RM-PR-39, RM-PR-40, RM-PR-41 | `NOT_STARTED` |
-| `RM-PR-43` | Validazione finale per campionato, mercato e modello | Grok | — | RM-PR-41, RM-PR-42 | `NOT_STARTED` |
+| `RM-PR-43` | Validazione finale per campionato, mercato e modello | Grok | — | RM-PR-41 | `NOT_STARTED` |
 
 #### `RM-PR-39` — Backtesting cronologico walk-forward
 
@@ -558,16 +563,16 @@ I 15 campi obbligatori di ciascuna PR sono in [PR_MATRIX.json](PR_MATRIX.json). 
 
 #### `RM-PR-42` — Confronto scientifico diretto con Futodds
 
-- **Obiettivo:** Confrontare fuori campione le probabilita del sistema con quelle originali Futodds sulle stesse fixture/mercati/cutoff, senza dichiarare superiorita in assenza di evidenza.
-- **Descrizione tecnica:** Requisito Gate P V5 conservato. Se le probabilita storiche Futodds non sono dimostrabilmente pre-kickoff, lo stato del benchmark e NOT_VERIFIED.
-- **Criteri di accettazione:** Nessuna dichiarazione di superiorita senza OOS dimostrato; benchmark NOT_VERIFIED se manca la prova pre-kickoff.
-- **Test obbligatori:** tests/backtesting e documentazione del criterio PIT Futodds.
+- **Obiettivo:** Confronto facoltativo e informativo con Futodds; se svolto, solo fuori campione e sulle stesse fixture, mercati e cutoff.
+- **Descrizione tecnica:** Prevale la decisione del 7 dicembre: OPTIONAL_NOT_RUN se non svolto, oppure NOT_VERIFIED se dati e timestamp non sono verificabili. Nessuno dei due stati blocca i gate obbligatori.
+- **Criteri di accettazione:** Nessun confronto con il fornitore richiesto; non dichiarare superiorità senza evidenza statistica. Conservare criteri PIT se il confronto informativo viene svolto.
+- **Test obbligatori:** Obblighi del backtest scientifico in RM-PR-39/43. Solo se si confronta il fornitore: comparabilità PIT e incertezza.
 
 #### `RM-PR-43` — Validazione finale per campionato, mercato e modello
 
 - **Obiettivo:** Gate scientifico: promuovere a SCIENTIFICALLY_VALIDATED solo i componenti con evidenze OOS per campionato, mercato e modello.
 - **Descrizione tecnica:** Questa e la PR di certificazione scientifica. I 53 IMPLEMENTED di PR #9 partono da zero su questo asse. I componenti non validabili restano tracciati con motivo. Gate owner prima di PRE-MATCH 1.0. Tutti i 511 slot hanno questa PR come validazione finale o intermedia, ma i 44 UNRESOLVED non possono essere validati inventando formule.
-- **Criteri di accettazione:** Nessuno slot e SCIENTIFICALLY_VALIDATED senza evidenza OOS; i 44 UNRESOLVED non vengono validati inventando formule; il sistema non e dichiarato superiore a Futodds in assenza di prova.
+- **Criteri di accettazione:** Nessuno slot e SCIENTIFICALLY_VALIDATED senza evidenza OOS; i 44 slot seguono la decisione RM-PR-18 e non vengono promossi senza prove indipendenti; il sistema non e dichiarato superiore a Futodds in assenza di prova.
 - **Test obbligatori:** tests/backtesting, tests/calibration, tests/reproducibility; checklist di promozione automatizzata.
 
 ### Milestone 9 — Piattaforma proprietaria (RM-PR-44–47)

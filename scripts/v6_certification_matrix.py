@@ -10,9 +10,17 @@ def generate(root):
     with (root/"docs/SCIENTIFIC_TRACEABILITY.csv").open(newline="",encoding="utf-8") as file:
         trace=list(csv.DictReader(file))
     matrix=json.loads((root/"docs/PR_MATRIX.json").read_bytes())["pull_requests"]
-    catalog=json.loads((root/"src/futodds/science/data/catalog_511.json").read_bytes())["slots"]
+    catalog_data=json.loads((root/"src/futodds/science/data/catalog_511.json").read_bytes())
+    catalog=catalog_data["slots"]
+    resolution=catalog_data.get("policy",{}).get("unresolved_resolution")
+    ids=[] if resolution is None else resolution["authorized_slot_ids"]
+    authorized={str(sid) for sid in ids}
+    if resolution is not None and (len(ids)!=44 or len(authorized)!=44):
+        raise ValueError("Invalid authorized resolution inventory")
     order={str(row["slot_id"]):idx for idx,row in enumerate(catalog)}
     expected=set(order)
+    if not authorized <= expected:
+        raise ValueError("Resolution authority points outside the 511-slot catalog")
     units={f"RM-PR-{k:02d}" for k in range(1,51)}
     if ({r["slot_id"] for r in trace}!=expected or {str(r["slot_id"]) for r in catalog}!=expected
             or "" in expected or len(expected)!=511 or len(trace)!=511 or len(catalog)!=511 or len(matrix)!=50
@@ -33,6 +41,7 @@ def generate(root):
             "predictive_training":r["training_status"],"predictive_calibration":r["calibration_status"],
             "predictive_oos_certified":r["scientifically_validated_oos"],"predictive_validation":r["validation_status"],
             "operational":operational,"unresolved_reason":r["unresolved_reason"],
+            "resolution_authority":"SEARCH_THEN_REPLACE_IF_UNRECOVERABLE" if r["slot_id"] in authorized else "",
         })
     return out, sorted(matrix,key=lambda row:row["roadmap_id"])
 
