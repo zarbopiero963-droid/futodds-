@@ -12,6 +12,8 @@ Stato ufficiale della pianificazione. Sostituisce operativamente la Roadmap V5 d
 
 ## Riconciliazione operativa · 7 dicembre 2026
 
+**Piano esecutivo corrente:** [20 PR numerate, con schede e criteri di merge](ROADMAP_V6_EXECUTION_PLAN.md).
+
 **43 unità della Roadmap V6 restano da chiudere.** Le 50 unità di lavoro non corrispondono a 50 pull request GitHub. La rilettura mantiene 7 chiusure nel rispettivo perimetro storico; il quadro operativo è **34 parziali, 1 in esecuzione, 8 da avviare**. La matrice storica riporta 32/1/10: RM-PR-38 (codice candidato nella #36) e RM-PR-49 (codice già integrato con #14/#28/#29) non sono più “da avviare”; non soddisfano però tutti i gate. La tabella sotto aggiorna il backlog operativo senza alterare la baseline storica o promuovere certificazioni.
 
 - **3 PR GitHub scientifiche aperte:** [#30](https://github.com/zarbopiero963-droid/futodds-/pull/30) oracoli, [#36](https://github.com/zarbopiero963-droid/futodds-/pull/36) PRE-MATCH, [#38](https://github.com/zarbopiero963-droid/futodds-/pull/38) Training Center. Le PR [#16](https://github.com/zarbopiero963-droid/futodds-/pull/16) e [#37](https://github.com/zarbopiero963-droid/futodds-/pull/37) sono corsie Parquet/MASTER: 5 PR aperte nel repo al controllo, non 5 PR scientifiche. Le altre PR GitHub saranno numerate alla creazione, quando esistono deliverable da revisionare. Non stimare il lavoro contando ticket o duplicando Training Center e V6.
