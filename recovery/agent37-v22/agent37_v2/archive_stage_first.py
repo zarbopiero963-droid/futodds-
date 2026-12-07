@@ -60,7 +60,7 @@ def _plan(path, sha):
     return d,state,scratch
 
 
-def _check_drive(reader, uploader, config):
+def _check_drive(reader, uploader, config, *, source_pair=None):
     dest = config["destination"]
     meta = uploader._get_json(_API+"/"+dest,{
         "fields":"id,name,parents,mimeType,trashed,ownedByMe,shared,permissions(type,role),isAppAuthorized,capabilities(canAddChildren)"})
@@ -68,7 +68,7 @@ def _check_drive(reader, uploader, config):
              "mimeType":"application/vnd.google-apps.folder","trashed":False,"ownedByMe":True,
              "shared":False,"permissions":[{"type":"user","role":"owner"}],
              "isAppAuthorized":True,"capabilities":{"canAddChildren":True}},"ARCHIVE_STAGE_DESTINATION")
-    for ref in (config["source"],config["prior_source"]):
+    for ref in ((config["source"],config["prior_source"]) if source_pair is None else source_pair):
         source=reader._metadata(ref["drive_id"])
         require(source["folder"]==config["originals"] and
                 all(source[k]==ref[k] for k in ("name","size","sha256")),"ARCHIVE_STAGE_ORIGINAL_DRIFT")
