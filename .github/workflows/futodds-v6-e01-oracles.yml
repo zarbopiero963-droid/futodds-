@@ -51,3 +51,9 @@ jobs:
       - name: Run Batch 3 FAST and HARD regression
         run: |
           python -m pytest -q -o addopts= tests/science/test_batch3_unit.py tests/science/test_batch3_hard.py tests/science/test_batch3b_unit.py tests/science/test_batch3b_hard.py tests/science/test_batch3c_unit.py tests/science/test_batch3c_hard.py
+      - name: Run E01 deterministic mutation checks
+        env:
+          PYTHONPYCACHEPREFIX: ${{ runner.temp }}/e01-mutations-pycache
+        run: |
+          python scripts/verify_e01_mutants.py --ci-ephemeral-checkout
+          git diff --exit-code
