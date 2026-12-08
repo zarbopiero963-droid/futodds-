@@ -47,6 +47,15 @@ jobs:
       - name: Independent reference, properties and targeted mutants
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python scripts/v6_permanent_gate_report.py --run-reference --evidence evidence-v6 --sha ${{ env.FUTODDS_CANDIDATE_SHA }}
+      - name: E07 exact catalog join and independent oracles
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          python -m pytest -q tests/data_quality/test_e07_*.py --junitxml=evidence-v6/e07.xml
+          wheel="$RUNNER_TEMP/vader-3.3.2.whl"
+          curl --fail --silent --show-error --proto '=https' --max-time 60 \
+            -o "$wheel" https://files.pythonhosted.org/packages/76/fc/310e16254683c1ed35eeb97386986d6c00bc29df17ce280aed64d55537e9/vaderSentiment-3.3.2-py2.py3-none-any.whl
+          printf '%s  %s\n' 3bf1d243b98b1afad575b9f22bc2cb1e212b94ff89ca74f8a23a588d024ea311 "$wheel" | sha256sum --check
+          FUTODDS_QA_VADER_WHEEL="$wheel" python -O tests/data_quality/test_e07_vader_release.py
       - name: FAST
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python -m pytest -q -m "fast and not real_data" --junitxml=evidence-v6/fast.xml

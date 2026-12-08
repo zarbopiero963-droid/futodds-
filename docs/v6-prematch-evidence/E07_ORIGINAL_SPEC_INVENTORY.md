@@ -43,13 +43,13 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 241 | Market Microstructure Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 242 | Surebet 2-Way Scanner | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | ORIGINAL_FORMULA_FOUND_QA |
 | 243 | Surebet 3-Way Scanner | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | ORIGINAL_FORMULA_FOUND_QA |
-| 244 | Cross-Market Arbitrage | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
-| 245 | Synthetic Odds Arbitrage | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
-| 246 | Cross-Bookmaker Arbitrage | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
-| 247 | Cross-Chain Arbitrage | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
-| 248 | Latency Arbitrage | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
-| 249 | Live Latency Arbitrage | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
-| 250 | HFT Live Betting Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
+| 244 | Cross-Market Arbitrage | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
+| 245 | Synthetic Odds Arbitrage | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
+| 246 | Cross-Bookmaker Arbitrage | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
+| 247 | Cross-Chain Arbitrage | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
+| 248 | Latency Arbitrage | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
+| 249 | Live Latency Arbitrage | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
+| 250 | HFT Live Betting Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 
 Prossimo gate: confrontare per ID le voci e le formule realmente recuperabili con fonti del progetto e indipendenti; distinguere ORIGINAL_RECOVERED da REPLACEMENT_APPROVED soltanto dopo ricerca documentata. Mantenere separati dati mancanti, fase LIVE disattivata e lavoro PRE-MATCH.
 
@@ -751,3 +751,83 @@ anteriore alla data di pubblicazione del wheel; non certifica disponibilità
 del documento, veridicità di etichette/timing o applicabilità alle notizie
 FUTODDS, non qualificate nel PL-10. Nessun fit, PIT, LIVE o certificazione
 predittiva.
+
+### 244–247 · Verifiche di coerenza di mercati e regolamenti
+
+Le denominazioni storiche sono tracciate, non è ricostruita una strategia
+proprietaria. Questi sono candidati descrittivi offline, senza acquisto,
+puntata, order book operativo o selezione di un'operazione.
+
+- **244:** scarto firmato tra probabilità dichiarata dell'unione di due eventi
+  e P(A)+P(B)−P(A∩B), su una partizione atomica con masse intere non negative.
+  Inclusione-esclusione secondo [MIT, Fundamentals of Probability](https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/f6a391ad22d454dea0903bb72eb58728_MIT6_436JF18_lec06.pdf).
+  Se il valore atteso è 2/3 e quello dichiarato 3/4, lo scarto è 1/12.
+- **245:** reciproco della massa della combinazione su atomi disgiunti,
+  in scala decimale: p=1/4 dà quota teorica 4; p=0 non produce un valore.
+  Si applica a payoff binario senza rimborso, non assembla quotazioni
+  ottenibili. Distinto da 242/243 (somma di reciproci su quote indicate).
+- **246:** vettori omogenei, completi, omonimi e allo stesso istante
+  qualificato da due fonti distinte. Si normalizzano i reciproci di ciascun
+  vettore, poi distanza TV = ½∑|pᵢ−qᵢ| ([Levin e Peres, Prop. 4.2](https://www.stat.berkeley.edu/~aldous/260-FMIE/Levin-Peres-Wilmer.pdf)).
+  Ad esempio, (1/2,1/2) contro (2/3,1/3) dà 1/6. La normalizzazione
+  non dimostra probabilità vere, rimozione imparziale del margine o copertura
+  di quote, fee o eseguibilità.
+- **247:** confronto strutturale di due tabelle di regolamento esplicite
+  sulla stessa partizione, con WIN/LOSE/VOID. Si restituiscono gli atomi
+  in cui le etichette differiscono, ad esempio un annullamento VOID vs LOSE.
+  Le [regole di settlement del fornitore](https://support.betfair.com/app/answers/detail/a_id/10720/)
+  motivano la distinzione, ma sono richiesti regolamenti versionati per
+  entrambe le fonti. La funzione non analizza chain, finalità, rimborsi
+  parziali, valuta, trasferimenti o esecuzioni.
+
+Oracoli indipendenti in `test_e07_market_feed_consistency.py`: urne intere
+e divisibilità su 26 misure ×64 coppie di eventi, massimo su tutti gli eventi
+via denominatori interi (729 coppie), differenza simmetrica categoriale
+(729 coppie). Su 645 righe reali Serie A (PL-10 privato, hash pin) il controllo
+retrospettivo 244/245 concorda con il conteggio diretto di unione (421)
+e intersezione (150) tra vittoria casa e almeno tre gol complessivi.
+`scripts/e07_market_consistency_real_qa.py`, SHA-256 del report aggregato
+`bb0a37a59bb3bc65eb98630968de191a855f236943b9d7a4c473e4c149497045`.
+È un'identità in campione, non una previsione, un test su quote eseguibili
+o una validazione temporale. 246/247: nessuna coppia di quotazioni con fonte,
+regolamento e timestamp comuni qualificati nel PL-10 consultato.
+
+### 248–250 · Diagnostica retrospettiva di ritardo e campionamento
+
+Metodi sostitutivi della stessa area, non modelli di esecuzione o di trading.
+L'[IETF RFC 7679](https://www.rfc-editor.org/rfc/rfc7679.html) distingue
+latenza one-way, sincronizzazione, incertezza e campionamento.
+
+- **248:** dato d=t_ricezione−t_emissione e un limite attestato ε sullo
+  scarto relativo dei clock (e, per la guardia cutoff, sui loro errori UTC),
+  ritardo in [max(0,d−ε), d+ε] ms; se d+ε<0 si rifiuta il campione.
+  d=12 ed ε=3 danno [9,15] ms. Non è differenza tra clock priva di qualifica.
+- **249:** su coorte completa di ricevute sequenziali, quota di ritardi
+  strettamente oltre h fra #{limite inferiore>h}/n e #{limite superiore>h}/n.
+  Esempio: [9,15], [2,3], [16,17] con h=12 danno [1/3,2/3].
+  I limiti sono esterni se gli errori fra ricevute sono correlati.
+- **250:** su griglia temporale completa e uniforme, revisioni osservate
+  per secondo: numero di coppie consecutive con tick diversi diviso durata.
+  Ricorda il ruolo della griglia di campionamento della RFC 7679, non
+  applica il suo disegno Poisson. Esempio: 3,3,4,4,3 su un secondo danno
+  2/s. Non stima tutte le revisioni fra campioni, volatilità, HFT o segnali.
+
+Oracoli separati per scarti interi, enumerazione delle possibili combinazioni
+di ritardi (144 coppie verso 3 soglie), confini tra gruppi di tick (243 griglie).
+Controlli su serie, timestamp, cutoff e assenze. Campioni autentici isolati:
+153.019 snapshot, 152.172 last_updated con offset e 151.549 coppie
+captured_at/calculated_at; entrambe le colonne di cattura/calcolo non hanno
+metadato timezone e il calcolo risulta sempre antecedente alla cattura.
+Non sono evidenza di emissione/ricezione sullo stesso clock, errore noto,
+sequenza completa o griglia di prezzi qualificata. Nessun input genuino
+attestato per 248–250 né uso LIVE.
+
+## Join E07 con il catalogo 511
+
+Il manifest [E07_CATALOG_JOIN.json](E07_CATALOG_JOIN.json) collega 44 ID
+storici a specifica, funzione e test eseguibile; le altre 467 voci non
+cambiano. Due metodi originari recuperati, 42 sostituzioni autorizzate con
+fonte, senza attribuzione al fornitore. Il manifest completa il censimento
+dei candidati, non cancella la storia UNRESOLVED né promuove le voci nei
+percorsi operativi, nel registro delle certificazioni o nel motore.
+Le qualifiche reali sono separate da test software, predittivi o di integrazione.
