@@ -1,0 +1,18 @@
+name: FUTODDS E10 isolated preparation
+on:
+  pull_request:
+    paths:
+      - 'audit/v6_parallel_prep/e10/**'
+      - '.github/workflows/futodds-v6-e10-preparation.yml'
+permissions:
+  contents: read
+jobs:
+  offline-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: git rev-parse HEAD
+      - run: python3 -B -m unittest discover -s audit/v6_parallel_prep/e10 -p 'test_*.py'
