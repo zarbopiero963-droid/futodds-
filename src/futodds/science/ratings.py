@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from sys import float_info
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -20,29 +21,40 @@ class RatingError(ValueError):
     """Invalid rating or form parameters."""
 
 
-_LN2 = math.log(2.0)
-
-
 def _as_float(x: ArrayLike) -> NDArray[np.floating]:
     return np.asarray(x, dtype=float)
 
 
-def time_decay_weights(ages: ArrayLike, half_life: float) -> NDArray[np.floating]:
-    """w = exp(-ln(2) * age / half_life).
-
-    Rejects negative ages (future observations) to prevent leakage.
-    half_life must be > 0.
-    """
+def _validate_decay(ages: NDArray[np.floating], half_life: float) -> None:
     if not math.isfinite(half_life) or half_life <= 0:
         raise RatingError("half_life must be a finite number > 0")
-    age_arr = _as_float(ages)
-    if np.any(age_arr < 0):
+    if np.any(ages < 0):
         raise RatingError("negative ages are future observations and are forbidden (no leakage)")
-    weights = np.exp(-_LN2 * age_arr / half_life)
-    # NaN ages → NaN weights (caller must decide); infinite ages rejected
-    if np.any(~np.isfinite(age_arr) & ~np.isnan(age_arr)):
+    if np.any(np.isinf(ages)):
         raise RatingError("ages must be finite or NaN")
-    return weights
+
+
+def _decay(ages: NDArray[np.floating], half_life: float) -> NDArray[np.floating]:
+    # Huge valid ratios saturate to a zero weight; NaN ages stay NaN.
+    with np.errstate(over="ignore", under="ignore"):
+        return np.exp2(-(ages / half_life))
+
+
+def _shrink_by_half_lives(value: float, elapsed: float, denominator: float = 1.0) -> float:
+    # The largest finite value needs fewer than 2200 powers of two to
+    # round to zero. Delaying the rounding preserves tiny nonzero products.
+    if elapsed > 2200:
+        return math.copysign(0.0, value)
+    whole = int(elapsed)
+    mantissa, power = math.frexp(value)
+    return math.ldexp(mantissa * 2.0 ** (whole - elapsed) / denominator, power - whole)
+
+
+def time_decay_weights(ages: ArrayLike, half_life: float) -> NDArray[np.floating]:
+    """Absolute weights w = 2 ** (-age / half_life); reject future observations."""
+    age_arr = _as_float(ages)
+    _validate_decay(age_arr, half_life)
+    return _decay(age_arr, half_life)
 
 
 def time_decay_weighted_mean(
@@ -55,16 +67,31 @@ def time_decay_weighted_mean(
     age = _as_float(ages)
     if val.shape != age.shape:
         raise RatingError("values and ages must have the same shape")
-    weights = time_decay_weights(age, half_life)
-    mask = np.isfinite(val) & np.isfinite(age) & np.isfinite(weights)
+    _validate_decay(age, half_life)
+    mask = np.isfinite(val) & np.isfinite(age)
     if not np.any(mask):
         return float("nan")
-    w = weights[mask]
-    x = val[mask]
-    denom = float(w.sum())
-    if denom <= 0:
-        return float("nan")
-    return float(np.dot(w, x) / denom)
+    x, valid_ages = val[mask], age[mask]
+    # The common age factor cancels in the ratio. The youngest valid sample
+    # now has weight 1 even if every absolute weight rounded to zero.
+    offsets = valid_ages - valid_ages.min()
+    w = _decay(offsets, half_life)
+    denominator = float(w.sum())
+    with np.errstate(under="ignore"):
+        p = w / denominator
+    try:
+        return math.fsum(
+            float(a) * float(b) if a >= float_info.min
+            else _shrink_by_half_lives(float(b), float(offset) / float(half_life), denominator)
+            for a, b, offset in zip(p, x, offsets)
+        )
+    except OverflowError:
+        # Valid finite samples define a convex combination. If rounding the
+        # normalized weights pushed the intermediate past the float range,
+        # re-evaluate in units of the largest magnitude.
+        level = float(np.max(np.abs(x)))
+        result = math.fsum(float(a) * (float(b) / level) for a, b in zip(p, x))
+        return min(1.0, max(-1.0, result)) * level
 
 
 def rolling_form(
@@ -109,7 +136,21 @@ def elo_expected(rating: float, opponent: float, home_advantage: float = 0.0, sc
             raise RatingError(f"{name} must be finite")
     if scale <= 0:
         raise RatingError("Elo scale must be > 0")
-    return 1.0 / (1.0 + 10.0 ** ((opponent - rating - home_advantage) / scale))
+    r, o, h, k = map(float, (rating, opponent, home_advantage, scale))
+    try:
+        exponent = math.fsum((o, -r, -h)) / k
+    except OverflowError:
+        # A finite rating difference can exceed the float range before
+        # division by a large scale. Preserve that division and cancellation.
+        from fractions import Fraction
+
+        exact = (Fraction(o) - Fraction(r) - Fraction(h)) / Fraction(k)
+        try:
+            exponent = float(exact)
+        except OverflowError:
+            exponent = math.inf if exact > 0 else -math.inf
+    small = 10.0 ** (-abs(exponent))
+    return small / (1.0 + small) if exponent > 0 else 1.0 / (1.0 + small)
 
 
 def elo_update(
@@ -163,8 +204,22 @@ def time_decay_elo(
         raise RatingError("rating and mean must be finite")
     if days_idle < 0:
         raise RatingError("days_idle cannot be negative (no leakage)")
-    weights_factor = time_decay_weights(np.array([days_idle], dtype=float), half_life)[0]
-    return mean + (rating - mean) * float(weights_factor)
+    w = float(time_decay_weights(np.array([days_idle], dtype=float), half_life)[0])
+    if w == 1.0:
+        return float(rating)
+    delta = float(rating) - float(mean)
+    if 0.0 <= w < float_info.min:
+        # A rounded-to-zero (or subnormal) weight need not make a scaled
+        # rating residual unrepresentable. Split exponent and mantissa.
+        elapsed = float(days_idle) / float(half_life)
+        if math.isfinite(delta):
+            return float(mean) + _shrink_by_half_lives(delta, elapsed)
+        return math.fsum((float(mean), _shrink_by_half_lives(float(rating), elapsed),
+                          -_shrink_by_half_lives(float(mean), elapsed)))
+    # Opposite-sign finite endpoints can overflow in their difference.
+    if not math.isfinite(delta):
+        return (1.0 - w) * float(mean) + w * float(rating)
+    return float(mean) + delta * w
 
 
 @dataclass
