@@ -7,6 +7,7 @@ caller-supplied data. Not Futodds vendor formulas; not validated OOS.
 from __future__ import annotations
 
 import math
+from itertools import chain
 from typing import Any, Callable, Sequence
 
 import numpy as np
@@ -30,11 +31,19 @@ def nonhomogeneous_poisson_thinning(rate_fn: Callable[[NDArray], NDArray], rate_
     lm = require_positive("rate_max", rate_max)
     T = require_positive("horizon", horizon)
     rng = np.random.default_rng(seed)
-    n = rng.poisson(lm * T)
+    mean = lm * T
+    if not math.isfinite(mean):
+        raise ScienceBatch3Error("candidate Poisson mean must be finite")
+    try:
+        n = rng.poisson(mean)
+    except ValueError as exc:
+        raise ScienceBatch3Error("candidate Poisson mean outside sampler range") from exc
     cand = np.sort(rng.uniform(0, T, n))
     lam = np.asarray(rate_fn(cand), float)
-    if np.any(lam < 0) or np.any(lam > lm * (1 + 1e-12)):
-        raise ScienceBatch3Error("rate_fn must satisfy 0 <= λ(t) <= rate_max")
+    if lam.ndim == 0:
+        lam = np.broadcast_to(lam, cand.shape) if math.isfinite(float(lam)) and 0 <= lam <= lm else lam
+    if lam.shape != cand.shape or not np.all(np.isfinite(lam)) or np.any(lam < 0) or np.any(lam > lm):
+        raise ScienceBatch3Error("rate_fn must return finite 0 <= λ(t) <= rate_max for each candidate")
     return cand[rng.random(n) < lam / lm]
 
 
@@ -44,23 +53,40 @@ def lyapunov_exponent_1d(f: Callable[[float], float], df: Callable[[float], floa
     x = float(x0)
     if not math.isfinite(x):
         raise ScienceBatch3Error("x0 must be finite")
-    for _ in range(require_int("burn", burn, 0)):
-        x = f(x)
-    acc = 0.0
+    def advance(current):
+        state = float(f(current))
+        if not math.isfinite(state):
+            raise ScienceBatch3Error("map produced non-finite state")
+        return state
+
     n = require_int("n", n)
-    for _ in range(n):
-        d = abs(df(x))
-        acc += math.log(d) if d > 0 else -745.0
-        x = f(x)
-    return acc / n
+    for _ in range(require_int("burn", burn, 0)):
+        x = advance(x)
+
+    def log_slopes():
+        nonlocal x
+        for _ in range(n):
+            d = abs(float(df(x)))
+            if not math.isfinite(d):
+                raise ScienceBatch3Error("map derivative must be finite")
+            yield math.log(d) if d > 0 else -math.inf
+            x = advance(x)
+
+    return math.fsum(log_slopes()) / n
 
 
 # --------------------------------------------------------------------------- QR03
+def _normalized_probability_atoms(values, name):
+    if np.any(values < 0) or np.any(values > 1):
+        raise ScienceBatch3Error(f"{name} must have probability atoms in [0, 1]")
+    norm = math.fsum(values.flat)
+    if abs(norm - 1) > 1e-9:
+        raise ScienceBatch3Error(f"{name} probability mass must be within 1e-9 of one")
+    return values / norm
+
+
 def _pvec(p, name):
-    v = as_vector(p, name)
-    if np.any(v < 0) or abs(v.sum() - 1) > 1e-9:
-        raise ScienceBatch3Error(f"{name} must be a probability vector")
-    return v
+    return _normalized_probability_atoms(as_vector(p, name), name)
 
 
 def information_measures(p: ArrayLike, q: ArrayLike) -> dict[str, float]:
@@ -70,27 +96,34 @@ def information_measures(p: ArrayLike, q: ArrayLike) -> dict[str, float]:
     if p.size != q.size:
         raise ScienceBatch3Error("p and q must have equal length")
     nz = p > 0
-    H = float(-np.sum(p[nz] * np.log(p[nz])))
+    lp = np.log(p[nz])
+    H = float(-np.sum(p[nz] * lp))
     if np.any(q[nz] == 0):
         kl, ce = math.inf, math.inf
     else:
-        kl = float(np.sum(p[nz] * np.log(p[nz] / q[nz])))
-        ce = H + kl
-    m = 0.5 * (p + q)
-    def _kl(a, b):
+        lq = np.log(q[nz])
+        kl = float(np.sum(p[nz] * (lp - lq)))
+        ce = float(-np.sum(p[nz] * lq))
+    # A positive subnormal coordinate can disappear in the explicitly halved
+    # mixture. Work on the log mixture and do not form p/q.
+    high = np.maximum(p, q)
+    present = high > 0
+    logm = np.zeros_like(high)
+    logm[present] = np.log(high[present]) + (np.log1p(
+        np.minimum(p[present], q[present]) / high[present]) - math.log(2.0))
+    def half_kl(a):
         z = a > 0
-        return float(np.sum(a[z] * np.log(a[z] / b[z])))
-    return {"entropy": H, "cross_entropy": ce, "kl": kl, "js": 0.5 * _kl(p, m) + 0.5 * _kl(q, m)}
+        return float(np.sum(a[z] * ((np.log(a[z]) - logm[z]) * 0.5)))
+    return {"entropy": H, "cross_entropy": ce, "kl": kl, "js": half_kl(p) + half_kl(q)}
 
 
 def mutual_information(joint: ArrayLike) -> float:
     """I(X;Y) = Σ p(x,y) log[p(x,y)/(p(x)p(y))] from a joint probability table."""
-    J = as_matrix(joint, "joint")
-    if np.any(J < 0) or abs(J.sum() - 1) > 1e-9:
-        raise ScienceBatch3Error("joint must be a probability table")
+    J = _normalized_probability_atoms(as_matrix(joint, "joint"), "joint")
     px, py = J.sum(axis=1, keepdims=True), J.sum(axis=0, keepdims=True)
     nz = J > 0
-    return float(np.sum(J[nz] * np.log(J[nz] / (px @ py)[nz])))
+    rows, cols = np.nonzero(nz)
+    return float(np.sum(J[nz] * (np.log(J[nz]) - np.log(px[rows, 0]) - np.log(py[0, cols]))))
 
 
 # --------------------------------------------------------------------------- QR04
@@ -101,17 +134,27 @@ def max_entropy_count_distribution(mean: float, support_max: int) -> dict[str, A
     m = float(mean)
     if not (0 < m < N):
         raise ScienceBatch3Error("mean must lie strictly inside (0, support_max)")
+    if N == 1:
+        return {"theta": math.log1p(-m) - math.log(m), "pmf": np.asarray([1.0-m, m]),
+                "entropy": -m * math.log(m) - (1.0-m) * math.log1p(-m)}
     k = np.arange(N + 1)
 
+    reflect = m > N / 2
+    low_mean = N - m if reflect else m
+
+    def weights(theta):
+        with np.errstate(under="ignore"):
+            return np.exp(-theta * k)
+
     def mean_of(theta):
-        w = np.exp(-theta * k - np.max(-theta * k))
+        w = weights(theta)
         return float((k * w).sum() / w.sum())
 
-    lo, hi = -50.0, 50.0
-    theta = optimize.brentq(lambda t: mean_of(t) - m, lo, hi, xtol=1e-14)
-    w = np.exp(-theta * k - np.max(-theta * k))
+    theta = optimize.brentq(lambda t: mean_of(t) - low_mean, 0.0, 800.0, xtol=1e-14)
+    w = weights(theta)
     p = w / w.sum()
-    return {"theta": float(theta), "pmf": p, "entropy": float(-np.sum(p[p > 0] * np.log(p[p > 0])))}
+    return {"theta": float(-theta if reflect else theta), "pmf": p[::-1].copy() if reflect else p,
+            "entropy": float(-np.sum(p[p > 0] * np.log(p[p > 0])))}
 
 
 # --------------------------------------------------------------------------- QR05
@@ -127,17 +170,33 @@ def hawkes_exp_loglik(times: ArrayLike, horizon: float, mu: float, alpha: float,
     using Ozaki's O(n) recursion A_i = e^{−β(t_i−t_{i−1})}(1 + A_{i−1})."""
     ts = as_vector(times, "times", allow_empty=True)
     T = require_positive("horizon", horizon)
-    require_positive("mu", mu)
-    require_positive("alpha", alpha, strict=False)
-    require_positive("beta", beta)
-    if ts.size and (np.any(np.diff(ts) < 0) or ts[0] < 0 or ts[-1] > T):
-        raise ScienceBatch3Error("times must be sorted within [0, horizon]")
-    ll, A = 0.0, 0.0
+    mu = require_positive("mu", mu)
+    alpha = require_positive("alpha", alpha, strict=False)
+    beta = require_positive("beta", beta)
+    if ts.size and (np.any(ts[1:] <= ts[:-1]) or ts[0] < 0 or ts[-1] > T):
+        raise ScienceBatch3Error("times must be strictly increasing within [0, horizon]")
+    logmu = math.log(mu)
+    logalpha = math.log(alpha) if alpha else -math.inf
+    log_a = -math.inf
+    ll = 0.0
     for i, t in enumerate(ts):
         if i > 0:
-            A = math.exp(-beta * (t - ts[i - 1])) * (1.0 + A)
-        ll += math.log(mu + alpha * A)
-    comp = mu * T + (alpha / beta) * float(np.sum(1 - np.exp(-beta * (T - ts))))
+            log_a = float(np.logaddexp(0.0, log_a)) - beta * float(t - ts[i - 1])
+        ll += float(np.logaddexp(logmu, logalpha + log_a))
+
+    def integral(gap):
+        z = beta * gap
+        # (1-exp(-βs))/β = s[−expm1(−βs)/(βs)] with continuous limit at zero.
+        if z <= 1:
+            return alpha * (gap * (-math.expm1(-z) / z if z > 0 else 1.0))
+        return alpha * (-math.expm1(-z) / beta)
+
+    try:
+        comp = math.fsum(chain((mu * T,), (integral(T - float(t)) for t in ts))) if alpha else mu * T
+    except OverflowError as exc:
+        raise ScienceBatch3Error("Hawkes compensator not representable") from exc
+    if not math.isfinite(comp) or not math.isfinite(ll - comp):
+        raise ScienceBatch3Error("Hawkes likelihood not representable")
     return ll - comp
 
 
