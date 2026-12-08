@@ -5,7 +5,7 @@ neither Drive recovery nor a claim about a second host, Colab, production,
 power loss, or provider point-in-time provenance.
 
 The synthetic external SHA-256 pin is
-`463f4a206f9db52eba1b0ba74b57481be23c9b22adec439e7f76d2763b388122`.
+`ebfe47d843971e6f5aaef13ff6e78d85ebd677896b3a39f1deb6ab429f0abcdd`.
 The staging subprocess writes exclusively named, private bytes, fsyncs, and
 publishes a content-addressed pending file before the test stops it with
 SIGKILL. A different subprocess validates the pending bytes before linking

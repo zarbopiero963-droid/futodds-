@@ -1,4 +1,5 @@
 """E13 isolated CPU score-history model; offline research, never promotion."""
+from contextlib import nullcontext
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from fractions import Fraction
@@ -51,43 +52,49 @@ def frozen_fingerprints(donors, hold):
 
 
 def train(matches, *, league, lineage, research_estimated=False):
-    if not isinstance(matches, (list, tuple)) or not 1 <= len(matches) <= 1200:
-        raise ValueError("invalid bounded history")
-    if not _identity(league) or type(research_estimated) is not bool:
-        raise ValueError("stable league identity and explicit provenance mode required")
-    if (type(lineage) is not dict or set(lineage) != {"source_sha256", "manifest_sha256"}
-        or any(type(v) is not str or re.fullmatch(r"[a-f0-9]{64}",v) is None for v in lineage.values())):
-        raise ValueError("stable source+manifest SHA-256 lineage pins required")
-    parsed = {stage: [] for stage in STAGES}
-    keys, identities, clocks = set(), set(), set()
-    for r in matches:
-        if type(r) is not Match or not all(map(_identity, (r.key,r.home,r.away))) or r.home == r.away:
-            raise ValueError("invalid stable fixture/team identity")
-        if not _identity(r.league) or r.league != league:
-            raise ValueError("mixed or missing competition identity")
-        if r.key in keys or r.stage not in STAGES:
-            raise ValueError("duplicate match or invalid stage")
-        keys.add(r.key)
-        if r.availability not in ("CALLER_ATTESTED", "ESTIMATED_OFFLINE"):
-            raise ValueError("missing or unsupported availability provenance")
-        if r.availability == "ESTIMATED_OFFLINE" and not research_estimated:
-            raise ValueError("estimated input requires offline research opt-in")
-        cut, kick, arrived = map(utc,(r.cutoff,r.kickoff,r.available))
-        if not cut < kick < arrived or any(type(g) is not int or not 0 <= g <= 100 for g in (r.hg,r.ag)):
-            raise ValueError("invalid kickoff/publication or regulation goals")
-        identity = kick, r.home, r.away
-        if identity in identities or any((kick,team) in clocks for team in (r.home,r.away)):
-            raise ValueError("duplicate or simultaneous same-team fixture")
-        identities.add(identity)
-        clocks.update((kick,team) for team in (r.home,r.away))
-        parsed[r.stage].append((cut,kick,arrived,r))
-    for stage in STAGES:
-        parsed[stage].sort(key=lambda row: (row[0], row[3].key))
-        if not parsed[stage]:
-            raise ValueError("all chronological stages required")
-    for previous, following in zip(STAGES, STAGES[1:]):
-        if max(x[2] for x in parsed[previous]) >= parsed[following][0][0]:
-            raise ValueError("publication crosses chronological split")
+    return _train(matches, league=league, lineage=lineage,
+                  research_estimated=research_estimated)
+
+
+def _train(matches, *, league, lineage, research_estimated=False, phase=lambda _: nullcontext()):
+    with phase("input_validation"):
+        if not isinstance(matches, (list, tuple)) or not 1 <= len(matches) <= 1200:
+            raise ValueError("invalid bounded history")
+        if not _identity(league) or type(research_estimated) is not bool:
+            raise ValueError("stable league identity and explicit provenance mode required")
+        if (type(lineage) is not dict or set(lineage) != {"source_sha256", "manifest_sha256"}
+            or any(type(v) is not str or re.fullmatch(r"[a-f0-9]{64}",v) is None for v in lineage.values())):
+            raise ValueError("stable source+manifest SHA-256 lineage pins required")
+        parsed = {stage: [] for stage in STAGES}
+        keys, identities, clocks = set(), set(), set()
+        for r in matches:
+            if type(r) is not Match or not all(map(_identity, (r.key,r.home,r.away))) or r.home == r.away:
+                raise ValueError("invalid stable fixture/team identity")
+            if not _identity(r.league) or r.league != league:
+                raise ValueError("mixed or missing competition identity")
+            if r.key in keys or r.stage not in STAGES:
+                raise ValueError("duplicate match or invalid stage")
+            keys.add(r.key)
+            if r.availability not in ("CALLER_ATTESTED", "ESTIMATED_OFFLINE"):
+                raise ValueError("missing or unsupported availability provenance")
+            if r.availability == "ESTIMATED_OFFLINE" and not research_estimated:
+                raise ValueError("estimated input requires offline research opt-in")
+            cut, kick, arrived = map(utc,(r.cutoff,r.kickoff,r.available))
+            if not cut < kick < arrived or any(type(g) is not int or not 0 <= g <= 100 for g in (r.hg,r.ag)):
+                raise ValueError("invalid kickoff/publication or regulation goals")
+            identity = kick, r.home, r.away
+            if identity in identities or any((kick,team) in clocks for team in (r.home,r.away)):
+                raise ValueError("duplicate or simultaneous same-team fixture")
+            identities.add(identity)
+            clocks.update((kick,team) for team in (r.home,r.away))
+            parsed[r.stage].append((cut,kick,arrived,r))
+        for stage in STAGES:
+            parsed[stage].sort(key=lambda row: (row[0], row[3].key))
+            if not parsed[stage]:
+                raise ValueError("all chronological stages required")
+        for previous, following in zip(STAGES, STAGES[1:]):
+            if max(x[2] for x in parsed[previous]) >= parsed[following][0][0]:
+                raise ValueError("publication crosses chronological split")
 
     def design(targets, donors):
         result = []
@@ -108,26 +115,28 @@ def train(matches, *, league, lineage, research_estimated=False):
         return result
 
     # Calibration is a diagnostic split, not a threshold/model selection set.
-    fitting = design(parsed["fit"], parsed["fit"])
-    calibration = design(parsed["calibration"], parsed["fit"])
-    holdout = design(parsed["holdout"], parsed["fit"]+parsed["calibration"])
-    # A fit must be meaningful; an evaluation split can legitimately have
-    # one observed class or no support with sufficient feature history.
-    if len(fitting) < 6 or {x[-1] for x in fitting} != {0,1}:
-        raise ValueError("insufficient fitting support/label classes")
-    prior = Fraction(1+sum(x[-1] for x in fitting),2+len(fitting))
-    buckets = {}
-    supports = {}
-    for key in ("low","middle","high"):
-        labels = [r[-1] for r in fitting if r[2] == key]
-        weight = CONFIG["bucket_prior_weight"]
-        buckets[key] = (sum(labels)+weight*prior)/(len(labels)+weight)
-        supports[key] = len(labels)
-    if sum(count>0 for count in supports.values()) < 2:
-        raise ValueError("feature does not separate fitting support")
-    model = {"league":league,"config_sha256":digest(CONFIG),"fit_sha256":digest(fitting),
-             "baseline":str(prior),"buckets":{k:str(v) for k,v in buckets.items()},
-             "bucket_fit_counts":supports}
+    with phase("feature_preparation"):
+        fitting = design(parsed["fit"], parsed["fit"])
+        calibration = design(parsed["calibration"], parsed["fit"])
+        holdout = design(parsed["holdout"], parsed["fit"]+parsed["calibration"])
+    with phase("training"):
+        # A fit must be meaningful; an evaluation split can legitimately have
+        # one observed class or no support with sufficient feature history.
+        if len(fitting) < 6 or {x[-1] for x in fitting} != {0,1}:
+            raise ValueError("insufficient fitting support/label classes")
+        prior = Fraction(1+sum(x[-1] for x in fitting),2+len(fitting))
+        buckets = {}
+        supports = {}
+        for key in ("low","middle","high"):
+            labels = [r[-1] for r in fitting if r[2] == key]
+            weight = CONFIG["bucket_prior_weight"]
+            buckets[key] = (sum(labels)+weight*prior)/(len(labels)+weight)
+            supports[key] = len(labels)
+        if sum(count>0 for count in supports.values()) < 2:
+            raise ValueError("feature does not separate fitting support")
+        model = {"league":league,"config_sha256":digest(CONFIG),"fit_sha256":digest(fitting),
+                 "baseline":str(prior),"buckets":{k:str(v) for k,v in buckets.items()},
+                 "bucket_fit_counts":supports}
     def assess(split):
         p = [buckets[k] for _,__,k,y in split]
         y = [y for _,__,k,y in split]
@@ -146,7 +155,10 @@ def train(matches, *, league, lineage, research_estimated=False):
                "source_sha256": lineage["source_sha256"], "manifest_sha256": lineage["manifest_sha256"],
                "model_sha256": model_sha}
     scope = "ESTIMATED_OFFLINE" if research_estimated else "CALLER_ATTESTED_OFFLINE"
-    holdout_eval=assess(holdout)
+    with phase("backtest"):
+        holdout_eval=assess(holdout)
+    with phase("calibration_diagnostic"):
+        calibration_eval=assess(calibration)
     frozen=frozen_fingerprints([(k,a,r) for _,k,a,r in parsed["fit"]+parsed["calibration"]],
                                 [(c,k,r) for c,k,_,r in parsed["holdout"]])
     receipt={**custody,"model_scope":scope,"production":False,"promotion":False,**frozen,
@@ -155,6 +167,6 @@ def train(matches, *, league, lineage, research_estimated=False):
             "production":False,"promotion":False,"model":model,"model_sha256":model_sha,
             "lineage":custody, "lineage_receipt_sha256":digest(custody),
             "frozen_receipt":receipt,"frozen_receipt_sha256":digest(receipt),
-            "fit_rows":len(fitting),"calibration":assess(calibration),"holdout":holdout_eval,
+            "fit_rows":len(fitting),"calibration":calibration_eval,"holdout":holdout_eval,
             "excluded_insufficient_history":{k:len(parsed[k])-len(rows) for k,rows in
             (("fit",fitting),("calibration",calibration),("holdout",holdout))}}

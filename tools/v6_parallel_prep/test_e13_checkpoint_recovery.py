@@ -29,7 +29,7 @@ class RecoveryTest(unittest.TestCase):
         rows=fixture()
         self.report=train(rows,league="synthetic",lineage=LINEAGE,research_estimated=True)
         self.raw=freeze(self.report,rows,lineage=LINEAGE,code_sha=CODE)
-        self.expected="463f4a206f9db52eba1b0ba74b57481be23c9b22adec439e7f76d2763b388122"
+        self.expected="ebfe47d843971e6f5aaef13ff6e78d85ebd677896b3a39f1deb6ab429f0abcdd"
         self.assertEqual(sha256(self.raw).hexdigest(),self.expected)
         self.pending=self.directory/(self.expected+".pending.json")
         self.final=self.directory/(self.expected+".model.json")
