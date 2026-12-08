@@ -93,3 +93,14 @@ def test_empirical_bayes_fraction_moment_identity():
     for a,e in [(got["prior_mean"],prior),(got["tau2"],tau),(got["within"],within),(got["k"],k)]:
         assert a==pytest.approx(float(e),rel=4e-15,abs=0)
     assert got["n_groups"]==3
+
+@pytest.mark.parametrize("shape,rate,exposure", [
+    (1e300, 1e-20, 1e-320),
+    (1e-300, 1e200, 1e300),
+])
+def test_predictive_preserves_finite_mean_after_rescaling(shape,rate,exposure):
+    # On {0,1}, the independent NB identity is p1/p0 = shape*e/(rate+e).
+    s,b,e=map(Fraction,(shape,rate,exposure))
+    ratio=s*e/(b+e)
+    np.testing.assert_allclose(posterior_predictive_pmf(shape,rate,1,exposure=exposure),
+                               [float(1/(1+ratio)),float(ratio/(1+ratio))],rtol=3e-13,atol=0)

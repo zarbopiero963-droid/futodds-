@@ -160,9 +160,17 @@ def posterior_predictive_pmf(
         raise ShrinkageError("posterior parameters and exposure must be finite and > 0")
     if isinstance(max_k, (bool, np.bool_)) or not isinstance(max_k, (int, np.integer)) or max_k < 0:
         raise ShrinkageError("max_k must be a nonnegative integer")
-    mu = (posterior_shape / posterior_rate) * exposure
+    sm, se = math.frexp(posterior_shape)
+    rm, re = math.frexp(posterior_rate)
+    em, ee = math.frexp(exposure)
+    try:
+        mu = math.ldexp((sm * em) / rm, se + ee - re)
+    except OverflowError as exc:
+        raise ShrinkageError("predictive mean exceeds representable range") from exc
     # var = mu + mu^2 / shape  => alpha = 1/shape
     alpha = 1.0 / posterior_shape
+    if not math.isfinite(alpha):
+        raise ShrinkageError("predictive dispersion exceeds representable range")
     ks = np.arange(0, max_k + 1)
     p = negative_binomial_pmf(ks, mu, alpha)
     s = float(p.sum())
