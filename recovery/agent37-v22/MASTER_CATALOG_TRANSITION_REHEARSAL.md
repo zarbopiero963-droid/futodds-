@@ -76,3 +76,24 @@ and-swap. A different ETag, even for identical bytes, stops that attempt.
 The legacy guard can be constructed with two strong externally retained
 ETag pins, so a restart cannot silently adopt a changed pause version.
 Neither check acquires a production lease or excludes the old credentials.
+
+### Candidato di append QA contiguo dopo il primo giorno
+
+`append_first_staged_candidate` resta disponibile senza cambiare il
+protocollo esistente. `append_next_staged_candidate` accetta il prossimo
+originale in inventario soltanto con predecessore atteso, ricevuta precedente
+pinnata indipendentemente, e baseline uguale ai byte e all'ETag osservati
+all'append precedente. Usa lo stesso claim e catalogo QA e salva un
+intento separato per posizione; dopo una risposta ambigua verifica lo stato
+remoto senza inviare un secondo aggiornamento. Il chiamante deve persistere
+lo Snapshot applicabile con byte e ETag e gli stessi pin per il riavvio.
+La qualificazione riguarda ricostruzione e ricevute già verificate, non
+scompatta o normalizza di nuovo l'originale.
+
+Il controllo di namespace QA non sostituisce la verifica indipendente di
+ID, directory, scope, ACL owner-only e natura non autorevole del target.
+Usare solo il catalogo/claim già autorizzati nella prova QA, non un target
+scelto dal processo. Nessuna promozione ufficiale né prova di esclusione
+del vecchio writer è attribuita a questi test. Il primo append nativo QA
+è documentato nella [Issue #31](https://github.com/zarbopiero963-droid/futodds-/issues/31#issuecomment-7513417259);
+il successore qui è ancora un candidato con test in trasporto simulato.

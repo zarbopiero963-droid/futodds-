@@ -18,16 +18,7 @@ from .state import canonical, require
 from .worker import restore_contents
 
 
-def prepare_staged_catalog_entry(*, snapshot, reader, workspace, receipt_path, receipt_sha,
-                                 source, previous, pins, epoch, writer):
-    """Authenticate and independently restore an existing archive, without renormalizing.
-
-    The caller must independently pin the receipt and supply an isolated scratch
-    root. Output is candidate bytes, not a committed or certified MASTER record.
-    A later CAS must still enforce the separately authorized lease and custody.
-    """
-    root = Path(workspace)
-    _check_private(root)
+def _pinned_staged_receipt(receipt_path, receipt_sha, source):
     raw_receipt = _private_bytes(str(receipt_path), 262144, receipt_sha)
     receipt = _mapping(raw_receipt)
     require(raw_receipt == canonical(receipt) and receipt.get("status") == "VERIFIED"
@@ -36,6 +27,31 @@ def prepare_staged_catalog_entry(*, snapshot, reader, workspace, receipt_path, r
             and all(value is True for value in receipt["integrity"].values()),
             "STAGED_CATALOG_RECEIPT_GATES")
     require(receipt.get("source") == source, "STAGED_CATALOG_SOURCE_MISMATCH")
+    return receipt
+
+
+def _require_contiguous_cross(manifest):
+    cross = manifest.get("gates", {}).get("cross")
+    require(type(cross) is dict and cross.get("applicability") != "FIRST_ORIGINAL_IN_INVENTORY"
+            and (cross.get("CROSS_FILE_RECONSTRUCTION_PASS") is True
+                 or (cross.get("applicability") == "NO_SHARED_EVENTS"
+                     and type(cross.get("cross_file")) is dict
+                     and type(cross["cross_file"].get("shared_event_ids")) is int
+                     and cross["cross_file"]["shared_event_ids"] == 0)),
+            "STAGED_CATALOG_CROSS_FILE_REQUIRED")
+
+
+def prepare_staged_catalog_entry(*, snapshot, reader, workspace, receipt_path, receipt_sha,
+                                 source, previous, pins, epoch, writer, contiguous_cross=False):
+    """Authenticate and independently restore an existing archive, without renormalizing.
+
+    The caller must independently pin the receipt and supply an isolated scratch
+    root. Output is candidate bytes, not a committed or certified MASTER record.
+    A later CAS must still enforce the separately authorized lease and custody.
+    """
+    root = Path(workspace)
+    _check_private(root)
+    receipt = _pinned_staged_receipt(receipt_path, receipt_sha, source)
     raw_manifest = verify_worker_receipt(reader, qa_folder=pins["destination"],
                                          expected_source=source, receipt=receipt, workspace=root)
     # Reject out-of-order receipts, incorrect predecessor or destination before
@@ -44,6 +60,8 @@ def prepare_staged_catalog_entry(*, snapshot, reader, workspace, receipt_path, r
                                raw_manifest=raw_manifest, previous_pin=previous, pins=pins)
     require(candidate != snapshot.body, "STAGED_CATALOG_ALREADY_PRESENT")
     manifest = _mapping(raw_manifest)
+    if contiguous_cross:
+        _require_contiguous_cross(manifest)
     detached = manifest.get("detached", [])
     require(type(detached) is list, "STAGED_CATALOG_PARTS")
     seen = set()
