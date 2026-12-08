@@ -41,8 +41,8 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 239 | Liquidity Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
 | 240 | Price Impact Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
 | 241 | Market Microstructure Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
-| 242 | Surebet 2-Way Scanner | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
-| 243 | Surebet 3-Way Scanner | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
+| 242 | Surebet 2-Way Scanner | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | ORIGINAL_FORMULA_FOUND_QA |
+| 243 | Surebet 3-Way Scanner | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | ORIGINAL_FORMULA_FOUND_QA |
 | 244 | Cross-Market Arbitrage | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
 | 245 | Synthetic Odds Arbitrage | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
 | 246 | Cross-Bookmaker Arbitrage | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
@@ -52,3 +52,31 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 250 | HFT Live Betting Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
 
 Prossimo gate: confrontare per ID le voci e le formule realmente recuperabili con fonti del progetto e indipendenti; distinguere ORIGINAL_RECOVERED da REPLACEMENT_APPROVED soltanto dopo ricerca documentata. Mantenere separati dati mancanti, fase LIVE disattivata e lavoro PRE-MATCH.
+
+## 242 e 243 · Formula originaria ritrovata, candidatura QA
+
+La sezione Arbitrage della [specifica MatchPilot #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94)
+dà la formula di partenza: per migliori quote BACK su esiti mutuamente esclusivi,
+\(K=\sum_i 1/O_i\); \(K<1\) è la condizione teorica. Le voci 242 e 243 del
+[catalogo numerato](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159)
+fissano rispettivamente due e tre esiti. Fonte indipendente: Franck, Verbeek e
+Nüesch, *Inter-market Arbitrage in Betting*, Economica 80 (2013), 300–325,
+[DOI 10.1111/ecca.12009](https://doi.org/10.1111/ecca.12009), discussione
+dell'arbitraggio intra-market.
+
+Il nucleo separato di diagnosi confronta una griglia di quotazioni BACK,
+declinata nei due contratti a cardinalità fissa; rifiuta scope, periodo,
+regolamento o istante disomogenei e griglie incomplete o ambigue. La
+partizione esaustiva e la provenienza delle quote devono essere qualificate
+dal chiamante. Il calcolo usa razionali esatti su quote decimali e distingue
+sottomargine teorico, soglia 1 e margine. Non è un clone dell'indicatore I22,
+che presume già un solo vettore e non seleziona né valida una griglia; nessuna
+duplicazione del nucleo tra i due contratti. Nessuna esecuzione, stake, stima
+della capacità di esecuzione o ordine; commissioni, limiti e disponibilità
+restano fuori dallo scope. Nessuna attivazione LIVE.
+
+13 PASS locali, inclusi 320 casi deterministici con oracolo separato:
+enumerazione di tutte le combinazioni e confronto via prodotti interi,
+e regressioni esatte vicino alla soglia. Nessuna prova su feed sincronizzato
+autentico: le quote medie archiviate non attestano una griglia per fonte.
+Stato catalogo invariato finché non passano riconciliazione e gate E07.
