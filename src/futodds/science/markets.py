@@ -70,7 +70,11 @@ def _split_quarter_line(line: float) -> tuple[float, float] | None:
 
 @dataclass
 class ScoreMatrix:
-    """Validated joint P(H=i, A=j) for i,j in 0..max_goals."""
+    """Joint score grid, conditional by default or raw with explicit tail.
+
+    Raw grids preserve finite subprobability mass; other outcomes outside
+    the grid are not silently distributed across in-grid markets.
+    """
 
     matrix: NDArray[np.floating]
     tail_mass: float = 0.0
@@ -85,13 +89,28 @@ class ScoreMatrix:
             raise MarketError("score matrix must be a square 2-d array")
         if mat.shape[0] < 1:
             raise MarketError("score matrix is empty")
-        clean, discarded = normalize_distribution(mat)
-        self.matrix = clean
-        self.discarded_negative_mass = discarded
+        tail = float(self.tail_mass)
+        if not math.isfinite(tail) or not 0 <= tail <= 1:
+            raise MarketError("tail_mass must be a finite probability")
+        if not np.all(np.isfinite(mat)):
+            raise MarketError("score matrix must contain finite values")
+        discarded = float(-mat[mat < 0].sum())
+        if discarded > 1e-12:
+            raise MarketError("score matrix contains material negative mass")
+        cleaned = np.maximum(mat, 0)
+        covered = float(cleaned.sum())
+        if not math.isfinite(covered):
+            raise MarketError("score matrix total mass is not finite")
+        if self.renormalized:
+            if covered <= 1e-15:
+                raise MarketError("cannot normalize a score matrix with non-positive mass")
+            cleaned = cleaned / covered
+        elif not math.isclose(covered + tail, 1.0, rel_tol=0, abs_tol=1e-10):
+            raise MarketError("raw score matrix and tail must have unit mass")
+        self.matrix = cleaned
+        self.discarded_negative_mass = max(0.0, discarded)
         self.max_goals = int(mat.shape[0] - 1)
-        if self.tail_mass < -1e-12:
-            raise MarketError("tail_mass cannot be negative")
-        self.tail_mass = max(0.0, float(self.tail_mass))
+        self.tail_mass = tail
 
     @classmethod
     def from_lambdas(
@@ -187,8 +206,8 @@ class ScoreMatrix:
     def btts(self) -> dict[str, float]:
         ii = self.home_goals[:, None]
         jj = self.away_goals[None, :]
-        yes = self._prob_where((ii > 0) & (jj > 0))
-        return {"yes": yes, "no": 1.0 - yes}
+        both = (ii > 0) & (jj > 0)
+        return {"yes": self._prob_where(both), "no": self._prob_where(~both)}
 
     def clean_sheet(self) -> dict[str, float]:
         # P(away scored 0), P(home scored 0)
@@ -220,7 +239,9 @@ class ScoreMatrix:
         }
 
     def correct_score(self, home: int | None = None, away: int | None = None) -> dict[str, float]:
-        if home is None or away is None:
+        if (home is None) != (away is None):
+            raise MarketError("supply both scores or neither")
+        if home is None and away is None:
             out = {
                 f"{i}-{j}": float(self.matrix[i, j])
                 for i in range(self.max_goals + 1)
@@ -228,6 +249,9 @@ class ScoreMatrix:
             }
             out["other"] = self.tail_mass if not self.renormalized else 0.0
             return out
+        if any(isinstance(v, (bool, np.bool_)) or not isinstance(v, (int, np.integer))
+               for v in (home, away)):
+            raise MarketError("scores must be integers")
         if home < 0 or away < 0:
             raise MarketError("scores cannot be negative")
         if home > self.max_goals or away > self.max_goals:
@@ -312,6 +336,15 @@ class ScoreMatrix:
             "btts_complements": abs(btts["yes"] + btts["no"] - 1.0) < 1e-12,
             "over_under_monotonic": self.over_under_monotonicity(lines),
         }
+        if not self.renormalized:
+            # Distinct audit names: raw partitions sum to covered mass, not one.
+            for key in ("sums_to_one", "one_x_two_sums_to_one", "btts_complements"):
+                del flags[key]
+            flags.update({
+                "raw_mass_and_tail_sum_to_one": math.isclose(s + self.tail_mass, 1.0, rel_tol=0, abs_tol=1e-10),
+                "one_x_two_sums_to_covered": abs(sum(o.values()) - s) < 1e-9,
+                "btts_sums_to_covered": abs(sum(btts.values()) - s) < 1e-9,
+            })
         return {"ok": all(flags.values()), "flags": flags, "one_x_two": o, "matrix_sum": s}
 
 

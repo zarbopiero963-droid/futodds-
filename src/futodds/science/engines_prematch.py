@@ -93,12 +93,22 @@ def correct_score_engine(
     rho: float = 0.0,
     alpha: float = 0.0,
     max_goals: int = 8,
+    top_n: int | None = None,
 ) -> dict[str, float]:
+    """Return the 28 score bins, or rank a subset without rescaling its mass."""
+    if top_n is not None and (isinstance(top_n, (bool, np.bool_))
+            or not isinstance(top_n, (int, np.integer)) or not 1 <= top_n <= len(CS_LABELS)):
+        raise EngineError("top_n must be an integer within the correct-score grid")
     sm = prematch_score_matrix(
         lambda_home, lambda_away, model=model, rho=rho, alpha=alpha, max_goals=max_goals
     )
     grid = correct_score_grid_from_matrix(sm.matrix)
-    return {lab: float(p) for lab, p in zip(CS_LABELS, grid)}
+    ordered = [(label, float(p)) for label, p in zip(CS_LABELS, grid, strict=True)]
+    if top_n is not None:
+        # Stable ties follow the published order of the 28 categories.
+        ordered.sort(key=lambda result: -result[1])
+        ordered = ordered[:top_n]
+    return dict(ordered)
 
 
 def team_goal_engine(mu: float, *, model: str = "poisson", alpha: float = 0.0, max_goals: int = 8) -> dict[str, float]:
