@@ -26,9 +26,9 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 145 | Sentiment Engine | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
 | 146 | VADER Sentiment | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
 | 147 | News Sentiment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
-| 148 | Rumor/Insider Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
-| 149 | Sentiment Time Decay | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
-| 150 | Team Sentiment Score | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
+| 148 | Rumor/Insider Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
+| 149 | Sentiment Time Decay | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
+| 150 | Team Sentiment Score | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 176 | Weather-Aware Ensemble | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
 | 192 | Correlated Parlay Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 193 | Bet Builder Exploiter | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
@@ -425,3 +425,53 @@ congiunti o regole versionate. Nello schema esaminato non è stata
 individuata una colonna esplicita per roster/infortunio o uno stato
 di giocatore attestato al cutoff. Verifica predittiva e alimentazione
 autentica PRE-MATCH non eseguite; LIVE disattivato.
+
+### 148 · Copertura per origine di un'affermazione, non rilevamento insider
+
+Non è stata recuperata una formula proprietaria. Questo candidato
+usa la distinzione tra fonte primaria, citazione e derivazione del
+[W3C PROV Data Model](https://www.w3.org/TR/prov-dm/#component2).
+A perimetro di una singola affermazione, siano \(S\) e \(C\)
+gli insiemi delle origini note che la sostengono o la contraddicono.
+Restituisce \(|S\setminus C|, |C\setminus S|, |S\cap C|\) e il
+numero dei singoli documenti senza origine qualificata. Una fonte
+ripresa dieci volte rimane un'origine; un'origine con posizioni
+opposte viene contata come mista, non come due riscontri.
+Sono rifiutati duplicati, miscela di affermazioni e metadati
+posteriori al cutoff. La classificazione e la deduplicazione a monte
+devono essere documentate e note al cutoff. Nessuna inferenza da
+movimenti di mercato, giudizio su persone, prova di indipendenza
+sostanziale o probabilità di verità.
+
+### 149 · Peso di decadimento temporale
+
+Candidato matematico: \(w(\Delta)=2^{-\Delta/h}\) per emivita \(h>0\)
+ed età \(\Delta=t_{\rm cutoff}-t_{\rm pub}\) in millisecondi.
+Si ricava da \(w=\exp(-k\Delta)\), con \(w(h)=1/2\), quindi
+\(k=\ln(2)/h\); riferimento [OpenStax, decadimento esponenziale](https://openstax.org/books/calculus-volume-1/pages/6-8-exponential-growth-and-decay).
+A 0, \(h\) e \(2h\), peso 1, 0,5 e 0,25. L'età è quella della
+pubblicazione, non del backfill. Disponibilità fuori cutoff respinta.
+Pesi adimensionali, underflow a zero per età estremamente grandi
+nella funzione autonoma; non esiste un'emivita stimata scientificamente qui.
+
+### 150 · Sentiment aggregato per squadra
+
+Media ponderata \(S=\sum_j w_j s_j/\sum_j w_j\) con \(w_j\) di #149,
+score esterno comparabile \(s_j\in[-1,1]\) in milionesimi e una voce
+per storia originaria della squadra. Normalizzare i pesi positivi a
+somma uno dimostra il limite convesso \([-1,1]\). Esempio: due
+storie con score +1 e −1, pesi 1 e 0,5, danno 1/3. Finestra
+finita non oltre 64 emivite per evitare underflow del denominatore;
+esclusioni per età conteggiate e nessun dato non significa neutralità.
+Rifiuta ID documento o storia ripetuti e documenti di altra squadra.
+Team link, separazione delle storie, linea editoriale, fonte/lingua e
+comparabilità degli score sono requisiti upstream, non attestazioni
+del calcolo. Non usa le posizioni in classifica al posto degli score.
+
+**Evidenze:** test indipendenti di algebra degli insiemi (90 casi),
+potenze intere di 2 e medie su 130 insiemi Decimal a 48 cifre calcolate
+via exp e log. Ispezione esclusivamente strutturale PL-10 riletto a SHA
+già autorizzato; nessun archivio di notizie versionato al cutoff
+qualificato dal campione esaminato. Questi metodi non addestrano un
+classificatore e non sostituiscono 145–147. Nessun fit su dati FUTODDS,
+replay di notizie o validazione predittiva. LIVE disattivato.
