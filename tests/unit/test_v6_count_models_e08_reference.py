@@ -54,8 +54,8 @@ def test_zinb_mass_moment_broadcast_and_mutation_sensitivity():
     ks = np.arange(257)[:, None]
     mus, alphas, pis = np.array([4.0, 3.0]), np.array([0.3, 0.1]), np.array([0.25, 0.75])
     p = zero_inflated_negative_binomial_pmf(ks, mus, alphas, pis)
-    np.testing.assert_allclose(np.sum(p, axis=0), [1, 1], atol=2e-13)
-    np.testing.assert_allclose(np.sum(ks*p, axis=0), (1-pis)*mus, atol=2e-13)
+    np.testing.assert_allclose(np.sum(p, axis=0), [1, 1], rtol=0, atol=2e-13)
+    np.testing.assert_allclose(np.sum(ks*p, axis=0), (1-pis)*mus, rtol=0, atol=2e-13)
     nb = _negative_binomial_series([0, 1], D("4"), D(".3"))
     oracle = np.array(piecewise([0, 1], nb, D(".25")))
     # Demonstrate rejection of plausible errors: omit atom at zero;
@@ -84,9 +84,9 @@ def test_xg_margins_and_conditional_grid(home, away, grid):
     mass = sum(map(sum, raw))
     expected = [[float(x/mass) for x in row] for row in raw]
     result = xg_goal_model(home, away, max_goals=grid)
-    np.testing.assert_allclose(result["home_scored_pmf"], list(map(float, h)), atol=3e-15)
-    np.testing.assert_allclose(result["away_scored_pmf"], list(map(float, a)), atol=3e-15)
-    np.testing.assert_allclose(result["score_matrix"], expected, atol=3e-15)
+    np.testing.assert_allclose(result["home_scored_pmf"], list(map(float, h)), rtol=0, atol=3e-15)
+    np.testing.assert_allclose(result["away_scored_pmf"], list(map(float, a)), rtol=0, atol=3e-15)
+    np.testing.assert_allclose(result["score_matrix"], expected, rtol=0, atol=3e-15)
     assert result["tail_mass"] == pytest.approx(float(1-mass), abs=3e-15)
 
 
@@ -96,6 +96,6 @@ def test_xga_concession_and_clean_sheet(home, away, grid):
     result = xga_model(home, away, max_goals=grid)
     for side, rate in (("home", home), ("away", away)):
         expected = [float(_integer_poisson(k, D(rate))) for k in range(grid+1)]
-        np.testing.assert_allclose(result[side+"_conceded_pmf"], expected, atol=3e-15)
+        np.testing.assert_allclose(result[side+"_conceded_pmf"], expected, rtol=0, atol=3e-15)
         assert result["p_"+side+"_clean_sheet"] == pytest.approx(expected[0], abs=3e-15)
     assert result["expected_total_conceded"] == home + away

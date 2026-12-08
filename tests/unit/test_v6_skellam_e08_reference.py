@@ -19,8 +19,8 @@ def _convolution_grid(rate1, rate2, keys, limit):
     with localcontext() as ctx:
         ctx.prec = 100
         x, y = _poisson_weights(rate1, limit), _poisson_weights(rate2, limit)
-        omitted = (1-sum(x)) + (1-sum(y))
-        assert abs(omitted) < Decimal("1e-40")
+        omitted = abs(1-sum(x)) + abs(1-sum(y))
+        assert omitted < Decimal("1e-55")
         matches = [sum(x[j+k]*y[j] for j in range(max(0, -k), min(limit, limit-k)+1)) for k in keys]
         return np.array([float(m) for m in matches])
 
@@ -57,3 +57,12 @@ def test_skellam_large_grid_mass_mean_variance():
 def test_skellam_fraction_and_missing_rates_are_not_snapped_or_imputed():
     assert not np.isfinite(skellam_pmf(10000.05, 12000, 2000))
     assert np.isnan(skellam_pmf(0, np.nan, 0))
+
+
+@pytest.mark.hard
+def test_skellam_representable_tiny_tail_has_relative_agreement():
+    expected = _convolution_grid("0.1", "60", [9], 400)[0]
+    actual = float(skellam_pmf(9, 0.1, 60))
+    assert 0 < expected < 1e-40
+    assert actual > 0
+    assert actual == pytest.approx(expected, rel=2e-10, abs=0)

@@ -16,10 +16,11 @@ arrotondati; gli input mancanti restano distinti dai conteggi zero.
 Fonte: [Skellam (1946)](https://doi.org/10.2307/2981372).
 
 Riferimento indipendente: convoluzione Decimal di due serie Poisson
-a 100 cifre. Controllo di massa omessa <1e−40 sui range prescritti.
+a 100 cifre. Controllo di massa omessa <1e−55 sui range prescritti.
 Tolleranze delle celle: relativa 2e−10 e assoluta 1e−45 per casi
 selezionati. Valori esempio: P₁₀₀₀,₁₀₀₀(0)≈0,0089211783;
 P₉₀₀,₁₀₀(800)≈0,0126155569. Controllo separato di massa, media e
 varianza su k=500…1100 per (900,100). Quest'evidenza non garantisce
 precisione in tutti i tassi IEEE, né calibrazione, previsioni,
-timestamp dei dati o applicazione LIVE.
+timestamp dei dati o applicazione LIVE. Un caso esplicito di coda positiva sottile usa soltanto
+tolleranza relativa, senza soglia assoluta che mascheri l'underflow.
