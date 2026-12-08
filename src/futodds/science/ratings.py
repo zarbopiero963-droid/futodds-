@@ -294,8 +294,6 @@ def home_away_split_strengths(
     """
     if not math.isfinite(shrink) or shrink < 0 or shrink > 1:
         raise RatingError("shrink must be in [0, 1]")
-    global_fit = fit_attack_defence(home_ids, away_ids, home_goals, away_goals, weights=weights)
-
     homes = np.asarray(list(home_ids))
     aways = np.asarray(list(away_ids))
     hg = _as_float(home_goals)
@@ -304,7 +302,12 @@ def home_away_split_strengths(
         w = np.ones(hg.shape, dtype=float)
     else:
         w = _as_float(weights)
+    global_fit = fit_attack_defence(homes, aways, hg, ag, weights=w)
 
+    # Fit and venue rates must use the same complete match cohort. Otherwise
+    # a team excluded from the fit may be looked up with no global rating.
+    finite = np.isfinite(hg) & np.isfinite(ag) & np.isfinite(w)
+    homes, aways, hg, ag, w = homes[finite], aways[finite], hg[finite], ag[finite], w[finite]
     teams = sorted(set(homes.tolist()) | set(aways.tolist()), key=str)
     # Home venue: team as home
     home_att: dict[str, float] = {}
@@ -312,8 +315,8 @@ def home_away_split_strengths(
     away_att: dict[str, float] = {}
     away_def: dict[str, float] = {}
     for team in teams:
-        h_mask = (homes == team) & np.isfinite(hg) & np.isfinite(w)
-        a_mask = (aways == team) & np.isfinite(ag) & np.isfinite(w)
+        h_mask = homes == team
+        a_mask = aways == team
         # rates vs 1.0 baseline, then shrink
         def _rate(goals, mask) -> float:
             if not np.any(mask) or float(w[mask].sum()) <= 0:
