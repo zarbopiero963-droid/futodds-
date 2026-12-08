@@ -1,0 +1,19 @@
+name: FUTODDS E14 isolated preparation
+on:
+  pull_request:
+    paths:
+      - 'tools/v6_parallel_prep/e14_backend_qualification.py'
+      - 'tests/unit/test_e14_backend_qualification.py'
+      - '.github/workflows/futodds-v6-e14-preparation.yml'
+permissions:
+  contents: read
+jobs:
+  offline-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: git rev-parse HEAD
+      - run: PYTHONPATH=tools/v6_parallel_prep python3 -B -m unittest discover -s tests/unit -p 'test_e14_backend_qualification.py'
