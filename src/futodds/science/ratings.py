@@ -205,13 +205,35 @@ def time_decay_elo(
     if days_idle < 0:
         raise RatingError("days_idle cannot be negative (no leakage)")
     w = float(time_decay_weights(np.array([days_idle], dtype=float), half_life)[0])
-    if w == 1.0:
+    if days_idle == 0:
         return float(rating)
+    elapsed = float(days_idle) / float(half_life)
     delta = float(rating) - float(mean)
+    if w >= 0.5:
+        # Keep the small complement instead of subtracting a rounded weight
+        # from 1, and apply it from the rating side of the interpolation.
+        if elapsed < float_info.min:
+            age_m, age_e = math.frexp(float(days_idle))
+            life_m, life_e = math.frexp(float(half_life))
+
+            def correction(value: float) -> float:
+                value_m, value_e = math.frexp(value)
+                # For a subnormal ratio the quadratic term cannot affect
+                # binary64 even after scaling by the largest finite endpoint.
+                return math.ldexp(value_m * (age_m / life_m) * math.log(2.0),
+                                  age_e - life_e + value_e)
+        else:
+            complement = -math.expm1(-math.log(2.0) * elapsed)
+
+            def correction(value: float) -> float:
+                return value * complement
+
+        if math.isfinite(delta):
+            return float(rating) - correction(delta)
+        return math.fsum((float(rating), correction(float(mean)), -correction(float(rating))))
     if 0.0 <= w < float_info.min:
         # A rounded-to-zero (or subnormal) weight need not make a scaled
         # rating residual unrepresentable. Split exponent and mantissa.
-        elapsed = float(days_idle) / float(half_life)
         if math.isfinite(delta):
             return float(mean) + _shrink_by_half_lives(delta, elapsed)
         return math.fsum((float(mean), _shrink_by_half_lives(float(rating), elapsed),

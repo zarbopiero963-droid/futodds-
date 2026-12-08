@@ -119,6 +119,24 @@ def test_decay_elo_exact_dyadic_reference(age, rating, mean, half_life):
 
 
 @pytest.mark.hard
+@pytest.mark.parametrize("rating,mean,age,half_life", [
+    (0.0, 1e308, 2.0**-54, 1.0),
+    (0.0, 1e308, TINY, 1e308),
+    (0.0, -1e308, TINY, 1.0),
+    (MAX, -MAX, 0.25, 1.0),
+    (MAX, -MAX, 1.0, 1.0),
+])
+def test_decay_elo_preserves_small_complement(rating, mean, age, half_life):
+    with localcontext() as ctx:
+        ctx.prec = 800
+        r, m, d, h = map(Decimal.from_float, (rating, mean, age, half_life))
+        w = Decimal(2) ** (-d / h)
+        expected = float(w * r + (1 - w) * m)
+    actual = time_decay_elo(rating, age, half_life, mean)
+    assert actual == pytest.approx(expected, rel=3e-15, abs=0.0)
+
+
+@pytest.mark.hard
 @pytest.mark.parametrize("values,ages,half_life", [
     ([3., 5., 30.], [0, 2, 4], 20.),
     ([1., 9.], [2000, 2001], 1.),
