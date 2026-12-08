@@ -194,5 +194,26 @@ class FreezeTests(unittest.TestCase):
             bind(r)
 
 
+    def test_resealed_candidate_cannot_replace_independent_registration(self):
+        r, _ = sample()
+        old_registration = registration_digest(r["comparison"]["registration"])
+        substitute = "a" * 64
+        r["comparison"]["registration"]["candidate_artifact_sha256"] = substitute
+        r["fit"]["candidate"]["artifact_sha256"] = substitute
+        for row in r["comparison"]["candidate"]:
+            row["artifact_sha256"] = substitute
+        # The packet and candidate now agree internally, but not with the
+        # original independent registration.
+        with self.assertRaisesRegex(AdmissionError, "registration pin mismatch"):
+            bind(r, override={"expected_registration_sha256": old_registration})
+
+    def test_resealed_fit_source_cannot_replace_original_forecast_commitments(self):
+        r, _ = sample()
+        before = independent_fixture_pins(r)
+        r["fit"]["baseline"]["source_sha256"] = "9" * 64
+        with self.assertRaisesRegex(AdmissionError, "independent forecast commitment"):
+            bind(r, override={"expected_forecast_commitments": before})
+
+
 if __name__ == "__main__":
     unittest.main()
