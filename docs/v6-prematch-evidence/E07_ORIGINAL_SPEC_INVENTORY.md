@@ -32,7 +32,7 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 176 | Weather-Aware Ensemble | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 192 | Correlated Parlay Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 193 | Bet Builder Exploiter | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
-| 233 | Smart Money Tracker | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
+| 233 | Smart Money Tracker | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 234 | Betfair Volume Spike Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 235 | Order Book Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 236 | Depth of Market Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
@@ -40,7 +40,7 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 238 | Spoofing Detection | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 239 | Liquidity Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 240 | Price Impact Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
-| 241 | Market Microstructure Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
+| 241 | Market Microstructure Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 242 | Surebet 2-Way Scanner | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | ORIGINAL_FORMULA_FOUND_QA |
 | 243 | Surebet 3-Way Scanner | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | ORIGINAL_FORMULA_FOUND_QA |
 | 244 | Cross-Market Arbitrage | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
@@ -642,3 +642,41 @@ Lo schema odds_levels del 18 settembre 2025 rappresenta livelli per snapshot
 (1.766.746 righe), non coppie Add Order/Cancel con identità ed eventi pubblicati.
 Nessuna osservazione autentica qualificata per la formula, nessuna rilevazione
 di manipolazione, nessun addestramento o uso LIVE.
+
+### 233 · Limiti dello sbilanciamento degli eseguiti
+
+È recuperato il nome dello slot, non un algoritmo proprietario. Ispirato
+all'analisi di flusso firmato di
+[Chordia, Roll e Subrahmanyam](https://authors.library.caltech.edu/records/z2akv-j0p87),
+senza classificare il lato con un proxy. Da quantità intere BUY, SELL e UNKNOWN
+`B,S,U` in un'unica finestra completa, con `V=B+S+U>0`, la quota normalizzata
+è nell'intervallo esatto `[(B−S−U)/V,(B−S+U)/V]`. Gli estremi assegnano tutto U
+a un solo lato; i valori interni non sono necessariamente realizzabili per
+eseguiti indivisibili. Esempio B=5, S=3, U=2: [0,2/5].
+Misura descrittiva, non riconosce operatori informati o identità, né stima valore,
+intenzione o previsione. Distinta da I94 (quantità esposta), 234 (coda del volume
+non firmato) e 240 (regressione con variazione di prezzo).
+
+`execution_quote_qa.py` accetta eseguiti con chiave univoca, timestamp UTC
+nella finestra semiaperta, disponibilità al cutoff, serie e unità omogenee
+attestate. Un lato ignoto è valido, un record mancante non diventa lato ignoto;
+nessun flusso non equivale a flusso bilanciato. L'oracolo enumera tutte le
+assegnazioni degli ignoti su 120 serie. odds_levels non attesta eseguiti
+con identificativo univoco e lato aggressore: nessuna prova autentica del calcolo.
+
+### 241 · Midpoint quotato ponderato dalle quantità ai migliori livelli
+
+Nome recuperato, formula proprietaria non reperita. Il
+[lavoro di Stoikov](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2970694)
+distingue il midpoint ponderato dalla sua micro-price stimata. Implementiamo
+solo il primo: `(ask·size_bid + bid·size_ask)/(size_bid+size_ask)` in tick,
+senza arrotondare; ad esempio bid 12, ask 14 e size 3 e 6 danno 38/3 tick.
+Non è prezzo eseguibile, di equilibrio, probabilità o previsione. È diversa
+dal midpoint semplice (235), dal monitoraggio temporale (239) e da I94, che
+non produce un prezzo. Lo snapshot deve essere sincrono, in scala comune
+e con side mapping attestato, disponibile al cutoff e non più vecchio della
+soglia esplicita. Book incrociato, size zero e dato futuro sono rifiutati.
+Oracolo separato per media di atomi interi e simmetria su 288 libri.
+Le 1.766.746 righe del prodotto odds_levels del 18 settembre 2025 non attestano
+da sole applicabilità, sincronizzazione e durata di freschezza dei tick.
+Nessun nuovo calcolo su dati autentici qualificati, nessun fit o LIVE.
