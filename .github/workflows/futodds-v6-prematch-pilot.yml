@@ -47,13 +47,6 @@ jobs:
       - name: Independent reference, properties and targeted mutants
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: python scripts/v6_permanent_gate_report.py --run-reference --evidence evidence-v6 --sha ${{ env.FUTODDS_CANDIDATE_SHA }}
-      - name: E08 bounded survival properties, stress and named mutants
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        shell: bash
-        run: |
-          mkdir -p evidence-v6
-          python -m pytest -q -p no:cacheprovider tests/scientific/test_e08_survival_properties_stress.py --junitxml=evidence-v6/e08-survival-psm.xml
-          python scripts/verify_e08_survival_property_mutants.py | tee evidence-v6/e08-survival-property-mutants.txt
       - name: E07 exact catalog join and independent oracles
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |

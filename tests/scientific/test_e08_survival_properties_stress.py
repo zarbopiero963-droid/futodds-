@@ -1,5 +1,9 @@
 """Scoped deterministic properties and bounded vectors; no real-data proof."""
+from pathlib import Path
+import runpy
+
 import numpy as np
+import pytest
 from futodds.science import survival
 
 
@@ -77,3 +81,15 @@ def test_slot_77_bounded_vector_and_cause_stress():
     assert cif.shape==(32,8192) and np.isfinite(cif).all() and (cif>=0).all()
     assert np.all(np.diff(cif,axis=1)>=0)
     np.testing.assert_allclose(cif.sum(axis=0),out["event_cdf"],rtol=4e-15,atol=0)
+
+
+@pytest.mark.hard
+def test_e08_survival_targeted_mutants_rejected(capsys):
+    root = Path(__file__).resolve().parents[2]
+    runner = runpy.run_path(str(root / "scripts/verify_e08_survival_property_mutants.py"))
+    assert runner["main"]() == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "E08_PROPERTY_MUTANT_KILLED_74",
+        "E08_PROPERTY_MUTANT_KILLED_75",
+        "E08_PROPERTY_MUTANT_KILLED_77",
+    ]
