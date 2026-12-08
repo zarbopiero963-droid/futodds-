@@ -13,6 +13,6 @@ Baseline six named tests passed; the three explicitly injected faults were indiv
     PYTHONPATH=src python -B -m pytest -q -p no:cacheprovider tests/scientific/test_e08_survival_properties_stress.py
     PYTHONPATH=src python -B scripts/verify_e08_survival_property_mutants.py
 
-The existing approved HARD/REGRESSION workflow invokes the same three fault injections through `test_e08_survival_targeted_mutants_rejected`. The entry point requires each named detection. No workflow permission, workflow byte, or security approval pin is modified.
+The existing approved HARD/REGRESSION workflow invokes the fault injections through `test_e08_survival_targeted_mutants_rejected`. The entry point requires these three named detections as well as the [separate lifetime check for 76](SURVIVAL_E08_LIFETIME_076.md). No workflow permission, workflow byte, or security approval pin is modified.
 
 Check candidate hashes before publishing any status; a different SHA requires rerun.

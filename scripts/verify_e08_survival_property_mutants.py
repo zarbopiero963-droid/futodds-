@@ -1,4 +1,4 @@
-"""Run three qualified fault injections in isolated module objects, no source changes."""
+"""Run four qualified fault injections in isolated module objects, no source changes."""
 from pathlib import Path
 import runpy
 import sys
@@ -12,6 +12,9 @@ MUTANTS = (
      "test_slot_74_exponential_memoryless_and_time_unit_change"),
     ("75", "(shape - 1.0) * log_ratio", "shape * log_ratio",
      "test_slot_75_weibull_hazard_power_and_time_unit_change"),
+    ("76", "mean = _exp_or_inf(log_scale + math.lgamma(1.0 + inverse))",
+     "mean = scale * math.gamma(1.0 + inverse)",
+     "test_slot_76_weibull_factorial_mean_when_gamma_overflows"),
     ("77", "shares = scaled / total_scaled", "shares = scaled",
      "test_slot_77_causes_permutation_and_split_merge"),
 )

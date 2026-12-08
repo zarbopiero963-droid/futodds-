@@ -1,4 +1,6 @@
 """Scoped deterministic properties and bounded vectors; no real-data proof."""
+from decimal import Decimal, localcontext
+import math
 from pathlib import Path
 import runpy
 
@@ -91,5 +93,34 @@ def test_e08_survival_targeted_mutants_rejected(capsys):
     assert capsys.readouterr().out.splitlines() == [
         "E08_PROPERTY_MUTANT_KILLED_74",
         "E08_PROPERTY_MUTANT_KILLED_75",
+        "E08_PROPERTY_MUTANT_KILLED_76",
         "E08_PROPERTY_MUTANT_KILLED_77",
     ]
+
+
+def test_slot_76_weibull_factorial_mean_when_gamma_overflows():
+    # 1/k is dyadic-exact here. Gamma(1+n) = n! gives an independent
+    # large-integer reference: never evaluate production lgamma or exp.
+    for inverse_shape, scale in ((16, 2.0**-1073), (256, 2.0**-1000),
+                                 (256, 2.0**-990), (512, 2.0**-1000)):
+        with localcontext() as ctx:
+            ctx.prec = 100
+            expected = float(Decimal.from_float(scale) * math.factorial(inverse_shape))
+        out = survival.survival_analysis([1.0], family="weibull",
+                                         shape=1.0/inverse_shape, scale=scale)
+        actual = out["mean_lifetime"]
+        assert actual > 0
+        assert math.isclose(actual, expected, rel_tol=1.0e-12, abs_tol=0.0)
+
+
+def test_slot_76_weibull_median_quantile_invariant_across_scales():
+    # Solve S(t)=1/2 independently in Decimal via the integer power of ln 2.
+    for inverse_shape, scale in ((1, 2.0**500), (2, 1.0), (16, 2.0**-400),
+                                 (256, 2.0**-500)):
+        with localcontext() as ctx:
+            ctx.prec = 100
+            median = float(Decimal.from_float(scale) * Decimal(2).ln() ** inverse_shape)
+        out = survival.survival_analysis([median], family="weibull",
+                                         shape=1.0/inverse_shape, scale=scale)
+        assert math.isclose(out["median_lifetime"], median, rel_tol=1.0e-12, abs_tol=0.0)
+        np.testing.assert_allclose(out["curves"]["survival"], [0.5], rtol=2e-14, atol=0)
