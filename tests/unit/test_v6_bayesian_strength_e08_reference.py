@@ -90,3 +90,14 @@ def test_gamma_rejects_invalid_statistics(args):
 def test_pool_rejects_invalid_statistics(g,n,p):
     with pytest.raises(ShrinkageError):
         hierarchical_team_rates(g,n,league_prior=p)
+
+
+
+@pytest.mark.hard
+def test_pool_preserves_small_exposure_contribution():
+    exposure = math.ulp(0.0)
+    goals = exposure * 1e308
+    out = hierarchical_team_rates([goals], [exposure], league_prior=0.0)
+    expected = float(Q(goals) / (Q(exposure) + 8))
+    assert expected > 0
+    assert out["rates"][0] == pytest.approx(expected, rel=3e-15, abs=0)

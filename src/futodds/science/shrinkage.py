@@ -181,7 +181,7 @@ def hierarchical_team_rates(
     own, league_weight = n / scale, k / scale
     total = own + league_weight
     shrunk = np.where(n == 0, prior,
-                      (own / total) * np.where(n == 0, 0.0, raw) + (league_weight / total) * prior)
+                      ((g / scale) / total) + (league_weight / total) * prior)
     if not np.isfinite(shrunk).all():
         raise ShrinkageError("shrunk team rate is outside float range")
     return {"rates": shrunk, "raw": raw, "prior": prior, "k": k, "n_groups": eb["n_groups"]}
