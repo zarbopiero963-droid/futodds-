@@ -16,5 +16,7 @@ jobs:
         with:
           persist-credentials: false
       - run: git rev-parse HEAD
-      - name: Run isolated synthetic contracts
-        run: PYTHONPATH=audit/v6_parallel_prep/e17 python3 -B -m unittest -v test_e17_contract
+      - name: Run isolated synthetic contracts and replay checks
+        run: |
+          PYTHONPATH=audit/v6_parallel_prep/e17 python3 -B -m unittest -v test_e17_contract test_e17_replay
+          timeout 5s python3 -B audit/v6_parallel_prep/e17/e17_replay.py --demo --lookup SYNTHETIC-DEMO 1X2_FT 2025-01-03T14:59:00Z
