@@ -10,8 +10,10 @@ ARG = dict(entity="SYNTHETIC-TEAM-1", feature="rating", cutoff_utc="2025-01-03T1
 
 def row(value, *, event="2025-01-02T10:00:00Z", publication="2025-01-02T10:01:00Z",
         quality="VERIFIED", feature="rating"):
+    basis = {"VERIFIED": "OBSERVED_PUBLICATION", "INFERRED": "SOURCE_DAY_INFERRED",
+             "UNKNOWN": "UNAVAILABLE"}[quality]
     return dict(entity=ARG["entity"], feature=feature, event_utc=event,
-                available_utc=publication, quality=quality, value=value)
+                available_utc=publication, quality=quality, availability_basis=basis, value=value)
 
 
 def materialize(rows):
@@ -31,17 +33,35 @@ class TestAsOf(unittest.TestCase):
         self.assertEqual(joined(candidates)["selection"]["value"], 3)
         self.assertEqual(joined(candidates[::-1])["selection"]["value"], 3)
 
-    def test_equal_cutoff_inclusive_and_pre_match_exclusive(self):
-        boundary = row(7, event=ARG["cutoff_utc"], publication=ARG["cutoff_utc"])
-        self.assertEqual(joined([boundary])["selection"]["value"], 7)
+    def test_cutoff_is_exclusive_for_event_publication_and_kickoff(self):
+        cutoff = ARG["cutoff_utc"]
+        boundary = row(7, event=cutoff, publication=cutoff)
+        publish_equal = row(8, publication=cutoff.replace("Z", ".000Z"))
+        just_before = row(3, publication="2025-01-03T09:59:59.999999Z")
+        self.assertIsNone(joined([boundary, publish_equal])["selection"])
+        self.assertEqual(joined([boundary, publish_equal, just_before])["selection"]["value"], 3)
         with self.assertRaises(JoinContractError):
-            joined([], kickoff_utc=ARG["cutoff_utc"])
+            joined([], kickoff_utc=cutoff)
+
+    def test_daily_capture_cannot_be_promoted_by_verified_label(self):
+        estimated = row(99, quality="INFERRED")
+        self.assertIsNone(joined([estimated])["selection"])
+        with self.assertRaisesRegex(JoinContractError, "availability basis"):
+            joined([estimated | {"quality": "VERIFIED"}])
+        with self.assertRaisesRegex(JoinContractError, "row fields"):
+            joined([{k: v for k, v in row(1).items() if k != "availability_basis"}])
+
+    def test_old_schema_does_not_silently_acquire_observed_semantics(self):
+        data = b'{"schema":"futodds.e12.availability.draft1","rows":[]}'
+        with self.assertRaisesRegex(JoinContractError, "manifest envelope"):
+            join_as_of(data, hashlib.sha256(data).hexdigest(), **ARG)
 
     def test_future_perturbation_against_hand_ranking(self):
         near = row(3, event="2025-01-03T09:00:00Z", publication="2025-01-03T09:59:59Z")
         late_revision = row(9, event=near["event_utc"], publication="2025-01-03T10:00:01Z")
         future_event = row(11, event="2025-01-03T11:01:00Z", publication="2025-01-03T11:02:00Z")
-        expected = {"value": 3, "event_utc": near["event_utc"], "available_utc": near["available_utc"]}
+        expected = {"value": 3, "event_utc": near["event_utc"], "available_utc": near["available_utc"],
+                    "availability_basis": "OBSERVED_PUBLICATION"}
         baseline = joined([row(1), near, late_revision, future_event])
         changed = joined([future_event | {"value": -999}, near, late_revision | {"value": 500}, row(1)])
         self.assertEqual(baseline["selection"], expected)

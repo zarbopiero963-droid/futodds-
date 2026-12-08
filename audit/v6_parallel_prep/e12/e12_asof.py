@@ -8,14 +8,17 @@ import json
 import math
 import re
 
-SCHEMA = "futodds.e12.availability.draft1"
+SCHEMA = "futodds.e12.availability.draft2"
 MAX_BYTES = 500_000
 MAX_ROWS = 2_000
 UTC = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?Z")
 SHA = re.compile(r"[0-9a-f]{64}")
 ENTITY = re.compile(r"SYNTHETIC-[A-Z0-9_-]{1,48}")
 FEATURE = re.compile(r"[a-z][a-z0-9_]{0,47}")
-ROW_FIELDS = {"entity", "feature", "event_utc", "available_utc", "quality", "value"}
+ROW_FIELDS = {"entity", "feature", "event_utc", "available_utc", "quality", "availability_basis", "value"}
+BASIS = {"VERIFIED": "OBSERVED_PUBLICATION",
+         "INFERRED": "SOURCE_DAY_INFERRED",
+         "UNKNOWN": "UNAVAILABLE"}
 
 
 class JoinContractError(ValueError):
@@ -53,7 +56,9 @@ def join_as_of(manifest: bytes, verified_manifest_sha256: str, *, entity: str,
                feature: str, cutoff_utc: str, kickoff_utc: str) -> dict:
     """Load bounded manifest bytes exactly matching an externally pinned digest.
 
-    VERIFIED is fixture metadata, not proof of provider event time or custody.
+    VERIFIED/OBSERVED_PUBLICATION are fixture metadata, not proof of provider
+    event time, publication or custody. Inferred source-day capture is never
+    eligible. Both event and observed publication must strictly precede cutoff.
     Latest eligible event wins; its latest eligible publication revises it.
     """
     if type(manifest) is not bytes or not 1 <= len(manifest) <= MAX_BYTES:
@@ -95,8 +100,10 @@ def join_as_of(manifest: bytes, verified_manifest_sha256: str, *, entity: str,
             raise JoinContractError("finite numeric feature required")
         event = _instant(row["event_utc"])
         quality, published_raw = row["quality"], row["available_utc"]
-        if quality not in ("VERIFIED", "INFERRED", "UNKNOWN"):
+        if type(quality) is not str or quality not in BASIS:
             raise JoinContractError("availability quality")
+        if row["availability_basis"] != BASIS[quality]:
+            raise JoinContractError("availability basis does not match quality")
         if quality == "UNKNOWN":
             if published_raw is not None:
                 raise JoinContractError("unknown availability must be null")
@@ -104,7 +111,7 @@ def join_as_of(manifest: bytes, verified_manifest_sha256: str, *, entity: str,
         published = _instant(published_raw)
         if published < event:
             raise JoinContractError("publication predates event")
-        if quality != "VERIFIED" or event > cutoff or published > cutoff:
+        if quality != "VERIFIED" or event >= cutoff or published >= cutoff:
             continue
         if (row_entity, row_feature) != (entity, feature):
             continue
@@ -121,6 +128,7 @@ def join_as_of(manifest: bytes, verified_manifest_sha256: str, *, entity: str,
         "selection": None if winner is None else {
             "event_utc": winner["event_utc"],
             "available_utc": winner["available_utc"],
+            "availability_basis": winner["availability_basis"],
             "value": winner["value"],
         },
     }
