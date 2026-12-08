@@ -39,7 +39,7 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 237 | Order Book Imbalance | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 238 | Spoofing Detection | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
 | 239 | Liquidity Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
-| 240 | Price Impact Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
+| 240 | Price Impact Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 241 | Market Microstructure Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
 | 242 | Surebet 2-Way Scanner | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | ORIGINAL_FORMULA_FOUND_QA |
 | 243 | Surebet 3-Way Scanner | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | ORIGINAL_FORMULA_FOUND_QA |
@@ -557,3 +557,31 @@ La presenza del contatore replicato nei livelli non attesta incrementi abbinati
 esatti, deduplicazione, reset, completezza temporale o disponibilità as-of.
 Nessuna finestra reale qualificata per questo calcolo; nessun fit, PIT, replay
 predittivo o LIVE. Evidenza soltanto software e compatibilità di schema.
+
+### 240 · Pendenza storica fra flusso abbinato e variazione di prezzo
+
+Denominazione recuperata, formula proprietaria non reperita. Adattamento
+descrittivo della relazione lineare di [Kyle, 1985](https://doi.org/10.2307/1913210):
+OLS con intercetta su un campione dichiarato, non modello strutturale.
+Dati `xᵢ = buyᵢ − sellᵢ` (unità intere di volume abbinato per lato aggressore) e
+`yᵢ = closeᵢ − openᵢ` (tick della stessa scala), la pendenza esatta è
+`(n Σxᵢyᵢ − Σxᵢ Σyᵢ)/(n Σxᵢ² − (Σxᵢ)²)` con intercetta `ȳ − slope·x̄`;
+varianza nulla è non identificabile, non pendenza zero. Esempio:
+flussi [-1,0,2] e movimenti [0,2,6] danno pendenza 2 e intercetta 2.
+Non è una stima causale, di liquidità, eseguibilità o previsione.
+
+`descriptive_impact_qa.py` accetta 3–4096 finestre complete, contigue, identica
+durata, una sola serie e unità congiunte, stesso prezzo al confine, tempi UTC
+`end ≤ available_at ≤ cutoff` e quantità/prezzi interi non negativi. Il chiamante
+deve attestare l'unità, la scala, l'orientamento del prezzo, l'aggressore,
+la completezza e l'as-of; non dedurre aggressore da BACK/LAY esposti o trasformare
+stock/cumulati in flusso. Il metodo usa eseguiti, non il MLOFI di 237, la
+profondità 236, la coda volumi 234 o lo sbilanciamento statico I94.
+
+QA: 19 nuovi test. Oracolo indipendente per differenze a coppie (160 campioni),
+residui a somma nulla, coefficienti noti e guardie su serie, confini e cutoff.
+Nel prodotto normalizzato odds_levels del 18 settembre 2025, 1.616.420 di
+1.766.746 righe hanno `last_price_traded` non nullo; i totali abbinati sono
+cumulativi e le righe per rango replicano le osservazioni. Nessun campo con
+lato aggressore dell'eseguito o serie temporale di prezzi di confine qualificata.
+Nessuna stima reale, PIT, apprendimento nel motore o attivazione LIVE.
