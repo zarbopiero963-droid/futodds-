@@ -17,7 +17,11 @@ gol per ruolo i rapporti fra gol ponderati e somma ponderata dei
 prodotti A·D. B è il livello trasferta; H è livello casa / B.
 I consumatori storici e lo split 13–16 restano sul default B=1.
 Per usare il risultato opzionale bisogna passare B a `expected_goals`;
-nessuna modifica automatica al motore o alla pipeline.
+nessuna modifica automatica al motore o alla pipeline. Il nuovo modo esclude
+le righe a peso zero anche quando introducono una squadra non osservata.
+Il prodotto di intensità scompone i fattori in mantissa ed esponente per
+non perdere intensità rappresentabili per overflow intermedio. Fuori
+intervallo strettamente positivo e finito restituisce un errore esplicito.
 
 Oracolo indipendente: costruzione con numeri razionali di un calendario
 bilanciato di tre squadre i cui conteggi aggregati corrispondono esattamente

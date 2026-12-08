@@ -109,3 +109,27 @@ def test_opt_in_base_rejects_nonidentifiable_zero_scoring_venue(one_side):
             for h,a,hg,ag in _fixtures(Q(1))]
     with pytest.raises(RatingError, match="weighted goals at both venues"):
         fit_attack_defence(*zip(*rows),fit_league_base=True)
+
+
+@pytest.mark.hard
+def test_opt_in_base_ignores_zero_weight_team_and_invariant_to_common_scale():
+    rows = _fixtures(Q(3,2), Q(3,2))
+    clean = fit_attack_defence(*zip(*rows), tol=1e-12, fit_league_base=True)
+    contaminated = rows + [("ghost","a",10,8)]
+    w = [4] * len(rows) + [0]
+    fit = fit_attack_defence(*zip(*contaminated), weights=w, tol=1e-12, fit_league_base=True)
+    assert fit.converged and set(fit.attack) == set(fit.defence) == set(ATTACK)
+    for k in ATTACK:
+        assert fit.attack[k] == pytest.approx(clean.attack[k], rel=0, abs=1e-11)
+        assert fit.defence[k] == pytest.approx(clean.defence[k], rel=0, abs=1e-11)
+    assert fit.base_rate == pytest.approx(clean.base_rate, rel=0, abs=1e-11)
+    assert fit.home_advantage == pytest.approx(clean.home_advantage, rel=0, abs=1e-11)
+
+
+@pytest.mark.hard
+def test_expected_goals_retains_finite_product_with_extreme_intermediate():
+    assert expected_goals(1e200,1e-200,1e-200,1,1e-200,base_rate=1e200) == pytest.approx((1,1))
+    with pytest.raises(RatingError, match="floating-point range"):
+        expected_goals(1e200,1e200,1,1,1)
+    with pytest.raises(RatingError, match="floating-point range"):
+        expected_goals(1e-200,1e-200,1,1,1)

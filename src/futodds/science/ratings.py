@@ -225,6 +225,8 @@ def fit_attack_defence(
         if np.any(w < 0):
             raise RatingError("weights cannot be negative")
     mask = np.isfinite(hg) & np.isfinite(ag) & np.isfinite(w)
+    if fit_league_base:
+        mask &= w > 0
     homes, aways, hg, ag, w = homes[mask], aways[mask], hg[mask], ag[mask], w[mask]
     total_weight = float(w.sum())
     if not math.isfinite(total_weight) or total_weight <= 0:
@@ -417,7 +419,22 @@ def expected_goals(
     ):
         if not math.isfinite(value) or value <= 0:
             raise RatingError(f"{name} must be finite and > 0")
-    return base_rate * attack_home * defence_away * home_advantage, base_rate * attack_away * defence_home
+    def _multiply(*factors: float) -> float:
+        mantissa, power = 1.0, 0
+        for factor in factors:
+            m, e = math.frexp(factor)
+            mantissa *= m
+            power += e
+        try:
+            result = math.ldexp(mantissa, power)
+        except OverflowError as exc:
+            raise RatingError("expected goals fall outside finite positive floating-point range") from exc
+        if not math.isfinite(result) or result <= 0:
+            raise RatingError("expected goals fall outside finite positive floating-point range")
+        return result
+
+    return (_multiply(base_rate, attack_home, defence_away, home_advantage),
+            _multiply(base_rate, attack_away, defence_home))
 
 
 
