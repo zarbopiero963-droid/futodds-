@@ -32,3 +32,8 @@ Slot **189–191**: compensazione logaritmica a probabilità estreme e limite
 di Fréchet verificato anche sui subnormali dopo revisione indipendente.
 [Riferimenti e perimetro](formulas/ARCHIMEDEAN_E08_189_191.md). Gli slot
 187–188 rimangono da qualificare; nessuna promozione scientifica o predittiva.
+
+Slot **187–188**: marginali Poisson troncate stabili rispetto
+all’underflow e integrazione gaussiana scalata. I quattro casi
+dipendenti dell’oracolo rettangolare includono i rilievi della
+revisione, ora superati. [Formule e limiti](formulas/COUPLED_SCORE_GRID_E08_187_188.md).
