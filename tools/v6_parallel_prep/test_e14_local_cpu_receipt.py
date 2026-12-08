@@ -1,7 +1,10 @@
 """Synthetic fixtures exercising the actual local CPU child processes only."""
 import hashlib
+import json
 from pathlib import Path
 import platform
+import subprocess
+import sys
 import unittest
 
 import e14_local_cpu_receipt as cpu
@@ -41,6 +44,25 @@ class LocalCPUReceiptTests(unittest.TestCase):
         for raw in (b"", b" ", b'{"a":1,"a":2}', b'{"a":NaN}', b" " * (cpu.MAX_BYTES + 1)):
             with self.subTest(raw=raw[:12]), self.assertRaises(ValueError):
                 cpu._decode(raw)
+
+    def test_opt_in_metrics_are_separate_and_scientific_stdout_is_identical(self):
+        cmd = [sys.executable, "-B", str(Path(cpu.__file__)), "--root", str(ROOT)]
+        plain = subprocess.run(cmd, capture_output=True, check=True, timeout=15)
+        measured = subprocess.run([*cmd, "--measure"], capture_output=True, check=True, timeout=15)
+        self.assertEqual(plain.stderr, b"")
+        self.assertEqual(measured.stdout, plain.stdout)
+        side = json.loads(measured.stderr)
+        self.assertEqual(side["schema"], "e14.local-cpu.measurement.v1")
+        self.assertEqual(side["scope"], "SYNTHETIC_OFFLINE_ONLY")
+        self.assertEqual(side["runner_sha256"], json.loads(plain.stdout)["runner_sha256"])
+        self.assertEqual(side["rss_scope"], "LINUX_RUSAGE_CHILDREN_LARGEST_CHILD_NOT_PER_PHASE")
+        self.assertGreater(side["largest_reaped_child_rss_kib"], 0)
+        self.assertEqual([(r["phase"], r["outcome"]) for r in side["phases"]],
+                         [("fit", "COMPLETED"), ("restore", "COMPLETED"),
+                          ("bad_digest_restore", "DIGEST_REJECTED")])
+        for r in side["phases"]:
+            self.assertGreater(r["wall_ns"], 0)
+            self.assertGreaterEqual(r["child_cpu_ns"], 0)
 
     def test_actual_runner_influences_workload_pin(self):
         self.assertNotEqual(cpu._workload("a"*64)["code_sha256"],

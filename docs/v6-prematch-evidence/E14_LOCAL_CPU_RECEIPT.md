@@ -10,8 +10,9 @@ Run:
 
 ~~~bash
 python3 -B tools/v6_parallel_prep/e14_local_cpu_receipt.py
-PYTHONPATH=tools/v6_parallel_prep python3 -B -m unittest discover \
-  -s tests/unit -p 'test_e14_*.py'
+python3 -B tools/v6_parallel_prep/e14_local_cpu_receipt.py --measure \
+  > science.json 2> local-cpu-metrics.json
+python3 -B -m pytest -m hard tests/test_v6_e14_permanent_preparation.py
 ~~~
 
 One subprocess runs the actual FUTODDS temperature calibrator on 16 fixed
@@ -23,6 +24,13 @@ parameter with refitting explicitly disabled. Its model, predictions and
 checkpoint digests must match the fit process. A separate negative restore
 process rejects the wrong checkpoint SHA-256. Tests show that recomputing
 the checkpoint digest does not bypass the expected workload/config/split pins.
+
+The optional measurement side receipt is emitted only after the eligibility
+checks succeed. It records wall time from Linux's monotonic clock and the
+delta in reaped-child CPU time for fit, restore, and bad-digest rejection.
+The RSS field is the largest reaped child (Linux RUSAGE_CHILDREN, KiB), not
+a per-phase measurement or a sum. It never enters the science stdout,
+workload/checkpoint hashes, or equivalence decision.
 
 The workload pin covers source bytes for the calibrator, comparator and
 wrapper, as well as deterministic fixture, config and split digests. Runtime

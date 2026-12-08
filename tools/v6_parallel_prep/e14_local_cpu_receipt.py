@@ -7,6 +7,7 @@ from pathlib import Path
 import platform
 import subprocess
 import sys
+from time import monotonic_ns
 import types
 
 ANCHOR = "29167156c18027cee326267bb04dd15e7495d282"
@@ -142,15 +143,42 @@ def _launch(root, worker_text, role, worker_pin, body=b""):
     return _decode(result.stdout)
 
 
-def _negative(root, worker_text, worker_pin, body):
-    try:
-        _launch(root, worker_text, "restore", worker_pin, body)
-    except DigestMismatch:
-        return
-    raise ValueError("wrong checkpoint SHA-256 accepted")
+class _LocalCPUMeasurement:
+    """A side receipt for one fresh, serial Linux CLI invocation."""
+
+    def __init__(self):
+        import resource
+        self._usage = lambda: resource.getrusage(resource.RUSAGE_CHILDREN)
+        self._phases = []
+
+    def launch(self, call, phase):
+        start = monotonic_ns()
+        before = self._usage()
+        try:
+            result = call()
+        except DigestMismatch:
+            self._record(phase, "DIGEST_REJECTED", start, before)
+            raise
+        self._record(phase, "COMPLETED", start, before)
+        return result
+
+    def _record(self, phase, outcome, start, before):
+        after = self._usage()
+        cpu_s = (after.ru_utime - before.ru_utime) + (after.ru_stime - before.ru_stime)
+        self._phases.append({"phase": phase, "outcome": outcome,
+                             "wall_ns": monotonic_ns() - start,
+                             "child_cpu_ns": max(0, round(cpu_s * 1_000_000_000))})
+
+    def receipt(self, runner_sha256):
+        return {"schema": "e14.local-cpu.measurement.v1",
+                "scope": "SYNTHETIC_OFFLINE_ONLY",
+                "runner_sha256": runner_sha256,
+                "phases": self._phases,
+                "largest_reaped_child_rss_kib": self._usage().ru_maxrss,
+                "rss_scope": "LINUX_RUSAGE_CHILDREN_LARGEST_CHILD_NOT_PER_PHASE"}
 
 
-def qualify_local_cpu(root):
+def qualify_local_cpu(root, observer=None):
     if platform.system() != "Linux":
         raise ValueError("bounded worker profile is Linux only")
     root = Path(root).resolve(strict=True)
@@ -160,10 +188,20 @@ def qualify_local_cpu(root):
     worker_text = worker_bytes.decode("utf-8")
     worker_pin = _sha(worker_bytes)
     comparator = _load(root, COMP, "_e14_pinned_comparator")
-    first = _launch(root, worker_text, "fit", worker_pin)
+    def launch(role, body=b"", phase=None):
+        def call():
+            return _launch(root, worker_text, role, worker_pin, body)
+        return call() if observer is None else observer.launch(call, phase or role)
+
+    first = launch("fit")
     request = {"checkpoint": first["checkpoint"], "expected_sha256": first["checkpoint_sha256"]}
-    second = _launch(root, worker_text, "restore", worker_pin, _json(request))
-    _negative(root, worker_text, worker_pin, _json({**request, "expected_sha256": "0"*64}))
+    second = launch("restore", _json(request))
+    try:
+        launch("restore", _json({**request, "expected_sha256": "0"*64}), "bad_digest_restore")
+    except DigestMismatch:
+        pass
+    else:
+        raise ValueError("wrong checkpoint SHA-256 accepted")
     if first["role"] != "fit" or second["role"] != "restore" or any(
         first[k] != second[k] for k in ("checkpoint", "model_sha256", "predictions",
                                       "predictions_sha256", "checkpoint_sha256", "runtime_sha256")
@@ -202,9 +240,18 @@ def main():
             return 2
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--measure", action="store_true",
+                        help="emit separate local CPU measurement JSON on stderr")
     opts = parser.parse_args()
     try:
-        print(_json(qualify_local_cpu(opts.root)).decode())
+        if platform.system() != "Linux":
+            raise ValueError("bounded worker profile is Linux only")
+        observer = _LocalCPUMeasurement() if opts.measure else None
+        result = qualify_local_cpu(opts.root, observer)
+        side = _json(observer.receipt(result["runner_sha256"])).decode() if observer else None
+        print(_json(result).decode())
+        if side is not None:
+            print(side, file=sys.stderr)
     except (ValueError, OSError, subprocess.SubprocessError, ImportError):
         print("Local CPU qualification did not complete.", file=sys.stderr)
         return 2
