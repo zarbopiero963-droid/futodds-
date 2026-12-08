@@ -52,6 +52,32 @@ class PairTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "empty forecast fold"):
             compare(self.f, self.a[:2], self.a[:2])
 
+    def test_frozen_forecast_pin_survives_label_change_only(self):
+        first = compare(self.f, self.a, self.b)
+        flip = lambda records: [(*r[:6], 1 - r[6]) for r in records]
+        pin = first["frozen_forecast_sha256"]
+        perturbed = compare(self.f, flip(self.a), flip(self.b), expected_frozen_forecast_sha256=pin)
+        self.assertEqual(first["frozen_forecast_pin"], "NOT_SUPPLIED")
+        self.assertEqual(perturbed["frozen_forecast_pin"], "MATCHED")
+        self.assertEqual(pin, perturbed["frozen_forecast_sha256"])
+        self.assertNotEqual(first["scoring_labels_sha256"], perturbed["scoring_labels_sha256"])
+        self.assertNotEqual(first["prediction_sha256"], perturbed["prediction_sha256"])
+        self.assertNotEqual(first["strata"], perturbed["strata"])
+
+    def test_frozen_forecast_pin_rejects_probability_and_protocol_changes(self):
+        pin = compare(self.f, self.a, self.b)["frozen_forecast_sha256"]
+        amended = list(self.f[0])
+        amended[0] = "2025-12-31T23:59:59Z"
+        cases = [
+            ([amended, self.f[1]], self.a, self.b),
+            (self.f, [(*self.a[0][:5], "1/8", self.a[0][-1]), *self.a[1:]], self.b),
+        ]
+        for folds, baseline, candidate in cases:
+            with self.assertRaisesRegex(ValueError, "frozen forecast digest mismatch"):
+                compare(folds, baseline, candidate, expected_frozen_forecast_sha256=pin)
+        with self.assertRaisesRegex(ValueError, "invalid expected frozen forecast digest"):
+            compare(self.f, self.a, self.b, expected_frozen_forecast_sha256="not-a-digest")
+
     def test_cli(self):
         out = io.StringIO()
         with patch.object(sys, "argv", ["paired_calibration_receipt", "--demo"]), contextlib.redirect_stdout(out):

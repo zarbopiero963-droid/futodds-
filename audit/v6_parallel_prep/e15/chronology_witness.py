@@ -38,8 +38,12 @@ class E15TemporalTest(unittest.TestCase):
                     for i in np.flatnonzero(valid)]
         out=before["engine"]
         first=compare(folds,es(out,y),es(after["engine"],y))
-        alternate=compare(folds,es(out,y_changed),es(after["engine"],y_changed))
+        alternate=compare(folds,es(out,y_changed),es(after["engine"],y_changed),
+                          expected_frozen_forecast_sha256=first["frozen_forecast_sha256"])
+        self.assertEqual(alternate["frozen_forecast_pin"], "MATCHED")
         self.assertEqual(first["cohort_sha256"],alternate["cohort_sha256"])
+        self.assertEqual(first["frozen_forecast_sha256"],alternate["frozen_forecast_sha256"])
+        self.assertNotEqual(first["scoring_labels_sha256"],alternate["scoring_labels_sha256"])
         self.assertEqual(sum(b["n"] for b in first["strata"][0]["candidate"]),int(valid.sum()))
         self.assertNotEqual(first["strata"],alternate["strata"])
         self.assertFalse(first["promotion"])

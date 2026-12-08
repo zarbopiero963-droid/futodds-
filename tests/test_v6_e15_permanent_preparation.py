@@ -16,7 +16,7 @@ def test_e15_preparation_synthetic_contracts():
     env = {**os.environ, "PYTHONPATH": str(ROOT / "src"),
            "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}
     commands = [
-        (["discover", "-s", str(SUITE), "-p", "test_*.py"], 5),
+        (["discover", "-s", str(SUITE), "-p", "test_*.py"], 7),
         (["chronology_witness"], 1),
     ]
     for command, minimum in commands:
