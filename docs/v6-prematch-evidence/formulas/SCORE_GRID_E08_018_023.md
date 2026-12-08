@@ -23,7 +23,9 @@ la massa fuori griglia. Riferimenti delle componenti:
   entrambi presenti, oppure l'intera griglia. Una cella marcata
   `in_grid=False` è un placeholder non modellato, non attesta che
   il risultato sia impossibile. La chiave `other` espone la coda
-  raw e non si somma alla griglia condizionata.
+  soltanto in modalità raw; lì non si somma a una griglia condizionata.
+  DNB è invece condizionata ai soli atomi non pareggio rappresentati.
+  Un output parziale raw non è una probabilità di mercato completa.
 - **23:** mantiene i 28 esiti esistenti (25 punteggi 0–4 e tre categorie
   aggregate per segno fuori dalla sotto-griglia), condizionati alla griglia
   del modello. Il nuovo argomento opzionale Top-N ordina per massa,

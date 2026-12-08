@@ -15,6 +15,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from futodds.science.batch2_common import ScienceBatch2Error
+from futodds.science.count_models import _poisson_time_exposure
 from futodds.science.distributions import (
     independent_poisson_score_matrix,
     poisson_pmf,
@@ -75,8 +76,8 @@ def period_goal_ratio_model(
     sh = np.asarray(second_half_goals, dtype=float).reshape(-1)
     if ht.size != sh.size:
         raise ScienceBatch2Error("HT and second-half series must have the same length")
-    if np.any(ht < 0) or np.any(sh < 0):
-        raise ScienceBatch2Error("period goal counts must be >= 0")
+    if np.any(ht < 0) or np.any(sh < 0) or np.any(np.isinf(ht)) or np.any(np.isinf(sh)):
+        raise ScienceBatch2Error("period goal counts must be finite or missing and >= 0")
     if not math.isfinite(prior_ht_share) or not (0.0 < prior_ht_share < 1.0):
         raise ScienceBatch2Error("prior_ht_share must be in (0, 1)")
     if not math.isfinite(prior_strength) or prior_strength <= 0:
@@ -84,11 +85,15 @@ def period_goal_ratio_model(
     ok = np.isfinite(ht) & np.isfinite(sh)
     ht_sum = float(ht[ok].sum())
     sh_sum = float(sh[ok].sum())
-    denom = ht_sum + sh_sum + prior_strength
-    ratio = (ht_sum + prior_strength * prior_ht_share) / denom
+    if not math.isfinite(ht_sum) or not math.isfinite(sh_sum):
+        raise ScienceBatch2Error("period totals must be finite")
+    scale = max(ht_sum, sh_sum, prior_strength)
+    early = ht_sum/scale + (prior_strength/scale)*prior_ht_share
+    late = sh_sum/scale + (prior_strength/scale)*(1.0-prior_ht_share)
+    denom = early + late
     return {
-        "ht_share": float(ratio),
-        "second_half_share": float(1.0 - ratio),
+        "ht_share": float(early/denom),
+        "second_half_share": float(late/denom),
         "ht_goals": ht_sum,
         "second_half_goals": sh_sum,
         "n_matches": int(ok.sum()),
@@ -158,11 +163,10 @@ def ht_ft_joint_matrix(
 ) -> tuple[NDArray[np.floating], NDArray[np.floating]]:
     """Joint P(HT_h, HT_a, FT_h, FT_a) under independent Poisson halves (slot 32).
 
-    Returns two 2-d arrays of shape (max_ft+1, max_ft+1):
-    - ``ft_matrix``: marginal FT score matrix
-    - ``ht_given_folded`` is not returned; instead returns
-      ``joint_home`` of shape (max_ht+1, max_ft+1) = P(HT_h=i, FT_h=j)
-      and the analogous away matrix, which is enough for transitions.
+    Returns two raw joint arrays of shape (max_ht+1, max_ft+1):
+    ``joint_home`` = P(HT_h=i, FT_h=j), and analogous ``joint_away``.
+    Truncation does not redistribute missing mass and neither returned
+    array is a two-team FT score matrix.
 
     For a compact engine we also expose :func:`ht_ft_engine`.
     """
@@ -200,13 +204,13 @@ def ht_to_ft_transition(
     This is a PRE-MATCH counterfactual / transition kernel, not a live updater.
     FT_home = HT_home + 2H_home, likewise for away.
     """
-    if ht_home < 0 or ht_away < 0:
-        raise ScienceBatch2Error("HT goals must be >= 0")
+    if any(isinstance(v,(bool,np.bool_)) or not isinstance(v,(int,np.integer))
+           or v < 0 for v in (ht_home,ht_away,max_added)):
+        raise ScienceBatch2Error("HT goals and max_added must be nonnegative integers")
     rates = period_lambdas(lambda_home, lambda_away, ht_share=ht_share)
     mat, tail = independent_poisson_score_matrix(
         rates["lambda_2h_home"], rates["lambda_2h_away"], max_added, renormalize=True
     )
-    max_ft = ht_home + ht_away + max_added
     # Build a FT grid large enough and shift the 2H mass.
     size = max(ht_home, ht_away) + max_added + 1
     ft = np.zeros((size, size), dtype=float)
@@ -232,7 +236,7 @@ def goal_timing_cdf(
         raise ScienceBatch2Error("lambda must be finite and >= 0")
     if not math.isfinite(match_length) or match_length <= 0:
         raise ScienceBatch2Error("match_length must be > 0")
-    return float(1.0 - math.exp(-lam * minutes / match_length))
+    return -math.expm1(-_poisson_time_exposure(lam, minutes, match_length))
 
 
 def goal_timing_model(
@@ -254,16 +258,19 @@ def goal_timing_model(
         raise ScienceBatch2Error("minutes must be finite and >= 0")
     if not math.isfinite(match_length) or match_length <= 0:
         raise ScienceBatch2Error("match_length must be > 0")
-    total = lambda_home + lambda_away
-    p_any = float(1.0 - math.exp(-total * minutes / match_length))
-    if total == 0.0:
-        p_home_first = 0.0
-        p_away_first = 0.0
-        p_scoreless = 1.0
+    early_home = _poisson_time_exposure(lambda_home, minutes, match_length)
+    early_away = _poisson_time_exposure(lambda_away, minutes, match_length)
+    total = early_home + early_away
+    p_any = -math.expm1(-total)
+    p_scoreless = math.exp(-total)
+    scale = max(lambda_home,lambda_away)
+    if scale == 0.0:
+        p_home_first = p_away_first = 0.0
     else:
-        p_home_first = (lambda_home / total) * p_any
-        p_away_first = (lambda_away / total) * p_any
-        p_scoreless = 1.0 - p_any
+        h, a = lambda_home/scale, lambda_away/scale
+        ratio_total = h + a
+        p_home_first = (h / ratio_total) * p_any
+        p_away_first = (a / ratio_total) * p_any
     return {
         "minutes": float(minutes),
         "p_any_goal": p_any,

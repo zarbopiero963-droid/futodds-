@@ -589,6 +589,13 @@ def team_goal_pmf(mu: float, *, model: str = "poisson", alpha: float = 0.0, max_
     """Marginal team goal PMF on 0..max_goals (renormalized truncated)."""
     if model not in {"poisson", "negbin", "gamma_poisson"}:
         raise DistributionError(f"unknown team goal model {model!r}")
+    if not math.isfinite(mu) or mu < 0:
+        raise DistributionError("team goal mean must be finite and >= 0")
+    if (isinstance(max_goals, (bool, np.bool_)) or not isinstance(max_goals, (int, np.integer))
+            or max_goals < 0):
+        raise DistributionError("max_goals must be a nonnegative integer")
+    if model != "poisson" and (not math.isfinite(alpha) or alpha < 0):
+        raise DistributionError("dispersion must be finite and >= 0")
     ks = np.arange(0, max_goals + 1)
     if model == "poisson":
         p = poisson_pmf(ks, mu)

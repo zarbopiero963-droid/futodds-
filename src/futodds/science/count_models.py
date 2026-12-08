@@ -173,6 +173,20 @@ def xga_model(
     }
 
 
+def _poisson_time_exposure(rate: float, elapsed: float, horizon: float) -> float:
+    """rate*elapsed/horizon for qualified nonnegative finite inputs."""
+    if rate == 0 or elapsed == 0:
+        return 0.0
+    m1, e1 = math.frexp(rate)
+    m2, e2 = math.frexp(elapsed)
+    m3, e3 = math.frexp(horizon)
+    try:
+        return math.ldexp(m1*m2/m3, e1+e2-e3)
+    except OverflowError:
+        # Valid for an unbounded waiting-time horizon: the CDF saturates at 1.
+        return math.inf
+
+
 def remaining_goals_lambda(
     full_time_lambda: float,
     *,
@@ -191,7 +205,7 @@ def remaining_goals_lambda(
         raise ScienceBatch2Error("minutes_remaining must be finite and >= 0")
     if not math.isfinite(match_length) or match_length <= 0:
         raise ScienceBatch2Error("match_length must be finite and > 0")
-    return float(full_time_lambda * min(minutes_remaining, match_length) / match_length)
+    return _poisson_time_exposure(full_time_lambda, min(minutes_remaining, match_length), match_length)
 
 
 def remaining_goals_pmf(
