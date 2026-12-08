@@ -43,16 +43,31 @@ def gaussian_process_team_strength(times: ArrayLike, ratings: ArrayLike, query_t
     t, y, q = as_vector(times, "times"), as_vector(ratings, "ratings"), as_vector(query_times, "query_times")
     if t.size != y.size:
         raise ScienceBatch3Error("times and ratings length mismatch")
-    s2 = require_positive("noise", noise) ** 2
+    m = float(prior_mean)
+    if not math.isfinite(m):
+        raise ScienceBatch3Error("prior_mean must be finite")
+    sigma = require_positive("noise", noise)
+    s2 = sigma * sigma
+    if not math.isfinite(s2) or s2 == 0:
+        raise ScienceBatch3Error("noise variance must be positive and representable")
     K = rbf_kernel(t, t, variance=variance, length_scale=length_scale) + s2 * np.eye(t.size)
     Ks = rbf_kernel(t, q, variance=variance, length_scale=length_scale)
     Kss = rbf_kernel(q, q, variance=variance, length_scale=length_scale)
-    L = np.linalg.cholesky(K)
-    alpha = np.linalg.solve(L.T, np.linalg.solve(L, y - prior_mean))
-    mu = prior_mean + Ks.T @ alpha
-    V = np.linalg.solve(L, Ks)
-    cov = Kss - V.T @ V
-    lml = -0.5 * (y - prior_mean) @ alpha - np.sum(np.log(np.diag(L))) - 0.5 * t.size * math.log(2 * math.pi)
+    with np.errstate(over="ignore", invalid="ignore"):
+        residual = y - m
+        if not np.all(np.isfinite(K)) or not np.all(np.isfinite(residual)):
+            raise ScienceBatch3Error("Gaussian process inputs exceed representable range")
+        try:
+            L = np.linalg.cholesky(K)
+            alpha = np.linalg.solve(L.T, np.linalg.solve(L, residual))
+            V = np.linalg.solve(L, Ks)
+        except np.linalg.LinAlgError as exc:
+            raise ScienceBatch3Error("Gaussian process covariance could not be factored") from exc
+        mu = m + Ks.T @ alpha
+        cov = Kss - V.T @ V
+        lml = -0.5 * residual @ alpha - np.sum(np.log(np.diag(L))) - 0.5 * t.size * math.log(2 * math.pi)
+    if not np.all(np.isfinite(mu)) or not np.all(np.isfinite(cov)) or not math.isfinite(lml):
+        raise ScienceBatch3Error("Gaussian process posterior is not finite")
     return {"mean": mu, "std": np.sqrt(np.clip(np.diag(cov), 0, None)), "cov": cov, "log_marginal_likelihood": float(lml)}
 
 

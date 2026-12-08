@@ -198,8 +198,12 @@ def plackett_luce_pairwise_probs(strengths: ArrayLike) -> NDArray[np.floating]:
         raise ScienceBatch2Error("need at least two strengths")
     if np.any(~np.isfinite(lam)) or np.any(lam <= 0):
         raise ScienceBatch2Error("Plackett-Luce strengths must be finite and > 0")
-    denom = lam[:, None] + lam[None, :]
-    probs = lam[:, None] / denom
+    # Scaling by the larger strength preserves ratios even when the sum
+    # would overflow; do not form the complement by subtracting from one.
+    pair_scale = np.maximum(lam[:, None], lam[None, :])
+    left = lam[:, None] / pair_scale
+    right = lam[None, :] / pair_scale
+    probs = left / (left + right)
     np.fill_diagonal(probs, 0.0)
     return probs
 
@@ -220,7 +224,17 @@ def ordinal_thurstone_probs(
         raise ScienceBatch2Error("ratings must be finite")
     if not math.isfinite(scale) or scale <= 0:
         raise ScienceBatch2Error("scale must be finite and > 0")
-    diff = (s[:, None] - s[None, :]) / (scale * math.sqrt(2.0))
+    left, right = s[:, None], s[None, :]
+    with np.errstate(over="ignore"):
+        delta = left - right
+        z = delta / scale
+        overflow = np.isinf(delta)
+        if np.any(overflow):
+            # Overflow on subtraction requires opposite signs. Scaling
+            # first cannot introduce inf−inf for those cells.
+            i, j = np.nonzero(overflow)
+            z[i, j] = s[i] / scale - s[j] / scale
+    diff = z / math.sqrt(2.0)
     probs = norm.cdf(diff)
     np.fill_diagonal(probs, 0.0)
     return probs
