@@ -745,8 +745,8 @@ collegato alle feature o al classificatore di esiti.
 
 Riproduzione sul wheel locale verificato:
 `FUTODDS_QA_VADER_WHEEL=/path/to/wheel PYTHONPATH=src python tests/data_quality/test_e07_vader_release.py`.
-Cinque verifiche puntuali sul vero upstream e 11 test di limiti, timing e
-integrità dell'artefatto. Il test limita il modello a un cutoff non
+Cinque verifiche puntuali sul vero upstream e 12 test di limiti, timing,
+integrità dell'artefatto e rifiuto di punteggi non conformi. Il test limita il modello a un cutoff non
 anteriore alla data di pubblicazione del wheel; non certifica disponibilità
 del documento, veridicità di etichette/timing o applicabilità alle notizie
 FUTODDS, non qualificate nel PL-10. Nessun fit, PIT, LIVE o certificazione

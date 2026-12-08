@@ -48,7 +48,14 @@ def release_oracle(wheel):
     values = tuple(Decimal(valence) for _, valence in inputs)
     expected = tuple(float((x / (x*x + 15).sqrt()).quantize(Decimal("0.0001"))) for x in values)
     observed = vader_compound_batch(tuple(doc(word) for word, _ in inputs), wheel=wheel, **TIMING)
-    assert observed == expected
+    if observed != expected:
+        raise AssertionError(f'VADER release score mismatch: {observed!r} != {expected!r}')
+
+
+def test_oracle_mismatch_fails_without_python_asserts():
+    with patch(__name__ + ".vader_compound_batch", return_value=(0.0,) * 5):
+        with pytest.raises(AssertionError, match="score mismatch"):
+            release_oracle(Path("not-used.whl"))
 
 
 if __name__ == "__main__":
