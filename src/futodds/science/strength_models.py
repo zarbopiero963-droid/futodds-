@@ -20,6 +20,26 @@ from futodds.science.batch2_common import (
 from futodds.science.ratings import time_decay_weights
 
 
+def _gaussian_weights(prior_variance: float, noise: float) -> tuple[float, float, float]:
+    """Return observation weight, prior weight, and posterior variance."""
+    if prior_variance >= noise:
+        ratio = noise / prior_variance
+        total = 1.0 + ratio
+        return 1.0 / total, ratio / total, noise / total
+    ratio = prior_variance / noise
+    total = 1.0 + ratio
+    return ratio / total, 1.0 / total, prior_variance / total
+
+
+def _gaussian_level(prior: float, observed: float, gain: float, keep: float) -> float:
+    diff = observed - prior
+    if not math.isfinite(diff):
+        return math.fsum((gain * observed, keep * prior))
+    if gain <= keep:
+        return prior + gain * diff
+    return observed - keep * diff
+
+
 def kalman_filter_team_strength(
     observations: ArrayLike,
     *,
@@ -36,8 +56,8 @@ def kalman_filter_team_strength(
     NaN observations skip the update (predict-only step).
     """
     y = as_float_array(observations).reshape(-1)
-    if y.size == 0:
-        raise ScienceBatch2Error("observations must be non-empty")
+    if y.size == 0 or np.isinf(y).any():
+        raise ScienceBatch2Error("observations must be non-empty and cannot contain infinity")
     for name, value in (
         ("process_variance", process_variance),
         ("observation_variance", observation_variance),
@@ -58,13 +78,14 @@ def kalman_filter_team_strength(
     for t in range(n):
         # Predict
         p = p + q
-        if not np.isfinite(y[t]):
+        if not math.isfinite(p):
+            raise ScienceBatch2Error("predicted variance is outside float range")
+        if np.isnan(y[t]):
             means[t] = x
             variances[t] = p
             continue
-        k_gain = p / (p + r)
-        x = x + k_gain * (float(y[t]) - x)
-        p = (1.0 - k_gain) * p
+        gain, keep, p = _gaussian_weights(p, r)
+        x = _gaussian_level(x, float(y[t]), gain, keep)
         means[t] = x
         variances[t] = p
     return {
@@ -100,8 +121,8 @@ def state_space_team_strength(
     stay positive and finite.
     """
     y = as_float_array(observations).reshape(-1)
-    if y.size == 0:
-        raise ScienceBatch2Error("observations must be non-empty")
+    if y.size == 0 or np.isinf(y).any():
+        raise ScienceBatch2Error("observations must be non-empty and cannot contain infinity")
     for name, value in (
         ("level_process_variance", level_process_variance),
         ("slope_process_variance", slope_process_variance),
@@ -116,7 +137,6 @@ def state_space_team_strength(
 
     # State: [level, slope]
     F = np.array([[1.0, 1.0], [0.0, 1.0]])
-    H = np.array([1.0, 0.0])
     Q = np.diag([level_process_variance, slope_process_variance])
     R = float(observation_variance)
     x = np.array([initial_level, initial_slope], dtype=float)
@@ -129,17 +149,32 @@ def state_space_team_strength(
     for t in range(n):
         x = F @ x
         P = F @ P @ F.T + Q
-        if not np.isfinite(y[t]):
+        if not np.isfinite(P).all() or not np.isfinite(x).all():
+            raise ScienceBatch2Error("predicted state is outside float range")
+        if np.isnan(y[t]):
             levels[t] = x[0]
             slopes[t] = x[1]
             level_var[t] = P[0, 0]
             continue
-        s = float(H @ P @ H + R)
-        K = (P @ H) / s
-        x = x + K * (float(y[t]) - float(H @ x))
-        P = P - np.outer(K, H) @ P
-        # numerical symmetry / PSD repair
-        P = 0.5 * (P + P.T)
+        prior_var, cross, slope_var = float(P[0, 0]), float(P[0, 1]), float(P[1, 1])
+        gain, keep, post_var = _gaussian_weights(prior_var, R)
+        scale = max(prior_var, R)
+        slope_gain = (cross / scale) / (1.0 + min(prior_var, R) / scale)
+        prior_level, observation = float(x[0]), float(y[t])
+        if slope_gain != 0.0:
+            innovation = observation - prior_level
+            increment = (slope_gain * innovation if math.isfinite(innovation)
+                         else math.fsum((slope_gain * observation, -slope_gain * prior_level)))
+            x[1] = float(x[1]) + increment
+        x[0] = _gaussian_level(prior_level, observation, gain, keep)
+        post_cross = cross * keep
+        post_slope = slope_var - slope_gain * cross
+        # A true posterior covariance is positive semidefinite; do not
+        # silently accept a material negative variance or nonfinite state.
+        if (post_slope < -8.0 * math.ulp(slope_var)
+                or not math.isfinite(post_slope) or not np.isfinite(x).all()):
+            raise ScienceBatch2Error("posterior state is outside float range")
+        P = np.array([[post_var, post_cross], [post_cross, max(0.0, post_slope)]])
         levels[t] = x[0]
         slopes[t] = x[1]
         level_var[t] = max(P[0, 0], 0.0)
