@@ -65,12 +65,25 @@ def clayton_copula_cdf(u: ArrayLike, v: ArrayLike, theta: float) -> NDArray[np.f
     if not math.isfinite(theta) or theta <= 0:
         raise ScienceBatch2Error("Clayton theta must be finite and > 0")
     u_arr, v_arr = _validate_uv(u, v)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        c = np.power(np.power(u_arr, -theta) + np.power(v_arr, -theta) - 1.0, -1.0 / theta)
-    c = np.where((u_arr == 0) | (v_arr == 0), 0.0, c)
-    c = np.where((u_arr == 1.0), v_arr, c)
-    c = np.where((v_arr == 1.0), u_arr, c)
-    return c
+    if theta <= 1e-22:
+        # The correction to log(u*v) is bounded by roughly theta*(-log u)*(-log v).
+        # For finite positive float64 arguments this is below machine precision here.
+        c = u_arr * v_arr
+    else:
+        with np.errstate(divide="ignore", invalid="ignore", over="ignore", under="ignore"):
+            lo = np.minimum(-np.log(u_arr), -np.log(v_arr))
+            hi = np.maximum(-np.log(u_arr), -np.log(v_arr))
+            # Factor exp(theta*hi) before taking the log of the sum.
+            adjustment = np.exp(-theta * (hi - lo)) * (-np.expm1(-theta * lo))
+            c = np.minimum(u_arr, v_arr) * np.exp(-np.log1p(adjustment) / theta)
+    return _restore_unit_square(c, u_arr, v_arr)
+
+
+def _restore_unit_square(c: NDArray, u: NDArray, v: NDArray) -> NDArray[np.floating]:
+    c = np.where((u == 0) | (v == 0), 0.0, c)
+    c = np.where(u == 1, v, c)
+    c = np.where(v == 1, u, c)
+    return np.where(np.isfinite(u) & np.isfinite(v), c, np.nan)
 
 
 def gumbel_copula_cdf(u: ArrayLike, v: ArrayLike, theta: float) -> NDArray[np.floating]:
@@ -78,14 +91,14 @@ def gumbel_copula_cdf(u: ArrayLike, v: ArrayLike, theta: float) -> NDArray[np.fl
     if not math.isfinite(theta) or theta < 1.0:
         raise ScienceBatch2Error("Gumbel theta must be finite and >= 1")
     u_arr, v_arr = _validate_uv(u, v)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        a = np.power(-np.log(np.clip(u_arr, 1e-15, 1.0)), theta)
-        b = np.power(-np.log(np.clip(v_arr, 1e-15, 1.0)), theta)
-        c = np.exp(-np.power(a + b, 1.0 / theta))
-    c = np.where((u_arr == 0) | (v_arr == 0), 0.0, c)
-    c = np.where((u_arr == 1.0), v_arr, c)
-    c = np.where((v_arr == 1.0), u_arr, c)
-    return c
+    if theta == 1.0:
+        return _restore_unit_square(u_arr * v_arr, u_arr, v_arr)
+    with np.errstate(divide="ignore", invalid="ignore", over="ignore", under="ignore"):
+        lo = np.minimum(-np.log(u_arr), -np.log(v_arr))
+        hi = np.maximum(-np.log(u_arr), -np.log(v_arr))
+        log_scale = np.log1p(np.exp(theta * np.log(lo / hi))) / theta
+        c = np.minimum(u_arr, v_arr) * np.exp(-hi * np.expm1(log_scale))
+    return _restore_unit_square(c, u_arr, v_arr)
 
 
 def tail_dependence_coefficients(family: str, parameter: float) -> dict[str, float]:
@@ -118,7 +131,7 @@ def tail_dependence_coefficients(family: str, parameter: float) -> dict[str, flo
             "family": "gumbel",
             "parameter": float(parameter),
             "lambda_lower": 0.0,
-            "lambda_upper": float(2.0 - 2.0 ** (1.0 / parameter)),
+            "lambda_upper": -2.0 * math.expm1(-math.log(2.0) * ((parameter - 1.0) / parameter)),
         }
     raise ScienceBatch2Error("family must be gaussian, clayton or gumbel")
 

@@ -27,3 +27,8 @@ slot 8, nessuna promozione generale o modifica al worker/MASTER.
 ## Correzione del primo difetto
 
 Il ramo Skellam positivo usa la libreria stabile già bloccata dal lock. Correzione e [riferimento ad alta precisione](formulas/SKELLAM_E08_008.md) candidati; nessuna promozione prima di revisione indipendente e CI exact.
+
+Slot **189–191**: compensazione logaritmica a probabilità estreme e limite
+di Fréchet verificato anche sui subnormali dopo revisione indipendente.
+[Riferimenti e perimetro](formulas/ARCHIMEDEAN_E08_189_191.md). Gli slot
+187–188 rimangono da qualificare; nessuna promozione scientifica o predittiva.
