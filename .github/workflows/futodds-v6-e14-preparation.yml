@@ -2,8 +2,8 @@ name: FUTODDS E14 isolated preparation
 on:
   pull_request:
     paths:
-      - 'tools/v6_parallel_prep/e14_backend_qualification.py'
-      - 'tests/unit/test_e14_backend_qualification.py'
+      - 'tools/v6_parallel_prep/e14*.py'
+      - 'tests/unit/test_e14*.py'
       - '.github/workflows/futodds-v6-e14-preparation.yml'
 permissions:
   contents: read
@@ -16,4 +16,12 @@ jobs:
         with:
           persist-credentials: false
       - run: git rev-parse HEAD
-      - run: PYTHONPATH=tools/v6_parallel_prep python3 -B -m unittest discover -s tests/unit -p 'test_e14_backend_qualification.py'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: |
+          grep -Fx 'numpy==2.3.5' requirements.lock
+          grep -Fx 'scipy==1.16.3' requirements.lock
+          python -m pip install --only-binary=:all: --no-deps numpy==2.3.5 scipy==1.16.3
+          python -m pip check
+      - run: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONPATH=src:tools/v6_parallel_prep python3 -B -m unittest discover -s tests/unit -p 'test_e14*.py'
