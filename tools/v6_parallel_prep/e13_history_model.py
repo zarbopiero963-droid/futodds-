@@ -1,5 +1,5 @@
 """E13 isolated CPU score-history model; offline research, never promotion."""
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import datetime
 from fractions import Fraction
 from math import log, log1p
@@ -31,6 +31,23 @@ class Match:
 
 def _identity(x):
     return isinstance(x, str) and bool(x.strip())
+
+
+def frozen_fingerprints(donors, hold):
+    """The two fingerprints include identities only inside the private digest.
+
+    Donors: canonical score, stage, scope and availability for both fit and
+    calibration; targets: kickoff/cutoff and identity, never outcome/publication.
+    Canonical instants and stable within-stage ordering bind the true bounds.
+    """
+    donors = sorted(donors, key=lambda x: (x[0],x[2].key))
+    hold = sorted(hold, key=lambda x: (x[0],x[2].key))
+    return {
+        "donor_sha256": digest([dict(asdict(r),kickoff=k.isoformat(),available=a.isoformat(),
+                                     cutoff=utc(r.cutoff).isoformat()) for k,a,r in donors]),
+        "target_sha256": digest([(c.isoformat(),k.isoformat(),r.key,r.league,r.home,r.away,"holdout")
+                                 for c,k,r in hold]),
+    }
 
 
 def train(matches, *, league, lineage, research_estimated=False):
@@ -128,9 +145,16 @@ def train(matches, *, league, lineage, research_estimated=False):
     custody = {"scope": "CALLER_ATTESTED_LINEAGE", "league": league,
                "source_sha256": lineage["source_sha256"], "manifest_sha256": lineage["manifest_sha256"],
                "model_sha256": model_sha}
-    return {"scope":"ESTIMATED_OFFLINE" if research_estimated else "CALLER_ATTESTED_OFFLINE",
+    scope = "ESTIMATED_OFFLINE" if research_estimated else "CALLER_ATTESTED_OFFLINE"
+    holdout_eval=assess(holdout)
+    frozen=frozen_fingerprints([(k,a,r) for _,k,a,r in parsed["fit"]+parsed["calibration"]],
+                                [(c,k,r) for c,k,_,r in parsed["holdout"]])
+    receipt={**custody,"model_scope":scope,"production":False,"promotion":False,**frozen,
+             "forecast_sha256":holdout_eval["prediction_sha256"],"forecast_count":holdout_eval["rows"]}
+    return {"scope":scope,
             "production":False,"promotion":False,"model":model,"model_sha256":model_sha,
             "lineage":custody, "lineage_receipt_sha256":digest(custody),
-            "fit_rows":len(fitting),"calibration":assess(calibration),"holdout":assess(holdout),
+            "frozen_receipt":receipt,"frozen_receipt_sha256":digest(receipt),
+            "fit_rows":len(fitting),"calibration":assess(calibration),"holdout":holdout_eval,
             "excluded_insufficient_history":{k:len(parsed[k])-len(rows) for k,rows in
             (("fit",fitting),("calibration",calibration),("holdout",holdout))}}
