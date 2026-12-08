@@ -37,7 +37,7 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 235 | Order Book Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 236 | Depth of Market Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 237 | Order Book Imbalance | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
-| 238 | Spoofing Detection | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
+| 238 | Spoofing Detection | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 239 | Liquidity Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 240 | Price Impact Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 241 | Market Microstructure Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
@@ -613,3 +613,32 @@ Il prodotto odds_levels del 18 settembre 2025 ha 30.545 valori `size` nulli
 su 1.766.746 righe; osservare singoli livelli non attesta intervalli di
 persistenza o unità/lati comparabili. Nessun input storico qualificato per
 la formula, nessuna liquidità eseguibile o attivazione LIVE.
+
+### 238 · Quota di prime cancellazioni rapide osservate
+
+È recuperato il nome dello slot, non un algoritmo proprietario. Il
+[metodo Quote Life della SEC](https://www.sec.gov/securities-topics/market-structure-analytics/quote-life-report-methodology-market-structure)
+misura durate raccordando eventi a Add Order. Qui si propone una statistica
+descrittiva distinta: in una coorte ex ante di `n` inserimenti con follow-up
+completo per un orizzonte comune `h > 0`, calcolare esattamente
+`#{prima variazione = CANCEL e durata ≤ h}/n`. FILL (anche parziale), CHANGE ed
+EXPIRE sono eventi concorrenti; se nessuna variazione è osservata entro l'orizzonte,
+l'ordine resta al denominatore. L'uguaglianza sul bordo include la cancellazione.
+Esempio: su sei inserimenti con solo una prima cancellazione entro h, quota 1/6.
+
+`cancellation_cohort_qa.py` accetta una serie, chiavi univoche, istanti UTC,
+follow-up interamente osservato entro disponibilità e cutoff e prima variazione
+attestata. Il chiamante attesta criterio di coorte, identificativi fornitore,
+ordine degli eventi simultanei, mapping degli eventi e completezza dei messaggi;
+la scomparsa di un livello fra snapshot non è CANCEL. Nessuna classificazione
+di intenzioni, soglia operativa o accusa: le
+[Q&A CFTC sulle pratiche di mercato](https://www.cftc.gov/sites/default/files/idc/groups/public/%40newsroom/documents/file/dtpinterpretiveorder_qa.pdf)
+distinguono l'intento da un semplice evento osservato. Non è verifica legale o
+replica del metodo SEC.
+
+QA: 15 test, oracolo separato per insiemi e bin cumulativi in 150 coorti,
+bordi, concorrenza degli esiti e rifiuto di duplicati o follow-up incompleto.
+Lo schema odds_levels del 18 settembre 2025 rappresenta livelli per snapshot
+(1.766.746 righe), non coppie Add Order/Cancel con identità ed eventi pubblicati.
+Nessuna osservazione autentica qualificata per la formula, nessuna rilevazione
+di manipolazione, nessun addestramento o uso LIVE.
