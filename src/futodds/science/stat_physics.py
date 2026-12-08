@@ -14,7 +14,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from scipy import optimize, stats
 
-from futodds.science.b3_common import ScienceBatch3Error, as_matrix, as_vector, require_int, require_positive, softmax
+from futodds.science.b3_common import ScienceBatch3Error, as_matrix, as_vector, require_int, require_positive
 
 
 # --------------------------------------------------------------------------- SP01
@@ -137,74 +137,189 @@ def rolling_outcome_entropy(labels: ArrayLike, n_classes: int, *, window: int = 
 
 
 # --------------------------------------------------------------------------- SP05
+def _sp_real(value, name):
+    raw = np.asarray(value)
+    if np.iscomplexobj(raw) or (raw.dtype.kind == "O" and any(np.iscomplexobj(x) for x in raw.flat)):
+        raise ScienceBatch3Error(f"{name} must be real")
+    return raw
+
+
+def _positive_gaps_by_scale(high, low, scale):
+    # Align to the best score before scaling. Only if the subtraction itself
+    # overflows (opposite signs) may division-first rescue a finite gap.
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        gap = np.subtract(high, low)
+        return np.where(np.isinf(gap), high / scale - low / scale, gap / scale)
+
+
 def boltzmann_distribution(energies: ArrayLike, temperature: float) -> dict[str, Any]:
-    """p_i = e^{−E_i/T}/Z, free energy F = −T log Z, mean energy ⟨E⟩, entropy S."""
-    E = as_vector(energies)
-    T = require_positive("temperature", temperature)
-    p = softmax(-E / T)
-    logZ = float(np.logaddexp.reduce(-E / T))
-    return {"p": p, "log_partition": logZ, "free_energy": -T * logZ, "mean_energy": float(p @ E),
-            "entropy": float(-np.sum(p[p > 0] * np.log(p[p > 0])))}
+    """Centered Boltzmann distribution with finite returned thermodynamics."""
+    E = as_vector(_sp_real(energies, "energies"))
+    T = require_positive("temperature", _sp_real(temperature, "temperature").item())
+    baseline = float(E.min())
+    gaps = _positive_gaps_by_scale(E, baseline, T)
+    with np.errstate(under="ignore"):
+        weights = np.exp(-gaps)
+    z = math.fsum(weights)
+    p = weights / z
+    anchor = int(np.argmin(E))
+    centered_logz = math.log1p(math.fsum(weights[:anchor]) + math.fsum(weights[anchor+1:]))
+    try:
+        logZ = -baseline / T + centered_logz
+        free = float(Fraction(baseline) - Fraction(T) * Fraction(centered_logz))
+        # Sum without overflow or avoidable cancellation of weighted energies.
+        mean_energy = float(sum(Fraction(float(w)) * Fraction(float(e)) for w,e in zip(weights,E,strict=True))
+                            / sum(Fraction(float(w)) for w in weights))
+    except OverflowError as exc:
+        raise ScienceBatch3Error("thermodynamic output is not representable") from exc
+    if not math.isfinite(logZ):
+        raise ScienceBatch3Error("log partition is not representable")
+    positive = p > 0
+    return {"p": p, "log_partition": logZ, "free_energy": free, "mean_energy": mean_energy,
+            "entropy": float(np.sum(p[positive] * (gaps[positive] + centered_logz)))}
 
 
 def fit_temperature(logits: ArrayLike, y: ArrayLike) -> float:
-    """MLE temperature of softmax(logits/T) (Guo et al. 2017 temperature scaling
-    seen as a canonical ensemble); fit on past data only."""
-    Lg = as_matrix(logits, "logits")
-    yf = np.asarray(y, dtype=float).reshape(-1)
+    """Bounded NLL minimization in log-temperature; fit on past data only."""
+    Lg = as_matrix(_sp_real(logits, "logits"), "logits")
+    yf = as_vector(_sp_real(y, "y"), "y")
     if yf.size != Lg.shape[0] or np.any(yf != np.round(yf)) or np.any((yf < 0) | (yf >= Lg.shape[1])):
         raise ScienceBatch3Error("y must be class labels in [0, n_classes) aligned with logits")
+    n = yf.size
     yy = yf.astype(int)
+    best = Lg.max(axis=1)
+    observed = Lg[np.arange(n), yy]
 
     def nll(lt):
-        P = softmax(Lg / math.exp(lt), axis=1)
-        return -float(np.mean(np.log(np.clip(P[np.arange(yy.size), yy], 1e-300, 1))))
+        temp = math.exp(lt)
+        gaps = _positive_gaps_by_scale(best[:, None], Lg, temp)
+        with np.errstate(under="ignore"):
+            centered_logz = np.logaddexp.reduce(-gaps, axis=1)
+        observed_mean_terms = _positive_gaps_by_scale(best, observed, temp * n)
+        try:
+            return math.fsum(observed_mean_terms) + math.fsum(centered_logz) / n
+        except OverflowError:
+            return math.inf
 
-    return float(math.exp(optimize.minimize_scalar(nll, bounds=(-5, 5), method="bounded", options={"xatol": 1e-10}).x))
+    with np.errstate(over="ignore", invalid="ignore"):
+        result = optimize.minimize_scalar(nll, bounds=(-5, 5), method="bounded", options={"xatol": 1e-10})
+    candidates = [(nll(bound), bound) for bound in (-5.0, 5.0)]
+    if result.success and math.isfinite(result.fun):
+        candidates.insert(0, (float(result.fun), float(result.x)))
+    best_nll, log_temp = min(candidates, key=lambda x:x[0])
+    if not math.isfinite(best_nll):
+        raise ScienceBatch3Error("temperature loss not representable")
+    if not result.success:
+        raise ScienceBatch3Error("temperature search did not converge")
+    return math.exp(log_temp)
 
 
 # --------------------------------------------------------------------------- SP06
 def pagerank(adjacency: ArrayLike, *, damping: float = 0.85, tol: float = 1e-13, max_iter: int = 10000) -> NDArray[np.floating]:
-    """PageRank (Brin & Page 1998) by power iteration; W[i, j] > 0 = link i→j
-    (e.g. loser → winner). Dangling nodes redistribute uniformly."""
-    W = as_matrix(adjacency, "adjacency")
+    """PageRank via power iteration with an exact final L1 error bound <= tol."""
+    W = as_matrix(_sp_real(adjacency, "adjacency"), "adjacency")
     n = W.shape[0]
     if W.shape[1] != n or np.any(W < 0):
         raise ScienceBatch3Error("adjacency must be square and non-negative")
-    if not (0 < damping < 1):
+    damping = require_positive("damping", _sp_real(damping,"damping").item())
+    tol = require_positive("tol", _sp_real(tol,"tol").item())
+    if not 0 < damping < 1:
         raise ScienceBatch3Error("damping must be in (0,1)")
-    out = W.sum(axis=1)
-    P = np.where(out[:, None] > 0, W / np.where(out[:, None] > 0, out[:, None], 1), 1.0 / n)
+    if tol >= 1:
+        raise ScienceBatch3Error("tol must be in (0,1)")
+    budget = _sp_real(max_iter,"max_iter").item()
+    if not math.isfinite(budget):
+        raise ScienceBatch3Error("max_iter must be finite")
+    iterations = require_int("max_iter", budget)
+    row_max = W.max(axis=1)
+    present = row_max > 0
+    P = np.full((n,n),1.0/n)
+    scaled = W[present] / row_max[present,None]
+    P[present] = scaled / scaled.sum(axis=1,keepdims=True)
     r = np.full(n, 1.0 / n)
-    for _ in range(max_iter):
+    exact_d = Fraction(damping)
+    exact_budget = Fraction(tol) * (1 - exact_d)
+    check_threshold = float(exact_budget)
+    exact_rows = None
+    for _ in range(iterations):
         nr = (1 - damping) / n + damping * r @ P
-        if np.abs(nr - r).sum() < tol:
-            return nr / nr.sum()
+        delta = float(np.abs(nr - r).sum())
+        if delta <= check_threshold:
+            candidate = nr / nr.sum()
+            if exact_rows is None:
+                exact_rows = []
+                for row in W:
+                    edges = [(j, Fraction(float(w))) for j, w in enumerate(row) if w]
+                    exact_rows.append((edges, sum(w for _, w in edges)))
+            values = [Fraction(float(x)) for x in candidate]
+            residual_components = [(1-exact_d)/n - x for x in values]
+            dangling = Fraction(0)
+            for x, (edges, total) in zip(values,exact_rows,strict=True):
+                if not total:
+                    dangling += x * exact_d / n
+                else:
+                    mass_per_weight = x * exact_d / total
+                    for j, weight in edges:
+                        residual_components[j] += mass_per_weight * weight
+            # The exact operator contracts by d in L1. Testing the exact
+            # residual of the actual returned float vector gives the
+            # a posteriori bound ||candidate - r*||₁ <= residual/(1-d).
+            if sum(abs(v + dangling) for v in residual_components) <= exact_budget:
+                return candidate
+            if delta == 0:
+                raise ScienceBatch3Error("PageRank accuracy is below numerical resolution")
         r = nr
-    return r / r.sum()
+    raise ScienceBatch3Error("PageRank did not converge within max_iter")
 
 
 # --------------------------------------------------------------------------- SP07
 def detrended_fluctuation_analysis(x: ArrayLike, *, scales: ArrayLike | None = None) -> dict[str, Any]:
-    """DFA-1 (Peng et al. 1994): profile Y=cumsum(x−x̄), linear detrending in
-    windows of size s, F(s)=rms residual; α = slope of log F on log s."""
-    v = as_vector(x)
-    Y = np.cumsum(v - v.mean())
-    sc = np.unique(np.asarray(scales if scales is not None else np.geomspace(8, v.size // 4, 10).astype(int)))
-    if sc.size < 3 or sc.min() < 4 or sc.max() > v.size // 2:
+    """DFA-1: per-window detrended integrated signal; reject undefined log-slope."""
+    v = as_vector(_sp_real(x,"signal"))
+    if scales is None:
+        if v.size // 4 < 8:
+            raise ScienceBatch3Error("invalid scales for series length")
+        raw = np.geomspace(8, v.size // 4, 10).astype(int)
+    else:
+        raw = np.asarray(_sp_real(scales,"scales"),dtype=float)
+    if (raw.ndim != 1 or not np.all(np.isfinite(raw)) or
+            np.any((raw < 4) | (raw > v.size // 2) | (raw != np.floor(raw)))):
         raise ScienceBatch3Error("invalid scales for series length")
+    sc = np.unique(raw.astype(int))
+    if sc.size < 3:
+        raise ScienceBatch3Error("invalid scales for series length")
+    with np.errstate(over="ignore"):
+        centered = v - v[0]
+    if np.isfinite(centered).all():
+        amplitude = float(np.max(np.abs(centered)))
+        if amplitude == 0:
+            raise ScienceBatch3Error("constant signal: DFA slope undefined")
+        v0 = centered / amplitude
+    else:
+        amplitude = float(np.max(np.abs(v)))
+        v0 = v / amplitude
     F = []
     for s in sc:
-        nseg = v.size // s
-        segs = Y[: nseg * s].reshape(nseg, s)
-        t = np.arange(s)
-        res = []
-        for seg in segs:
-            c = np.polyfit(t, seg, 1)
-            res.append(np.mean((seg - np.polyval(c, t)) ** 2))
-        F.append(math.sqrt(np.mean(res)))
+        original_segments = v[:v.size//s*s].reshape(-1,s)
+        local_profiles = np.cumsum(v0[:v.size//s*s].reshape(-1,s),axis=1)
+        # Replacing a global, mean-removed profile by local raw integrations
+        # only introduces a constant and a linear trend, removed by the fit.
+        t = np.arange(s,dtype=float) - (s-1)/2
+        y = local_profiles - local_profiles.mean(axis=1,keepdims=True)
+        residual = y - np.outer(y @ t / (t @ t),t)
+        constant_increment = np.all(original_segments[:,1:] == original_segments[:,1:2],axis=1)
+        residual[constant_increment] = 0
+        # Norm scaling prevents needless underflow in the sum of squares.
+        rm = float(np.max(np.abs(residual)))
+        if rm == 0:
+            raise ScienceBatch3Error("zero residual variance: DFA slope undefined")
+        F.append(rm * math.sqrt(float(np.mean((residual/rm)**2))))
+    with np.errstate(over="ignore", under="ignore"):
+        fluctuation = np.asarray(F) * amplitude
+    if not np.all(np.isfinite(fluctuation) & (fluctuation>0)):
+        raise ScienceBatch3Error("DFA fluctuation not representable")
     alpha = np.polyfit(np.log(sc), np.log(F), 1)[0]
-    return {"alpha": float(alpha), "scales": sc, "fluctuation": np.array(F)}
+    return {"alpha": float(alpha), "scales": sc, "fluctuation": fluctuation}
 
 
 # --------------------------------------------------------------------------- SP08

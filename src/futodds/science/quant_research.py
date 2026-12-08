@@ -9,6 +9,7 @@ full-sequence smoothing and decoding are not point-in-time features.
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 from itertools import chain
 from typing import Any, Callable, Sequence
 
@@ -406,91 +407,209 @@ def _poisson_gamma_logpost(lam: NDArray, counts: NDArray, exposure: float, a0: f
     return out
 
 
+def _qr_poisson_inputs(counts, a0, b0):
+    c = as_vector(_qr_real_array(counts, "counts"), "counts")
+    if np.any(c < 0) or np.any(c != np.floor(c)):
+        raise ScienceBatch3Error("counts must be non-negative integers")
+    a0 = require_positive("a0", _qr_real_scalar(a0, "a0"))
+    b0 = require_positive("b0", _qr_real_scalar(b0, "b0"))
+    try:
+        total = math.fsum(c)
+    except OverflowError:
+        raise ScienceBatch3Error("total count not representable") from None
+    if not math.isfinite(a0 + total) or not math.isfinite(b0 + c.size):
+        raise ScienceBatch3Error("Gamma posterior parameters not representable")
+    return total, c.size, a0, b0
+
+
+def _qr_positive_summary(draws, *, ddof):
+    """Compute moments at unit scale so tiny or huge draws need not be squared."""
+    scale = float(np.max(draws))
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        scaled = draws / scale
+        return float(scaled.mean()) * scale, float(scaled.std(ddof=ddof)) * scale
+
+
 def smc_tempered_poisson_rate(counts: ArrayLike, *, a0: float = 2.0, b0: float = 1.0, n_particles: int = 4000,
                               n_temps: int = 20, seed: int = 0) -> dict[str, float]:
-    """Tempered SMC sampler (Del Moral, Doucet & Jasra 2006) for the rate of
-    i.i.d. Poisson counts with a Gamma(a0, b0) prior: prior → posterior through
-    likelihood powers φ_0=0<…<φ_K=1 with reweight/resample/RW-MH move."""
-    c = as_vector(counts, "counts")
-    if np.any(c < 0) or np.any(c != np.round(c)):
-        raise ScienceBatch3Error("counts must be non-negative integers")
-    a0, b0 = require_positive("a0", a0), require_positive("b0", b0)
+    """Tempered SMC (Del Moral, Doucet & Jasra 2006), Gamma shape/rate prior.
+
+    Unit exposure per count. The evidence is for the likelihood kernel
+    λ**sum(counts) * exp(-len(counts)*λ): it omits the count factorials.
+    """
+    S, n, a0, b0 = _qr_poisson_inputs(counts, a0, b0)
+    _qr_real_array(n_particles, "n_particles")
+    _qr_real_array(n_temps, "n_temps")
+    _qr_real_array(seed, "seed")
+    N = require_int("n_particles", n_particles, 2)
+    K = require_int("n_temps", n_temps)
     rng = np.random.default_rng(seed)
-    N = require_int("n_particles", n_particles)
-    x = rng.gamma(a0, 1 / b0, N)
-    S, n = c.sum(), c.size
-    loglik = lambda v: S * np.log(v) - n * v
-    phis = np.linspace(0, 1, require_int("n_temps", n_temps) + 1)
+    scale = 1 / b0
+    if not math.isfinite(scale):
+        raise ScienceBatch3Error("Gamma prior scale not representable")
+    phis = np.linspace(0, 1, K + 1)
     logZ = 0.0
-    for k in range(1, phis.size):
-        dphi = phis[k] - phis[k - 1]
-        lw = dphi * loglik(x)
-        m = lw.max(); w = np.exp(lw - m)
-        logZ += m + math.log(w.mean())
-        x = x[rng.choice(N, N, p=w / w.sum())]
-        step = 2.38 * x.std() + 1e-12
-        for _ in range(3):
-            prop = x + rng.normal(0, step, N)
+    with np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"):
+        x = rng.gamma(a0, scale, N)
+        if not np.all(np.isfinite(x) & (x > 0)):
+            raise ScienceBatch3Error("Gamma prior draws not representable")
+        for k in range(1, phis.size):
+            dphi = phis[k] - phis[k - 1]
+            lw = dphi * (S * np.log(x) - n * x)
+            if np.isnan(lw).any() or np.isposinf(lw).any() or not np.isfinite(lw).any():
+                raise ScienceBatch3Error("tempered weights not representable")
+            peak = float(lw.max())
+            w = np.exp(lw - peak)
+            logZ += peak + math.log(float(w.mean()))
+            x = x[rng.choice(N, N, p=w / w.sum())]
+            _, spread = _qr_positive_summary(x, ddof=0)
+            step = 2.38 * spread + 1e-12
+            if not math.isfinite(step):
+                raise ScienceBatch3Error("SMC proposal scale not representable")
+            shape_minus_one = a0 + phis[k] * S - 1
+            rate = b0 + phis[k] * n
+
             def lt(v):
-                with np.errstate(divide="ignore", invalid="ignore"):
-                    return np.where(v > 0, (a0 - 1) * np.log(np.abs(v)) - b0 * v + phis[k] * loglik(np.abs(v)), -np.inf)
-            acc = np.log(rng.random(N)) < lt(prop) - lt(x)
-            x = np.where(acc, prop, x)
-    return {"posterior_mean": float(x.mean()), "posterior_sd": float(x.std(ddof=1)), "log_evidence_rel": logZ}
+                ok = (v > 0) & np.isfinite(v)
+                logp = np.full(v.shape, -np.inf)
+                values = shape_minus_one * np.log(v[ok]) - rate * v[ok]
+                logp[ok] = np.where(np.isfinite(values), values, -np.inf)
+                return logp
+
+            for _ in range(3):
+                cur = lt(x)
+                if not np.all(np.isfinite(cur)):
+                    raise ScienceBatch3Error("tempered current state not representable")
+                prop = x + rng.normal(0, step, N)
+                acc = np.log(rng.random(N)) < lt(prop) - cur
+                x = np.where(acc, prop, x)
+        mean, sd = _qr_positive_summary(x, ddof=1)
+    if not all(math.isfinite(value) for value in (mean, sd, logZ)):
+        raise ScienceBatch3Error("SMC summary not representable")
+    return {"posterior_mean": mean, "posterior_sd": sd, "log_evidence_rel": logZ}
 
 
 def metropolis_poisson_rate(counts: ArrayLike, *, a0: float = 2.0, b0: float = 1.0, n_iter: int = 20000, burn: int = 2000,
                             step: float = 0.2, seed: int = 0) -> dict[str, Any]:
-    """Random-walk Metropolis on log λ (Metropolis et al. 1953; Hastings 1970)
-    for the Poisson rate with Gamma(a0,b0) prior; Jacobian of the log transform included."""
-    c = as_vector(counts, "counts")
-    if np.any(c < 0) or np.any(c != np.round(c)):
-        raise ScienceBatch3Error("counts must be non-negative integers")
-    require_positive("a0", a0); require_positive("b0", b0); require_positive("step", step)
-    if require_int("burn", burn, 0) >= require_int("n_iter", n_iter) - 1:
+    """RW Metropolis on log λ, including the Jacobian of the log transform."""
+    S, n, a0, b0 = _qr_poisson_inputs(counts, a0, b0)
+    step = require_positive("step", _qr_real_scalar(step, "step"))
+    for name, value in (("burn", burn), ("n_iter", n_iter), ("seed", seed)):
+        _qr_real_array(value, name)
+    burn, n_iter = require_int("burn", burn, 0), require_int("n_iter", n_iter)
+    if burn >= n_iter - 1:
         raise ScienceBatch3Error("burn must leave at least 2 retained draws")
     rng = np.random.default_rng(seed)
-    S, n = c.sum(), c.size
-    lt = lambda z: (a0 + S) * z - (b0 + n) * math.exp(z)  # includes Jacobian e^z
-    z = math.log(max(c.mean(), 0.1))
+    shape, rate = a0 + S, b0 + n
+
+    def lt(z):
+        if not math.isfinite(z):
+            return -math.inf
+        try:
+            lam = math.exp(z)
+        except OverflowError:
+            return -math.inf
+        if lam == 0:
+            return -math.inf
+        value = shape * z - rate * lam
+        return value if math.isfinite(value) else -math.inf
+
+    z = math.log(max(S / n, 0.1))
     cur = lt(z)
+    if not math.isfinite(cur):
+        raise ScienceBatch3Error("Metropolis initial target not representable")
     draws, acc = [], 0
-    for i in range(require_int("n_iter", n_iter)):
-        zp = z + rng.normal(0, step)
+    for i in range(n_iter):
+        zp = z + float(rng.normal(0, step))
         lp = lt(zp)
-        if math.log(rng.random()) < lp - cur:
+        u = float(rng.random())
+        if math.isfinite(lp) and (u == 0 or math.log(u) < lp - cur):
             z, cur = zp, lp
             acc += 1
         if i >= burn:
             draws.append(math.exp(z))
     d = np.array(draws)
-    return {"posterior_mean": float(d.mean()), "posterior_sd": float(d.std(ddof=1)), "acceptance": acc / n_iter, "draws": d}
+    mean, sd = _qr_positive_summary(d, ddof=1)
+    if not math.isfinite(mean) or not math.isfinite(sd):
+        raise ScienceBatch3Error("Metropolis summary not representable")
+    return {"posterior_mean": mean, "posterior_sd": sd, "acceptance": acc / n_iter, "draws": d}
 
 
 # --------------------------------------------------------------------------- QR11
 def cavi_normal_gamma(x: ArrayLike, *, mu0: float = 0.0, lambda0: float = 1.0, a0: float = 1.0, b0: float = 1.0,
                       max_iter: int = 500, tol: float = 1e-12) -> dict[str, float]:
-    """Mean-field CAVI for x_i ~ N(μ, τ⁻¹), μ|τ ~ N(μ0, (λ0 τ)⁻¹), τ ~ Gamma(a0,b0)
-    with q(μ)q(τ) (Bishop 2006 §10.1.3; Blei et al. 2017)."""
-    xv = as_vector(x, "x")
+    """Mean-field Normal-Gamma CAVI; tol is a relative precision tolerance.
+
+    x_i ~ N(μ, τ⁻¹), μ|τ ~ N(μ0, (λ0 τ)⁻¹), τ ~ Gamma(a0,b0).
+    The iterate must converge to the analytic factor fixed point within the
+    iteration budget. Otherwise no converged factors are returned.
+    """
+    xv = as_vector(_qr_real_array(x, "x"), "x")
     if xv.size < 2:
         raise ScienceBatch3Error("need at least 2 observations")
-    for nm, v in (("lambda0", lambda0), ("a0", a0), ("b0", b0)):
-        require_positive(nm, v)
-    N, xb = xv.size, float(xv.mean())
-    muN = (lambda0 * mu0 + N * xb) / (lambda0 + N)
-    aN = a0 + (N + 1) / 2
-    Etau = a0 / b0
-    for _ in range(require_int("max_iter", max_iter)):
-        lamN = (lambda0 + N) * Etau
-        Emu2 = muN**2 + 1 / lamN
-        bN = b0 + 0.5 * (np.sum(xv**2) - 2 * muN * xv.sum() + N * Emu2 + lambda0 * (Emu2 - 2 * mu0 * muN + mu0**2))
-        new = aN / bN
-        if abs(new - Etau) < tol:
-            Etau = new
+    mu0 = _qr_real_scalar(mu0, "mu0")
+    if not math.isfinite(mu0):
+        raise ScienceBatch3Error("mu0 must be finite")
+    lambda0, a0, b0, tol = (require_positive(name, _qr_real_scalar(value, name))
+                           for name, value in (("lambda0", lambda0), ("a0", a0), ("b0", b0), ("tol", tol)))
+    if tol >= 1:
+        raise ScienceBatch3Error("tol must be a relative tolerance below one")
+    _qr_real_array(max_iter, "max_iter")
+    iterations = require_int("max_iter", max_iter)
+    n = xv.size
+    kappa = lambda0 + n
+    exact_shape = a0 + n / 2
+    shape = exact_shape + 0.5
+    # Compute data location independently of the prior. Exact binary-rational
+    # scalar aggregation preserves both a small mean beside a remote prior
+    # and residuals under a large common shift; no squared raw observations.
+    datum_mean = sum(Fraction(float(item)) for item in xv) / n
+    prior_mean, prior_weight = Fraction(mu0), Fraction(lambda0)
+    full_weight = prior_weight + n
+    try:
+        mu = float((n * datum_mean + prior_weight * prior_mean) / full_weight)
+        anchor = float(xv[0])
+        offset = float(datum_mean - Fraction(anchor))
+        with np.errstate(over="ignore", invalid="ignore", under="ignore"):
+            centered = (xv - anchor) - offset
+            if not np.isfinite(centered).all():
+                raise ScienceBatch3Error("centered normal-gamma data not representable")
+            amplitude = float(np.max(np.abs(centered)))
+            data_sq = Fraction(0)
+            if amplitude > 0:
+                unit_sq = math.fsum((centered / amplitude) ** 2)
+                data_sq = Fraction(amplitude) ** 2 * Fraction(unit_sq)
+        # Keep the prior weight exact until multiplication by its offset
+        # squared, so a tiny prior need not underflow before a large gap.
+        prior_sq = prior_weight * n / full_weight * (datum_mean - prior_mean) ** 2
+        rate = float(Fraction(b0) + (data_sq + prior_sq) / 2)
+    except OverflowError:
+        raise ScienceBatch3Error("normal-gamma rate or location not representable") from None
+    fixed = exact_shape / rate
+    initial = a0 / b0
+    if not all(math.isfinite(v) and v > 0 for v in (kappa, shape, rate, fixed, initial)):
+        raise ScienceBatch3Error("normal-gamma parameters not representable")
+    ratio = initial / fixed
+    if not math.isfinite(ratio) or ratio <= 0:
+        raise ScienceBatch3Error("normal-gamma initial precision ratio not representable")
+    # Dimensionless CAVI avoids large/small absolute convergence errors:
+    # Etau_next / Etau_fixed = shape / (exact_shape + 1/(2*ratio)).
+    for _ in range(iterations):
+        ratio = shape / (exact_shape + 0.5 / ratio)
+        if ratio <= 0 or not math.isfinite(ratio):
+            raise ScienceBatch3Error("normal-gamma precision iteration not representable")
+        if abs(ratio - 1) <= tol:
             break
-        Etau = new
-    return {"mu_mean": muN, "mu_precision": (lambda0 + N) * Etau, "tau_shape": aN, "tau_rate": float(bN), "tau_mean": Etau}
+    else:
+        raise ScienceBatch3Error("normal-gamma CAVI did not converge within max_iter")
+    # Report the exact factors once the computed iterates have
+    # reached the fixed point within the caller's requested tolerance.
+    precision = kappa * fixed
+    rate_factor = shape / fixed
+    if not math.isfinite(mu) or not all(math.isfinite(v) and v > 0 for v in (precision, rate_factor)):
+        raise ScienceBatch3Error("normal-gamma factors not representable")
+    return {"mu_mean": mu, "mu_precision": precision, "tau_shape": shape,
+            "tau_rate": rate_factor, "tau_mean": fixed}
 
 
 # --------------------------------------------------------------------------- QR12
