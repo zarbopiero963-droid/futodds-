@@ -158,6 +158,10 @@ class ApiBudget:
         if type(count) is not int or count < 0 or not math.isfinite(now):
             raise BudgetError("Invalid request admission.")
         data = self.load()
+        if any(not isinstance(event, dict) for event in data["events"]):
+            raise BudgetError("Invalid request event.")
+        if any(event.get("request_state") == "CHARGED" for event in data["events"]):
+            raise BudgetThrottled("An unresolved charge requires reconciliation before admission.")
         available_at = data.get("available_at_unix", 0)
         if type(available_at) not in (int, float) or not math.isfinite(available_at):
             raise BudgetError("Invalid rate limit state.")

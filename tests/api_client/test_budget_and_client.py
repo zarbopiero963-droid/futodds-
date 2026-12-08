@@ -161,3 +161,18 @@ def test_abandoned_charge_is_not_refunded(tmp_path):
     restarted = ApiBudget(path, budget=1)
     assert restarted.remaining() == 0
     assert restarted.load()["events"][0]["request_state"] == "CHARGED"
+
+
+def test_unresolved_charge_blocks_new_request_after_cooldown(tmp_path, monkeypatch):
+    from futodds.api_client.budget import BudgetThrottled
+
+    monkeypatch.setenv(API_KEY_ENV, "synthetic-token")
+    path = tmp_path / "ledger.json"
+    initial = ApiBudget(path, budget=3)
+    with initial.request_gate():
+        initial.charge_request(method="GET", url="https://example.test/games", now=10.0, count=1)
+    mock = httpx.MockTransport(lambda req: pytest.fail("unresolved charge must block dispatch"))
+    restarted = FutoddsApiClient(budget=ApiBudget(path, budget=3), transport=mock, clock=lambda: 600.0)
+    with pytest.raises(BudgetThrottled, match="unresolved charge"):
+        restarted.get("matches-ended-result")
+    assert restarted.remaining() == 2

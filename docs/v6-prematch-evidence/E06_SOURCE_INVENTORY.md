@@ -49,3 +49,19 @@ Nessuna nuova chiamata al provider. I 66 residui riportati storicamente
 non attestano il contatore attuale: prima di abilitare la rete occorrono
 la fonte della quota gratuita e un ledger privato riconciliato. Il
 recupero di risultati non ricrea le feature PRE-MATCH mancanti.
+
+## Piano incrementale: risultati, non feature
+
+L'inventario iniziale fissa gli otto giorni 11–18 ottobre e riproduce il
+piano `eb51891605f1cc91895da9b89ef7671d1e6950f9b55064107d5da698101bdae3`.
+Il checkpoint SQLite locale lega le date a entrambe le impronte delle
+fonti, riserva un giorno alla volta e memorizza solo l'impronta di una
+ricevuta verificata dal chiamante. Un intento senza esito blocca la
+ripetizione. Un addebito API rimasto CHARGED blocca anche le richieste
+successive, indipendentemente dal tempo trascorso. La prova non attesta
+concorrenza tra host né verifica semantica dei risultati del provider.
+
+Stato: 29 test mirati locali PASS. Tutti gli otto recuperi autentici sono
+NOT_RUN; non sono stati emessi intenti né effettuate richieste sul
+dataset reale. Nessuna certificazione dei Parquet, promozione o scrittura
+nel MASTER.
