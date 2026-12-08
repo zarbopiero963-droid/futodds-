@@ -19,7 +19,7 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 132 | Territory Dominance Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 133 | Danger Zone Occupancy | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 134 | Progressive Action Value | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
-| 135 | Weather Impact Engine | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
+| 135 | Weather Impact Engine | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 136 | Wind Adjustment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 137 | Rain Adjustment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 138 | Temperature Adjustment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
@@ -29,7 +29,7 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 148 | Rumor/Insider Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 149 | Sentiment Time Decay | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 150 | Team Sentiment Score | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
-| 176 | Weather-Aware Ensemble | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
+| 176 | Weather-Aware Ensemble | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 192 | Correlated Parlay Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 193 | Bet Builder Exploiter | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 233 | Smart Money Tracker | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
@@ -475,3 +475,53 @@ già autorizzato; nessun archivio di notizie versionato al cutoff
 qualificato dal campione esaminato. Questi metodi non addestrano un
 classificatore e non sostituiscono 145–147. Nessun fit su dati FUTODDS,
 replay di notizie o validazione predittiva. LIVE disattivato.
+
+### 135 · Moltiplicatore del tasso condizionato al meteo
+
+Candidato, non formula proprietaria recuperata. Un GLM log-link
+confronta il vettore meteo valido al kickoff \(x\) con \(x_0\):
+\(d=\beta^\top(x-x_0)\), \(R=e^d\), \(\lambda(x)=\lambda(x_0)R\).
+Temperatura in °C, intensità di pioggia in mm/h e vento in m/s.
+I coefficienti sono nell'inverso delle rispettive unità; il tasso
+base è un conteggio atteso su un orizzonte comune. Con tasso 2
+e \(d=\log(1.25)\), il tasso condizionato è 2,5. Coefficienti
+non stimati qui. La forma log-link è riconducibile alla
+[regressione Poisson di Dixon e Coles](https://doi.org/10.1111/1467-9876.00065);
+[Studio Bundesliga, meteorologia e attività calcistica](https://doi.org/10.1371/journal.pone.0247771)
+motivano considerare covariate meteorologiche ma non forniscono parametri
+per questa equazione né una misura causale dei gol.
+Non equivale agli indicatori fisici #136–138. Rifiuta tassi o covariate
+non finiti/fuori dominio e \(|d|>10\); il dominio appreso può
+essere molto più ristretto e deve essere verificato upstream.
+
+### 176 · Marginalizzazione dei regimi meteorologici
+
+Candidato: se \(r\) sono regimi meteo mutuamente esclusivi ed
+esaustivi, \(q_r=P(r)\), \(p_{r,k}=P(k\mid r)\), allora
+\(P(k)=\sum_rq_rp_{r,k}\) per partizione del campione congiunto.
+Esempio: 1/4 scenario secco con 1X2=(1,0,0), 3/4 bagnato
+con (0,1/2,1/2) danno (1/4,3/8,3/8). È una miscela a
+probabilità fornite, non l'adattamento BMA dei pesi di
+[Raftery et al.](https://doi.org/10.1175/MWR2906.1), né la
+media di tassi da riusare come se la miscela fosse una Poisson.
+È distinta dal pooling generico (modelli omogenei): qui ogni regime
+ha un'unica distribuzione condizionata con stessa partita, spazio
+di esiti e cutoff; rifiuto anche pesi/partizioni incoerenti.
+Per garantire coerenza tra mercati, usare una partizione atomica
+comune, ad esempio un Correct Score completo con code esplicite,
+e derivare i mercati dopo la marginalizzazione; il solo nome
+dello spazio non certifica la copertura semantica.
+
+Entrambi i calcoli controllano timestamp dichiarati: emissione
+≤ disponibilità ≤ cutoff < kickoff e validità [inizio, fine)
+contenente il kickoff. #176 esige anche che le probabilità
+condizionate siano state disponibili dopo o al rilascio del
+forecast meteo, non dopo il cutoff. È un contratto, non
+un'attestazione di provenienza, orizzonte, luogo o addestramento.
+Gli oracoli verificano il confronto indipendente del prodotto
+Decimal dei moltiplicatori (160 casi) e la marginalizzazione
+per enumerazione degli atomi del campione congiunto (100 casi).
+Nel campione PL-10 riletto, SHA già fissato, non sono stati
+identificati archivi meteo con run, coordinate e metadata PIT
+sufficienti. Non sostituirli con valori osservati dopo il kickoff.
+Nessun nuovo fit, pronostico reale, certificazione o attivazione LIVE.
