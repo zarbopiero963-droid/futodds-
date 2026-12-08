@@ -19,5 +19,5 @@ def test_e14_preparation_synthetic_contracts():
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     count = re.search(r"^Ran ([0-9]+) tests? ", proc.stderr, re.MULTILINE)
-    assert count and int(count.group(1)) >= 13, proc.stderr
+    assert count and int(count.group(1)) >= 16, proc.stderr
     assert "skipped" not in proc.stderr, proc.stderr
