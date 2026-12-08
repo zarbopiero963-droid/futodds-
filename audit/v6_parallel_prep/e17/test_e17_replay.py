@@ -4,6 +4,9 @@ import io
 import json
 import os
 from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -131,6 +134,46 @@ class ReplaySnapshotTests(unittest.TestCase):
 
 
 class StdioReplayTests(unittest.TestCase):
+    def test_operator_snapshot_roundtrip_pins_provenance_and_refuses_unproved_time(self):
+        frames = handshake() + request(2, "tools/list") + call(3, query()) + call(
+            4, query(cutoff_utc="2025-01-03T14:59:01Z"))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.json"
+            args = [sys.executable, "-E", "-s", "-B", str(Path(__file__).with_name("e17_replay.py")),
+                    "--snapshot", str(path)]
+
+            def run(pin):
+                return subprocess.run(args + ["--sha256", pin], input=frames,
+                                      capture_output=True, timeout=5)
+
+            doc = records()
+            row = doc["records"][0]
+            row.update(dataset_sha256="c" * 64, model_sha256="d" * 64, engine_version="2.4.6")
+            raw, pin = pinned(doc)
+            path.write_bytes(raw)
+            proc = run(pin)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            init, discovery, hit, miss = [json.loads(line) for line in proc.stdout.splitlines()]
+            self.assertEqual(init["result"]["protocolVersion"], PROTOCOL)
+            self.assertEqual([x["name"] for x in discovery["result"]["tools"]], [TOOL])
+            result = hit["result"]["structuredContent"]
+            self.assertEqual(result["snapshot_sha256"], pin)
+            self.assertIs(result["provider_pit_verified"], False)
+            for key in ("dataset_sha256", "model_sha256", "engine_version", "cutoff_utc"):
+                self.assertEqual(result["record"][key], row[key])
+            self.assertEqual(miss["result"]["structuredContent"]["availability"], "NOT_FOUND")
+
+            path.write_bytes(raw + b"\n")
+            tampered = run(pin)
+            self.assertEqual((tampered.returncode, tampered.stdout), (2, b""))
+            for missing_or_future in (None, "2025-01-03T14:59:01Z"):
+                with self.subTest(latest=missing_or_future):
+                    row["latest_feature_available_utc"] = missing_or_future
+                    invalid, invalid_pin = pinned(doc)
+                    path.write_bytes(invalid)
+                    denied = run(invalid_pin)
+                    self.assertEqual((denied.returncode, denied.stdout), (2, b""))
+
     def test_initialize_discover_and_lookup_roundtrip(self):
         responses = exchange(handshake() + request(2, "tools/list") +
                              call(3, query()) + call(4, query()))
