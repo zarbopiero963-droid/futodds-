@@ -14,7 +14,7 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 116 | Injury Engine | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
 | 128 | Pass Network Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 129 | Expected Threat (xT) | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
-| 130 | Pitch Control Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
+| 130 | Pitch Control Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 131 | Spatial Possession Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 132 | Territory Dominance Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 133 | Danger Zone Occupancy | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
@@ -337,3 +337,44 @@ con coordinate e durata. Nessuna inferenza dai campi aggregati, nessun
 fit su questi dati, nessun pronostico o collaudo temporale PIT. I
 calcoli di partita conclusa possono entrare nel motore PRE-MATCH solo come
 storico con disponibilità attestata prima del nuovo cutoff.
+
+### 130 · Controllo spaziale: margine di arrivo deterministico
+
+La fonte originale recuperata indica il nome, non un algoritmo completo.
+Candidato alternativo ispirato alla fase di intercetto di
+[Spearman (MIT Sloan, 2018), §2.2](https://static.hudl.com/craft/downloads/SSAC2018_Beyond_Expected_Goals.pdf):
+per posizione del giocatore \(r_i\), velocità istantanea \(v_i\), ritardo
+\(\tau\), velocità di corsa condivisa \(u>0\) e bersaglio fermo \(x\), calcola
+\(t_i=\tau+\|x-r_i-\tau v_i\|_2/u\). Output:
+\(\min_{i\in A}t_i-\min_{i\in H}t_i\) in secondi, positivo per vantaggio casa.
+Unità d'ingresso: centimetri, cm/s e millisecondi. Esempio: distanze
+proiettate 9 m casa e 10 m ospite, ritardo 0,5 s e velocità 5 m/s:
+2,3 s contro 2,5 s, margine casa +0,2 s. Non è il modello probabilistico
+di Spearman: non simula traiettoria o controllo della palla, accelerazione,
+incertezza o fasi successive. È distinto dalle quote di possesso 131/133.
+
+Il chiamante deve qualificare completezza delle formazioni, simultaneità,
+coordinate metriche comuni e timestamp. Il modulo esclude disponibilità
+post-cutoff, frame scaduti, coordinate iniziali non ammissibili e ID
+duplicati; non può attestare i timestamp forniti. Nessun fallback a eventi
+Opta: la verifica strutturale FUTODDS del 18/09 non qualifica i frame
+di tracking giocatore/palla richiesti. Non integrare come feature
+PRE-MATCH senza storico temporalmente qualificato e un aggregatore
+separato; nessuna attivazione LIVE.
+
+**Evidenze:** 14 test mirati, inclusi 200 confronti con l'oracolo
+Decimal a 48 cifre che proietta prima ogni posizione e confronta
+distanze quadrate prima della radice, più simmetria, parità e errori
+di provenienza. Replay tecnico indipendente su [Metrica Sports
+Sample Game 1, commit e706dd5](https://github.com/metrica-sports/sample-data/tree/e706dd506b360d69d9d123d5b8026e7294b13996/data/Sample_Game_1):
+145.006 frame allineati; campionamento esplicito ogni 250 frame per
+un smoke test (580 candidati), 317 conformi al riferimento
+distanza minima quadratica esatta (146 casa, 171 ospite);
+238 senza palla qualificabile, 25 senza 11 coordinate valide per lato.
+Parametri del replay: ritardo 0, velocità 5 m/s, coordinate
+arrotondate al centimetro su 105×68 m. Gli istanti di disponibilità
+sono fittizi nel replay, non prova PIT; nessun esito reale di
+intercetto confrontato, nessun addestramento o calibrazione.
+SHA-256 dei file fissati in
+`PYTHONPATH=src python scripts/e07_pitch_control_real_qa.py <cartella-csv>`;
+nessun dato del fornitore ripubblicato.
