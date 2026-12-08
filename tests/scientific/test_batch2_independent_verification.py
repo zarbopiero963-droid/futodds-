@@ -95,16 +95,28 @@ def test_slot_7_zinb_pi_out_of_domain_raises(pi):
 
 @pytest.mark.fast
 def test_slot_9_xg_goal_model_is_independent_poisson():
-    out = count_models.xg_goal_model(1.4, 1.1, max_goals=8)
-    mat, _ = ref.independent_poisson_matrix(1.4, 1.1, 8, renormalize=True)
-    o = ref.one_x_two(mat)
-    # Accept several key conventions
-    if "matrix" in out:
-        assert np.max(np.abs(np.asarray(out["matrix"]) - mat)) < 1e-10
-    for key, want in (("p_home", o["home"]), ("home", o["home"]), ("1x2_home", o["home"])):
-        if key in out:
-            assert abs(float(out[key]) - want) < 1e-10
-            break
+    xg_home, xg_away, max_goals = 3.2, 0.7, 3
+    out = count_models.xg_goal_model(xg_home, xg_away, max_goals=max_goals)
+    goals = np.arange(max_goals + 1)
+    raw_home = poisson.pmf(goals, xg_home)
+    raw_away = poisson.pmf(goals, xg_away)
+    raw_joint = raw_home[:, None] * raw_away[None, :]
+    captured = math.fsum(raw_joint.flat)
+    tail = 1.0 - captured
+    assert 0.1 < tail < 0.9  # A zero or renormalized tail must fail.
+
+    # The per-team vectors are unnormalized PMF slices; only the square
+    # score matrix is conditional on both teams being within the grid.
+    np.testing.assert_allclose(out["home_scored_pmf"], raw_home, rtol=0, atol=TOL)
+    np.testing.assert_allclose(out["away_scored_pmf"], raw_away, rtol=0, atol=TOL)
+    assert np.shape(out["score_matrix"]) == raw_joint.shape
+    np.testing.assert_allclose(out["score_matrix"], raw_joint / captured, rtol=0, atol=TOL)
+    assert float(out["tail_mass"]) == pytest.approx(tail, abs=TOL, rel=0)
+    assert float(out["tail_mass"]) == pytest.approx(
+        poisson.sf(max_goals, xg_home)
+        + poisson.cdf(max_goals, xg_home) * poisson.sf(max_goals, xg_away),
+        abs=TOL, rel=0,
+    )
 
 
 @pytest.mark.fast
