@@ -20,9 +20,9 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 133 | Danger Zone Occupancy | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
 | 134 | Progressive Action Value | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
 | 135 | Weather Impact Engine | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
-| 136 | Wind Adjustment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
-| 137 | Rain Adjustment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
-| 138 | Temperature Adjustment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
+| 136 | Wind Adjustment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
+| 137 | Rain Adjustment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
+| 138 | Temperature Adjustment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 145 | Sentiment Engine | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
 | 146 | VADER Sentiment | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
 | 147 | News Sentiment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
@@ -242,3 +242,47 @@ Controllo strutturale PL-10 autorizzato (SHA-256
 Mancano colonne distinte con coordinate, quote, fusi e tappe del viaggio.
 Nessun join geografico o inferenza di disponibilità storica. Offline:
 25 test nuovi di viaggio più una regressione MLOFI, 72 PASS cumulativi E07.
+
+## 136–138 · Esposizioni meteo candidate a cutoff
+
+MatchPilot #94 fornisce i nomi, non le formule di aggiustamento. I
+seguenti calcoli producono esposizioni meteorologiche separabili, non
+moltiplicatori sui gol. Non duplicano il temperature scaling (temperatura
+statistica) o i motori che accettano shock esogeni già stimati. L'impatto
+combinato (135) e l'ensemble (176) restano distinti.
+
+- **136 Wind Adjustment**: su campo orientato con direzione β verso la
+  porta di riferimento, vento meteorologico di intensità s proveniente
+  da φ. Componenti del vettore verso avanti e destra:
+  `(-s cos(φ−β), -s sin(φ−β))`, m/s. Angoli da nord in senso orario,
+  in gradi in input; inversione dell'asse del campo ribalta entrambi i
+  segni. Per vento da nord di 10 m/s e asse verso nord: `(-10, 0)`.
+  [Convenzione vettoriale ECMWF](https://confluence.ecmwf.int/pages/viewpage.action?pageId=402631619).
+- **137 Rain Adjustment**: profondità cumulata `Σ h_i` in micrometri
+  interi non negativi di acqua per intervalli disgiunti dello stesso
+  run che coprono esattamente la finestra dichiarata attorno al kickoff.
+  I dati cumulati dall'inizio della previsione devono essere convertiti
+  in incrementi dall'adattatore; non accettare finestre mancanti o
+  sovrapposte. Esempio: 500 + 800 µm = 1,3 mm.
+  [Semantica degli accumuli ECMWF](https://confluence.ecmwf.int/pages/viewpage.action?pageId=85416103).
+- **138 Temperature Adjustment**: temperatura prevista a kickoff meno
+  normale climatica locale comparabile, in °C, ad esempio 27−22 = 5 °C.
+  Fonte [linee guida WMO sulle normali](https://www.ncei.noaa.gov/pub/data/normals/WMO/Guidelines%20for%20the%20Calculation%20of%20Climate%20Normals.WMO%20No1203_en.pdf).
+  La selezione della normale per fascia, periodo, altezza ed esposizione
+  è responsabilità del chiamante; nessuna climatologia è stimata qui.
+
+Vincoli temporali: emissione ≤ disponibilità effettiva dichiarata ≤ cutoff
+< kickoff. La previsione puntuale deve riferirsi al kickoff; la normale
+deve riferirsi alla stessa sede ed essere disponibile al cutoff. Il
+contratto non può attestare da solo la provenienza del dato. Per il replay
+occorre un archivio di run realmente pubblicati e relativi timestamp;
+osservazioni, reanalisi o forecast recuperati dopo l'evento non dimostrano
+disponibilità prima del cutoff.
+
+34 nuovi test mirati, 106 PASS cumulativi E07: 160 proiezioni contro basi
+cartesiane separate, integrazione di incrementi al minuto, differenze
+Kelvin equivalenti e rifiuto di run, sedi, orari o intervalli incompatibili.
+Nel PL-10 autorizzato sopra (272.119 righe) nessuna colonna esplicita di
+temperatura, direzione/velocità del vento, precipitazione o umidità.
+Non chiamato alcun provider. Il controllo riguarda quello schema, non
+tutte le fonti possibili; nessun fit, test meteo reale, o PASS PIT/OOS.
