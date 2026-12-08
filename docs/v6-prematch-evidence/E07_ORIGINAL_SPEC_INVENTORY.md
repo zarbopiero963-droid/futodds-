@@ -30,8 +30,8 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 149 | Sentiment Time Decay | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
 | 150 | Team Sentiment Score | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
 | 176 | Weather-Aware Ensemble | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
-| 192 | Correlated Parlay Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
-| 193 | Bet Builder Exploiter | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
+| 192 | Correlated Parlay Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
+| 193 | Bet Builder Exploiter | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 233 | Smart Money Tracker | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
 | 234 | Betfair Volume Spike Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
 | 235 | Order Book Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
@@ -88,7 +88,7 @@ il riferimento è xT e la fattibilità dipende dai dati spaziali: non c'è
 una matrice o convenzione originale da recuperare. Nel codice FUTODDS
 `live_only.indicators.threat_accumulation` aggrega xT già fornito, non lo
 stima. Le citazioni non verificate nei vecchi documenti di ricerca non
-sono fonti di certificazione. Candidato documentato con il [metodo pubblico
+sono fonti di certificazione. Adattamento con perdita di possesso esplicita, non identico alla semplificazione che usa solo le mosse riuscite. Candidato documentato con il [metodo pubblico
 di Karun Singh](https://karun.in/blog/expected-threat.html), non attribuito
 al fornitore e senza pretesa di replicare un modello proprietario.
 
@@ -114,3 +114,40 @@ snapshot/evento e valori casa/trasferta, senza colonne coordinate
 origine/destinazione o identificatore di possesso. Questo campione non
 abilita un fit xT: le altre fonti non sono ancora qualificate.
 Stato catalogo, worker e MASTER invariati.
+
+## 192 e 193 · Dipendenza fra eventi, metodi pubblici candidati
+
+Il [catalogo MatchPilot #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159)
+nomina i due modelli, senza specificare come stimare la legge congiunta
+o verificare i limiti di coerenza; le corrispondenti righe mancano in #1.
+In FUTODDS la Dirichlet 1X2 modella una sola variabile categoriale e 279
+calcola la covarianza dell'incertezza del vettore di probabilità, non la
+distribuzione congiunta di eventi nella stessa partita. Non sono
+implementazioni originali del fornitore.
+
+- **192**: predittiva congiunta di due eventi binari. Distribuzione sulle
+  quattro celle 00/01/10/11 con prior Dirichlet(½,½,½,½). Con N esiti,
+  la probabilità della cella c è (n_c+½)/(N+2). Tutte le celle devono
+  essere ammissibili per costruzione; una cella strutturalmente impossibile
+  richiede un altro modello. Il calcolo non presume indipendenza.
+  [Derivazione Dirichlet–multinomiale (LMU)](https://epub.ub.uni-muenchen.de/14068/).
+- **193**: intervallo matematico stretto della probabilità di tre
+  eventi congiunti, da margini a,b,c e intersezioni ab,ac,bc
+  noti. Minimo max(0,ab+ac−a,ab+bc−b,ac+bc−c), massimo
+  min(ab,ac,bc,1−a−b−c+ab+ac+bc); intervallo vuoto significa
+  input incoerenti. Derivato dalla non negatività delle otto celle e
+  verificato con LP indipendente.
+  [Hailperin, 1965](https://doi.org/10.1080/00029890.1965.11970533).
+  Non è un intervallo di confidenza, non stima margini mancanti.
+
+7 test mirati nuovi, 31 cumulativi per E07: 84 tabelle contro rapporti
+di integrali Dirichlet e 40 tavole contro doppio problema di
+programmazione lineare sulle otto celle. Sul PL-10 con SHA verificato,
+`scripts/e07_event_dependence_real_qa.py` ha controllato 645 partite
+ammissibili di Serie A (A=vittoria casa, B=gol di entrambe, C=ospiti
+segnano esattamente un gol). Verificate normalizzazione e inclusione
+della frequenza tripla empirica nell'intervallo. Digest aggregato
+`733c08b10e8420578af5772863143699c16073edbb3e5fa25561418e954a93d5`.
+È un controllo in-sample su esiti storici, non un pronostico PRE-MATCH,
+un holdout o una certificazione predittiva. Nessuna quota, stake,
+attività finanziaria o variazione a MASTER, worker e LIVE.
