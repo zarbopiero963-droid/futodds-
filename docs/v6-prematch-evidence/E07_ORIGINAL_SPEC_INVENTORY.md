@@ -33,7 +33,7 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 192 | Correlated Parlay Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 193 | Bet Builder Exploiter | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 233 | Smart Money Tracker | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
-| 234 | Betfair Volume Spike Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
+| 234 | Betfair Volume Spike Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 235 | Order Book Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 236 | Depth of Market Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 237 | Order Book Imbalance | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
@@ -525,3 +525,35 @@ Nel campione PL-10 riletto, SHA già fissato, non sono stati
 identificati archivi meteo con run, coordinate e metadata PIT
 sufficienti. Non sostituirli con valori osservati dopo il kickoff.
 Nessun nuovo fit, pronostico reale, certificazione o attivazione LIVE.
+
+
+### 234 · Scostamento empirico del volume abbinato
+
+La denominazione è recuperata dal catalogo, non la formula. Proposta della stessa
+categoria: dato un incremento corrente `x` e `n` finestre di riferimento, calcolare
+esattamente `(n − #{vᵢ < x})/n`, la coda superiore inclusiva della distribuzione
+empirica. Cfr. [R stats: ECDF](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/ecdf.html):
+qui si usa il complemento del limite sinistro della ECDF, quindi i pari contano
+nella coda. Uno zero significa solo che nessun riferimento raggiunge il valore
+corrente; non è un p-value né una stima di probabilità futura. Nessun alert,
+soglia calibrata, inferenza sull'intento o istruzione operativa.
+
+`volume_deviation_qa.py` accetta 5–4096 incrementi interi non negativi, con stessa
+serie (mercato/selezione/venue/unità dichiarati dal chiamante), UTC, durata identica,
+finestre contigue non sovrapposte, complete e già disponibili al cutoff. Il
+riferimento è strettamente precedente alla finestra corrente, scelta per data,
+non per valore; nessun azzeramento di finestre mancanti. Non sommare livelli
+duplicati del book, non usare size esposta, contatori cumulativi o correzioni di
+feed come incrementi. Non duplica AN06 (z-score MAD generico) o 236
+(profondità esposta), e non stima il MLOFI di 237. Esempio: riferimento
+[5,6,8,10,11], volume corrente 9, coda 2/5.
+
+QA: 18 test mirati, con oracolo separato per conteggio su 200 campioni,
+scala, pareggi, baseline esclusiva e rifiuto di tempi, finestre o unità invalidi.
+Confine REAL DATA: ispezionato interamente il prodotto normalizzato odds_levels
+autorizzato del 18 settembre 2025, 1.766.746 righe; `market_total_matched` e
+`runner_total_matched` hanno entrambi 1.766.746 valori non nulli, di tipo double.
+La presenza del contatore replicato nei livelli non attesta incrementi abbinati
+esatti, deduplicazione, reset, completezza temporale o disponibilità as-of.
+Nessuna finestra reale qualificata per questo calcolo; nessun fit, PIT, replay
+predittivo o LIVE. Evidenza soltanto software e compatibilità di schema.
