@@ -24,6 +24,9 @@ from pathlib import Path
 import duckdb
 import pyarrow as pa
 import pyarrow.parquet as pq
+from futodds.parquet_master.read_profile import open_parquet, serial_batches
+from futodds.parquet_master.normalized_checkpoint import NormalizedCheckpoint
+from futodds.parquet_master.normalization_telemetry import Progress, pressure_budget
 
 SCHEMA_VERSION = "dw-2"
 BATCH = 500
@@ -460,6 +463,21 @@ def maybe_audit(src: Path, checkpoints: Path) -> str:
 
 
 def ingest(src: Path, warehouse: Path, checkpoints: Path, force: bool = False) -> dict:
+    warehouse.mkdir(parents=True,exist_ok=True)
+    progress=Progress(warehouse/".normalization-progress.json")
+    try:
+        return _ingest(src,warehouse,checkpoints,force,progress)
+    except (Exception,SystemExit,KeyboardInterrupt) as exc:
+        try:
+            progress.update("ERROR",error=type(exc).__name__)
+        except OSError:
+            pass
+        raise
+    finally:
+        progress.close()
+
+
+def _ingest(src, warehouse, checkpoints, force, progress):
     if not src.is_file():
         raise SystemExit("sorgente assente o non Parquet")
     with src.open("rb") as stream:
@@ -489,26 +507,40 @@ def ingest(src: Path, warehouse: Path, checkpoints: Path, force: bool = False) -
     if partial.exists():
         shutil.rmtree(partial)
     partial.mkdir(parents=True)
-    pf = pq.ParquetFile(src)
+    pf = open_parquet(src)
     meta_rows = pf.metadata.num_rows
     schema = pf.schema_arrow
     fingerprint = hashlib.sha256(
         "|".join(f"{f.name}:{f.type}" for f in schema).encode()
     ).hexdigest()
-    outs = {k: TableOut(partial / f"{k}__{source_name}", SCHEMAS[k]) for k in SCHEMAS if k != "snapshot_duplicates"}
     snap_path = partial / f"match_snapshots__{source_name}"
-    snap_writer = None
-    cell_status = Counter()
-    value_states = Counter()
-    templates = set()
+    snapshot_schema = schema.append(pa.field("source_row_index",pa.int64())).append(pa.field("source_file",pa.string()))
+    schemas = {f"{k}__{source_name}":v for k,v in SCHEMAS.items() if k != "snapshot_duplicates"}
+    schemas[snap_path.name]=snapshot_schema
+    # Bind normalized shard reuse to source content and the exact implementation.
+    module_paths=[Path(__file__),Path(__file__).with_name("read_profile.py"),
+                  Path(__file__).with_name("normalized_checkpoint.py")]
+    identity={"source_sha256":digest,"schema":fingerprint,"rows":meta_rows,"raw_product":snap_path.name,
+              "implementation":{p.name:sha256_file(p) for p in module_paths},
+              "arrow":pa.__version__,"duckdb":duckdb.__version__}
+    if meta_rows <= 0:
+        raise ValueError("Empty normalization source")
+    shard=NormalizedCheckpoint(warehouse/".resume"/source_name,identity,schemas)
+    def open_shard():
+        tables={k:TableOut(shard.current/f"{k}__{source_name}",SCHEMAS[k]) for k in SCHEMAS
+                if k!="snapshot_duplicates"}
+        writer=pq.ParquetWriter(shard.current/snap_path.name,snapshot_schema,compression="zstd")
+        return tables,writer
+    outs,snap_writer=(open_shard() if shard.offset<meta_rows else (None,None))
+    cell_status=Counter(shard.counters.get("cells",{}))
+    value_states=Counter(shard.counters.get("values",{}))
+    templates=set(shard.counters.get("templates",[]))
     names = schema.names
     # The hints preserve compatibility with known Futodds schemas, while the
     # sample-based detector makes schema evolution automatic: any string or
     # binary column containing a JSON object/array is recursively inventoried.
     json_columns = [name for name in names if name in JSON_HINTS]
-    sample_batches = next(pf.iter_batches(batch_size=min(BATCH, 100), columns=names), None)
-    if sample_batches is not None:
-        sample = sample_batches
+    for sample in serial_batches(pf, columns=names, limit=min(BATCH, 100)):
         for name in names:
             if name in json_columns:
                 continue
@@ -525,16 +557,15 @@ def ingest(src: Path, warehouse: Path, checkpoints: Path, force: bool = False) -
                 if isinstance(raw, str) and raw.lstrip()[:1] in ("{", "["):
                     json_columns.append(name)
                     break
-    row_index = 0
+    row_index = shard.offset
+    progress.update("NORMALIZE",last_verified_row=row_index,total_rows=meta_rows)
     id_idx = names.index("id") if "id" in names else None
     ev_idx = names.index("event_id") if "event_id" in names else None
-    for batch in pf.iter_batches(batch_size=BATCH):
+    for batch in serial_batches(pf,start=shard.offset,target_bytes=pressure_budget):
         n = batch.num_rows
         idx = pa.array(range(row_index, row_index + n), type=pa.int64())
         src_col = pa.array([source_name] * n)
         out_batch = batch.append_column("source_row_index", idx).append_column("source_file", src_col)
-        if snap_writer is None:
-            snap_writer = pq.ParquetWriter(snap_path, out_batch.schema, compression="zstd")
         snap_writer.write_batch(out_batch)
         cols = {name: batch.column(name).to_pylist() for name in set(json_columns) | {"id", "event_id"} if name in names}
         for i in range(n):
@@ -687,12 +718,20 @@ def ingest(src: Path, warehouse: Path, checkpoints: Path, force: bool = False) -
                             )
         row_index += n
         del batch, cols
-    if snap_writer is not None:
-        snap_writer.close()
-    for table in outs.values():
-        table.close()
+        if row_index - shard.offset >= 1024 or row_index == meta_rows:
+            snap_writer.close()
+            for table in outs.values():
+                table.close()
+            shard.commit(row_index,{"cells":dict(cell_status),"values":dict(value_states),
+                                     "templates":sorted(templates)})
+            progress.update("NORMALIZE",last_verified_row=row_index,total_rows=meta_rows)
+            if row_index < meta_rows:
+                outs,snap_writer=open_shard()
     if row_index != meta_rows:
         raise SystemExit(f"righe metadata {meta_rows} diverse da scansionate {row_index}")
+    progress.update("ASSEMBLE_VERIFIED_SHARDS",last_verified_row=row_index)
+    assembled=shard.assemble(partial)
+    progress.update("WHOLE_FILE_RECONCILIATION",last_verified_row=row_index)
     con = duck()
     duck_n = con.execute("SELECT count(*) FROM read_parquet(?)", [str(snap_path)]).fetchone()[0]
     if duck_n != meta_rows:
@@ -734,7 +773,7 @@ def ingest(src: Path, warehouse: Path, checkpoints: Path, force: bool = False) -
         """,
         [str(snap_path), str(snap_path)],
     )
-    counts = {name: outs[name].rows for name in outs}
+    counts = {k: assembled[f"{k}__{source_name}"] for k in SCHEMAS if k != "snapshot_duplicates"}
     counts["match_snapshots"] = row_index
     counts["fixtures"] = con.execute("SELECT count(*) FROM read_parquet(?)", [str(fixtures)]).fetchone()[0]
     counts["snapshot_duplicates"] = con.execute("SELECT count(*) FROM read_parquet(?)", [str(dup_path)]).fetchone()[0]
@@ -828,6 +867,7 @@ def ingest(src: Path, warehouse: Path, checkpoints: Path, force: bool = False) -
         "files_verified_local": len(verified),
         "audit_status": audit_status,
     }, indent=2))
+    progress.update("NORMALIZATION_COMPLETE",last_verified_row=row_index)
     return report
 
 

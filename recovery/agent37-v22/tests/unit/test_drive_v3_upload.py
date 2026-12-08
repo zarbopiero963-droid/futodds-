@@ -3,10 +3,11 @@ from hashlib import sha256
 import httpx
 import pytest
 
-from agent37_v2.drive_v3_upload import DriveV3Uploads
+from agent37_v2.drive_v3_upload import DriveV3Uploads, _session
 from agent37_v2.state import Stop, read
 
 SESSION="https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&upload_id=fixture-1"
+SESSION_WITH_ECHO=SESSION+"&supportsAllDrives=true&fields=id&session_crd=synthetic-fixture%3D"
 
 
 class DriveFixture:
@@ -64,8 +65,10 @@ class DriveFixture:
                               transport=httpx.MockTransport(self.request))
 
 
-def test_upload_resumes_one_reserved_id_after_lost_chunk_ack(tmp_path):
+@pytest.mark.parametrize("session", [SESSION, SESSION_WITH_ECHO])
+def test_upload_resumes_one_reserved_id_after_lost_chunk_ack(tmp_path,session):
     fixture=DriveFixture()
+    fixture.session=session
     source=tmp_path/"source"
     source.write_bytes(fixture.payload)
     state=tmp_path/"checkpoint.json"
@@ -75,6 +78,7 @@ def test_upload_resumes_one_reserved_id_after_lost_chunk_ack(tmp_path):
         with pytest.raises(Stop,match="DRIVE_UPLOAD_TIMEOUT"):
             client.upload(source,"output.parquet",expected,state)
         assert read(state)["file_id"]=="fixture-id"
+        assert read(state)["session"]==session
         assert not fixture.complete
     finally:
         client.close()
@@ -134,3 +138,24 @@ def test_native_worker_refuses_production_entrypoint_before_credentials(tmp_path
 
     with pytest.raises(Stop,match="NATIVE_MODE_NOT_AUTHORIZED"):
         command("run",tmp_path,{"transport":"drive-v3"})
+
+
+@pytest.mark.parametrize("url", [
+    SESSION+"&supportsAllDrives=false",
+    SESSION+"&fields=name",
+    SESSION+"&fields=id&fields=id",
+    SESSION+"&session_crd=x&session_crd=y",
+    SESSION+"&session_crd=",
+    SESSION+"&session_crd=x%0Ay",
+    SESSION+"&session_crd=../../invalid",
+    SESSION+"&unknown=fixture",
+    SESSION+"&upload_id=duplicate",
+    SESSION_WITH_ECHO+"&extra=fixture",
+    SESSION_WITH_ECHO.replace("https://", "http://"),
+    SESSION_WITH_ECHO.replace("www.googleapis.com/", "www.googleapis.com@fixture.invalid/"),
+    SESSION_WITH_ECHO.replace("/files?", "/other?"),
+    SESSION_WITH_ECHO+"#fragment",
+])
+def test_upload_session_flags_fail_closed(url):
+    with pytest.raises(Stop,match="DRIVE_UPLOAD_SESSION_UNTRUSTED"):
+        _session(url)

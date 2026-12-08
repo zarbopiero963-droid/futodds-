@@ -33,18 +33,28 @@ def normalize(source, root):
 
 
 def certify(source, root, previous_source=None, previous_norm=None, first=False):
-    from futodds.parquet_master.gates import run_cross_file_gate, run_intra_file_gates, specialized_coverage
+    from futodds.parquet_master import gates as checks, nested_verify, read_profile
+    from . import science_checkpoint
+    from . import state
 
     guard(root)
     norm = root / "warehouse" / "normalized"
     matches = logical(norm, "match_snapshots", source)
-    gates = run_intra_file_gates(source, matches, logical(norm, "nested_fields", source),
-                               logical(norm, "residual_payloads", source))
-    coverage = specialized_coverage(source, norm, source.stem)
+    nested = logical(norm, "nested_fields", source)
+    residual = logical(norm, "residual_payloads", source)
+    products = [item for item in sorted(norm.iterdir()) if item.is_file()]
+    implementation = [Path(module.__file__) for module in
+                      (checks, nested_verify, read_profile, science_checkpoint, state)] + [Path(__file__)]
+    with science_checkpoint.ScienceCheckpoint(root / "science-checkpoint.json", source,
+                                               products, implementation) as checkpoint:
+        gates = checkpoint.stage("INTRA", lambda: checks.run_intra_file_gates(
+            source, matches, nested, residual, checkpoint=checkpoint))
+        coverage = checkpoint.stage("SPECIALIZED", lambda: checks.specialized_coverage(
+            source, norm, source.stem))
     if previous_source is not None:
         previous_source = Path(previous_source)
         require(previous_source.name < source.name, "PREDECESSOR_ORDER")
-        cross = run_cross_file_gate(previous_source, logical(Path(previous_norm), "match_snapshots",
+        cross = checks.run_cross_file_gate(previous_source, logical(Path(previous_norm), "match_snapshots",
                                    previous_source), source, matches)
         if cross["cross_file"]["shared_event_ids"] == 0:
             cross["applicability"] = "NO_SHARED_EVENTS"

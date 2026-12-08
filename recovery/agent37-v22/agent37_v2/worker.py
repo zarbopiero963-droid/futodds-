@@ -31,6 +31,35 @@ def init_dir(path):
     return path
 
 
+def prepare_normalization_workspace(payload, evidence, source_name):
+    """Quarantine derivative output while retaining the durable shard ledger.
+
+    Ingest validates every preserved shard against the source, schema and
+    implementation before reuse. This preparation never interprets a shard as
+    evidence of completed normalization and never moves the ledger in transit.
+    """
+    warehouse = init_dir(payload / "warehouse")
+    resume = warehouse / ".resume"
+    require(not resume.is_symlink(), "SYMLINK_NORMALIZATION_RESUME")
+    if resume.exists():
+        require(resume.is_dir(), "INVALID_NORMALIZATION_RESUME")
+        require(all(p.name == source_name and not p.is_symlink() and p.is_dir()
+                    for p in resume.iterdir()), "INVALID_NORMALIZATION_RESUME")
+    old_products = [item for item in warehouse.iterdir() if item.name != ".resume"]
+    if old_products:
+        quarantine = init_dir(evidence / f"incomplete-warehouse-{time.time_ns()}")
+        for item in old_products:
+            item.rename(quarantine / item.name)
+        sync_dir(quarantine)
+        sync_dir(warehouse)
+        sync_dir(evidence)
+    checkpoints = payload / "local_checkpoints"
+    if checkpoints.is_symlink() or checkpoints.exists():
+        checkpoints.rename(evidence / f"incomplete-local_checkpoints-{time.time_ns()}")
+        sync_dir(payload)
+        sync_dir(evidence)
+
+
 def stable_tree(root):
     for directory, _, filenames in os.walk(root, topdown=False):
         for name in filenames:
@@ -220,6 +249,7 @@ def run_science(action, source, root, extra=None):
     save(config, {"action": action, "source": str(source), "extra": extra or {}})
     result.unlink(missing_ok=True)
     environment = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1",
+                       ARROW_DEFAULT_MEMORY_POOL="system", MALLOC_ARENA_MAX="2",
                        FUTODDS_V2_SPILL=str(root.parent / "duck-spill"),
                        FUTODDS_V2_SCIENCE_PARENT=str(os.getpid()))
     proc = subprocess.Popen([sys.executable, "-m", "agent37_v2.worker", "science", str(root)],
@@ -260,27 +290,125 @@ def science_child(root):
         save(root / "science-output.json", {"__error__": exc.code if isinstance(exc, Stop) else type(exc).__name__})
 
 
-def process(remote, directory, source, segment_bytes, previous=None, first=False, expected_previous=None):
+def segment_target(generation, part):
+    return f"futodds-v2-{generation}-{part['index']:06d}-{part['sha256'][:16]}.bin"
+
+
+def admit_native_day(remote, data, generation):
+    """Count all segments not yet confirmed, plus a reserve for the manifest."""
+    plan = data["plan"]
+    require(type(plan) is list and bool(plan) and
+            all(type(part.get("size")) is int and part["size"] > 0 for part in plan)
+            and sum(part["size"] for part in plan) == data["archive"]["size"],
+            "DRIVE_QUOTA_BAD_PLAN")
+    targets = [segment_target(generation, part) for part in plan]
+    require(len(set(targets)) == len(targets), "DRIVE_QUOTA_BAD_PLAN")
+    remaining = 0
+    for part, name in zip(plan, targets):
+        state = data["objects"].get(name, {})
+        if state.get("drive_id"):
+            intent = {"name": name, "folder": remote.folder,
+                      "size": part["size"], "sha256": part["sha256"]}
+            require(state.get("native_intent") == intent
+                    and remote._confirmed(intent, state["drive_id"]),
+                    "DRIVE_UPLOAD_REUSE_NOT_VERIFIED")
+        else:
+            remaining += part["size"]
+    return remote.require_storage(remaining)
+
+
+def _private_split_dir(path):
+    require(path.is_absolute() and path == path.resolve() and path.is_dir()
+            and not path.is_symlink() and (os.name != "posix" or
+                (path.stat().st_uid == os.geteuid() and path.stat().st_mode & 0o077 == 0)),
+            "WORKER_SPLIT_PRIVATE_ROOT")
+
+
+_REBUILDABLE_KEYS = {"original", "members", "normalization", "gates", "archive", "plan"}
+_REBUILDABLE_PHASES = {
+    "DOWNLOAD_ORIGINAL", "VERIFY_ORIGINAL", "NORMALIZATION", "SCIENTIFIC_GATE_RESULTS",
+    "SCIENTIFIC_GATES_PASS", "COMPRESSION", "SEGMENTATION", "SPLIT_SCRATCH_REBUILD",
+}
+
+
+def _rebuild_before_publication(directory, journal):
+    """Discard only checkpointed local computations, never a remote upload intent."""
+    data=journal.data
+    require(set(data) <= {"identity","events","objects"} | _REBUILDABLE_KEYS
+            and type(data.get("events")) is list
+            and all(type(e) is dict and e.get("phase") in _REBUILDABLE_PHASES
+                    for e in data["events"])
+            and data.get("objects")=={}
+            and not any(directory.glob("native-upload-*.json"))
+            and not os.path.lexists(directory/"receipt.json")
+            and not os.path.lexists(directory.parent/"append-intent.json"),
+            "WORKER_SPLIT_SCRATCH_LOST")
+    for key in _REBUILDABLE_KEYS:
+        data.pop(key,None)
+    journal.record("SPLIT_SCRATCH_REBUILD")
+
+
+def _bind_scratch(directory, work, context, journal, rebuild=None):
+    # Rebuild only when the durable journal proves all recorded work was local.
+    # Never create a replacement generation once publication may have begun.
+    _private_split_dir(directory)
+    _private_split_dir(work.parent)
+    require(not (directory == work or directory in work.parents or work in directory.parents)
+            and directory.stat().st_dev != work.parent.stat().st_dev, "WORKER_SPLIT_LAYOUT")
+    marker = work / "worker-scratch.json"
+    if work.exists() or work.is_symlink():
+        _private_split_dir(work)
+    if journal.get("receipt") is not None and not work.exists():
+        return
+    binding = {"checkpoint_dir": str(directory), "identity": signature(context)}
+    require(not marker.is_symlink(), "WORKER_SPLIT_MARKER")
+    if marker.is_file():
+        require(read(marker) == binding, "WORKER_SPLIT_REBIND")
+        return
+    require(not marker.exists() and (not work.exists() or not any(work.iterdir())),
+            "WORKER_SPLIT_NOT_EMPTY")
+    if journal.get("events") or any(key in journal for key in _REBUILDABLE_KEYS) or journal.get("objects"):
+        require(rebuild is not None, "WORKER_SPLIT_SCRATCH_LOST")
+        rebuild()
+    elif rebuild is not None:
+        # Even a newly created journal must not ignore a surviving upload intent.
+        require(not any(directory.glob("native-upload-*.json"))
+                and not os.path.lexists(directory/"receipt.json")
+                and not os.path.lexists(directory.parent/"append-intent.json"),
+                "WORKER_SPLIT_SCRATCH_LOST")
+    init_dir(work)
+    require(not any(work.iterdir()), "WORKER_SPLIT_NOT_EMPTY")
+    save(marker,binding)
+
+
+def process(remote, directory, source, segment_bytes, previous=None, first=False, expected_previous=None,
+            *, scratch_directory=None, before_remote_publication=lambda:None):
     init_dir(directory)
     context = {"schema": VERSION, "folder": remote.folder, "source": source, "first": first,
                "previous": previous, "expected_previous": expected_previous}
+    work = directory if scratch_directory is None else Path(scratch_directory)
+    if scratch_directory is not None:
+        context["scratch_layout"] = signature({"path":str(work)})
     journal = Journal(directory / "checkpoint.json", context)
     data = journal.data
-    payload = init_dir(directory / "payload")
-    local = payload / source["name"]
-    packed = directory / "production.zip"
-    scratch = directory / "segment.upload"
+    if scratch_directory is not None:
+        rebuild=(lambda: _rebuild_before_publication(directory,journal)) if isinstance(remote,DriveV3Uploads) else None
+        _bind_scratch(directory, work, context, data, rebuild=rebuild)
+    local = work / "payload" / source["name"]
+    packed = work / "production.zip"
+    scratch = work / "segment.upload"
     evidence = init_dir(directory / "evidence")
     receipt = directory / "receipt.json"
     if "receipt" in data:
         require(read(receipt) == data["receipt"], "RECEIPT_CHANGED")
-        cleanup(directory, journal)
+        cleanup(work, journal)
         purge_certified(remote, journal, evidence)
         return data["receipt"]
 
+    payload = init_dir(work / "payload")
     if "original" not in data:
         if not local.exists() or not matches(fingerprint(local), source):
-            guard(directory, source["size"])
+            guard(work, source["size"])
             remote.download(source["drive_id"], local, source["size"])
         journal.record("DOWNLOAD_ORIGINAL")
     require(matches(fingerprint(local), source), "ORIGINAL_SHA256_OR_SIZE")
@@ -289,10 +417,8 @@ def process(remote, directory, source, segment_bytes, previous=None, first=False
         journal.record("VERIFY_ORIGINAL")
 
     if "members" not in data:
-        for name in ("warehouse", "local_checkpoints"):
-            incomplete = payload / name
-            if incomplete.exists():
-                incomplete.rename(evidence / f"incomplete-{name}-{time.time_ns()}")
+        quarantine = evidence if work == directory else init_dir(work / "scratch-evidence")
+        prepare_normalization_workspace(payload, quarantine, source["name"])
         normalize = run_science("normalize", local, payload)
         stable_tree(payload)
         (payload / "science-input.json").unlink(missing_ok=True)
@@ -313,7 +439,7 @@ def process(remote, directory, source, segment_bytes, previous=None, first=False
     if "gates" not in data:
         extra = {"first": first}
         if not first:
-            prior, norm = prior_from_manifest(remote, previous, directory / "predecessor", expected_previous)
+            prior, norm = prior_from_manifest(remote, previous, work / "predecessor", expected_previous)
             extra.update(previous_source=str(prior), previous_norm=str(norm))
         gates = run_science("certify", local, payload, extra)
         save(evidence / "gates.json", gates)
@@ -331,13 +457,20 @@ def process(remote, directory, source, segment_bytes, previous=None, first=False
         journal.record("SEGMENTATION", bytes_per_segment=segment_bytes)
     require(all(part["size"] <= segment_bytes for part in data["plan"]), "RESUME_PLAN_EXCEEDS_NATIVE_PROFILE")
     generation = signature({"identity": context, "archive": data["archive"], "segments": data["plan"]})[:28]
+    before_remote_publication()
+    if isinstance(remote, DriveV3Uploads):
+        admit_native_day(remote, data, generation)
+        if scratch_directory is not None and not any(
+                event.get("phase")=="SPLIT_PUBLISH_BEGIN" for event in data["events"]):
+            journal.record("SPLIT_PUBLISH_BEGIN")
     segments = []
     for part in data["plan"]:
         if stopped:
             raise Stop("STOP_REQUESTED")
-        name = f"futodds-v2-{generation}-{part['index']:06d}-{part['sha256'][:16]}.bin"
+        name = segment_target(generation, part)
         if not data["objects"].get(name, {}).get("drive_id"):
             archive.materialize(packed, part, scratch)
+        before_remote_publication()
         drive_id = publish(remote, journal, scratch, part, name)
         segment={**part,"drive_id":drive_id,"name":name}
         if "box_id" in data["objects"][name]:
@@ -360,6 +493,7 @@ def process(remote, directory, source, segment_bytes, previous=None, first=False
     local_manifest = evidence / "manifest.json"
     save(local_manifest, manifest)
     raw = fingerprint(local_manifest)
+    before_remote_publication()
     manifest_id = publish(remote, journal, local_manifest, raw,
                           f"futodds-v2-{generation}-{raw['sha256'][:16]}.manifest.json")
     manifest_readback = evidence / "manifest.readback.json"
@@ -375,7 +509,7 @@ def process(remote, directory, source, segment_bytes, previous=None, first=False
     save(receipt, final)
     data["receipt"] = final
     journal.record("FINAL_RECEIPT")
-    cleanup(directory, journal)
+    cleanup(work, journal)
     purge_certified(remote, journal, evidence)
     return final
 
@@ -417,7 +551,7 @@ def purge_certified(remote, journal, evidence, staged_manifest_only=False):
 def cleanup(directory, journal):
     if journal.data.get("cleaned"):
         return
-    for name in ("payload", "restore", "predecessor", "duck-spill"):
+    for name in ("payload", "restore", "predecessor", "duck-spill", "scratch-evidence"):
         path = directory / name
         if path.exists():
             shutil.rmtree(path)

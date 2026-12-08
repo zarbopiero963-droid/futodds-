@@ -18,6 +18,16 @@ _FIELDS = "id,name,parents,trashed,size,sha256Checksum,version,mimeType"
 _RANGE = re.compile(r"bytes ([0-9]+)-([0-9]+)/([0-9]+)")
 
 
+def _same_blob_with_nondecreasing_version(before, after):
+    """Drive may advance File.version without changing the downloadable blob."""
+    if type(before) is not dict or set(before) != set(after):
+        return False
+    version = before.get("version")
+    return (type(version) is str and version.isascii() and version.isdecimal()
+            and len(version) <= 32 and int(version) <= int(after["version"])
+            and all(before[key] == value for key, value in after.items() if key != "version"))
+
+
 class DriveV3Reads:
     def __init__(self, token_supplier, *, folders, transport=None):
         require(callable(token_supplier), "DRIVE_TOKEN_SUPPLIER_REQUIRED")
@@ -63,6 +73,22 @@ class DriveV3Reads:
         except ValueError:
             raise Stop("DRIVE_METADATA_SCHEMA") from None
 
+    def require_storage(self, planned_bytes, *, reserve_bytes=16 * 1024**2):
+        """Check account quota, not a reservation or certification of the batch."""
+        require(type(planned_bytes) is int and planned_bytes >= 0
+                and type(reserve_bytes) is int and reserve_bytes > 0,
+                "DRIVE_QUOTA_BAD_PLAN")
+        response = self._get_json("https://www.googleapis.com/drive/v3/about",
+                                  {"fields": "storageQuota(limit,usage)"})
+        quota = response.get("storageQuota")
+        require(type(quota) is dict, "DRIVE_QUOTA_UNKNOWN")
+        limit, usage = quota.get("limit"), quota.get("usage")
+        require(all(type(value) is str and re.fullmatch(r"[0-9]{1,24}", value)
+                    for value in (limit, usage)), "DRIVE_QUOTA_UNKNOWN")
+        free = max(0, int(limit) - int(usage))
+        require(free >= planned_bytes + reserve_bytes, "DRIVE_QUOTA_INSUFFICIENT")
+        return free
+
     def _metadata(self, file_id, *, missing_ok=False):
         file_id=identifier(file_id)
         blob=self._get_json(_API+"/"+file_id,{"fields":_FIELDS,"supportsAllDrives":"true"},missing_ok=missing_ok)
@@ -95,13 +121,18 @@ class DriveV3Reads:
         identity=dst.with_name(dst.name+".partial.identity.json")
         for path in (dst,partial,identity):
             require(not path.is_symlink() and (not path.exists() or path.is_file()),"DRIVE_UNSAFE_DESTINATION")
+        offset=partial.stat().st_size if partial.exists() else 0
+        total=meta["size"]
         if identity.exists():
-            require(read(identity)==meta,"DRIVE_RESUME_VERSION_CHANGED")
+            bound=read(identity)
+            # Never append bytes across version boundaries. A complete staged
+            # blob can be rechecked below without another media request.
+            require(bound==meta or (partial.is_file() and offset==total
+                    and _same_blob_with_nondecreasing_version(bound,meta)),
+                    "DRIVE_RESUME_VERSION_CHANGED")
         else:
             require(not partial.exists(),"DRIVE_UNBOUND_PARTIAL")
             save(identity,meta)
-        offset=partial.stat().st_size if partial.exists() else 0
-        total=meta["size"]
         require(offset<=total,"DRIVE_PARTIAL_EXCEEDS_SIZE")
         if offset<total:
             guard(dst.parent,total-offset)
@@ -130,7 +161,8 @@ class DriveV3Reads:
                 raise Stop("DRIVE_TRANSPORT",True) from None
         require(offset==total,"DRIVE_DOWNLOAD_TRUNCATED")
         require(matches(fingerprint(partial),meta),"DRIVE_DOWNLOAD_SHA256")
-        require(self._metadata(file_id)==meta,"DRIVE_OBJECT_CHANGED_DURING_DOWNLOAD")
+        require(_same_blob_with_nondecreasing_version(meta,self._metadata(file_id)),
+                "DRIVE_OBJECT_CHANGED_DURING_DOWNLOAD")
         os.replace(partial,dst)
         sync_dir(dst.parent)
         identity.unlink()

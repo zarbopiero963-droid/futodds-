@@ -13,7 +13,7 @@ _TOKEN_URI="https://oauth2.googleapis.com/token"
 
 
 class GoogleOAuth:
-    def __init__(self, path, *, transport=None, clock=monotonic):
+    def __init__(self, path, *, transport=None, clock=monotonic, required_scopes=None):
         path=Path(path)
         require(not path.is_symlink() and path.is_file(),"DRIVE_OAUTH_FILE_INVALID")
         mode=path.stat()
@@ -34,6 +34,12 @@ class GoogleOAuth:
         values={k:credentials.get(k) for k in fields}
         require(all(type(v) is str and 0<len(v)<=4096 and v.isascii()
                     and all(32<ord(s)<127 for s in v) for v in values.values()),"DRIVE_OAUTH_GRANT_INCOMPLETE")
+        require(required_scopes is None or
+                (type(required_scopes) in (set, frozenset) and bool(required_scopes)
+                 and all(type(v) is str and v.startswith("https://www.googleapis.com/auth/")
+                         and len(v)<=200 and not any(c.isspace() for c in v)
+                         for v in required_scopes)), "DRIVE_OAUTH_SCOPE_CONFIG")
+        self._required_scopes=None if required_scopes is None else frozenset(required_scopes)
         self._grant={**values,"grant_type":"refresh_token"}
         self._access=None
         self._refresh_at=0
@@ -71,6 +77,13 @@ class GoogleOAuth:
             # secure reprovisioning instead of silently breaking renewal after reboot.
             require("refresh_token" not in payload or payload["refresh_token"]==self._grant["refresh_token"],
                     "DRIVE_OAUTH_REFRESH_GRANT_CHANGED")
+            if self._required_scopes is not None:
+                # The local file is not proof of granted scopes. Fail closed if
+                # Google's actual token response omits scope or broadens it.
+                scopes=payload.get("scope")
+                require(type(scopes) is str and 0<len(scopes)<=8192
+                        and frozenset(scopes.split())==self._required_scopes,
+                        "DRIVE_OAUTH_SCOPES_UNATTESTED")
             self._access=token
             self._refresh_at=now+expires-min(60,expires//2)
             return token
