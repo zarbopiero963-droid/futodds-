@@ -153,18 +153,22 @@ def posterior_predictive_pmf(
     *,
     exposure: float = 1.0,
 ) -> NDArray[np.floating]:
-    """P(Y=k) for one future exposure under the Gamma-Poisson posterior."""
+    """Gamma-Poisson predictive law conditional on the returned range 0..max_k."""
     from futodds.science.distributions import negative_binomial_pmf
 
-    if posterior_shape <= 0 or posterior_rate <= 0 or exposure <= 0:
-        raise ShrinkageError("posterior parameters and exposure must be > 0")
+    if any(not math.isfinite(x) or x <= 0 for x in (posterior_shape, posterior_rate, exposure)):
+        raise ShrinkageError("posterior parameters and exposure must be finite and > 0")
+    if isinstance(max_k, (bool, np.bool_)) or not isinstance(max_k, (int, np.integer)) or max_k < 0:
+        raise ShrinkageError("max_k must be a nonnegative integer")
     mu = (posterior_shape / posterior_rate) * exposure
     # var = mu + mu^2 / shape  => alpha = 1/shape
     alpha = 1.0 / posterior_shape
     ks = np.arange(0, max_k + 1)
     p = negative_binomial_pmf(ks, mu, alpha)
     s = float(p.sum())
-    return p / s if s > 0 else p
+    if not math.isfinite(s) or s <= 0:
+        raise ShrinkageError("selected predictive range has no representable mass")
+    return p / s
 
 
 def hierarchical_team_rates(

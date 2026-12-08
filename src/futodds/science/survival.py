@@ -14,7 +14,6 @@ from numpy.typing import ArrayLike, NDArray
 from futodds.science.batch2_common import (
     ScienceBatch2Error,
     as_float_array,
-    clip_simplex,
 )
 from futodds.science.shrinkage import gamma_poisson_posterior
 
@@ -39,8 +38,8 @@ def dynamic_bayesian_update(
     e = as_float_array(exposures).reshape(-1)
     if y.size != e.size or y.size == 0:
         raise ScienceBatch2Error("goals and exposures must be non-empty and aligned")
-    if np.any(y[np.isfinite(y)] < 0) or np.any(e[np.isfinite(e)] <= 0):
-        raise ScienceBatch2Error("goals must be >= 0 and exposures must be > 0")
+    if np.any(np.isinf(y) | np.isinf(e) | (y < 0) | (e <= 0)):
+        raise ScienceBatch2Error("goals must be finite >= 0 and exposure finite > 0, or missing")
     if not math.isfinite(prior_shape) or prior_shape <= 0 or not math.isfinite(prior_rate) or prior_rate <= 0:
         raise ScienceBatch2Error("Gamma prior shape and rate must be finite and > 0")
     n = y.size
@@ -58,6 +57,8 @@ def dynamic_bayesian_update(
             means[t] = float(post["posterior_mean"])
         else:
             means[t] = a / b
+        if not math.isfinite(float(means[t])) or means[t] <= 0:
+            raise ScienceBatch2Error("posterior mean exceeds representable range")
         shapes[t] = a
         rates[t] = b
     return {"posterior_mean": means, "posterior_shape": shapes, "posterior_rate": rates}
@@ -77,22 +78,35 @@ def market_aware_bayesian_update(
         α = κ / (1 + κ)
         posterior ∝ prior^{1-α} * market^{α}
 
-    κ=0 leaves the prior unchanged; κ→∞ recovers the market; identical
-    prior and market is a fixed point for every κ.
+    κ=0 leaves the normalized prior unchanged. For κ>0, structural
+    zeros are preserved outside the common support; disjoint support
+    is undefined. As κ→∞ the pool approaches market mass conditional
+    on common support. Equal distributions are a fixed point.
 
     Acceptance: output is a simplex; market_strength=0 recovers the prior;
     identical prior and market is a fixed point.
     """
-    p = clip_simplex(prior)
-    m = clip_simplex(market)
-    if p.size != m.size or np.any(np.isnan(p)) or np.any(np.isnan(m)):
-        raise ScienceBatch2Error("prior and market must be finite simplex vectors of equal length")
+    p, m = as_float_array(prior), as_float_array(market)
+    if (p.ndim != 1 or p.shape != m.shape or p.size == 0
+            or not np.all(np.isfinite(p)) or not np.all(np.isfinite(m))
+            or np.any(p < 0) or np.any(m < 0) or p.max() <= 0 or m.max() <= 0):
+        raise ScienceBatch2Error("prior and market must be finite nonnegative mass vectors of equal shape")
     if not math.isfinite(market_strength) or market_strength < 0:
         raise ScienceBatch2Error("market_strength must be finite and >= 0")
-    alpha = market_strength / (1.0 + market_strength)
-    log_post = (1.0 - alpha) * np.log(np.clip(p, 1e-15, 1.0)) + alpha * np.log(np.clip(m, 1e-15, 1.0))
-    post = np.exp(log_post - np.max(log_post))
-    return clip_simplex(post)
+    if market_strength == 0.0:
+        scaled = p / p.max()
+        return scaled / scaled.sum()
+    support = (p > 0) & (m > 0)
+    if not support.any():
+        raise ScienceBatch2Error("prior and market have disjoint support")
+    own_weight = 1.0 / (1.0 + market_strength)
+    market_weight = market_strength / (1.0 + market_strength)
+    # Raw masses and normalized masses give identical log-pool ratios;
+    # retaining raw masses preserves the intersection even near underflow.
+    log_post = own_weight * np.log(p[support]) + market_weight * np.log(m[support])
+    post = np.zeros_like(p)
+    post[support] = np.exp(log_post - np.max(log_post))
+    return post / post.sum()
 
 
 def exponential_hazard_model(
