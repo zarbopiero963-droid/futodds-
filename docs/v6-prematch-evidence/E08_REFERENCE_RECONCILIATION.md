@@ -1,0 +1,25 @@
+# E08 · Riconciliazione delle evidenze matematiche
+
+Baseline versionata: 511 chiavi concordanti tra registro scientifico
+storico e matrice a cinque livelli. I 266 vecchi indicatori VERIFIED_INDEPENDENT
+si dividono in 144 righe con corroborazione concordante e 122 senza quella
+corroborazione nella matrice (sole prove sintetiche censite). Le 201
+SPEC_DOCUMENTED e 44 storicamente UNRESOLVED non fanno parte dei 122.
+La suddivisione storica aggregata 89/33 non è inferita per singolo ID
+dai soli due registri. La verifica corrente non modifica gli stati storici
+né li somma ai nuovi esiti.
+
+Primo lotto: slot **7, 9, 10**, già fra i 122. Riferimenti Decimal, casi
+limite di dispersione e inflazione dello zero, massa e momenti, griglie
+condizionate e code, clean sheet. Registrati nel gate permanente per
+formula, stadi scientifici invariati; esiti da accertare per SHA.
+26 casi matematici locali e un controllo di riconciliazione iniziale.
+[Formule, tolleranze, fonti e limiti](formulas/COUNT_SLOTS_E08_007_009_010.md).
+
+Aperto un difetto dello **slot 8**: con tassi (1000,1000), differenza 0,
+la formula in float restituisce NaN (valore di riscontro circa 0,00892118);
+per (900,100), differenza 800, NaN (riscontro circa 0,01261556).
+Le valutazioni diagnostiche della libreria SciPy non sono ancora
+una certificazione di questa funzione. Richiesti oracolo separato al centro
+e nelle code e correzione numericamente stabile. Nessun PASS esteso allo
+slot 8, nessuna promozione generale o modifica al worker/MASTER.
