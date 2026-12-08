@@ -109,6 +109,13 @@ def market_aware_bayesian_update(
     return post / post.sum()
 
 
+def _times(time):
+    t = as_float_array(time)
+    if np.any((t < 0) | np.isinf(t)):
+        raise ScienceBatch2Error("time must be finite >= 0 or missing")
+    return t
+
+
 def exponential_hazard_model(
     time: ArrayLike,
     rate: float,
@@ -116,15 +123,16 @@ def exponential_hazard_model(
     """Slot 74 — Exponential hazard h(t)=λ, S(t)=e^{-λt}, F(t)=1-S(t), H(t)=λt."""
     if not math.isfinite(rate) or rate < 0:
         raise ScienceBatch2Error("rate must be finite and >= 0")
-    t = as_float_array(time)
-    if np.any(t[np.isfinite(t)] < 0):
-        raise ScienceBatch2Error("time must be >= 0")
-    cum = rate * t
-    surv = np.exp(-cum)
-    cdf = -np.expm1(-cum)
-    haz = np.full(t.shape, rate, dtype=float)
-    haz = np.where(np.isfinite(t), haz, np.nan)
-    pdf = rate * surv
+    t = _times(time)
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        cum = rate * t
+        surv = np.exp(-cum)
+        cdf = -np.expm1(-cum)
+        if rate == 0.0:
+            pdf = np.where(np.isnan(t), np.nan, 0.0)
+        else:
+            pdf = np.where(t == 0.0, rate, np.exp(math.log(rate) - cum))
+    haz = np.where(np.isnan(t), np.nan, rate)
     return {"hazard": haz, "survival": surv, "cdf": cdf, "cumulative_hazard": cum, "pdf": pdf}
 
 
@@ -140,20 +148,28 @@ def weibull_hazard_model(
     """
     if not math.isfinite(shape) or shape <= 0 or not math.isfinite(scale) or scale <= 0:
         raise ScienceBatch2Error("Weibull shape and scale must be finite and > 0")
-    t = as_float_array(time)
-    if np.any(t[np.isfinite(t)] < 0):
-        raise ScienceBatch2Error("time must be >= 0")
-    z = t / scale
-    cum = np.power(z, shape)
-    surv = np.exp(-cum)
-    # h(0) is 0 for k>1, inf for k<1, 1/λ for k=1
-    with np.errstate(divide="ignore", invalid="ignore"):
-        haz = (shape / scale) * np.power(z, shape - 1.0)
-    haz = np.where(t == 0.0, (0.0 if shape > 1.0 else (math.inf if shape < 1.0 else 1.0 / scale)), haz)
-    cdf = -np.expm1(-cum)
-    pdf = haz * surv
-    pdf = np.where(np.isfinite(t), pdf, np.nan)
+    t = _times(time)
+    with np.errstate(over="ignore", under="ignore", divide="ignore", invalid="ignore"):
+        ratio = t / scale
+        log_ratio = np.where((ratio > 0) & np.isfinite(ratio), np.log(ratio),
+                             np.log(t) - math.log(scale))
+        cum = np.exp(shape * log_ratio)
+        surv = np.exp(-cum)
+        cdf = -np.expm1(-cum)
+        log_haz = math.log(shape) - math.log(scale) + (shape - 1.0) * log_ratio
+        haz = np.exp(log_haz)
+        pdf = np.where(np.isposinf(cum), 0.0, np.exp(log_haz - cum))
+    at_zero = (0.0 if shape > 1.0 else (math.inf if shape < 1.0 else 1.0 / scale))
+    haz = np.where(t == 0.0, at_zero, haz)
+    pdf = np.where(t == 0.0, at_zero, pdf)
     return {"hazard": haz, "survival": surv, "cdf": cdf, "cumulative_hazard": cum, "pdf": pdf}
+
+
+def _exp_or_inf(x: float) -> float:
+    try:
+        return math.exp(x)
+    except OverflowError:
+        return math.inf
 
 
 def survival_analysis(
@@ -184,10 +200,14 @@ def survival_analysis(
         if shape is None or scale is None:
             raise ScienceBatch2Error("shape and scale are required for the Weibull family")
         curves = weibull_hazard_model(t, shape=shape, scale=scale)
-        median = scale * (math.log(2.0) ** (1.0 / shape))
-        # E[T] = λ Γ(1+1/k)
-        from math import gamma
-        mean = scale * gamma(1.0 + 1.0 / shape)
+        log_scale = math.log(scale)
+        inverse = 1.0 / shape
+        median = _exp_or_inf(log_scale + math.log(math.log(2.0)) * inverse)
+        # E[T] = λ Γ(1+1/k); evaluate the scale in log space before exp.
+        try:
+            mean = _exp_or_inf(log_scale + math.lgamma(1.0 + inverse))
+        except OverflowError:
+            mean = math.inf
     else:
         raise ScienceBatch2Error("family must be 'exponential' or 'weibull'")
     return {
@@ -208,25 +228,28 @@ def competing_risks_cif(
     CIF_j(t) = (λ_j/λ) (1-e^{-λ t}) for λ>0, else 0.
     CIF sums to the event CDF; P(no event)=e^{-λ t}.
     """
-    t = as_float_array(time)
+    t = _times(time)
     lam = as_float_array(rates).reshape(-1)
     if lam.size < 1:
         raise ScienceBatch2Error("need at least one cause-specific rate")
     if np.any(~np.isfinite(lam)) or np.any(lam < 0):
         raise ScienceBatch2Error("cause-specific rates must be finite and >= 0")
-    if np.any(t[np.isfinite(t)] < 0):
-        raise ScienceBatch2Error("time must be >= 0")
-    total = float(lam.sum())
-    exposure = total * t
-    event_cdf = -np.expm1(-exposure)
-    surv = np.exp(-exposure)
-    if total == 0.0:
-        cifs = np.zeros((lam.size, t.size if t.ndim else 1), dtype=float)
-        if t.ndim == 0:
-            cifs = cifs.reshape(lam.size)
-        else:
-            cifs = np.zeros((lam.size,) + t.shape, dtype=float)
-        return {"cif": cifs, "event_cdf": event_cdf, "survival": surv, "rates": lam}
-    shares = lam / total
+    scale = float(lam.max())
+    if scale == 0:
+        one = np.where(np.isnan(t), np.nan, 1.0)
+        zero = np.where(np.isnan(t), np.nan, 0.0)
+        return {"cif": np.broadcast_to(zero, (lam.size,) + t.shape).copy(),
+                "event_cdf": zero, "survival": one, "rates": lam}
+    scaled = lam / scale
+    total_scaled = math.fsum(scaled)
+    # Represent total*t without requiring the unscaled sum to fit at t=0
+    # or at subnormal times.
+    tm, te = np.frexp(t)
+    sm, se = math.frexp(scale)
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        exposure = np.ldexp((tm * sm) * total_scaled, te + se)
+        event_cdf = -np.expm1(-exposure)
+        surv = np.exp(-exposure)
+    shares = scaled / total_scaled
     cif = shares[(...,) + (None,) * t.ndim] * event_cdf
     return {"cif": cif, "event_cdf": event_cdf, "survival": surv, "rates": lam}
