@@ -34,9 +34,9 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 193 | Bet Builder Exploiter | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 233 | Smart Money Tracker | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
 | 234 | Betfair Volume Spike Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
-| 235 | Order Book Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
-| 236 | Depth of Market Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
-| 237 | Order Book Imbalance | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
+| 235 | Order Book Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
+| 236 | Depth of Market Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
+| 237 | Order Book Imbalance | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 238 | Spoofing Detection | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
 | 239 | Liquidity Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
 | 240 | Price Impact Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
@@ -151,3 +151,41 @@ della frequenza tripla empirica nell'intervallo. Digest aggregato
 È un controllo in-sample su esiti storici, non un pronostico PRE-MATCH,
 un holdout o una certificazione predittiva. Nessuna quota, stake,
 attività finanziaria o variazione a MASTER, worker e LIVE.
+
+## 235–237 · Geometria, profondità e flusso del book, candidati offline
+
+La [fonte originale MatchPilot #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159)
+nomina i tre slot e pone vincoli al feed; FUTODDS #1 non specifica questi
+ID. Le convenzioni seguenti sono metodi pubblici candidati, non formule
+proprietarie recuperate.
+
+- **235**: midpoint (best_bid + best_ask)/2 e spread best_ask − best_bid
+  in tick, su snapshot bilaterale ordinato, senza riparare book incrociati,
+  vuoti o con livelli duplicati. È una geometria del book, non un prezzo
+  di esecuzione. Fonte: [Gould et al., Limit order books](https://doi.org/10.1080/14697688.2013.803148).
+- **236**: vettore delle somme cumulative delle quantità esposte, per lato
+  e rango dalla migliore quota. Nessuna deduzione di liquidità nascosta
+  o di livelli non osservati. Stesso riferimento.
+- **237**: vettore multi-livello delle variazioni firmate in due snapshot
+  consecutivi dello stesso book. Con prezzi uguali si prende la variazione
+  della quantità; sui bid si aggiunge la nuova coda se il prezzo migliora
+  o si sottrae la coda precedente se peggiora; per gli ask si inverte
+  la direzione del confronto e poi si sottrae il contributo ask.
+  Serve una sequenza integra qualificata dal chiamante.
+  Fonte [Xu, Gould e Howison](https://arxiv.org/abs/1907.06230).
+  È un candidato della stessa famiglia, non il duplicato di I94: I94
+  misura asimmetria statica, non flusso tra osservazioni consecutive.
+
+15 nuovi test mirati, 46 totali E07. Oracoli: ricostruzione esatta delle
+due quotazioni estreme da centro/spread, differenze finite delle somme
+cumulative (90 libri), tavola manuale con tutti i nove incroci dei segni
+di variazione al doppio rango. Rifiuto di buchi, livelli mancanti e
+mercati misti.
+
+Lettura strutturale integrale del prodotto storico locale autorizzato
+`odds_levels` del 18/09/2025: 1.766.746 righe, 1.005.808 BACK,
+730.393 LAY, 30.545 lato/prezzo/size/rango nulli. Nessuna colonna
+sequence/event_sequence/exchange_seq. Non è stato applicato l'adattatore
+a questi dati: resta da qualificare la semantica delle due parti,
+l'unità delle quantità e la sequenza di eventi. Nessuna imputazione,
+liquidità certificata, predizione, esecuzione o attivazione LIVE.
