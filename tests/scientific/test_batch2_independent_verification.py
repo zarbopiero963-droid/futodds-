@@ -223,16 +223,19 @@ def test_slots_188_189_190_191_copulas():
     assert abs(float(copulas.gaussian_copula_cdf(u, v, rho)) - float(bref.gaussian_copula_cdf(u, v, rho))) < 1e-8
     assert abs(float(copulas.clayton_copula_cdf(u, v, th_c)) - float(bref.clayton_copula_cdf(u, v, th_c))) < 1e-12
     assert abs(float(copulas.gumbel_copula_cdf(u, v, th_g)) - float(bref.gumbel_copula_cdf(u, v, th_g))) < 1e-12
-    for fam, par in (("gaussian", 0.4), ("clayton", 1.5), ("gumbel", 2.0)):
-        sut = copulas.tail_dependence_coefficients(fam, par)
-        indep = bref.tail_dependence(fam, par)
-        # key flexibility
-        for src, dst in (("lambda_lower", "lambda_lower"), ("lower", "lambda_lower"), ("lambda_L", "lambda_lower")):
-            if src in sut:
-                assert abs(float(sut[src]) - indep[dst]) < 1e-12
-        for src, dst in (("lambda_upper", "lambda_upper"), ("upper", "lambda_upper"), ("lambda_U", "lambda_upper")):
-            if src in sut:
-                assert abs(float(sut[src]) - indep[dst]) < 1e-12
+    # Exact special cases: Clayton theta=1 has lower tail 1/2,
+    # and Gumbel theta=2 has upper tail 2-sqrt(2). Neither case
+    # should silently accept a missing or misnamed tail output.
+    for family, parameter, lower, upper in (
+        ("gaussian", 0.4, 0.0, 0.0),
+        ("clayton", 1.0, 0.5, 0.0),
+        ("gumbel", 2.0, 0.0, 2.0 - math.sqrt(2.0)),
+    ):
+        result = copulas.tail_dependence_coefficients(family, parameter)
+        assert result["family"] == family
+        assert result["parameter"] == parameter
+        assert result["lambda_lower"] == pytest.approx(lower, abs=TOL, rel=0)
+        assert result["lambda_upper"] == pytest.approx(upper, abs=TOL, rel=0)
 
 
 @pytest.mark.fast
