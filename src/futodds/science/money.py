@@ -135,6 +135,46 @@ def portfolio_variance(weights: ArrayLike, covariance: ArrayLike) -> float:
     return var
 
 
+def _optimizer_covariance(covariance: ArrayLike, n: int | None = None):
+    sigma = as_float_array(covariance)
+    if (sigma.ndim != 2 or sigma.shape[0] != sigma.shape[1] or sigma.shape[0] < 2
+            or (n is not None and sigma.shape != (n, n))):
+        raise ScienceBatch2Error("need a matching covariance with at least two assets")
+    if not np.all(np.isfinite(sigma)):
+        raise ScienceBatch2Error("covariance must be finite")
+    scale = float(np.max(np.abs(sigma)))
+    if scale == 0:
+        raise ScienceBatch2Error("covariance must be positive definite")
+    normalized = sigma / scale
+    if np.max(np.abs(normalized - normalized.T)) > 1e-12:
+        raise ScienceBatch2Error("covariance must be symmetric")
+    normalized = (normalized + normalized.T) * 0.5
+    try:
+        np.linalg.cholesky(normalized)
+        if np.linalg.cond(normalized) > 1e12:
+            raise ScienceBatch2Error("covariance is too ill-conditioned")
+    except np.linalg.LinAlgError as exc:
+        raise ScienceBatch2Error("covariance must be positive definite") from exc
+    return normalized, scale
+
+
+def _positive_weight_projection(w, allow_short, method):
+    if not np.all(np.isfinite(w)) or abs(float(w.sum()) - 1.0) > 2e-10:
+        raise ScienceBatch2Error("unit-sum optimizer constraint not met")
+    if not allow_short and np.any(w < 0):
+        w = np.maximum(0.0, w)
+        w = w / w.sum()
+        method = "long_only_projection_heuristic"
+    return w, method
+
+
+def _optimizer_variance(w, normalized, scale):
+    var = float(w @ normalized @ w) * scale
+    if not math.isfinite(var) or var < 0:
+        raise ScienceBatch2Error("optimized variance is nonfinite or negative")
+    return var
+
+
 def markowitz_portfolio(
     expected_returns: ArrayLike,
     covariance: ArrayLike,
@@ -142,69 +182,71 @@ def markowitz_portfolio(
     target_return: float,
     allow_short: bool = True,
 ) -> dict[str, object]:
-    """Slot 255 — Markowitz mean-variance: min w'Σw s.t. w·μ = r, 1'w = 1.
+    """Slot 255 — min w'Σw subject to w·μ=r and 1'w=1, on a qualified SPD domain.
 
-    Closed form via two-constraint Lagrange (shorts allowed). If
-    ``allow_short`` is False, a projected long-only fallback is used:
-    clip negative weights to 0 and renormalise, which is a documented
-    heuristic (not a QP solver) and is flagged as such.
+    When shorts are forbidden, clipping is a documented heuristic and may
+    not preserve the requested return; report the actual constraint residual.
     """
     mu = as_float_array(expected_returns).reshape(-1)
-    sigma = as_float_array(covariance)
-    n = mu.size
-    if sigma.shape != (n, n) or n < 2:
-        raise ScienceBatch2Error("need at least two assets and a matching covariance")
-    if not math.isfinite(target_return):
-        raise ScienceBatch2Error("target_return must be finite")
-    ones = np.ones(n)
+    if not np.all(np.isfinite(mu)) or not math.isfinite(target_return):
+        raise ScienceBatch2Error("returns and target must be finite")
+    cov, cov_scale = _optimizer_covariance(covariance, mu.size)
+    ret_scale = float(np.max(np.abs(mu)))
+    if ret_scale == 0:
+        raise ScienceBatch2Error("target constraints are not independent")
+    row = mu / ret_scale
+    target = target_return / ret_scale
+    center = float(row.mean())
+    dev = float(np.max(np.abs(row - center)))
+    if dev == 0 or not math.isfinite(target):
+        raise ScienceBatch2Error("target constraints are not independent or representable")
+    a = np.column_stack((np.ones(mu.size), (row - center) / dev))
+    goal = np.asarray([1.0, (target - center) / dev])
+    if not np.all(np.isfinite(goal)):
+        raise ScienceBatch2Error("target constraints are not representable")
     try:
-        inv = np.linalg.inv(sigma)
+        solved = np.linalg.solve(cov, a)
+        gram = a.T @ solved
+        if not np.all(np.isfinite(gram)) or np.linalg.cond(gram) > 1e12:
+            raise ScienceBatch2Error("target constraints are too ill-conditioned")
+        w = solved @ np.linalg.solve(gram, goal)
     except np.linalg.LinAlgError as exc:
-        raise ScienceBatch2Error("covariance must be invertible") from exc
-    a = float(ones @ inv @ ones)
-    b = float(ones @ inv @ mu)
-    c = float(mu @ inv @ mu)
-    det = a * c - b * b
-    if abs(det) < 1e-15:
-        raise ScienceBatch2Error("Markowitz system is singular for this target")
-    # w = Σ^{-1} [λ 1 + γ μ], with λ, γ from the two constraints.
-    gamma = (a * target_return - b) / det
-    lam = (c - b * target_return) / det
-    w = inv @ (lam * ones + gamma * mu)
-    method = "closed_form_shorts_allowed"
-    if not allow_short and np.any(w < -1e-12):
-        w = np.clip(w, 0.0, None)
-        if float(w.sum()) <= 0:
-            raise ScienceBatch2Error("long-only projection produced a zero portfolio")
-        w = w / w.sum()
-        method = "long_only_projection_heuristic"
+        raise ScienceBatch2Error("target constraints are singular") from exc
+    constraint = a[:, 1]
+    tol = 2e-10 * max(1.0, abs(float(goal[1])))
+    if not np.all(np.isfinite(w)) or abs(float(w @ constraint) - goal[1]) > tol:
+        raise ScienceBatch2Error("target optimizer constraint not met")
+    w, method = _positive_weight_projection(w, allow_short, "closed_form_shorts_allowed")
+    actual_scaled = float(w @ row)
+    actual = actual_scaled * ret_scale
+    residual = actual - target_return
+    target_feasible = allow_short or float(mu.min()) <= target_return <= float(mu.max())
+    target_satisfied = target_feasible and abs(float(w @ constraint) - goal[1]) <= tol
+    if not math.isfinite(actual) or not math.isfinite(residual):
+        raise ScienceBatch2Error("achieved return or residual is nonfinite")
     return {
         "weights": w,
-        "expected_return": expected_portfolio_return(w, mu),
-        "variance": portfolio_variance(w, sigma),
+        "expected_return": actual,
+        "variance": _optimizer_variance(w, cov, cov_scale),
         "method": method,
         "target_return": float(target_return),
+        "target_residual": residual,
+        "target_satisfied": bool(target_satisfied),
     }
 
 
 def minimum_variance_portfolio(covariance: ArrayLike, *, allow_short: bool = True) -> dict[str, object]:
-    """Slot 256 — Global minimum-variance portfolio: w ∝ Σ^{-1} 1, then 1'w=1."""
-    sigma = as_float_array(covariance)
-    if sigma.ndim != 2 or sigma.shape[0] != sigma.shape[1] or sigma.shape[0] < 2:
-        raise ScienceBatch2Error("covariance must be a square matrix of size >= 2")
-    ones = np.ones(sigma.shape[0])
+    """Slot 256 — Global minimum variance with unit-sum on qualified SPD input."""
+    cov, scale = _optimizer_covariance(covariance)
     try:
-        inv = np.linalg.inv(sigma)
+        raw = np.linalg.solve(cov, np.ones(cov.shape[0]))
     except np.linalg.LinAlgError as exc:
-        raise ScienceBatch2Error("covariance must be invertible") from exc
-    raw = inv @ ones
-    w = raw / raw.sum()
-    method = "closed_form"
-    if not allow_short and np.any(w < -1e-12):
-        w = np.clip(w, 0.0, None)
-        w = w / w.sum()
-        method = "long_only_projection_heuristic"
-    return {"weights": w, "variance": portfolio_variance(w, sigma), "method": method}
+        raise ScienceBatch2Error("covariance solve failed") from exc
+    norm = float(raw.sum())
+    if not math.isfinite(norm) or norm <= 0:
+        raise ScienceBatch2Error("optimizer normalization is invalid")
+    w, method = _positive_weight_projection(raw / norm, allow_short, "closed_form")
+    return {"weights": w, "variance": _optimizer_variance(w, cov, scale), "method": method}
 
 
 def efficient_frontier(

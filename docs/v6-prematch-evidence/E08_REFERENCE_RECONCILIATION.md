@@ -42,3 +42,8 @@ Slot **251–254**: identità teoriche di allocazione con verifica razionale
 del segno vicino all’equilibrio, crescita logaritmica confrontata in Decimal,
 limiti e proiezioni. [Formule, oracoli e limiti](formulas/ALLOCATION_IDENTITIES_E08_251_254.md).
 Implementazione offline, nessun accesso a quote, account o ordini.
+
+Slot **255–256**: minimi SPD risolti con sistemi lineari e oracoli
+scalari indipendenti. La proiezione long-only resta euristica e
+riporta il residuo centrato/delinea un obiettivo fuori dominio.
+[Formule e limiti](formulas/MEAN_VARIANCE_E08_255_256.md).
