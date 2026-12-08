@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 MUTANTS = (
     ("SP03", "src/futodds/science/stat_physics.py",
-     '    a0 = require_positive("a0", a0)\n',
+     '    a0 = require_positive("a0", _sp_real(a0,"a0").item())\n',
      "tests/scientific/test_batch3b_independent_verification.py::"
      "test_sp03_rejects_invalid_gamma_priors_and_checks_constant_hazard"),
     ("180", "src/futodds/science/model_selection.py",
