@@ -15,4 +15,12 @@ jobs:
         with:
           persist-credentials: false
       - run: git rev-parse HEAD
-      - run: python3 -B -m unittest discover -s audit/v6_parallel_prep/e10 -p 'test_*.py'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - run: |
+          grep -Fx 'numpy==2.3.5' requirements.lock
+          grep -Fx 'scipy==1.16.3' requirements.lock
+          python -m pip install --only-binary=:all: --no-deps numpy==2.3.5 scipy==1.16.3
+          python -m pip check
+      - run: PYTHONPATH=src python3 -B -m unittest discover -s audit/v6_parallel_prep/e10 -p 'test_*.py'
