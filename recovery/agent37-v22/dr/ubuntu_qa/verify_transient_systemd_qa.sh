@@ -173,9 +173,29 @@ phase=RETRY
 retry_unit="$base-retry.service"
 start_fixture "$retry_unit" "$scratch/retry" .6 75
 phase=WAIT_RETRY_START_LIMIT
+rate_limit_proven() {
+    local result
+    result="$(system_property "$retry_unit" Result)" || return 1
+    if [[ "$result" == start-limit-hit ]]; then
+        return 0
+    fi
+    # Some managers leave Result=exit-code from the third failed execution.
+    # Require the unique transient unit's manager event, never generic exit-code.
+    [[ "$result" == exit-code ]] || return 1
+    sudo -n env LC_ALL=C journalctl --system --boot --no-pager --quiet \
+        --output=cat --lines=20 --unit="$retry_unit" _PID=1 2>/dev/null |
+        grep -Fx -- "$retry_unit: Start request repeated too quickly." >/dev/null
+}
+retry_quiescent() {
+    [[ "$(system_property "$retry_unit" ActiveState)" == failed ]] &&
+    [[ "$(system_property "$retry_unit" SubState)" == failed ]] &&
+    [[ "$(system_property "$retry_unit" MainPID)" == 0 ]] &&
+    [[ "$(system_property "$retry_unit" ExecMainStatus)" == 75 ]] &&
+    [[ "$(wc -l < "$scratch/retry/attempts")" -eq 3 ]]
+}
 limit_hit=0
 for ((n=0; n<160; n++)); do
-    if [[ "$(system_property "$retry_unit" Result)" == start-limit-hit ]]; then
+    if rate_limit_proven && retry_quiescent; then
         limit_hit=1
         break
     fi
@@ -183,8 +203,12 @@ for ((n=0; n<160; n++)); do
 done
 phase=ASSERT_RETRY_BUDGET
 [[ "$limit_hit" -eq 1 ]]
-[[ "$(wc -l < "$scratch/retry/attempts")" -eq 3 ]]
-[[ "$(system_property "$retry_unit" ActiveState)" == failed ]]
+# Observe no fourth ExecStart and no pending/running process across five
+# configured 200 ms restart delays, as well as at the original event.
+for ((n=0; n<5; n++)); do
+    sleep .2
+    retry_quiescent
+done
 wait_health "$scratch/retry" FIXTURE_TRANSIENT
 
 phase=PERMANENT
