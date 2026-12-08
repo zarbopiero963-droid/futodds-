@@ -23,3 +23,7 @@ Le valutazioni diagnostiche della libreria SciPy non sono ancora
 una certificazione di questa funzione. Richiesti oracolo separato al centro
 e nelle code e correzione numericamente stabile. Nessun PASS esteso allo
 slot 8, nessuna promozione generale o modifica al worker/MASTER.
+
+## Correzione del primo difetto
+
+Il ramo Skellam positivo usa la libreria stabile già bloccata dal lock. Correzione e [riferimento ad alta precisione](formulas/SKELLAM_E08_008.md) candidati; nessuna promozione prima di revisione indipendente e CI exact.

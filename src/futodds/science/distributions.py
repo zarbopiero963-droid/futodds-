@@ -406,9 +406,10 @@ def score_matrix_from_lambdas(
 def skellam_pmf(k: ArrayLike, mu1: ArrayLike, mu2: ArrayLike) -> NDArray[np.floating]:
     """P(K=k) for K = X-Y, X~Poisson(μ1), Y~Poisson(μ2), independent.
 
-    Uses I_|k|(2√(μ1 μ2)) * exp(-(μ1+μ2)) * (μ1/μ2)^{k/2}.
+    The positive-rate branch uses the SciPy implementation, avoiding
+    intermediate overflow from direct unscaled Bessel multiplication.
     """
-    from scipy.special import iv
+    from scipy.stats import skellam
 
     k_arr = np.asarray(k)
     mu1_arr = _as_float_array(mu1)
@@ -420,11 +421,11 @@ def skellam_pmf(k: ArrayLike, mu1: ArrayLike, mu2: ArrayLike) -> NDArray[np.floa
     valid = np.isfinite(m1_b) & np.isfinite(m2_b)
     # k must be integer-valued
     k_flat = np.asarray(k_b, dtype=float)
-    intish = np.isfinite(k_flat) & np.isclose(k_flat, np.round(k_flat), atol=1e-12)
+    intish = np.isfinite(k_flat) & (k_flat == np.rint(k_flat))
     valid = valid & intish
     if not np.any(valid):
         return out
-    kk = np.round(k_flat[valid]).astype(int)
+    kk = k_flat[valid]
     a = m1_b[valid]
     b = m2_b[valid]
     part = np.zeros(kk.shape, dtype=float)
@@ -455,10 +456,9 @@ def skellam_pmf(k: ArrayLike, mu1: ArrayLike, mu2: ArrayLike) -> NDArray[np.floa
             term[mask_b0] = out_b
         if np.any(mask_nz):
             aa2, bb2, kv2 = aa[mask_nz], bb[mask_nz], kv[mask_nz]
-            arg = 2.0 * np.sqrt(aa2 * bb2)
-            bess = iv(np.abs(kv2).astype(float), arg)
-            ratio = np.exp(0.5 * kv2 * (np.log(aa2) - np.log(bb2)))
-            term[mask_nz] = bess * np.exp(-(aa2 + bb2)) * ratio
+            term[mask_nz] = skellam.pmf(kv2, aa2, bb2)
+            if np.any(~np.isfinite(term[mask_nz])):
+                raise DistributionError("Skellam PMF did not converge for finite positive rates")
         part[rest] = term
     out[valid] = part
     return out
