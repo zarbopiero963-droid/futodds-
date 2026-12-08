@@ -21,26 +21,42 @@ from futodds.science.b3_common import ScienceBatch3Error, as_matrix, as_vector, 
 def hurst_rescaled_range(x: ArrayLike, *, min_window: int = 8) -> dict[str, Any]:
     """Hurst exponent by rescaled-range analysis (Hurst 1951): slope of
     log E[R/S](n) on log n over dyadic window sizes."""
-    v = as_vector(x)
-    if v.size < 4 * min_window:
-        raise ScienceBatch3Error("series too short")
+    raw = _sp_real(x, "signal")
+    if raw.ndim != 1 or not 1 <= raw.size <= 131_072:
+        raise ScienceBatch3Error("need a bounded one-dimensional signal")
+    v = as_vector(raw)
+    size = _sp_real(min_window,"min_window").item()
+    if not 2 <= size <= v.size//4:
+        raise ScienceBatch3Error("min_window outside supported range")
+    n = require_int("min_window",size,2)
     ns, rs = [], []
-    n = min_window
     while n <= v.size // 2:
-        vals = []
-        for s in range(0, v.size - n + 1, n):
-            seg = v[s : s + n]
-            z = np.cumsum(seg - seg.mean())
-            sd = seg.std()
-            if sd > 0:
-                vals.append((z.max() - z.min()) / sd)
-        if vals:
-            ns.append(n); rs.append(np.mean(vals))
+        blocks = v[:v.size//n*n].reshape(-1,n)
+        spread = np.any(blocks != blocks[:,:1],axis=1)
+        blocks = blocks[spread]
+        if blocks.size:
+            with np.errstate(over="ignore"):
+                shifted = blocks - blocks[:,:1]
+            wide = ~np.isfinite(shifted).all(axis=1)
+            if np.any(wide):
+                shifted[wide] = blocks[wide] / np.max(np.abs(blocks[wide]),axis=1,keepdims=True)
+            scaled = shifted / np.max(np.abs(shifted),axis=1,keepdims=True)
+            deviations = scaled-scaled.mean(axis=1,keepdims=True)
+            profile = np.cumsum(deviations,axis=1)
+            rms = np.sqrt(np.mean(deviations*deviations,axis=1))
+            ratio = np.ptp(profile,axis=1)/rms
+            average = float(ratio.mean())
+            if not math.isfinite(average) or average<=0:
+                raise ScienceBatch3Error("R/S spread outside numerical domain")
+            ns.append(n)
+            rs.append(average)
         n *= 2
     if len(ns) < 2:
         raise ScienceBatch3Error("R/S undefined: fewer than 2 window sizes with non-zero spread")
-    slope, intercept = np.polyfit(np.log(ns), np.log(rs), 1)
-    return {"hurst": float(slope), "window_sizes": np.array(ns), "rs": np.array(rs)}
+    slope = float(np.polyfit(np.log(ns), np.log(rs), 1)[0])
+    if not math.isfinite(slope):
+        raise ScienceBatch3Error("R/S slope outside numerical domain")
+    return {"hurst": slope, "window_sizes": np.asarray(ns), "rs": np.asarray(rs)}
 
 
 # --------------------------------------------------------------------------- SP02
@@ -78,32 +94,57 @@ def bocpd_poisson(counts: ArrayLike, *, hazard: float = 1 / 50, a0: float = 1.0,
     With constant hazard, the run-length-zero entry equals the hazard after
     normalization; use the full posterior or MAP for a data-dependent signal.
     """
-    x = as_vector(counts)
-    if np.any(x < 0) or np.any(x != np.round(x)):
-        raise ScienceBatch3Error("counts must be non-negative integers")
-    if not (0 < hazard < 1):
+    raw = _sp_real(counts,"counts")
+    if raw.ndim != 1 or not 1 <= raw.size <= 2048 or raw.dtype.kind not in "iufO":
+        raise ScienceBatch3Error("need 1–2048 one-dimensional non-negative counts")
+    original = counts if isinstance(counts,(list,tuple)) else raw
+    for value in original:
+        if isinstance(value,(bool,np.bool_)) or not isinstance(value,(int,float,np.integer,np.floating)):
+            raise ScienceBatch3Error("counts must be bounded real integers")
+    try:
+        x = as_vector(raw)
+    except (ValueError,TypeError,OverflowError) as exc:
+        raise ScienceBatch3Error("counts must be bounded non-negative integers") from exc
+    if np.any((x<0)|(x>1_000_000)|(x!=np.floor(x))):
+        raise ScienceBatch3Error("counts must be integers in [0, 1000000]")
+    h = require_positive("hazard",_sp_real(hazard,"hazard").item())
+    if not h < 1:
         raise ScienceBatch3Error("hazard must lie in (0,1)")
-    a0 = require_positive("a0", a0)
-    b0 = require_positive("b0", b0)
-    T = x.size
-    R = np.zeros((T + 1, T + 1)); R[0, 0] = 1.0
-    a, b = np.array([a0]), np.array([b0])
-    from scipy.special import gammaln
-    for t in range(T):
-        # NegBin predictive of a Gamma(a,b)-Poisson
-        lp = gammaln(x[t] + a) - gammaln(a) - gammaln(x[t] + 1) + a * np.log(b / (b + 1)) - x[t] * np.log(b + 1)
-        pred = np.exp(lp)
-        growth = R[t, : t + 1] * pred * (1 - hazard)
-        cp = float(np.sum(R[t, : t + 1] * pred * hazard))
-        R[t + 1, 1 : t + 2] = growth
-        R[t + 1, 0] = cp
-        normalizer = float(R[t + 1].sum())
-        if not math.isfinite(normalizer) or normalizer <= 0.0:
+    a0 = require_positive("a0", _sp_real(a0,"a0").item())
+    b0 = require_positive("b0", _sp_real(b0,"b0").item())
+    if a0 > 1e6 or b0 > 1e6:
+        raise ScienceBatch3Error("Gamma priors exceed qualified magnitude")
+    steps = x.size
+    R = np.zeros((steps+1,steps+1))
+    R[0,0] = 1.0
+    a,b = np.array([a0]),np.array([b0])
+    from scipy.special import betaln, logsumexp
+    previous = np.array([0.0])
+    log_h, log_survive = math.log(h),math.log1p(-h)
+    for t,count in enumerate(x):
+        # log b/(b+1) without reciprocal overflow or rounding to one.
+        neg_log_p = np.empty_like(b)
+        larger = b >= 1
+        neg_log_p[larger] = np.log1p(1/b[larger])
+        neg_log_p[~larger] = np.log1p(b[~larger])-np.log(b[~larger])
+        lp = -a*neg_log_p - count*np.log1p(b)
+        if count:
+            # Γ(a+k)/(Γ(a)Γ(k+1)) = a/[(a+k) k B(a+1,k)].
+            lp = lp - betaln(a+1,count) + np.log(a) - np.log(a+count) - math.log(count)
+        weighted = previous + lp
+        maximum = float(weighted.max())
+        if not math.isfinite(maximum):
             raise ScienceBatch3Error("no finite positive run-length posterior mass")
-        R[t + 1] /= normalizer
-        a = np.r_[a0, a + x[t]]
-        b = np.r_[b0, b + 1]
-    return {"run_length_posterior": R, "map_run_length": R.argmax(axis=1), "p_changepoint": R[1:, 0]}
+        centered = weighted-maximum
+        # The time-t zero atom is h by this post-observation convention.
+        # Keep relative masses in log space even when a displayed cell rounds to zero.
+        previous = np.r_[log_h, centered-logsumexp(centered)+log_survive]
+        with np.errstate(under="ignore"):
+            R[t+1,1:t+2] = np.exp(previous[1:])
+        R[t+1,0] = h
+        a,b = np.r_[a0,a+count],np.r_[b0,b+1.0]
+    return {"run_length_posterior": R, "map_run_length": R.argmax(axis=1),
+            "p_changepoint": R[1:,0]}
 
 
 # --------------------------------------------------------------------------- SP04

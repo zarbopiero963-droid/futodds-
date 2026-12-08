@@ -614,56 +614,148 @@ def cavi_normal_gamma(x: ArrayLike, *, mu0: float = 0.0, lambda0: float = 1.0, a
 
 # --------------------------------------------------------------------------- QR12
 def gp_fit_hyperparameters(times: ArrayLike, values: ArrayLike, *, init: tuple[float, float, float] = (1.0, 30.0, 0.5)) -> dict[str, float]:
-    """Type-II ML of (variance, length_scale, noise) of an RBF GP by maximising the
-    log marginal likelihood (Rasmussen & Williams 2006, ch. 5)."""
-    t, y = as_vector(times), as_vector(values)
-    q = t[:1]
-
+    """Local Type-II ML candidate for the RBF GP, not a global optimum."""
+    t, y = _qr_input_vector(times, "times"), _qr_input_vector(values, "values")
     if t.size != y.size or t.size < 3:
         raise ScienceBatch3Error("times and values must have the same length >= 3")
-    if len(init) != 3 or not all(math.isfinite(v) and v > 0 for v in init):
+    initial = _qr_input_vector(init, "init")
+    if initial.size != 3 or np.any(initial <= 0):
         raise ScienceBatch3Error("init must be three positive finite numbers")
-    lo, hi = -12.0, 12.0  # log-parameter box keeps the kernel numerically valid
+    lo, hi = -12.0, 12.0
+    bounds = [(lo, hi)] * 3
+    with np.errstate(over="ignore", invalid="ignore"):
+        residual = y - y[0]
+    if not np.isfinite(residual).all():
+        raise ScienceBatch3Error("GP observations not numerically representable")
+    try:
+        prior = math.fsum(float(item) / residual.size for item in residual)
+    except OverflowError:
+        raise ScienceBatch3Error("GP observation mean not numerically representable") from None
 
-    def nlml(z):
-        v, l, s = np.exp(np.clip(z, lo, hi))
+    def nlml(z, *, check_condition=False):
+        z = np.asarray(z)
+        if z.shape != (3,) or not np.isfinite(z).all() or np.any((z < lo) | (z > hi)):
+            return math.inf
+        variance, length, noise = np.exp(z)
         try:
-            return -gaussian_process_team_strength(t, y, q, variance=v, length_scale=l, noise=s, prior_mean=float(y.mean()))[
-                "log_marginal_likelihood"]
-        except (np.linalg.LinAlgError, ScienceBatch3Error):
-            return 1e12
+            with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+                lml = gaussian_process_team_strength(
+                    t, residual, t[:1], variance=variance, length_scale=length,
+                    noise=noise, prior_mean=prior)["log_marginal_likelihood"]
+                if check_condition:
+                    from futodds.science.player_models import rbf_kernel
 
-    z0 = np.clip(np.log(np.asarray(init, dtype=float)), lo, hi)
-    res = optimize.minimize(nlml, z0, method="L-BFGS-B", bounds=[(lo, hi)] * 3)
-    res2 = optimize.minimize(nlml, res.x, method="Nelder-Mead", options={"maxiter": 3000, "xatol": 1e-8, "fatol": 1e-10})
-    if res2.fun < res.fun:
-        res = res2
-    v, l, s = np.exp(np.clip(res.x, lo, hi))
-    return {"variance": float(v), "length_scale": float(l), "noise": float(s), "log_marginal_likelihood": float(-res.fun)}
+                    cov = rbf_kernel(t, t, variance=variance, length_scale=length)
+                    cov.flat[::t.size + 1] += noise ** 2
+                    condition = float(np.linalg.cond(cov))
+                    if not math.isfinite(condition) or condition > 1e12:
+                        return math.inf
+        except (np.linalg.LinAlgError, ScienceBatch3Error):
+            return math.inf
+        return float(-lml) if math.isfinite(lml) else math.inf
+
+    z0 = np.clip(np.log(initial), lo, hi)
+    if not math.isfinite(nlml(z0)):
+        raise ScienceBatch3Error("initial GP objective not numerically representable")
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        primary = optimize.minimize(nlml, z0, method="L-BFGS-B", bounds=bounds)
+        start = primary.x if primary.success and math.isfinite(nlml(primary.x)) else z0
+        secondary = optimize.minimize(nlml, start, method="Nelder-Mead", bounds=bounds,
+                                      options={"maxiter": 3000, "xatol": 1e-8, "fatol": 1e-10})
+    checked = [(nlml(result.x, check_condition=True), result.x)
+               for result in (primary, secondary) if result.success]
+    finite = [(loss, z) for loss, z in checked if math.isfinite(loss)]
+    if not finite:
+        raise ScienceBatch3Error("no successful numerically stable GP fit")
+    score, selected = min(finite, key=lambda fit: fit[0])
+    if score > nlml(z0) + 1e-8:
+        raise ScienceBatch3Error("GP optimizer did not improve the starting objective")
+    v, l, s = np.exp(selected)
+    return {"variance": float(v), "length_scale": float(l), "noise": float(s),
+            "log_marginal_likelihood": -score}
 
 
 # --------------------------------------------------------------------------- QR13
+def _qr_gpd_negative_loglik(unit_excess, shape, log_scale):
+    """Negative log likelihood on scaled positive excesses, with strict support."""
+    sigma = math.exp(log_scale)
+    with np.errstate(over="ignore", under="ignore", invalid="ignore", divide="ignore"):
+        q = unit_excess / sigma
+        if not np.isfinite(q).all():
+            return math.inf
+        if shape == 0:
+            terms = q
+        else:
+            u = shape * q
+            if not np.isfinite(u).all() or np.any(u <= -1):
+                return math.inf
+            log = np.log1p(u)
+            ratio = np.divide(log, u, out=np.ones_like(u), where=u != 0)
+            terms = log + q * ratio
+    if not np.isfinite(terms).all():
+        return math.inf
+    try:
+        return math.fsum(terms) + unit_excess.size * log_scale
+    except OverflowError:
+        return math.inf
+
+
 def gpd_peaks_over_threshold_fit(x: ArrayLike, threshold: float) -> dict[str, float]:
-    """MLE of the generalised Pareto distribution of excesses y = x − u > 0
-    (Pickands 1975; Coles 2001): f(y)=σ⁻¹(1+ξy/σ)^{−1/ξ−1}."""
-    xv = as_vector(x)
-    y = xv[xv > threshold] - threshold
+    """Bounded local GPD fit on strict exceedances, without global-optimum claims."""
+    xv = _qr_input_vector(x, "x")
+    threshold = _qr_real_scalar(threshold, "threshold")
+    if not math.isfinite(threshold):
+        raise ScienceBatch3Error("threshold must be finite")
+    with np.errstate(over="ignore", invalid="ignore", under="ignore"):
+        y = xv[xv > threshold] - threshold
     if y.size < 10:
         raise ScienceBatch3Error("need at least 10 exceedances")
+    if not np.isfinite(y).all() or np.any(y <= 0) or y.min() == y.max():
+        raise ScienceBatch3Error("excesses must be representable, positive and nonconstant")
+    scale = float(y.max())
+    with np.errstate(under="ignore"):
+        unit = y / scale
+    if np.any(unit == 0):
+        raise ScienceBatch3Error("excess scale range not representable")
+    anchor = math.log(float(unit.mean()))
+    lo, hi = -0.49, 5.0
+    scale_lo, scale_hi = anchor - 20, anchor + 20
+    bounds = [(lo, hi), (scale_lo, scale_hi)]
 
-    def nll(p):
-        xi, ls = p
-        s = math.exp(ls)
-        z = 1 + xi * y / s
-        if np.any(z <= 0):
-            return 1e12
-        if abs(xi) < 1e-9:
-            return float(y.size * ls + y.sum() / s)
-        return float(y.size * ls + (1 / xi + 1) * np.log(z).sum())
+    def nll(z):
+        shape, ls = z
+        if not (lo <= shape <= hi and scale_lo <= ls <= scale_hi):
+            return math.inf
+        return _qr_gpd_negative_loglik(unit, shape, ls)
 
-    res = optimize.minimize(nll, [0.1, math.log(y.mean())], method="Nelder-Mead", options={"xatol": 1e-10, "fatol": 1e-12, "maxiter": 5000})
-    xi, ls = res.x
-    return {"xi": float(xi), "sigma": float(math.exp(ls)), "n_exceed": int(y.size), "loglik": float(-res.fun),
+    checked = []
+    for shape_start in (0.0, 0.1):
+        with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+            result = optimize.minimize(nll, [shape_start, anchor], method="Nelder-Mead", bounds=bounds,
+                                       options={"xatol": 1e-9, "fatol": 1e-10, "maxiter": 5000})
+        if result.success and math.isfinite(nll(result.x)):
+            checked.append((nll(result.x), result.x))
+    if not checked:
+        raise ScienceBatch3Error("no successful finite GPD fit")
+    best_loss, (xi, ls) = min(checked, key=lambda fit: fit[0])
+    if best_loss > min(nll([0.0, anchor]), nll([0.1, anchor])) + 1e-8:
+        raise ScienceBatch3Error("GPD optimizer did not improve the starting objective")
+    if not lo + 1e-8 < xi < hi - 1e-8 or not scale_lo + 1e-8 < ls < scale_hi - 1e-8:
+        raise ScienceBatch3Error("GPD fit attained a numerical search boundary")
+    sigma = scale * math.exp(ls)
+    if not math.isfinite(sigma) or sigma <= 0:
+        raise ScienceBatch3Error("GPD scale not representable")
+    if xi < 0 and Fraction(sigma) + Fraction(float(xi)) * Fraction(scale) <= 0:
+        raise ScienceBatch3Error("returned GPD scale and shape violate strict endpoint support")
+    rounded_loss = _qr_gpd_negative_loglik(unit, xi, math.log(sigma / scale))
+    # A heavily quantized subnormal scale can invalidate an otherwise
+    # successful fit in normalized units. Do not report its old likelihood.
+    if not math.isfinite(rounded_loss) or abs(rounded_loss - best_loss) > 1e-8 * y.size:
+        raise ScienceBatch3Error("GPD scale rounding changes the fitted likelihood")
+    loglik = -rounded_loss - y.size * math.log(scale)
+    if not math.isfinite(loglik):
+        raise ScienceBatch3Error("GPD likelihood not representable")
+    return {"xi": float(xi), "sigma": sigma, "n_exceed": int(y.size), "loglik": loglik,
             "exceedance_rate": float(y.size / xv.size)}
 
 
