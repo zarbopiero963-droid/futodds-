@@ -6,6 +6,7 @@ Technical implementations only. LIVE engines are intentionally absent.
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 from typing import Iterable, Literal
 
 import numpy as np
@@ -221,7 +222,13 @@ def kelly_fraction(probability: float, decimal_odds: float, *, fraction: float =
     if not math.isfinite(fraction) or fraction <= 0 or fraction > 1:
         raise EngineError("fraction must be in (0, 1]")
     b = decimal_odds - 1.0
-    edge = probability - (1.0 - probability) / b
+    loss_term = (1.0 - probability) / b
+    edge = probability - loss_term
+    if abs(edge) <= 1e-12 * max(probability, loss_term):
+        # Near break-even, preserve the sign of the actual float64 inputs.
+        p_exact = Fraction(float(probability))
+        d_exact = Fraction(float(decimal_odds))
+        edge = float((p_exact * d_exact - 1) / (d_exact - 1))
     return float(max(0.0, fraction * edge))
 
 

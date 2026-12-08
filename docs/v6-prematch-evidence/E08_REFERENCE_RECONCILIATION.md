@@ -37,3 +37,8 @@ Slot **187–188**: marginali Poisson troncate stabili rispetto
 all’underflow e integrazione gaussiana scalata. I quattro casi
 dipendenti dell’oracolo rettangolare includono i rilievi della
 revisione, ora superati. [Formule e limiti](formulas/COUPLED_SCORE_GRID_E08_187_188.md).
+
+Slot **251–254**: identità teoriche di allocazione con verifica razionale
+del segno vicino all’equilibrio, crescita logaritmica confrontata in Decimal,
+limiti e proiezioni. [Formule, oracoli e limiti](formulas/ALLOCATION_IDENTITIES_E08_251_254.md).
+Implementazione offline, nessun accesso a quote, account o ordini.

@@ -11,6 +11,7 @@ sqrt(slot 259) and would double-count a shared symbol.
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -19,17 +20,37 @@ from futodds.science.batch2_common import ScienceBatch2Error, as_float_array
 from futodds.science.engines_prematch import kelly_fraction
 
 
+def _small_log1pmx(x: float) -> float:
+    # log(1+x)-x for |x| <= 1e-3. Horner retains the quadratic
+    # remainder when log1p(x) and x round to the same float.
+    tail = -1.0 / 8.0
+    for power in range(7, 1, -1):
+        tail = (-1.0 if power % 2 == 0 else 1.0) / power + x * tail
+    return x * x * tail
+
+
 def kelly_log_growth(probability: float, decimal_odds: float, stake_fraction: float) -> float:
-    """Expected log-growth g(f)=p log(1+b f)+ (1-p) log(1-f), f∈[0,1)."""
+    """Expected log multiplier; full allocation is finite only at p=1."""
     if not math.isfinite(probability) or not (0.0 <= probability <= 1.0):
         raise ScienceBatch2Error("probability must be in [0, 1]")
     if not math.isfinite(decimal_odds) or decimal_odds <= 1:
         raise ScienceBatch2Error("decimal odds must be > 1")
-    if not math.isfinite(stake_fraction) or stake_fraction < 0 or stake_fraction >= 1:
-        raise ScienceBatch2Error("stake_fraction must be in [0, 1)")
+    if not math.isfinite(stake_fraction) or not 0 <= stake_fraction <= 1:
+        raise ScienceBatch2Error("stake_fraction must be in [0, 1]")
+    if stake_fraction == 1:
+        if probability != 1:
+            raise ScienceBatch2Error("full allocation has finite log growth only at p=1")
+        return math.log(decimal_odds)
     b = decimal_odds - 1.0
     q = 1.0 - probability
-    return float(probability * math.log(1.0 + b * stake_fraction) + q * math.log(1.0 - stake_fraction))
+    win = b * stake_fraction
+    if max(win, stake_fraction) <= 1e-3:
+        slope = probability * decimal_odds - 1.0
+        if abs(slope) <= 1e-8:
+            slope = float(Fraction(float(probability)) * Fraction(float(decimal_odds)) - 1)
+        return math.fsum((stake_fraction * slope,
+                          probability * _small_log1pmx(win), q * _small_log1pmx(-stake_fraction)))
+    return math.fsum((probability * math.log1p(win), q * math.log1p(-stake_fraction)))
 
 
 def fractional_kelly(
@@ -46,11 +67,8 @@ def fractional_kelly(
     """
     full = kelly_fraction(probability, decimal_odds, fraction=1.0)
     stake = kelly_fraction(probability, decimal_odds, fraction=fraction)
-    # If full Kelly is 0, growth is 0. If f* >= 1, cap growth evaluation at 1-eps.
-    f_star = min(max(full, 0.0), 1.0 - 1e-12)
-    f_used = min(max(stake, 0.0), 1.0 - 1e-12)
-    g_full = kelly_log_growth(probability, decimal_odds, f_star) if f_star > 0 else 0.0
-    g_used = kelly_log_growth(probability, decimal_odds, f_used) if f_used > 0 else 0.0
+    g_full = kelly_log_growth(probability, decimal_odds, full) if full > 0 else 0.0
+    g_used = kelly_log_growth(probability, decimal_odds, stake) if stake > 0 else 0.0
     ratio = (g_used / g_full) if g_full > 0 else float("nan")
     return {
         "full_kelly": float(full),
