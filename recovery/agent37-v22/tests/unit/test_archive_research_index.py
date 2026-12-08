@@ -79,3 +79,54 @@ def test_refuse_symlinked_index(tmp_path):
     with pytest.raises(Stop,match="RESEARCH_INDEX_PATH"):
         refresh(tmp_path,(source_input("2025-12-01"),),staging_folder="research-folder")
     assert not (tmp_path/"master.sqlite").exists()
+
+
+def test_feed_uses_only_cursor_prefix_and_rejects_rollback(tmp_path):
+    from datetime import date, timedelta
+    from agent37_v2.archive_research_index import refresh_verified_queue
+    from agent37_v2.master_transition import _mapping
+    from agent37_v2.state import save
+
+    state, research = tmp_path/"worker",tmp_path/"research"
+    state.mkdir(mode=0o700)
+    research.mkdir(mode=0o700)
+    files=[]
+    prior=None
+    data={}
+    for i in range(437):
+        day=(date(2025,9,16)+timedelta(days=i)).isoformat()
+        d=source_input(day,change=lambda m:m.update(previous=prior))
+        receipt=_mapping(d[0])
+        files.append(receipt["source"])
+        if 13<=i<=15:
+            r=state/day
+            e=r/"evidence"
+            r.mkdir(mode=0o700)
+            e.mkdir(mode=0o700)
+            save(r/"receipt.json",receipt)
+            save(e/"manifest.readback.json",_mapping(d[2]))
+            prior=receipt["manifest"]
+            data[i]=d
+    profile=state/"profile.json"
+    inv=state/"queue-inventory.json"
+    save(profile,{"source":files[13],"destination":"research-folder"})
+    save(inv,{"files":[{"name":s["name"],"size":s["size"],"expected_sha256":s["sha256"],
+                       "file_id":s["drive_id"]} for s in files]})
+    pins=dict(profile_sha=_sha(profile.read_bytes()),inventory_sha=_sha(inv.read_bytes()),
+              seed_receipt_sha=data[13][1])
+    binding=_sha(canonical({"profile":pins["profile_sha"],"inventory":pins["inventory_sha"],
+                           "seed_receipt":pins["seed_receipt_sha"]}))
+    def cursor(n):
+        payload={"next":n,"binding":binding,"predecessor_receipt":data[n-1][1]}
+        save(state/"staged-queue-cursor.json",{"payload":payload,"sha256":_sha(canonical(payload))})
+    def run():
+        return refresh_verified_queue(worker_state=state,private_root=research,**pins)
+    cursor(15)
+    assert run()["inserted"]==2
+    assert run()["inserted"]==0
+    cursor(16)
+    assert run()["inserted"]==1
+    cursor(15)
+    with pytest.raises(Stop,match="RESEARCH_CURSOR_ROLLBACK"):
+        run()
+    assert coverage(research)["days"]==3

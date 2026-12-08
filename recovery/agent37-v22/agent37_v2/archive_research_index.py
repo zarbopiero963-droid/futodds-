@@ -135,3 +135,60 @@ def coverage(private_root):
             "archive_bytes":sum(r[1] for r in rows), "segments":sum(r[2] for r in rows),
             "normalized_members":sum(r[3] for r in rows),
             "master_written":False, "fresh_full_archive_verified":False}
+
+
+def refresh_verified_queue(*, worker_state, profile_sha, inventory_sha, seed_receipt_sha,
+                           private_root):
+    """Refresh on demand from a fixed, SHA-bound snapshot of the worker cursor.
+
+    Read only already-published receipt and manifest files. The worker does not
+    import this module. The cursor may advance during the run: only the pinned
+    prefix is read, and the next invocation will see the larger prefix.
+    """
+    from .archive_master_checkpoint import BASELINE_COUNT, digest, validate_inventory
+    from .archive_stage_queue import _next, _receipt_path
+    from .archive_service_profile import _private_bytes
+
+    state, research = Path(worker_state), Path(private_root)
+    require(state.is_dir() and not state.is_symlink() and research.is_dir()
+            and not research.resolve().is_relative_to(state.resolve())
+            and not state.resolve().is_relative_to(research.resolve()), "RESEARCH_INDEX_STATE_OVERLAP")
+    profile = _mapping(_private_bytes(str(state/"profile.json"), 65536, profile_sha))
+    inventory = _private_bytes(str(state/"queue-inventory.json"), 4_000_000, inventory_sha)
+    sources = validate_inventory(inventory, inventory_sha)
+    require(sources[BASELINE_COUNT] == profile["source"], "RESEARCH_PROFILE_SOURCE")
+    binding = digest(canonical({"profile":profile_sha,"inventory":inventory_sha,
+                                "seed_receipt":seed_receipt_sha}))
+    end, last_pin = _next(state/"staged-queue-cursor.json", binding, seed_receipt_sha, len(sources))
+    records = []
+    previous_manifest = None
+    bytes_read = 0
+    for idx in range(BASELINE_COUNT,end):
+        source = sources[idx]
+        path = _receipt_path(state,source)
+        require(path.is_file() and not path.is_symlink(), "RESEARCH_BAD_STAGED_RECEIPT_PATH")
+        with path.open("rb") as f:
+            rec = f.read(262145)
+        require(0 < len(rec) <= 262144, "RESEARCH_BAD_STAGED_RECEIPT_SIZE")
+        pin = digest(rec)
+        require((idx != BASELINE_COUNT or pin == seed_receipt_sha)
+                and (idx != end-1 or pin == last_pin), "RESEARCH_CURSOR_RECEIPT_PIN")
+        receipt = _mapping(rec)
+        require(receipt.get("source") == source and type(receipt.get("manifest")) is dict,
+                "RESEARCH_QUEUE_SOURCE_MISMATCH")
+        mref = receipt["manifest"]
+        evidence = path.parent/"evidence"
+        require(evidence.is_dir() and not evidence.is_symlink(), "RESEARCH_STAGED_EVIDENCE_PATH")
+        mbytes = _private_bytes(str(evidence/"manifest.readback.json"), 8_000_000, mref["sha256"])
+        bytes_read += len(mbytes) + len(rec)
+        require(bytes_read <= 64*1024**2, "RESEARCH_QUEUE_METADATA_BUDGET")
+        m = _mapping(mbytes)
+        if previous_manifest is not None:
+            require(m.get("previous") == previous_manifest, "RESEARCH_MANIFEST_CHAIN")
+        previous_manifest = mref
+        records.append((rec,pin,mbytes,mref["sha256"]))
+    dbpath = _path(research)
+    if dbpath.exists():
+        require(coverage(research)["days"] <= len(records), "RESEARCH_CURSOR_ROLLBACK")
+    inserted = refresh(research, records, staging_folder=profile["destination"])
+    return {"cursor":end, "inserted":inserted, **coverage(research)}
