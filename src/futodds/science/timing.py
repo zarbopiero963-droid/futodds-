@@ -70,7 +70,7 @@ def period_goal_ratio_model(
 
     Acceptance: all-zero counts recover ``prior_ht_share``; doubling a period
     strictly raises that period's share; output is in (0, 1) when the prior
-    is in (0, 1) and counts are finite and >= 0.
+    is in (0, 1) and counts are finite and >= 0 in real arithmetic; rounding can reach endpoints.
     """
     ht = np.asarray(ht_goals, dtype=float).reshape(-1)
     sh = np.asarray(second_half_goals, dtype=float).reshape(-1)
@@ -258,17 +258,17 @@ def goal_timing_model(
         raise ScienceBatch2Error("minutes must be finite and >= 0")
     if not math.isfinite(match_length) or match_length <= 0:
         raise ScienceBatch2Error("match_length must be > 0")
-    early_home = _poisson_time_exposure(lambda_home, minutes, match_length)
-    early_away = _poisson_time_exposure(lambda_away, minutes, match_length)
-    total = early_home + early_away
-    p_any = -math.expm1(-total)
-    p_scoreless = math.exp(-total)
-    scale = max(lambda_home,lambda_away)
+    scale = max(lambda_home, lambda_away)
     if scale == 0.0:
-        p_home_first = p_away_first = 0.0
+        p_any = p_home_first = p_away_first = 0.0
+        p_scoreless = 1.0
     else:
         h, a = lambda_home/scale, lambda_away/scale
         ratio_total = h + a
+        # Apply the bounded combined rate ratio before rounding time exposure.
+        total = _poisson_time_exposure(scale, minutes, match_length, rate_factor=ratio_total)
+        p_any = -math.expm1(-total)
+        p_scoreless = math.exp(-total)
         p_home_first = (h / ratio_total) * p_any
         p_away_first = (a / ratio_total) * p_any
     return {

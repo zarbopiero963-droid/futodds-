@@ -40,7 +40,9 @@ def audit(path, sha256):
         raise ValueError("no qualified HT-FT scores")
     got=period_goal_ratio_model(early,late,prior_ht_share=.5,prior_strength=4)
     posterior=Fraction(sum(early)+2,sum(early)+sum(late)+4)
-    if got["n_matches"] != len(early) or not math.isclose(got["ht_share"],float(posterior),rel_tol=0,abs_tol=2e-15):
+    if (got["n_matches"] != len(early)
+            or not math.isclose(got["ht_share"],float(posterior),rel_tol=0,abs_tol=2e-15)
+            or not math.isclose(got["second_half_share"],float(1-posterior),rel_tol=0,abs_tol=2e-15)):
         raise ValueError("period totals mismatch")
     return {"scope":"EMPIRICAL_PERIOD_COUNTS_NOT_FORECAST","rows":len(early),"missing":missing,
             "inconsistent":inconsistent,"first_half_goals":sum(early),"second_half_goals":sum(late),

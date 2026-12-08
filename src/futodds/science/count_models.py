@@ -173,15 +173,16 @@ def xga_model(
     }
 
 
-def _poisson_time_exposure(rate: float, elapsed: float, horizon: float) -> float:
-    """rate*elapsed/horizon for qualified nonnegative finite inputs."""
+def _poisson_time_exposure(rate: float, elapsed: float, horizon: float, *, rate_factor: float = 1.0) -> float:
+    """rate*rate_factor*elapsed/horizon for qualified nonnegative finite inputs."""
     if rate == 0 or elapsed == 0:
         return 0.0
     m1, e1 = math.frexp(rate)
     m2, e2 = math.frexp(elapsed)
     m3, e3 = math.frexp(horizon)
+    m4, e4 = math.frexp(rate_factor)
     try:
-        return math.ldexp(m1*m2/m3, e1+e2-e3)
+        return math.ldexp(m1*m2*m4/m3, e1+e2+e4-e3)
     except OverflowError:
         # Valid for an unbounded waiting-time horizon: the CDF saturates at 1.
         return math.inf

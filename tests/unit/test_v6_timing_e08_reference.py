@@ -175,3 +175,13 @@ def test_first_goal_survival_and_cdf_against_decimal(h,a,t,T):
     if got["p_any_goal"]>0:
         assert got["p_away_scores_first"]+got["p_home_scores_first"]==pytest.approx(got["p_any_goal"],rel=3e-15,abs=0)
     assert goal_timing_cdf(float(z),float(x),match_length=float(w))==got["p_home_has_scored"]
+
+
+@pytest.mark.hard
+def test_any_goal_rounds_after_combining_subnormal_rate_components():
+    # A half-min-float exposure is zero per team in binary64, but their
+    # aggregate can faithfully represent a first-goal probability.
+    tiny = float.fromhex("0x0.0000000000001p-1022")
+    result = goal_timing_model(tiny, tiny, .5, match_length=1)
+    assert result["p_any_goal"] == tiny
+    assert result["p_home_has_scored"] == result["p_away_has_scored"] == 0
