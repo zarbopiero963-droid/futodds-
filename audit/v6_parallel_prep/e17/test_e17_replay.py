@@ -60,6 +60,47 @@ def exchange(frames):
     return [json.loads(row) for row in sink.getvalue().splitlines()]
 
 
+class McpOutputSchemaTests(unittest.TestCase):
+    def test_discovery_advertises_closed_synthetic_provenance(self):
+        _, listed = exchange(handshake() + request(2, "tools/list"))
+        tool = listed["result"]["tools"][0]
+        self.assertEqual(tool["name"], TOOL)
+        schema = tool["outputSchema"]
+        self.assertEqual(schema["type"], "object")
+        self.assertFalse(schema["additionalProperties"])
+        self.assertIs(schema["properties"]["provider_pit_verified"]["const"], False)
+        self.assertEqual(schema["properties"]["scope"]["const"], "SYNTHETIC_PRE_MATCH_REPLAY")
+        self.assertLessEqual(len(json.dumps(listed, separators=(",", ":")).encode()) + 1,
+                             MAX_RESPONSE_BYTES)
+
+    def test_all_lookup_states_keep_compatible_structured_and_text_output(self):
+        _, listed, *calls = exchange(
+            handshake() + request(2, "tools/list") +
+            call(3, query()) + call(4, query(match_id="SYNTHETIC-MISSING")) +
+            call(5, query(match_id="SYNTHETIC-UNKNOWN"))
+        )
+        schema = listed["result"]["tools"][0]["outputSchema"]
+        branches = {b["properties"]["availability"]["const"]: b["properties"]["record"]
+                    for b in schema["oneOf"]}
+        self.assertEqual(set(branches), {"TECHNICAL", "MISSING", "NOT_FOUND"})
+        for response, state in zip(calls, ("TECHNICAL", "MISSING", "NOT_FOUND"), strict=True):
+            result = response["result"]
+            payload = result["structuredContent"]
+            self.assertEqual(set(payload), set(schema["required"]))
+            self.assertEqual(payload, json.loads(result["content"][0]["text"]))
+            self.assertEqual(payload["availability"], state)
+            self.assertIs(payload["provider_pit_verified"], False)
+            if state == "NOT_FOUND":
+                self.assertIsNone(payload["record"])
+                self.assertEqual(branches[state]["type"], "null")
+            else:
+                record = payload["record"]
+                self.assertEqual(record["status"], branches[state]["properties"]["status"]["const"])
+                self.assertEqual(set(record), set(schema["properties"]["record"]["anyOf"][0]["required"]))
+                if state == "MISSING":
+                    self.assertIsNone(record["probabilities"])
+
+
 class ReplaySnapshotTests(unittest.TestCase):
     def test_exact_pinned_replay_is_deterministic_and_non_mutating(self):
         raw, pin = pinned(records())
