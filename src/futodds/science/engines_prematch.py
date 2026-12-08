@@ -230,8 +230,10 @@ def expected_points(p_home: float, p_draw: float, p_away: float) -> dict[str, fl
     vals = [p_home, p_draw, p_away]
     if any(not math.isfinite(v) or v < 0 for v in vals):
         raise EngineError("1X2 probabilities must be finite and >= 0")
-    s = sum(vals)
-    if s <= 0:
+    scale = max(vals)
+    if scale <= 0:
         raise EngineError("1X2 probabilities have zero mass")
-    ph, pd, pa = (v / s for v in vals)
+    masses = [v / scale for v in vals]
+    total = math.fsum(masses)
+    ph, pd, pa = (v / total for v in masses)
     return {"home_xpts": 3.0 * ph + 1.0 * pd, "away_xpts": 3.0 * pa + 1.0 * pd, "draw_p": pd}
