@@ -38,7 +38,7 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 236 | Depth of Market Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 237 | Order Book Imbalance | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 238 | Spoofing Detection | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
-| 239 | Liquidity Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
+| 239 | Liquidity Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 240 | Price Impact Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | PUBLIC_METHOD_CANDIDATE_QA |
 | 241 | Market Microstructure Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | LABEL_FOUND_SPEC_PENDING |
 | 242 | Surebet 2-Way Scanner | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026419159) | ORIGINAL_FORMULA_FOUND_QA |
@@ -585,3 +585,31 @@ Nel prodotto normalizzato odds_levels del 18 settembre 2025, 1.616.420 di
 cumulativi e le righe per rango replicano le osservazioni. Nessun campo con
 lato aggressore dell'eseguito o serie temporale di prezzi di confine qualificata.
 Nessuna stima reale, PIT, apprendimento nel motore o attivazione LIVE.
+
+### 239 · Copertura temporale con spread e quantità esposta compatibili
+
+Denominazione recuperata, formula proprietaria non reperita. La
+[BIS Quarterly Review, novembre 2000](https://www.bis.org/publ/r_qt0011e.pdf)
+distingue tightness e depth da immediatezza e resilienza. Qui si propone
+un descrittore delle prime due dimensioni, senza stimare esecuzioni o
+persistenza futura. Nel periodo di durata `T > 0`, sia `C` la durata coperta
+da intervalli quotati attestati e `Q` la durata coperta in cui
+`ask−bid ≤ spread_max` e la quantità su ciascun miglior lato
+`≥ size_min > 0`. La copertura è `C/T`; la quota temporale compatibile
+è compresa fra `Q/T` e `(Q+T−C)/T`. Una lacuna non è uno zero né un
+forward-fill. Per esempio `T=20,C=8,Q=4` dà copertura 2/5 e limiti [1/5,4/5].
+
+`quote_coverage_qa.py` accetta intervalli ordinati non sovrapposti di una
+sola serie e scala, dentro [inizio,fine), con disponibilità attestata
+dal termine di ciascun intervallo al cutoff. Usa microsecondi e frazioni
+esatte. Rifiuta book incrociati e ammette spread zero come dato descrittivo.
+Il chiamante qualifica lato, unità, rappresentazione temporale e persistenza
+del book entro l'intervallo. A differenza di 235/236, non è uno snapshot
+di spread/profondità; a differenza di 240, non usa eseguiti né prezzi d'impatto.
+
+QA: 12 test, di cui uno con oracolo separato per enumerazione di 150
+griglie da 60 microsecondi, più lacune, soglie inclusive e guardie negative.
+Il prodotto odds_levels del 18 settembre 2025 ha 30.545 valori `size` nulli
+su 1.766.746 righe; osservare singoli livelli non attesta intervalli di
+persistenza o unità/lati comparabili. Nessun input storico qualificato per
+la formula, nessuna liquidità eseguibile o attivazione LIVE.
