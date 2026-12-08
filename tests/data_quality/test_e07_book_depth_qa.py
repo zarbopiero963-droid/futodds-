@@ -59,3 +59,11 @@ def test_flow_refuses_gaps_and_unobserved_ranks(changes, levels):
     later = replace(replace(BASE, event_sequence=31), **changes)
     with pytest.raises(ValueError):
         multilevel_order_flow(BASE, later, levels=levels)
+
+
+@pytest.mark.hard
+def test_mixed_rank_movements_and_new_best_level():
+    mixed = BookSnapshot(BASE.book_key, 31, ((99, 2), (95, 11)), ((100, 4), (106, 13)))
+    assert multilevel_order_flow(BASE, mixed, levels=2) == (-2, 1)
+    inserted = BookSnapshot(BASE.book_key, 31, ((99, 5), (98, 3), (96, 7)), BASE.asks)
+    assert multilevel_order_flow(BASE, inserted, levels=2) == (5, 3)

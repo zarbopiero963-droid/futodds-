@@ -6,10 +6,10 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 
 | ID | Denominazione tracciata | Fonte | Stato |
 |---:|---|---|---|
-| 108 | Travel Fatigue Engine | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
-| 110 | Jet-Lag Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
-| 111 | Altitude Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
-| 112 | Distance Travel Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
+| 108 | Travel Fatigue Engine | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
+| 110 | Jet-Lag Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
+| 111 | Altitude Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
+| 112 | Distance Travel Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 114 | Motivation Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
 | 116 | Injury Engine | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
 | 128 | Pass Network Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
@@ -189,3 +189,56 @@ sequence/event_sequence/exchange_seq. Non è stato applicato l'adattatore
 a questi dati: resta da qualificare la semantica delle due parti,
 l'unità delle quantità e la sequenza di eventi. Nessuna imputazione,
 liquidità certificata, predizione, esecuzione o attivazione LIVE.
+
+## 108, 110–112 · Esposizioni pre-partita da itinerario e sede
+
+#94 custodisce i nomi, non un algoritmo proprietario. Questi sono
+candidati della stessa famiglia, senza coefficienti sportivi inventati.
+
+- **108 (Travel Fatigue)**: vettore di esposizione temporale
+  `(arrivo − partenza, kickoff − arrivo)`, in secondi, su un itinerario
+  documentato e su istanti UTC. Richiede partenza < arrivo ≤ kickoff e
+  pubblicazione dell'itinerario non successiva al cutoff, prima del kickoff.
+  Un itinerario pianificato resta pianificato: non usare arrivo consuntivo
+  appreso dopo il cutoff. È un'esposizione, non un punteggio di fatica.
+- **110 (Jet Lag)**: offset civile della sede meno offset dell'origine
+  allo stesso istante di arrivo previsto, in secondi, ridotto al cambiamento
+  circolare più breve; rifiuto della direzione ambigua a 12 ore. Usa
+  identificativi IANA, quindi sono possibili offset frazionari, ora legale e
+  attraversamento della data. Non misura acclimatazione o sintomi. Per
+  riprodurre le feature registrare versione tzdb e provenienza degli offset.
+  Il [consenso sugli atleti](https://pmc.ncbi.nlm.nih.gov/articles/PMC8279034/)
+  distingue la fatica di viaggio dal riallineamento circadiano.
+- **111 (Altitude)**: rapporto di pressione standard tra sede e quota di
+  partenza, `[(T₀ − L h_sede)/(T₀ − L h_origine)]^(g/(R L))`, con
+  `T₀=288.15 K`, `L=0.0065 K/m`, `g=9.80665 m/s²`,
+  `R=8314.32/28.9644 J/(kg K)`. Input da 0 a 11.000 metri geopotenziali
+  coerenti. Rapporto adimensionale, non misura meteorologica o effetto
+  sul risultato. [U.S. Standard Atmosphere 1976](https://ntrs.nasa.gov/citations/19770009539).
+- **112 (Distance Travel)**: distanza geodetica sferica
+  `6371.0088 km × atan2(‖u×v‖,u·v)` con vettori unitari per le
+  coordinate della partenza e della sede. Misura l'arco su una sfera,
+  non un routing né una geodesica ellissoidale WGS84; per quest'ultima
+  si veda [Karney](https://doi.org/10.1007/s00190-012-0578-z).
+
+Esempi: 105 minuti in viaggio e 415 minuti all'incontro dopo l'arrivo
+attraversando l'ora legale; Roma → New York −6 ore in inverno; rapporto
+unitario a quote uguali; antimeridiano 179° → −179° sull'equatore pari a
+2° di arco. Test con durate esplicite attraverso DST, fixture IANA, tabella
+NASA a 11 km, quadratura idrostatica indipendente, geometria nota e legge
+sferica dei coseni su 180 coppie. 108 non ricicla il semplice riposo fra
+due incontri; 110 non inferisce fusi dalla sola distanza; 111 e 112
+misurano esposizioni fisiche diverse. Nessun uso di esiti o quote.
+Per integrare come feature servono identità sede, partenza effettiva o
+pianificata qualificata, coordinate/quote/fusi e disponibilità storica
+prima del cutoff. Nessuna deduzione automatica da nomi delle squadre
+o dal paese; non costituisce collaudo su viaggi autentici o prova
+predittiva.
+
+Controllo strutturale PL-10 autorizzato (SHA-256
+`220cacece6a590d0b39e01d222a892aad09b71dba462dcbf7fb9127d1b88ebea`):
+272.119 righe, colonna testuale `venue` non vuota in 161.195 righe,
+15.723 stringhe distinte dopo trim, non altrettante sedi univoche.
+Mancano colonne distinte con coordinate, quote, fusi e tappe del viaggio.
+Nessun join geografico o inferenza di disponibilità storica. Offline:
+25 test nuovi di viaggio più una regressione MLOFI, 72 PASS cumulativi E07.
