@@ -18,3 +18,13 @@ jobs:
       - run: git rev-parse HEAD
       - name: Run isolated synthetic contracts
         run: PYTHONPATH=audit/v6_parallel_prep/e09 python3 -B -m unittest -v test_e09_contract
+      - name: Set up Python for the research bridge
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Install existing locked NumPy only
+        run: |
+          grep -Fx 'numpy==2.3.5' requirements.lock
+          python -m pip install --only-binary=:all: --no-deps numpy==2.3.5
+      - name: Test historical form with synthetic fixtures
+        run: PYTHONPATH=src:audit/v6_parallel_prep/e09 python -B -m unittest -v test_historical_form
