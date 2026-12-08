@@ -16,6 +16,8 @@ from sys import float_info
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
+from futodds.science.descriptive import sample_mean
+
 
 class RatingError(ValueError):
     """Invalid rating or form parameters."""
@@ -101,25 +103,25 @@ def rolling_form(
     ages: ArrayLike | None = None,
     half_life: float | None = None,
 ) -> float:
-    """Mean of the last ``window`` past observations (oldest-last or as given).
+    """Window over finite observations supplied oldest to newest without ages.
 
-    If ``ages`` and ``half_life`` are provided, a time-decay weighted mean
-    over at most ``window`` most-recent (smallest-age) observations is used.
+    With ages, select at most the window smallest finite ages (stable ties)
+    and decay by half-life. The caller must attest availability and choose the
+    team/venue before supplying observations; this function cannot see a feed.
     """
-    if window <= 0:
+    if isinstance(window, (bool, np.bool_)) or not isinstance(window, (int, np.integer)) or window <= 0:
         raise RatingError("window must be a positive integer")
     val = _as_float(values)
-    finite = val[np.isfinite(val)]
-    if finite.size == 0:
-        return float("nan")
+    if val.ndim != 1:
+        raise RatingError("values must be one-dimensional")
     if ages is None:
-        taken = finite[-window:]
-        return float(taken.mean()) if taken.size else float("nan")
+        return sample_mean(val[np.isfinite(val)][-window:])
     age = _as_float(ages)
     if age.shape != val.shape:
         raise RatingError("values and ages must have the same shape")
     if half_life is None:
         raise RatingError("half_life is required when ages are provided")
+    _validate_decay(age, half_life)
     mask = np.isfinite(val) & np.isfinite(age)
     if not np.any(mask):
         return float("nan")

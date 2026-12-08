@@ -7,6 +7,7 @@ NOT_TRAINED / NOT_VALIDATED. Not Futodds vendor formulas.
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -34,7 +35,12 @@ def sample_mean(x: ArrayLike) -> float:
     arr = _finite(x)
     if arr.size == 0:
         return float("nan")
-    return float(arr.mean())
+    with np.errstate(over="ignore", invalid="ignore"):
+        ordinary = float(arr.mean())
+    if math.isfinite(ordinary):
+        return ordinary
+    # Finite samples can have an overflowing sum, but their mean cannot.
+    return float(sum(Fraction(float(value)) for value in arr) / arr.size)
 
 
 def sample_variance(x: ArrayLike, *, ddof: int = 1) -> float:

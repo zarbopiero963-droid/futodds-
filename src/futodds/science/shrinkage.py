@@ -8,6 +8,7 @@ Not Futodds vendor formulas.
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -38,11 +39,32 @@ def shrink_toward_prior(
     mu = _as_float(prior)
     k = _as_float(strength)
     x, nn, mu, k = np.broadcast_arrays(x, nn, mu, k)
-    if np.any((nn < 0) | (k < 0)):
-        raise ShrinkageError("n and strength must be >= 0")
-    den = nn + k
-    out = np.where(den > 0, (nn * x + k * mu) / den, mu)
-    return out
+    if np.any(~np.isfinite(nn) | ~np.isfinite(k) | (nn < 0) | (k < 0)):
+        raise ShrinkageError("n and strength must be finite and >= 0")
+    if np.any(((nn > 0) & ~np.isfinite(x)) | (((k > 0) | (nn == 0)) & ~np.isfinite(mu))):
+        raise ShrinkageError("active observations and priors must be finite")
+    both = (nn > 0) & (k > 0)
+    # Do not multiply a missing value by zero: an inactive term is not data.
+    sx, sk = np.where(both, nn, 1.0), np.where(both, k, 1.0)
+    vx, vk = np.where(both, x, 0.0), np.where(both, mu, 0.0)
+    with np.errstate(over="ignore", invalid="ignore", under="ignore"):
+        den = sx + sk
+        a, b = sx * vx, sk * vk
+        total = a + b
+        mixed = total / den
+        tiny = np.finfo(float).tiny
+        fallback = both & (~np.isfinite(den) | ~np.isfinite(mixed) |
+                           ((np.abs(a) < tiny) & (vx != 0)) |
+                           ((np.abs(b) < tiny) & (vk != 0)))
+    # An uncommon exact path prevents premature overflow or underflow of
+    # intermediate products when the final convex combination is finite.
+    if np.any(fallback):
+        mixed = np.array(mixed, copy=True)
+        for flat in np.flatnonzero(fallback):
+            index = np.unravel_index(flat, mixed.shape)
+            n0, k0, x0, m0 = (Fraction(float(val[index])) for val in (nn, k, x, mu))
+            mixed[index] = float((n0 * x0 + k0 * m0) / (n0 + k0))
+    return np.where(both, mixed, np.where(nn > 0, x, mu))
 
 
 def empirical_bayes_k(team_means: ArrayLike, team_n: ArrayLike, *, min_n: int = 2) -> dict[str, float]:
