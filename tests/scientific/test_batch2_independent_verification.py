@@ -121,22 +121,27 @@ def test_slot_9_xg_goal_model_is_independent_poisson():
 
 @pytest.mark.fast
 def test_slot_10_xga_clean_sheet_is_poisson_zero():
-    out = count_models.xga_model(1.2, 0.9, max_goals=8)
-    p_cs_home = math.exp(-1.2)
-    # Search common keys
-    found = None
-    for k, v in (out.items() if isinstance(out, dict) else []):
-        if "cs" in str(k).lower() and "home" in str(k).lower():
-            found = float(v) if np.ndim(v) == 0 else None
-            if found is not None:
-                break
-    if found is None:
-        for key in ("p_home_clean_sheet", "p_home_cs", "home_clean_sheet"):
-            if key in out:
-                found = float(out[key])
-                break
-    assert found is not None, f"unexpected keys {list(out)}"
-    assert abs(found - p_cs_home) < 1e-10
+    xga_home, xga_away, max_goals = 3.2, 0.7, 3
+    out = count_models.xga_model(xga_home, xga_away, max_goals=max_goals)
+    goals = np.arange(max_goals + 1)
+    for side, rate in (("home", xga_home), ("away", xga_away)):
+        expected = poisson.pmf(goals, rate)
+        actual = np.asarray(out[f"{side}_conceded_pmf"])
+        assert actual.shape == goals.shape
+        np.testing.assert_allclose(actual, expected, rtol=0, atol=TOL)
+        assert out[f"p_{side}_clean_sheet"] == pytest.approx(
+            float(poisson.pmf(0, rate)), abs=TOL, rel=0,
+        )
+        assert math.fsum(actual) == pytest.approx(
+            float(poisson.cdf(max_goals, rate)), abs=TOL, rel=0,
+        )
+    # The truncation is material and asymmetric. Do not treat either
+    # marginal as conditional on fitting into the finite goals grid.
+    assert poisson.sf(max_goals, xga_home) > 0.1
+    assert poisson.sf(max_goals, xga_home) > poisson.sf(max_goals, xga_away)
+    assert out["expected_total_conceded"] == pytest.approx(
+        xga_home + xga_away, abs=TOL, rel=0,
+    )
 
 
 @pytest.mark.fast
