@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections import Counter
+import csv
 import hashlib
 import json
 import re
@@ -15,7 +17,7 @@ _MEMBER = re.compile(r"futodds_games_(\d{4}-\d{2}-\d{2})\.csv")
 _SHA = re.compile(r"[0-9a-f]{64}")
 
 
-def verify_csv_inventory(zip_root: Path, manifest_root: Path) -> dict:
+def verify_csv_inventory(zip_root: Path, manifest_root: Path, *, inspect_headers: bool = False) -> dict:
     """Verify exact ZIP bytes and daily member coverage; never infer recovered data."""
     zip_root, manifest_root = Path(zip_root), Path(manifest_root)
     manifests = sorted(manifest_root.glob("manifest_*.json"))
@@ -24,6 +26,7 @@ def verify_csv_inventory(zip_root: Path, manifest_root: Path) -> dict:
     expected: set[str] = set()
     observed: set[str] = set()
     receipt = []
+    headers: Counter[tuple[int, str]] = Counter()
     for path in manifests:
         match = _MANIFEST.fullmatch(path.name)
         if not match:
@@ -47,6 +50,21 @@ def verify_csv_inventory(zip_root: Path, manifest_root: Path) -> dict:
             stream.seek(0)
             with ZipFile(stream) as snapshot:
                 entries = [e.filename for e in snapshot.infolist() if not e.is_dir()]
+                if len(set(entries)) != len(entries):
+                    raise ValueError("Duplicate daily member in CSV source ZIP.")
+                if inspect_headers:
+                    for member in entries:
+                        with snapshot.open(member) as csv_member:
+                            line = csv_member.readline(256 * 1024 + 1)
+                        if not line.endswith(b"\n") or len(line) > 256 * 1024:
+                            raise ValueError("Missing or oversized CSV header.")
+                        fields = next(csv.reader([line.decode("utf-8-sig")], strict=True))
+                        if not fields or any(not f.strip() for f in fields) or len(set(fields)) != len(fields):
+                            raise ValueError("Blank or duplicate CSV header field.")
+                        signature = hashlib.sha256(
+                            json.dumps(fields, ensure_ascii=True, separators=(",", ":")).encode("ascii")
+                        ).hexdigest()
+                        headers[len(fields), signature] += 1
         dates = set()
         for filename in entries:
             parsed = _MEMBER.fullmatch(filename)
@@ -72,4 +90,9 @@ def verify_csv_inventory(zip_root: Path, manifest_root: Path) -> dict:
             json.dumps(receipt, sort_keys=True, separators=(",", ":")).encode("ascii")
         ).hexdigest(),
     })
+    if inspect_headers:
+        document["source_header_variants"] = [
+            {"n_columns": width, "sha256": digest, "n_days": count}
+            for (width, digest), count in sorted(headers.items())
+        ]
     return document

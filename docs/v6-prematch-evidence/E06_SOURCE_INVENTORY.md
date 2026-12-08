@@ -65,3 +65,25 @@ Stato: 29 test mirati locali PASS. Tutti gli otto recuperi autentici sono
 NOT_RUN; non sono stati emessi intenti né effettuate richieste sul
 dataset reale. Nessuna certificazione dei Parquet, promozione o scrittura
 nel MASTER.
+
+## Compatibilità strutturale e dizionario
+
+- Il controllo legato ai 25 ZIP verificati ha letto **742/742 intestazioni CSV**:
+  una sola variante ordinata, 545 campi, digest
+  `881a7316c090874d0728473098e6ac8122f498553790d445e57ede40f714980d`.
+  La verifica delle intestazioni non convalida i singoli valori.
+- Su una copia autorizzata già conservata dell'originale Parquet del
+  18 settembre 2025, footer e schema hanno dato **24.426 righe / 35
+  campi**, digest schema
+  `04e09b5516c14a57de2a84bf613fecf76d758154b4f959e1b41ffcbc1cf2bb6b`.
+  È una verifica strutturale di una fonte distinta, non una nuova
+  certificazione LOSSLESS né l'inventario dei 437 schemi.
+- Il [dizionario versionato](../dictionaries/universal_field_dictionary_counts.json)
+  distingue gli ID: CSV `id_betfair` e API `id_betfair` sono Betfair;
+  Parquet `event_id` e API `fixture_id` sono interni FUTODDS.
+  L'omonimo API `event_id` non è una chiave generica qualificata.
+  Il nuovo controllo riusa queste due regole di namespace, non decide
+  che due righe coincidano. Il filtro dei candidati CSV è ristretto
+  a quattro campi d'identità e non certifica la loro disponibilità
+  al cutoff. Risultati e snapshot LIVE non ricostruiscono feature
+  della partita PRE-MATCH; il contratto API autentico resta non eseguito.

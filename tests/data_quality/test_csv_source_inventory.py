@@ -53,3 +53,26 @@ def test_mismatching_csv_member_inventory_is_rejected(tmp_path, names):
     zips, manifests, _ = _fixture(tmp_path, names=names)
     with pytest.raises(ValueError, match="[Mm]ember"):
         verify_csv_inventory(zips, manifests)
+
+
+def test_header_audit_returns_only_digest_and_coverage(tmp_path):
+    zips, manifests, _ = _fixture(tmp_path)
+    report = verify_csv_inventory(zips, manifests, inspect_headers=True)
+    assert report["source_header_variants"] == [{
+        "n_columns": 1, "n_days": 1, "sha256": hashlib.sha256(b'["fixture"]').hexdigest()
+    }]
+    assert "fixture" not in repr(report["source_header_variants"])
+
+
+@pytest.mark.parametrize("line", [b"x,x\n", b",x\n", b"x" * (256 * 1024 + 1) + b"\n"])
+def test_header_audit_rejects_malformed_headers_even_with_matching_archive_hash(tmp_path, line):
+    zips, manifests, archive = _fixture(tmp_path)
+    with ZipFile(archive, "w") as out:
+        out.writestr("futodds_games_2026-10-12.csv", line)
+    path = manifests / "manifest_2026-10.json"
+    rec = json.loads(path.read_text())
+    content = archive.read_bytes()
+    rec.update(source_zip_sha256=hashlib.sha256(content).hexdigest(), source_zip_bytes=len(content))
+    path.write_text(json.dumps(rec))
+    with pytest.raises(ValueError, match="header"):
+        verify_csv_inventory(zips, manifests, inspect_headers=True)
