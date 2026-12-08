@@ -1,0 +1,20 @@
+name: FUTODDS E17 isolated contract preparation
+on:
+  pull_request:
+    paths:
+      - 'audit/v6_parallel_prep/e17/**'
+      - '.github/workflows/futodds-v6-e17-preparation.yml'
+permissions:
+  contents: read
+jobs:
+  offline-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact PR candidate without persistent credentials
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: git rev-parse HEAD
+      - name: Run isolated synthetic contracts
+        run: PYTHONPATH=audit/v6_parallel_prep/e17 python3 -B -m unittest -v test_e17_contract
