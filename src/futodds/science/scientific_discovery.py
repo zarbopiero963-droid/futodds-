@@ -10,6 +10,7 @@ import hashlib
 import itertools
 import json
 import math
+from fractions import Fraction
 from typing import Any, Callable, Sequence
 
 import numpy as np
@@ -137,18 +138,26 @@ def genetic_programming_regression(x: ArrayLike, y: ArrayLike, *, population: in
 # --------------------------------------------------------------------------- SD03
 def benjamini_hochberg(p_values: ArrayLike, *, q: float = 0.05) -> dict[str, NDArray]:
     """Benjamini–Hochberg (1995) step-up FDR control: adjusted p-values and rejections at level q."""
-    p = as_vector(p_values)
+    raw_p = np.asarray(p_values)
+    if (np.iscomplexobj(raw_p) or np.iscomplexobj(q)
+            or (raw_p.dtype.kind == "O" and any(np.iscomplexobj(x) for x in raw_p.flat))):
+        raise ScienceBatch3Error("p-values and q must be real")
+    p = as_vector(raw_p)
     if np.any((p < 0) | (p > 1)):
         raise ScienceBatch3Error("p-values must be in [0,1]")
     if not (0 < q <= 1):
         raise ScienceBatch3Error("q must lie in (0, 1]")
     m = p.size
     order = np.argsort(p)
-    ranked = p[order] * m / np.arange(1, m + 1)
-    adj_sorted = np.minimum.accumulate(ranked[::-1])[::-1]
-    adj = np.empty(m)
-    adj[order] = np.minimum(adj_sorted, 1.0)
-    return {"p_adjusted": adj, "reject": adj <= q}
+    adj, reject = np.empty(m), np.empty(m, dtype=bool)
+    running = Fraction(1)
+    level = Fraction(float(q))
+    for k in range(m, 0, -1):
+        index = order[k - 1]
+        running = min(running, Fraction(float(p[index])) * m / k)
+        adj[index] = float(running)
+        reject[index] = running <= level
+    return {"p_adjusted": adj, "reject": reject}
 
 
 # --------------------------------------------------------------------------- SD04

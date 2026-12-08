@@ -7,6 +7,7 @@ histories). Not Futodds vendor formulas; not validated OOS.
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 from typing import Any
 
 import numpy as np
@@ -45,12 +46,28 @@ def hurst_rescaled_range(x: ArrayLike, *, min_window: int = 8) -> dict[str, Any]
 # --------------------------------------------------------------------------- SP02
 def linear_system_stability(A: ArrayLike, *, discrete: bool = True) -> dict[str, Any]:
     """Stability of x_{t+1}=Ax_t (spectral radius < 1) or dx/dt=Ax (max Re λ < 0)."""
-    M = as_matrix(A, "A")
+    raw = np.asarray(A)
+    if np.iscomplexobj(raw) or (raw.dtype.kind == "O" and any(np.iscomplexobj(x) for x in raw.flat)):
+        raise ScienceBatch3Error("A must be a real matrix")
+    M = as_matrix(raw, "A")
     if M.shape[0] != M.shape[1]:
         raise ScienceBatch3Error("A must be square")
-    ev = np.linalg.eigvals(M)
+    try:
+        ev = np.linalg.eigvals(M)
+    except np.linalg.LinAlgError as exc:
+        raise ScienceBatch3Error("eigenvalues did not converge") from exc
     rad, re = float(np.max(np.abs(ev))), float(np.max(ev.real))
-    return {"eigenvalues": ev, "spectral_radius": rad, "max_real_part": re, "stable": rad < 1 if discrete else re < 0}
+    if not math.isfinite(rad) or not math.isfinite(re):
+        raise ScienceBatch3Error("spectrum not representable")
+    if M.shape == (2, 2):
+        a,b,c,d = (Fraction(float(x)) for x in M.flat)
+        trace, det = a+d, a*d-b*c
+        # Exact Schur/Jury or Routh-Hurwitz test on the represented real matrix.
+        stable = ((1-trace+det > 0) and (1+trace+det > 0) and (1-det > 0)
+                  if discrete else trace < 0 and det > 0)
+    else:
+        stable = rad < 1 if discrete else re < 0
+    return {"eigenvalues": ev, "spectral_radius": rad, "max_real_part": re, "stable": stable}
 
 
 # --------------------------------------------------------------------------- SP03
@@ -93,19 +110,29 @@ def bocpd_poisson(counts: ArrayLike, *, hazard: float = 1 / 50, a0: float = 1.0,
 def rolling_outcome_entropy(labels: ArrayLike, n_classes: int, *, window: int = 20, pseudo: float = 0.0) -> NDArray[np.floating]:
     """Shannon entropy (nats) of the empirical outcome distribution in a trailing
     window ending at t−1 (strictly past data; NaN until the window is full)."""
-    yf = np.asarray(labels, dtype=float).reshape(-1)
+    raw = np.asarray(labels)
+    if raw.ndim != 1:
+        raise ScienceBatch3Error("labels must be a one-dimensional chronological series")
+    if (np.iscomplexobj(raw) or any(np.iscomplexobj(x) for x in (n_classes, window, pseudo))
+            or (raw.dtype.kind == "O" and any(np.iscomplexobj(x) for x in raw.flat))):
+        raise ScienceBatch3Error("labels and entropy parameters must be real")
+    yf = np.asarray(raw, dtype=float)
     if yf.size == 0 or not np.all(np.isfinite(yf)) or np.any(yf != np.round(yf)):
         raise ScienceBatch3Error("labels must be non-empty integer class labels")
-    y = yf.astype(int)
     K = require_int("n_classes", n_classes, 2)
     w = require_int("window", window)
-    if np.any((y < 0) | (y >= K)):
+    prior = require_positive("pseudo", pseudo, strict=False)
+    if np.any((yf < 0) | (yf >= K) | (yf >= 2 ** (np.iinfo(np.intp).bits - 1))):
         raise ScienceBatch3Error("labels out of range")
+    y = yf.astype(np.intp)
+    scale = max(w, prior)
     out = np.full(y.size, np.nan)
     for t in range(w, y.size):
-        c = np.bincount(y[t - w : t], minlength=K) + pseudo
-        p = c / c.sum()
-        out[t] = float(-np.sum(p[p > 0] * np.log(p[p > 0])))
+        counts = np.bincount(y[t - w : t], minlength=K)
+        relative = counts / scale + prior / scale
+        p = relative / math.fsum(relative)
+        present = p > 0
+        out[t] = float(-np.sum(p[present] * np.log(p[present])))
     return out
 
 
