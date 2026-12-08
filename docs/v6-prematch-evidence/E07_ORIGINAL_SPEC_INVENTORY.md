@@ -10,8 +10,8 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 110 | Jet-Lag Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 111 | Altitude Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 112 | Distance Travel Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
-| 114 | Motivation Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
-| 116 | Injury Engine | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
+| 114 | Motivation Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
+| 116 | Injury Engine | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 128 | Pass Network Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 129 | Expected Threat (xT) | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 130 | Pitch Control Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
@@ -378,3 +378,50 @@ intercetto confrontato, nessun addestramento o calibrazione.
 SHA-256 dei file fissati in
 `PYTHONPATH=src python scripts/e07_pitch_control_real_qa.py <cartella-csv>`;
 nessun dato del fornitore ripubblicato.
+
+### 114 · Importanza competitiva condizionata, non motivazione psicologica
+
+Metodo candidato in mancanza di una definizione originale nell'inventario.
+Per obiettivo stagionale binario \(G\) fissato prima del turno e atomi
+distinti \(s\) di scenari congiunti disponibili al cutoff, peso intero
+positivo \(w_s\), calcola per esito focale \(r\):
+\(p_r=\sum_{s:r_s=r}w_s\mathbf{1}[G_s]/\sum_{s:r_s=r}w_s\).
+Propone l'indice firmato \(p_W-p_L\), coerente con
+[Scarf e Shi (2008)](https://doi.org/10.1016/j.cor.2006.11.005),
+e restituisce separatamente \(p_D\). Esempio: \(p_W=3/5\), \(p_L=1/2\),
+differenza 1/10. Gli output sono frazioni adimensionali esatte.
+L'identità segue dalla definizione di probabilità condizionata; non è
+un intervento causale e non si tronca un valore negativo. Non assegna
+probabilità ai campionati né inferisce obiettivi o risposte psicologiche:
+il modello di scenari, la classifica, i calendari, i tie-break e il punto
+nel tempo devono essere qualificati a monte. Non confondere con gli
+oracoli di dipendenza binaria #192/#193, né con un tasso di vittorie.
+
+### 116 · Limiti identificati per indisponibilità da infortunio
+
+Metodo candidato dopo ricerca dell'originale senza specifica sufficiente.
+[Hägglund et al. (2013)](https://doi.org/10.1136/bjsports-2013-092215)
+distinguono disponibilità, incidenza e carico di infortuni.
+Qui il denominatore è il roster qualificato per una sola partita al
+cutoff. Con \(n\) giocatori, \(I\) indisponibili per infortunio già
+documentati e \(U\) con stato ignoto o mancante, l'intervallo
+\([I/n,(I+U)/n]\) è esatto e raggiungibile: agli estremi sono infortunati
+zero o tutti gli ignoti. Non è un intervallo di confidenza, non pesa
+la qualità dei giocatori, non misura giorni persi e non è una diagnosi.
+Esempio: 2 infortunati e 3 ignoti su 25, fra 8% e 20%. Squalificati e
+altre cause accertate non vengono imputati a infortunio; ove la causa
+non possa essere risolta rimane ignota. Il chiamante attesta che gli
+stati sono correnti per la partita; il codice controlla il cutoff
+dichiarato e non deduce guarigioni da silenzio o notizie non verificate.
+
+**QA 114/116:** 16 test, 120 espansioni di scenari in atomi equiprobabili
+e 625 configurazioni di roster con enumerazione delle possibili
+assegnazioni degli ignoti. Evidenza dati reali di applicabilità:
+candidato PL-10 riletto e verificato SHA-256 `220cacec…ebea`,
+272.119 righe; colonne non nulle `season` 272.119,
+`season_progress_pct` 260.554, `home_position` 270.943,
+`away_position` 270.951. Posizioni singole non sostituiscono scenari
+congiunti o regole versionate. Nello schema esaminato non è stata
+individuata una colonna esplicita per roster/infortunio o uno stato
+di giocatore attestato al cutoff. Verifica predittiva e alimentazione
+autentica PRE-MATCH non eseguite; LIVE disattivato.
