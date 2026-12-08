@@ -7,6 +7,7 @@ from fractions import Fraction
 import hashlib
 from itertools import groupby
 import json
+from math import isfinite
 from pathlib import Path
 
 import pyarrow.parquet as pq
@@ -60,6 +61,19 @@ def checks(rows):
     return observed
 
 
+def finite_max_error(rows):
+    errors = []
+    for _, actual, expected in rows:
+        for a, b in zip(actual, expected, strict=True):
+            delta = abs(a - b)
+            if not all(map(isfinite, (a, b, delta))):
+                raise ValueError("nonfinite form evidence")
+            errors.append(delta)
+    if not errors:
+        raise ValueError("no form evidence")
+    return max(errors)
+
+
 def run(path, expected_sha):
     with path.open("rb") as stream:
         if hashlib.file_digest(stream, "sha256").hexdigest() != expected_sha:
@@ -88,11 +102,11 @@ def run(path, expected_sha):
     changed = checks([(t,h,a,x+10,y+11) if t >= before else (t,h,a,x,y) for t,h,a,x,y in rows])
     old_prefix = [x for x in real if x[0] <= before]
     new_prefix = [x for x in changed if x[0] <= before]
-    max_error = max(abs(a - b) for _, actual, expected in real
-                    for a, b in zip(actual, expected, strict=True))
+    max_error = finite_max_error(real)
     all_goals = [g for r in rows for g in r[3:]]
     average_error = abs(sample_mean(all_goals) - float(Fraction(sum(all_goals), len(all_goals))))
-    if max_error > 2e-14 or average_error > 1e-14 or old_prefix != new_prefix or len(real) <= len(old_prefix):
+    if (max_error > 2e-14 or not isfinite(average_error) or average_error > 1e-14
+            or old_prefix != new_prefix or len(real) <= len(old_prefix)):
         raise ValueError("scoped mathematical or prefix test failed")
     return {"scope":"RETROSPECTIVE_SOURCE_DATE_IDENTITIES_NOT_PROVIDER_ASOF",
             "competition":"Serie A","fixtures":len(rows),"appearances":len(all_goals),
@@ -108,4 +122,4 @@ if __name__ == "__main__":
     p.add_argument("--parquet",type=Path,required=True)
     p.add_argument("--sha256",required=True)
     a=p.parse_args()
-    print(json.dumps(run(a.parquet,a.sha256),sort_keys=True,separators=(",",":")))
+    print(json.dumps(run(a.parquet,a.sha256),sort_keys=True,separators=(",",":"),allow_nan=False))

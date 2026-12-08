@@ -101,3 +101,13 @@ def test_rolling_validates_before_filter_and_does_not_infer_venue():
         with pytest.raises(RatingError):
             rolling_form(values, ages=ages, window=limit, half_life=half)
     assert math.isnan(rolling_form([math.nan], ages=[math.nan], window=1, half_life=1))
+
+@pytest.mark.parametrize("data", [
+    [], [(None, [1.0, math.nan], [1.0, 0.0])],
+    [(None, [1.0, 1e308], [1.0, -1e308])],
+])
+def test_real_qa_rejects_missing_or_nonfinite_evidence(data):
+    from scripts.e08_league_form_real_qa import finite_max_error
+
+    with pytest.raises(ValueError):
+        finite_max_error(data)
