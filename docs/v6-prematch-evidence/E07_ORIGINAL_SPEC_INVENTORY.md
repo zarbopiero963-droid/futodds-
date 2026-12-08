@@ -24,7 +24,7 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 137 | Rain Adjustment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 138 | Temperature Adjustment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 145 | Sentiment Engine | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
-| 146 | VADER Sentiment | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
+| 146 | VADER Sentiment | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 147 | News Sentiment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 148 | Rumor/Insider Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 149 | Sentiment Time Decay | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
@@ -718,3 +718,36 @@ separati per scala atomica su 625 documenti e urne equiprobabili su 256.
 Lo schema PL-10 272.119 righe già verificato per 148–150 non fornisce testo
 news con etichette, lingua e disponibilità qualificate. Nessun fit su dati
 reali, nessuna previsione, calibrazione, certificazione PIT o uso LIVE.
+
+### 146 · VADER originale, qualifica offline opzionale
+
+Identificato il metodo dal nome, non un'eventuale configurazione proprietaria.
+`vader_release_qa.py` invoca **vaderSentiment 3.3.2** originale, non la media
+145 o il classificatore 147. Fonte: [Hutto e Gilbert](https://ojs.aaai.org/index.php/ICWSM/article/view/14550),
+[implementazione degli autori](https://github.com/cjhutto/vaderSentiment),
+[metadati del wheel su PyPI](https://pypi.org/pypi/vaderSentiment/3.3.2/json).
+Wheel MIT da 125.950 byte, SHA-256
+`3bf1d243b98b1afad575b9f22bc2cb1e212b94ff89ca74f8a23a588d024ea311`.
+Input: testo dichiarato inglese, orari UTC e wheel locale già acquisito.
+Si legge e verifica lo stesso contenuto che viene usato, con soli quattro
+membri noti estratti in una directory temporanea, nessuna dipendenza aggiunta
+al motore, nessun invio dei testi o download durante il calcolo.
+
+Il compound è una misura di polarità adimensionale in [-1,1], non una
+probabilità; a partire dalla somma s dei contributi corretti dalle regole,
+la normalizzazione upstream è s/sqrt(s²+15). Per esempio la valenza singola
+di good è 1,9 e il risultato arrotondato è 0,4404. Quattro singoli termini e
+un termine ignoto sono controllati con una normalizzazione Decimal separata:
+questo non copre tutte le regole del modello, traduzione o parlato calcistico.
+La lingua è dichiarata, non riconosciuta. Il valore zero può essere assenza
+di evidenza lessicale, non una conferma di neutralità. Il batch non è
+collegato alle feature o al classificatore di esiti.
+
+Riproduzione sul wheel locale verificato:
+`FUTODDS_QA_VADER_WHEEL=/path/to/wheel PYTHONPATH=src python tests/data_quality/test_e07_vader_release.py`.
+Cinque verifiche puntuali sul vero upstream e 11 test di limiti, timing e
+integrità dell'artefatto. Il test limita il modello a un cutoff non
+anteriore alla data di pubblicazione del wheel; non certifica disponibilità
+del documento, veridicità di etichette/timing o applicabilità alle notizie
+FUTODDS, non qualificate nel PL-10. Nessun fit, PIT, LIVE o certificazione
+predittiva.
