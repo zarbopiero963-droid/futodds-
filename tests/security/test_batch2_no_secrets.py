@@ -23,6 +23,7 @@ E03_WORKFLOW_BLOB = "96257b6eea9813e847ee7b19a27a2c7070d6d1a0"
 # permissions, trigger, checkout or step changes must also update this approval.
 E02_MERGE = "ee38af9b9cc714cbd834e9ae2b83e44940fdd925"
 E04_V6_WORKFLOW_SHA256 = "05121d6a891809d8b1def548b929f62f779f3970882e20253ba949d220db199a"
+E07_V6_WORKFLOW_SHA256 = "97a6e7caf9dc9cd532135c502986ddbc0f6777f076bc774b9173f0612c007f1b"
 V6_WORKFLOW_SHA256 = "d0266446b9f86a48f00bbb5776fa9ec26cbe8ed5b6d874edddbd5e01a6e3a409"
 
 SUSPICIOUS = (
@@ -127,7 +128,16 @@ def test_v6_only_exact_approved_workflow_is_changed():
     assert e03_blob == E03_WORKFLOW_BLOB
     workflow = ROOT / V6_WORKFLOW
     assert workflow.is_file() and not workflow.is_symlink()
-    assert hashlib.sha256(workflow.read_bytes()).hexdigest() == E04_V6_WORKFLOW_SHA256
+    current = workflow.read_bytes()
+    assert hashlib.sha256(current).hexdigest() == E07_V6_WORKFLOW_SHA256
+    # E07 authorizes only the new independent QA step. Keep the prior
+    # workflow digest as a second check of all other lines.
+    e07 = b"      - name: E07 exact catalog join and independent oracles\n"
+    fast = b"      - name: FAST\n"
+    assert current.count(e07) == current.count(fast) == 1
+    start, end = current.index(e07), current.index(fast)
+    assert start < end
+    assert hashlib.sha256(current[:start] + current[end:]).hexdigest() == E04_V6_WORKFLOW_SHA256
     text = subprocess.check_output(
         ["git", "show", f"{E02_MERGE}:{V6_WORKFLOW}"], cwd=ROOT, text=True,
     )
