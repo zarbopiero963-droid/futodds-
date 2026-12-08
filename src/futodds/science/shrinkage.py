@@ -83,22 +83,34 @@ def gamma_poisson_posterior(
     (typically matches), posterior is Gamma(α+goals, β+exposure).
     Predictive distribution is Negative-Binomial.
     """
-    if min(goals, exposure, prior_shape, prior_rate) < 0:
-        raise ShrinkageError("goals, exposure and Gamma parameters must be >= 0")
+    goals, exposure, prior_shape, prior_rate = map(float, (goals, exposure, prior_shape, prior_rate))
+    if not all(map(math.isfinite, (goals, exposure, prior_shape, prior_rate))):
+        raise ShrinkageError("goals, exposure and Gamma parameters must be finite")
+    if goals < 0 or exposure < 0 or (exposure == 0 and goals != 0):
+        raise ShrinkageError("nonnegative goals require compatible nonnegative exposure")
     if prior_shape <= 0 or prior_rate <= 0:
         raise ShrinkageError("prior_shape and prior_rate must be > 0")
     post_shape = prior_shape + goals
     post_rate = prior_rate + exposure
+    if not (math.isfinite(post_shape) and math.isfinite(post_rate)):
+        raise ShrinkageError("Gamma posterior parameters are outside float range")
     mean = post_shape / post_rate
-    var = post_shape / (post_rate ** 2)
-    # 95% equal-tail credible interval on the rate
-    lo = float(gamma_dist.ppf(0.025, a=post_shape, scale=1.0 / post_rate))
-    hi = float(gamma_dist.ppf(0.975, a=post_shape, scale=1.0 / post_rate))
+    # Compute in two divisions: squaring a finite rate can overflow or
+    # underflow even if the variance is representable.
+    var = mean / post_rate
+    scale = 1.0 / post_rate
+    alpha_nb = 1.0 / post_shape
+    pred_var = mean + var
+    if not all(map(math.isfinite, (mean, var, scale, alpha_nb, pred_var))):
+        raise ShrinkageError("Gamma posterior summaries are outside float range")
+    # 95% equal-tail credible interval on the rate.
+    lo = float(gamma_dist.ppf(0.025, a=post_shape, scale=scale))
+    hi = float(gamma_dist.ppf(0.975, a=post_shape, scale=scale))
+    if not (0 <= lo <= hi and math.isfinite(hi)):
+        raise ShrinkageError("Gamma posterior quantiles are outside float range")
     # NegBin dispersion α_nb in the μ+αμ² convention: var = μ + μ²/shape
     # Predictive: NB with r=post_shape, p=post_rate/(post_rate+1) for unit exposure.
     pred_mean = mean
-    pred_var = mean + (mean * mean) / post_shape
-    alpha_nb = 1.0 / post_shape
     return {
         "posterior_shape": float(post_shape),
         "posterior_rate": float(post_rate),
@@ -145,11 +157,31 @@ def hierarchical_team_rates(
     n = _as_float(team_n)
     if g.shape != n.shape:
         raise ShrinkageError("team_goals and team_n must match")
-    raw = np.divide(g, n, out=np.full_like(g, np.nan), where=n > 0)
-    eb = empirical_bayes_k(raw, n, min_n=max(min_n, 2))
+    if (not np.isfinite(g).all() or not np.isfinite(n).all()
+            or np.any((g < 0) | (n < 0) | ((n == 0) & (g != 0)))):
+        raise ShrinkageError("team counts and exposures must be finite, nonnegative and compatible")
+    if league_prior is not None and (not math.isfinite(league_prior) or league_prior < 0):
+        raise ShrinkageError("league_prior must be finite and nonnegative")
+    with np.errstate(over="ignore"):
+        raw = np.divide(g, n, out=np.full_like(g, np.nan), where=n > 0)
+    if np.isinf(raw).any():
+        raise ShrinkageError("observed team rate is outside float range")
+    try:
+        with np.errstate(over="raise", invalid="raise", divide="raise"):
+            eb = empirical_bayes_k(raw, n, min_n=max(min_n, 2))
+    except FloatingPointError as error:
+        raise ShrinkageError("league pooling statistics are outside float range") from error
     prior = float(league_prior) if league_prior is not None else float(eb["prior_mean"])
     k = float(eb["k"]) if math.isfinite(eb["k"]) else 8.0
     if not math.isfinite(prior):
         prior = 1.2
-    shrunk = shrink_toward_prior(raw, n, prior, k)
+    # A team with no observations has no raw rate and must inherit the
+    # league prior; zero multiplied by NaN would otherwise propagate NaN.
+    scale = np.maximum(n, k)
+    own, league_weight = n / scale, k / scale
+    total = own + league_weight
+    shrunk = np.where(n == 0, prior,
+                      (own / total) * np.where(n == 0, 0.0, raw) + (league_weight / total) * prior)
+    if not np.isfinite(shrunk).all():
+        raise ShrinkageError("shrunk team rate is outside float range")
     return {"rates": shrunk, "raw": raw, "prior": prior, "k": k, "n_groups": eb["n_groups"]}
