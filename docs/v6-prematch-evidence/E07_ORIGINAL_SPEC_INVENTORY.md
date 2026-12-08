@@ -12,13 +12,13 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 112 | Distance Travel Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 114 | Motivation Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
 | 116 | Injury Engine | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
-| 128 | Pass Network Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
+| 128 | Pass Network Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 129 | Expected Threat (xT) | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 130 | Pitch Control Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
-| 131 | Spatial Possession Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
-| 132 | Territory Dominance Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
-| 133 | Danger Zone Occupancy | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
-| 134 | Progressive Action Value | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
+| 131 | Spatial Possession Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
+| 132 | Territory Dominance Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
+| 133 | Danger Zone Occupancy | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
+| 134 | Progressive Action Value | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 135 | Weather Impact Engine | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
 | 136 | Wind Adjustment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 137 | Rain Adjustment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
@@ -286,3 +286,54 @@ Nel PL-10 autorizzato sopra (272.119 righe) nessuna colonna esplicita di
 temperatura, direzione/velocità del vento, precipitazione o umidità.
 Non chiamato alcun provider. Il controllo riguarda quello schema, non
 tutte le fonti possibili; nessun fit, test meteo reale, o PASS PIT/OOS.
+
+## 128, 131–134 · Rete dei passaggi e misure spaziali candidate
+
+MatchPilot #94 nomina gli slot senza formule. Sono candidati della stessa
+famiglia, non originali recuperati. Pitch Control (130) è separato:
+misura la raggiungibilità di un punto per giocatori concorrenti,
+non una statistica aggregata delle posizioni già osservate.
+
+- **128**: grafo orientato di una squadra, peso intero
+  `w_ij = conteggio(eventi completati distinti da i a j)`. Universo:
+  rosa qualificata, identificativi evento univoci, nessun passaggio a
+  sé stessi. A→B due volte e B→A una volta dà i pesi 2 e 1,
+  non un arco non orientato di peso 3. Fonte: [López Peña e Touchette](https://arxiv.org/abs/1206.6904).
+- **131**: su una finestra di tracking completa, durata del controllo
+  squadra in ciascun terzo, divisa per il tempo posseduto totale. Lato e
+  direzione sono normalizzati dal chiamante. Start incluso, end escluso;
+  stati avversario e palla morta esclusi dal denominatore, mentre lacune
+  o possesso sconosciuto impediscono il risultato.
+  [Riferimento tracking e controllo](https://pmc.ncbi.nlm.nih.gov/articles/PMC5503225/).
+- **132**: field tilt per tocchi nell'ultimo terzo, `A/(A+B)`,
+  opponenti entrambi orientati verso il proprio +x. Occorre la stessa
+  definizione di tocco e la finestra completa per entrambe le squadre.
+  Non è possesso temporale (131), né il surrogato tramite corner.
+  [Metodo Hudl StatsBomb](https://hudl.my.site.com/support/s/article/analyze-field-tilt-statsbomb?language=en_US).
+- **133**: quota di tempo posseduto con palla in un rettangolo centrale
+  dichiarato davanti alla porta avversaria. Maschera con profondità
+  e semi-larghezza in centimetri, bordi inclusi, non un modello di pericolo
+  calibrato. A parità di terzo, il rettangolo distingue centro e fascia.
+  Adattamento di esposizione basato sullo stesso contratto tracking di 131.
+- **134**: valore geometrico del passaggio, riduzione con segno della
+  distanza dal centro della porta avversaria, in centimetri. La regola
+  candidata prende le soglie 30/15/10 m per propria metà, transizione e
+  metà avversaria dalla [definizione Wyscout](https://dataglossary.wyscout.com/progressive_pass/);
+  la linea mediana appartiene alla metà avanzata nella nostra convenzione.
+  La soglia inclusiva è testata con confronto esatto su interi elevati
+  al quadrato, non arrotondando il guadagno. Non è xT o valore predittivo.
+
+25 nuovi test, 131 PASS cumulativi E07. Oracoli separati: matrice
+di incidenza su 60 campioni, griglia millisecondo per millisecondo,
+simmetria a squadre invertite, soglie esatte e 250 coppie a 48 cifre
+decimali. Il contratto non desume possesso da snapshot discontinui:
+l'intervallo e la coordinata rappresentativa vanno qualificati dal feed.
+
+Schema esaminato su prodotti autentici autorizzati del 18/09/2025:
+Opta 463.342 righe, last events 97.704, match snapshots 24.426 e
+indice 24.426. Il campo event_id non dimostra disponibilità di
+sequenze di passaggi qualificati con giocatore/destinatario e di tracking
+con coordinate e durata. Nessuna inferenza dai campi aggregati, nessun
+fit su questi dati, nessun pronostico o collaudo temporale PIT. I
+calcoli di partita conclusa possono entrare nel motore PRE-MATCH solo come
+storico con disponibilità attestata prima del nuovo cutoff.
