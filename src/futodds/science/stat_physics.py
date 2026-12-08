@@ -12,7 +12,7 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-from scipy import optimize, stats
+from scipy import optimize
 
 from futodds.science.b3_common import ScienceBatch3Error, as_matrix, as_vector, require_int, require_positive
 
@@ -323,62 +323,153 @@ def detrended_fluctuation_analysis(x: ArrayLike, *, scales: ArrayLike | None = N
 
 
 # --------------------------------------------------------------------------- SP08
+def _sp_finite_fraction(value, name):
+    try:
+        out = float(value)
+    except OverflowError as exc:
+        raise ScienceBatch3Error(f"{name} not representable") from exc
+    if not math.isfinite(out):
+        raise ScienceBatch3Error(f"{name} not representable")
+    return out
+
+
+def _sp_sqrt_fraction(value, name):
+    if not value:
+        return 0.0
+    exponent = (value.numerator.bit_length()-value.denominator.bit_length()) // 2
+    mantissa = value / (2**(2*exponent) if exponent >= 0 else Fraction(1,2**(-2*exponent)))
+    try:
+        root = math.ldexp(math.sqrt(float(mantissa)),exponent)
+    except OverflowError as exc:
+        raise ScienceBatch3Error(f"{name} not representable") from exc
+    if root == 0:
+        raise ScienceBatch3Error(f"{name} not representable")
+    return root
+
+
 def brownian_goal_difference(mu: float, sigma: float, *, t: float = 1.0, current_lead: float = 0.0) -> dict[str, float]:
-    """Stern (1994) Brownian-motion model of the score difference X(t) ~ N(μt, σ²t):
-    P(home ahead at time t | lead ℓ at time 0) = Φ((ℓ + μt)/(σ√t))."""
-    s = require_positive("sigma", sigma)
-    tt = require_positive("t", t)
-    z = (current_lead + mu * tt) / (s * math.sqrt(tt))
-    return {"p_home_ahead": float(stats.norm.cdf(z)), "mean": current_lead + mu * tt, "sd": s * math.sqrt(tt)}
+    """Gaussian lead/goal-difference approximation; no discrete score or fit."""
+    drift = float(_sp_real(mu,"mu").item())
+    lead = float(_sp_real(current_lead,"current_lead").item())
+    s = require_positive("sigma", _sp_real(sigma,"sigma").item())
+    tt = require_positive("t", _sp_real(t,"t").item())
+    if not math.isfinite(drift) or not math.isfinite(lead):
+        raise ScienceBatch3Error("drift and current lead must be finite")
+    mean_exact = Fraction(lead) + Fraction(drift) * Fraction(tt)
+    mean = _sp_finite_fraction(mean_exact, "Brownian mean")
+    variance = Fraction(s)**2 * Fraction(tt)
+    sd = _sp_sqrt_fraction(variance, "Brownian standard deviation")
+    # Standardize from the exact input variance, not the rounded diagnostic
+    # standard deviation (which can have large relative error if subnormal).
+    z_squared = mean_exact**2 / variance
+    if z_squared >= 1600:
+        p = 0.0 if mean_exact < 0 else 1.0
+    elif z_squared <= Fraction(1,2**120):
+        p = 0.5
+    else:
+        z = _sp_sqrt_fraction(z_squared,"standardized Brownian lead")
+        p = 0.5 * math.erfc((z if mean_exact < 0 else -z) / math.sqrt(2))
+    return {"p_home_ahead": p, "mean": mean, "sd": sd}
 
 
 # --------------------------------------------------------------------------- SP09
 def ou_ar1_fit(x: ArrayLike, *, dt: float = 1.0) -> dict[str, float]:
-    """Exact-discretisation OU fit via AR(1) OLS: x_{t+1} = c + φ x_t + ε,
-    θ = −ln φ / Δt, μ = c/(1−φ), σ² = Var(ε)·2θ/(1−φ²), half-life ln2/θ
-    (Uhlenbeck & Ornstein 1930)."""
-    v = as_vector(x)
+    """Conditional centered OLS with Gaussian OU parameter mapping for 0<φ<1."""
+    v = as_vector(_sp_real(x,"series"),"series")
     if v.size < 10:
         raise ScienceBatch3Error("need at least 10 observations")
-    require_positive("dt", dt)
-    if np.ptp(v[:-1]) == 0:
-        raise ScienceBatch3Error("constant series: AR(1) slope undefined")
-    X = np.column_stack([np.ones(v.size - 1), v[:-1]])
-    (c, phi), *_ = np.linalg.lstsq(X, v[1:], rcond=None)
-    if not (0 < phi < 1):
-        return {"phi": float(phi), "mean_reverting": False, "theta": float("nan"), "mu": float("nan"), "sigma": float("nan"),
-                "half_life": float("nan")}
-    resid = v[1:] - X @ np.array([c, phi])
-    s2 = resid.var(ddof=2)
-    theta = -math.log(phi) / dt
-    return {"phi": float(phi), "mean_reverting": True, "theta": theta, "mu": float(c / (1 - phi)),
-            "sigma": float(math.sqrt(s2 * 2 * theta / (1 - phi**2))), "half_life": math.log(2) / theta}
+    dt = require_positive("dt", _sp_real(dt,"dt").item())
+    values = tuple(Fraction(float(y)) for y in v)
+    left,right = values[:-1],values[1:]
+    n = len(left)
+    sx,sy = sum(left),sum(right)
+    sxx = sum(y*y for y in left) - sx*sx/n
+    if sxx == 0:
+        raise ScienceBatch3Error("constant lagged series: AR(1) slope undefined")
+    sxy = sum(a*b for a,b in zip(left,right,strict=True)) - sx*sy/n
+    exact_phi = sxy/sxx
+    phi = _sp_finite_fraction(exact_phi,"AR(1) slope")
+    if not 0 < exact_phi < 1:
+        return {"phi": phi, "mean_reverting": False, "theta": math.nan,
+                "mu": math.nan, "sigma": math.nan, "half_life": math.nan}
+    if not 0 < phi < 1:
+        raise ScienceBatch3Error("stationary AR(1) slope is below numerical resolution")
+    gap = 1-exact_phi
+    if phi >= 0.5:
+        decay = -math.log1p(-float(gap))
+    else:
+        # Keep phi exact through normalization; direct conversion can lose
+        # substantial relative information in the binary64 subnormal range.
+        exponent = exact_phi.numerator.bit_length()-exact_phi.denominator.bit_length()
+        scale = Fraction(1,2**(-exponent))
+        decay = -(math.log(float(exact_phi/scale)) + exponent * math.log(2.0))
+    theta = decay / dt
+    if not math.isfinite(theta) or theta <= 0:
+        raise ScienceBatch3Error("OU decay rate not representable")
+    level = _sp_finite_fraction((sy-exact_phi*sx)/(n*gap),"OU stationary mean")
+    syy = sum(y*y for y in right) - sy*sy/n
+    residual_sum = syy - sxy*sxy/sxx
+    sigma = _sp_sqrt_fraction(residual_sum*2*Fraction(theta)/((n-2)*(1-exact_phi**2)),
+                              "OU diffusion")
+    half_life = math.log(2) / theta
+    if not math.isfinite(half_life) or half_life == 0:
+        raise ScienceBatch3Error("OU half-life not representable")
+    return {"phi": phi, "mean_reverting": True, "theta": theta, "mu": level,
+            "sigma": sigma, "half_life": half_life}
 
 
 # --------------------------------------------------------------------------- SP10
+def _haar_vector(value, name):
+    raw = _sp_real(value,name)
+    if raw.ndim != 1:
+        raise ScienceBatch3Error(f"{name} must be a one-dimensional series")
+    return as_vector(raw,name)
+
+
+def _haar_pair(a,d,sign):
+    root = math.sqrt(2)
+    with np.errstate(over="ignore", invalid="ignore"):
+        pair = a + sign*d
+        result = np.where(np.isinf(pair), a/root + sign*d/root, pair/root)
+    if not np.all(np.isfinite(result)):
+        raise ScienceBatch3Error("Haar coefficients not representable")
+    return result
+
+
+def _haar_energy(vector):
+    return _sp_finite_fraction(sum(Fraction(float(v))**2 for v in vector),"Haar energy")
+
+
 def haar_wavelet_decomposition(x: ArrayLike, levels: int) -> dict[str, Any]:
-    """Orthonormal Haar DWT (Mallat 1989): approximation a and details d_j per
-    level; energy per scale (Parseval: Σ x² = Σ a² + Σ_j Σ d_j²)."""
-    v = as_vector(x)
-    L = require_int("levels", levels)
+    """Orthonormal Haar DWT; detail arrays ordered finest to coarsest."""
+    v = _haar_vector(x,"signal")
+    raw_levels = _sp_real(levels,"levels").item()
+    if not 1 <= raw_levels <= v.size.bit_length()-1:
+        raise ScienceBatch3Error("invalid Haar depth for series length")
+    L = require_int("levels",raw_levels)
     if v.size % (2**L):
         raise ScienceBatch3Error("length must be divisible by 2**levels")
     a = v.copy()
     details = []
     for _ in range(L):
-        ev, od = a[0::2], a[1::2]
-        details.append((ev - od) / math.sqrt(2))
-        a = (ev + od) / math.sqrt(2)
-    return {"approximation": a, "details": details, "energy_per_level": np.array([float(d @ d) for d in details]),
-            "energy_approx": float(a @ a)}
+        ev,od = a[0::2],a[1::2]
+        details.append(_haar_pair(ev,od,-1))
+        a = _haar_pair(ev,od,1)
+    return {"approximation": a, "details": details,
+            "energy_per_level": np.asarray([_haar_energy(d) for d in details]),
+            "energy_approx": _haar_energy(a)}
 
 
 def haar_wavelet_reconstruct(approximation: ArrayLike, details: list) -> NDArray[np.floating]:
-    a = as_vector(approximation)
-    for d in reversed(details):
-        d = as_vector(d)
-        out = np.empty(2 * a.size)
-        out[0::2] = (a + d) / math.sqrt(2)
-        out[1::2] = (a - d) / math.sqrt(2)
+    a = _haar_vector(approximation,"approximation")
+    if type(details) not in (list,tuple):
+        raise ScienceBatch3Error("Haar details must be ordered subbands")
+    for item in reversed(details):
+        d = _haar_vector(item,"detail")
+        if d.shape != a.shape:
+            raise ScienceBatch3Error("Haar subband length must match reconstructed scale")
+        out = np.empty(2*a.size)
+        out[0::2] = _haar_pair(a,d,1)
+        out[1::2] = _haar_pair(a,d,-1)
         a = out
     return a

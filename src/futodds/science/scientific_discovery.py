@@ -161,36 +161,169 @@ def benjamini_hochberg(p_values: ArrayLike, *, q: float = 0.05) -> dict[str, NDA
 
 
 # --------------------------------------------------------------------------- SD04
+_GRID_LIMIT = 4096
+_GRID_BYTES = 16384
+_GRID_DEPTH = 32
+
+
+def _sd_json_string(value):
+    return (type(value) is str and len(value) <= _GRID_BYTES
+            and not any(0xD800 <= ord(c) <= 0xDFFF for c in value))
+
+
+def _sd_json_minimum_bytes(value, budget, depth=0):
+    """Debit a shared budget by a lower bound for each encoded occurrence.
+
+    Counting visits (not identities) is intentional: JSON expands shared
+    list/dict nodes. This must precede json.dumps so an input DAG cannot
+    amplify into oversized bytes before the exact encoded byte check.
+    """
+    if depth > _GRID_DEPTH:
+        raise ScienceBatch3Error("JSON fixture exceeds depth limit")
+
+    def debit(n):
+        nonlocal budget
+        budget -= n
+        if budget < 0:
+            raise ScienceBatch3Error("configuration exceeds JSON byte limit before encoding")
+
+    kind = type(value)
+    if value is None:
+        debit(4)
+    elif kind is bool:
+        debit(4 if value else 5)
+    elif kind is int and value.bit_length() <= 4096:
+        debit(len(str(value)))
+    elif kind is float and math.isfinite(value):
+        debit(len(repr(value)))
+    elif _sd_json_string(value):
+        # Escapes can only increase the encoded size beyond this bound.
+        debit(len(value) + 2)
+    elif kind is list and len(value) <= _GRID_LIMIT:
+        debit(2 + max(0, len(value) - 1))
+        for item in value:
+            budget = _sd_json_minimum_bytes(item, budget, depth + 1)
+    elif kind is dict and len(value) <= _GRID_LIMIT:
+        debit(2 + max(0, len(value) - 1))
+        for key, item in value.items():
+            if not _sd_json_string(key):
+                raise ScienceBatch3Error("experiment values must be finite unambiguous JSON")
+            debit(len(key) + 3)
+            budget = _sd_json_minimum_bytes(item, budget, depth + 1)
+    else:
+        raise ScienceBatch3Error("experiment values must be finite unambiguous JSON")
+    return budget
+
+
 def run_experiment_grid(fn: Callable[..., dict], grid: dict[str, Sequence[Any]], *, seed: int = 0) -> list[dict[str, Any]]:
-    """Reproducible experiment runner: Cartesian grid, per-config seed derived
-    from SHA-256 of the canonical JSON config, results recorded with the hash."""
-    if not grid or any(len(v) == 0 for v in grid.values()):
-        raise ScienceBatch3Error("grid must be non-empty with non-empty value lists")
+    """Bounded Cartesian JSON grid with SHA-256-derived, collision-checked seeds.
+
+    The hash binds canonical configuration and root seed only, not the
+    callable, its inputs outside this configuration, or its code/data/results.
+    """
+    if type(grid) is not dict or not grid or len(grid) > 32:
+        raise ScienceBatch3Error("grid must be a non-empty bounded dictionary")
+    if not all(_sd_json_string(k) and k != "seed" for k in grid):
+        raise ScienceBatch3Error("grid keys must be unambiguous strings; seed is reserved")
+    if type(seed) is not int or not 0 <= seed < 2**64:
+        raise ScienceBatch3Error("root seed must be an unsigned 64-bit integer")
     keys = sorted(grid)
-    out = []
-    for vals in itertools.product(*(grid[k] for k in keys)):
-        cfg = dict(zip(keys, vals))
-        h = hashlib.sha256(json.dumps({"cfg": cfg, "seed": seed}, sort_keys=True, default=str).encode()).hexdigest()
-        res = fn(**cfg, seed=int(h[:8], 16))
-        out.append({"config": cfg, "config_sha256": h, "result": res})
-    return out
+    size, axes = 1, []
+    for key in keys:
+        values = grid[key]
+        if not isinstance(values, (tuple, list, range, np.ndarray)):
+            raise ScienceBatch3Error("grid axes must be bounded sequences of JSON values")
+        if isinstance(values, np.ndarray) and values.ndim != 1:
+            raise ScienceBatch3Error("array grid axes must be one-dimensional")
+        if not 1 <= len(values) <= _GRID_LIMIT // size:
+            raise ScienceBatch3Error("grid must have 1–4096 configurations")
+        size *= len(values)
+        axes.append(tuple(values.tolist() if isinstance(values, np.ndarray) else values))
+    pending, hashes, seeds = [], set(), set()
+    for vals in itertools.product(*axes):
+        cfg = dict(zip(keys, vals, strict=True))
+        _sd_json_minimum_bytes(cfg, _GRID_BYTES)
+        # Keep the existing sort order, ASCII escaping and separators.
+        raw = json.dumps({"cfg": cfg, "seed": seed}, sort_keys=True, allow_nan=False).encode("ascii")
+        if len(raw) > _GRID_BYTES:
+            raise ScienceBatch3Error("configuration exceeds JSON byte limit")
+        h = hashlib.sha256(raw).hexdigest()
+        child_seed = int(h[:8], 16)
+        if h in hashes or child_seed in seeds:
+            raise ScienceBatch3Error("duplicate configuration or derived-seed collision")
+        hashes.add(h)
+        seeds.add(child_seed)
+        pending.append((raw, h, child_seed))
+    # Preflight the entire grid before invoking any callback. Decode a fresh
+    # copy for each invocation so mutation cannot alter the recorded config.
+    return [{"config": json.loads(raw)["cfg"], "config_sha256": h,
+             "result": fn(**json.loads(raw)["cfg"], seed=child_seed)}
+            for raw, h, child_seed in pending]
 
 
 # --------------------------------------------------------------------------- SD05
-def local_elasticities(f: Callable[[NDArray], float], x0: ArrayLike, *, rel_step: float = 1e-5) -> dict[str, NDArray]:
-    """One-at-a-time local sensitivity: gradients by central differences and
-    elasticities ε_i = (∂f/∂x_i)·x_i/f(x)."""
-    x = as_vector(x0)
-    require_positive("rel_step", rel_step)
-    f0 = float(f(x))
-    if not math.isfinite(f0):
-        raise ScienceBatch3Error("f(x0) must be finite")
-    g = np.zeros(x.size)
-    for i in range(x.size):
-        h = rel_step * max(abs(x[i]), 1.0)
-        e = np.zeros(x.size); e[i] = h
-        g[i] = (f(x + e) - f(x - e)) / (2 * h)
-    return {"gradient": g, "elasticity": g * x / f0 if f0 != 0 else np.full(x.size, np.nan), "f": f0}
+def _sd_real_scalar(value, name):
+    raw = np.asarray(value)
+    if raw.ndim != 0 or (raw.dtype.kind not in "iuf" and type(value) is not Fraction):
+        raise ScienceBatch3Error(f"{name} must be a finite real scalar")
+    try:
+        out = float(raw)
+    except OverflowError as exc:
+        raise ScienceBatch3Error(f"{name} must be a finite real scalar") from exc
+    if not math.isfinite(out):
+        raise ScienceBatch3Error(f"{name} must be a finite real scalar")
+    return out
+
+
+def _sd_finite_fraction(value, name):
+    try:
+        out = float(value)
+    except OverflowError as exc:
+        raise ScienceBatch3Error(f"{name} not representable") from exc
+    if not math.isfinite(out):
+        raise ScienceBatch3Error(f"{name} not representable")
+    return out
+
+
+def local_elasticities(f: Callable[[NDArray], float], x0: ArrayLike, *, rel_step: float = 1e-5) -> dict[str, Any]:
+    """Local finite-difference gradient and dimensionless elasticity.
+
+    Evaluate three representable points per axis. Use the actual unequal
+    spacings if rounding is asymmetric. Zero baseline means undefined
+    elasticity (NaN); nonfinite callbacks or coordinates fail closed.
+    """
+    raw = np.asarray(x0)
+    if (np.iscomplexobj(raw) or
+            (raw.dtype.kind == "O" and any(np.iscomplexobj(v) for v in raw.flat))):
+        raise ScienceBatch3Error("x0 must be real")
+    x = as_vector(raw, "x0")
+    rel_step = require_positive("rel_step", _sd_real_scalar(rel_step, "rel_step"))
+    f0 = _sd_real_scalar(f(x.copy()), "f(x0)")
+    baseline = Fraction(f0)
+    gradient = np.empty(x.size)
+    elasticity = np.full(x.size, np.nan)
+    for i, x_i in enumerate(x):
+        center = float(x_i)
+        h = rel_step * max(abs(center), 1.0)
+        lower, upper = center - h, center + h
+        if lower == center:
+            lower = math.nextafter(center, -math.inf)
+        if upper == center:
+            upper = math.nextafter(center, math.inf)
+        if not math.isfinite(lower) or not math.isfinite(upper):
+            raise ScienceBatch3Error("finite perturbations not representable")
+        xm, xp = x.copy(), x.copy()
+        xm[i], xp[i] = lower, upper
+        fm = Fraction(_sd_real_scalar(f(xm), "f(lower perturbation)"))
+        fp = Fraction(_sd_real_scalar(f(xp), "f(upper perturbation)"))
+        c = Fraction(center)
+        l, r = c - Fraction(lower), Fraction(upper) - c
+        # Derivative at the middle node of the quadratic interpolant.
+        exact = (r * (baseline - fm) / l + l * (fp - baseline) / r) / (l + r)
+        gradient[i] = _sd_finite_fraction(exact, "gradient")
+        if baseline:
+            elasticity[i] = _sd_finite_fraction(exact * c / baseline, "elasticity")
+    return {"gradient": gradient, "elasticity": elasticity, "f": f0}
 
 
 # --------------------------------------------------------------------------- SD06
@@ -223,15 +356,57 @@ def sobol_indices(f: Callable[[NDArray], NDArray], bounds: ArrayLike, *, n: int 
 
 # --------------------------------------------------------------------------- SD07
 def expected_improvement(mu: ArrayLike, sigma: ArrayLike, best: float, *, xi: float = 0.0) -> NDArray[np.floating]:
-    """EI for minimisation (Jones, Schonlau & Welch 1998):
-    EI = (f* − μ − ξ)Φ(z) + σφ(z), z = (f* − μ − ξ)/σ; EI = max(f*−μ−ξ, 0) if σ = 0."""
+    """Minimisation EI under a Normal predictive marginal; not an optimizer audit."""
+    from scipy.special import erfcx
+
     m, s = as_vector(mu), as_vector(sigma)
     if m.size != s.size or np.any(s < 0):
         raise ScienceBatch3Error("mu and sigma must align; sigma >= 0")
-    imp = best - m - xi
-    with np.errstate(divide="ignore", invalid="ignore"):
-        z = np.where(s > 0, imp / np.where(s > 0, s, 1), 0.0)
-    return np.where(s > 0, imp * stats.norm.cdf(z) + s * stats.norm.pdf(z), np.maximum(imp, 0.0))
+    try:
+        if np.ndim(best) or np.ndim(xi):
+            raise ValueError
+        incumbent, offset = float(best), float(xi)
+    except (ValueError, TypeError, OverflowError) as exc:
+        raise ScienceBatch3Error("best and xi must be finite scalars") from exc
+    if not (math.isfinite(incumbent) and math.isfinite(offset)):
+        raise ScienceBatch3Error("best and xi must be finite scalars")
+    # Binary64 inputs are exact rationals. Preserve the affine cancellation
+    # before rounding the deterministic hinge or the standardized argument.
+    fixed = Fraction.from_float(incumbent) - Fraction.from_float(offset)
+    exact = [fixed - Fraction.from_float(float(value)) for value in m]
+    try:
+        imp = np.asarray([float(value) for value in exact])
+    except OverflowError as exc:
+        raise ScienceBatch3Error("improvement margin not representable") from exc
+    out = np.maximum(imp, 0.0)  # sigma == 0: exact deterministic hinge
+    stochastic = s > 0
+
+    def standardize(margin, stdev):
+        try:
+            return float(margin / Fraction.from_float(float(stdev)))
+        except OverflowError:
+            return float("-inf") if margin < 0 else float("inf")
+
+    with np.errstate(over="ignore", under="ignore"):
+        z = np.asarray([standardize(value, spread) for value, spread in zip(exact, s)
+                        if spread > 0], dtype=float)
+        scale = s[stochastic]
+        margin = imp[stochastic]
+        normal = z >= 0
+        values = np.zeros_like(z)
+        values[normal] = margin[normal] * stats.norm.cdf(z[normal]) + scale[normal] * stats.norm.pdf(z[normal])
+        # For t = -z > 0, phi(t) - t*Phi(-t) = phi(t) * (1 - t*sqrt(pi/2)*erfcx(t/sqrt(2))).
+        # Combine sigma and phi on the log scale so a tiny phi can still leave
+        # a representable product. For t >= 60 even the maximum binary64 sigma
+        # cannot produce a representable nonzero result.
+        tail = (z < 0) & (z > -60)
+        t = -z[tail]
+        gap = 1.0 - t * math.sqrt(math.pi / 2.0) * erfcx(t / math.sqrt(2.0))
+        values[tail] = np.exp(np.log(scale[tail]) - t*t/2.0 - math.log(2.0*math.pi)/2.0 + np.log(gap))
+    out[stochastic] = values
+    if not np.all(np.isfinite(out)):
+        raise ScienceBatch3Error("expected improvement not representable")
+    return out
 
 
 def bayesian_optimization_1d(f: Callable[[float], float], lo: float, hi: float, *, n_init: int = 4, n_iter: int = 12,
@@ -256,20 +431,43 @@ def bayesian_optimization_1d(f: Callable[[float], float], lo: float, hi: float, 
 
 # --------------------------------------------------------------------------- SD08
 def poisson_glm_identifiability(X: ArrayLike, beta: ArrayLike) -> dict[str, Any]:
-    """Fisher information of a log-link Poisson GLM, I(β) = Xᵀ diag(μ) X with
-    μ = exp(Xβ); rank, condition number and asymptotic SEs (identifiable ⇔ full rank)."""
+    """Local Poisson log-link Fisher diagnostic; full *numerical* rank only.
+
+    The square-root weight and weighted Gram must be representable. The
+    unweighted marginal mean need not itself be representable in binary64.
+    """
     D = as_matrix(X, "X")
     b = as_vector(beta, "beta")
     if D.shape[1] != b.size:
         raise ScienceBatch3Error("X columns must match beta")
-    mu = np.exp(D @ b)
-    I = (D * mu[:, None]).T @ D
-    ev = np.linalg.eigvalsh(I)
-    rank = int(np.sum(ev > ev.max() * 1e-10))
-    full = rank == b.size
+    with np.errstate(over="ignore", invalid="ignore", under="ignore"):
+        eta = D @ b
+        weight = np.exp(eta / 2.0)
+    if not np.all(np.isfinite(eta)) or not np.all(np.isfinite(weight)) or np.any(weight <= 0):
+        raise ScienceBatch3Error("Poisson linear predictor/Fisher square-root weight not representable")
+    with np.errstate(over="ignore", invalid="ignore", under="ignore"):
+        A = D * weight[:, None]
+        I = A.T @ A
+    if not np.all(np.isfinite(A)) or not np.all(np.isfinite(I)):
+        raise ScienceBatch3Error("Poisson Fisher information not representable")
+    scale = float(np.max(np.abs(I)))
+    if scale == 0.0:
+        if np.any(D != 0.0):
+            raise ScienceBatch3Error("Poisson Fisher information underflow")
+        return {"fisher_information": I, "rank": 0, "identifiable": False,
+                "condition_number": float("inf"), "se": np.full(b.size, np.nan)}
+    scaled = I / scale
+    try:
+        ev = np.linalg.eigvalsh(scaled)
+        rank = int(np.sum(ev > ev[-1] * 1e-10))
+        full = rank == b.size
+        se = np.sqrt(np.diag(np.linalg.inv(scaled))) / math.sqrt(scale) if full else np.full(b.size, np.nan)
+    except np.linalg.LinAlgError as exc:
+        raise ScienceBatch3Error("Poisson Fisher decomposition failed") from exc
+    if not np.all(np.isfinite(ev)) or (full and not np.all(np.isfinite(se))):
+        raise ScienceBatch3Error("Poisson Fisher diagnostics not representable")
     return {"fisher_information": I, "rank": rank, "identifiable": full,
-            "condition_number": float(ev.max() / ev.min()) if full else float("inf"),
-            "se": np.sqrt(np.diag(np.linalg.inv(I))) if full else np.full(b.size, np.nan)}
+            "condition_number": float(ev[-1] / ev[0]) if full else float("inf"), "se": se}
 
 
 # --------------------------------------------------------------------------- SD09

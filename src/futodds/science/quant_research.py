@@ -668,39 +668,132 @@ def gpd_peaks_over_threshold_fit(x: ArrayLike, threshold: float) -> dict[str, fl
 
 
 # --------------------------------------------------------------------------- QR14
+def _qr_input_vector(value, name):
+    raw = _qr_real_array(value, name)
+    if raw.ndim != 1:
+        raise ScienceBatch3Error(f"{name} must be a one-dimensional vector")
+    return as_vector(raw, name)
+
+
+def _qr_fraction_sum(terms):
+    """Balanced reduction keeps growing unrelated denominators out of a serial loop."""
+    level = list(terms)
+    if not level:
+        return Fraction(0)
+    while len(level) > 1:
+        pair = iter(level)
+        next_level = [a + b for a, b in zip(pair, pair)]
+        if len(level) % 2:
+            next_level.append(level[-1])
+        level = next_level
+    return level[0]
+
+
+def _qr_hajek_exact_mean(y, denominators):
+    """Compute each arm's weighted mean without rounding before differencing."""
+    weights = [1 / p for p in denominators]
+    numerator = _qr_fraction_sum(w * Fraction(float(outcome))
+                                 for w, outcome in zip(weights, y, strict=True))
+    return numerator / _qr_fraction_sum(weights)
+
+
 def ipw_average_treatment_effect(y: ArrayLike, treated: ArrayLike, propensity: ArrayLike, *, mu1: ArrayLike | None = None,
                                  mu0: ArrayLike | None = None, clip: float = 1e-3) -> dict[str, float]:
-    """Hájek (normalised) IPW ATE (Rosenbaum & Rubin 1983) and, when outcome
-    models μ1, μ0 are supplied, the doubly-robust AIPW estimator (Robins,
-    Rotnitzky & Zhao 1994)."""
-    yv, tr, e = as_vector(y), as_vector(treated), as_vector(propensity)
+    """Hájek ATE and optional AIPW score for supplied pointwise nuisance models.
+
+    Requires positivity and both observed treatment groups. Neither clipping
+    nor this calculation verifies identification assumptions or nuisance fit.
+    """
+    yv, tr, e = (_qr_input_vector(v, name) for name, v in
+                 (("y", y), ("treated", treated), ("propensity", propensity)))
     if not (yv.size == tr.size == e.size) or np.any((tr != 0) & (tr != 1)):
         raise ScienceBatch3Error("y, treated (0/1) and propensity must align")
     if np.any((e <= 0) | (e >= 1)):
         raise ScienceBatch3Error("propensities must lie in (0, 1)")
     if tr.sum() == 0 or tr.sum() == tr.size:
         raise ScienceBatch3Error("need both treated and control units")
-    e = np.clip(e, clip, 1 - clip)
-    w1, w0 = tr / e, (1 - tr) / (1 - e)
-    out = {"ate_ipw": float((w1 * yv).sum() / w1.sum() - (w0 * yv).sum() / w0.sum())}
-    if mu1 is not None and mu0 is not None:
-        m1, m0 = as_vector(mu1), as_vector(mu0)
-        psi = m1 - m0 + tr * (yv - m1) / e - (1 - tr) * (yv - m0) / (1 - e)
-        out["ate_aipw"] = float(psi.mean())
-        out["se_aipw"] = float(psi.std(ddof=1) / math.sqrt(psi.size))
+    clip = _qr_real_scalar(clip, "clip")
+    if not math.isfinite(clip) or not 0 <= clip < 0.5:
+        raise ScienceBatch3Error("clip must be in [0, 0.5)")
+    if (mu1 is None) != (mu0 is None):
+        raise ScienceBatch3Error("both nuisance outcome vectors are required")
+    if mu1 is not None:
+        m1, m0 = _qr_input_vector(mu1, "mu1"), _qr_input_vector(mu0, "mu0")
+        if m1.size != yv.size or m0.size != yv.size:
+            raise ScienceBatch3Error("nuisance outcome vectors must align with y")
+    treated_mask = tr == 1
+    # Change arms and clamp only after exact conversion. Even a subnormal e
+    # can matter when a large outcome multiplies it through (1-e).
+    lower = Fraction(clip)
+    upper = 1 - lower
+    propensity_q = [max(lower, min(upper, Fraction(float(p)))) for p in e]
+    prob = [p if assigned else 1 - p for p, assigned in zip(propensity_q, treated_mask, strict=True)]
+    try:
+        # Keeping both arm means exact prevents large, nearly equal means
+        # from rounding to the same value before a small contrast is formed.
+        mean1 = _qr_hajek_exact_mean(yv[treated_mask], (p for p, t in zip(prob, treated_mask, strict=True) if t))
+        mean0 = _qr_hajek_exact_mean(yv[~treated_mask], (p for p, t in zip(prob, treated_mask, strict=True) if not t))
+        out = {"ate_ipw": float(mean1 - mean0)}
+        if mu1 is not None:
+            def score(obs, assigned, p, q1, q0):
+                obs, q1, q0 = (Fraction(float(q)) for q in (obs, q1, q0))
+                return q1 - q0 + ((obs - q1) / p if assigned else -(obs - q0) / p)
+
+            psi = [score(*row) for row in zip(yv, treated_mask, prob, m1, m0, strict=True)]
+            if max(map(abs, psi)) > Fraction(float(np.finfo(float).max)):
+                raise ScienceBatch3Error("AIPW score not representable")
+            aipw = float(_qr_fraction_sum(psi) / len(psi))
+            location = psi[len(psi) // 2]
+            offsets = [point - location for point in psi]
+            scale = max(map(abs, offsets))
+            se = 0.0
+            if scale:
+                # Center before rounding each score to preserve uncertainty
+                # even if all score values round to the same large float.
+                unit = np.fromiter((float(offset / scale) for offset in offsets),
+                                   dtype=float, count=len(psi))
+                with np.errstate(under="ignore"):
+                    se = float(Fraction(float(unit.std(ddof=1)) / math.sqrt(len(psi))) * scale)
+            if not math.isfinite(aipw) or not math.isfinite(se):
+                raise ScienceBatch3Error("AIPW summary not representable")
+            out.update(ate_aipw=aipw, se_aipw=se)
+    except OverflowError:
+        raise ScienceBatch3Error("treatment effect score not representable") from None
     return out
 
 
 # --------------------------------------------------------------------------- QR15
 def project_to_simplex(v: ArrayLike, z: float = 1.0) -> NDArray[np.floating]:
-    """Euclidean projection onto {w ≥ 0, Σw = z} (Duchi et al. 2008, Fig. 1)."""
-    v = as_vector(v)
-    z = require_positive("z", z)
-    u = np.sort(v)[::-1]
-    css = np.cumsum(u)
-    rho = np.nonzero(u * np.arange(1, v.size + 1) > (css - z))[0][-1]
-    theta = (css[rho] - z) / (rho + 1.0)
-    return np.maximum(v - theta, 0)
+    """Euclidean projection onto {w ≥ 0, Σw = z} (Duchi et al. 2008, Fig. 1).
+
+    Compute the active set on the supplied binary floating-point inputs using
+    exact dyadic arithmetic before rounding each returned component. This does
+    not establish convergence of a separate projected-gradient algorithm.
+    """
+    vector = _qr_input_vector(v, "v")
+    z = require_positive("z", _qr_real_scalar(z, "z"))
+    mass = Fraction(z)
+    values = [Fraction(float(x)) for x in vector]
+    center = max(values)
+    centered = [x - center for x in values]
+    running = Fraction(0)
+    threshold = None
+    for k, item in enumerate(sorted(centered, reverse=True), start=1):
+        running += item
+        candidate = (running - mass) / k
+        if item <= candidate:
+            break
+        threshold = candidate
+    # At least the maximal element is active since z > 0.
+    weights = np.fromiter((float(max(w - threshold, 0)) for w in centered),
+                          dtype=float, count=vector.size)
+    try:
+        summed = math.fsum(weights)
+    except OverflowError:
+        raise ScienceBatch3Error("simplex projection mass not representable") from None
+    if not math.isclose(summed, z, rel_tol=8 * np.finfo(float).eps, abs_tol=0):
+        raise ScienceBatch3Error("simplex projection mass not representable")
+    return weights
 
 
 def projected_gradient_simplex(grad_fn: Callable[[NDArray], NDArray], x0: ArrayLike, *, step: float = 0.1, n_iter: int = 2000,
