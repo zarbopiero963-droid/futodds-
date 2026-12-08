@@ -4,6 +4,7 @@ from collections import Counter
 import csv
 from decimal import Decimal
 import hashlib
+import io
 import json
 from pathlib import Path
 
@@ -20,10 +21,10 @@ PINS = {
 
 def rows(directory, side):
     path = directory / f"Sample_Game_1_RawTrackingData_{side}_Team.csv"
-    with path.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != PINS[side]:
-            raise ValueError(f"{side}: unexpected input SHA-256")
-    with path.open(newline="") as stream:
+    source = path.read_bytes()
+    if hashlib.sha256(source).hexdigest() != PINS[side]:
+        raise ValueError(f"{side}: unexpected input SHA-256")
+    with io.TextIOWrapper(io.BytesIO(source), encoding="utf-8", newline="") as stream:
         reader = csv.reader(stream)
         next(reader)
         next(reader)
