@@ -52,10 +52,49 @@ base="$(basename -- "$scratch")"
 [[ "$base" =~ ^futodds-sdqa-[A-Za-z0-9]{8}$ ]]
 units=()
 proven=0
+phase=SETUP
+
+diagnostics() {
+    local unit label property value attempts
+    printf 'synthetic diagnostic phase=%s\n' "$phase"
+    for unit in "${units[@]}"; do
+        label=${unit#"$base-"}
+        label=${label%.service}
+        case "$label" in stop|retry|permanent) ;; *) continue ;; esac
+        printf 'synthetic fixture=%s' "$label"
+        for property in LoadState Result ActiveState SubState ExecMainStatus NRestarts StartLimitBurst StartLimitIntervalUSec Restart RestartUSec; do
+            value="$(timeout 2s systemctl --system show "$unit" --property="$property" --value 2>/dev/null)" || value=unavailable
+            [[ "$value" =~ ^[A-Za-z0-9._+-]{1,48}$ ]] || value=unavailable
+            printf ' %s=%s' "$property" "$value"
+        done
+        attempts="$("$python_bin" -I -B -c '
+import os,stat,sys
+try:
+    fd=os.open(sys.argv[1], os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK|os.O_CLOEXEC)
+    with os.fdopen(fd, "rb") as f:
+        m=os.fstat(f.fileno())
+        if not (stat.S_ISREG(m.st_mode) and m.st_uid==os.getuid() and m.st_size<=128):
+            raise ValueError()
+        raw=f.read(129)
+    n=raw.count(b"started\n")
+    if len(raw)>128 or raw!=b"started\n"*n: raise ValueError()
+    print(n)
+except (OSError,ValueError): print("unavailable")
+' "$scratch/$label/attempts" 2>/dev/null)" || attempts=unavailable
+        [[ "$attempts" =~ ^[0-9]{1,2}$ ]] || attempts=unavailable
+        printf ' attempts=%s\n' "$attempts"
+        # status CLI validates/whitelists metadata, and may exit 75 for a stale snapshot.
+        printf 'synthetic fixture=%s health: ' "$label"
+        "$python_bin" -I -B "$qa_dir/qa_service_supervisor.py" status \
+            --state "$scratch/$label" 2>/dev/null || true
+        printf '\n'
+    done
+}
 
 cleanup() {
     local result=$?
     trap - EXIT
+    if [[ "$proven" != 1 ]]; then diagnostics || true; fi
     for unit in "${units[@]}"; do
         sudo -n systemctl --system stop "$unit" >/dev/null 2>&1 || true
         sudo -n systemctl --system reset-failed "$unit" >/dev/null 2>&1 || true
@@ -116,6 +155,7 @@ start_fixture() {
         --state "$dir" --duration "$delay" --outcome "$outcome" >/dev/null
 }
 
+phase=STOP
 stop_unit="$base-stop.service"
 start_fixture "$stop_unit" "$scratch/stop" 20 0
 wait_health "$scratch/stop" RUNNING_FIXTURE
@@ -129,8 +169,10 @@ if systemctl --system is-active --quiet "$stop_unit"; then
 fi
 [[ "$(wc -l < "$scratch/stop/attempts")" -eq 1 ]]
 
+phase=RETRY
 retry_unit="$base-retry.service"
 start_fixture "$retry_unit" "$scratch/retry" .6 75
+phase=WAIT_RETRY_START_LIMIT
 limit_hit=0
 for ((n=0; n<160; n++)); do
     if [[ "$(system_property "$retry_unit" Result)" == start-limit-hit ]]; then
@@ -139,11 +181,13 @@ for ((n=0; n<160; n++)); do
     fi
     sleep .1
 done
+phase=ASSERT_RETRY_BUDGET
 [[ "$limit_hit" -eq 1 ]]
 [[ "$(wc -l < "$scratch/retry/attempts")" -eq 3 ]]
 [[ "$(system_property "$retry_unit" ActiveState)" == failed ]]
 wait_health "$scratch/retry" FIXTURE_TRANSIENT
 
+phase=PERMANENT
 permanent_unit="$base-permanent.service"
 start_fixture "$permanent_unit" "$scratch/permanent" .6 1
 wait_health "$scratch/permanent" FIXTURE_FAILED
