@@ -2,7 +2,7 @@
 
 Registro iniziale di ricerca dopo il merge E06. Perimetro RM-PR-18 e ID autorizzati nella [Issue #35](https://github.com/zarbopiero963-droid/futodds-/issues/35#issuecomment-7483998627).
 
-Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero963-droid/futodds-/issues/1): nessuno dei 44 ID compare fra le 283 righe nominali della lista inclusa; l'[audit storico](https://github.com/zarbopiero963-droid/futodds-/issues/1#issuecomment-7243277447) li registra UNRESOLVED. Consultati testo e 11 commenti di [MatchPilot #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94); i commenti numerati recuperano le denominazioni e un contesto di fattibilità, non bastano da soli a dichiarare una formula originale recuperata. Nessun recupero di formula, sostituzione, certificazione o promozione attribuiti in questo checkpoint.
+Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero963-droid/futodds-/issues/1): nessuno dei 44 ID compare fra le 283 righe nominali della lista inclusa; l'[audit storico](https://github.com/zarbopiero963-droid/futodds-/issues/1#issuecomment-7243277447) li registra UNRESOLVED. Consultati testo e 11 commenti di [MatchPilot #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94); i commenti numerati recuperano le denominazioni e un contesto di fattibilità, non bastano da soli a dichiarare una formula originale recuperata. Al momento del primo censimento erano stati recuperati solo i nomi; le evidenze successive sono registrate per ID qui sotto. Nessuna certificazione finale attribuita.
 
 | ID | Denominazione tracciata | Fonte | Stato |
 |---:|---|---|---|
@@ -13,7 +13,7 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 114 | Motivation Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
 | 116 | Injury Engine | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
 | 128 | Pass Network Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
-| 129 | Expected Threat (xT) | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
+| 129 | Expected Threat (xT) | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 130 | Pitch Control Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
 | 131 | Spatial Possession Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
 | 132 | Territory Dominance Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
@@ -80,3 +80,37 @@ enumerazione di tutte le combinazioni e confronto via prodotti interi,
 e regressioni esatte vicino alla soglia. Nessuna prova su feed sincronizzato
 autentico: le quote medie archiviate non attestano una griglia per fonte.
 Stato catalogo invariato finché non passano riconciliazione e gate E07.
+
+## 129 · Expected Threat a orizzonte finito
+
+FUTODDS #1 non specifica l'ID. Nel [commento MatchPilot #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404)
+il riferimento è xT e la fattibilità dipende dai dati spaziali: non c'è
+una matrice o convenzione originale da recuperare. Nel codice FUTODDS
+`live_only.indicators.threat_accumulation` aggrega xT già fornito, non lo
+stima. Le citazioni non verificate nei vecchi documenti di ricerca non
+sono fonti di certificazione. Candidato documentato con il [metodo pubblico
+di Karun Singh](https://karun.in/blog/expected-threat.html), non attribuito
+al fornitore e senza pretesa di replicare un modello proprietario.
+
+Per zona i, N_i è il totale di tiri, spostamenti riusciti che mantengono
+il possesso ed eventi terminali non-tiro; questi ultimi includono perdite
+di possesso e spostamenti falliti senza doppio conto. Si pone
+g_i = gol_i / N_i, P_ij = movimenti riusciti i→j / N_i,
+V_0 = 0 e V_h = g + P V_(h−1). V_h è una probabilità per h azioni,
+non una stima del gol nel match. Tiri e perdite chiudono il possesso in
+questa convenzione; per modellare rimbalzi serve un contratto diverso.
+Input interi su griglia coerente e orientata per squadra; zone mai
+osservate, date mancanti e conteggi non qualificati non sono zeri.
+Esempio: una zona che mantiene palla verso la seconda in 3 azioni su
+4, con probabilità 1/3 di segnare subito nella seconda, vale 1/4 a h=2
+se non può segnare direttamente. Non usato come feature PRE-MATCH:
+sono necessari eventi osservati storicamente prima del cutoff.
+
+L'oracolo enumera esplicitamente tutti i percorsi a orizzonte ≤ 4 usando
+aritmetica razionale: 60 catene × 4 orizzonti, casi terminali e rifiuto
+degli input non validi. 11 test mirati verdi; 24 includendo 242/243.
+Il prodotto Opta storico controllato contiene 463.342 righe per
+snapshot/evento e valori casa/trasferta, senza colonne coordinate
+origine/destinazione o identificatore di possesso. Questo campione non
+abilita un fit xT: le altre fonti non sono ancora qualificate.
+Stato catalogo, worker e MASTER invariati.
