@@ -11,7 +11,9 @@ adimensionali. Riferimento per la media ponderata:
 Se i soli tassi sono 2 e 1, gli indici prima dello shrink sono 4/3 e 2/3.
 
 Dato un rating aggregato G e peso s∈[0,1], la miscela è (1−s)L+sG;
-senza supporto locale si usa G. Si verifica la miscela **condizionatamente**
+senza supporto locale (anche somma dei pesi pari a zero) si usa G.
+Se tutti i tassi locali osservati sono nulli, il denominatore è 1,
+quindi il contributo locale è zero e rimane sG. Si verifica la miscela **condizionatamente**
 a G: non valida il fit aggregato degli slot 11/12/17 o una stima
 calibrata. Una squadra osservata soltanto in record incompleti non
 è valutata. I record incompleti in precedenza potevano contaminare
@@ -21,7 +23,8 @@ usano la stessa coorte finita e gli stessi pesi per entrambi.
 
 Oracolo sintetico: replicazione per pesi interi in scala Fraction,
 incrocio ruoli, s=0, 1/4 e 1 e moltiplicazioni dei gol. Tolleranza
-assoluta 1e−14; cinque casi negativi di coorte o squadra mancante.
+assoluta 1e−14; cinque casi di coorte incompleta. Si verificano anche assenza di supporto,
+pesi locali nulli, zero aggregato e rifiuto di array non monodimensionali.
 Su 645 record reali Serie A (25 squadre), con pesi unitari e s=0,
 concordanza con un conteggio indipendente per squadra/ruolo
 entro circa 2,22e−16; SHA del report aggregato

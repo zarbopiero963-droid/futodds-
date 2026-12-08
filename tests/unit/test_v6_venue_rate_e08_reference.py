@@ -4,7 +4,7 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
-from futodds.science.ratings import home_away_split_strengths
+from futodds.science.ratings import RatingError, home_away_split_strengths
 
 TEAMS = ("a", "b", "c")
 VALUES = (("a", "b", 3, 1, 2), ("a", "c", 1, 4, 1),
@@ -49,7 +49,35 @@ def test_venue_rate_oracles_13_16(scale):
     ("a","b",3,np.nan,1), ("b","c",np.nan,2,1), ("x","b",np.nan,2,1),
     ("x","b",2,3,np.nan), ("b","x",2,np.inf,1),
 ])
-def test_no_mixed_cohort_or_missing_team_fallback(incomplete):
+def test_no_mixed_cohort_from_incomplete_match(incomplete):
     without = _run(VALUES, shrink=0.25)
     with_missing = _run((*VALUES,incomplete), shrink=0.25)
     assert with_missing == without
+
+
+@pytest.mark.hard
+@pytest.mark.parametrize("weight", [None, 0])
+def test_local_role_without_support_returns_its_global_rating(weight):
+    rows = tuple(row for row in VALUES if row[1] != "a") if weight is None else tuple(
+        (*row[:4], weight) if row[1] == "a" else row for row in VALUES
+    )
+    for s in (0, 0.25, 1):
+        variant = _run(rows, shrink=s)
+        assert variant["away_attack"]["a"] == variant["global_attack"]["a"]
+        assert variant["away_defence"]["a"] == variant["global_defence"]["a"]
+
+
+@pytest.mark.hard
+def test_zero_average_scoring_rate_does_not_divide_by_zero():
+    rows = tuple((h,a,0,g_away,w) for h,a,_,g_away,w in VALUES)
+    s = .25
+    data = _run(rows, shrink=s)
+    for team in TEAMS:
+        assert data["home_attack"][team] == s * data["global_attack"][team]
+        assert data["away_defence"][team] == s * data["global_defence"][team]
+
+
+@pytest.mark.fast
+def test_rejects_non_one_dimensional_inputs():
+    with pytest.raises(RatingError, match="one-dimensional"):
+        home_away_split_strengths(("a", "b"), ("b", "a"), [[1, 2]], [[3], [4]])

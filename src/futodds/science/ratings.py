@@ -298,6 +298,8 @@ def home_away_split_strengths(
     aways = np.asarray(list(away_ids))
     hg = _as_float(home_goals)
     ag = _as_float(away_goals)
+    if any(v.ndim != 1 for v in (homes, aways, hg, ag)):
+        raise RatingError("team IDs and goal counts must be one-dimensional")
     if weights is None:
         w = np.ones(hg.shape, dtype=float)
     else:
