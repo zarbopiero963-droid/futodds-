@@ -185,6 +185,7 @@ def iter_fixture_rows(path, *, event_id=None, team_id=None, league_id=None, kick
     IDs are typed integers. The yielded rows are private; export is separate.
     """
     from datetime import UTC, date, datetime
+    import pyarrow as pa
     import pyarrow.parquet as pq
 
     for value in (event_id,team_id,league_id):
@@ -194,8 +195,14 @@ def iter_fixture_rows(path, *, event_id=None, team_id=None, league_id=None, kick
         require(day.isoformat() == kickoff_date, "QUERY_BAD_KICKOFF_DATE")
     cols = ("event_id","home_id","away_id","home_name","away_name","league_id","league_name","source_time_unix")
     table = pq.ParquetFile(path)
-    require(set(cols) <= set(table.schema_arrow.names), "QUERY_BAD_FIXTURE_SCHEMA")
-    for batch in table.iter_batches(columns=list(cols),batch_size=8192):
+    schema = table.schema_arrow
+    require(all(schema.names.count(col) == 1 for col in cols)
+            and all(pa.types.is_integer(schema.field(col).type) for col in
+                    ("event_id","home_id","away_id","league_id","source_time_unix"))
+            and all(pa.types.is_string(schema.field(col).type)
+                    or pa.types.is_large_string(schema.field(col).type) for col in
+                    ("home_name","away_name","league_name")), "QUERY_BAD_FIXTURE_SCHEMA")
+    for batch in table.iter_batches(columns=list(cols),batch_size=8192,use_threads=False):
         for row in batch.to_pylist():
             if event_id is not None and row["event_id"] != event_id:
                 continue
@@ -225,7 +232,7 @@ def iter_match_rows(path, event_id, *, columns):
     schema = table.schema_arrow
     require(set(requested) <= set(schema.names) and pa.types.is_int64(schema.field("event_id").type),
             "QUERY_BAD_PRODUCT_SCHEMA")
-    for batch in table.iter_batches(columns=requested,batch_size=8192):
+    for batch in table.iter_batches(columns=requested,batch_size=8192,use_threads=False):
         select = pc.equal(batch.column(batch.schema.get_field_index("event_id")), event_id)
         subset = batch.filter(select).select(columns)
         if subset.num_rows:

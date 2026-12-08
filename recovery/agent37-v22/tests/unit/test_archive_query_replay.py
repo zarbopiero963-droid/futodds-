@@ -109,3 +109,12 @@ def test_halftime_replay_matches_independent_nb_and_keeps_tail(h,a):
     assert float(got["tail_mass"])>0
     if (h,a)==(5,0):
         assert got["mode_score"]==(9,0)
+
+
+def test_fixture_rejects_boolean_event_identity(tmp_path):
+    p=tmp_path/"fixtures.parquet"
+    pq.write_table(pa.table({"event_id":[True],"home_id":[8],"away_id":[9],
+                            "home_name":["H"],"away_name":["R"],"league_id":[3],
+                            "league_name":["L3"],"source_time_unix":[1765638000]}),p)
+    with pytest.raises(Stop,match="QUERY_BAD_FIXTURE_SCHEMA"):
+        list(iter_fixture_rows(p,event_id=1))

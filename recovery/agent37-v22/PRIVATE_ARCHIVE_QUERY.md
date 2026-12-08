@@ -42,3 +42,17 @@ Il chiamante deve attestare uno snapshot contemporaneo di intervallo e
 separare l'esito finale dalla costruzione delle previsioni.
 È una baseline descrittiva di ricerca in-play, non un motore calibrato,
 un segnale LIVE operativo o un pronostico PRE-MATCH.
+
+## Private research inventory
+
+`archive_research_index.refresh` accepts independently pinned staging receipts
+and manifest bytes, requires the staging folder, the sealed checks and matching
+source/manifest identities, then inventories only metadata in a separate
+private SQLite database. Identical refreshes are no-ops; conflicting days,
+reused source or manifest identities, corrupt pins, or broken segment offsets
+cannot advance the index. `coverage` reports day gaps and product counts; it
+does not count distinct matches or establish that a remote segment is currently
+downloadable. No use of the original Parquet, MASTER index, or running worker
+as a database destination. No raw records or private identifiers are exported
+to GitHub. Auto-refresh needs the verified receipt feed; the library itself
+does not start a timer. The selection API reports zero-based segment indexes.
