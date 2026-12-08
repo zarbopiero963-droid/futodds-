@@ -120,19 +120,52 @@ def expected_portfolio_return(weights: ArrayLike, expected_returns: ArrayLike) -
         raise ScienceBatch2Error("weights and expected_returns must be aligned and non-empty")
     if not np.all(np.isfinite(w)) or not np.all(np.isfinite(mu)):
         raise ScienceBatch2Error("weights and returns must be finite")
-    return float(w @ mu)
+    return _finite_fraction(sum(
+        Fraction(float(a)) * Fraction(float(b)) for a, b in zip(w, mu, strict=True)
+    ), "portfolio return")
+
+
+def _finite_fraction(value, label: str) -> float:
+    try:
+        return float(value)
+    except OverflowError as exc:
+        raise ScienceBatch2Error(f"{label} is outside finite float range") from exc
+
+
+def _portfolio_quadratic(weights, covariance, *, psd_tol: float = 1e-10) -> Fraction:
+    """Shared finite symmetric covariance and scale-relative PSD qualification."""
+    if (weights.size == 0 or covariance.shape != (weights.size, weights.size)
+            or not np.all(np.isfinite(weights)) or not np.all(np.isfinite(covariance))):
+        raise ScienceBatch2Error("need finite weights and matching nonempty covariance")
+    if not math.isfinite(psd_tol) or not 0 <= psd_tol < 1:
+        raise ScienceBatch2Error("psd_tol must be finite and in [0, 1)")
+    if np.any(np.diag(covariance) < 0):
+        raise ScienceBatch2Error("covariance diagonal must be nonnegative")
+    scale = float(np.max(np.abs(covariance)))
+    if scale == 0:
+        return Fraction(0)
+    normalized = covariance / scale
+    if np.max(np.abs(normalized - normalized.T)) > 1e-12:
+        raise ScienceBatch2Error("covariance must be symmetric within scale-relative tolerance")
+    try:
+        if np.min(np.linalg.eigvalsh((normalized + normalized.T) * 0.5)) < -psd_tol:
+            raise ScienceBatch2Error("covariance must be positive semi-definite within tolerance")
+    except np.linalg.LinAlgError as exc:
+        raise ScienceBatch2Error("covariance eigenvalues unavailable") from exc
+    w = tuple(Fraction(float(x)) for x in weights)
+    # Exact on binary float inputs, with one final rounding in the public outputs.
+    var = sum(wi * sum(Fraction(float(v)) * wj for v, wj in zip(row, w, strict=True))
+              for wi, row in zip(w, covariance, strict=True))
+    if var < 0:
+        raise ScienceBatch2Error("covariance gives negative variance for supplied weights")
+    return var
 
 
 def portfolio_variance(weights: ArrayLike, covariance: ArrayLike) -> float:
-    """Slot 259 — Portfolio Variance: σ² = w' Σ w. Σ must be square and finite."""
-    w = as_float_array(weights).reshape(-1)
-    sigma = as_float_array(covariance)
-    if sigma.ndim != 2 or sigma.shape[0] != sigma.shape[1] or sigma.shape[0] != w.size:
-        raise ScienceBatch2Error("covariance must be a square matrix matching weights")
-    if not np.all(np.isfinite(sigma)) or not np.all(np.isfinite(w)):
-        raise ScienceBatch2Error("weights and covariance must be finite")
-    var = float(w @ sigma @ w)
-    return var
+    """Slot 259 — finite quadratic variance on qualified symmetric PSD covariance."""
+    return _finite_fraction(_portfolio_quadratic(
+        as_float_array(weights).reshape(-1), as_float_array(covariance)
+    ), "portfolio variance")
 
 
 def _optimizer_covariance(covariance: ArrayLike, n: int | None = None):
@@ -256,27 +289,27 @@ def efficient_frontier(
     n_points: int = 11,
     allow_short: bool = True,
 ) -> dict[str, NDArray[np.floating]]:
-    """Slot 257 — Efficient Frontier: Markowitz portfolios on a return grid."""
+    """Slot 257 — target grid (both branches), not a certified long-only frontier."""
     if not isinstance(n_points, (int, np.integer)) or n_points < 2:
         raise ScienceBatch2Error("n_points must be an integer >= 2")
     mu = as_float_array(expected_returns).reshape(-1)
-    lo, hi = float(np.min(mu)), float(np.max(mu))
+    if mu.size < 2 or not np.all(np.isfinite(mu)):
+        raise ScienceBatch2Error("need at least two finite expected returns")
+    lo, hi = Fraction(float(mu.min())), Fraction(float(mu.max()))
     if hi <= lo:
         raise ScienceBatch2Error("expected returns must span a non-zero range")
-    targets = np.linspace(lo, hi, int(n_points))
-    rets = []
-    vars_ = []
-    weights = []
-    for r in targets:
-        sol = markowitz_portfolio(mu, covariance, target_return=float(r), allow_short=allow_short)
-        rets.append(sol["expected_return"])
-        vars_.append(sol["variance"])
-        weights.append(sol["weights"])
+    gaps = int(n_points) - 1
+    targets = np.asarray([float(lo + (hi - lo) * i / gaps) for i in range(gaps + 1)])
+    solutions = [markowitz_portfolio(mu, covariance, target_return=float(r), allow_short=allow_short)
+                 for r in targets]
     return {
         "target_returns": targets,
-        "portfolio_returns": np.asarray(rets, dtype=float),
-        "portfolio_variances": np.asarray(vars_, dtype=float),
-        "weights": np.vstack(weights),
+        "portfolio_returns": np.asarray([s["expected_return"] for s in solutions], dtype=float),
+        "portfolio_variances": np.asarray([s["variance"] for s in solutions], dtype=float),
+        "weights": np.vstack([s["weights"] for s in solutions]),
+        "target_residuals": np.asarray([s["target_residual"] for s in solutions], dtype=float),
+        "target_satisfied": np.asarray([s["target_satisfied"] for s in solutions], dtype=bool),
+        "methods": np.asarray([s["method"] for s in solutions], dtype=str),
     }
 
 
@@ -291,7 +324,33 @@ def sharpe_ratio(
         raise ScienceBatch2Error("expected_return and risk_free must be finite")
     if not math.isfinite(volatility) or volatility <= 0:
         raise ScienceBatch2Error("volatility must be finite and > 0")
-    return float((expected_return - risk_free) / volatility)
+    excess = Fraction(float(expected_return)) - Fraction(float(risk_free))
+    return _finite_fraction(excess / Fraction(float(volatility)), "Sharpe ratio")
+
+
+def _exact_correlation_projection(corr, edges):
+    """Exact signs and normalized magnitudes within the bounded fallback."""
+    n = len(edges)
+    rows = [[(Fraction(float(corr[i, j])) + Fraction(float(corr[j, i]))) / 2
+             for j in range(n)] + [Fraction(float(edges[i]))] for i in range(n)]
+    # SPD qualification implies nonzero positive pivots without row swaps.
+    for i, row in enumerate(rows):
+        if row[i] <= 0:
+            raise ScienceBatch2Error("correlation fails exact positive-pivot qualification")
+        for later in rows[i + 1:]:
+            factor = later[i] / row[i]
+            if factor:
+                for j in range(i + 1, n + 1):
+                    later[j] -= factor * row[j]
+    solution = [Fraction(0)] * n
+    for i in reversed(range(n)):
+        row = rows[i]
+        solution[i] = (row[-1] - sum(row[j] * solution[j] for j in range(i + 1, n))) / row[i]
+    positive = [max(value, 0) for value in solution]
+    mass = sum(positive)
+    if not mass:
+        raise ScienceBatch2Error("allocation produced no positive weights")
+    return np.asarray([float(value / mass) for value in positive], dtype=float)
 
 
 def correlation_aware_allocation(
@@ -300,24 +359,44 @@ def correlation_aware_allocation(
     *,
     risk_aversion: float = 1.0,
 ) -> NDArray[np.floating]:
-    """Slot 262 — Correlation-Aware Bet Allocation: w ∝ Σ^{-1} edge, then clip to ≥0 and renormalise.
+    """Slot 262 — project the SPD correlation solution onto nonnegative weights.
 
-    A documented laboratory mean-variance allocation over bet *edges*,
-    not a vendor formula. ``risk_aversion`` scales the raw solution but
-    cancels after renormalisation when all raw weights stay non-negative.
+    Positive risk_aversion cancels identically after clipping and normalizing.
+    This laboratory heuristic is not a constrained mean-variance optimum.
     """
     mu = as_float_array(edges).reshape(-1)
     corr = as_float_array(correlation)
-    if corr.shape != (mu.size, mu.size) or mu.size < 1:
-        raise ScienceBatch2Error("correlation must match the edge vector")
+    if (mu.size == 0 or corr.shape != (mu.size, mu.size)
+            or not np.all(np.isfinite(mu)) or not np.all(np.isfinite(corr))):
+        raise ScienceBatch2Error("correlation must match finite edges and be finite")
     if not math.isfinite(risk_aversion) or risk_aversion <= 0:
         raise ScienceBatch2Error("risk_aversion must be finite and > 0")
-    try:
-        inv = np.linalg.inv(corr)
-    except np.linalg.LinAlgError as exc:
-        raise ScienceBatch2Error("correlation must be invertible") from exc
-    raw = (inv @ mu) / risk_aversion
-    w = np.clip(raw, 0.0, None)
-    if float(w.sum()) <= 0:
+    if np.any(np.abs(np.diag(corr) - 1.0) > 1e-12) or np.any(np.abs(corr) > 1.0 + 1e-12):
+        raise ScienceBatch2Error("need unit diagonal and correlation coefficients in [-1, 1]")
+    scale = float(np.max(np.abs(mu)))
+    if scale == 0:
         raise ScienceBatch2Error("allocation produced no positive weights")
-    return w / w.sum()
+    if mu.size == 1:
+        raw = mu / scale
+    else:
+        normalized, _ = _optimizer_covariance(corr, mu.size)
+        if mu.size <= 16:
+            return _exact_correlation_projection(corr, mu)
+        try:
+            raw = np.linalg.solve(normalized, mu / scale)
+            # If a sign is not separated from roundoff, decline rather than
+            # promoting unresolved numerical noise to a full allocation.
+            margin = (32 * mu.size * np.finfo(float).eps * np.linalg.cond(normalized)
+                      * max(1.0, float(np.max(np.abs(raw)))))
+        except np.linalg.LinAlgError as exc:
+            raise ScienceBatch2Error("correlation solution unavailable") from exc
+        if not math.isfinite(margin) or np.any(np.abs(raw) <= margin):
+            raise ScienceBatch2Error("allocation signs unresolved beyond exact solver limit")
+    if not np.all(np.isfinite(raw)):
+        raise ScienceBatch2Error("correlation solution is not finite")
+    positive = np.maximum(raw, 0)
+    maximum = float(positive.max())
+    if maximum <= 0:
+        raise ScienceBatch2Error("allocation produced no positive weights")
+    relative = positive / maximum
+    return relative / relative.sum()
