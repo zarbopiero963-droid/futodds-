@@ -1,7 +1,9 @@
-"""Batch 3B quantitative-research laboratory (QR01-QR15). PRE-MATCH only.
+"""Batch 3B quantitative-research laboratory (QR01-QR15).
 
 Standard stochastic-process, inference and optimisation routines on
 caller-supplied data. Not Futodds vendor formulas; not validated OOS.
+PRE-MATCH research integration requires a separate point-in-time contract;
+full-sequence smoothing and decoding are not point-in-time features.
 """
 
 from __future__ import annotations
@@ -219,90 +221,178 @@ def hawkes_exp_fit(times: ArrayLike, horizon: float) -> dict[str, float]:
     return {"mu": float(mu), "alpha": float(a), "beta": float(b), "loglik": float(-res.fun), "branching_ratio": float(a / b)}
 
 
+def _qr_real_array(value, name):
+    """Reject complex inputs, including NumPy scalar values in object arrays."""
+    raw = np.asarray(value)
+    if np.iscomplexobj(raw) or (raw.dtype.kind == "O"
+                                and any(np.iscomplexobj(item) for item in raw.flat)):
+        raise ScienceBatch3Error(f"{name} must be real")
+    return raw
+
+
+def _qr_real_scalar(value, name):
+    raw = _qr_real_array(value, name)
+    if raw.ndim != 0:
+        raise ScienceBatch3Error(f"{name} must be a real scalar")
+    try:
+        return float(raw.item())
+    except (ValueError, OverflowError, TypeError):
+        raise ScienceBatch3Error(f"{name} must be a real scalar") from None
+
+
 # --------------------------------------------------------------------------- QR06
 def cox_gamma_poisson_pmf(k: ArrayLike, shape: float, rate: float, exposure: float = 1.0) -> NDArray[np.floating]:
-    """Doubly-stochastic (Cox) Poisson count with Λ ~ Gamma(shape, rate) per unit
-    time: N(t) ~ NegBin(r=shape, p=rate/(rate+t)) (Cox 1955; Greenwood & Yule 1920)."""
-    kk = np.asarray(k, float)
-    a = require_positive("shape", shape)
-    b = require_positive("rate", rate)
-    t = require_positive("exposure", exposure)
-    if np.any(kk < 0) or np.any(kk != np.round(kk)):
+    """Gamma(shape, rate) per unit time mixed with Poisson(Λ * exposure).
+
+    Greenwood & Yule (1920); compute both log odds without summing rate and
+    exposure, with floating-point tail underflow allowed to return zero.
+    """
+    raw = _qr_real_array(k, "k")
+    a = require_positive("shape", _qr_real_scalar(shape, "shape"))
+    b = require_positive("rate", _qr_real_scalar(rate, "rate"))
+    t = require_positive("exposure", _qr_real_scalar(exposure, "exposure"))
+    if raw.dtype.kind not in "iuf":
         raise ScienceBatch3Error("k must be non-negative integers")
-    logp = (special.gammaln(kk + a) - special.gammaln(a) - special.gammaln(kk + 1)
-            + a * math.log(b / (b + t)) + kk * math.log(t / (b + t)))
-    return np.exp(logp)
+    kk = raw.astype(float)
+    if np.any(~np.isfinite(kk)) or np.any(kk < 0) or np.any(kk != np.floor(kk)):
+        raise ScienceBatch3Error("k must be finite non-negative integers")
+    # log(p), log(1-p), computed without subtraction of nearby probabilities.
+    if b >= t:
+        lp = -math.log1p(t / b)
+        lq = math.log(t) - math.log(b) + lp
+    else:
+        lq = -math.log1p(b / t)
+        lp = math.log(b) - math.log(t) + lq
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        # 1 / ((a+k) B(a,k+1)) equals Gamma(a+k)/(Gamma(a) Gamma(k+1)).
+        log_choose = np.where(kk == 0, 0.0, -special.betaln(a, kk + 1) - np.log(a + kk))
+        logp = log_choose + a * lp + kk * lq
+        if np.any(np.isnan(logp)) or np.any(logp > 1e-10):
+            raise ScienceBatch3Error("mixed count probability not numerically representable")
+        return np.exp(np.minimum(logp, 0.0))
 
 
 # --------------------------------------------------------------------------- QR07
 def _hmm_check(pi, A, B, obs):
-    pi, A, B = as_vector(pi, "pi"), as_matrix(A, "A"), as_matrix(B, "B")
-    o = np.asarray(obs, int)
+    pi_raw, A_raw, B_raw = (_qr_real_array(x, name) for name, x in (("pi", pi), ("A", A), ("B", B)))
+    if pi_raw.ndim != 1 or A_raw.ndim != 2 or B_raw.ndim != 2:
+        raise ScienceBatch3Error("invalid HMM dimensions")
+    pi, A, B = as_vector(pi_raw, "pi"), as_matrix(A_raw, "A"), as_matrix(B_raw, "B")
+    o = _qr_real_array(obs, "observations")
     S = pi.size
-    if A.shape != (S, S) or B.shape[0] != S or abs(pi.sum() - 1) > 1e-9 or np.any(np.abs(A.sum(1) - 1) > 1e-9) \
-            or np.any(np.abs(B.sum(1) - 1) > 1e-9) or o.ndim != 1 or o.size == 0 or np.any(o < 0) or np.any(o >= B.shape[1]):
+    if (A.shape != (S, S) or B.shape[0] != S or B.shape[1] == 0
+            or any(np.any(a < 0) or np.any(a > 1) for a in (pi, A, B))
+            or abs(pi.sum() - 1) > 1e-9 or np.any(np.abs(A.sum(1) - 1) > 1e-9)
+            or np.any(np.abs(B.sum(1) - 1) > 1e-9) or o.ndim != 1 or o.size == 0
+            or o.dtype.kind not in "iuf" or np.any(~np.isfinite(o)) or np.any(o < 0)
+            or np.any(o >= B.shape[1]) or np.any(o != np.floor(o))):
         raise ScienceBatch3Error("invalid HMM parameters or observations")
-    return pi, A, B, o
+    # Accept stochastic rows rounded within 1e-9, but use normalized
+    # distributions, not the input masses as unnormalized Markov weights.
+    return (pi / pi.sum(), A / A.sum(axis=1, keepdims=True),
+            B / B.sum(axis=1, keepdims=True), o.astype(int))
+
+
+def _hmm_logs(pi, A, B, obs):
+    pi, A, B, o = _hmm_check(pi, A, B, obs)
+    with np.errstate(divide="ignore"):
+        return np.log(pi), np.log(A), np.log(B), o
 
 
 def hmm_forward_backward(pi: ArrayLike, A: ArrayLike, B: ArrayLike, obs: Sequence[int]) -> dict[str, Any]:
-    """Scaled forward–backward (Rabiner 1989): log-likelihood and smoothed state posteriors."""
-    pi, A, B, o = _hmm_check(pi, A, B, obs)
-    T, S = o.size, pi.size
-    alpha = np.zeros((T, S)); c = np.zeros(T)
-    alpha[0] = pi * B[:, o[0]]; c[0] = alpha[0].sum(); alpha[0] /= c[0]
+    """Log-domain forward–backward (Rabiner 1989).
+
+    Stochastic distributions rounded within 1e-9 are normalized first.
+    Smoothed posterior at time t conditions on the entire supplied sequence;
+    it is not a PRE-MATCH prediction or a point-in-time filtered feature.
+    """
+    lp, lA, lB, o = _hmm_logs(pi, A, B, obs)
+    T, S = o.size, lp.size
+    alpha = np.empty((T, S))
+    alpha[0] = lp + lB[:, o[0]]
     for t in range(1, T):
-        alpha[t] = (alpha[t - 1] @ A) * B[:, o[t]]
-        c[t] = alpha[t].sum(); alpha[t] /= c[t]
-    beta = np.ones((T, S))
+        alpha[t] = special.logsumexp(alpha[t - 1, :, None] + lA, axis=0) + lB[:, o[t]]
+    loglik = float(special.logsumexp(alpha[-1]))
+    if not math.isfinite(loglik):
+        raise ScienceBatch3Error("impossible HMM observation sequence")
+    beta = np.zeros((T, S))
     for t in range(T - 2, -1, -1):
-        beta[t] = A @ (B[:, o[t + 1]] * beta[t + 1]) / c[t + 1]
-    gamma = alpha * beta
-    gamma /= gamma.sum(axis=1, keepdims=True)
-    return {"loglik": float(np.log(c).sum()), "posterior": gamma}
+        beta[t] = special.logsumexp(lA + (lB[:, o[t + 1]] + beta[t + 1])[None, :], axis=1)
+    gamma = alpha + beta
+    gamma -= special.logsumexp(gamma, axis=1, keepdims=True)
+    with np.errstate(under="ignore"):
+        posterior = np.exp(gamma)
+    return {"loglik": min(loglik, 0.0), "posterior": posterior}
 
 
 def hmm_viterbi(pi: ArrayLike, A: ArrayLike, B: ArrayLike, obs: Sequence[int]) -> dict[str, Any]:
-    """Most likely state path (Viterbi 1967) in log space."""
-    pi, A, B, o = _hmm_check(pi, A, B, obs)
-    with np.errstate(divide="ignore"):
-        lA, lB, lp = np.log(A), np.log(B), np.log(pi)
-    T, S = o.size, pi.size
+    """Most likely state path (Viterbi 1967), conditioned on the full sequence."""
+    lp, lA, lB, o = _hmm_logs(pi, A, B, obs)
+    T, S = o.size, lp.size
     d = lp + lB[:, o[0]]
     bp = np.zeros((T, S), int)
     for t in range(1, T):
         sc = d[:, None] + lA
         bp[t] = np.argmax(sc, axis=0)
         d = sc[bp[t], np.arange(S)] + lB[:, o[t]]
+    log_prob = float(np.max(d))
+    if not math.isfinite(log_prob):
+        raise ScienceBatch3Error("impossible HMM observation sequence")
     path = [int(np.argmax(d))]
     for t in range(T - 1, 0, -1):
         path.append(int(bp[t, path[-1]]))
-    return {"path": path[::-1], "log_prob": float(np.max(d))}
+    return {"path": path[::-1], "log_prob": log_prob}
 
 
 # --------------------------------------------------------------------------- QR08
 def bootstrap_particle_filter(y: ArrayLike, *, a: float, q: float, r: float, m0: float, p0: float, n_particles: int = 2000,
-                              seed: int = 0) -> dict[str, NDArray]:
+                              seed: int = 0) -> dict[str, NDArray | float]:
     """Bootstrap particle filter (Gordon, Salmond & Smith 1993) for the
     state-space model x_t = a x_{t−1} + N(0,q), y_t = x_t + N(0,r);
     multinomial resampling every step. Returns filtered means/variances and
-    the log-likelihood estimate."""
-    yv = as_vector(y, "y")
-    for nm, v in (("q", q), ("r", r), ("p0", p0)):
-        require_positive(nm, v)
+    the log-likelihood estimate; fails closed when all weights collapse.
+    """
+    yv = as_vector(_qr_real_array(y, "y"), "y")
+    a, m0 = _qr_real_scalar(a, "a"), _qr_real_scalar(m0, "m0")
+    if not math.isfinite(a) or not math.isfinite(m0):
+        raise ScienceBatch3Error("a and m0 must be finite")
+    q, r, p0 = (require_positive(name, _qr_real_scalar(value, name))
+                for name, value in (("q", q), ("r", r), ("p0", p0)))
+    _qr_real_array(n_particles, "n_particles")
+    _qr_real_array(seed, "seed")
     N = require_int("n_particles", n_particles)
     rng = np.random.default_rng(seed)
-    x = rng.normal(m0, math.sqrt(p0), N)
+    norm = 0.5 * (math.log(2 * math.pi) + math.log(r))
+    scale = math.sqrt(r)
     means, vars_, ll = [], [], 0.0
-    for t, yt in enumerate(yv):
-        x = a * x + rng.normal(0, math.sqrt(q), N)
-        lw = -0.5 * (yt - x) ** 2 / r - 0.5 * math.log(2 * math.pi * r)
-        m = lw.max()
-        w = np.exp(lw - m)
-        ll += m + math.log(w.mean())
-        w /= w.sum()
-        means.append(float(w @ x)); vars_.append(float(w @ (x - w @ x) ** 2))
-        x = x[rng.choice(N, N, p=w)]
+    with np.errstate(over="ignore", invalid="ignore", under="ignore"):
+        x = rng.normal(m0, math.sqrt(p0), N)
+        for yt in yv:
+            x = a * x + rng.normal(0, math.sqrt(q), N)
+            if not np.all(np.isfinite(x)):
+                raise ScienceBatch3Error("particle state not numerically representable")
+            residual = yt - x
+            z = residual / scale
+            # Only when subtraction overflowed, rescale before subtracting.
+            wide = ~np.isfinite(residual)
+            if np.any(wide):
+                z[wide] = yt / scale - x[wide] / scale
+            lw = -0.5 * z * z - norm
+            if np.any(np.isnan(lw)) or not np.isfinite(lw).any():
+                raise ScienceBatch3Error("particle likelihood collapsed")
+            peak = float(np.max(lw))
+            w = np.exp(lw - peak)
+            ll += peak + math.log(float(w.mean()))
+            w /= w.sum()
+            pos = w > 0
+            mean = float(w[pos] @ x[pos])
+            weighted_deltas = np.sqrt(w[pos]) * (x[pos] - mean)
+            var = float(weighted_deltas @ weighted_deltas)
+            if not all(math.isfinite(value) for value in (ll, mean, var)):
+                raise ScienceBatch3Error("particle summary not numerically representable")
+            means.append(mean)
+            vars_.append(var)
+            x = x[rng.choice(N, N, p=w)]
     return {"mean": np.array(means), "var": np.array(vars_), "loglik": ll}
 
 
