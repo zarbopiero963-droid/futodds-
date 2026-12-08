@@ -23,9 +23,9 @@ Controllati testo e 9 commenti della [FUTODDS #1](https://github.com/zarbopiero9
 | 136 | Wind Adjustment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 137 | Rain Adjustment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 138 | Temperature Adjustment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
-| 145 | Sentiment Engine | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
+| 145 | Sentiment Engine | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 146 | VADER Sentiment | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
-| 147 | News Sentiment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | LABEL_FOUND_SPEC_PENDING |
+| 147 | News Sentiment Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 148 | Rumor/Insider Model | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 149 | Sentiment Time Decay | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
 | 150 | Team Sentiment Score | [Catalogo #94](https://github.com/zarbopiero963-droid/MatchPilot/issues/94#issuecomment-6026412404) | PUBLIC_METHOD_CANDIDATE_QA |
@@ -680,3 +680,41 @@ Oracolo separato per media di atomi interi e simmetria su 288 libri.
 Le 1.766.746 righe del prodotto odds_levels del 18 settembre 2025 non attestano
 da sole applicabilità, sincronizzazione e durata di freschezza dei tick.
 Nessun nuovo calcolo su dati autentici qualificati, nessun fit o LIVE.
+
+### 145 · Polarità lessicale di un documento
+
+Nome recuperato, formula proprietaria non reperita. Metodo alternativo
+trasparente: somma delle valenze lessicali documentate per occorrenza
+divisa per il numero di occorrenze coperte (valenze in ppm convertite in
+[-1,1]). Il [lavoro di Hutto e Gilbert](https://ojs.aaai.org/index.php/ICWSM/article/view/14550)
+è un riferimento per l'uso di lessici con intensità, non prova di equivalenza
+con VADER, che applica ulteriori regole. Esempio: due occorrenze con valenza
++0,5 e una con −1 danno zero; tre token ignoti producono astensione.
+Non confonde copertura nulla, neutralità e assenza di documento. Nessuna
+euristica per negazioni, intensificatori, ironia, traduzione o attribuzione a
+squadre: il chiamante fornisce token e lessico preparati e versionati.
+
+### 147 · Polarità di notizie con multinomiale Naive Bayes
+
+Nome recuperato, formula proprietaria non reperita. Candidato supervisionato
+binario positivo/negativo, senza classe neutra, secondo
+[Manning, Raghavan e Schütze](https://www-nlp.stanford.edu/IR-book/html/htmledition/naive-bayes-text-classification-1.html).
+Per classe c e vocabolo t, P(t|c)=(conteggio(t,c)+1)/(conteggio totale(c)+|V|);
+moltiplicare il prior ricavato dai conteggi di documenti per le verosimiglianze
+di tutte le occorrenze note e normalizzare i due pesi. Esempio con documenti
+2/3 e conteggi positivi/negativi gain 3/0, loss 0/2, flat 1/1: il documento
+con solo gain ha posteriore positivo 16/23. Non è confidenza empiricamente
+calibrata, stima di veridicità o probabilità di risultato sportivo.
+Astensione senza vocaboli noti; vietato equiparare il punteggio a VADER o a
+150, che aggrega storie già valutate.
+
+Entrambi in `document_sentiment_qa.py`: richiedono lingua esplicita e
+concordante, disponibilità di documento e lessico/modello entro cutoff.
+Il classificatore controlla anche che la disponibilità dichiarata delle
+etichette di training non segua quella del modello. Tokenizzazione, provenienza,
+vocabolario completo, etichette, lingua e date devono essere attestati a monte:
+il controllo non certifica il PIT della sorgente. 19 test mirati, oracoli
+separati per scala atomica su 625 documenti e urne equiprobabili su 256.
+Lo schema PL-10 272.119 righe già verificato per 148–150 non fornisce testo
+news con etichette, lingua e disponibilità qualificate. Nessun fit su dati
+reali, nessuna previsione, calibrazione, certificazione PIT o uso LIVE.
