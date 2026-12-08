@@ -174,6 +174,7 @@ class AttackDefenceResult:
     home_advantage: float
     iterations: int
     converged: bool
+    base_rate: float = 1.0
 
 
 def fit_attack_defence(
@@ -186,17 +187,30 @@ def fit_attack_defence(
     max_iter: int = 200,
     tol: float = 1e-8,
     initial_home_advantage: float = 1.1,
+    fit_league_base: bool = False,
 ) -> AttackDefenceResult:
     """Iterative attack/defence strengths with multiplicative home advantage.
 
     ``att`` and ``def`` are normalised so that their means equal 1.
     Expected home goals ≈ att_home * def_away * HA
     Expected away goals ≈ att_away * def_home
+
+    Opt-in fit_league_base also fits a shared base goal rate, leaving the
+    historical default unchanged. Multiply both expectations by this rate.
     """
     homes = np.asarray(list(home_ids))
     aways = np.asarray(list(away_ids))
     hg = _as_float(home_goals)
     ag = _as_float(away_goals)
+    if any(v.ndim != 1 for v in (homes, aways, hg, ag)):
+        raise RatingError("team IDs and goal counts must be one-dimensional")
+    if (isinstance(max_iter, (bool, np.bool_)) or not isinstance(max_iter, (int, np.integer))
+            or max_iter <= 0):
+        raise RatingError("max_iter must be a positive integer")
+    if type(fit_league_base) is not bool:
+        raise RatingError("fit_league_base must be boolean")
+    if not math.isfinite(tol) or tol <= 0:
+        raise RatingError("tol must be finite and > 0")
     n = hg.size
     if not (len(homes) == len(aways) == n == ag.size):
         raise RatingError("match arrays must have the same length")
@@ -212,6 +226,9 @@ def fit_attack_defence(
             raise RatingError("weights cannot be negative")
     mask = np.isfinite(hg) & np.isfinite(ag) & np.isfinite(w)
     homes, aways, hg, ag, w = homes[mask], aways[mask], hg[mask], ag[mask], w[mask]
+    total_weight = float(w.sum())
+    if not math.isfinite(total_weight) or total_weight <= 0:
+        raise RatingError("at least one positive finite match weight is required")
     teams = sorted(set(homes.tolist()) | set(aways.tolist()), key=str)
     if not teams:
         raise RatingError("no finite matches to fit")
@@ -220,8 +237,14 @@ def fit_attack_defence(
     att = np.ones(t, dtype=float)
     deff = np.ones(t, dtype=float)
     ha = float(initial_home_advantage)
-    if ha <= 0:
-        raise RatingError("home advantage must be > 0")
+    if not math.isfinite(ha) or ha <= 0:
+        raise RatingError("home advantage must be finite and > 0")
+    base_rate = 1.0
+    if fit_league_base:
+        weighted_home, weighted_away = float(np.dot(w, hg)), float(np.dot(w, ag))
+        if not (math.isfinite(weighted_home) and math.isfinite(weighted_away)
+                and weighted_home > 0 and weighted_away > 0):
+            raise RatingError("positive finite weighted goals at both venues are required for a fitted base")
 
     hi = np.array([index[x] for x in homes], dtype=int)
     ai = np.array([index[x] for x in aways], dtype=int)
@@ -229,7 +252,7 @@ def fit_attack_defence(
     converged = False
     it = 0
     for it in range(1, max_iter + 1):
-        prev_att, prev_def, prev_ha = att.copy(), deff.copy(), ha
+        prev_att, prev_def, prev_ha, prev_base = att.copy(), deff.copy(), ha, base_rate
 
         att_num = np.zeros(t, dtype=float)
         att_den = np.zeros(t, dtype=float)
@@ -240,31 +263,45 @@ def fit_attack_defence(
         # given the new attack. Simultaneous (Jacobi) updates can oscillate
         # on small, tightly coupled schedules.
         np.add.at(att_num, hi, w * hg)
-        np.add.at(att_den, hi, w * deff[ai] * ha)
+        np.add.at(att_den, hi, w * deff[ai] * ha * base_rate)
         np.add.at(att_num, ai, w * ag)
-        np.add.at(att_den, ai, w * deff[hi])
+        np.add.at(att_den, ai, w * deff[hi] * base_rate)
         att = np.divide(att_num, np.maximum(att_den, 1e-12))
         att = np.maximum(att, 1e-3)
-        att = att / att.mean()
+        att_mean = float(att.mean())
+        att = att / att_mean
+        if fit_league_base:
+            base_rate *= att_mean
+
 
         np.add.at(def_num, ai, w * hg)
-        np.add.at(def_den, ai, w * att[hi] * ha)
+        np.add.at(def_den, ai, w * att[hi] * ha * base_rate)
         np.add.at(def_num, hi, w * ag)
-        np.add.at(def_den, hi, w * att[ai])
+        np.add.at(def_den, hi, w * att[ai] * base_rate)
         deff = np.divide(def_num, np.maximum(def_den, 1e-12))
         deff = np.maximum(deff, 1e-3)
         deff = deff / deff.mean()
 
-        # HA from home goals vs away-defence * home-attack
-        ha_num = float(np.dot(w, hg))
-        ha_den = float(np.dot(w, att[hi] * deff[ai]))
-        ha = ha_num / ha_den if ha_den > 0 else prev_ha
-        ha = max(ha, 1e-6)
+        home_baseline = float(np.dot(w, att[hi] * deff[ai]))
+        if fit_league_base:
+            away_baseline = float(np.dot(w, att[ai] * deff[hi]))
+            if not (math.isfinite(away_baseline) and math.isfinite(home_baseline)
+                    and away_baseline > 0 and home_baseline > 0):
+                raise RatingError("nonfinite or zero venue exposure")
+            base_rate = weighted_away / away_baseline
+            ha = (weighted_home / home_baseline) / base_rate if base_rate > 0 else float("nan")
+            if not (math.isfinite(base_rate) and base_rate > 0 and math.isfinite(ha) and ha > 0):
+                raise RatingError("nonfinite or zero fitted venue factors")
+        else:
+            ha_num = float(np.dot(w, hg))
+            ha = ha_num / home_baseline if home_baseline > 0 else prev_ha
+            ha = max(ha, 1e-6)
 
         delta = (
             float(np.max(np.abs(att - prev_att)))
             + float(np.max(np.abs(deff - prev_def)))
             + abs(ha - prev_ha)
+            + abs(base_rate - prev_base)
         )
         if delta < tol:
             converged = True
@@ -276,6 +313,7 @@ def fit_attack_defence(
         home_advantage=float(ha),
         iterations=it,
         converged=converged,
+        base_rate=base_rate,
     )
 
 
@@ -365,18 +403,21 @@ def expected_goals(
     attack_away: float,
     defence_home: float,
     home_advantage: float,
+    *,
+    base_rate: float = 1.0,
 ) -> tuple[float, float]:
-    """λ_H = att_H * def_A * HA, λ_A = att_A * def_H. All factors must be > 0."""
+    """λ_H = base * att_H * def_A * HA, λ_A = base * att_A * def_H. All factors must be > 0."""
     for name, value in (
         ("attack_home", attack_home),
         ("defence_away", defence_away),
         ("attack_away", attack_away),
         ("defence_home", defence_home),
         ("home_advantage", home_advantage),
+        ("base_rate", base_rate),
     ):
         if not math.isfinite(value) or value <= 0:
             raise RatingError(f"{name} must be finite and > 0")
-    return attack_home * defence_away * home_advantage, attack_away * defence_home
+    return base_rate * attack_home * defence_away * home_advantage, base_rate * attack_away * defence_home
 
 
 
