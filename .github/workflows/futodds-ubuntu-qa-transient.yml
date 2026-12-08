@@ -1,0 +1,30 @@
+name: FUTODDS Ubuntu QA transient lifecycle
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/futodds-ubuntu-qa-transient.yml'
+      - 'recovery/agent37-v22/dr/ubuntu_qa/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ubuntu-qa-lifecycle:
+    if: github.repository == 'zarbopiero963-droid/futodds-' && github.event.repository.private == false && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          sparse-checkout: recovery/agent37-v22/dr/ubuntu_qa
+      - name: Confirm exact source and run offline fixture unit tests
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          PYTHONPATH=recovery/agent37-v22/dr/ubuntu_qa python3 -B -m unittest discover \
+            -s recovery/agent37-v22/dr/ubuntu_qa -p 'test_ubuntu_qa_lifecycle.py'
+      - name: Test transient units or explicitly report NOT_RUN
+        run: bash recovery/agent37-v22/dr/ubuntu_qa/verify_transient_systemd_qa.sh
