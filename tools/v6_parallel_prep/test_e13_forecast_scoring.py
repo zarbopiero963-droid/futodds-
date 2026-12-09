@@ -193,3 +193,37 @@ class ScoreReceiptTest(unittest.TestCase):
         self.assertNotEqual(first["outcomes_sha256"], second["outcomes_sha256"])
         self.assertEqual(first["labels_sha256"], second["labels_sha256"])
         self.assertEqual(first["brier"], second["brier"])
+
+    def test_submicrosecond_target_cannot_reuse_pin_or_open_outcomes(self):
+        # The previous parser treated this as exactly the whole-second kickoff;
+        # pin and receipt intentionally remain from the whole-second cohort.
+        targets = (replace(TARGETS[0], kickoff="2026-01-01T12:00:00.000000999Z"), TARGETS[1])
+        def forbidden(*args):
+            self.fail("outcome reader ran for unsupported target precision")
+        with self.assertRaisesRegex(ValueError, "at most six fractional digits"):
+            self.call(targets=targets, read_outcomes=forbidden)
+
+    def test_submicrosecond_outcome_rejected_even_with_matching_byte_and_label_pins(self):
+        rows = deepcopy(self.packet["rows"])
+        rows[0]["kickoff"] = "2026-01-01T12:00:00.000000001Z"
+        raw = json.dumps(artifact(self.pin, rows)).encode()
+        with self.assertRaisesRegex(ValueError, "at most six fractional digits"):
+            self.call(raw, expected_labels_sha256=label_pin(rows))
+
+    def test_six_digit_outcome_and_target_kickoffs_match_across_offsets(self):
+        kickoff = "2026-01-01T12:00:00.123456Z"
+        targets = (replace(TARGETS[0], kickoff=kickoff), TARGETS[1])
+        rows = deepcopy(self.packet["rows"])
+        rows[0]["kickoff"] = "2026-01-01T13:00:00.123456+01:00"
+        with tempfile.TemporaryDirectory() as directory:
+            pin = publish(directory, forecast(targets=targets))
+            raw = json.dumps(artifact(pin, rows, targets)).encode()
+            out = scoring.score(directory, expected_receipt_sha256=pin,
+                                expected_donor_sha256="b" * 64,
+                                expected_target_sha256=target_pin(targets),
+                                expected_model_sha256="a" * 64,
+                                expected_outcomes_sha256=sha256(raw).hexdigest(),
+                                expected_labels_sha256=label_pin(rows, targets),
+                                targets=targets, read_outcomes=lambda limit: raw[:limit])
+        self.assertEqual(out["count"], 2)
+        self.assertFalse(out["promotion"])

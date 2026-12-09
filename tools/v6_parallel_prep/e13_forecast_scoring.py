@@ -13,7 +13,7 @@ import re
 from e13_forecast_receipt import reopen
 from e13_history_model import _identity, frozen_fingerprints
 from e13_sealed_forecast import ForecastTarget
-from e13_training_receipt import digest, utc
+from e13_training_receipt import digest, evidence_utc
 
 MAX_OUTCOME_BYTES = 2 * 1024 * 1024
 SCHEMA = "e13-regulation-outcomes-v1"
@@ -40,7 +40,7 @@ def _unique_pairs(pairs):
 def _clock(value):
     if type(value) is not str or not 1 <= len(value) <= 40:
         raise ValueError("invalid outcome clock")
-    return utc(value)
+    return evidence_utc(value)
 
 
 def score(directory, *, expected_receipt_sha256, expected_donor_sha256,

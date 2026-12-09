@@ -13,7 +13,7 @@ from fractions import Fraction
 from e13_history_model import (
     CONFIG, Match, _identity, frozen_fingerprints,
 )
-from e13_training_receipt import digest, utc
+from e13_training_receipt import digest, evidence_utc
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,7 +88,7 @@ def forecast_only(donors, targets, *, league, expected_donor_sha256, expected_ta
         if (not all(map(_identity, (row.key, row.home, row.away)))
             or row.home == row.away or row.league != league):
             raise ValueError("invalid fixture identity or competition")
-        cut, kick = map(utc, (row.cutoff, row.kickoff))
+        cut, kick = map(evidence_utc, (row.cutoff, row.kickoff))
         if not cut < kick:
             raise ValueError("target or donor cutoff must precede kickoff")
         sides = {(kick, row.home), (kick, row.away)}
@@ -103,7 +103,7 @@ def forecast_only(donors, targets, *, league, expected_donor_sha256, expected_ta
         if type(donor) is not Match or donor.stage not in ("fit", "calibration"):
             raise ValueError("only fitting and calibration Match donors accepted")
         cut, kick = clocks_for(donor)
-        arrived = utc(donor.available)
+        arrived = evidence_utc(donor.available)
         if (donor.availability != "CALLER_ATTESTED" or not kick < arrived
             or any(type(g) is not int or not 0 <= g <= 100 for g in (donor.hg, donor.ag))):
             raise ValueError("invalid donor score or claimed availability")

@@ -66,3 +66,13 @@ class TestSealedForecast(unittest.TestCase):
                               + self.targets[1:])
         with self.assertRaisesRegex(ValueError, "competition"):
             self.run_forecast(targets=[replace(self.targets[0], league="another")] + self.targets[1:])
+
+    def test_submicrosecond_target_and_donor_are_rejected_before_fitting(self):
+        target = replace(self.targets[0], kickoff=self.targets[0].kickoff.replace("+00:00", ".000000001Z"))
+        donor = replace(self.donors[0], available=self.donors[0].available.replace("+00:00", ".000000001Z"))
+        for options in ({"targets": [target] + self.targets[1:]},
+                        {"donors": [donor] + self.donors[1:]}):
+            with self.subTest(field=next(iter(options))), patch.object(sealed, "_fit_partition") as fit:
+                with self.assertRaisesRegex(ValueError, "at most six fractional digits"):
+                    self.run_forecast(**options)
+                fit.assert_not_called()

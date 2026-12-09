@@ -7,7 +7,7 @@ import re
 
 from e13_history_model import Match, frozen_fingerprints
 from e13_sealed_forecast import ForecastTarget
-from e13_training_receipt import utc
+from e13_training_receipt import evidence_utc
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,7 +52,7 @@ def _identifier(value):
 def _stamp(value):
     if type(value) is not str or not 0 < len(value) <= 40:
         raise ValueError("invalid timestamp")
-    return utc(value)
+    return evidence_utc(value)
 
 
 def admit(manifest_raw, capture_raw, *, manifest_sha256, capture_sha256, league):

@@ -95,3 +95,15 @@ class TestCaptureAdmission(unittest.TestCase):
         self.capture["rows"][-1]["score"] = 3
         with self.assertRaisesRegex(ValueError, "record shape"):
             self.run_admission()
+
+    def test_submicrosecond_kickoffs_cannot_alias_even_with_matching_raw_pins(self):
+        self.manifest["fixtures"][0]["kickoff"] = "2025-01-01T12:00:00.123456100Z"
+        self.capture["rows"][0]["kickoff"] = "2025-01-01T12:00:00.123456999Z"
+        with self.assertRaisesRegex(ValueError, "at most six fractional digits"):
+            self.run_admission()
+
+    def test_equal_microsecond_kickoff_across_utc_offsets_is_accepted(self):
+        self.manifest["fixtures"][0]["kickoff"] = "2025-01-01T12:00:00.123456Z"
+        self.capture["rows"][0]["kickoff"] = "2025-01-01T13:00:00.123456+01:00"
+        out = self.run_admission()
+        self.assertEqual(out.donors[0].kickoff, "2025-01-01T12:00:00.123456+00:00")

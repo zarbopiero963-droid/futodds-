@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from fractions import Fraction
 from hashlib import sha256
 import json
+import re
 
 STAGES = ("fit", "calibration", "holdout")
 CONFIG = {"model": "beta_bernoulli_reference_v1", "prior_success": 1,
@@ -22,6 +23,25 @@ def utc(value):
     if dt.utcoffset() is None:
         raise ValueError("timestamps must have timezone")
     return dt.astimezone(timezone.utc)
+
+
+
+# Only the evidence/custody paths require this canonical, lossless subset.
+# datetime.fromisoformat accepts longer fractions and silently discards digits.
+_EVIDENCE_CLOCK = re.compile(
+    r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}"
+    r"(?:\.[0-9]{1,6})?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])"
+)
+
+
+def evidence_utc(value):
+    """Parse UTC without rounding evidence clocks or accepting offset aliases."""
+    if type(value) is not str or _EVIDENCE_CLOCK.fullmatch(value) is None:
+        raise ValueError("evidence timestamp requires explicit timezone and at most six fractional digits")
+    try:
+        return utc(value)
+    except OverflowError as exc:
+        raise ValueError("evidence timestamp outside the UTC range") from exc
 
 
 def train(rows):
