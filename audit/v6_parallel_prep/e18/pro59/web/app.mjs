@@ -1,4 +1,4 @@
-import {todayRome,validDay,shift,shiftMonth,prettyDay,route,makeHref,isId,clock,csvRows,archivedScore,archivedOdds,archivedStatus,dateWindow,archiveParams,teamMark,displayedDayStrip,archiveRegionFlag,scopedArchivedOdds,archivedGoalBars} from "./ui.mjs";
+import {todayRome,validDay,shift,shiftMonth,prettyDay,route,makeHref,isId,clock,archivedScore,archivedStatus,dateWindow,archiveParams,teamMark,displayedDayStrip,archiveRegionFlag,scopedArchivedOdds,archivedGoalBars} from "./ui.mjs";
 const $=id=>document.getElementById(id);
 const compactScreen=matchMedia("(max-width:560px)");
 const searchTools=$("search-tools");
@@ -12,7 +12,7 @@ let favorites;
 try{const data=JSON.parse(localStorage.getItem("matchpilot-pro-favorites-v1") || "[]");
   favorites=new Set(Array.isArray(data)?data.filter(isId).map(String):[]);
 }catch{favorites=new Set()}
-const TABS=[
+const ARCHIVE_TABS=[
   ["overview","Panoramica"],["quotes","Quote"],["exchange","Exchange"],["probabilities","Probabilità"],
   ["predictions","Pronostici"],["exact","Risultati esatti"],["stats","Statistiche"],
   ["advanced","Statistiche avanzate"],["indicators","Indicatori"],["h2h","H2H"],["form","Forma recente"],
@@ -274,7 +274,7 @@ function paintList(){
     return area;
   }));
   $("list-title").textContent=state.favoritesOnly?"I tuoi preferiti":dateTitle();
-  $("view-kicker").textContent=state.favoritesOnly?"Salvati sul dispositivo":"Archivio storico";
+  $("view-kicker").textContent=state.favoritesOnly?"Salvati sul dispositivo":"Calendario";
   $("status").textContent=rows.length?(state.favoritesOnly ? `${rows.length} ${rows.length===1?"partita salvata":"partite salvate"}` :
     state.total>rows.length?`${rows.length} di ${state.total} partite`:
     rows.length===1?"1 partita":`${rows.length} partite`)
@@ -282,7 +282,7 @@ function paintList(){
   $("more").hidden=state.favoritesOnly||state.rows.length>=state.total;
   $("jump-first").hidden=state.favoritesOnly||rows.length>0||!state.first||!state.last||
     !((state.end??state.day)<state.first||state.day>state.last);
-  for(const id of ["csv","json"])$(id).disabled=!rows.length;
+  $("jump-last").hidden=$("jump-first").hidden;
 }
 async function paintMonth(month){
   if(!validDay(month+"-01"))return;
@@ -352,15 +352,70 @@ function observedGoalChart(row){
       el("meter",{min:"0",max:output.max,value,"aria-label":names[i]+": "+value+" gol"}))),
     el("p",{class:"chart-note",text:"Scala comune per le due squadre. Non mostra occasioni, gol attesi o andamento minuto per minuto."}));
 }
-const FEATURED_TABS=new Set(["overview","quotes","stats","charts","h2h","form"]);
-const SECONDARY_TABS=[
-  ["Mercati e previsioni",["exchange","probabilities","predictions","exact","past"]],
-  ["Analisi tecnica",["advanced","indicators","live"]],
-  ["Competizione",["standings","league"]]
-];
+const detailByRow=typeof createDetailLoader==="function"?createDetailLoader("/match-details/","5f5f31c8cb7623a670ff5cc6fc25331dbc40098cd290f9b3097d1b912b885c87"):null;
+const detailNumber=new Intl.NumberFormat("it-IT",{maximumFractionDigits:3});
+const quoteNumber=new Intl.NumberFormat("it-IT",{minimumFractionDigits:2,maximumFractionDigits:4});
+function statisticPairs(bundle, row, phase){
+  const values=Object.fromEntries(bundle.recorded.fields.map(x=>[x.key,x.value]));
+  const acc=Object.fromEntries(bundle.averages.fields.map(x=>[x.key,x.value]));
+  const h=row.home??"Casa",a=row.away??"Ospite";
+  const f=(v)=>v===null||v===undefined?"—":detailNumber.format(v);
+  const section=el("section",{class:"match-detail-extra"});
+  function paired(title, pairs, notes){
+    const valid=pairs.filter(([,a,b])=>Number.isFinite(a)||Number.isFinite(b));
+    if(!valid.length)return;
+    const table=el("table",{class:"comparison-table"},
+      el("thead",{},el("tr",{},el("th",{scope:"col",text:h}),el("th",{scope:"col",text:title}),el("th",{scope:"col",text:a}))),
+      el("tbody",{},...valid.map(([name,home,away])=>el("tr",{},el("td",{text:f(home)}),el("th",{scope:"row",text:name}),el("td",{text:f(away)})))));
+    section.append(el("p",{class:"data-scope",text:notes}),table);
+  }
+  if(phase==="overview"||phase==="stats"){
+    const score=archivedScore(row);
+    const ht=score&&values.ht_home_goals!==null&&values.ht_away_goals!==null
+      ?[values.ht_home_goals,values.ht_away_goals]:[null,null];
+    paired("Partita",[
+      ["Gol al 45′",...ht],["Corner",values.corners_home,values.corners_away],
+      ["Gialli",values.yellow_cards_home,values.yellow_cards_away],
+      ["Rossi",values.red_cards_home,values.red_cards_away]
+    ],"Valori registrati per questa partita. Gli zeri non sono confermati da una seconda fonte.");
+  }
+  if(phase==="stats"){
+    const selected=[
+      ["Gol fatti","home_goals_scored_ft_avg","away_goals_scored_ft_avg"],
+      ["Gol subiti","home_goals_conceded_ft_avg","away_goals_conceded_ft_avg"],
+      ["Gol attesi (xG)","home_xg_avg","away_xg_avg"],
+      ["Tiri","extra_home_shots_for_avg","extra_away_shots_for_avg"],
+      ["Tiri in porta","extra_home_shots_on_for_avg","extra_away_shots_on_for_avg"],
+      ["Corner","home_corners_ft_avg","away_corners_ft_avg"],
+      ["Attacchi pericolosi","extra_home_dangerous_attacks_for_avg","extra_away_dangerous_attacks_for_avg"],
+      ["Fuorigioco","extra_home_offsides_for_avg","extra_away_offsides_for_avg"]
+    ];
+    paired("Medie storiche",selected.map(([n,x,y])=>[n,acc[x],acc[y]]),"Medie storiche delle squadre. Non sono statistiche di questa partita.");
+  }
+  return section.childElementCount?section:null;
+}
+function additionalArchiveQuotes(bundle){
+  const rows=bundle.quotes.fields.filter(f=>Number.isFinite(f.value)&&f.value>1&&!/^odds_ft_(home|draw|away)$/.test(f.key));
+  if(!rows.length)return null;
+  const priority=new Map([["Esito del primo tempo",[]],["Entrambe segnano",[]],["Totale gol",[]],["Gol delle squadre",[]],["Doppia chance e rimborso",[]]]);
+  for(const f of rows){
+    const group=f.key.startsWith("odds_ht_")?"Esito del primo tempo":
+      f.key.startsWith("odds_btts_")?"Entrambe segnano":
+      /^odds_(home|away)_goals_/.test(f.key)?"Gol delle squadre":
+      /^odds_(over|under)_/.test(f.key)?"Totale gol":"Doppia chance e rimborso";
+    priority.get(group).push(f);
+  }
+  return el("div",{class:"market-details"},el("p",{class:"data-scope",text:"Quote registrate in passato. L’orario di rilevazione non è confermato."}),
+    ...[...priority].flatMap(([name,entries])=>entries.length?[el("details",{class:"market-group"},
+      el("summary",{text:name}),facts(entries.map(f=>[f.label.replace(/(\d)\.(\d)/g,"$1,$2"),quoteNumber.format(f.value)])))]:[]));
+}
 function paintDetail(row){
   const detail=$("detail");
   const score=archivedScore(row);
+  // Don't send the reader into tabs backed only by empty placeholders.
+  const allowed=new Set(["overview","quotes","stats","h2h","form","league"]);
+  if(archivedGoalBars(row))allowed.add("charts");
+  const TABS=ARCHIVE_TABS.filter(([key])=>allowed.has(key));
   const title=el("h1",{tabindex:"-1",class:"detail-match-title"},
     el("span",{class:"detail-team"},disc(row.home,"home"),el("span",{class:"detail-team-name",text:nonempty(row.home)})),
     el("span",{class:"detail-score-box"},el("strong",{text:score??clock(row.kickoff_local)}),
@@ -371,30 +426,16 @@ function paintDetail(row){
       el("time",{text:prettyDay(row.date)+" · "+clock(row.kickoff_local)})));
   const nav=el("div",{class:"tabs detail-tabs",role:"tablist","aria-label":"Sezioni della partita"});
   const featured=el("div",{class:"tabs-featured",role:"presentation"});
-  const more=el("details",{class:"tabs-more"},el("summary",{text:"Altre sezioni"}));
-  const pick=el("div",{class:"section-jump"});
-  const mobileSelect=el("select",{id:"section-list","aria-controls":"match-tab-panel"},...TABS.map(([k,label],i)=>decorateOption(String(i),label)));
-  pick.append(el("label",{for:"section-list",text:"Vai a una sezione"}),mobileSelect);
-  more.append(pick);
-  const groups=new Map(SECONDARY_TABS.flatMap(([label,keys])=>{
-    const row=el("div",{class:"tabs-category",role:"presentation"},
-      el("p",{text:label}));
-    const choices=el("div",{class:"tabs-category-buttons",role:"presentation"});
-    row.append(choices);more.append(row);
-    return keys.map(k=>[k,choices]);
-  }));
-  nav.append(featured,more);
+  nav.append(featured);
   const panel=el("div",{class:"panel tab-panel",role:"tabpanel",tabindex:"0",id:"match-tab-panel"});
-  mobileSelect.addEventListener("change",()=>select(Number(mobileSelect.value)));
   const buttons=[];
-  let historyTask=null;
+  let historyTask=null, sectionSelection=0;
   function select(index, focus=false){
+    const revision=++sectionSelection;
     historyTask?.abort();
     if(!Number.isInteger(index)||!TABS[index])return;
     const [key,label]=TABS[index];
-    if(!FEATURED_TABS.has(key))more.open=true;
     for(const [i,b] of buttons.entries()){b.setAttribute("aria-selected",i===index);b.tabIndex=i===index?0:-1}
-    mobileSelect.value=String(index);
     panel.replaceChildren(el("h2",{id:"active-section-title",text:label}));
     panel.setAttribute("aria-labelledby","active-section-title");
     if(key==="overview"){
@@ -424,12 +465,21 @@ function paintDetail(row){
         panel.append(calendar);
       }
     }else{panel.append(unavailable())}
+    if(detailByRow&&["overview","quotes","stats"].includes(key)){
+      const target=el("div",{class:"extra-data-slot"});
+      panel.append(target);
+      detailByRow(Number(row.row_id)).then(bundle=>{
+        if(revision!==sectionSelection||!target.isConnected)return;
+        const fragment=key==="quotes"?additionalArchiveQuotes(bundle):statisticPairs(bundle,row,key);
+        if(fragment)target.replaceChildren(fragment);
+      }).catch(()=>{});
+    }
     if(focus)buttons[index].focus();
   }
   for(const [i,[key,label]] of TABS.entries()){
     const b=el("button",{type:"button",class:"button",role:"tab",id:"tab-"+key,"aria-controls":"match-tab-panel",text:label});
     b.addEventListener("click",()=>select(i));buttons.push(b);
-    (FEATURED_TABS.has(key)?featured:groups.get(key)).append(b);
+    featured.append(b);
   }
   nav.addEventListener("keydown",ev=>{
     const current=buttons.indexOf(document.activeElement);
@@ -490,10 +540,6 @@ function showRoute(){
     }
   }
 }
-function save(ext,type,body){
-  const url=URL.createObjectURL(new Blob([body],{type})), a=el("a",{href:url,download:"matchpilot-pro-"+(state.favoritesOnly?"preferiti":state.day+(state.end?"_al_"+state.end:""))+"."+ext});
-  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
-}
 for (const name of ["hour_from","hour_to"])for(let i=0;i<24;i++)form.elements[name].append(
   decorateOption(String(i),String(i).padStart(2,"0")+":00"));
 form.addEventListener("submit",e=>{e.preventDefault();loadDay()});
@@ -504,6 +550,7 @@ $("next").addEventListener("click",()=>setDay(shift(state.day,1)));
 $("today").addEventListener("click",()=>setDay(todayRome()));
 $("first").addEventListener("click",()=>setDay(state.first));
 $("jump-first").addEventListener("click",()=>setDay(state.first));
+$("jump-last").addEventListener("click",()=>setDay(state.last));
 $("last").addEventListener("click",()=>setDay(state.last));
 rangeForm.addEventListener("submit",e=>{
   e.preventDefault();
@@ -529,15 +576,9 @@ document.addEventListener("pointerdown",e=>{
   if($("site-actions").open&&!$("site-actions").contains(e.target))$("site-actions").open=false;
 });
 $("live-back").addEventListener("click",()=>selectBottom("matches"));
+$("bottom-replay").addEventListener("click",()=>location.assign("/replay-pilot.html"));
 for(const key of ["matches","favorites","calendar","live"])$("bottom-"+key).addEventListener("click",()=>selectBottom(key));
 $("home-link").addEventListener("click",event=>{event.preventDefault();selectBottom("matches");});
-$("csv").addEventListener("click",()=>save("csv","text/csv;charset=utf-8",csvRows(visibleRows())));
-$("json").addEventListener("click",()=>save("json","application/json",JSON.stringify({brand:"MATCHPILOT PRO",
-  timezone:"Europe/Rome",rows:visibleRows().map(r=>({
-    ...Object.fromEntries(["date","kickoff_local","country","league","season","home","away"].map(k=>[k,r[k]??null])),
-    stato_archivio:archivedStatus(r.archived_status),risultato_archivio:archivedScore(r),
-    quote_archivio_1x2:archivedOdds(r)
-  }))},null,2)));
 if("scrollRestoration" in history)history.scrollRestoration="manual";
 $("matches").addEventListener("click",e=>{
   if(e.target.closest("a.match-link"))state.scroll=window.scrollY;
@@ -553,29 +594,3 @@ request("/api/meta").then(meta=>{
 }).catch(()=>{});
 showRoute();
 
-// Optional device-side check; intentionally no network or persistent data.
-if(new URLSearchParams(location.search).get("display")==="1"){
-  const panel=el("details",{class:"display-check",id:"display-check"});
-  panel.open=true;
-  const output=el("pre",{id:"display-measurements"});
-  panel.append(el("summary",{},"Verifica display (solo su questo dispositivo)"), output);
-  document.getElementById("contenuto").prepend(panel);
-  const px=n=>Number.isFinite(n)?Number(n.toFixed(2)):null;
-  const box=selector=>{const x=document.querySelector(selector);const r=x?.getBoundingClientRect();return r&&r.width>0?[px(r.width),px(r.height)]:null};
-  function renderDisplay(){
-    const v=window.visualViewport;
-    const d=document.documentElement;
-    output.textContent=JSON.stringify({
-      viewport:document.querySelector('meta[name="viewport"]')?.content??null,
-      innerWidth:window.innerWidth,clientWidth:d.clientWidth,scrollWidth:d.scrollWidth,
-      visualWidth:px(v?.width),visualScale:px(v?.scale),pixelRatio:px(window.devicePixelRatio),
-      embedded:window.top!==window.self,
-      bottomNavigation:box(".mobile-nav, .bottom-nav"), print:box("#print"),
-      bodyFontPx:getComputedStyle(document.body).fontSize
-    },null,2);
-  }
-  window.addEventListener("resize",renderDisplay,{passive:true});
-  window.visualViewport?.addEventListener("resize",renderDisplay,{passive:true});
-  document.getElementById("site-actions").addEventListener("toggle",renderDisplay);
-  renderDisplay();
-}
