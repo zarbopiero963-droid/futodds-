@@ -1,0 +1,11 @@
+# E08 — esecuzione reale automatizzata (perimetro non predittivo)
+
+Candidato aritmetico immutabile `1bf69fc3cc6ac306c6d7e86df875cb4d6bdde18a`, tree `798dfbd75cbbd79d5fe9dac02d6e0d313e8e78aa`; estensioni software/test E08 rimangono in #43. Le prove non costituiscono gate individuali definitivamente chiusi.
+
+- Famiglie 1, 2, 8, QR04: 25/25 periodi PL‑10, **2.569.512** confronti indipendenti, zero discrepanze. 19 lotti nuovi, 6 ricevute compatibili riprese senza duplicarle. Picco kernel 153.02 MiB; coda nuova 404 secondi, senza pausa oraria. Fonte: [#60](https://github.com/zarbopiero963-droid/futodds-/issues/60#issuecomment-7549356536).
+- Arresto forzato e ripresa provarono un figlio di audit nel QA isolato, non l'arresto del worker: ottobre riutilizzato, novembre completato al riavvio, nessuna ricevuta doppia. Budget €0; no API, trading, modifica a MASTER.
+- ID20 esteso a tutto PL-10: 272.119 righe scansionate, 257.321 ammesse e 14.798 escluse secondo politica strutturale; 3.766 coorti provvisorie esatte, blocchi ≤2.000 e **120.544** confronti indipendenti di bin, zero discrepanze, nessuna perdita di massa osservata, 3 test sintetici mirati PASS. Il file pubblico di sintesi contiene solo aggregati e pin, non identità. Il registro privato per blocco è escluso da Git. Nessun uso predittivo/PIT.
+- ID1 revisione indipendente sul candidato di merge `14c26cdee9126e707f2fd1feb11a662170897704`, tree `cd3dca8f5a81f674740e85dd861ecc9743d37523`: 2 FAST + 30 HARD mirati, inclusi tre mutanti applicati al sorgente in moduli isolati e casi subnormali. Le prove descrittive precedenti non si rinominano come HARD REAL completo sul nuovo SHA. Restano controllo CI e revisione finale sull'effettivo candidato integrabile e gli altri ID.
+- Controlli di continuità a 24/48/72 ore richiesti e pianificati, senza interrompere i lotti. Nessuna certificazione di servizio H24 né prescrizione di lasciare una coda vuota occupata inutilmente.
+
+Riproduzione ID20: in ambiente con moduli esatti verificati, `python -B scripts/e08_master_control/e08_id20_all_cohorts.py --parquet "$AUTHORIZED_PL10" --sha256 "$PL10_SHA" --private-receipts "$OWNER_ONLY_DIR/id20-receipts.json"`; il programma non sovrascrive una ricevuta. I risultati si contano una volta per ricetta/manifest e perimetro.
