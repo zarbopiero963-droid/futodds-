@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="referrer" content="no-referrer">
-  <title>FUTODDS PRO · Analisi calcistica</title>
+  <title>MATCHPILOT PRO · Football Intelligence &amp; Analytics</title>
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/app.mjs"></script>
 </head>
@@ -13,10 +13,10 @@
   <a class="skip" href="#contenuto">Vai al contenuto</a>
   <header class="masthead">
     <div class="page bar">
-      <a class="brand" id="home-link" href="/" aria-label="FUTODDS PRO, calendario">
-        <span class="logo" aria-hidden="true">F</span><span>FUTODDS <small>PRO</small></span>
+      <a class="brand" id="home-link" href="/" aria-label="MATCHPILOT PRO, calendario">
+        <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" width="25" height="25"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 22l6-12 5 8 6-8 5 12M4 23h24"/><circle cx="23" cy="7" r="1.7" fill="currentColor"/></svg></span><span class="wordmark">MATCHPILOT <small>PRO</small><span class="mast-label">Football Intelligence &amp; Analytics</span></span>
       </a>
-      <span class="mast-label">Analisi calcistica</span>
+      <a id="open-replay" class="button-quiet" href="/replay.html?match=historical-qa" hidden>Match Replay</a>
       <button id="print" type="button" class="button subtle">Stampa / PDF</button>
     </div>
   </header>
@@ -34,6 +34,7 @@
           <button type="button" class="button" id="next" aria-label="Giorno successivo">→</button>
           <button type="button" class="button" id="today">Oggi</button>
           <button type="button" class="button emphasis" id="first" disabled>Primo giorno disponibile</button>
+          <button type="button" class="button" id="last" disabled>Ultimo giorno disponibile</button>
         </div>
         <details id="calendar">
           <summary>Apri calendario mensile</summary>
@@ -43,12 +44,28 @@
             <button type="button" class="button" id="next-month" aria-label="Mese successivo">→</button>
           </div><div class="calendar-grid" id="calendar-grid"></div></div>
         </details>
-        <form id="filters" class="filter-grid">
+        <details id="range-panel">
+          <summary>Seleziona un intervallo di date</summary>
+          <form id="range" class="range-form">
+            <label>Dal<input id="date-from" type="date" required></label>
+            <label>Al<input id="date-to" type="date" required></label>
+            <button type="submit" class="button emphasis">Mostra intervallo</button>
+            <p id="range-error" class="status" role="status" hidden></p>
+          </form>
+        </details>
+        <form id="filters" class="filter-form">
           <label class="search">Cerca squadra o campionato<input name="q" type="search" placeholder="Scrivi un nome" maxlength="80"></label>
+          <details id="extra-filters">
+            <summary>Filtri avanzati</summary>
+            <div class="filter-grid">
           <label>Nazione<select name="country"><option value="">Tutte</option></select></label>
           <label>Campionato<select name="league"><option value="">Tutti</option></select></label>
+          <label>Stagione<select name="season"><option value="">Tutte</option></select></label>
+          <label>Stato partita<select name="status"><option value="">Tutti</option></select></label>
           <label>Dalle ore<select name="hour_from"><option value="">Qualsiasi</option></select></label>
           <label>Alle ore<select name="hour_to"><option value="">Qualsiasi</option></select></label>
+            </div>
+          </details>
           <div class="filter-actions"><button type="submit" class="button emphasis">Applica</button>
             <button type="button" class="button subtle" id="clear">Azzera</button></div>
         </form>
@@ -56,7 +73,7 @@
       <div class="list-head">
         <div><p class="kicker">Incontri</p><h2 id="list-title">Partite del giorno</h2></div>
         <div class="list-actions">
-          <button type="button" class="button subtle" id="favorites" aria-pressed="false">☆ Preferiti del giorno</button>
+          <button type="button" class="button subtle" id="favorites" aria-pressed="false">☆ Preferiti</button>
           <button type="button" class="button subtle" id="csv" disabled>CSV</button>
           <button type="button" class="button subtle" id="json" disabled>JSON</button>
         </div>
@@ -67,6 +84,6 @@
     </section>
     <section id="detail" aria-label="Scheda partita" hidden></section>
   </main>
-  <footer class="page footer"><strong>FUTODDS PRO</strong> · Archivio di analisi calcistica</footer>
+  <footer class="page footer"><strong>MATCHPILOT PRO</strong> · Football Intelligence &amp; Analytics</footer>
 </body>
 </html>

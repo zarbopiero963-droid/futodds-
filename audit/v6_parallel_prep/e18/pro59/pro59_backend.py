@@ -1,4 +1,4 @@
-"""Private FUTODDS PRO archive browser; no publishing, prediction or production writes."""
+"""Private MATCHPILOT PRO archive browser; no publishing, prediction or production writes."""
 from argparse import ArgumentParser
 import calendar
 from collections import Counter
@@ -6,6 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 import hashlib
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -21,13 +22,20 @@ SCOPE = "PL10_PREMATCH_ARCHIVE"
 CLOCK = "SCHEDULE_NOT_PUBLICATION"
 FIELDS = ("kickoff", "home", "away", "country", "competition", "season",
           "match_entity_id", "entity_confidence", "entity_class")
+ARCHIVED = ("status","home_goals","away_goals","odds_ft_home","odds_ft_draw","odds_ft_away")
+MARKET_SCOPE = "PL10_ARCHIVED_1X2_NO_CURRENT_PRICE_NO_PIT"
+SCORE_SCOPE = "PL10_ARCHIVED_FT_UNAUTHENTICATED"
 SHA = re.compile(r"[a-f0-9]{64}")
 DAY = re.compile(r"\d{4}-\d{2}-\d{2}")
 MONTH = re.compile(r"\d{4}-\d{2}")
 ID = re.compile(r"0|[1-9][0-9]{0,6}")
 DIGITS = {"s": 0, "ms": 3, "us": 6, "ns": 9}
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
-STATIC = {"/":("index.html","text/html; charset=utf-8"),
+STATIC = {
+          "/replay.html":("replay.html","text/html; charset=utf-8"),
+          "/replay.mjs":("replay.mjs","text/javascript; charset=utf-8"),
+          "/replay_assistant.mjs":("replay_assistant.mjs","text/javascript; charset=utf-8"),
+          "/replay.css":("replay.css","text/css; charset=utf-8"),"/":("index.html","text/html; charset=utf-8"),
           "/index.html":("index.html","text/html; charset=utf-8"),
           "/app.mjs":("app.mjs","text/javascript; charset=utf-8"),
           "/ui.mjs":("ui.mjs","text/javascript; charset=utf-8"),
@@ -47,6 +55,10 @@ def file_stamp(f):
 
 def as_label(v):
     return v if isinstance(v,str) and 0 < len(v) <= 1024 else None
+
+
+def sane_odds(v):
+    return float(v) if type(v) in (float,int) and math.isfinite(v) and v > 1 else None
 
 
 def as_clock(tick,digits):
@@ -104,7 +116,8 @@ class Archive:
         self.db = sqlite3.connect(":memory:")
         self.db.execute("CREATE TABLE matches(id INTEGER PRIMARY KEY,d TEXT,kickoff TEXT,"
                         "tick INTEGER,hour INTEGER,home TEXT,away TEXT,country TEXT,league TEXT,season TEXT,"
-                        "entity TEXT,confidence TEXT,class TEXT,search TEXT)")
+                        "entity TEXT,confidence TEXT,class TEXT,search TEXT,"
+                        "status TEXT,score_h INTEGER,score_a INTEGER,odds_h REAL,odds_d REAL,odds_a REAL)")
         fd = os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK)
         with os.fdopen(fd,"rb") as f,self.db:
             stamp = file_stamp(f)
@@ -114,28 +127,38 @@ class Archive:
             parquet = pq.ParquetFile(f)
             if not set(FIELDS) <= set(parquet.schema_arrow.names) or parquet.metadata.num_rows > 600000:
                 raise ValueError("unapproved PL10 schema or size")
+            # Some historical QA products omit these optional fields. Count those gaps
+            # as unavailable instead of borrowing odds/results from another source row.
+            available = [field for field in ARCHIVED if field in parquet.schema_arrow.names]
             typ = parquet.schema_arrow.field("kickoff").type
             if not pa.types.is_timestamp(typ) or typ.unit not in DIGITS or not typ.tz:
                 raise ValueError("aware kickoff type required")
             n = 0
             counts = Counter()
             clocks = {}
-            for batch in parquet.iter_batches(columns=list(FIELDS),batch_size=8192,use_threads=False):
+            for batch in parquet.iter_batches(columns=[*FIELDS,*available],batch_size=8192,use_threads=False):
                 values = [batch.column(0).cast(pa.int64()).to_pylist()]
-                values.extend(batch.column(i).to_pylist() for i in range(1,len(FIELDS)))
+                values.extend(batch.column(i).to_pylist() for i in range(1,len(FIELDS)+len(available)))
                 inserts = []
                 for tick,*rest in zip(*values,strict=True):
-                    home,away,country,league,season,entity,confidence,kind = map(as_label,rest)
+                    dimensions = len(FIELDS)-1
+                    home,away,country,league,season,entity,confidence,kind = map(as_label,rest[:dimensions])
+                    extra=dict(zip(available,rest[dimensions:],strict=True))
+                    result=as_label(extra.get("status"))
+                    hg,ag=extra.get("home_goals"),extra.get("away_goals")
+                    if result!="FT" or type(hg) is not int or type(ag) is not int or not (0 <= hg <= 30 and 0 <= ag <= 30):
+                        hg=ag=None
+                    prices=[sane_odds(extra.get(field)) for field in ARCHIVED[3:]]
                     if tick not in clocks:
                         clocks[tick] = as_clock(tick,DIGITS[typ.unit])
                     day,kick,hour = clocks[tick]
                     search = "\x1f".join(v.casefold() for v in (home,away,country,league,season) if v)
                     inserts.append((n,day,kick,tick,hour,home,away,country,league,season,
-                                    entity,confidence,kind,search))
+                                    entity,confidence,kind,search,result,hg,ag,*prices))
                     if entity:
                         counts[entity] += 1
                     n += 1
-                self.db.executemany("INSERT INTO matches VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",inserts)
+                self.db.executemany("INSERT INTO matches VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",inserts)
             if n != parquet.metadata.num_rows or file_stamp(f) != stamp:
                 raise ValueError("source changed or projection incomplete")
         self.counts = counts
@@ -143,30 +166,49 @@ class Archive:
         self.db.execute("CREATE INDEX on_scope ON matches(country,league,season,tick,id)")
         start,end,any_rows,dated = self.db.execute("SELECT MIN(d),MAX(d),COUNT(*),COUNT(d) FROM matches").fetchone()
         civil_days=self.db.execute("SELECT COUNT(DISTINCT d) FROM matches").fetchone()[0]
+        facets={}
+        for field in ("status","season"):
+            facets[field]=[v for (v,) in self.db.execute(
+                f"SELECT DISTINCT {field} FROM matches WHERE {field} IS NOT NULL ORDER BY {field}")]
+        facets["statuses"]=facets["status"]
+        facets["seasons"]=facets["season"]
         self.meta = {"first_date":start,"last_date":end,"total_rows":any_rows,"scheduled_rows":dated,
                      "unscheduled_rows":any_rows-dated,"civil_days":civil_days,"timezone":ZONE_NAME,"source_scope":SCOPE,
                      "source_sha256":source_sha,"identity":"SOURCE_ROW_NOT_CANONICAL_FIXTURE",
-                     "temporal_state":CLOCK,"outcome_ledger_available":bool(outcomes),"quality_ledger_available":bool(quality)}
+                     "temporal_state":CLOCK,"facets":facets,
+                     "archived_odds_scope":MARKET_SCOPE,"archived_score_scope":SCORE_SCOPE,"outcome_ledger_available":bool(outcomes),"quality_ledger_available":bool(quality)}
 
     def summary(self,result):
-        raw,d,kick,home,away,country,league,season,entity,confidence,kind = result
+        raw,d,kick,home,away,country,league,season,entity,confidence,kind,status,hg,ag,oh,od,oa = result
         state = ("MISSING" if entity is None else "AMBIGUOUS_PROVISIONAL" if self.counts[entity]>1
                  else "PROVISIONAL_CERTAIN_SINGLETON_SOURCE"
                  if confidence=="CERTAIN" and kind=="SINGLETON" else "PROVISIONAL_UNQUALIFIED_SOURCE")
         return {"row_id":str(raw),"date":d,"kickoff_local":kick,"home":home,"away":away,
-                "country":country,"league":league,"season":season,"identity_state":state}
+                "country":country,"league":league,"season":season,"identity_state":state,
+                "archived_status":status,"archived_score":[hg,ag] if hg is not None and ag is not None else None,
+                "archived_odds_1x2":{"home":oh,"draw":od,"away":oa},
+                "archived_odds_scope":MARKET_SCOPE,"archived_score_scope":SCORE_SCOPE}
 
-    SELECT = "SELECT id,d,kickoff,home,away,country,league,season,entity,confidence,class FROM matches"
+    SELECT = ("SELECT id,d,kickoff,home,away,country,league,season,entity,confidence,class,"
+              "status,score_h,score_a,odds_h,odds_d,odds_a FROM matches")
 
     def matches(self, p):
-        d = civil(p.get("date") or self.meta["first_date"] or "")
+        if "date_from" in p or "date_to" in p:
+            if "date" in p or set(p).intersection({"date_from","date_to"}) != {"date_from","date_to"}:
+                raise ValueError("use a single date or both range endpoints")
+            start,end=civil(p["date_from"]),civil(p["date_to"])
+            if start>end:
+                raise ValueError("inverted civil date range")
+        else:
+            start=end=civil(p.get("date") or self.meta["first_date"] or "")
+        d=start if start==end else None
         page,limit = integer(p,"page",1,1,600000),integer(p,"limit",100,1,200)
         low,high = integer(p,"hour_from",0,0,23),integer(p,"hour_to",23,0,23)
         if high < low:
             raise ValueError("invalid hour range")
-        expr = ["d=?","hour BETWEEN ? AND ?"]
-        values = [d,low,high]
-        for k in ("country","league"):
+        expr = ["d BETWEEN ? AND ?","hour BETWEEN ? AND ?"]
+        values = [start,end,low,high]
+        for k in ("country","league","season","status"):
             if p.get(k):
                 expr.append(k+"=?")
                 values.append(p[k])
@@ -179,7 +221,7 @@ class Archive:
                                    +" GROUP BY country,league ORDER BY country,league",values))
         found=self.db.execute(self.SELECT+where+" ORDER BY tick,id LIMIT ? OFFSET ?",
                               [*values,limit,(page-1)*limit])
-        return {"date":d,"page":page,"limit":limit,"total":sum(g[2] for g in groups),
+        return {"date":d,"date_from":start,"date_to":end,"page":page,"limit":limit,"total":sum(g[2] for g in groups),
                 "groups":[{"country":g[0],"league":g[1],"total":g[2]} for g in groups],
                 "rows":[self.summary(r) for r in found]}
 
@@ -318,14 +360,19 @@ class Handler(BaseHTTPRequestHandler):
             url=urlsplit(self.path)
             if url.scheme or url.netloc:
                 raise ValueError("invalid target")
+            if url.path=="/api/replay/frame" and getattr(self.server,"replay",None) is not None:
+                return self.json(200,self.server.replay.query(query_params(url.query,{"match","mode","action","position","session"})))
+            if url.path=="/api/replay/assistant" and getattr(self.server,"replay",None) is not None:
+                return self.json(200,self.server.replay.assistant(query_params(url.query,{"match","mode","session"})))
             data=self.server.archive
             if url.path=="/api/meta" and not url.query:
-                return self.json(200,data.meta)
+                return self.json(200,dict(data.meta,replay_available=getattr(self.server,"replay",None) is not None))
             if url.path=="/api/calendar":
                 return self.json(200,data.month(query_params(url.query,{"month"})))
             if url.path=="/api/matches":
                 return self.json(200,data.matches(query_params(url.query,
-                    {"date","page","limit","hour_from","hour_to","country","league","q"})))
+                    {"date","date_from","date_to","page","limit","hour_from","hour_to",
+                     "country","league","season","status","q"})))
             bits=url.path.strip("/").split("/")
             if bits[:2]==["api","matches"] and len(bits) in {3,4} and ID.fullmatch(bits[2]) and not url.query:
                 mode=bits[3] if len(bits)==4 else None
@@ -354,6 +401,9 @@ def main():
     parser.add_argument("--outcome-version")
     parser.add_argument("--quality",type=Path)
     parser.add_argument("--managed-preview",action="store_true")
+    parser.add_argument("--replay",type=Path)
+    parser.add_argument("--replay-sha")
+    parser.add_argument("--fixture",type=Path)
     parser.add_argument("--inventory-only",action="store_true")
     args=parser.parse_args()
     start=perf_counter()
@@ -365,7 +415,12 @@ def main():
         server.managed_preview=args.managed_preview
         server.static_root=args.static_root
         server.archive=a
-        print(f"FUTODDS PRO localhost ready on port {server.server_port}",flush=True)
+        server.replay=None
+        if args.replay is not None:
+            from replay_gateway import ReplayGateway
+            fixture=json.loads(args.fixture.read_bytes()) if args.fixture else {}
+            server.replay=ReplayGateway(args.replay,args.replay_sha or "",fixture)
+        print(f"MATCHPILOT PRO localhost ready on port {server.server_port}",flush=True)
         server.serve_forever()
 
 

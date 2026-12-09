@@ -27,13 +27,16 @@ export const prettyDay = (v) => validDay(v)
   : "Data non disponibile";
 export function route(hash) {
   const p=new URLSearchParams(hash.replace(/^#/,""));
-  const day=p.get("data"), id=p.get("partita");
-  return {day:validDay(day) ? day : null, id:isId(id)?id:null};
+  const day=p.get("data"), id=p.get("partita"), end=p.get("fino");
+  const result={day:validDay(day) ? day : null, id:isId(id)?id:null};
+  if(result.day && validDay(end) && end>result.day)result.end=end;
+  return result;
 }
 export function isId(id) { return /^[0-9]{1,14}$/.test(String(id)); }
-export function makeHref(date, rowId) {
+export function makeHref(date, rowId, end=null) {
   const p=new URLSearchParams();
   if(validDay(date)) p.set("data",date);
+  if(validDay(date)&&validDay(end)&&end>date)p.set("fino",end);
   if(isId(rowId)) p.set("partita",String(rowId));
   return "#"+p.toString();
 }
@@ -46,13 +49,47 @@ export function csvCell(value) {
   return '"'+s.replaceAll('"','""')+'"';
 }
 export function csvRows(rows) {
-  const fields=["date","kickoff_local","country","league","home","away"];
-  return [["Data","Orario","Nazione","Campionato","Casa","Trasferta"],
-    ...rows.map(r=>fields.map(k=>r[k]??""))].map(r=>r.map(csvCell).join(",")).join("\r\n");
+  return [["Data","Orario","Nazione","Campionato","Stagione","Casa","Trasferta","Stato d’archivio",
+    "Risultato d’archivio","Quota 1 d’archivio","Quota X d’archivio","Quota 2 d’archivio"],
+    ...rows.map(r=>[r.date,r.kickoff_local,r.country,r.league,r.season,r.home,r.away,archivedStatus(r.archived_status),
+      archivedScore(r),...archivedOdds(r)])].map(r=>r.map(csvCell).join(",")).join("\r\n");
 }
 export function fixtureScore(outcome) {
   const score=outcome?.archived_score;
   return outcome?.state==="ARCHIVED_FT_UNAUTHENTICATED" && Array.isArray(score)
     && score.length===2 && score.every(x=>Number.isSafeInteger(x)&&x>=0)
     ? score.join(" – ") : null;
+}
+
+export function dateWindow(start,end) {
+  if(!validDay(start)||!validDay(end)||end<start)throw new TypeError("Invalid date interval");
+  return {day:start,end:start===end?null:end};
+}
+export function archiveParams(day,end,filter,page) {
+  const params=new URLSearchParams(filter);
+  if(end){const w=dateWindow(day,end);params.set("date_from",w.day);params.set("date_to",end)}
+  else{if(!validDay(day))throw new TypeError("Invalid calendar");params.set("date",day)}
+  params.set("page",String(page));
+  params.set("limit","200");
+  return params;
+}
+const ARCHIVED_LABELS={FT:"Conclusa",NS:"Non iniziata",TIMED:"In programma",PST:"Rinviata",
+  ABD:"Interrotta",CANC:"Annullata",SUSP:"Sospesa",AWD:"Assegnata",WO:"Forfait",HT:"Intervallo",
+  AET:"Dopo supplementari",PEN:"Dopo rigori",LIVE:"In corso nell’archivio",SCHEDULED:"In programma",
+  FINISHED:"Conclusa",POSTPONED:"Rinviata",CANCELED:"Annullata",CANCELLED:"Annullata",
+  ABANDONED:"Interrotta",TBD:"Orario non disponibile"};
+export function archivedStatus(value){
+  return typeof value==="string"&&Object.hasOwn(ARCHIVED_LABELS,value)
+    ? ARCHIVED_LABELS[value]:value?"Altro stato d’archivio":"Stato non disponibile";
+}
+export function archivedScore(row){
+  const nested=fixtureScore(row?.outcome);
+  if(nested)return nested;
+  const x=row?.archived_score;
+  return row?.archived_status==="FT"&&Array.isArray(x)&&x.length===2
+    &&x.every(v=>Number.isSafeInteger(v)&&v>=0)?x.join(" – "):null;
+}
+export function archivedOdds(row){
+  const o=row?.archived_odds_1x2;
+  return ["home","draw","away"].map(k=>typeof o?.[k]==="number"&&Number.isFinite(o[k])&&o[k]>1?o[k]:null);
 }

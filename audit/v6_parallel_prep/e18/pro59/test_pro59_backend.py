@@ -50,6 +50,39 @@ class ArchiveTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Archive(self.source,"0"*64)
 
+    def test_range_archive_prices_scores_and_filters(self):
+        path=self.directory/"results.parquet"
+        original=pq.read_table(self.source)
+        values={"status":["FT","Cancelled","FT","FT",None],
+                "home_goals":[1,3,2,None,None],"away_goals":[2,0,1,1,None],
+                "odds_ft_home":[1.25,1.0,2.0,float("inf"),None],
+                "odds_ft_draw":[2.0,0.5,None,1.99,None],
+                "odds_ft_away":[4.0,float("nan"),3.0,None,None]}
+        for n,v in values.items():
+            original=original.append_column(n,pa.array(v))
+        pq.write_table(original,path)
+        a=Archive(path,sha256(path.read_bytes()).hexdigest())
+        dates={"date_from":"2025-11-01","date_to":"2025-11-02"}
+        first=a.matches({**dates,"limit":"2"})
+        second=a.matches({**dates,"limit":"2","page":"2"})
+        self.assertIsNone(first["date"])
+        self.assertEqual((first["date_from"],first["date_to"],first["total"]),
+                         ("2025-11-01","2025-11-02",4))
+        self.assertEqual([x["row_id"] for x in first["rows"]+second["rows"]],["1","2","3","0"])
+        self.assertEqual(first["rows"][0]["archived_odds_1x2"],{"home":None,"draw":None,"away":None})
+        self.assertIsNone(first["rows"][0]["archived_score"])
+        self.assertEqual(a.detail("2")["archived_odds_1x2"],{"home":2.0,"draw":None,"away":3.0})
+        self.assertEqual(a.detail("2")["archived_score"],[2,1])
+        self.assertEqual(a.detail("2")["prediction_state"],"NOT_RUN")
+        self.assertIsNone(a.detail("3")["archived_score"])
+        self.assertEqual(a.matches({**dates,"season":"2025","status":"FT"})["total"],3)
+        self.assertEqual(a.matches({**dates,"season":"2024"})["total"],0)
+        self.assertEqual(a.meta["facets"]["statuses"],["Cancelled","FT"])
+        for bad in ({"date_from":"2025-11-01"},{"date":"2025-11-01",**dates},
+                    {"date_from":"2025-11-02","date_to":"2025-11-01"}):
+            with self.assertRaises(ValueError):
+                a.matches(bad)
+
     def test_scoped_history_without_same_timestamp_or_ambiguous_names(self):
         def utc(text):
             return datetime.fromisoformat(text).replace(tzinfo=timezone.utc)
@@ -86,6 +119,9 @@ class ArchiveTests(unittest.TestCase):
             base=f"http://127.0.0.1:{port}"
             self.assertEqual(json.load(opener.open(base+"/api/meta",timeout=3))["total_rows"],5)
             self.assertEqual(json.load(opener.open(base+"/api/matches/2/h2h",timeout=3))["rows"],[])
+            result=json.load(opener.open(base+"/api/matches?date_from=2025-11-01&date_to=2025-11-02"
+                                         "&season=2025&limit=2",timeout=3))
+            self.assertEqual((result["total"], len(result["rows"])),(4,2))
             for url,headers,code in (("/api/meta",{"Host":f"evil.example:{port}"},403),
                                      ("/api/meta",{"Origin":"https://evil.example"},403),
                                      ("/api/meta",{"Sec-Fetch-Site":"cross-site"},403),

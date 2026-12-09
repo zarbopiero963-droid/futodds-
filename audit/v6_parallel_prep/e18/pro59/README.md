@@ -1,4 +1,4 @@
-# FUTODDS PRO: private archive preview
+# MATCHPILOT PRO: private archive preview
 A single responsive UI reads the local, pinned historical archive. It defaults
 to the current civil date in Europe/Rome, never to the most recent archived
 day. The calendar groups rows by the source country and competition labels.
@@ -37,7 +37,7 @@ authenticated internet service. Do not expose it or rebind it to the network.
 
 The panorama and descriptive stats can read the stored score, total/difference
 of goals and other descriptive results. There are tabs for future fields but
-no simulated predictions, odds or LIVE. The export currently covers loaded
+no simulated predictions or LIVE. The export currently covers loaded
 rows; PDF uses browser printing. A4 CSS exists, but do not assume handset PDF
 and browser printing fidelity without their own QA. Global search, ranged date
 search, automatic broadening of the scientific display mapping, authentic
