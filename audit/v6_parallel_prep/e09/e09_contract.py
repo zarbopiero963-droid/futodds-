@@ -68,6 +68,7 @@ def timestamp(raw):
 
 
 def check_invocation(registry, fixture):
+    """Require PRE_MATCH publication strictly before cutoff; LIVE_LAB is inclusive."""
     identity_fields = {"namespace","id","scope","evidence","production_enabled"}
     require(set(fixture) == identity_fields | {"kickoff_at","cutoff_at","inputs"}, "unknown/missing contract field")
     ident = fixture["id"]
@@ -87,7 +88,11 @@ def check_invocation(registry, fixture):
         key = entry["name"]
         require(isinstance(key, str) and key and key not in seen, "invalid/duplicate input")
         seen.add(key)
-        require(timestamp(entry["available_at"]) <= now, "input unavailable at cutoff")
+        available = timestamp(entry["available_at"])
+        if row["scope"] == "PRE_MATCH":
+            require(available < now, "input must be available before cutoff")
+        else:
+            require(available <= now, "input unavailable at cutoff")
     return {"contract": "PASS", "id": ident, "evidence": NO_CLAIM, "production_enabled": False}
 
 

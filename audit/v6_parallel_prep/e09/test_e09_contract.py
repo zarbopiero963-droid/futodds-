@@ -1,7 +1,9 @@
 import copy
+from datetime import datetime, timedelta, timezone
 import json
 import unittest
 from e09_contract import CATALOG_BLOB, PLAN_BLOB, PRE, LAB, NAMESPACES, NO_CLAIM, pinned, classify, check_invocation
+from historical_form import Result, calculate
 
 class TestScope(unittest.TestCase):
     def setUp(self):
@@ -13,8 +15,9 @@ class TestScope(unittest.TestCase):
 
     def fixture(self, ident, cutoff):
         f={k:v for k,v in self.reg[ident].items() if k not in {"module","symbol","scope_quarantined"}}
+        available = "2026-01-01T10:59:58Z" if f["scope"] == "PRE_MATCH" else cutoff
         f.update(kickoff_at="2026-01-01T11:00:00Z",cutoff_at=cutoff,
-                 inputs=[{"name":"synthetic_feature","available_at":cutoff}])
+                 inputs=[{"name":"synthetic_feature","available_at":available}])
         return f
 
     def rejects(self, changes):
@@ -71,3 +74,46 @@ class TestScope(unittest.TestCase):
         self.rejects({"evidence":"SCIENTIFICALLY_VALIDATED"})
         self.rejects({"science_certified":True})
 
+
+
+    def test_prematch_publication_boundary_matches_historical_i43(self):
+        fixture = self.fixture("I43", self.pre["cutoff_at"])
+        cutoff = datetime(2026, 1, 1, 10, 59, 59, tzinfo=timezone.utc)
+        kickoff = cutoff + timedelta(seconds=1)
+        history = [
+            Result(str(i), "A", "H", "P", cutoff - timedelta(days=6-i),
+                   cutoff - timedelta(days=6-i) + timedelta(hours=2), "VERIFIED", 1, i)
+            for i in range(5)
+        ]
+        evaluate = dict(league="A", team="H", cutoff=cutoff, kickoff=kickoff)
+        baseline = calculate(history, **evaluate)
+        # GA=(0,1,2,3,4): independent mean=2, sample variance=5/2.
+        self.assertAlmostEqual(baseline["values"]["I43"], 2/(2+(5/2)**0.5), places=14)
+        old_match = cutoff - timedelta(days=1)
+        cases = (
+            ("2026-01-01T11:59:58.999999+01:00", -1),
+            ("2026-01-01T11:59:59+01:00", 0),
+            ("2026-01-01T11:59:59.000001+01:00", 1),
+        )
+        for publication, micros in cases:
+            with self.subTest(publication=publication):
+                fixture["inputs"] = [{"name":"result6", "available_at":publication}]
+                instant = datetime.fromisoformat(publication)
+                self.assertEqual(instant, cutoff + timedelta(microseconds=micros))
+                latest = Result("6", "A", "H", "P", old_match, instant, "VERIFIED", 1, 1000)
+                actual = calculate(history + [latest], **evaluate)
+                if micros < 0:
+                    self.assertEqual(check_invocation(self.reg, fixture)["contract"], "PASS")
+                    # GA=(1,2,3,4,1000): mean=202 and sample variance=199002.5.
+                    self.assertAlmostEqual(actual["values"]["I43"], 202/(202+199002.5**0.5), places=14)
+                else:
+                    with self.assertRaisesRegex(ValueError, "available before cutoff"):
+                        check_invocation(self.reg, fixture)
+                    self.assertEqual(actual, baseline)
+
+    def test_live_lab_still_admits_equal_publication_and_rejects_later(self):
+        self.lab["inputs"][0]["available_at"] = "2026-01-01T12:00:00+01:00"
+        self.assertEqual(check_invocation(self.reg, self.lab)["contract"], "PASS")
+        self.lab["inputs"][0]["available_at"] = "2026-01-01T12:00:00.000001+01:00"
+        with self.assertRaisesRegex(ValueError, "input unavailable at cutoff"):
+            check_invocation(self.reg, self.lab)
