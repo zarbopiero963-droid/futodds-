@@ -10,6 +10,8 @@ Slots: 27, 29, 30, 32, 33, 34, 35, PB04, PB13.
 from __future__ import annotations
 
 import math
+from fractions import Fraction
+from sys import float_info
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -220,6 +222,28 @@ def ht_to_ft_transition(
     return ScoreMatrix(ft, tail_mass=tail, model="ht_to_ft_transition")
 
 
+def _tiny_poisson_event_probability(intensity: Fraction, exposure: Fraction) -> float:
+    """Round exposure * (1-exp(-intensity))/intensity only once.
+
+    For 0 < intensity < 1 the alternating series gives exact rational
+    lower and upper bounds. Both bounds must round to the same float;
+    using a linear approximation can misround at a subnormal midpoint.
+    """
+    if not exposure:
+        return 0.0
+    upper = term = Fraction(1)
+    n = 1
+    while True:
+        term *= intensity / (n + 1)
+        lower = upper - term
+        term *= intensity / (n + 2)
+        upper = lower + term
+        lo, hi = float(exposure * lower), float(exposure * upper)
+        if lo == hi:
+            return lo
+        n += 2
+
+
 def goal_timing_cdf(
     minutes: float,
     lam: float,
@@ -236,7 +260,11 @@ def goal_timing_cdf(
         raise ScienceBatch2Error("lambda must be finite and >= 0")
     if not math.isfinite(match_length) or match_length <= 0:
         raise ScienceBatch2Error("match_length must be > 0")
-    return -math.expm1(-_poisson_time_exposure(lam, minutes, match_length))
+    exposure = _poisson_time_exposure(lam, minutes, match_length)
+    if lam and minutes and exposure <= 2 * float_info.min:
+        exact = Fraction(float(lam)) * Fraction(float(minutes)) / Fraction(float(match_length))
+        return _tiny_poisson_event_probability(exact, exact)
+    return -math.expm1(-exposure)
 
 
 def goal_timing_model(
@@ -267,10 +295,18 @@ def goal_timing_model(
         ratio_total = h + a
         # Apply the bounded combined rate ratio before rounding time exposure.
         total = _poisson_time_exposure(scale, minutes, match_length, rate_factor=ratio_total)
-        p_any = -math.expm1(-total)
         p_scoreless = math.exp(-total)
-        p_home_first = (h / ratio_total) * p_any
-        p_away_first = (a / ratio_total) * p_any
+        if minutes and total <= 2 * float_info.min:
+            duration = Fraction(float(minutes)) / Fraction(float(match_length))
+            home_exposure, away_exposure = Fraction(float(lambda_home)) * duration, Fraction(float(lambda_away)) * duration
+            exact_total = home_exposure + away_exposure
+            p_any = _tiny_poisson_event_probability(exact_total, exact_total)
+            p_home_first = _tiny_poisson_event_probability(exact_total, home_exposure)
+            p_away_first = _tiny_poisson_event_probability(exact_total, away_exposure)
+        else:
+            p_any = -math.expm1(-total)
+            p_home_first = (h / ratio_total) * p_any
+            p_away_first = (a / ratio_total) * p_any
     return {
         "minutes": float(minutes),
         "p_any_goal": p_any,

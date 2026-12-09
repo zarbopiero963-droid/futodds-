@@ -198,3 +198,25 @@ def test_slot_32_joint_ht_ft_retains_raw_partial_rows():
     ):
         expected = [[float(total_factor * c) for c in coefficients]]
         np.testing.assert_allclose(actual, expected, rtol=0, atol=2e-15)
+
+
+@pytest.mark.hard
+@pytest.mark.parametrize("home,away,match_length,units", [
+    (3., 2., 8., (1, 0, 0)),
+    (1.5, 1., 1., (2, 1, 1)),
+    (2.**52 - 0.5, 0.125, 1., (2**52, 2**52 - 1, 0)),
+])
+def test_slot_35_rounds_each_tiny_first_goal_probability(home, away, match_length, units):
+    tiny = float.fromhex("0x0.0000000000001p-1022")
+    with localcontext() as ctx:
+        # Keep the second-order term that decides exact halfway cases.
+        ctx.prec = 800
+        h, a, scale = D.from_float(home), D.from_float(away), D.from_float(tiny) / D.from_float(match_length)
+        any_goal = 1 - (-(h+a)*scale).exp()
+        expected = tuple(map(float, (any_goal, any_goal*h/(h+a), any_goal*a/(h+a))))
+        marginal = float(1 - (-h*scale).exp())
+    assert expected == tuple(u*tiny for u in units)
+    result = goal_timing_model(home, away, tiny, match_length=match_length)
+    assert tuple(result[key] for key in ("p_any_goal", "p_home_scores_first", "p_away_scores_first")) == expected
+    assert result["p_still_scoreless"] == 1
+    assert result["p_home_has_scored"] == goal_timing_cdf(tiny, home, match_length=match_length) == marginal
