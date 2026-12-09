@@ -1,0 +1,51 @@
+"""Synthetic end-to-end admission to durable forecast-only receipt."""
+from datetime import timedelta
+from hashlib import sha256
+import json
+import tempfile
+import unittest
+
+from e13_forecast_receipt import publish, reopen
+from e13_observed_adapter import admit
+from e13_sealed_forecast import forecast_only
+from e13_training_receipt import utc
+from test_e13_history_model import fixture
+
+
+class TestAdmissionToReceipt(unittest.TestCase):
+    def test_pinned_slices_to_forecast_receipt_without_holdout_outcomes(self):
+        manifest = {"schema": "e13-capture-manifest-v1", "source_namespace": "fixture",
+                    "canonical_namespace": "synthetic", "fixtures": []}
+        capture = {"schema": "e13-capture-slice-v1", "source_namespace": "fixture", "rows": []}
+        for match in fixture():
+            xi = {"fixture": match.key, "home": match.home, "away": match.away,
+                  "competition": match.league, "season": "2026"}
+            source = {field: "source-" + key for field, key in xi.items()}
+            rows = capture["rows"]
+            item = {"source": source, "canonical": xi, "kickoff": match.kickoff,
+                    "cutoff": match.cutoff, "stage": match.stage, "context_ordinal": len(rows),
+                    "final_ordinal": None}
+            rows.append({"type": "context", "identity": source, "kickoff": match.kickoff,
+                         "observed_at": (utc(match.cutoff) - timedelta(seconds=1)).isoformat()})
+            if match.stage != "holdout":
+                item["final_ordinal"] = len(rows)
+                rows.append({"type": "final", "identity": source, "observed_at": match.available,
+                             "status": "FINAL_REGULATION", "home_goals": match.hg,
+                             "away_goals": match.ag})
+            manifest["fixtures"].append(item)
+        self.assertEqual(len(capture["rows"]), 215)
+        source_files = [json.dumps(x, sort_keys=True).encode() for x in (manifest, capture)]
+        pins = dict(zip(("manifest_sha256", "capture_sha256"),
+                        [sha256(raw).hexdigest() for raw in source_files], strict=True))
+        admitted = admit(*source_files, league="synthetic", **pins)
+        split = {"expected_donor_sha256": admitted.donor_sha256,
+                 "expected_target_sha256": admitted.target_sha256}
+        result = forecast_only(admitted.donors, admitted.targets, league="synthetic", **split)
+        self.assertEqual(len(result["forecasts"]), 25)
+        self.assertEqual(result["forecast_sha256"],
+                         "ca0007a58d83efb6e62532e36bb86c451992ff16396a25a4645eb0fd5d24aacd")
+        with tempfile.TemporaryDirectory() as directory:
+            receipt = publish(directory, result)
+            reloaded = reopen(directory, expected_receipt_sha256=receipt, **split)
+        self.assertEqual(reloaded["forecast_sha256"], result["forecast_sha256"])
+        self.assertFalse(reloaded["promotion"])
