@@ -33,6 +33,39 @@ class PairTests(unittest.TestCase):
         self.alter(0, 4, "2026-01-03T19:00:00-05:00")
         self.assertEqual(original, compare(self.f, self.a[::-1], self.b[::-1]))
 
+    def test_nanosecond_cutoff_identity_and_timezone_equivalence(self):
+        row = self.a[0]
+        self.a[0] = (*row[:4], "2026-01-04T00:00:00.123456001Z", *row[5:])
+        self.alter(0, 4, "2026-01-03T19:00:00.123456001-05:00")
+        receipt = compare(self.f, self.a, self.b)
+        self.alter(0, 4, "2026-01-04T00:00:00.123456002Z")
+        with self.assertRaisesRegex(ValueError, "paired cohort"):
+            compare(self.f, self.a, self.b)
+        self.a[0] = (*row[:4], "2026-01-04T00:00:00.123456002Z", *row[5:])
+        changed = compare(self.f, self.a, self.b)
+        self.assertNotEqual(changed["cohort_sha256"], receipt["cohort_sha256"])
+        self.assertNotEqual(changed["frozen_forecast_sha256"],
+                            receipt["frozen_forecast_sha256"])
+
+    def test_nanosecond_fold_half_open_boundaries(self):
+        day = "2026-01-04T00:00:00."
+        at = lambda tick: f"{day}{tick:09d}Z"
+        folds = [(*self.f[0][:2], at(1), at(2), at(4))]
+        original = self.a[0]
+        def record(tick):
+            return [(*original[:4], at(tick), *original[5:])]
+        for tick in (2, 3):
+            with self.subTest(tick=tick):
+                compare(folds, record(tick), record(tick))
+        for tick in (1, 4):
+            with self.subTest(tick=tick), self.assertRaisesRegex(ValueError, "outside"):
+                compare(folds, record(tick), record(tick))
+
+    def test_reject_finer_than_nanosecond_timestamp(self):
+        self.alter(0, 4, "2026-01-04T00:00:00.0000000001Z")
+        with self.assertRaisesRegex(ValueError, "nine fractional digits"):
+            compare(self.f, self.a, self.b)
+
     def test_reject_cohort_drift(self):
         for ix, value in ((1, "extra-league"), (2, "other-market"), (3, "different-match"), (6, 1),
                           (4, "2026-01-04T00:00:01Z")):

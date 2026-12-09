@@ -1,5 +1,6 @@
 """E15 synthetic chapter: per-fold paired calibration support, not selection."""
 import argparse
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from fractions import Fraction
 from hashlib import sha256
@@ -12,20 +13,39 @@ def _sha(data):
     return sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
+_TIMESTAMP = re.compile(
+    r"(?P<whole>[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})"
+    r"(?:\.(?P<fraction>[0-9]{1,9}))?(?P<offset>Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])"
+)
+
+
+@dataclass(frozen=True, order=True)
+class _Instant:
+    utc: datetime
+    remainder_ns: int
+
+    def isoformat(self):
+        if not self.remainder_ns:
+            return self.utc.isoformat()
+        return (self.utc.isoformat(timespec="microseconds")[:-6]
+                + f"{self.remainder_ns:03d}+00:00")
+
+
 def _utc(value):
-    if not isinstance(value, str) or "T" not in value:
-        raise ValueError("explicit timezone required")
-    dt = datetime.fromisoformat(value)
-    if dt.utcoffset() is None:
-        raise ValueError("explicit timezone required")
-    return dt.astimezone(timezone.utc)
+    match = _TIMESTAMP.fullmatch(value) if isinstance(value, str) else None
+    if match is None:
+        raise ValueError("timestamp requires an explicit timezone and at most nine fractional digits")
+    fraction = (match["fraction"] or "").ljust(9, "0")
+    dt = datetime.fromisoformat(f"{match['whole']}.{fraction[:6]}{match['offset']}")
+    return _Instant(dt.astimezone(timezone.utc), int(fraction[6:]))
 
 
 def compare(folds, baseline, candidate, *, expected_frozen_forecast_sha256=None):
     """Report support of each binary reliability bin, on an exact paired cohort.
 
     Protocol folds are (fit labels through, calibration starts, calibration
-    labels through, evaluation starts, evaluation ends), in ISO datetimes.
+    labels through, evaluation starts, evaluation ends), as timezone-qualified
+    ISO datetimes with up to nine fractional digits and a minute-granular offset.
     Forecast rows are (fold_index, league, market, match, cutoff, p, outcome),
     with p a string rational number. An outcome is a post-hoc scoring label,
     not an input feature. Timestamp claims are only synthetically checked.
