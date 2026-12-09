@@ -8,6 +8,8 @@ only (IMPLEMENTED / NOT_TRAINED / NOT_VALIDATED).
 from __future__ import annotations
 
 import math
+from decimal import Decimal, localcontext
+from sys import float_info
 from typing import Literal
 
 import numpy as np
@@ -222,6 +224,114 @@ def _assert_valid_dixon_coles_rho(lambda_home: float, lambda_away: float, rho: f
         )
 
 
+def _poisson_survival_raw(rate: float, cap: int) -> float:
+    return -math.expm1(-rate) if cap == 0 else float(gammainc(cap + 1, rate))
+
+
+def _union_mass(a: float, b: float) -> float:
+    larger, smaller = max(a, b), min(a, b)
+    return larger + (1.0 - larger) * smaller
+
+
+def _decimal_poisson_survival(rate: Decimal, cap: int) -> Decimal:
+    """Positive Poisson survival series for the exceptionally tiny tail path."""
+    if not rate:
+        return Decimal(0)
+    k = cap + 1
+    term = (-rate).exp() * rate**k / math.factorial(k)
+    total = term
+    while term:
+        k += 1
+        term *= rate / k
+        updated = total + term
+        if updated == total:
+            return total
+        total = updated
+    return total
+
+
+def _square_poisson_tail(home: float, away: float, cap: int) -> float:
+    if cap == 0:
+        return -math.expm1(-(home + away))
+    tail = _union_mass(_poisson_survival_raw(home, cap), _poisson_survival_raw(away, cap))
+    if tail <= float_info.min and (home or away):
+        # scipy's gamma path can round a representable subnormal tail to zero.
+        # Combine both disjoint contributions before rounding once to float.
+        with localcontext() as ctx:
+            ctx.prec = 100
+            h, a = map(Decimal.from_float, (float(home), float(away)))
+            hq = _decimal_poisson_survival(h, cap)
+            aq = _decimal_poisson_survival(a, cap)
+            return float(hq + (1 - hq) * aq)
+    return tail
+
+
+def _bivariate_small_tail(l1: float, l2: float, l3: float, cap: int) -> float:
+    """Condition the omitted mass on the independent shared count X3."""
+    if cap == 0:
+        return -math.expm1(-(l1 + l2 + l3))
+    if l3 == 0:
+        return _square_poisson_tail(l1, l2, cap)
+    shared = poisson_pmf_range(l3, cap)
+    tail = math.fsum([_poisson_survival_raw(l3, cap)] + [
+        p * _union_mass(_poisson_survival_raw(l1, cap - c), _poisson_survival_raw(l2, cap - c))
+        for c, p in enumerate(shared)
+    ])
+    if tail <= float_info.min:
+        # Rounded subnormal atoms are not a safe basis for this convolution.
+        with localcontext() as ctx:
+            ctx.prec = 100
+            a, b, common = map(Decimal.from_float, (float(l1), float(l2), float(l3)))
+            own = _decimal_poisson_survival(common, cap)
+            p = (-common).exp()
+            for c in range(cap + 1):
+                u = _decimal_poisson_survival(a, cap - c)
+                v = _decimal_poisson_survival(b, cap - c)
+                own += p * (u + (1 - u) * v)
+                p *= common / (c + 1)
+            return float(own)
+    return tail
+
+
+def _conditioned_count_weights(mu: float, alpha: float, cap: int) -> NDArray[np.floating]:
+    """Mode-anchored conditional Poisson/NB weights, without unconditioned P(0)."""
+    weights = np.zeros(cap + 1, dtype=float)
+    if not mu:
+        weights[0] = 1.0
+        return weights
+    # Ratio P(k+1)/P(k) = (a + k*b)/(k+1), with a = μ/(1+αμ)
+    # and b = αμ/(1+αμ). Compute without overflowing αμ, or k*b+a.
+    product = float(alpha) * float(mu)
+    if math.isinf(product):
+        inv = 1.0 / alpha
+        d = 1.0 + inv / mu
+        a, b = inv / d, 1.0 / d
+    else:
+        d = 1.0 + product
+        a, b = mu / d, product / d
+
+    def ratio(k: int) -> float:
+        return a / (k + 1) + b * (k / (k + 1))
+
+    lo, hi = 0, cap
+    if a > 1.0:
+        # For a>1 and b<=1 the adjacent ratio is decreasing; find the
+        # first step <=1, or use the upper boundary as the bounded mode.
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if ratio(mid) > 1.0:
+                lo = mid + 1
+            else:
+                hi = mid
+    mode = lo
+    weights[mode] = 1.0
+    for k in range(mode - 1, -1, -1):
+        weights[k] = float(weights[k + 1]) / ratio(k)
+    for k in range(mode, cap):
+        weights[k + 1] = float(weights[k]) * ratio(k)
+    return weights / float(weights.sum())
+
+
 def dixon_coles_score_matrix(
     lambda_home: float,
     lambda_away: float,
@@ -234,6 +344,13 @@ def dixon_coles_score_matrix(
 
     When rho=0 this coincides with the independent Poisson matrix.
     """
+    if rho == 0:
+        # Keep the independent matrix bit-for-bit while evaluating its tail
+        # on the correct side of the subnormal boundary.
+        matrix, _ = independent_poisson_score_matrix(
+            lambda_home, lambda_away, max_goals, renormalize=renormalize
+        )
+        return matrix, _square_poisson_tail(lambda_home, lambda_away, max_goals)
     base, _ = independent_poisson_score_matrix(
         lambda_home, lambda_away, max_goals, renormalize=False
     )
@@ -241,10 +358,14 @@ def dixon_coles_score_matrix(
     jj = np.arange(max_goals + 1)[None, :]
     tau = dixon_coles_tau(ii, jj, lambda_home, lambda_away, rho)
     matrix = base * tau
-    tail = 1.0 - float(matrix.sum())
-    # Dependence only changes the 2x2 low-score block, so tail is almost the
-    # independent Poisson tail; clamp tiny negatives from rounding.
-    tail = max(0.0, tail)
+    if max_goals >= 1:
+        # All four modified cells are inside; their corrections sum to zero.
+        tail = _square_poisson_tail(lambda_home, lambda_away, max_goals)
+    else:
+        # Only (0,0) is inside. Its DC correction has opposite sign to the
+        # tail correction; factor P(1,1) without forming an overflowing λhλa.
+        p11 = (lambda_home * math.exp(-lambda_home)) * (lambda_away * math.exp(-lambda_away))
+        tail = _square_poisson_tail(lambda_home, lambda_away, 0) + rho * p11
     if renormalize:
         total = float(matrix.sum())
         if total <= 0:
@@ -308,8 +429,11 @@ def bivariate_poisson_score_matrix(
             else:
                 matrix[x, y] = math.exp(log_norm + _logsumexp(terms))
 
-    tail = 1.0 - float(matrix.sum())
-    tail = max(0.0, tail)
+    complement = 1.0 - float(matrix.sum())
+    # Complement is well-conditioned for a substantial omitted mass. Near
+    # coverage=1, use the direct positive conditional sum instead.
+    tail = (complement if complement >= 0.125 else
+            _bivariate_small_tail(lambda_1, lambda_2, lambda_3, max_goals))
     if renormalize:
         total = float(matrix.sum())
         if total <= 0:
@@ -663,11 +787,12 @@ def team_goal_pmf(mu: float, *, model: str = "poisson", alpha: float = 0.0, max_
     if model != "poisson" and (not math.isfinite(alpha) or alpha < 0):
         raise DistributionError("dispersion must be finite and >= 0")
     ks = np.arange(0, max_goals + 1)
-    if model == "poisson":
-        p = poisson_pmf(ks, mu)
-    else:
-        p = negative_binomial_pmf(ks, mu, alpha)
+    with np.errstate(over="ignore", under="ignore", invalid="ignore", divide="ignore"):
+        if model == "poisson":
+            p = poisson_pmf(ks, mu)
+        else:
+            p = negative_binomial_pmf(ks, mu, alpha)
     s = float(np.sum(p))
-    if s <= 0:
-        raise DistributionError("team goal PMF has zero mass")
+    if not math.isfinite(s) or s < float_info.min:
+        return _conditioned_count_weights(mu, 0.0 if model == "poisson" else alpha, max_goals)
     return p / s

@@ -7,6 +7,7 @@ Slots: 67, 70, 74, 75, 76, 77.
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -222,6 +223,22 @@ def survival_analysis(
     }
 
 
+def _round_tiny_exposure_below_leading(leading: Fraction) -> float:
+    """Round a tiny dyadic leading term with a strictly negative correction.
+
+    At subnormal total exposure the relative correction is below 2**-1022;
+    the exact binary64 input products cannot be that close to a midpoint
+    without being at the midpoint. A sum of nonnegative input rates can
+    have more significant bits, however; see its separate CDF path.
+    """
+    rounded = float(leading)
+    if rounded > leading:
+        previous = math.nextafter(rounded, 0.0)
+        if leading == (Fraction(rounded) + Fraction(previous)) / 2:
+            return previous
+    return rounded
+
+
 def competing_risks_cif(
     time: ArrayLike,
     rates: ArrayLike,
@@ -256,4 +273,20 @@ def competing_risks_cif(
         surv = np.exp(-exposure)
     shares = scaled / total_scaled
     cif = shares[(...,) + (None,) * t.ndim] * event_cdf
+    # In the extremely small-exposure regime CIF_j = (lambda_j*t) * phi(x),
+    # phi(x) = -expm1(-x)/x = 1 - x/2 + ..., x = total*t. Computing it
+    # from the already rounded subnormal event CDF can erase entire causes.
+    # Compute each leading term from the exact input product, accounting
+    # for the strictly negative correction at a representable midpoint.
+    tiny = (t > 0) & (exposure <= np.finfo(float).tiny)
+    if np.any(tiny):
+        indices = [index if t.ndim else ()
+                   for index in zip(*np.nonzero(np.atleast_1d(tiny)))]
+        for idx in indices:
+            time_exact = Fraction(float(t[idx]))
+            for cause, rate in enumerate(lam):
+                if rate > 0:
+                    cif[(cause,) + idx] = _round_tiny_exposure_below_leading(
+                        Fraction(float(rate)) * time_exact
+                    )
     return {"cif": cif, "event_cdf": event_cdf, "survival": surv, "rates": lam}
