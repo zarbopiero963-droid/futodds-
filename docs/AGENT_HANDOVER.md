@@ -1,5 +1,11 @@
 # Handover agenti — ripresa a VPS personale zero
 
+## Checkpoint E08 · 9 dicembre, ID34 in qualificazione
+
+La [#60](https://github.com/zarbopiero963-droid/futodds-/issues/60#issuecomment-7553540675) conserva **8/16** formule prioritarie e **8/135** componenti E08 con certificazione limitata alla libreria e QA offline sui rispettivi SHA. Non trasferire i PASS a un altro candidato. La #43 rimane l’unica PR scientifica attiva; main invariato.
+
+ID34: ripetizione HT/FT autorizzata sul candidato esatto `4e234bca7221bbe88c79f5aa3cb3305d670cc59d`. Su 247.747 record ammissibili, 6.996 confronti sulle quote dei periodi, 13.992 sulle intensità e 34.980 sugli effettivi chiamanti di libreria, senza discrepanze. Il nuovo test copre anche dati mancanti e stress su scale binarie; 13 test locali, tre varianti matematiche errate rilevate. CI del nuovo candidato, replay sul relativo SHA e revisione indipendente sono separati e ancora necessari. Nessuna attestazione di orario fornitore, pronostici, LIVE o produzione.
+
 ## Ultimo checkpoint E08 · 9 dicembre, bozza #43
 
 ID20, ID21 e ID22 hanno ricevute distinte e limitate a libreria/QA. ID20 su 0ef43872; ID21 e ID22 su f490a2c; vedi il registro degli eventi. Nessun merge. Prossimi gruppi delle 13 formule isolate: 1/2/8/24/25, 34, 48/49/52–56. Avviati tutti senza attendere restart orario. La prova del controller non è prova di H24 né dei gate ancora aperti. ID77 conserva separatamente il requisito per eventi/censura autentici.
