@@ -40,3 +40,22 @@ class IntakeMcpTest(unittest.TestCase):
         reply = run(Intake("/private", "a" * 64, fail), {"source_ordinal": 12})
         self.assertNotIn("private path", json.dumps(reply))
         self.assertEqual(reply[2]["error"]["code"], -32602)
+
+    def test_quality_and_observation_bound_separately(self):
+        pin = "a" * 64
+        card = {"scope": "INTAKE", "source_sha256": pin, "source_ordinal": 0, "scheduled_utc": None,
+                "opaque_provisional_fixture": None, "opaque_source_locator": None, "block_sha256": "b"*64,
+                "flags": 0, "canonical_fixture_verified": False, "predictive_availability_attested": False}
+        quality = {"scope": "NORMALIZED_PREMATCH_ONLY__ORIGINAL_NOT_COMPARED", "source_sha256": pin,
+                   "source_ordinal":0, "columns": 576, "quality_block_sha256": "c"*64,
+                   "quality": {"null": ["private_field"]}}
+        observation = {"scope": "DESCRIPTIVE_PL10_ROW_ONLY_UNAUTHENTICATED_OUTCOME",
+                       "source_sha256": pin, "row_ordinal": 0, "intake_block_sha256":"b"*64,
+                       "provider_authenticated": False, "predictive": False}
+        svc=Intake("/private",pin,lambda *args:card,quality=lambda i:quality,observations=lambda i:observation)
+        result=run(svc,{"source_ordinal":0})[2]["result"]["structuredContent"]
+        self.assertEqual(result["status"],"INTAKE_WITH_DESCRIPTIVE_EVIDENCE")
+        self.assertEqual(result["completeness"]["counts"],{"null":1})
+        self.assertNotIn("private_field",json.dumps(result))
+        observation["intake_block_sha256"]="c"*64
+        self.assertEqual(run(svc,{"source_ordinal":0})[2]["error"]["code"],-32602)
