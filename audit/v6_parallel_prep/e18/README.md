@@ -3,8 +3,8 @@
 Preparazione isolata; Issue #35.
 
 - **Da sviluppare:** Interfaccia, navigazione/aggregazioni, autorizzazioni e prova privata API→UI con dati reali.
-- **Implementato:** Adattatore deterministico su record sintetici E17; provenienza, timestamp, dati mancanti e non certificati visibili senza ID privati.
-- **Collaudato:** 8 test sintetici locali; CI isolata richiesta.
+- **Implementato:** Adattatore deterministico su record sintetici E17; provenienza, timestamp, dati mancanti e non certificati visibili senza ID privati. La scheda `draft2` distingue kickoff, cutoff, as-of, ultima disponibilità feature (o `null`) e osservazione.
+- **Collaudato:** 10 casi sintetici previsti nel percorso HARD/REGRESSION approvato. La bozza resta impilata su E17; rieseguire la CI Linux dopo il retarget previsto.
 - **Certificato:** no. Nessuna prova del motore operativo, su dati reali o in produzione.
 - **Integrato:** no.
 

@@ -72,6 +72,7 @@ class DashboardViewTests(unittest.TestCase):
         self.assertEqual(card["missing_reason"], "MISSING_SOURCE")
         self.assertIsNone(card["outcomes"])
         self.assertIsNone(card["dataset_sha256"])
+        self.assertIsNone(card["latest_feature_available_utc"])
 
     def test_private_unknown_fields_are_rejected_without_echo(self):
         for section in ("envelope", "record", "outcomes"):
@@ -103,6 +104,26 @@ class DashboardViewTests(unittest.TestCase):
             target[key] = value
             with self.subTest(key=key), self.assertRaises(DashboardContractError):
                 build_replay_card(payload)
+
+    def test_preserves_distinct_temporal_provenance(self):
+        payload = fixture()
+        payload["record"].update(
+            kickoff_utc="2025-01-01T14:00:00.0Z",
+            cutoff_utc="2025-01-01T13:56:00.000000Z",
+            latest_feature_available_utc="2025-01-01T13:55:59.999999Z",
+        )
+        card = build_replay_card(payload)
+        self.assertEqual(card["schema"], "futodds.e18.replay-card.draft2")
+        self.assertEqual(card["kickoff_utc"], "2025-01-01T14:00:00Z")
+        self.assertEqual(card["forecast_cutoff_utc"], "2025-01-01T13:56:00Z")
+        self.assertEqual(card["latest_feature_available_utc"], "2025-01-01T13:55:59.999999Z")
+        self.assertEqual(card["validation"], "NOT_VALIDATED")
+
+    def test_rejects_feature_after_cutoff_even_before_forecast(self):
+        payload = fixture()
+        payload["record"]["latest_feature_available_utc"] = "2025-01-01T13:56:00.000001Z"
+        with self.assertRaises(DashboardContractError):
+            build_replay_card(payload)
 
     def test_invalid_provenance(self):
         payload = fixture()

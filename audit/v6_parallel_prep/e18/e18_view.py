@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from e17_contract import RecordContractError, _instant, validate_prematch_record
 
-SCHEMA = "futodds.e18.replay-card.draft1"
+SCHEMA = "futodds.e18.replay-card.draft2"
 MARKET_LABELS = {
     "1X2_FT": ("1X2", ("home", "draw", "away")),
     "BTTS": ("BTTS", ("yes", "no")),
@@ -13,6 +13,10 @@ CONTRACT_FIELDS = frozenset(("source", "observed_at_utc", "record"))
 
 class DashboardContractError(ValueError):
     """Malformed view input. Messages intentionally omit input values."""
+
+
+def _utc_text(value):
+    return value.isoformat().replace("+00:00", "Z")
 
 
 def build_replay_card(payload: object) -> dict:
@@ -26,6 +30,12 @@ def build_replay_card(payload: object) -> dict:
         validate_prematch_record(record)
         observed = _instant(payload["observed_at_utc"], "observed_at_utc")
         as_of = _instant(record["as_of_utc"], "as_of_utc")
+        kickoff = _instant(record["kickoff_utc"], "kickoff_utc")
+        cutoff = _instant(record["cutoff_utc"], "cutoff_utc")
+        feature_value = record["latest_feature_available_utc"]
+        latest_feature = None if feature_value is None else _instant(
+            feature_value, "latest_feature_available_utc"
+        )
     except RecordContractError:
         raise DashboardContractError("invalid PRE-MATCH record or observation time") from None
     if not record["match_id"].startswith("SYNTHETIC-"):
@@ -38,8 +48,11 @@ def build_replay_card(payload: object) -> dict:
         "schema": SCHEMA,
         "display_mode": "PRE_MATCH_REPLAY",
         "source": "SYNTHETIC_FIXTURE",
-        "observed_at_utc": observed.isoformat().replace("+00:00", "Z"),
-        "forecast_as_of_utc": as_of.isoformat().replace("+00:00", "Z"),
+        "observed_at_utc": _utc_text(observed),
+        "forecast_as_of_utc": _utc_text(as_of),
+        "kickoff_utc": _utc_text(kickoff),
+        "forecast_cutoff_utc": _utc_text(cutoff),
+        "latest_feature_available_utc": None if latest_feature is None else _utc_text(latest_feature),
         "market": label,
         "availability": "MISSING" if missing else "TECHNICAL",
         "training": "NOT_TRAINED",
