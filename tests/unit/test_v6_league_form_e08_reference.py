@@ -18,6 +18,7 @@ def _d(x):
     [0, 3, 5], [math.nan, 1, math.inf, 2], [1e308, 1e308],
     [1e308, 1e308, -1e308, -1e308, 1e-100], [math.inf, math.nan],
 ])
+@pytest.mark.hard
 def test_league_sample_mean_decimal(values):
     clean = [x for x in values if math.isfinite(x)]
     actual = sample_mean(values)
@@ -36,6 +37,7 @@ def test_league_sample_mean_decimal(values):
     (1e308, 1e308, -1e308, 1e308), (1e308, 5e-324, 0, 1e308),
     (2e-305, 1e-100, 1e-305, 1e-100), (7, 5e-324, 2, 5e-324),
 ])
+@pytest.mark.hard
 def test_promotion_shrinkage_decimal(observed, n, prior, k):
     with localcontext() as c:
         c.prec = 1000
@@ -73,18 +75,21 @@ def _half_life_oracle(values, ages, half_life):
     ([2, 4, 8], [0, 1.5, 6], 1.5), ([math.nan, 3, 12], [0, 5, 15], 3),
     ([1, 2, 5], [4096, 4097, 4103], 1),
 ])
+@pytest.mark.hard
 def test_form_engine_and_weighted_form_decimal(values, ages, half_life):
     assert time_decay_weighted_mean(values, ages, half_life) == pytest.approx(
         _half_life_oracle(values, ages, half_life), rel=5e-15, abs=0)
 
 
 @pytest.mark.parametrize("window,expected", [(3, 14.0), (5, 13.0), (10, 12.0)])
+@pytest.mark.fast
 def test_rolling_last_3_5_10_finite(window, expected):
     assert rolling_form([9, 10, 11, 12, 13, math.nan, 14, 15], window=window) == expected
     assert rolling_form([1e308, 1e308], window=window) == 1e308
 
 
 @pytest.mark.parametrize("venue,expected", [("H", 5/3), ("A", 4.0)])
+@pytest.mark.fast
 def test_rolling_by_venue_preselected_smallest_ages(venue, expected):
     data = [("H", 4, 4), ("A", 2, 3), ("H", 1, 0), ("A", 7, 1), ("H", 3, 2), ("A", 1, 1)]
     subset = [(v, a) for side, v, a in data if side == venue]

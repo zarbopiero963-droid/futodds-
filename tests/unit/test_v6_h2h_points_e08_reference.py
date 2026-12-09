@@ -18,6 +18,7 @@ from futodds.science.strength_models import (
     ((0, 0, 0), 5e-324), ((34, 3, 5), 0.5), ((10**308, 0, 10**307), 1e308),
     ((4, 9, 1), 1e308), ((40, 0, 0), 1e-250),
 ])
+@pytest.mark.hard
 def test_dirichlet_h2h_fraction(counts, prior):
     numerator = [Fraction(float(x)) + Fraction(prior) for x in counts]
     expected = [float(a / sum(numerator)) for a in numerator]
@@ -30,6 +31,7 @@ def test_dirichlet_h2h_fraction(counts, prior):
     ([0, 0, 1], [1075, 1075, 1076], 1, 5e-324),
     ([2, 2], [1, 4000], 5, 1e308),
 ])
+@pytest.mark.hard
 def test_decayed_h2h_decimal(outcomes, ages, half, prior):
     with localcontext() as ctx:
         ctx.prec = 200
@@ -66,6 +68,7 @@ def _closed_ewma(vals, span):
     ([0, 3], [1, 3], 1), ([1e308, 1e308, 1e308], [0, 0, 3], 1000),
     ([0, 17], [0, 3], 2),
 ])
+@pytest.mark.hard
 def test_goals_and_points_ewma_expanded_weights(goals, points, span):
     assert goal_momentum(goals, span=span) == pytest.approx(_closed_ewma(goals, span), rel=5e-15, abs=0)
     assert momentum_model(points, span=span) == pytest.approx(_closed_ewma(points, span), rel=5e-15, abs=0)
@@ -83,6 +86,7 @@ def test_ewma_domain_controls():
 
 
 @pytest.mark.parametrize("actual,baseline", [(3, 7), (7, 3), (2, 2), (0, 7)])
+@pytest.mark.fast
 def test_two_signed_gaps_not_a_forecast(actual, baseline):
     assert regression_potential(actual, baseline) == baseline - actual
     assert actual_points_vs_xpts_gap(actual, baseline) == actual - baseline
@@ -90,6 +94,7 @@ def test_two_signed_gaps_not_a_forecast(actual, baseline):
 
 @pytest.mark.parametrize("w,n", [((4, 3, 2), 20), ((1e308, 1e308, 1e308), 10),
                                    ((1, 0, 1e-20), 11), ((0, 3, 5), 1)])
+@pytest.mark.hard
 def test_luck_against_fraction_second_central_moment(w, n):
     mass = [Fraction(float(value)) for value in w]
     p = [m / sum(mass) for m in mass]
@@ -109,6 +114,7 @@ def test_luck_degenerate_and_fixed_gap_scaling():
 
 
 @pytest.mark.parametrize("masses", [(3, 2, 1), (1e308, 1e308, 1e308), (0, 1, 0), (0, 0, 5e-324)])
+@pytest.mark.hard
 def test_expected_points_fraction_enumeration(masses):
     weights = [Fraction(float(m)) for m in masses]
     p = [val/sum(weights) for val in weights]

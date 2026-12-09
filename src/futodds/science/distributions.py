@@ -12,7 +12,7 @@ from typing import Literal
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-from scipy.special import gammaln
+from scipy.special import gammainc, gammaln
 
 
 class DistributionError(ValueError):
@@ -88,8 +88,19 @@ def independent_poisson_score_matrix(
     home = poisson_pmf_range(lambda_home, max_goals)
     away = poisson_pmf_range(lambda_away, max_goals)
     matrix = np.outer(home, away)
-    tail = 1.0 - float(matrix.sum())
-    tail = max(0.0, tail)
+    # Poisson P(X > k) = P(k+1, lambda), the regularized lower gamma.
+    # Combine the two independent tails without subtracting nearly equal
+    # numbers or changing any score-cell mass or grid normalization.
+    shape = matrix.shape[0]
+    if shape == 1:
+        # Preserve subnormal P(X > 0) as well.
+        home_tail = -math.expm1(-lambda_home)
+        away_tail = -math.expm1(-lambda_away)
+    else:
+        home_tail = float(gammainc(shape, lambda_home))
+        away_tail = float(gammainc(shape, lambda_away))
+    larger, smaller = max(home_tail, away_tail), min(home_tail, away_tail)
+    tail = larger + (1.0 - larger) * smaller
     if renormalize:
         total = float(matrix.sum())
         if total <= 0:

@@ -34,8 +34,18 @@ Dixon-Coles o altri motori.
 
 Oracolo: potenze, esponenziale e fattoriali a 90 cifre con mpmath,
 senza chiamare la funzione certificata o i suoi helper. Tolleranze:
-2e-14 assoluta per le somme e 4e-13 relativa per celle testate,
-per arrotondamento e cancellazione della coda quando vicina a zero.
+2e-14 assoluta per le somme e 4e-13 relativa per le celle del riferimento.
+Per evitare la cancellazione sottraendo dalla massa uno, la coda è
+calcolata direttamente dalle due probabilità marginali di superamento:
+`tau = S_H + (1 - S_H) S_A`. Il caso M=0 usa `expm1` per conservare
+anche code subnormali rappresentabili; per M≥1 si usa la gamma incompleta
+regolarizzata, che può sottoscorrere su code subnormali estreme.
+La griglia e la sua eventuale normalizzazione restano invariate.
+
 Test mirati, proprietà generate e tre mutanti rappresentativi:
-tests/unit/test_v6_poisson_reference.py. Nessuna prova del motore
-completo, dei dati reali o della capacità predittiva deriva da questa sonda.
+`tests/unit/test_v6_poisson_reference.py`. I casi HARD di
+`tests/scientific/test_v6_poisson_tail_e08_hard.py` confrontano la coda
+con una serie di masse positive indipendente, con tolleranza relativa
+5e-13 e nessun margine assoluto quando la coda è positiva. Nessuna prova
+del motore completo, dei dati reali o della capacità predittiva deriva
+da queste sonde.
