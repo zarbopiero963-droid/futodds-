@@ -10,10 +10,11 @@ import e08_id20_all_cohorts as totals
 import e08_id21_all_cohorts as difference
 import e08_id22_all_cohorts as exact_score
 import e08_id23_all_cohorts as score_top
+import e08_id34_period_ratio as periods
 import e08_id20_empirical_totals as base
 from run_math_batch import CANDIDATE,TREE,anchored,execution_slot,private_state
 
-STAGES={"20":totals,"21":difference,"22":exact_score,"23":score_top}
+STAGES={"20":totals,"21":difference,"22":exact_score,"23":score_top,"34":periods}
 
 def inspect_receipt(path,formula,parquet_sha):
     if path.is_symlink() or not path.is_file() or path.stat().st_mode&0o077:
@@ -37,6 +38,11 @@ def inspect_receipt(path,formula,parquet_sha):
         expected_modules={**expected_modules,"engines_prematch":base._git_blob(score_top.engine.__file__)}
         if expected_modules["engines_prematch"]!=score_top.ENGINE_BLOB:
             raise ValueError("loaded Top-N engine changed")
+    if formula=="34":
+        want.update(id34_adapter_blob=base._git_blob(periods.__file__),
+                    formula_spec_blob=periods.SPEC_BLOB,absolute_tolerance=periods.ATOL,
+                    prior_ht_share=str(periods.PRIOR_SHARE),prior_strength=str(periods.PRIOR_STRENGTH))
+        expected_modules=periods._check_exact_code()
     if any(pins.get(k)!=v for k,v in want.items()):
         raise ValueError("receipt does not bind requested calculation")
     if pins["verified_module_blobs"]!=expected_modules:
@@ -46,15 +52,20 @@ def inspect_receipt(path,formula,parquet_sha):
     if formula=="23":
         fail_keys=(*score_top.FAILS,"overflow_bin_failures_included_in_full")
         checks="full_bin_checks"
-    if len(rs)!=counts["chunks"] or any(counts[k] for k in fail_keys):
+    if formula=="34":
+        fail_keys=periods.FAILS
+        checks="rational_share_checks"
+    if (len(rs)!=counts.get("chunks",len(rs)) or not rs or any(counts[k] for k in fail_keys)):
         raise ValueError("missing or discrepant empirical chunks")
     for r in rs:
         expected=totals._hash([pins,{k:v for k,v in r.items() if k!="receipt_sha256"}])
         if r["receipt_sha256"]!=expected:raise ValueError("chunk receipt content changed")
     if len({r["membership_sha256"] for r in rs})!=len(rs):
         raise ValueError("duplicate membership receipt")
-    check_rows=[r["checks"] for r in rs] if formula=="23" else rs
+    check_rows=[r["checks"] for r in rs] if formula in {"23","34"} else rs
     totals_to_verify=(checks,"top_n_queries",*fail_keys) if formula=="23" else (checks,)
+    if formula=="34":
+        totals_to_verify=periods.KEYS
     if (any(sum(r[key] for r in check_rows)!=counts[key] for key in totals_to_verify) or
         sum(r["admitted_rows"] for r in rs)!=counts["admitted_rows"]):raise ValueError("receipt counts mismatch")
     result={"records":counts["admitted_rows"],"checks":counts[checks],"blocks":len(rs)}
@@ -62,6 +73,8 @@ def inspect_receipt(path,formula,parquet_sha):
         result["scope"]="REAL_RETROSPECTIVE_RATE_CONDITIONAL_TOP_N_ONLY"
         result["checks_label"]="COHORT_COVERAGE_INCLUDING_VERIFIED_RATE_REUSE"
         result["top_n_queries_covered"]=counts["top_n_queries"]
+    if formula=="34":
+        result["scope"]="ARCHIVAL_HT_FT_PERIOD_SHARE_IDENTITY_ONLY"
     return raw,result
 
 def cli():
