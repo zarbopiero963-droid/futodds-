@@ -1,5 +1,9 @@
 # Handover agenti — ripresa a VPS personale zero
 
+## Checkpoint E08 · ID34 certificato offline
+
+Nove formule prioritarie e 9/135 E08 certificate nei rispettivi perimetri e SHA. ID34: ricevuta sul candidato esatto `8d487192774883ac4c30b1b82dd2f0a52dbf488f`, CI esatta e approvazione indipendente, senza trasferire altre certificazioni. È un esito limitato alla libreria deterministica e QA storico HT/FT offline. Nessun merge. Prossimo gruppo: ID48, ID49 e ID52–56, soltanto #43. H24, pronostici, produzione e ID77 distinti.
+
 ## Checkpoint E08 · 9 dicembre, ID34 in qualificazione
 
 La [#60](https://github.com/zarbopiero963-droid/futodds-/issues/60#issuecomment-7553540675) conserva **8/16** formule prioritarie e **8/135** componenti E08 con certificazione limitata alla libreria e QA offline sui rispettivi SHA. Non trasferire i PASS a un altro candidato. La #43 rimane l’unica PR scientifica attiva; main invariato.
