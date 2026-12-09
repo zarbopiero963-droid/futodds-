@@ -153,6 +153,10 @@ def weibull_hazard_model(
         ratio = t / scale
         log_ratio = np.where((ratio > 0) & np.isfinite(ratio), np.log(ratio),
                              np.log(t) - math.log(scale))
+        # A rounded quotient near one can lose most of its fractional part.
+        # The subtraction is exact in this range (Sterbenz's lemma).
+        near_one = (ratio >= 0.9375) & (ratio <= 1.0625)
+        np.log1p((t - scale) / scale, out=log_ratio, where=near_one)
         cum = np.exp(shape * log_ratio)
         surv = np.exp(-cum)
         cdf = -np.expm1(-cum)

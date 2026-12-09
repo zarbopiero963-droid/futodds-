@@ -48,3 +48,31 @@ def test_e08_74_75_unit_shape_matches_independent_exponential_fields(scale):
         assert set(result) == set(wanted)
         for key, values in wanted.items():
             np.testing.assert_allclose(result[key], [float(v) for v in values], rtol=6e-13, atol=0)
+
+
+@pytest.mark.hard
+@pytest.mark.parametrize("scale", [1.5, math.ldexp(1.5, -500), math.ldexp(1.5, 500)])
+def test_e08_75_large_shape_resolves_adjacent_floats_at_scale(scale):
+    # The exact submitted binary64 ages straddle scale by one ULP. Dividing
+    # in binary64 before taking the log erases precision that shape amplifies.
+    shape = 1e16
+    ages = [math.nextafter(scale, 0.0), scale, math.nextafter(scale, math.inf)]
+    with localcontext() as ctx:
+        ctx.prec = 100
+        k = Decimal.from_float(shape)
+        lam = Decimal.from_float(scale)
+        logs = [(Decimal.from_float(age) / lam).ln() for age in ages]
+        cum = [(k * l).exp() for l in logs]
+        haz = [(k - Decimal(1)) * l for l in logs]
+        haz = [k / lam * h.exp() for h in haz]
+        surv = [(-h).exp() for h in cum]
+        wanted = {
+            "hazard": haz,
+            "cumulative_hazard": cum,
+            "survival": surv,
+            "cdf": [Decimal(1) - p for p in surv],
+            "pdf": [h * p for h, p in zip(haz, surv)],
+        }
+    actual = weibull_hazard_model(ages, shape=shape, scale=scale)
+    for key, values in wanted.items():
+        np.testing.assert_allclose(actual[key], [float(v) for v in values], rtol=6e-13, atol=0)
