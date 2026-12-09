@@ -192,6 +192,22 @@ def ht_ft_joint_matrix(
     )
 
 
+def _bounded_poisson_pmf(rate: float, cap: int) -> NDArray[np.floating]:
+    """Poisson counts conditional on staying in 0..cap, without exp(-rate)."""
+    weights = np.zeros(cap + 1, dtype=float)
+    if rate == 0:
+        weights[0] = 1.0
+        return weights
+    mode = min(cap, math.floor(rate))
+    weights[mode] = 1.0
+    # Anchor at the mode of the bounded distribution: every ratio is <= 1.
+    for k in range(mode, 0, -1):
+        weights[k - 1] = weights[k] * (k / rate)
+    for k in range(mode + 1, cap + 1):
+        weights[k] = weights[k - 1] * (rate / k)
+    return weights / weights.sum()
+
+
 def ht_to_ft_transition(
     ht_home: int,
     ht_away: int,
@@ -210,9 +226,15 @@ def ht_to_ft_transition(
            or v < 0 for v in (ht_home,ht_away,max_added)):
         raise ScienceBatch2Error("HT goals and max_added must be nonnegative integers")
     rates = period_lambdas(lambda_home, lambda_away, ht_share=ht_share)
-    mat, tail = independent_poisson_score_matrix(
-        rates["lambda_2h_home"], rates["lambda_2h_away"], max_added, renormalize=True
-    )
+    h, a = rates["lambda_2h_home"], rates["lambda_2h_away"]
+    mat, tail = independent_poisson_score_matrix(h, a, max_added, renormalize=False)
+    covered = float(mat.sum())
+    if covered < float_info.min:
+        # The unrestricted tail stays as measured by the raw kernel. Tiny
+        # retained mass does not make the finite conditional grid undefined.
+        mat = np.outer(_bounded_poisson_pmf(h, max_added), _bounded_poisson_pmf(a, max_added))
+    else:
+        mat = mat / covered
     # Build a FT grid large enough and shift the 2H mass.
     size = max(ht_home, ht_away) + max_added + 1
     ft = np.zeros((size, size), dtype=float)

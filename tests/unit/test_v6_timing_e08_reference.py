@@ -220,3 +220,43 @@ def test_slot_35_rounds_each_tiny_first_goal_probability(home, away, match_lengt
     assert tuple(result[key] for key in ("p_any_goal", "p_home_scores_first", "p_away_scores_first")) == expected
     assert result["p_still_scoreless"] == 1
     assert result["p_home_has_scored"] == goal_timing_cdf(tiny, home, match_length=match_length) == marginal
+
+
+
+@pytest.mark.fast
+def test_slot_33_one_step_shift_and_unconditional_tail():
+    result = ht_to_ft_transition(1, 2, 2.0, 0.0, ht_share=0.5, max_added=1)
+    expected = np.zeros((4, 4))
+    expected[1:3, 2] = 0.5
+    np.testing.assert_array_equal(result.matrix, expected)
+    with localcontext() as ctx:
+        ctx.prec = 70
+        assert result.tail_mass == pytest.approx(float(1 - 2*D(-1).exp()), rel=3e-15, abs=0)
+    assert result.renormalized and result.model == "ht_to_ft_transition"
+
+
+@pytest.mark.hard
+@pytest.mark.parametrize("home,away,cap", [
+    (2000.0, 0.0, 2),
+    (1450.0, 0.0, 1),
+    (1200.0, 600.0, 2),
+    (float.fromhex("0x1.fffffffffffffp+1023"), 0.0, 1),
+    (2000.0, 5.0, 0),
+    (0.0, 0.0, 0),
+])
+def test_slot_33_retains_bounded_law_when_raw_grid_underflows(home, away, cap):
+    def exact_weights(rate):
+        rate = Fraction(rate) / 2
+        return [Fraction(1)] + [rate**k / factorial(k) for k in range(1, cap+1)]
+
+    h, a = exact_weights(home), exact_weights(away)
+    expected = np.zeros((cap+3, cap+3))
+    normalizer = sum(h)*sum(a)
+    for i, j in product(range(cap+1), repeat=2):
+        expected[1+i, 2+j] = float(h[i]*a[j]/normalizer)
+    result = ht_to_ft_transition(1, 2, home, away, ht_share=0.5, max_added=cap)
+    np.testing.assert_allclose(result.matrix, expected, rtol=3e-15, atol=0)
+    # For every positive-rate case above the exact excluded mass differs
+    # from 1 by much less than half an ulp; the zero-rate case has no tail.
+    assert result.tail_mass == (1.0 if home or away else 0.0)
+    assert result.renormalized and result.model == "ht_to_ft_transition"
