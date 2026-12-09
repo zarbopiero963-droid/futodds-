@@ -34,24 +34,37 @@ def period_lambdas(
     lambda_away: float,
     *,
     ht_share: float = DEFAULT_HT_SHARE,
+    second_half_share: float | None = None,
 ) -> dict[str, float]:
-    """Split FT expected goals into HT / 2H rates (slot 34 Period Goal Ratio).
+    """Split FT rates using the legacy scalar or two independently rounded shares.
 
-    λ_HT = ht_share * λ_FT, λ_2H = (1-ht_share) * λ_FT, independently for
-    each side. ``ht_share`` must be in (0, 1).
+    With only HT supplied, the legacy strict (0, 1) contract and complement
+    calculation are unchanged. Pass both outputs of period_goal_ratio_model
+    to preserve a small share even when its partner rounded to 1. Endpoints
+    are accepted only in the explicit paired form. The binary64 sum must be
+    within one ULP of 1; neither component is clamped or renormalized.
     """
-    for name, value in ("lambda_home", lambda_home), ("lambda_away", lambda_away):
+    for name, value in (("lambda_home", lambda_home), ("lambda_away", lambda_away)):
         if not math.isfinite(value) or value < 0:
             raise ScienceBatch2Error(f"{name} must be finite and >= 0")
-    if not math.isfinite(ht_share) or not (0.0 < ht_share < 1.0):
-        raise ScienceBatch2Error("ht_share must be in (0, 1)")
+    if second_half_share is None:
+        if not math.isfinite(ht_share) or not (0.0 < ht_share < 1.0):
+            raise ScienceBatch2Error("ht_share must be in (0, 1)")
+        second_half_share = 1.0 - ht_share
+    else:
+        for name, value in (("ht_share", ht_share), ("second_half_share", second_half_share)):
+            if (isinstance(value, (bool, np.bool_)) or not math.isfinite(value)
+                    or not 0.0 <= value <= 1.0):
+                raise ScienceBatch2Error(f"paired {name} must be finite and in [0, 1]")
+        if abs(math.fsum((ht_share, second_half_share)) - 1.0) > math.ulp(1.0):
+            raise ScienceBatch2Error("paired period shares must sum to 1 within one ULP")
     return {
         "lambda_ht_home": float(ht_share * lambda_home),
         "lambda_ht_away": float(ht_share * lambda_away),
-        "lambda_2h_home": float((1.0 - ht_share) * lambda_home),
-        "lambda_2h_away": float((1.0 - ht_share) * lambda_away),
+        "lambda_2h_home": float(second_half_share * lambda_home),
+        "lambda_2h_away": float(second_half_share * lambda_away),
         "ht_share": float(ht_share),
-        "second_half_share": float(1.0 - ht_share),
+        "second_half_share": float(second_half_share),
     }
 
 
@@ -93,9 +106,21 @@ def period_goal_ratio_model(
     early = ht_sum/scale + (prior_strength/scale)*prior_ht_share
     late = sh_sum/scale + (prior_strength/scale)*(1.0-prior_ht_share)
     denom = early + late
+    first_share, late_share = float(early/denom), float(late/denom)
+    if min(first_share, late_share) <= float_info.min:
+        # Scaling can round each pseudo-count down before addition. Resolve
+        # only the subnormal boundary with exact binary64 operands, rounding
+        # each final probability once. Missing pairs remain excluded.
+        prior = Fraction.from_float(float(prior_ht_share))
+        strength = Fraction.from_float(float(prior_strength))
+        first_exact = sum((Fraction.from_float(float(v)) for v in ht[ok]), Fraction(0))
+        late_exact = sum((Fraction.from_float(float(v)) for v in sh[ok]), Fraction(0))
+        exact_total = first_exact + late_exact + strength
+        first_share = float((first_exact + strength * prior) / exact_total)
+        late_share = float((late_exact + strength * (1 - prior)) / exact_total)
     return {
-        "ht_share": float(early/denom),
-        "second_half_share": float(late/denom),
+        "ht_share": first_share,
+        "second_half_share": late_share,
         "ht_goals": ht_sum,
         "second_half_goals": sh_sum,
         "n_matches": int(ok.sum()),
@@ -109,10 +134,12 @@ def ht_score_matrix(
     lambda_away: float,
     *,
     ht_share: float = DEFAULT_HT_SHARE,
+    second_half_share: float | None = None,
     max_goals: int = 8,
 ) -> ScoreMatrix:
     """Independent Poisson HT score matrix (slot 29)."""
-    rates = period_lambdas(lambda_home, lambda_away, ht_share=ht_share)
+    rates = period_lambdas(lambda_home, lambda_away, ht_share=ht_share,
+                           second_half_share=second_half_share)
     mat, tail = _conditional_period_score_matrix(
         rates["lambda_ht_home"], rates["lambda_ht_away"], max_goals
     )
@@ -124,10 +151,12 @@ def second_half_score_matrix(
     lambda_away: float,
     *,
     ht_share: float = DEFAULT_HT_SHARE,
+    second_half_share: float | None = None,
     max_goals: int = 8,
 ) -> ScoreMatrix:
     """Independent Poisson second-half score matrix (slots 27, 30)."""
-    rates = period_lambdas(lambda_home, lambda_away, ht_share=ht_share)
+    rates = period_lambdas(lambda_home, lambda_away, ht_share=ht_share,
+                           second_half_share=second_half_share)
     mat, tail = _conditional_period_score_matrix(
         rates["lambda_2h_home"], rates["lambda_2h_away"], max_goals
     )
@@ -139,12 +168,15 @@ def second_half_goal_model(
     lambda_away: float,
     *,
     ht_share: float = DEFAULT_HT_SHARE,
+    second_half_share: float | None = None,
     max_goals: int = 8,
 ) -> dict[str, object]:
     """Second-half goal PMFs and totals (slot 27)."""
-    rates = period_lambdas(lambda_home, lambda_away, ht_share=ht_share)
+    rates = period_lambdas(lambda_home, lambda_away, ht_share=ht_share,
+                           second_half_share=second_half_share)
     sm = second_half_score_matrix(
-        lambda_home, lambda_away, ht_share=ht_share, max_goals=max_goals
+        lambda_home, lambda_away, ht_share=ht_share, second_half_share=second_half_share,
+        max_goals=max_goals
     )
     return {
         "rates": rates,
@@ -160,6 +192,7 @@ def ht_ft_joint_matrix(
     lambda_away: float,
     *,
     ht_share: float = DEFAULT_HT_SHARE,
+    second_half_share: float | None = None,
     max_ht_goals: int = 6,
     max_ft_goals: int = 10,
 ) -> tuple[NDArray[np.floating], NDArray[np.floating]]:
@@ -172,7 +205,8 @@ def ht_ft_joint_matrix(
 
     For a compact engine we also expose :func:`ht_ft_engine`.
     """
-    rates = period_lambdas(lambda_home, lambda_away, ht_share=ht_share)
+    rates = period_lambdas(lambda_home, lambda_away, ht_share=ht_share,
+                           second_half_share=second_half_share)
     # P(HT=h, FT=f) = P(HT=h) P(2H=f-h) for f>=h, else 0. Independent sides.
     def _joint_one_side(lam_ht: float, lam_2h: float) -> NDArray[np.floating]:
         ht = poisson_pmf_range(lam_ht, max_ht_goals)
@@ -230,6 +264,7 @@ def ht_to_ft_transition(
     lambda_away: float,
     *,
     ht_share: float = DEFAULT_HT_SHARE,
+    second_half_share: float | None = None,
     max_added: int = 8,
 ) -> ScoreMatrix:
     """P(FT | observed or hypothesized HT score) from the 2H Poisson (slot 33).
@@ -240,7 +275,8 @@ def ht_to_ft_transition(
     if any(isinstance(v,(bool,np.bool_)) or not isinstance(v,(int,np.integer))
            or v < 0 for v in (ht_home,ht_away,max_added)):
         raise ScienceBatch2Error("HT goals and max_added must be nonnegative integers")
-    rates = period_lambdas(lambda_home, lambda_away, ht_share=ht_share)
+    rates = period_lambdas(lambda_home, lambda_away, ht_share=ht_share,
+                           second_half_share=second_half_share)
     h, a = rates["lambda_2h_home"], rates["lambda_2h_away"]
     mat, tail = _conditional_period_score_matrix(h, a, max_added)
     # Build a FT grid large enough and shift the 2H mass.

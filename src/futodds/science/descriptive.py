@@ -37,7 +37,8 @@ def sample_mean(x: ArrayLike) -> float:
         return float("nan")
     with np.errstate(over="ignore", invalid="ignore"):
         ordinary = float(arr.mean())
-    if math.isfinite(ordinary):
+    # Opposed finite terms may hide a representable residual before division.
+    if math.isfinite(ordinary) and not (arr.min() < 0 < arr.max()):
         return ordinary
     # Finite samples can have an overflowing sum, but their mean cannot.
     return float(sum(Fraction(float(value)) for value in arr) / arr.size)

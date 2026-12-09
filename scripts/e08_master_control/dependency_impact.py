@@ -11,6 +11,8 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
+import sys
 
 E08="docs/v6-prematch-evidence/FORMULA_REGISTRY.json"
 CATALOG="src/futodds/science/data/catalog_511.json"
@@ -194,9 +196,29 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root",type=Path,required=True)
     parser.add_argument("--changed",action="append",default=[])
+    parser.add_argument("--run-e08",action="store_true",help="Run just registered E08 tests; not a release gate")
+    parser.add_argument("--junit",type=Path,help="Optional JUnit destination when executing tests")
     args=parser.parse_args()
-    result=plan(args.root.resolve(),args.changed)
+    root=args.root.resolve()
+    result=plan(root,args.changed)
+    if args.run_e08:
+        selected=result["e08_only_pytest_selection"]
+        if not selected:
+            result["selective_result"]={"status":"NO_TESTS_SELECTED"}
+        else:
+            for node in selected:
+                file=root/node.split("::",1)[0]
+                if not file.is_file() or file.resolve()!=file:
+                    raise ValueError("unapproved test file")
+            junit=["--junitxml="+str(args.junit.resolve())] if args.junit else []
+            proc=subprocess.run([sys.executable,"-m","pytest","-q",*junit,*selected],cwd=root,
+                                stdout=sys.stderr,timeout=300)
+            result["selective_result"]={"status":"PASS" if proc.returncode==0 else "FAIL",
+                                        "returncode":proc.returncode,"target_count":len(selected),
+                                        "full_ci_replaced":False}
     print(json.dumps(result,sort_keys=True,indent=2))
+    if result.get("selective_result",{}).get("status")=="FAIL":
+        return 1
     return 2 if result["known_cycle_members"] or result["symbol_source_mapping_missing"] or result["source_paths_missing"] else 0
 
 if __name__=="__main__":

@@ -53,11 +53,12 @@ def shrink_toward_prior(
         total = a + b
         mixed = total / den
         tiny = np.finfo(float).tiny
-        fallback = both & (~np.isfinite(den) | ~np.isfinite(mixed) |
+        opposing = ((vx < 0) & (vk > 0)) | ((vx > 0) & (vk < 0))
+        fallback = both & (opposing | ~np.isfinite(den) | ~np.isfinite(mixed) |
                            ((np.abs(a) < tiny) & (vx != 0)) |
                            ((np.abs(b) < tiny) & (vk != 0)))
     # An uncommon exact path prevents premature overflow or underflow of
-    # intermediate products when the final convex combination is finite.
+    # intermediate products, or cancellation of the already-rounded products.
     if np.any(fallback):
         mixed = np.array(mixed, copy=True)
         for flat in np.flatnonzero(fallback):
