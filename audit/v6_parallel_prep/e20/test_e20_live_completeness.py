@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 from pathlib import Path
+import json
 import tempfile
 import unittest
 import pyarrow as pa
@@ -56,6 +57,40 @@ class LiveAuditTest(unittest.TestCase):
         self.assertEqual(classify(float("nan")),"nonfinite")
         self.assertEqual(classify("NaN",True),"invalid_json")
         self.assertEqual(classify("{",True),"invalid_json")
+
+    def test_partition_pin_and_nonmatching_batch_boundaries(self):
+        manifest, data = self.write_parts()
+        report = audit(self.raw,manifest,file_digest(self.raw),file_digest(manifest),
+                       batch_size=2,partitioned=True)
+        self.assertEqual(report["compared_cells"],20)
+        self.assertEqual(report["comparison_counts"]["id"],{"same":4})
+        self.assertEqual(report["mirror_part_sha256"],[m["sha256"] for m in data["parts"]])
+
+    def test_partition_reordered_or_modified_fails(self):
+        manifest, data = self.write_parts()
+        data["parts"].reverse()
+        manifest.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError,"ordering"):
+            audit(self.raw,manifest,file_digest(self.raw),file_digest(manifest),partitioned=True)
+        manifest, data = self.write_parts()
+        part=self.root / data["parts"][0]["name"]
+        with part.open("ab") as f:
+            f.write(b"x")
+        with self.assertRaisesRegex(ValueError,"pin"):
+            audit(self.raw,manifest,file_digest(self.raw),file_digest(manifest),partitioned=True)
+
+    def write_parts(self):
+        data = {"logical_product":"match_snapshots__source.parquet","partitioned":True,
+                "ordering":"exact source order preserved","logical_rows":4,"parts":[]}
+        table = pa.table(self.data|{"source_row_index":list(range(4)),"source_file":["source.parquet"]*4})
+        for i,start,length in ((1,0,1),(2,1,3)):
+            file = self.root / f"match_snapshots__source.part-{i:04d}.parquet"
+            pq.write_table(table.slice(start,length),file)
+            data["parts"].append(dict(name=file.name,sha256=file_digest(file),bytes=file.stat().st_size,
+                                      rows=length,source_row_range=[start,start+length-1]))
+        manifest = self.root / "parts.json"
+        manifest.write_text(json.dumps(data))
+        return manifest,data
 
     def write_normalized(self, **overrides):
         data = self.data|{"source_row_index":list(range(4)),"source_file":["source.parquet"]*4}|overrides

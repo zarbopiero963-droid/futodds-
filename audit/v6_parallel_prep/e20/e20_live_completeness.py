@@ -3,7 +3,7 @@ import argparse
 from collections import Counter, defaultdict
 from datetime import datetime
 import hashlib
-from itertools import zip_longest
+from itertools import chain
 import json
 from pathlib import Path
 import math
@@ -76,19 +76,92 @@ def temporal(clocks, missing_key, missing_clock):
             "missing_snapshot_count": None}
 
 
+def pinned_mirror(snapshot, snapshot_sha, expected, partitioned, pq):
+    """Treat the pinned partition manifest as the mirror root of trust."""
+    path = Path(snapshot)
+    if file_digest(path) != snapshot_sha:
+        raise ValueError("file digest mismatch")
+    if not partitioned:
+        part = pq.ParquetFile(path)
+        return [part], part.metadata.num_rows, [snapshot_sha]
+    if path.stat().st_size > 1_000_000:
+        raise ValueError("partition manifest too large")
+    obj = json.loads(path.read_bytes())
+    expected_product = f"match_snapshots__{expected.removesuffix('.parquet')}.parquet"
+    if (type(obj) is not dict or obj.get("logical_product") != expected_product
+            or obj.get("partitioned") is not True or obj.get("ordering") != "exact source order preserved"
+            or type(obj.get("logical_rows")) is not int or obj["logical_rows"] < 1
+            or type(obj.get("parts")) is not list or not 1 <= len(obj["parts"]) <= 4096):
+        raise ValueError("invalid pinned partition manifest")
+    parts, pins, count = [], [], 0
+    base = expected_product.removesuffix(".parquet")
+    for idx, item in enumerate(obj["parts"], 1):
+        if (type(item) is not dict or item.get("name") != f"{base}.part-{idx:04d}.parquet"
+                or type(item.get("rows")) is not int or item["rows"] < 1
+                or item.get("source_row_range") != [count, count + item["rows"] - 1]
+                or type(item.get("bytes")) is not int or item["bytes"] < 1
+                or type(item.get("sha256")) is not str or not DIGEST.fullmatch(item["sha256"])):
+            raise ValueError("partition ordering, ranges or pins invalid")
+        member = path.parent / item["name"]
+        if member.is_symlink() or member.stat().st_size != item["bytes"] or file_digest(member) != item["sha256"]:
+            raise ValueError("partition bytes do not match pin")
+        part = pq.ParquetFile(member)
+        if part.metadata.num_rows != item["rows"]:
+            raise ValueError("partition row count differs from pin")
+        if parts and not part.schema_arrow.equals(parts[0].schema_arrow, check_metadata=False):
+            raise ValueError("partition Arrow schemas differ")
+        parts.append(part)
+        pins.append(item["sha256"])
+        count += item["rows"]
+    if count != obj["logical_rows"]:
+        raise ValueError("logical row count differs from pin")
+    return parts, count, pins
+
+
+class BundleCursor:
+    """Hold only one mirror batch at a time; don't assume aligned part/batch boundaries."""
+    def __init__(self, iterable):
+        self.batches = iter(iterable)
+        self.batch = None
+        self.position = 0
+
+    def take(self, size, columns):
+        out = {k: [] for k in columns}
+        while size:
+            if self.batch is None or self.position == self.batch.num_rows:
+                self.batch = next(self.batches, None)
+                self.position = 0
+                if self.batch is None:
+                    raise ValueError("row coverage differs")
+                if self.batch.num_rows == 0:
+                    continue
+            n = min(size, self.batch.num_rows - self.position)
+            for k, values in self.batch.slice(self.position,n).to_pydict().items():
+                out[k].extend(values)
+            self.position += n
+            size -= n
+        return out
+
+    def has_extra_rows(self):
+        return ((self.batch is not None and self.position != self.batch.num_rows)
+                or any(batch.num_rows for batch in self.batches))
+
+
 def audit(original, snapshot, source_sha, snapshot_sha, *, batch_size=512,
-          expected_source_name=None):
+          expected_source_name=None, partitioned=False):
     """Align via the explicit source-file and 0-based row-index provenance contract."""
     import pyarrow.parquet as pq
     if batch_size < 1 or batch_size > 8192:
         raise ValueError("batch size outside bounds")
     if any(not DIGEST.fullmatch(h) for h in (source_sha, snapshot_sha)):
         raise ValueError("two independently supplied SHA-256 pins required")
-    if file_digest(original) != source_sha or file_digest(snapshot) != snapshot_sha:
+    if file_digest(original) != source_sha:
         raise ValueError("file digest mismatch")
-    orig, norm = pq.ParquetFile(original), pq.ParquetFile(snapshot)
+    expected = expected_source_name or Path(original).name
+    orig = pq.ParquetFile(original)
+    mirror, mirror_rows, mirror_pins = pinned_mirror(snapshot, snapshot_sha, expected, partitioned, pq)
     orig_schema = orig.schema_arrow
-    normalized = norm.schema_arrow
+    normalized = mirror[0].schema_arrow
     columns = orig_schema.names
     if len(set(columns))!=len(columns) or len(set(normalized.names))!=len(normalized.names):
         raise ValueError("duplicate schema names")
@@ -105,13 +178,12 @@ def audit(original, snapshot, source_sha, snapshot_sha, *, batch_size=512,
     comp = defaultdict(Counter)
     clocks = defaultdict(list)
     offset = missing_key = missing_clock = 0
-    expected = expected_source_name or Path(original).name
-    for a,b in zip_longest(orig.iter_batches(batch_size=batch_size, use_threads=False),
-                           norm.iter_batches(batch_size=batch_size, use_threads=False, columns=exact_fields+metadata)):
-        if a is None or b is None or a.num_rows != b.num_rows:
-            raise ValueError("row coverage differs")
-        pa,pb=a.to_pydict(),b.to_pydict()
+    mirror_columns = exact_fields + metadata
+    cursor = BundleCursor(chain.from_iterable(part.iter_batches(
+        batch_size=batch_size, use_threads=False, columns=mirror_columns) for part in mirror))
+    for a in orig.iter_batches(batch_size=batch_size, use_threads=False):
         size = a.num_rows
+        pa,pb=a.to_pydict(),cursor.take(size, mirror_columns)
         if pb["source_row_index"] != list(range(offset,offset+size)) or pb["source_file"] != [expected]*size:
             raise ValueError("source positional mapping unproven")
         for field in columns:
@@ -139,10 +211,11 @@ def audit(original, snapshot, source_sha, snapshot_sha, *, batch_size=512,
             else:
                 clocks[event].append(clock)
         offset += size
-    if offset != orig.metadata.num_rows or offset != norm.metadata.num_rows:
+    if cursor.has_extra_rows() or offset != orig.metadata.num_rows or offset != mirror_rows:
         raise ValueError("metadata and scanned row counts disagree")
     return {"scope": "RAW_MIRROR_ALL_SOURCE_FIELDS", "expanded_tables_compared": False,
             "source_sha256": source_sha, "snapshot_sha256": snapshot_sha, "aligned_rows": offset,
+            "partitioned_mirror": partitioned, "mirror_part_sha256": mirror_pins,
             "source_fields":len(columns),"compared_fields":len(exact_fields),
             "compared_cells": offset*len(exact_fields), "missing_columns_unassessed": missing_columns,
             "type_mismatches_unassessed": different_types,
@@ -157,11 +230,12 @@ def main():
     p.add_argument("original"); p.add_argument("snapshot")
     p.add_argument("--source-sha256",required=True); p.add_argument("--snapshot-sha256",required=True)
     p.add_argument("--source-name"); p.add_argument("--batch-size",type=int,default=512)
+    p.add_argument("--partitioned",action="store_true",help="snapshot is an independently pinned partition manifest")
     a=p.parse_args()
     start=time.monotonic()
     try:
         result=audit(a.original,a.snapshot,a.source_sha256,a.snapshot_sha256,
-                     expected_source_name=a.source_name,batch_size=a.batch_size)
+                     expected_source_name=a.source_name,batch_size=a.batch_size,partitioned=a.partitioned)
     except (ValueError,OSError) as exc:
         p.exit(2, f"audit rejected: {exc}\n")
     result["seconds"]=time.monotonic()-start
