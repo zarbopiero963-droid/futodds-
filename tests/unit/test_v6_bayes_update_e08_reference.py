@@ -12,9 +12,9 @@ from futodds.science.survival import dynamic_bayesian_update, market_aware_bayes
 
 
 @pytest.mark.parametrize("goals,exposure", [
-    ([0, 3, 5], [1, 0.5, 0.25]),
-    ([3, math.nan, 0], [1, 2, math.nan]),
-    ([math.nan, math.nan], [1, 0.5]),
+    pytest.param([0, 3, 5], [1, 0.5, 0.25], marks=pytest.mark.fast),
+    pytest.param([3, math.nan, 0], [1, 2, math.nan], marks=pytest.mark.hard),
+    pytest.param([math.nan, math.nan], [1, 0.5], marks=pytest.mark.hard),
 ])
 def test_dynamic_update_fraction_prefix(goals, exposure):
     actual = dynamic_bayesian_update(goals, exposure, prior_shape=1.5, prior_rate=2)
@@ -27,6 +27,7 @@ def test_dynamic_update_fraction_prefix(goals, exposure):
         assert actual["posterior_mean"][i] == float(a / b)
 
 
+@pytest.mark.hard
 def test_dynamic_update_rejects_infinity_instead_of_skipping_it():
     for g, e in [(math.inf, 1), (0, math.inf), (math.nan, -math.inf)]:
         with pytest.raises(ScienceBatch2Error):
@@ -34,12 +35,12 @@ def test_dynamic_update_rejects_infinity_instead_of_skipping_it():
 
 
 @pytest.mark.parametrize("prior,market,strength", [
-    ([1, 3, 6], [3, 4, 3], 1),
-    ([1, 0, 0], [0, 1, 0], 0),
-    ([1, 0, 8], [0, 5, 2], 0.5),
-    ([1e308, 1e308, 1e308], [1, 2, 1], 1),
-    ([5e-324, 1e308, 0], [1e308, 5e-324, 4], 1),
-    ([1, 0, 4], [2, 4, 8], 1e308),
+    pytest.param([1, 3, 6], [3, 4, 3], 1, marks=pytest.mark.fast),
+    pytest.param([1, 0, 0], [0, 1, 0], 0, marks=pytest.mark.hard),
+    pytest.param([1, 0, 8], [0, 5, 2], 0.5, marks=pytest.mark.hard),
+    pytest.param([1e308, 1e308, 1e308], [1, 2, 1], 1, marks=pytest.mark.hard),
+    pytest.param([5e-324, 1e308, 0], [1e308, 5e-324, 4], 1, marks=pytest.mark.hard),
+    pytest.param([1, 0, 4], [2, 4, 8], 1e308, marks=pytest.mark.hard),
 ])
 def test_opinion_pool_decimal_and_support(prior, market, strength):
     with localcontext() as c:
@@ -56,6 +57,7 @@ def test_opinion_pool_decimal_and_support(prior, market, strength):
                                expected, rtol=2e-13, atol=0)
 
 
+@pytest.mark.hard
 def test_opinion_pool_disjoint_and_bad_mass_rejects():
     for p,m,k in [([1,0],[0,1],1),([1,math.inf],[1,1],1),([1,1],[1,-1e-20],1),
                   ([1,1],[1,1],math.nan),([1,1],[[1,1]],1)]:
@@ -63,7 +65,7 @@ def test_opinion_pool_disjoint_and_bad_mass_rejects():
             market_aware_bayesian_update(p,m,market_strength=k)
 
 
-@pytest.mark.parametrize("shape,rate,exposure,kmax", [(1,2,1,7),(4,5,0.5,15),(3,0.5,1.5,5),(2,2,1,0)])
+@pytest.mark.parametrize("shape,rate,exposure,kmax", [pytest.param(1,2,1,7, marks=pytest.mark.fast),pytest.param(4,5,0.5,15, marks=pytest.mark.fast),pytest.param(3,0.5,1.5,5, marks=pytest.mark.fast),pytest.param(2,2,1,0, marks=pytest.mark.hard)])
 def test_truncated_predictive_fraction_integrated_pmf(shape,rate,exposure,kmax):
     e=Fraction(exposure)
     b=Fraction(rate)
@@ -73,6 +75,7 @@ def test_truncated_predictive_fraction_integrated_pmf(shape,rate,exposure,kmax):
     np.testing.assert_allclose(actual,expected,rtol=7e-14,atol=0)
 
 
+@pytest.mark.hard
 def test_predictive_nonfinite_parameters_and_invalid_bounds():
     for a,b,n,e in [(math.nan,2,3,1),(1,math.inf,3,1),(1,2,-1,1),(1,2,True,1),
                     (1,2,1,math.inf),(1,2,1.5,1)]:
@@ -80,6 +83,7 @@ def test_predictive_nonfinite_parameters_and_invalid_bounds():
             posterior_predictive_pmf(a,b,n,exposure=e)
 
 
+@pytest.mark.fast
 def test_empirical_bayes_fraction_moment_identity():
     means=[0,2,3,5]
     n=[1,3,4,8]
@@ -95,8 +99,8 @@ def test_empirical_bayes_fraction_moment_identity():
     assert got["n_groups"]==3
 
 @pytest.mark.parametrize("shape,rate,exposure", [
-    (1e300, 1e-20, 1e-320),
-    (1e-300, 1e200, 1e300),
+    pytest.param(1e300, 1e-20, 1e-320, marks=pytest.mark.hard),
+    pytest.param(1e-300, 1e200, 1e300, marks=pytest.mark.hard),
 ])
 def test_predictive_preserves_finite_mean_after_rescaling(shape,rate,exposure):
     # On {0,1}, the independent NB identity is p1/p0 = shape*e/(rate+e).

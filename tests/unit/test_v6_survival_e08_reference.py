@@ -15,8 +15,8 @@ def d(x):
     return Decimal.from_float(float(x))
 
 
-@pytest.mark.parametrize("rate,times", [(2.5,[0,0.125,0.5,2]), (0,[0,1,100]),
-                                        (1e308,[0,8e-306]), (1e-300,[0,1e300])])
+@pytest.mark.parametrize("rate,times", [(2.5,[0,0.125,0.5,2]), pytest.param(0,[0,1,100], marks=pytest.mark.hard),
+                                        pytest.param(1e308,[0,8e-306], marks=pytest.mark.hard), pytest.param(1e-300,[0,1e300], marks=pytest.mark.hard)])
 def test_exponential_hazard_decimal_density(rate,times):
     with localcontext() as c:
         c.prec=100
@@ -30,8 +30,8 @@ def test_exponential_hazard_decimal_density(rate,times):
 
 
 @pytest.mark.parametrize("shape,scale,times", [
-    (0.5,2,[0,0.02,1,4]), (1,1.5,[0,0.3,1.5]), (2,1.5,[0,0.02,1,3]),
-    (0.001,1e-300,[1e300,1e100]), (1.001,2e-320,[1e-321,1e-319]),
+    pytest.param(0.5,2,[0,0.02,1,4], marks=pytest.mark.hard), (1,1.5,[0,0.3,1.5]), (2,1.5,[0,0.02,1,3]),
+    pytest.param(0.001,1e-300,[1e300,1e100], marks=pytest.mark.hard), pytest.param(1.001,2e-320,[1e-321,1e-319], marks=pytest.mark.hard),
 ])
 def test_weibull_reference_log_ratio(shape,scale,times):
     with localcontext() as c:
@@ -55,7 +55,7 @@ def test_weibull_reference_log_ratio(shape,scale,times):
         np.testing.assert_allclose(result[k],v,rtol=6e-13,atol=0)
 
 
-@pytest.mark.parametrize("shape,scale,expected_mean", [(1,3,3),(0.5,3,6),(2,2,math.sqrt(math.pi)),(0.01,1e-300,math.factorial(100)*1e-300)])
+@pytest.mark.parametrize("shape,scale,expected_mean", [pytest.param(1,3,3, marks=pytest.mark.fast),pytest.param(0.5,3,6, marks=pytest.mark.fast),pytest.param(2,2,math.sqrt(math.pi), marks=pytest.mark.fast),pytest.param(0.01,1e-300,math.factorial(100)*1e-300, marks=pytest.mark.hard)])
 def test_weibull_lifetime_integral_and_median(shape,scale,expected_mean):
     out=survival_analysis([0,1],family="weibull",shape=shape,scale=scale)
     assert out["mean_lifetime"]==pytest.approx(expected_mean,rel=5e-13,abs=0)
@@ -71,8 +71,8 @@ def test_weibull_lifetime_integral_and_median(shape,scale,expected_mean):
     assert verify["survival"]==pytest.approx(expected_s,rel=5e-13,abs=0)
 
 
-@pytest.mark.parametrize("rates,times", [([0,2,1],[0.0,0.5,1.5]),([1e308,1e308],[0,1e-308,1e-307]),
-                                         ([0,0],[0,1.5,3]),([1e-300,1e-300],[1e300,1e301])])
+@pytest.mark.parametrize("rates,times", [([0,2,1],[0.0,0.5,1.5]),pytest.param([1e308,1e308],[0,1e-308,1e-307], marks=pytest.mark.hard),
+                                         pytest.param([0,0],[0,1.5,3], marks=pytest.mark.hard),pytest.param([1e-300,1e-300],[1e300,1e301], marks=pytest.mark.hard)])
 def test_competing_causes_integrate_independent_hazards(rates,times):
     with localcontext() as c:
         c.prec=100
@@ -83,6 +83,7 @@ def test_competing_causes_integrate_independent_hazards(rates,times):
                                     [[float(p) for p in row] for row in cif],rtol=5e-14,atol=0)
 
 
+@pytest.mark.hard
 def test_hazard_negative_infinite_and_missing_time_domains():
     funcs=[lambda t: exponential_hazard_model(t,1),
            lambda t: weibull_hazard_model(t,shape=0.5,scale=1),
