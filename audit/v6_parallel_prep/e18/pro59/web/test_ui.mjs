@@ -50,3 +50,12 @@ test("0–0 counts only as archived FT and bad odds are not rendered",()=>{
   assert.equal(archivedStatus("NOT_RUN"),"Altro stato d’archivio");
   assert.deepEqual(archivedOdds({archived_odds_1x2:{home:2.1,draw:1,away:"5.3"}}),[2.1,null,null]);
 });
+
+test("sports monograms are deterministic and the date strip crosses month boundaries",async()=>{
+  const {teamMark,displayedDayStrip}=await import("./ui.mjs");
+  assert.equal(teamMark("Équipe Réserve"),"ER");
+  assert.equal(teamMark("Roma"),"RO");
+  assert.equal(teamMark(null),"•");
+  assert.deepEqual(displayedDayStrip("2026-01-01"),[
+    "2025-12-29","2025-12-30","2025-12-31","2026-01-01","2026-01-02","2026-01-03","2026-01-04"]);
+});

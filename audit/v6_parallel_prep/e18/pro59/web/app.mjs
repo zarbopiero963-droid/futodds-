@@ -1,8 +1,13 @@
-import {todayRome,validDay,shift,shiftMonth,prettyDay,route,makeHref,isId,clock,csvRows,archivedScore,archivedOdds,archivedStatus,dateWindow,archiveParams} from "./ui.mjs";
+import {todayRome,validDay,shift,shiftMonth,prettyDay,route,makeHref,isId,clock,csvRows,archivedScore,archivedOdds,archivedStatus,dateWindow,archiveParams,teamMark,displayedDayStrip} from "./ui.mjs";
 const $=id=>document.getElementById(id);
+const compactScreen=matchMedia("(max-width:560px)");
+const searchTools=$("search-tools");
+searchTools.open=!compactScreen.matches;
+compactScreen.addEventListener("change",e=>{searchTools.open=!e.matches;});
 const form=$("filters"), dayInput=$("day"), rangeForm=$("range");
 const state={day:todayRome(), end:null, first:null, last:null, month:null, rows:[], groups:[], page:1,total:0,
-  favoritesOnly:false, listTask:null, detailTask:null, monthTask:null, listKey:null, scroll:0, facets:null};
+  favoritesOnly:false, listTask:null, detailTask:null, monthTask:null, listKey:null, scroll:0, facets:null, favoriteRows:[], favoriteTask:null, calendarView:false};
+const collapsedGroups=new Set();
 let favorites;
 try{const data=JSON.parse(localStorage.getItem("matchpilot-pro-favorites-v1") || "[]");
   favorites=new Set(Array.isArray(data)?data.filter(isId).map(String):[]);
@@ -98,7 +103,7 @@ async function loadDay(append=false) {
   const day=state.day, end=state.end, key=listKey(filters), page=append?state.page+1:1;
   if(append&&state.listKey!==key)return;
   if(!append){state.listKey=null;state.rows=[];state.page=1;state.total=0;paintList()}
-  $("status").textContent="Caricamento delle partite…";
+  if(!state.favoritesOnly)$("status").textContent="Caricamento delle partite…";
   $("more").disabled=true;
   const params=archiveParams(day,end,filters,page);
   const activeFilters=filters.size>0;
@@ -118,8 +123,8 @@ async function loadDay(append=false) {
     paintList();
   } catch(e) {
     if(task.signal.aborted)return;
-    $("status").textContent="Dati non disponibili. Riprova tra poco.";
-    if(!append)$("matches").replaceChildren();
+    if(!state.favoritesOnly)$("status").textContent="Dati non disponibili. Riprova tra poco.";
+    if(!append&&!state.favoritesOnly)$("matches").replaceChildren();
   }finally{if(!task.signal.aborted)$("more").disabled=false}
 }
 function favoriteButton(id){
@@ -127,7 +132,13 @@ function favoriteButton(id){
   const b=el("button",{type:"button",class:"fav-icon","aria-pressed":selected,
     "aria-label":selected?"Rimuovi dai preferiti":"Aggiungi ai preferiti",text:selected?"★":"☆"});
   b.addEventListener("click",()=>{
-    if(favorites.has(key)) favorites.delete(key); else favorites.add(key);
+    if(favorites.has(key)) favorites.delete(key); else {
+      if(favorites.size>=200){
+        $("status").textContent="Hai raggiunto il limite di 200 preferiti in questo dispositivo.";
+        return;
+      }
+      favorites.add(key);
+    }
     try{localStorage.setItem("matchpilot-pro-favorites-v1",JSON.stringify([...favorites]))}catch{}
     paintList();
     const next=favorites.has(key);
@@ -137,36 +148,121 @@ function favoriteButton(id){
   });
   return b;
 }
-function visibleRows(){return state.favoritesOnly?state.rows.filter(r=>favorites.has(String(r.row_id))):state.rows}
+function disc(label,side){
+  return el("span",{class:"team-disc mark-"+side,"aria-hidden":"true",text:teamMark(label)});
+}
+function visibleRows(){
+  return state.favoritesOnly?state.favoriteRows.filter(r=>favorites.has(String(r.row_id))):state.rows;
+}
+async function loadFavorites(){
+  state.favoriteTask?.abort();
+  const task=new AbortController();state.favoriteTask=task;
+  const ids=[...favorites].slice(0,200);
+  if(!ids.length){state.favoriteRows=[];paintList();return;}
+  $("status").textContent="Caricamento dei preferiti…";
+  const retained= new Map(state.favoriteRows.map(r=>[String(r.row_id),r]));
+  if(!retained.size)for(const r of state.rows)if(favorites.has(String(r.row_id)))retained.set(String(r.row_id),r);
+  for(let i=0;i<ids.length;i+=6){
+    if(task.signal.aborted)return;
+    const batch=ids.slice(i,i+6).filter(id=>!retained.has(id));
+    await Promise.all(batch.map(async id=>{
+      try{
+        const r=await request("/api/matches/"+id,task.signal);
+        if(String(r?.row_id)===id)retained.set(id,r);
+      }catch{}
+    }));
+  }
+  if(task.signal.aborted||!state.favoritesOnly)return;
+  state.favoriteRows=ids.flatMap(id=>retained.has(id)?[retained.get(id)]:[])
+    .sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.kickoff_local).localeCompare(String(b.kickoff_local)));
+  paintList();
+  const absent=ids.length-state.favoriteRows.length;
+  if(absent)$("status").textContent+=` · ${absent} non disponibili`;
+}
+function paintDayStrip(){
+  const short=new Intl.DateTimeFormat("it-IT",{weekday:"short",timeZone:"UTC"});
+  const month=new Intl.DateTimeFormat("it-IT",{month:"short",timeZone:"UTC"});
+  const strip=$("day-strip");
+  strip.replaceChildren(...displayedDayStrip(state.day).map(d=>{
+    const stamp=new Date(d+"T12:00:00Z");
+    const b=el("button",{class:"day-tile",type:"button","data-day":d,"aria-pressed":d===state.day,
+      "aria-label":prettyDay(d)},
+      el("span",{class:"day-week",text:short.format(stamp)}),
+      el("strong",{text:d.slice(-2)}),el("span",{class:"day-month",text:month.format(stamp)}));
+    b.addEventListener("click",()=>setDay(d));
+    return b;
+  }));
+  requestAnimationFrame(()=>{
+    const active=strip.querySelector('[aria-pressed="true"]');
+    if(active)strip.scrollLeft=Math.max(0,active.offsetLeft+active.offsetWidth/2-strip.clientWidth/2);
+  });
+}
+function paintBottom(){
+  const active=state.favoritesOnly?"favorites":state.calendarView?"calendar":"matches";
+  for(const key of ["matches","favorites","calendar"]){
+    const button=$("bottom-"+key);
+    if(key===active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
+  }
+}
+function selectBottom(view){
+  state.favoritesOnly=view==="favorites";
+  state.calendarView=view==="calendar";
+  $("calendar-tools").open=state.calendarView;
+  $("calendar").open=state.calendarView;
+  if(!state.favoritesOnly)state.favoriteTask?.abort();
+  paintBottom();
+  if($("dashboard").hidden)location.hash=calendarHref();
+  else paintList();
+  if(state.favoritesOnly)loadFavorites();
+  if(state.calendarView)requestAnimationFrame(()=>{
+    if(!$("dashboard").hidden)$("calendar-tools").scrollIntoView({block:"start"});
+  });
+}
+function scoreColumn(score){
+  if(!score)return null;
+  const [home,away]=score.split(" – ");
+  return el("span",{class:"match-marker fixture-score","aria-label":"Risultato d’archivio "+score,title:"Risultato d’archivio"},
+    el("strong",{text:home}),el("strong",{text:away}));
+}
+function fixtureTeam(label,side){
+  return el("span",{class:"fixture-team"},disc(label,side),el("span",{class:"team-name",text:nonempty(label)}));
+}
 function paintList(){
   const rows=visibleRows(), groups=new Map();
   for(const r of rows){
     const c=nonempty(r.country), l=nonempty(r.league), date=validDay(r.date)?r.date:state.day;
     const key=JSON.stringify([date,c,l]);
-    if(!groups.has(key))groups.set(key,[date,c,l,[]]);
-    groups.get(key)[3].push(r);
+    if(!groups.has(key))groups.set(key,[key,date,c,l,[]]);
+    groups.get(key)[4].push(r);
   }
-  const ordered=[...groups.values()].sort((a,b)=>a[0].localeCompare(b[0])||a[1].localeCompare(b[1],"it")||a[2].localeCompare(b[2],"it"));
-  $("matches").replaceChildren(...ordered.map(([date,country,league,matches])=>{
-    const area=el("section",{class:"panel matches-section"},el("h3",{text:country+" "},el("span",{text:league}),
-      state.end?el("time",{datetime:date,text:prettyDay(date)}):null));
+  const ordered=[...groups.values()].sort((a,b)=>a[1].localeCompare(b[1])||a[2].localeCompare(b[2],"it")||a[3].localeCompare(b[3],"it"));
+  $("matches").replaceChildren(...ordered.map(([key,date,country,league,matches])=>{
+    const area=el("details",{class:"panel matches-section league-group",open:collapsedGroups.has(key)?null:""});
+    const count=el("span",{class:"league-count",text:matches.length,"aria-label":`${matches.length} partite caricate`});
+    const label=el("span",{class:"league-label"},el("span",{class:"league-country",text:country}),el("strong",{text:league}),
+      state.end||state.favoritesOnly?el("time",{datetime:date,text:prettyDay(date)}):null);
+    area.append(el("summary",{class:"league-header"},el("span",{class:"league-emblem","aria-hidden":"true",text:teamMark(country)}),label,count,
+      el("span",{class:"league-arrow","aria-hidden":"true",text:"⌄"})));
+    area.addEventListener("toggle",()=>{if(!area.isConnected)return;if(area.open)collapsedGroups.delete(key);else collapsedGroups.add(key);});
     for(const r of matches){
       const score=archivedScore(r), status=archivedStatus(r.archived_status);
+      const time=el("span",{class:"fixture-clock"},el("time",{class:"match-clock",text:clock(r.kickoff_local)}),
+        el("small",{text:r.archived_status==="FT"?"FT":r.archived_status?status:"",title:r.archived_status?status:""}));
       area.append(el("div",{class:"match-row"},el("a",{class:"match-link",href:matchHref(r.row_id)},
-        el("time",{class:"match-clock",text:clock(r.kickoff_local)}),
-        el("span",{class:"match-names"},el("span",{text:nonempty(r.home)}),el("span",{text:nonempty(r.away)})),
-        el("span",{class:"match-marker"},score?el("strong",{text:score,"aria-label":"Risultato d’archivio "+score,title:"Risultato d’archivio"}):
-          r.archived_status?el("small",{text:status}):null,
-          el("span",{class:"chevron","aria-hidden":"true",text:"›"}))),favoriteButton(r.row_id)));
+        time,el("span",{class:"match-names"},fixtureTeam(r.home,"home"),fixtureTeam(r.away,"away")),
+        scoreColumn(score)??el("span",{class:"match-marker score-unavailable","aria-label":"Risultato non disponibile",text:"—"})),favoriteButton(r.row_id)));
     }
     return area;
   }));
-  $("list-title").textContent=dateTitle();
-  $("status").textContent=rows.length?(state.favoritesOnly ? `${rows.length} preferiti visualizzati` :
+  $("list-title").textContent=state.favoritesOnly?"I tuoi preferiti":dateTitle();
+  $("view-kicker").textContent=state.favoritesOnly?"Salvati sul dispositivo":"Archivio storico";
+  $("status").textContent=rows.length?(state.favoritesOnly ? `${rows.length} ${rows.length===1?"partita salvata":"partite salvate"}` :
     state.total>rows.length?`${rows.length} di ${state.total} partite`:
     rows.length===1?"1 partita":`${rows.length} partite`)
-    :(state.favoritesOnly?"Nessun preferito nelle partite caricate.":archiveEmpty());
-  $("more").hidden=state.rows.length>=state.total;
+    :(state.favoritesOnly?(favorites.size?"Nessun preferito disponibile.":"Tocca la stella su una partita per salvarla qui."):archiveEmpty());
+  $("more").hidden=state.favoritesOnly||state.rows.length>=state.total;
+  $("jump-first").hidden=state.favoritesOnly||rows.length>0||!state.first||!state.last||
+    !((state.end??state.day)<state.first||state.day>state.last);
   for(const id of ["csv","json"])$(id).disabled=!rows.length;
 }
 async function paintMonth(month){
@@ -228,14 +324,15 @@ async function loadHistory(row, kind, panel, signal){
 }
 function paintDetail(row){
   const detail=$("detail");
-  const title=el("h1",{tabindex:"-1"},el("span",{text:nonempty(row.home)}),el("span",{class:"versus",text:"–"}),
-    el("span",{text:nonempty(row.away)}));
   const score=archivedScore(row);
+  const title=el("h1",{tabindex:"-1",class:"detail-match-title"},
+    el("span",{class:"detail-team"},disc(row.home,"home"),el("span",{class:"detail-team-name",text:nonempty(row.home)})),
+    el("span",{class:"detail-score-box"},el("strong",{text:score??clock(row.kickoff_local)}),
+      el("small",{text:score?"Risultato d’archivio":row.archived_status?archivedStatus(row.archived_status):"Ora d’inizio"})),
+    el("span",{class:"detail-team"},disc(row.away,"away"),el("span",{class:"detail-team-name",text:nonempty(row.away)})));
   const hero=el("div",{class:"panel detail-hero"},el("p",{class:"kicker",text:"Scheda partita"}),title,
     el("p",{class:"fixture-context"},el("span",{text:nonempty(row.country)+" · "+nonempty(row.league)}),
-      el("time",{text:prettyDay(row.date)+" · "+clock(row.kickoff_local)})),
-    score?el("span",{class:"hero-score",text:"Risultato d’archivio · "+score}):
-      row.archived_status?el("span",{class:"hero-status",text:archivedStatus(row.archived_status)}):null);
+      el("time",{text:prettyDay(row.date)+" · "+clock(row.kickoff_local)})));
   const nav=el("div",{class:"tabs",role:"tablist","aria-label":"Informazioni partita"});
   const panel=el("div",{class:"panel tab-panel",role:"tabpanel",tabindex:"0",id:"match-tab-panel"});
   const mobileSelect=el("select",{id:"section-list","aria-controls":"match-tab-panel"},...TABS.map(([k,label],i)=>decorateOption(String(i),label)));
@@ -306,7 +403,8 @@ function showRoute(){
   state.day=fresh;state.end=end;dayInput.value=fresh;
   $("date-from").value=fresh;$("date-to").value=end??fresh;
   $("home-link").href=calendarHref();
-  if(end)$("range-panel").open=true;
+  paintDayStrip();paintBottom();
+  if(end){$("calendar-tools").open=true;$("range-panel").open=true;}
   if(changed){state.groups=[];if($("calendar").open)paintMonth(fresh.slice(0,7))}
   $("dashboard").hidden=Boolean(r.id);$("detail").hidden=!r.id;
   if(r.id){
@@ -319,15 +417,18 @@ function showRoute(){
     try{cacheHit=fromDetail&&state.listKey===listKey(getFilters())}catch{}
     if(cacheHit){
       $("more").disabled=false;
-      restoreListScroll();
+      paintList();
+      if(state.calendarView)requestAnimationFrame(()=>$("calendar-tools").scrollIntoView({block:"start"}));
+      else restoreListScroll();
     }else{
       loadDay();
-      if(!fromDetail)window.scrollTo(0,0);
+      if(state.calendarView)requestAnimationFrame(()=>$("calendar-tools").scrollIntoView({block:"start"}));
+      else if(!fromDetail)window.scrollTo(0,0);
     }
   }
 }
 function save(ext,type,body){
-  const url=URL.createObjectURL(new Blob([body],{type})), a=el("a",{href:url,download:"matchpilot-pro-"+state.day+(state.end?"_al_"+state.end:"")+"."+ext});
+  const url=URL.createObjectURL(new Blob([body],{type})), a=el("a",{href:url,download:"matchpilot-pro-"+(state.favoritesOnly?"preferiti":state.day+(state.end?"_al_"+state.end:""))+"."+ext});
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
 for (const name of ["hour_from","hour_to"])for(let i=0;i<24;i++)form.elements[name].append(
@@ -339,6 +440,7 @@ $("previous").addEventListener("click",()=>setDay(shift(state.day,-1)));
 $("next").addEventListener("click",()=>setDay(shift(state.day,1)));
 $("today").addEventListener("click",()=>setDay(todayRome()));
 $("first").addEventListener("click",()=>setDay(state.first));
+$("jump-first").addEventListener("click",()=>setDay(state.first));
 $("last").addEventListener("click",()=>setDay(state.last));
 rangeForm.addEventListener("submit",e=>{
   e.preventDefault();
@@ -352,16 +454,19 @@ rangeForm.addEventListener("submit",e=>{
   }
 });
 dayInput.addEventListener("change",()=>setDay(dayInput.value));
-$("calendar").addEventListener("toggle",()=>{if($("calendar").open)paintMonth(state.day.slice(0,7))});
+$("calendar").addEventListener("toggle",()=>{
+  state.calendarView=$("calendar").open;paintBottom();
+  if($("calendar").open)paintMonth(state.day.slice(0,7));
+});
 $("previous-month").addEventListener("click",()=>paintMonth(shiftMonth(state.month||state.day.slice(0,7),-1)));
 $("next-month").addEventListener("click",()=>paintMonth(shiftMonth(state.month||state.day.slice(0,7),1)));
 $("more").addEventListener("click",()=>loadDay(true));
-$("print").addEventListener("click",()=>window.print());
-$("favorites").addEventListener("click",()=>{
-  state.favoritesOnly=!state.favoritesOnly;
-  $("favorites").setAttribute("aria-pressed",state.favoritesOnly);
-  paintList();
+$("print").addEventListener("click",()=>{$("site-actions").open=false;window.print()});
+document.addEventListener("pointerdown",e=>{
+  if($("site-actions").open&&!$("site-actions").contains(e.target))$("site-actions").open=false;
 });
+for(const key of ["matches","favorites","calendar"])$("bottom-"+key).addEventListener("click",()=>selectBottom(key));
+$("home-link").addEventListener("click",event=>{event.preventDefault();selectBottom("matches");});
 $("csv").addEventListener("click",()=>save("csv","text/csv;charset=utf-8",csvRows(visibleRows())));
 $("json").addEventListener("click",()=>save("json","application/json",JSON.stringify({brand:"MATCHPILOT PRO",
   timezone:"Europe/Rome",rows:visibleRows().map(r=>({
@@ -380,5 +485,6 @@ request("/api/meta").then(meta=>{
   if(validDay(meta?.last_date)){state.last=meta.last_date;$("last").disabled=false}
   state.facets=meta?.facets??null;
   if(state.facets)syncArchiveFilters(state.facets);
+  if(state.listKey!==null)paintList();
 }).catch(()=>{});
 showRoute();

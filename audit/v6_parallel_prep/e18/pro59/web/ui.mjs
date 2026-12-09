@@ -93,3 +93,15 @@ export function archivedOdds(row){
   const o=row?.archived_odds_1x2;
   return ["home","draw","away"].map(k=>typeof o?.[k]==="number"&&Number.isFinite(o[k])&&o[k]>1?o[k]:null);
 }
+
+export function teamMark(value){
+  if(typeof value!=="string")return "•";
+  const words=value.normalize("NFKD").replace(/\p{M}/gu,"").match(/[\p{L}\p{N}]+/gu)||[];
+  if(!words.length)return "•";
+  const marks=words.length>1?[Array.from(words[0])[0],Array.from(words[1])[0]]:Array.from(words[0]).slice(0,2);
+  return marks.join("").toLocaleUpperCase("it-IT");
+}
+export function displayedDayStrip(day){
+  if(!validDay(day))throw new TypeError("Invalid calendar");
+  return Array.from({length:7},(_,i)=>shift(day,i-3));
+}
