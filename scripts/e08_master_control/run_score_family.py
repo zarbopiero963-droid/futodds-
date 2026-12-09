@@ -9,10 +9,11 @@ import tempfile
 import e08_id20_all_cohorts as totals
 import e08_id21_all_cohorts as difference
 import e08_id22_all_cohorts as exact_score
+import e08_id23_all_cohorts as score_top
 import e08_id20_empirical_totals as base
 from run_math_batch import CANDIDATE,TREE,anchored,execution_slot,private_state
 
-STAGES={"20":totals,"21":difference,"22":exact_score}
+STAGES={"20":totals,"21":difference,"22":exact_score,"23":score_top}
 
 def inspect_receipt(path,formula,parquet_sha):
     if path.is_symlink() or not path.is_file() or path.stat().st_mode&0o077:
@@ -26,12 +27,25 @@ def inspect_receipt(path,formula,parquet_sha):
     if formula=="20":want["independent_oracle_blob"]=base._git_blob(base.__file__)
     if formula=="21":want.update(id21_adapter_blob=base._git_blob(difference.__file__),shared_candidate_pin_guard_blob=base._git_blob(base.__file__))
     if formula=="22":want.update(id22_adapter_blob=base._git_blob(exact_score.__file__),shared_candidate_pin_guard_blob=base._git_blob(base.__file__))
+    expected_modules=base.verify_candidate_sources()
+    if formula=="23":
+        want.update(id23_adapter_blob=base._git_blob(score_top.__file__),
+                    shared_candidate_pin_guard_blob=base._git_blob(base.__file__),
+                    formula_spec_blob=score_top.SPEC_BLOB,model=score_top.MODEL,
+                    grid_limit=score_top.GRID,rank_sizes=list(score_top.TOPS),
+                    absolute_tolerance=score_top.ATOL)
+        expected_modules={**expected_modules,"engines_prematch":base._git_blob(score_top.engine.__file__)}
+        if expected_modules["engines_prematch"]!=score_top.ENGINE_BLOB:
+            raise ValueError("loaded Top-N engine changed")
     if any(pins.get(k)!=v for k,v in want.items()):
         raise ValueError("receipt does not bind requested calculation")
-    if pins["verified_module_blobs"]!=base.verify_candidate_sources():
+    if pins["verified_module_blobs"]!=expected_modules:
         raise ValueError("loaded model identity changed")
     fail_keys=exact_score.FAIL_KEYS if formula=="22" else ("discrepant_bins","failed_grid_checks")
     checks="bulk_ordered_cells" if formula=="22" else "bin_comparisons"
+    if formula=="23":
+        fail_keys=(*score_top.FAILS,"overflow_bin_failures_included_in_full")
+        checks="full_bin_checks"
     if len(rs)!=counts["chunks"] or any(counts[k] for k in fail_keys):
         raise ValueError("missing or discrepant empirical chunks")
     for r in rs:
@@ -39,9 +53,16 @@ def inspect_receipt(path,formula,parquet_sha):
         if r["receipt_sha256"]!=expected:raise ValueError("chunk receipt content changed")
     if len({r["membership_sha256"] for r in rs})!=len(rs):
         raise ValueError("duplicate membership receipt")
-    if (sum(r[checks] for r in rs)!=counts[checks] or
+    check_rows=[r["checks"] for r in rs] if formula=="23" else rs
+    totals_to_verify=(checks,"top_n_queries",*fail_keys) if formula=="23" else (checks,)
+    if (any(sum(r[key] for r in check_rows)!=counts[key] for key in totals_to_verify) or
         sum(r["admitted_rows"] for r in rs)!=counts["admitted_rows"]):raise ValueError("receipt counts mismatch")
-    return raw,{"records":counts["admitted_rows"],"checks":counts[checks],"blocks":len(rs)}
+    result={"records":counts["admitted_rows"],"checks":counts[checks],"blocks":len(rs)}
+    if formula=="23":
+        result["scope"]="REAL_RETROSPECTIVE_RATE_CONDITIONAL_TOP_N_ONLY"
+        result["checks_label"]="COHORT_COVERAGE_INCLUDING_VERIFIED_RATE_REUSE"
+        result["top_n_queries_covered"]=counts["top_n_queries"]
+    return raw,result
 
 def cli():
     p=argparse.ArgumentParser(description=__doc__)
