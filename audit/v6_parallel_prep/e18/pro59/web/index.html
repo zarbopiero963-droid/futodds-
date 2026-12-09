@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0e1828">
+  <meta name="referrer" content="no-referrer">
+  <title>MATCHPILOT PRO · Football Intelligence &amp; Analytics</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#contenuto">Vai al contenuto</a>
+  <header class="masthead">
+    <div class="page bar">
+      <a class="brand" id="home-link" href="/" aria-label="MATCHPILOT PRO, calendario">
+        <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" width="25" height="25"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 22l6-12 5 8 6-8 5 12M4 23h24"/><circle cx="23" cy="7" r="1.7" fill="currentColor"/></svg></span><span class="wordmark">MATCHPILOT <small>PRO</small><span class="mast-label">Football Intelligence &amp; Analytics</span></span>
+      </a>
+      <span class="archive-tag">STORICO</span>
+      <details id="site-actions" class="site-actions">
+        <summary aria-label="Altre azioni"><span aria-hidden="true">⋯</span></summary>
+        <div class="action-menu">
+          <button id="print" type="button" class="button subtle">Stampa / PDF</button>
+          <a id="open-replay" class="button subtle" href="/replay.html?match=historical-qa" hidden>Match Replay</a>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main class="page" id="contenuto">
+    <section id="dashboard" aria-labelledby="main-title">
+      <div class="intro field-hero">
+        <div><p class="kicker"><span aria-hidden="true">●</span> Match center</p><h1 id="main-title">Partite di calcio</h1>
+          <p>Risultati, quote e analisi d’archivio</p></div>
+        <span class="zone">Ora italiana</span>
+      </div>
+      <section class="panel controls" aria-label="Navigazione calendario">
+        <div class="day-controls">
+          <button type="button" class="button" id="previous" aria-label="Giorno precedente">‹</button>
+          <div class="day-strip" id="day-strip" role="group" aria-label="Settimana della data selezionata"></div>
+          <button type="button" class="button" id="next" aria-label="Giorno successivo">›</button>
+        </div>
+        <details id="calendar-tools" class="calendar-tools">
+          <summary>Strumenti calendario <span aria-hidden="true">⌄</span></summary>
+        <div class="date-row">
+          <button type="button" class="button" id="today">Oggi</button>
+          <button type="button" class="button emphasis" id="first" disabled>Primo giorno disponibile</button>
+          <button type="button" class="button" id="last" disabled>Ultimo giorno disponibile</button>
+          <label class="date-control" for="day"><span class="sr-only">Data della partita</span><input id="day" type="date" required></label>
+        </div>
+        <details id="calendar">
+          <summary>Apri calendario mensile</summary>
+          <div class="calendar-area"><div class="calendar-head">
+            <button type="button" class="button" id="previous-month" aria-label="Mese precedente">←</button>
+            <strong id="month-label"></strong>
+            <button type="button" class="button" id="next-month" aria-label="Mese successivo">→</button>
+          </div><div class="calendar-grid" id="calendar-grid"></div></div>
+        </details>
+        <details id="range-panel">
+          <summary>Seleziona un intervallo di date</summary>
+          <form id="range" class="range-form">
+            <label>Dal<input id="date-from" type="date" required></label>
+            <label>Al<input id="date-to" type="date" required></label>
+            <button type="submit" class="button emphasis">Mostra intervallo</button>
+            <p id="range-error" class="status" role="status" hidden></p>
+          </form>
+        </details>
+        </details>
+        <details id="search-tools" class="search-tools" open><summary>Ricerca e filtri</summary>
+        <form id="filters" class="filter-form">
+          <label class="search">Cerca squadra o campionato<input name="q" type="search" placeholder="Scrivi un nome" maxlength="80"></label>
+          <details id="extra-filters">
+            <summary>Filtri avanzati</summary>
+            <div class="filter-grid">
+          <label>Nazione<select name="country"><option value="">Tutte</option></select></label>
+          <label>Campionato<select name="league"><option value="">Tutti</option></select></label>
+          <label>Stagione<select name="season"><option value="">Tutte</option></select></label>
+          <label>Stato partita<select name="status"><option value="">Tutti</option></select></label>
+          <label>Dalle ore<select name="hour_from"><option value="">Qualsiasi</option></select></label>
+          <label>Alle ore<select name="hour_to"><option value="">Qualsiasi</option></select></label>
+            </div>
+          </details>
+          <div class="filter-actions"><button type="submit" class="button emphasis">Applica</button>
+            <button type="button" class="button subtle" id="clear">Azzera</button></div>
+        </form>
+        </details>
+      </section>
+      <div class="list-head">
+        <div><p class="kicker" id="view-kicker">Calendario</p><h2 id="list-title">Partite del giorno</h2></div>
+
+      </div>
+      <p class="status" id="status" aria-live="polite"></p>
+      <div class="archive-entry">
+        <a class="button replay-entry" id="historical-pilot" href="/replay-pilot.html">Prova Match Replay · New Mexico–Lexington</a>
+        <button type="button" class="button history-cta" id="jump-last" hidden>Apri l’ultima giornata dello storico</button>
+        <button type="button" class="button history-cta" id="jump-first" hidden>Apri il primo giorno dello storico</button>
+      </div>
+      <div id="matches"></div>
+      <button type="button" class="button more" id="more" hidden>Carica altre partite</button>
+    </section>
+    <section id="live-center" class="panel live-center" aria-labelledby="live-title" hidden>
+      <p class="kicker">Partite in diretta</p>
+      <h1 id="live-title" tabindex="-1">LIVE Match Center</h1>
+      <p class="live-feed-state" role="status">Feed in diretta non disponibile</p>
+      <p>Gli aggiornamenti in diretta non sono attivi. Puoi comunque rivedere una partita storica.</p>
+      <p><a class="button replay-entry" href="/replay-pilot.html">Apri il Replay storico pilota</a></p>
+      <button id="live-back" type="button" class="button">Torna alle partite</button>
+    </section>
+    <section id="detail" aria-label="Scheda partita" hidden></section>
+  </main>
+  <nav class="bottom-nav" aria-label="Navigazione principale">
+    <button id="bottom-matches" type="button" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m12 8 3.8 2.8-1.4 4.2H9.6l-1.4-4.2L12 8Zm0 0V4m3.8 6.8 3.4-1.1M14.4 15l2.2 3.6M9.6 15l-2.2 3.6m.8-7.8L4.8 9.7"/></svg><span>Partite</span></button>
+    <button id="bottom-favorites" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3.6 2.5 5.2 5.8.8-4.2 4.1 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.2-4.1 5.8-.8L12 3.6Z"/></svg><span>Preferiti</span></button>
+    <button id="bottom-calendar" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 4v4m8-4v4M4 10h16m-11 5h.01m3 0h.01m3 0h.01"/></svg><span>Calendario</span></button>
+    <button id="bottom-live" type="button" aria-label="LIVE"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 13h4l2.5-6 4 11 2.5-6h5"/></svg><span>LIVE</span></button>
+    <button id="bottom-replay" type="button" aria-label="Match Replay storico"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="m10 8 6 4-6 4Z"/></svg><span>Replay</span></button>
+  </nav>
+  <footer class="page footer"><strong>MATCHPILOT PRO</strong> · Football Intelligence &amp; Analytics</footer>
+</body>
+</html>
