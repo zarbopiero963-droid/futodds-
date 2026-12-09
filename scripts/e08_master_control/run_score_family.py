@@ -8,10 +8,11 @@ import tempfile
 
 import e08_id20_all_cohorts as totals
 import e08_id21_all_cohorts as difference
+import e08_id22_all_cohorts as exact_score
 import e08_id20_empirical_totals as base
 from run_math_batch import CANDIDATE,TREE,anchored,execution_slot,private_state
 
-STAGES={"20":totals,"21":difference}
+STAGES={"20":totals,"21":difference,"22":exact_score}
 
 def inspect_receipt(path,formula,parquet_sha):
     if path.is_symlink() or not path.is_file() or path.stat().st_mode&0o077:
@@ -24,20 +25,23 @@ def inspect_receipt(path,formula,parquet_sha):
           "source_candidate_tree":TREE,"cohort_adapter_blob":base._git_blob(totals.__file__)}
     if formula=="20":want["independent_oracle_blob"]=base._git_blob(base.__file__)
     if formula=="21":want.update(id21_adapter_blob=base._git_blob(difference.__file__),shared_candidate_pin_guard_blob=base._git_blob(base.__file__))
+    if formula=="22":want.update(id22_adapter_blob=base._git_blob(exact_score.__file__),shared_candidate_pin_guard_blob=base._git_blob(base.__file__))
     if any(pins.get(k)!=v for k,v in want.items()):
         raise ValueError("receipt does not bind requested calculation")
     if pins["verified_module_blobs"]!=base.verify_candidate_sources():
         raise ValueError("loaded model identity changed")
-    if len(rs)!=counts["chunks"] or counts["discrepant_bins"] or counts["failed_grid_checks"]:
+    fail_keys=exact_score.FAIL_KEYS if formula=="22" else ("discrepant_bins","failed_grid_checks")
+    checks="bulk_ordered_cells" if formula=="22" else "bin_comparisons"
+    if len(rs)!=counts["chunks"] or any(counts[k] for k in fail_keys):
         raise ValueError("missing or discrepant empirical chunks")
     for r in rs:
         expected=totals._hash([pins,{k:v for k,v in r.items() if k!="receipt_sha256"}])
         if r["receipt_sha256"]!=expected:raise ValueError("chunk receipt content changed")
     if len({r["membership_sha256"] for r in rs})!=len(rs):
         raise ValueError("duplicate membership receipt")
-    if (sum(r["bin_comparisons"] for r in rs)!=counts["bin_comparisons"] or
+    if (sum(r[checks] for r in rs)!=counts[checks] or
         sum(r["admitted_rows"] for r in rs)!=counts["admitted_rows"]):raise ValueError("receipt counts mismatch")
-    return raw,{"records":counts["admitted_rows"],"checks":counts["bin_comparisons"],"blocks":len(rs)}
+    return raw,{"records":counts["admitted_rows"],"checks":counts[checks],"blocks":len(rs)}
 
 def cli():
     p=argparse.ArgumentParser(description=__doc__)
