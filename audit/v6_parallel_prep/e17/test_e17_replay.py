@@ -102,6 +102,23 @@ class McpOutputSchemaTests(unittest.TestCase):
 
 
 class ReplaySnapshotTests(unittest.TestCase):
+    def test_snapshot_feature_availability_is_strictly_before_cutoff(self):
+        for index in range(len(records()["records"])):
+            for timestamp, accepted in (
+                ("2025-01-03T14:58:59.999999Z", True),
+                ("2025-01-03T14:59:00Z", False),
+                ("2025-01-03T14:59:00.0Z", False),
+                ("2025-01-03T14:59:00.000001Z", False),
+            ):
+                with self.subTest(index=index, timestamp=timestamp):
+                    doc = records()
+                    doc["records"][index]["latest_feature_available_utc"] = timestamp
+                    if accepted:
+                        ReplaySnapshot(*pinned(doc))
+                    else:
+                        with self.assertRaisesRegex(ReplayError, "invalid fixture record"):
+                            ReplaySnapshot(*pinned(doc))
+
     def test_exact_pinned_replay_is_deterministic_and_non_mutating(self):
         raw, pin = pinned(records())
         snapshot = ReplaySnapshot(raw, pin)

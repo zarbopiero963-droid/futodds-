@@ -70,8 +70,8 @@ def validate_prematch_record(record: object) -> None:
         raise RecordContractError("cutoff <= as_of < kickoff required")
     last = record["latest_feature_available_utc"]
     if not (missing and last is None):
-        if _instant(last, "latest_feature_available_utc") > cutoff:
-            raise RecordContractError("feature available after cutoff")
+        if _instant(last, "latest_feature_available_utc") >= cutoff:
+            raise RecordContractError("feature must be available strictly before cutoff")
     for field in ("dataset_sha256", "model_sha256"):
         _digest(record[field], field, missing=missing)
     probs, reason = record["probabilities"], record["reason"]

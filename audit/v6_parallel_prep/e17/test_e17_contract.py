@@ -9,7 +9,7 @@ def fixture(**changes):
                      market="1X2_FT", kickoff_utc="2025-01-02T00:00:00Z",
                      cutoff_utc="2025-01-01T22:00:00Z",
                      as_of_utc="2025-01-01T23:00:00Z",
-                     latest_feature_available_utc="2025-01-01T22:00:00Z",
+                     latest_feature_available_utc="2025-01-01T21:59:59.999999Z",
                      model_sha256="b" * 64, dataset_sha256="a" * 64,
                      engine_version="0.1.0", status="TECHNICAL",
                      reason=None, probabilities=dict(home=.5, draw=.25, away=.25),
