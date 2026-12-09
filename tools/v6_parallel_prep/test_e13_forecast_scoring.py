@@ -62,7 +62,8 @@ class ScoreReceiptTest(unittest.TestCase):
     def call(self, raw=None, **options):
         raw = json.dumps(self.packet).encode() if raw is None else raw
         defaults = dict(expected_receipt_sha256=self.pin, expected_donor_sha256="b" * 64,
-                        expected_target_sha256=target_pin(), expected_outcomes_sha256=sha256(raw).hexdigest(),
+                        expected_target_sha256=target_pin(), expected_model_sha256="a" * 64,
+                        expected_outcomes_sha256=sha256(raw).hexdigest(),
                         expected_labels_sha256=self.labels, targets=TARGETS, read_outcomes=lambda limit: raw[:limit])
         return scoring.score(self.directory, **(defaults | options))
 
@@ -93,7 +94,8 @@ class ScoreReceiptTest(unittest.TestCase):
         self.assertAlmostEqual(out["brier"], (0.25**2 + 0.5**2) / 2)
         self.assertAlmostEqual(out["log_loss"], (-math.log(0.75) - math.log(0.5)) / 2)
         self.assertEqual(set(out), {"scope", "promotion", "market", "count", "brier",
-                                   "log_loss", "receipt_sha256", "outcomes_sha256", "labels_sha256"})
+                                   "log_loss", "model_sha256", "receipt_sha256", "outcomes_sha256", "labels_sha256"})
+        self.assertEqual(out["model_sha256"], "a" * 64)
         self.assertEqual(out["labels_sha256"], self.labels)
         self.assertFalse(out["promotion"])
 
@@ -114,9 +116,26 @@ class ScoreReceiptTest(unittest.TestCase):
                 pin = publish(directory, forecast(rows, excluded=1))
                 with self.assertRaisesRegex(ValueError, "complete nonempty"):
                     scoring.score(directory, expected_receipt_sha256=pin, expected_donor_sha256="b" * 64,
-                                  expected_target_sha256=target_pin(), expected_outcomes_sha256="d" * 64,
+                                  expected_target_sha256=target_pin(), expected_model_sha256="a" * 64,
+                                  expected_outcomes_sha256="d" * 64,
                                   expected_labels_sha256=self.labels, targets=TARGETS,
                                   read_outcomes=forbidden)
+
+    def test_new_valid_receipt_with_unapproved_model_does_not_open_outcomes(self):
+        def forbidden(*args):
+            self.fail("outcome reader ran before independent model approval")
+        with tempfile.TemporaryDirectory() as directory:
+            substituted = forecast() | {"model_sha256": "e" * 64}
+            pin = publish(directory, substituted)
+            raw = json.dumps(artifact(pin)).encode()
+            with self.assertRaisesRegex(ValueError, "approved model digest mismatch"):
+                scoring.score(directory, expected_receipt_sha256=pin, expected_donor_sha256="b" * 64,
+                              expected_target_sha256=target_pin(), expected_model_sha256="a" * 64,
+                              expected_outcomes_sha256=sha256(raw).hexdigest(),
+                              expected_labels_sha256=self.labels, targets=TARGETS,
+                              read_outcomes=forbidden)
+        with self.assertRaisesRegex(ValueError, "externally supplied SHA-256"):
+            self.call(expected_model_sha256="not-a-sha", read_outcomes=forbidden)
 
     def test_wrong_outcome_hash_scope_or_receipt_link(self):
         with self.assertRaisesRegex(ValueError, "outcome bytes"):
@@ -149,7 +168,8 @@ class ScoreReceiptTest(unittest.TestCase):
             rows = [outcome("a", 2, 1)]
             raw = json.dumps(artifact(pin, rows, targets=targets)).encode()
             out = scoring.score(directory, expected_receipt_sha256=pin, expected_donor_sha256="b" * 64,
-                                expected_target_sha256=target_pin(targets), expected_outcomes_sha256=sha256(raw).hexdigest(),
+                                expected_target_sha256=target_pin(targets), expected_model_sha256="a" * 64,
+                                expected_outcomes_sha256=sha256(raw).hexdigest(),
                                 expected_labels_sha256=label_pin(rows, targets),
                                 targets=targets, read_outcomes=lambda limit: raw)
             self.assertAlmostEqual(out["log_loss"] / 1e-40, 1.0, places=14)

@@ -57,6 +57,8 @@ class TestAdmissionToReceipt(unittest.TestCase):
         self.assertEqual(len(result["forecasts"]), 25)
         self.assertEqual(result["forecast_sha256"],
                          "ca0007a58d83efb6e62532e36bb86c451992ff16396a25a4645eb0fd5d24aacd")
+        # Independent expected value for this deterministic synthetic fixture.
+        approved_model = "07b5d945536864295f262969ec420cd6f74981e894155a10abe595cc52757e51"
         with tempfile.TemporaryDirectory() as directory:
             receipt = publish(directory, result)
             reloaded = reopen(directory, expected_receipt_sha256=receipt, **split)
@@ -64,6 +66,7 @@ class TestAdmissionToReceipt(unittest.TestCase):
                                  "forecast_receipt_sha256": receipt, "rows": records}).encode()
             aggregate = score(directory, targets=admitted.targets, expected_receipt_sha256=receipt,
                               expected_outcomes_sha256=sha256(packet).hexdigest(),
+                              expected_model_sha256=approved_model,
                               expected_labels_sha256=committed_labels_sha,
                               read_outcomes=lambda cap: packet[:cap], **split)
         self.assertEqual(reloaded["forecast_sha256"], result["forecast_sha256"])
@@ -72,6 +75,8 @@ class TestAdmissionToReceipt(unittest.TestCase):
             "source_sha256": "a" * 64, "manifest_sha256": "b" * 64,
         })
         self.assertEqual(aggregate["count"], 25)
+        self.assertEqual(aggregate["model_sha256"], approved_model)
+        self.assertEqual(legacy["model_sha256"], approved_model)
         self.assertAlmostEqual(aggregate["brier"], legacy["holdout"]["scores"]["brier"], places=14)
         self.assertAlmostEqual(aggregate["log_loss"], legacy["holdout"]["scores"]["log_loss"], places=14)
         self.assertFalse(aggregate["promotion"])

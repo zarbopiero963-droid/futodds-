@@ -44,11 +44,14 @@ def _clock(value):
 
 
 def score(directory, *, expected_receipt_sha256, expected_donor_sha256,
-          expected_target_sha256, expected_outcomes_sha256, expected_labels_sha256,
+          expected_target_sha256, expected_model_sha256, expected_outcomes_sha256,
+          expected_labels_sha256,
           targets, read_outcomes):
     """Call read_outcomes(limit) only after verifying and admitting the receipt.
 
     The caller must pass a lazy, bounded reader and all trusted pins separately.
+    The model digest must come from the approved fitted model, independently of
+    the forecast receipt. This binds model identity, not training authenticity.
     Target identities and kickoff must match the pinned score-free target list.
     Custodians can pin a canonical labels object before the forecast exists:
     {schema: LABELS_SCHEMA, market: MARKET, target_sha256, rows}. Sort the
@@ -60,11 +63,14 @@ def score(directory, *, expected_receipt_sha256, expected_donor_sha256,
     """
     outcome_pin = _pin(expected_outcomes_sha256)
     labels_pin = _pin(expected_labels_sha256)
+    model_pin = _pin(expected_model_sha256)
     if not callable(read_outcomes):
         raise ValueError("lazy outcome reader required")
     receipt = reopen(directory, expected_receipt_sha256=expected_receipt_sha256,
                      expected_donor_sha256=expected_donor_sha256,
                      expected_target_sha256=expected_target_sha256)
+    if not compare_digest(receipt["model_sha256"], model_pin):
+        raise ValueError("externally approved model digest mismatch")
     if not receipt["forecasts"] or receipt["excluded_insufficient_history"]:
         raise ValueError("complete nonempty forecast cohort required")
     forecasts = {key: (cutoff, Fraction(p)) for key, cutoff, p in receipt["forecasts"]}
@@ -139,6 +145,7 @@ def score(directory, *, expected_receipt_sha256, expected_donor_sha256,
         "count": count,
         "brier": math.fsum(brier_terms) / count,
         "log_loss": math.fsum(log_terms) / count,
+        "model_sha256": model_pin,
         "receipt_sha256": expected_receipt_sha256,
         "outcomes_sha256": outcome_pin,
         "labels_sha256": labels_pin,
