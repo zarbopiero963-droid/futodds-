@@ -1,6 +1,7 @@
+from dataclasses import replace
 import unittest
 
-from e08_gate_ledger import build, decode, exact_methods, junction, module_name, unique
+from e08_gate_ledger import HISTORICAL_PIN, build, decode, exact_methods, junction, module_name, unique
 
 
 class LedgerTest(unittest.TestCase):
@@ -41,6 +42,22 @@ class LedgerTest(unittest.TestCase):
     def test_unpinned_registry_not_interpreted(self):
         with self.assertRaisesRegex(ValueError,"registry or plan pin"):
             build(b'{"entries":[]}',b"",b"")
+
+
+class PinTests(unittest.TestCase):
+    def test_candidate_pin_rejects_bad_identity(self):
+        with self.assertRaisesRegex(ValueError, "Git identity"):
+            replace(HISTORICAL_PIN, candidate="main")
+
+    def test_artifact_pin_rejects_untrusted_bytes(self):
+        from e08_gate_ledger import git_blob
+        p=replace(HISTORICAL_PIN, registry_blob=git_blob(b"r"), plan_blob=git_blob(b"p"))
+        with self.assertRaisesRegex(ValueError, "artifact pin"):
+            build(b"r", b"p", b"different bundle", pin=p)
+
+    def test_bad_pin_artifact_identity(self):
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            replace(HISTORICAL_PIN, artifact_sha="0"*63)
 
 
 if __name__=="__main__":

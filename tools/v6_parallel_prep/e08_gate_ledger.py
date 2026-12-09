@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter, defaultdict
 import csv
+from dataclasses import dataclass
 import hashlib
 import io
 import json
@@ -10,13 +11,37 @@ import re
 from xml.etree import ElementTree as ET
 import zipfile
 
-CANDIDATE = "cd2fad5a54c91d8d042925c06c06b8cb0ca237fd"
-PR_HEAD = "8eeab19290ae39432a5962774087fe02152a9184"
-TREE = "54d494ac5d6cf0540e35191dac7f56c0b09ec0be"
-ARTIFACT_SHA = "c96d1ca606b60dc39dcffa9e27ed26cc1d2e3f5370b64bc91c87f88cc30fce56"
-REGISTRY_BLOB = "7872259488c76df20ad6941b16e8972551e7ea9b"
-PLAN_BLOB = "9ef8e7294ccb4c352ca528fac86326d11c872047"
-ORIGIN = "https://github.com/zarbopiero963-droid/futodds-/actions/runs/48114957846"
+@dataclass(frozen=True)
+class EvidencePin:
+    candidate: str
+    pr_head: str
+    artifact_sha: str
+    registry_blob: str
+    plan_blob: str
+    artifact_id: int
+    origin: str
+    tree: str | None = None
+
+    def __post_init__(self):
+        for value in (self.candidate, self.pr_head, self.registry_blob, self.plan_blob, *([self.tree] if self.tree is not None else [])):
+            if not isinstance(value, str) or not re.fullmatch(r"[a-f0-9]{40}", value):
+                raise ValueError("invalid pinned Git identity")
+        if not isinstance(self.artifact_sha, str) or not re.fullmatch(r"[a-f0-9]{64}", self.artifact_sha):
+            raise ValueError("invalid pinned artifact SHA-256")
+        if type(self.artifact_id) is not int or self.artifact_id <= 0 or not isinstance(self.origin, str):
+            raise ValueError("invalid pinned artifact provenance")
+
+
+HISTORICAL_PIN = EvidencePin(
+    candidate="cd2fad5a54c91d8d042925c06c06b8cb0ca237fd",
+    pr_head="8eeab19290ae39432a5962774087fe02152a9184",
+    tree="54d494ac5d6cf0540e35191dac7f56c0b09ec0be",
+    artifact_sha="c96d1ca606b60dc39dcffa9e27ed26cc1d2e3f5370b64bc91c87f88cc30fce56",
+    registry_blob="7872259488c76df20ad6941b16e8972551e7ea9b",
+    plan_blob="9ef8e7294ccb4c352ca528fac86326d11c872047",
+    origin="https://github.com/zarbopiero963-droid/futodds-/actions/runs/48114957846",
+    artifact_id=16192443401,
+)
 PORTABLE_GATES = ("FAST", "HARD", "REGRESSION")
 OPEN_GATES = ("PROPERTY", "MUTATION", "STRESS", "REAL_DATA", "INTEGRATION",
               "INDEPENDENT_GATE_REVIEW", "TOLERANCE_DOMAIN_AND_APPLICABILITY_REVIEW")
@@ -157,10 +182,10 @@ def historical_routes(raw, phases):
     return history,routing
 
 
-def build(registry_bytes, plan_bytes, artifact):
-    need(git_blob(registry_bytes)==REGISTRY_BLOB and git_blob(plan_bytes)==PLAN_BLOB,
+def build(registry_bytes, plan_bytes, artifact, *, pin=HISTORICAL_PIN):
+    need(git_blob(registry_bytes)==pin.registry_blob and git_blob(plan_bytes)==pin.plan_blob,
          "candidate registry or plan pin differs")
-    need(len(artifact)<=160_000 and sha(artifact)==ARTIFACT_SHA,"candidate artifact pin differs")
+    need(len(artifact)<=160_000 and sha(artifact)==pin.artifact_sha,"candidate artifact pin differs")
     phases=plan_slots(plan_bytes)
     registry=decode(registry_bytes)
     need(registry["schema"]=="futodds-v6-independent-formula-registry-v1","registry schema drift")
@@ -169,7 +194,7 @@ def build(registry_bytes, plan_bytes, artifact):
     with zipfile.ZipFile(io.BytesIO(artifact)) as archive:
         manifest=decode(archive.read("v6-science-report.json"))
         walk=decode(archive.read("V6_MATH_EVIDENCE_CROSSWALK.json"))
-        need(manifest["candidate_sha"]==walk["candidate_sha"]==CANDIDATE and
+        need(manifest["candidate_sha"]==walk["candidate_sha"]==pin.candidate and
              manifest["evidence_policy"]=="NO_CARRY_OVER_TO_A_DIFFERENT_SHA" and
              walk["certifications_added"]==0 and manifest["software_certified_this_run"]==0,
              "candidate report proof policy drift")
@@ -192,7 +217,7 @@ def build(registry_bytes, plan_bytes, artifact):
             expected=ref["case_counts"]
             corroborated=exact_methods(module,expected,indexes["reference"][1],strict=True)
             fingerprint=run["formula_dependency_fingerprint"]
-            need(SHA256.fullmatch(fingerprint) and run["id"]==sid and run["sha"]==CANDIDATE
+            need(SHA256.fullmatch(fingerprint) and run["id"]==sid and run["sha"]==pin.candidate
                  and run["status"]=="REFERENCE_VERIFIED"
                  and run["formula_version"]==ref["version"] and run["source"]==ref["source"]
                  and run["scope"]==ref["scope"] and run["expected_reference_cases"]==expected
@@ -240,15 +265,34 @@ def build(registry_bytes, plan_bytes, artifact):
                         "gates_closed":0}
     reference_nodes={(row["reference"]["module"],node["node"]) for row in output
                      for nodes in row["reference"]["observed"].values() for node in nodes}
-    return {"schema":"futodds-e08-gate-ledger-audit-v1","candidate_sha":CANDIDATE,
-            "pr_head":PR_HEAD,"candidate_tree_pinned":TREE,"artifact_sha256":ARTIFACT_SHA,
-            "origin":ORIGIN,"artifact_id":16192443401,"registry_git_blob":REGISTRY_BLOB,
-            "plan_git_blob":PLAN_BLOB,"scope":"PINNED_NAMED_EVIDENCE_ONLY",
+    return {"schema":"futodds-e08-gate-ledger-audit-v1","candidate_sha":pin.candidate,
+            "pr_head":pin.pr_head,"candidate_tree_pinned":pin.tree,"artifact_sha256":pin.artifact_sha,
+            "origin":pin.origin,"artifact_id":pin.artifact_id,"registry_git_blob":pin.registry_blob,
+            "plan_git_blob":pin.plan_blob,"scope":"PINNED_NAMED_EVIDENCE_ONLY",
             "per_id_closures":0,"public_artifact_contains_real_data_per_id_proof":False,
             "named_reference_ids":len(output),"unique_named_reference_nodes":len(reference_nodes),
             "reference_id_node_assignments":sum(sum(r["reference"]["case_counts"].values()) for r in output),
             "suite_observations_not_gate_closure":coverage,
             "historical_routing_not_certification":routing,"rows":output}
+
+
+def write_index(path, ledger):
+    """Export only observed/open statuses; the authoritative ledger keeps node IDs."""
+    headers=["id", "closure", "reference", "reference_nodes", "risk"]
+    for gate in PORTABLE_GATES:
+        headers.extend([gate, gate + "_nodes"])
+    headers.extend(OPEN_GATES)
+    with path.open("w", newline="", encoding="utf-8") as file:
+        writer=csv.DictWriter(file, fieldnames=headers, lineterminator="\n")
+        writer.writeheader()
+        for row in ledger["rows"]:
+            one={"id":row["id"], "closure":row["closure"], "reference":row["reference"]["status"],
+                 "reference_nodes":sum(row["reference"]["case_counts"].values()), "risk":row["risk"]}
+            for gate, result in row["gates"].items():
+                one[gate]=result["status"]
+                if gate in PORTABLE_GATES:
+                    one[gate+"_nodes"]=sum(map(len,result["observed"].values()))+len(result["supplemental"])
+            writer.writerow(one)
 
 
 def main():
@@ -257,8 +301,13 @@ def main():
     parser.add_argument("--plan",required=True,type=Path)
     parser.add_argument("--artifact",required=True,type=Path)
     parser.add_argument("--verify",type=Path)
+    parser.add_argument("--pin",type=Path,help="Reviewed immutable artifact and Git pins as JSON")
+    parser.add_argument("--index",type=Path,help="Generate a concise per-ID CSV from validated evidence")
     args=parser.parse_args()
-    ledger=build(args.registry.read_bytes(),args.plan.read_bytes(),args.artifact.read_bytes())
+    pin=EvidencePin(**decode(args.pin.read_bytes())) if args.pin else HISTORICAL_PIN
+    ledger=build(args.registry.read_bytes(),args.plan.read_bytes(),args.artifact.read_bytes(),pin=pin)
+    if args.index:
+        write_index(args.index, ledger)
     if args.verify:
         need(args.verify.stat().st_size<4_000_000,"ledger too large")
         need(decode(args.verify.read_bytes())==ledger,"ledger is not a reproducible snapshot")
