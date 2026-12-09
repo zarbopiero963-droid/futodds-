@@ -2,14 +2,25 @@
 from itertools import product
 import unittest
 
-from corner_card_receipts import CoverageReceipt as Cover, EventReceipt as Event, corner_card_asof
+from corner_card_receipts import CoverageReceipt, EventReceipt, ReceiptScope, corner_card_asof
+
+
+SCOPE = ReceiptScope("fixture-feed", "test-match")
+
+
+def Cover(*args, scope=SCOPE):
+    return CoverageReceipt(*args, scope)
+
+
+def Event(*args, scope=SCOPE):
+    return EventReceipt(*args, scope)
 
 
 class ReceiptContract(unittest.TestCase):
     def check(self, events=(), covers=(Cover("CORNER", (2, 60), 10),),
               *, observation=(2, 60), cutoff=10, kind="CORNER"):
         return corner_card_asof((2850, 60), kind, events, covers,
-                                observation=observation, as_of=cutoff)
+                                scope=SCOPE, observation=observation, as_of=cutoff)
 
     def test_bounded_first_side_matches_exhaustive_joint_clocks(self):
         for intervals in product(((0, 1), (0, 2), (1, 3), (2, 3)), repeat=3):
@@ -61,6 +72,34 @@ class ReceiptContract(unittest.TestCase):
         self.assertEqual(self.check([count, repeat, revision])["counts"], {"HOME": 1, "AWAY": 0})
         self.assertEqual(self.check([count, repeat, revision], cutoff=20)["status"],
                          "NOT_TESTED_CONFLICTING_EVENT_KEYS")
+
+    def test_mixed_match_or_feed_cannot_supply_coverage_counts_or_revisions(self):
+        for kind in ("CORNER", "CARD"):
+            for foreign in (ReceiptScope(SCOPE.source_key, "other-match"),
+                            ReceiptScope("other-feed", SCOPE.match_key)):
+                with self.subTest(kind=kind, foreign=foreign):
+                    valid_event = Event("same-key", kind, "AWAY", 1, 2, 3, 5)
+                    foreign_event = Event("same-key", kind, "HOME", 1, 0, 1, 4,
+                                          scope=foreign)
+                    foreign_cover = Cover(kind, (2, 60), 10, scope=foreign)
+                    cover = Cover(kind, (2, 60), 10)
+                    self.assertEqual(self.check([valid_event], [foreign_cover], kind=kind)["status"],
+                                     "NOT_TESTED_INCOMPLETE_ASOF_COVERAGE")
+                    self.assertEqual(self.check([foreign_event], [cover], kind=kind)["counts"],
+                                     {"HOME": 0, "AWAY": 0})
+                    self.assertEqual(self.check([foreign_event, valid_event], [cover], kind=kind),
+                                     self.check([valid_event], [cover], kind=kind))
+
+    def test_visible_receipt_scope_is_required_but_future_payload_is_not_read(self):
+        for bad in (None, ReceiptScope("", "match"), ReceiptScope("feed", " ")):
+            with self.subTest(bad=bad):
+                self.assertEqual(self.check([Event("key", "CORNER", "HOME", 1, 1, 2, 11,
+                                                   scope=bad)])["counts"],
+                                 {"HOME": 0, "AWAY": 0})
+                with self.assertRaisesRegex(ValueError, "feed and match"):
+                    self.check([Event("key", "CORNER", "HOME", 1, 1, 2, 10, scope=bad)])
+                with self.assertRaisesRegex(ValueError, "feed and match"):
+                    self.check(covers=[Cover("CORNER", (2, 60), 10, scope=bad)])
 
     def test_no_exposure_is_distinct_from_observed_absence(self):
         self.assertEqual(self.check(observation=(1, 0))["status"], "NOT_TESTED_NO_EXPOSURE")

@@ -12,6 +12,14 @@ _MAX_DURATION = 90 * 60
 
 
 @dataclass(frozen=True)
+class ReceiptScope:
+    """Caller-attested feed namespace and opaque fixture identity."""
+
+    source_key: str
+    match_key: str
+
+
+@dataclass(frozen=True)
 class EventReceipt:
     event_key: str
     kind: str
@@ -20,6 +28,7 @@ class EventReceipt:
     earliest: int
     latest_exclusive: int
     available_at: int
+    scope: ReceiptScope
 
 
 @dataclass(frozen=True)
@@ -27,6 +36,7 @@ class CoverageReceipt:
     kind: str
     through: tuple[int, int]
     available_at: int
+    scope: ReceiptScope
 
 
 def _integer(name, value, low, high=None):
@@ -35,12 +45,20 @@ def _integer(name, value, low, high=None):
     return value
 
 
-def corner_card_asof(durations, kind, events, coverage, *, observation, as_of):
+def _scope(value):
+    if (type(value) is not ReceiptScope
+            or any(type(key) is not str or not 1 <= len(key) <= 128 or not key.strip()
+                   for key in (value.source_key, value.match_key))):
+        raise ValueError("receipt requires feed and match identity")
+    return value
+
+
+def corner_card_asof(durations, kind, events, coverage, *, scope, observation, as_of):
     """Classify one family, separately from first-goal labels.
 
     Event receipt clock inclusively admits available_at <= as_of. Occurrence
     clock is strict relative to observation. Coverage must be attested by a
-    visible, same-family receipt and is assumed to start at (1, 0). A coverage
+    visible, same-scope and same-family receipt and is assumed to start at (1, 0). A coverage
     receipt asserts continuity, not event absence by itself. HOME/AWAY are
     labels from the fixture, not inferred. CARD is an occurrence, not booking
     points; mapping event types to market-settlement rules is out of scope.
@@ -52,6 +70,7 @@ def corner_card_asof(durations, kind, events, coverage, *, observation, as_of):
     if kind not in ("CORNER", "CARD"):
         raise ValueError("only CORNER/CARD supported")
     _integer("as_of", as_of, 0)
+    target_scope = _scope(scope)
 
     def time(coord):
         if type(coord) is not tuple or len(coord) != 2:
@@ -75,6 +94,8 @@ def corner_card_asof(durations, kind, events, coverage, *, observation, as_of):
             raise ValueError("malformed coverage receipt")
         if _integer("coverage availability", receipt.available_at, 0) > as_of:
             continue
+        if _scope(receipt.scope) != target_scope:
+            continue
         if receipt.kind not in ("CORNER", "CARD"):
             raise ValueError("unknown coverage family")
         if receipt.kind == kind:
@@ -90,6 +111,8 @@ def corner_card_asof(durations, kind, events, coverage, *, observation, as_of):
         if type(receipt) is not EventReceipt:
             raise ValueError("malformed event receipt")
         if _integer("event availability", receipt.available_at, 0) > as_of:
+            continue
+        if _scope(receipt.scope) != target_scope:
             continue
         if receipt.kind not in ("CORNER", "CARD"):
             raise ValueError("unknown event family")

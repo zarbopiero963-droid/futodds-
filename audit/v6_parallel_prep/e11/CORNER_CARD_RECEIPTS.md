@@ -11,10 +11,13 @@ feed. It does not connect to LIVE, trade, or expose a production service.
 - Receipt timestamps are a separate causal clock (caller-attested integer
   epoch seconds). Only receipts available at or before the replay cutoff may
   affect valid inputs. Never infer occurrence ordering from receipt order.
-- A visible same-family coverage receipt is mandatory before returning counts
+- A visible same-family, same-scope coverage receipt is mandatory before returning counts
   or asserting zero events. It attests continuous coverage from start of the
   modeled horizon. This claim must later be verified against a real feed;
-  missing coverage is not equivalent to zero events. Authenticated provider
+  missing coverage is not equivalent to zero events. Query, events and coverage
+  use an explicit `(source_key, match_key)` scope. Visible receipts from other
+  fixtures or feeds cannot supply coverage, join counts or conflict on a key.
+  Scope checks do not authenticate the supplied labels. Authenticated provider
   completeness, corrections and source availability are not implemented.
 - An uncertain event straddling cutoff prevents a certified count from this
   prototype. Overlapping occurrence windows can make the first side ambiguous
