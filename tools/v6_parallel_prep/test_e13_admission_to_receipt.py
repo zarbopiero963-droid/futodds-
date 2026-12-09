@@ -6,6 +6,8 @@ import tempfile
 import unittest
 
 from e13_forecast_receipt import publish, reopen
+from e13_forecast_scoring import MARKET, SCHEMA, score
+from e13_history_model import train
 from e13_observed_adapter import admit
 from e13_sealed_forecast import forecast_only
 from e13_training_receipt import utc
@@ -47,5 +49,24 @@ class TestAdmissionToReceipt(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             receipt = publish(directory, result)
             reloaded = reopen(directory, expected_receipt_sha256=receipt, **split)
+            # Separately generated synthetic outcomes; absent from capture bytes.
+            records = []
+            for match in fixture():
+                if match.stage == "holdout":
+                    records.append({"match": match.key, "kickoff": match.kickoff, "cutoff": match.cutoff,
+                                    "observed_at": match.available, "status": "FINAL_REGULATION",
+                                    "home_goals": match.hg, "away_goals": match.ag})
+            packet = json.dumps({"schema": SCHEMA, "market": MARKET, "target_sha256": admitted.target_sha256,
+                                 "forecast_receipt_sha256": receipt, "rows": records}).encode()
+            aggregate = score(directory, targets=admitted.targets, expected_receipt_sha256=receipt,
+                              expected_outcomes_sha256=sha256(packet).hexdigest(),
+                              read_outcomes=lambda cap: packet[:cap], **split)
         self.assertEqual(reloaded["forecast_sha256"], result["forecast_sha256"])
         self.assertFalse(reloaded["promotion"])
+        legacy = train(fixture(), league="synthetic", lineage={
+            "source_sha256": "a" * 64, "manifest_sha256": "b" * 64,
+        })
+        self.assertEqual(aggregate["count"], 25)
+        self.assertAlmostEqual(aggregate["brier"], legacy["holdout"]["scores"]["brier"], places=14)
+        self.assertAlmostEqual(aggregate["log_loss"], legacy["holdout"]["scores"]["log_loss"], places=14)
+        self.assertFalse(aggregate["promotion"])
