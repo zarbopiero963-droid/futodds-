@@ -42,3 +42,31 @@ PASS is arithmetic only: captures are not attested regulation outcomes, and
 rates are descriptive, not PRE-MATCH predictions. Missing cohorts are
 `INPUT_MISSING`; disagreement is `DISCREPANCY`; no ID is declared certified.
 A report gives counts and measured kernel RSS/time, not raw match values.
+
+## Separate CSV-derived PRE-MATCH mode
+
+Run separately with `--pl10-manifest <trusted-sha> <PL-10-rebuild-manifest>`
+and `--pl10-month YYYY-MM`, without any LIVE manifest/inventory/checkpoint.
+Requires an authorized PL-9 feature-store rebuild manifest and rereads the
+hash-pinned `matches_prepared.parquet`. This is a **CSV-derived PL-10 input**,
+not the original CSV bytes or an independent validation of its lineage.
+It admits only certain singleton regular FT records in the chosen source-file
+month with scores and country/competition/season present. It excludes any
+internal match identity repeated in that month. Internal identifiers are used
+only for this exclusion: not for LIVE joins or canonical team identification.
+
+The ledger key and report bind `PREMATCH_CSV_DERIVED_PL10` and the selected
+month separately from `LIVE_NORMALIZED_PARQUET`. Outcomes are descriptive
+model inputs only. There is no data merge, no claim of authenticated result
+publication/cutoff, no model qualification, and no certified gate.
+
+
+For a selected LIVE manifest, an independently qualified `snapshot_stats`
+member can be attached with
+`--xg-member LIVE_MANIFEST_SHA256 MEMBER_SHA256 FILE`. Supply that tuple
+only from a trusted same-archive inventory, never by inferring an association
+from filenames. ID 9 uses a separate checkpoint; adding xG does not rerun
+the four score formulas on unchanged inputs. A missing xG attachment is local
+to ID 9; a mismatched member is not verified. The xG pairs are positional,
+descriptive input, not attested PRE-MATCH availability or side identities.
+No xGA is substituted for ID 10.
