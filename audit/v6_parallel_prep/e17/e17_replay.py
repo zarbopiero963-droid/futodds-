@@ -201,8 +201,11 @@ def _response(rid, *, result=None, error=None):
 class ReplaySession:
     """A deliberately small stdio MCP subset, not a generic MCP gateway."""
 
-    def __init__(self, snapshot):
+    def __init__(self, snapshot, *, tool_description=_tool_description,
+                 server_name="futodds-e17-synthetic-replay"):
         self._snapshot = snapshot
+        self._tool = tool_description()
+        self._server_name = server_name
         self._state = "NEW"
 
     def dispatch(self, obj):
@@ -232,7 +235,7 @@ class ReplaySession:
             self._state = "INITIALIZING"
             return _response(rid, result={"protocolVersion": PROTOCOL,
                                           "capabilities": {"tools": {"listChanged": False}},
-                                          "serverInfo": {"name": "futodds-e17-synthetic-replay", "version": "0.1.0"}})
+                                          "serverInfo": {"name": self._server_name, "version": "0.1.0"}})
         if method not in ("tools/list", "tools/call"):
             return _response(rid, error=(-32601, "Method not found"))
         if self._state != "READY":
@@ -240,8 +243,8 @@ class ReplaySession:
         if method == "tools/list":
             if params != {}:
                 return _response(rid, error=(-32602, "Invalid list parameters"))
-            return _response(rid, result={"tools": [_tool_description()]})
-        if not _exact(params, {"name", "arguments"}) or params["name"] != TOOL:
+            return _response(rid, result={"tools": [self._tool]})
+        if not _exact(params, {"name", "arguments"}) or params["name"] != self._tool["name"]:
             return _response(rid, error=(-32602, "Unknown tool or invalid call parameters"))
         try:
             result = self._snapshot.lookup(params["arguments"])
@@ -251,9 +254,9 @@ class ReplaySession:
                                       "structuredContent": result, "isError": False})
 
 
-def serve(reader, writer, snapshot):
+def serve(reader, writer, snapshot, **session_options):
     """Serve bounded newline frames from an already opened stdio stream."""
-    session = ReplaySession(snapshot)
+    session = ReplaySession(snapshot, **session_options)
     for _ in range(MAX_FRAMES):
         line = reader.readline(MAX_FRAME_BYTES + 1)
         if not line:
