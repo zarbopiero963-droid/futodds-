@@ -379,7 +379,11 @@ class Handler(BaseHTTPRequestHandler):
                 if mode in {None,"form","h2h"}:
                     item=data.detail(bits[2],mode)
                     return self.json(200,item) if item else self.json(404,{"error":"not found"})
-            if self.server.static_root and url.path in STATIC and not url.query:
+            static_query_ok=not url.query
+            if url.path=="/replay.html" and url.query:
+                choices=query_params(url.query,{"match","mode","data","partita"})
+                static_query_ok=(choices.get("match")=="historical-qa" and choices.get("mode") in (None,"blind","full"))
+            if self.server.static_root and url.path in STATIC and static_query_ok:
                 name,mime=STATIC[url.path]
                 p=self.server.static_root / name
                 if p.is_file() and not p.is_symlink() and p.stat().st_size<=2*1024*1024:

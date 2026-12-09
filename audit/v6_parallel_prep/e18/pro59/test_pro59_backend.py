@@ -111,13 +111,14 @@ class ArchiveTests(unittest.TestCase):
             sock.bind(("127.0.0.1",0))
             port=sock.getsockname()[1]
         child=subprocess.Popen([sys.executable,"-B",str(Path(__file__).with_name("pro59_backend.py")),
-             "--pl10",str(self.source),"--sha256",self.sha,"--port",str(port)],
+             "--pl10",str(self.source),"--sha256",self.sha,"--port",str(port),"--static-root",str(Path(__file__).with_name("web"))],
             text=True,stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         try:
             self.assertIn("ready",child.stdout.readline())
             opener=build_opener(ProxyHandler({}))
             base=f"http://127.0.0.1:{port}"
             self.assertEqual(json.load(opener.open(base+"/api/meta",timeout=3))["total_rows"],5)
+            self.assertIn(b"MATCHPILOT PRO",opener.open(base+"/replay.html?match=historical-qa",timeout=3).read())
             self.assertEqual(json.load(opener.open(base+"/api/matches/2/h2h",timeout=3))["rows"],[])
             result=json.load(opener.open(base+"/api/matches?date_from=2025-11-01&date_to=2025-11-02"
                                          "&season=2025&limit=2",timeout=3))
@@ -128,6 +129,8 @@ class ArchiveTests(unittest.TestCase):
                                      ("/api/matches?date=x",{},400),
                                      ("/api/matches?date=a&date=b",{},400),
                                      ("/api/matches/9999",{},404),
+                                     ("/replay.html?match=outside",{},404),
+                                     ("/replay.html?match=historical-qa&elsewhere=x",{},400),
                                      ("/../private.sqlite",{},404)):
                 with self.assertRaises(HTTPError) as got:
                     opener.open(Request(base+url,headers=headers),timeout=3)
