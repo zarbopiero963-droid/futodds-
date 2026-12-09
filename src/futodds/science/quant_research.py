@@ -153,7 +153,28 @@ def max_entropy_count_distribution(mean: float, support_max: int) -> dict[str, A
         w = weights(theta)
         return float((k * w).sum() / w.sum())
 
-    theta = optimize.brentq(lambda t: mean_of(t) - low_mean, 0.0, 800.0, xtol=1e-14)
+    midpoint = N / 2
+    distance = abs(m - midpoint)
+    if 0.0 < distance <= midpoint / 128:
+        # E_uniform[k - midpoint] = 0. Subtract the uniform contribution
+        # term by term, rather than subtracting two rounded means.
+        centered = k - midpoint
+        variance = N * (N + 2) / 12
+        scale = distance / variance
+
+        def relative_residual(ratio):
+            z = -(ratio * scale) * centered
+            denominator = float(np.exp(z).sum())
+            shifted = -float((centered * np.expm1(z)).sum())
+            return (shifted / denominator) / distance - 1.0
+
+        # On [0, 2*scale], |theta * centered| < 3/64, so each normalized
+        # weight is >= exp(-3/32) times its uniform value. The tilted
+        # variance (derivative of the mean shift) thus exceeds half the
+        # uniform variance, bracketing the root before ratio=2.
+        theta = scale * optimize.brentq(relative_residual, 0.0, 2.0, xtol=1e-14)
+    else:
+        theta = optimize.brentq(lambda t: mean_of(t) - low_mean, 0.0, 800.0, xtol=1e-14)
     w = weights(theta)
     p = w / w.sum()
     return {"theta": float(-theta if reflect else theta), "pmf": p[::-1].copy() if reflect else p,
