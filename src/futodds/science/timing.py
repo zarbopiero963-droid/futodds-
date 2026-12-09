@@ -113,8 +113,8 @@ def ht_score_matrix(
 ) -> ScoreMatrix:
     """Independent Poisson HT score matrix (slot 29)."""
     rates = period_lambdas(lambda_home, lambda_away, ht_share=ht_share)
-    mat, tail = independent_poisson_score_matrix(
-        rates["lambda_ht_home"], rates["lambda_ht_away"], max_goals, renormalize=True
+    mat, tail = _conditional_period_score_matrix(
+        rates["lambda_ht_home"], rates["lambda_ht_away"], max_goals
     )
     return ScoreMatrix(mat, tail_mass=tail, model="independent_poisson_ht")
 
@@ -128,8 +128,8 @@ def second_half_score_matrix(
 ) -> ScoreMatrix:
     """Independent Poisson second-half score matrix (slots 27, 30)."""
     rates = period_lambdas(lambda_home, lambda_away, ht_share=ht_share)
-    mat, tail = independent_poisson_score_matrix(
-        rates["lambda_2h_home"], rates["lambda_2h_away"], max_goals, renormalize=True
+    mat, tail = _conditional_period_score_matrix(
+        rates["lambda_2h_home"], rates["lambda_2h_away"], max_goals
     )
     return ScoreMatrix(mat, tail_mass=tail, model="independent_poisson_2h")
 
@@ -208,6 +208,21 @@ def _bounded_poisson_pmf(rate: float, cap: int) -> NDArray[np.floating]:
     return weights / weights.sum()
 
 
+def _conditional_period_score_matrix(
+    home_rate: float, away_rate: float, cap: int,
+) -> tuple[NDArray[np.floating], float]:
+    mat, tail = independent_poisson_score_matrix(home_rate, away_rate, cap, renormalize=False)
+    covered = float(mat.sum())
+    if covered < float_info.min:
+        # A tiny raw mass does not make the finite conditional grid undefined.
+        # The tail describes the unconditioned counts, so do not recompute it
+        # from the normalized grid.
+        mat = np.outer(_bounded_poisson_pmf(home_rate, cap), _bounded_poisson_pmf(away_rate, cap))
+    else:
+        mat = mat / covered
+    return mat, tail
+
+
 def ht_to_ft_transition(
     ht_home: int,
     ht_away: int,
@@ -227,14 +242,7 @@ def ht_to_ft_transition(
         raise ScienceBatch2Error("HT goals and max_added must be nonnegative integers")
     rates = period_lambdas(lambda_home, lambda_away, ht_share=ht_share)
     h, a = rates["lambda_2h_home"], rates["lambda_2h_away"]
-    mat, tail = independent_poisson_score_matrix(h, a, max_added, renormalize=False)
-    covered = float(mat.sum())
-    if covered < float_info.min:
-        # The unrestricted tail stays as measured by the raw kernel. Tiny
-        # retained mass does not make the finite conditional grid undefined.
-        mat = np.outer(_bounded_poisson_pmf(h, max_added), _bounded_poisson_pmf(a, max_added))
-    else:
-        mat = mat / covered
+    mat, tail = _conditional_period_score_matrix(h, a, max_added)
     # Build a FT grid large enough and shift the 2H mass.
     size = max(ht_home, ht_away) + max_added + 1
     ft = np.zeros((size, size), dtype=float)

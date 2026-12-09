@@ -260,3 +260,50 @@ def test_slot_33_retains_bounded_law_when_raw_grid_underflows(home, away, cap):
     # from 1 by much less than half an ulp; the zero-rate case has no tail.
     assert result.tail_mass == (1.0 if home or away else 0.0)
     assert result.renormalized and result.model == "ht_to_ft_transition"
+
+
+@pytest.mark.hard
+@pytest.mark.parametrize("home,away,cap", [
+    (2000.0, 0.0, 2),  # retained raw mass rounds to zero
+    (1450.0, 0.0, 1),  # positive but subnormal retained mass
+    (1200.0, 600.0, 2),  # individual raw laws are usable, joint raw grid is not
+    (2.0, 1.0, 2),
+    (0.0, 0.0, 0),
+])
+def test_slot_29_ht_conditional_lattice_exact_weights(home, away, cap):
+    _check_conditional_half(ht_score_matrix, "independent_poisson_ht", home, away, cap)
+
+
+@pytest.mark.hard
+@pytest.mark.parametrize("home,away,cap", [
+    (0.0, 2000.0, 2),
+    (0.0, 1450.0, 1),
+    (600.0, 1200.0, 2),
+    (1.0, 2.0, 2),
+    (0.0, 0.0, 0),
+])
+def test_slot_30_second_half_conditional_lattice_exact_weights(home, away, cap):
+    _check_conditional_half(second_half_score_matrix, "independent_poisson_2h", home, away, cap)
+
+
+def _check_conditional_half(model, model_name, home, away, cap):
+    # The common exponential cancels in conditioning. Compute every
+    # coefficient directly from rational powers and factorials.
+    h, a = Fraction(home) / 2, Fraction(away) / 2
+    exact = [[h**i * a**j / (factorial(i) * factorial(j))
+              for j in range(cap + 1)] for i in range(cap + 1)]
+    normalizer = sum(map(sum, exact))
+    expected = [[float(v / normalizer) for v in row] for row in exact]
+    result = model(home, away, ht_share=0.5, max_goals=cap)
+    np.testing.assert_allclose(result.matrix, expected, rtol=3e-15, atol=0)
+    if max(h, a) >= 300:
+        # In these fixtures the excluded mass rounds to 1 (the retained
+        # mass is below half an ulp); this tail is not the conditional grid.
+        assert result.tail_mass == 1.0
+    else:
+        with localcontext() as ctx:
+            ctx.prec = 70
+            exponent = D(-home) / 2 - D(away) / 2
+            retained = exponent.exp() * D(normalizer.numerator) / D(normalizer.denominator)
+            assert result.tail_mass == pytest.approx(float(1 - retained), rel=3e-15, abs=0)
+    assert result.renormalized and result.model == model_name
