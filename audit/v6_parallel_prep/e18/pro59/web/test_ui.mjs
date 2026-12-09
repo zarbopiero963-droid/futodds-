@@ -59,3 +59,28 @@ test("sports monograms are deterministic and the date strip crosses month bounda
   assert.deepEqual(displayedDayStrip("2026-01-01"),[
     "2025-12-29","2025-12-30","2025-12-31","2026-01-01","2026-01-02","2026-01-03","2026-01-04"]);
 });
+
+test("geographic flag lookup is exact, with neutral fallback for non-ISO competitions",async()=>{
+  const {archiveRegionFlag}=await import("./ui.mjs");
+  assert.equal(archiveRegionFlag("Italy"),"🇮🇹");
+  assert.equal(archiveRegionFlag("Guatemala"),"🇬🇹");
+  assert.equal(archiveRegionFlag("Curaçao"),"🇨🇼");
+  assert.equal(archiveRegionFlag("World"),null);
+  assert.equal(archiveRegionFlag("Northern Ireland"),null);
+  assert.equal(archiveRegionFlag("FR-club"),null);
+  assert.equal(archiveRegionFlag("__proto__"),null);
+});
+test("fixture odds must have the archived scope and retain strict decimal validity",async()=>{
+  const {scopedArchivedOdds,ARCHIVED_1X2_SCOPE}=await import("./ui.mjs");
+  const row={archived_odds_1x2:{home:2.1,draw:1,away:Infinity}};
+  assert.deepEqual(scopedArchivedOdds(row),[null,null,null]);
+  assert.deepEqual(scopedArchivedOdds({...row,archived_odds_scope:ARCHIVED_1X2_SCOPE}),[2.1,null,null]);
+});
+test("observed chart never substitutes a result for a missing or unqualified record",async()=>{
+  const {archivedGoalBars}=await import("./ui.mjs");
+  const row={archived_status:"FT",archived_score:[0,0],archived_score_scope:"PL10_ARCHIVED_FT_UNAUTHENTICATED"};
+  assert.deepEqual(archivedGoalBars(row),{values:[0,0],max:1});
+  assert.deepEqual(archivedGoalBars({...row,archived_score:[3,0]}),{values:[3,0],max:3});
+  assert.equal(archivedGoalBars({...row,archived_status:"NS"}),null);
+  assert.equal(archivedGoalBars({...row,archived_score_scope:"UNQUALIFIED"}),null);
+});

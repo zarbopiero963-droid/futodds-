@@ -105,3 +105,27 @@ export function displayedDayStrip(day){
   if(!validDay(day))throw new TypeError("Invalid calendar");
   return Array.from({length:7},(_,i)=>shift(day,i-3));
 }
+
+// Exact geographic lookup using bundled ISO 3166 alpha-2 data and explicitly reviewed aliases.
+// Transnational competition labels and non-ISO sporting labels remain neutral.
+const ARCHIVE_REGION_CODES=Object.freeze({"albania":"AL","algeria":"DZ","andorra":"AD","angola":"AO","antigua and barbuda":"AG","argentina":"AR","armenia":"AM","aruba":"AW","australia":"AU","austria":"AT","azerbaijan":"AZ","bahrain":"BH","bangladesh":"BD","barbados":"BB","belarus":"BY","belgium":"BE","belize":"BZ","benin":"BJ","bermuda":"BM","bhutan":"BT","bolivia":"BO","bosnia and herzegovina":"BA","botswana":"BW","brasile":"BR","brazil":"BR","british virgin islands":"VG","brunei":"BN","bulgaria":"BG","burkina faso":"BF","burundi":"BI","cambodia":"KH","cameroon":"CM","canada":"CA","cayman islands":"KY","cechia":"CZ","chile":"CL","china":"CN","colombia":"CO","cook islands":"CK","costa rica":"CR","cote d’ivoire":"CI","croatia":"HR","cuba":"CU","curacao":"CW","cyprus":"CY","czech republic":"CZ","denmark":"DK","djibouti":"DJ","dominican republic":"DO","ecuador":"EC","egypt":"EG","el salvador":"SV","estonia":"EE","ethiopia":"ET","faroe islands":"FO","fiji":"FJ","finland":"FI","france":"FR","francia":"FR","french guiana":"GF","gabon":"GA","gambia":"GM","georgia":"GE","germania":"DE","germany":"DE","ghana":"GH","gibraltar":"GI","grecia":"GR","greece":"GR","grenada":"GD","guadeloupe":"GP","guatemala":"GT","honduras":"HN","hong kong":"HK","hungary":"HU","iceland":"IS","india":"IN","indonesia":"ID","iran":"IR","iraq":"IQ","israel":"IL","italia":"IT","italy":"IT","ivory coast":"CI","jamaica":"JM","japan":"JP","jordan":"JO","kazakhstan":"KZ","kenya":"KE","kuwait":"KW","kyrgyzstan":"KG","laos":"LA","latvia":"LV","lebanon":"LB","lesotho":"LS","liberia":"LR","libya":"LY","lithuania":"LT","luxembourg":"LU","macau":"MO","macedonia":"MK","madagascar":"MG","malawi":"MW","malaysia":"MY","maldives":"MV","mali":"ML","malta":"MT","martinique":"MQ","mauritania":"MR","mauritius":"MU","mexico":"MX","micronesia":"FM","moldova":"MD","mongolia":"MN","montenegro":"ME","morocco":"MA","mozambique":"MZ","myanmar":"MM","nepal":"NP","netherlands":"NL","new zealand":"NZ","nicaragua":"NI","nigeria":"NG","north macedonia":"MK","norway":"NO","oman":"OM","paesi bassi":"NL","palestine":"PS","panama":"PA","paraguay":"PY","peru":"PE","philippines":"PH","poland":"PL","portogallo":"PT","portugal":"PT","puerto rico":"PR","qatar":"QA","repubblica ceca":"CZ","republic of ireland":"IE","republic of the congo":"CG","reunion":"RE","romania":"RO","russia":"RU","rwanda":"RW","saint kitts and nevis":"KN","san marino":"SM","saudi arabia":"SA","senegal":"SN","serbia":"RS","sierra leone":"SL","singapore":"SG","slovakia":"SK","slovenia":"SI","solomon islands":"SB","somalia":"SO","south africa":"ZA","south korea":"KR","spagna":"ES","spain":"ES","suriname":"SR","svizzera":"CH","swaziland":"SZ","sweden":"SE","switzerland":"CH","syria":"SY","taiwan":"TW","tajikistan":"TJ","tanzania":"TZ","thailand":"TH","togo":"TG","trinidad and tobago":"TT","tunisia":"TN","turkey":"TR","turkiye":"TR","turkmenistan":"TM","turks and caicos islands":"TC","uganda":"UG","ukraine":"UA","united arab emirates":"AE","united kingdom":"GB","united states":"US","uruguay":"UY","uzbekistan":"UZ","venezuela":"VE","vietnam":"VN","zambia":"ZM","zimbabwe":"ZW"});
+export function archiveRegionFlag(label){
+  if(typeof label!=="string")return null;
+  const key=label.normalize("NFKD").replace(/\p{M}/gu,"").trim().toLowerCase();
+  if(!Object.hasOwn(ARCHIVE_REGION_CODES,key))return null;
+  const code=ARCHIVE_REGION_CODES[key];
+  return Array.from(code,c=>String.fromCodePoint(0x1F1E6+c.charCodeAt(0)-65)).join("");
+}
+export const ARCHIVED_1X2_SCOPE="PL10_ARCHIVED_1X2_NO_CURRENT_PRICE_NO_PIT";
+export function scopedArchivedOdds(row){
+  return row?.archived_odds_scope===ARCHIVED_1X2_SCOPE?archivedOdds(row):[null,null,null];
+}
+export function archivedGoalBars(row){
+  if(row?.archived_score_scope!=="PL10_ARCHIVED_FT_UNAUTHENTICATED"&&
+      row?.outcome?.state!=="ARCHIVED_FT_UNAUTHENTICATED")return null;
+  const shown=archivedScore(row);
+  if(!shown)return null;
+  const values=shown.split(" – ").map(Number);
+  if(values.length!==2||!values.every(x=>Number.isSafeInteger(x)&&x>=0))return null;
+  return {values,max:Math.max(1,...values)};
+}

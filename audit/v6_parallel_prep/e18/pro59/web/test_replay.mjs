@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {getRoute,frameQuery,visibleFrame,SPEEDS,stepDelay} from "./replay.mjs";
+import {getRoute,frameQuery,visibleFrame,SPEEDS,stepDelay,virtualPaperScenario,formatPaperAmount,normalizePaperPreferences} from "./replay.mjs";
 
 const route=getRoute("?match=synthetic-case");
 const token="synthetic-session-only";
@@ -43,4 +43,36 @@ test("speed uses completed relative delta, otherwise discrete fallback",()=>{
   assert.equal(stepDelay(10,61000,1000),6000);
   assert.equal(stepDelay(2,null,null),600);
   assert.throws(()=>stepDelay(3,2000,0),TypeError);
+});
+
+
+test("virtual BACK and LAY use exact manual odds, liability and commission on positive scenarios only",()=>{
+  const base={market:"TOTAL_25",outcome:"OVER_25",odds:"2,40",stake:"10,00",commission:"5",side:"BACK"};
+  const back=virtualPaperScenario(base);
+  assert.equal(formatPaperAmount(back.netIfOccurs),"+13,30");
+  assert.equal(formatPaperAmount(back.netIfNotOccurs),"−10,00");
+  assert.equal(formatPaperAmount(back.netIfVoid),"0,00");
+  assert.equal(formatPaperAmount(back.exposure),"+10,00");
+  const lay=virtualPaperScenario({...base,side:"LAY"});
+  assert.equal(formatPaperAmount(lay.exposure),"+14,00");
+  assert.equal(formatPaperAmount(lay.netIfOccurs),"−14,00");
+  assert.equal(formatPaperAmount(lay.netIfNotOccurs),"+9,50");
+  assert.equal(formatPaperAmount(lay.netIfVoid),"0,00");
+});
+test("manual virtual amount validations are strict; currencies, precision and markets are not inferred",()=>{
+  const base={market:"BTTS",outcome:"NO",odds:"1.50",stake:"0.01",commission:"0",side:"BACK"};
+  assert.equal(formatPaperAmount(virtualPaperScenario(base).netIfOccurs),"+0,01");
+  assert.equal(formatPaperAmount(-50000000n),"−0,01");
+  for(const entry of [{odds:""},{odds:2.1},{odds:"1"},{odds:"2e3"},{odds:"2.00001"},
+    {stake:"0"},{stake:"0.001"},{stake:"€10"},{commission:"100.01"},{commission:"-1"},
+    {market:"__proto__"},{outcome:"OVER_25"},{side:"BUY"}]){
+    assert.throws(()=>virtualPaperScenario({...base,...entry}));
+  }
+});
+test("local virtual preferences never persist stakes, odds, fixture, outcome results or account data",()=>{
+  const v=normalizePaperPreferences({market:"BTTS",outcome:"NO",side:"LAY",commission:"3,8",
+    odds:"3.00",stake:"999",fixture:"sensitive",session:"sensitive",result:"future",balance:"unauthorized"});
+  assert.deepEqual(v,{market:"BTTS",outcome:"NO",side:"LAY",commission:"3,8"});
+  assert.deepEqual(normalizePaperPreferences({market:"prototype",outcome:"bad",commission:"invalid"}),
+    {market:"MATCH_ODDS",outcome:"HOME",side:"BACK",commission:"0"});
 });

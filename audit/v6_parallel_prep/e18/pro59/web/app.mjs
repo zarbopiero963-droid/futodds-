@@ -1,4 +1,4 @@
-import {todayRome,validDay,shift,shiftMonth,prettyDay,route,makeHref,isId,clock,csvRows,archivedScore,archivedOdds,archivedStatus,dateWindow,archiveParams,teamMark,displayedDayStrip} from "./ui.mjs";
+import {todayRome,validDay,shift,shiftMonth,prettyDay,route,makeHref,isId,clock,csvRows,archivedScore,archivedOdds,archivedStatus,dateWindow,archiveParams,teamMark,displayedDayStrip,archiveRegionFlag,scopedArchivedOdds,archivedGoalBars} from "./ui.mjs";
 const $=id=>document.getElementById(id);
 const compactScreen=matchMedia("(max-width:560px)");
 const searchTools=$("search-tools");
@@ -198,13 +198,15 @@ function paintDayStrip(){
   });
 }
 function paintBottom(){
-  const active=state.favoritesOnly?"favorites":state.calendarView?"calendar":"matches";
-  for(const key of ["matches","favorites","calendar"]){
+  const active=location.hash==="#live"?"live":state.favoritesOnly?"favorites":state.calendarView?"calendar":"matches";
+  for(const key of ["matches","favorites","calendar","live"]){
     const button=$("bottom-"+key);
     if(key===active)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");
   }
 }
 function selectBottom(view){
+  if(view==="live"){if(location.hash!=="#live")location.hash="#live";return;}
+  if(location.hash==="#live")location.hash=calendarHref();
   state.favoritesOnly=view==="favorites";
   state.calendarView=view==="calendar";
   $("calendar-tools").open=state.calendarView;
@@ -227,6 +229,22 @@ function scoreColumn(score){
 function fixtureTeam(label,side){
   return el("span",{class:"fixture-team"},disc(label,side),el("span",{class:"team-name",text:nonempty(label)}));
 }
+const oddsFormat=new Intl.NumberFormat("it-IT",{minimumFractionDigits:2,maximumFractionDigits:4});
+function oddsStrip(row){
+  const values=scopedArchivedOdds(row);
+  if(!values.some(v=>v!==null))return null;
+  const title="Quote 1X2 d’archivio, non correnti";
+  return el("span",{class:"fixture-odds","aria-label":title,title},
+    el("span",{class:"fixture-odds-title",text:"Quote 1X2 d’archivio"}),
+    ...["1","X","2"].map((k,i)=>el("span",{class:"fixture-odd"},
+      el("small",{text:k}),
+      el("strong",{text:values[i]===null?"—":oddsFormat.format(values[i])}))));
+}
+function flagLabel(country){
+  const flag=archiveRegionFlag(country);
+  const c=flag?"league-emblem geo-flag":"league-emblem";
+  return el("span",{class:c,"aria-hidden":"true",text:flag??teamMark(country)});
+}
 function paintList(){
   const rows=visibleRows(), groups=new Map();
   for(const r of rows){
@@ -241,7 +259,7 @@ function paintList(){
     const count=el("span",{class:"league-count",text:matches.length,"aria-label":`${matches.length} partite caricate`});
     const label=el("span",{class:"league-label"},el("span",{class:"league-country",text:country}),el("strong",{text:league}),
       state.end||state.favoritesOnly?el("time",{datetime:date,text:prettyDay(date)}):null);
-    area.append(el("summary",{class:"league-header"},el("span",{class:"league-emblem","aria-hidden":"true",text:teamMark(country)}),label,count,
+    area.append(el("summary",{class:"league-header"},flagLabel(country),label,count,
       el("span",{class:"league-arrow","aria-hidden":"true",text:"⌄"})));
     area.addEventListener("toggle",()=>{if(!area.isConnected)return;if(area.open)collapsedGroups.delete(key);else collapsedGroups.add(key);});
     for(const r of matches){
@@ -250,7 +268,8 @@ function paintList(){
         el("small",{text:r.archived_status==="FT"?"FT":r.archived_status?status:"",title:r.archived_status?status:""}));
       area.append(el("div",{class:"match-row"},el("a",{class:"match-link",href:matchHref(r.row_id)},
         time,el("span",{class:"match-names"},fixtureTeam(r.home,"home"),fixtureTeam(r.away,"away")),
-        scoreColumn(score)??el("span",{class:"match-marker score-unavailable","aria-label":"Risultato non disponibile",text:"—"})),favoriteButton(r.row_id)));
+        scoreColumn(score)??el("span",{class:"match-marker score-unavailable","aria-label":"Risultato non disponibile",text:"—"}),
+        oddsStrip(r)),favoriteButton(r.row_id)));
     }
     return area;
   }));
@@ -322,6 +341,23 @@ async function loadHistory(row, kind, panel, signal){
     panel.append(list);
   }catch{if(!signal.aborted&&panel.isConnected)panel.append(unavailable())}
 }
+function observedGoalChart(row){
+  const output=archivedGoalBars(row);
+  if(!output)return unavailable();
+  const names=[nonempty(row.home),nonempty(row.away)];
+  return el("figure",{class:"goal-chart"},
+    el("figcaption",{text:"Gol nel risultato finale d’archivio"}),
+    ...output.values.map((value,i)=>el("div",{class:"goal-chart-row goal-side-"+i},
+      el("div",{class:"goal-chart-key"},el("span",{text:names[i]}),el("strong",{text:String(value)})),
+      el("meter",{min:"0",max:output.max,value,"aria-label":names[i]+": "+value+" gol"}))),
+    el("p",{class:"chart-note",text:"Scala comune per le due squadre. Non mostra occasioni, gol attesi o andamento minuto per minuto."}));
+}
+const FEATURED_TABS=new Set(["overview","quotes","stats","charts","h2h","form"]);
+const SECONDARY_TABS=[
+  ["Mercati e previsioni",["exchange","probabilities","predictions","exact","past"]],
+  ["Analisi tecnica",["advanced","indicators","live"]],
+  ["Competizione",["standings","league"]]
+];
 function paintDetail(row){
   const detail=$("detail");
   const score=archivedScore(row);
@@ -333,16 +369,30 @@ function paintDetail(row){
   const hero=el("div",{class:"panel detail-hero"},el("p",{class:"kicker",text:"Scheda partita"}),title,
     el("p",{class:"fixture-context"},el("span",{text:nonempty(row.country)+" · "+nonempty(row.league)}),
       el("time",{text:prettyDay(row.date)+" · "+clock(row.kickoff_local)})));
-  const nav=el("div",{class:"tabs",role:"tablist","aria-label":"Informazioni partita"});
-  const panel=el("div",{class:"panel tab-panel",role:"tabpanel",tabindex:"0",id:"match-tab-panel"});
+  const nav=el("div",{class:"tabs detail-tabs",role:"tablist","aria-label":"Sezioni della partita"});
+  const featured=el("div",{class:"tabs-featured",role:"presentation"});
+  const more=el("details",{class:"tabs-more"},el("summary",{text:"Altre sezioni"}));
+  const pick=el("div",{class:"section-jump"});
   const mobileSelect=el("select",{id:"section-list","aria-controls":"match-tab-panel"},...TABS.map(([k,label],i)=>decorateOption(String(i),label)));
-  const mobileNav=el("label",{class:"mobile-tabs",for:"section-list"},"Sezione della partita",mobileSelect);
+  pick.append(el("label",{for:"section-list",text:"Vai a una sezione"}),mobileSelect);
+  more.append(pick);
+  const groups=new Map(SECONDARY_TABS.flatMap(([label,keys])=>{
+    const row=el("div",{class:"tabs-category",role:"presentation"},
+      el("p",{text:label}));
+    const choices=el("div",{class:"tabs-category-buttons",role:"presentation"});
+    row.append(choices);more.append(row);
+    return keys.map(k=>[k,choices]);
+  }));
+  nav.append(featured,more);
+  const panel=el("div",{class:"panel tab-panel",role:"tabpanel",tabindex:"0",id:"match-tab-panel"});
   mobileSelect.addEventListener("change",()=>select(Number(mobileSelect.value)));
   const buttons=[];
   let historyTask=null;
   function select(index, focus=false){
     historyTask?.abort();
+    if(!Number.isInteger(index)||!TABS[index])return;
     const [key,label]=TABS[index];
+    if(!FEATURED_TABS.has(key))more.open=true;
     for(const [i,b] of buttons.entries()){b.setAttribute("aria-selected",i===index);b.tabIndex=i===index?0:-1}
     mobileSelect.value=String(index);
     panel.replaceChildren(el("h2",{id:"active-section-title",text:label}));
@@ -352,13 +402,18 @@ function paintDetail(row){
         ["Data e ora",prettyDay(row.date)+" · "+clock(row.kickoff_local)],["Risultato finale d’archivio",score]]));
       if(!score)panel.append(unavailable());
     }else if(key==="quotes"){
-      const odds=archivedOdds(row);
+      const odds=scopedArchivedOdds(row);
       if(odds.some(x=>x!==null)){
         panel.append(el("p",{text:"Quote 1X2 presenti nell’archivio. Non sono quotazioni attuali né pronostici."}));
         panel.append(facts(["1 · Casa","X · Pareggio","2 · Trasferta"].map((x,i)=>[x,
           odds[i]===null?null:new Intl.NumberFormat("it-IT",{minimumFractionDigits:2,maximumFractionDigits:4}).format(odds[i])])));
       }else panel.append(unavailable());
-    }else if(key==="stats"){panel.append(describe(row))}
+    }else if(key==="stats"){
+      if(row.outcome?.descriptive)panel.append(describe(row));
+      if(archivedGoalBars(row))panel.append(observedGoalChart(row));
+      else if(!row.outcome?.descriptive)panel.append(unavailable());
+    }
+    else if(key==="charts"){panel.append(observedGoalChart(row))}
     else if(["h2h","form"].includes(key)){historyTask=new AbortController();loadHistory(row,key,panel,historyTask.signal)}
     else if(key==="league"){
       panel.append(facts([["Nazione",row.country],["Competizione",row.league],["Stagione",row.season]]));
@@ -373,7 +428,8 @@ function paintDetail(row){
   }
   for(const [i,[key,label]] of TABS.entries()){
     const b=el("button",{type:"button",class:"button",role:"tab",id:"tab-"+key,"aria-controls":"match-tab-panel",text:label});
-    b.addEventListener("click",()=>select(i));buttons.push(b);nav.append(b);
+    b.addEventListener("click",()=>select(i));buttons.push(b);
+    (FEATURED_TABS.has(key)?featured:groups.get(key)).append(b);
   }
   nav.addEventListener("keydown",ev=>{
     const current=buttons.indexOf(document.activeElement);
@@ -382,7 +438,7 @@ function paintDetail(row){
   });
   detail.replaceChildren(
     el("div",{class:"detail-top"},el("a",{class:"button",href:calendarHref(),text:"← Torna al calendario"}),
-      favoriteButton(row.row_id)),hero,mobileNav,nav,panel);
+      favoriteButton(row.row_id)),hero,nav,panel);
   select(0);title.focus({preventScroll:true});
 }
 async function showMatch(id){
@@ -398,6 +454,13 @@ async function showMatch(id){
   }
 }
 function showRoute(){
+  if(location.hash==="#live"){
+    state.listTask?.abort();state.detailTask?.abort();state.favoriteTask?.abort();
+    $("dashboard").hidden=true;$("detail").hidden=true;$("live-center").hidden=false;
+    paintBottom();window.scrollTo(0,0);$("live-title").focus({preventScroll:true});return;
+  }
+  $("live-center").hidden=true;
+
   const r=route(location.hash), fresh=r.day??todayRome(), end=r.end??null;
   const changed=fresh!==state.day||end!==state.end, fromDetail=$("dashboard").hidden;
   state.day=fresh;state.end=end;dayInput.value=fresh;
@@ -465,7 +528,8 @@ $("print").addEventListener("click",()=>{$("site-actions").open=false;window.pri
 document.addEventListener("pointerdown",e=>{
   if($("site-actions").open&&!$("site-actions").contains(e.target))$("site-actions").open=false;
 });
-for(const key of ["matches","favorites","calendar"])$("bottom-"+key).addEventListener("click",()=>selectBottom(key));
+$("live-back").addEventListener("click",()=>selectBottom("matches"));
+for(const key of ["matches","favorites","calendar","live"])$("bottom-"+key).addEventListener("click",()=>selectBottom(key));
 $("home-link").addEventListener("click",event=>{event.preventDefault();selectBottom("matches");});
 $("csv").addEventListener("click",()=>save("csv","text/csv;charset=utf-8",csvRows(visibleRows())));
 $("json").addEventListener("click",()=>save("json","application/json",JSON.stringify({brand:"MATCHPILOT PRO",
@@ -488,3 +552,30 @@ request("/api/meta").then(meta=>{
   if(state.listKey!==null)paintList();
 }).catch(()=>{});
 showRoute();
+
+// Optional device-side check; intentionally no network or persistent data.
+if(new URLSearchParams(location.search).get("display")==="1"){
+  const panel=el("details",{class:"display-check",id:"display-check"});
+  panel.open=true;
+  const output=el("pre",{id:"display-measurements"});
+  panel.append(el("summary",{},"Verifica display (solo su questo dispositivo)"), output);
+  document.getElementById("contenuto").prepend(panel);
+  const px=n=>Number.isFinite(n)?Number(n.toFixed(2)):null;
+  const box=selector=>{const x=document.querySelector(selector);const r=x?.getBoundingClientRect();return r&&r.width>0?[px(r.width),px(r.height)]:null};
+  function renderDisplay(){
+    const v=window.visualViewport;
+    const d=document.documentElement;
+    output.textContent=JSON.stringify({
+      viewport:document.querySelector('meta[name="viewport"]')?.content??null,
+      innerWidth:window.innerWidth,clientWidth:d.clientWidth,scrollWidth:d.scrollWidth,
+      visualWidth:px(v?.width),visualScale:px(v?.scale),pixelRatio:px(window.devicePixelRatio),
+      embedded:window.top!==window.self,
+      bottomNavigation:box(".mobile-nav, .bottom-nav"), print:box("#print"),
+      bodyFontPx:getComputedStyle(document.body).fontSize
+    },null,2);
+  }
+  window.addEventListener("resize",renderDisplay,{passive:true});
+  window.visualViewport?.addEventListener("resize",renderDisplay,{passive:true});
+  document.getElementById("site-actions").addEventListener("toggle",renderDisplay);
+  renderDisplay();
+}

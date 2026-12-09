@@ -80,6 +80,126 @@ export function stepDelay(speed,current,previous){
   return Math.round(Math.max(16,Math.min(2147483647,delta/speed)));
 }
 
+
+// Local-only deterministic calculation. This code never receives replay frames.
+export const PAPER_MARKETS = Object.freeze({
+  MATCH_ODDS:Object.freeze({label:"1X2",outcomes:Object.freeze({HOME:"1 · Casa",DRAW:"X · Pareggio",AWAY:"2 · Ospite"})}),
+  TOTAL_25:Object.freeze({label:"Over / Under 2,5 gol",outcomes:Object.freeze({OVER_25:"Over 2,5",UNDER_25:"Under 2,5"})}),
+  BTTS:Object.freeze({label:"Entrambe segnano",outcomes:Object.freeze({YES:"Sì",NO:"No"})}),
+});
+const PAPER_KEY="matchpilot-pro-replay-paper-preferences-v1";
+const PAPER_DEFAULTS=Object.freeze({market:"MATCH_ODDS",outcome:"HOME",side:"BACK",commission:"0"});
+const PAPER_SCALE=10000000000n;
+function paperDecimal(value,precision,maxWhole,field){
+  const literal=typeof value==="string"?value.trim():"";
+  const shape=new RegExp("^[0-9]{1,"+maxWhole+"}(?:[.,][0-9]{1,"+precision+"})?$");
+  if(!shape.test(literal))throw new TypeError("Valore non valido: "+field+".");
+  const [whole,fraction=""]=literal.replace(",",".").split(".");
+  return BigInt(whole+fraction.padEnd(precision,"0"));
+}
+function paperMarketOutcome(market,outcome){
+  return typeof market==="string"&&Object.hasOwn(PAPER_MARKETS,market)
+    &&typeof outcome==="string"&&Object.hasOwn(PAPER_MARKETS[market].outcomes,outcome);
+}
+export function normalizePaperPreferences(raw){
+  const v=record(raw)?raw:{};
+  const market=typeof v.market==="string"&&Object.hasOwn(PAPER_MARKETS,v.market)?v.market:PAPER_DEFAULTS.market;
+  const outcome=paperMarketOutcome(market,v.outcome)?v.outcome:Object.keys(PAPER_MARKETS[market].outcomes)[0];
+  const side=["BACK","LAY"].includes(v.side)?v.side:PAPER_DEFAULTS.side;
+  let commission=PAPER_DEFAULTS.commission;
+  try{
+    if(paperDecimal(v.commission,2,3,"commissione")<=10000n)commission=v.commission.trim();
+  }catch{}
+  return {market,outcome,side,commission};
+}
+export function virtualPaperScenario({market,outcome,side,odds,stake,commission}){
+  if(!paperMarketOutcome(market,outcome)||!["BACK","LAY"].includes(side))
+    throw new TypeError("Scegli un mercato, un esito e uno scenario validi.");
+  const q=paperDecimal(odds,4,7,"quota");
+  const st=paperDecimal(stake,2,7,"stake");
+  const fee=paperDecimal(commission,2,3,"commissione");
+  if(q<=10000n)throw new RangeError("La quota decimale deve essere maggiore di 1.");
+  if(st<=0n)throw new RangeError("Lo stake virtuale deve essere maggiore di zero.");
+  if(fee>10000n)throw new RangeError("La commissione deve essere tra 0 e 100%.");
+  // Stake (cent units) × quote delta (10^-4), then carry another 10^-4
+  // for exact commission. The resulting signed integer has 10 decimal places.
+  const layRisk=st*(q-10000n)*10000n;
+  const backRisk=st*100000000n;
+  const positiveNet=g=>g>0n?g-(g/10000n)*fee:g;
+  const back=side==="BACK";
+  return Object.freeze({market,outcome,side,
+    exposure:back?backRisk:layRisk,
+    netIfOccurs:positiveNet(back?layRisk:-layRisk),
+    netIfNotOccurs:positiveNet(back?-backRisk:backRisk),
+    netIfVoid:0n});
+}
+const paperLocale=new Intl.NumberFormat("it-IT",{maximumFractionDigits:0});
+export function formatPaperAmount(v){
+  if(typeof v!=="bigint")throw new TypeError("Expected exact virtual amount.");
+  const abs=v<0n?-v:v;
+  // Half-up for display only, including losses (away from zero on ties).
+  const cents=(abs+PAPER_SCALE/200n)/(PAPER_SCALE/100n);
+  return (v<0n&&cents>0n?"−":v>0n&&cents>0n?"+":"")+
+    paperLocale.format(cents/100n)+","+(cents%100n).toString().padStart(2,"0");
+}
+function mountPaperLab($,node,storage){
+  const market=$("paper-market"), outcome=$("paper-outcome"), side=$("paper-side");
+  const odds=$("paper-odds"), stake=$("paper-stake"), commission=$("paper-commission");
+  const error=$("paper-error"), output=$("paper-results");
+  const option=(value,label)=>{const x=node("option",label);x.value=value;return x};
+  let saved=null;
+  try{saved=JSON.parse(storage()?.getItem(PAPER_KEY)??"null")}catch{}
+  const initial=normalizePaperPreferences(saved);
+  market.replaceChildren(...Object.entries(PAPER_MARKETS).map(([v,m])=>option(v,m.label)));
+  market.value=initial.market;
+  side.value=initial.side;
+  commission.value=initial.commission;
+  const replaceOutcomes=(prefer)=>{
+    const entries=Object.entries(PAPER_MARKETS[market.value].outcomes);
+    outcome.replaceChildren(...entries.map(([v,label])=>option(v,label)));
+    outcome.value=entries.some(([v])=>v===prefer)?prefer:entries[0][0];
+  };
+  replaceOutcomes(initial.outcome);
+  const fields=()=>({market:market.value,outcome:outcome.value,side:side.value,commission:commission.value});
+  const save=()=>{
+    try{storage()?.setItem(PAPER_KEY,JSON.stringify(normalizePaperPreferences(fields())))}catch{}
+  };
+  function invalidate(){
+    output.hidden=true;
+    output.replaceChildren();
+    error.textContent="";
+  }
+  market.addEventListener("change",()=>{replaceOutcomes("");invalidate();save()});
+  for(const control of [outcome,side,commission]){
+    control.addEventListener("input",invalidate);
+    control.addEventListener("change",()=>{invalidate();save()});
+  }
+  for(const control of [odds,stake])control.addEventListener("input",invalidate);
+  $("paper-clear").addEventListener("click",()=>{odds.value="";stake.value="";invalidate();odds.focus()});
+  $("paper-calculate").addEventListener("click",()=>{
+    invalidate();
+    try{
+      const data=virtualPaperScenario({...fields(),odds:odds.value,stake:stake.value});
+      const selection=PAPER_MARKETS[data.market].outcomes[data.outcome];
+      const dl=node("dl",undefined,"reading-grid");
+      for(const [label,value] of [
+        [data.side==="LAY"?"Responsabilità (perdita massima)":"Stake a rischio",-data.exposure],
+        ["Se l’esito scelto si verifica",data.netIfOccurs],
+        ["Se l’esito scelto non si verifica",data.netIfNotOccurs],
+        ["Se il mercato è annullato",data.netIfVoid],
+      ]){
+        const cell=node("div");cell.append(node("dt",label),node("dd",formatPaperAmount(value)+" unità"));dl.append(cell);
+      }
+      output.append(node("h3",data.side+" · "+selection+" · scenario teorico"),dl,
+        node("p","Netto arrotondato a due decimali solo per la visualizzazione.","hint"));
+      output.hidden=false;
+      save();
+    }catch(err){
+      error.textContent=err instanceof TypeError||err instanceof RangeError?err.message:"Non è stato possibile calcolare lo scenario.";
+    }
+  });
+}
+
 if(typeof document!=="undefined"){
   const $=id=>document.getElementById(id);
   const route=getRoute(location.search);
@@ -216,6 +336,7 @@ if(typeof document!=="undefined"){
     }
   }
   setup();
+  mountPaperLab($,node,()=>globalThis.localStorage);
   $("play").addEventListener("click",()=>{
     if(ui.playing){stop();return}
     if(!ui.frame||ui.pending||ui.exhausted||!ui.frame.canNext)return;
