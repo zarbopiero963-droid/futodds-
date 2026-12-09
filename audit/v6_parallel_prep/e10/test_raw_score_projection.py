@@ -9,6 +9,9 @@ GRID = [[F(1, 4), F(1, 8)], [F(1, 8), 0]]
 
 
 class RawFixture:
+    renormalized = False
+    tail_mass = .5
+
     def correct_score(self, home=None, away=None):
         scores = {"0-0": .25, "0-1": .125, "1-0": .125, "1-1": 0.}
         if home is None:
@@ -67,3 +70,64 @@ class RawScoreProjectionTest(unittest.TestCase):
             raw_score_projection(WrongTotals(), GRID, 0, 0)
         with self.assertRaisesRegex(ValueError, "nonnegative integers"):
             raw_score_projection(RawFixture(), GRID, True, 0)
+
+
+    def test_strict_raw_mode_even_when_conditional_reports_look_closed(self):
+        class ClosedRaw:
+            renormalized = False
+            tail_mass = 0.0
+
+            def correct_score(self, home=None, away=None):
+                if home is None:
+                    return {"0-0": 1.0, "other": 0.0}
+                return {"in_grid": home == away == 0,
+                        "probability": float(home == away == 0)}
+
+            def goal_count_distribution(self):
+                return {0: 1.0}
+
+        class ClosedLookingConditional(ClosedRaw):
+            renormalized = True
+            tail_mass = .25
+
+        class UndeclaredBasis(ClosedRaw):
+            renormalized = None
+
+        for engine in (ClosedLookingConditional(), UndeclaredBasis()):
+            with self.subTest(engine=type(engine).__name__), self.assertRaisesRegex(ValueError, "raw mode"):
+                raw_score_projection(engine, [[1]], 1, 0)
+        receipt = raw_score_projection(ClosedRaw(), [[1]], 1, 0)
+        self.assertEqual(receipt["point_basis"], "EXACT_CLOSED_EXTERIOR")
+
+    def test_declared_raw_tail_must_agree_with_score_reports(self):
+        class WrongTail(RawFixture):
+            tail_mass = .25
+
+        class UnknownTail(RawFixture):
+            tail_mass = None
+
+        for engine in (WrongTail(), UnknownTail()):
+            with self.subTest(engine=type(engine).__name__), self.assertRaisesRegex(ValueError, "tail metadata"):
+                raw_score_projection(engine, GRID, 1, 0)
+
+    def test_subulp_positive_tail_is_not_replaced_by_a_closed_exterior(self):
+        tiny = F(1, 2**60)
+
+        class TinyTail:
+            renormalized = False
+            tail_mass = float(tiny)
+
+            def correct_score(self, home=None, away=None):
+                if home is None:
+                    return {"0-0": 1.0, "other": self.tail_mass}
+                return {"in_grid": home == away == 0,
+                        "probability": float(home == away == 0)}
+
+            def goal_count_distribution(self):
+                return {0: 1.0}
+
+        engine = TinyTail()
+        receipt = raw_score_projection(engine, [[1 - tiny]], 1, 0)
+        self.assertEqual(receipt["point_bounds"], (0, tiny))
+        with self.assertRaisesRegex(ValueError, "tail metadata"):
+            raw_score_projection(engine, [[1]], 1, 0)

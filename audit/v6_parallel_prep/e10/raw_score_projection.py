@@ -22,6 +22,10 @@ def raw_score_projection(engine, grid, home, away, *, tail=None):
     An omitted exterior yields an interval; an explicit exterior must close
     mass, and gives exact point mass (zero for unlisted exterior scores).
     """
+    # Conditional score maps report other=0 even after dropping a nonzero
+    # tail. Closed numeric reports alone cannot establish raw semantics.
+    if getattr(engine, "renormalized", None) is not False:
+        raise ValueError("engine must explicitly declare unconditional raw mode")
     retained = project(grid)["retained"]
     projection = project(grid, tail)
     if any(type(x) is not int or x < 0 for x in (home, away)):
@@ -31,6 +35,8 @@ def raw_score_projection(engine, grid, home, away, *, tail=None):
         raise ValueError("raw engine grid must be square")
     expected = {f"{h}-{a}": p for h, row in enumerate(grid) for a, p in enumerate(row)}
     expected["other"] = 1 - retained
+    if not _equal(getattr(engine, "tail_mass", None), expected["other"]):
+        raise ValueError("engine tail metadata disagrees with retained mass")
     scores = engine.correct_score()
     if (scores.keys() != expected.keys()
             or any(not _equal(scores[k], p) for k, p in expected.items())
