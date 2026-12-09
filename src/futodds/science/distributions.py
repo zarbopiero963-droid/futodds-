@@ -31,6 +31,56 @@ def _require_non_negative(name: str, values: NDArray[np.floating]) -> None:
         raise DistributionError(f"{name} must be >= 0")
 
 
+_LOG_2PI = math.log(2.0 * math.pi)
+
+
+def _poisson_logpmf_large_count(
+    k: NDArray[np.floating], lam: NDArray[np.floating],
+) -> NDArray[np.floating]:
+    """Log mass for represented binary64 counts >=16 and positive finite rates.
+
+    Rearrange Stirling's formula around the nonnegative Poisson deviance.
+    For nearly equal count/rate, use the atanh series in v=(k-lam)/(k+lam);
+    subtracting two terms of order k*log(k) would lose the entire log mass.
+    """
+    with np.errstate(over="ignore", under="ignore"):
+        diff = k - lam
+        v = (0.5 * diff) / (0.5 * k + 0.5 * lam)
+        near = np.abs(v) <= 0.25
+        deviance = np.empty_like(k)
+        if np.any(near):
+            x = v[near]
+            x2 = x * x
+            # 2 atanh(v) = 2v + 2v^3/3 + ... . Keep the locally
+            # exact rearrangement 2kv-(k-lam) = (k-lam)*v.
+            series = np.full_like(x, 1.0 / 29.0)
+            for denom in range(27, 2, -2):
+                series = 1.0 / denom + x2 * series
+            deviance[near] = diff[near] * x + (k[near] * (2.0 * x)) * x2 * series
+        if np.any(~near):
+            far_k, far_lam = k[~near], lam[~near]
+            ratio = far_k / far_lam
+            normal_ratio = np.isfinite(ratio) & (ratio >= np.finfo(float).tiny)
+            log_ratio = np.empty_like(far_k)
+            log_ratio[normal_ratio] = np.log(ratio[normal_ratio])
+            log_ratio[~normal_ratio] = np.log(far_k[~normal_ratio]) - np.log(far_lam[~normal_ratio])
+            # Overflow here can only be in the positive, far upper tail,
+            # whose mass is already below the binary64 representable range.
+            deviance[~near] = far_k * log_ratio - diff[~near]
+        inv = 1.0 / k
+        inv2 = inv * inv
+        # Stirling correction through k**-13; for k>=16 the first omitted
+        # term is smaller than the binary64 rounding error of the correction.
+        correction = inv * (
+            1.0 / 12.0 + inv2 * (-1.0 / 360.0 + inv2 * (
+                1.0 / 1260.0 + inv2 * (-1.0 / 1680.0 + inv2 * (
+                    1.0 / 1188.0 + inv2 * (-691.0 / 360360.0 + inv2 / 156.0)
+                ))
+            ))
+        )
+        return -deviance - 0.5 * (_LOG_2PI + np.log(k)) - correction
+
+
 def poisson_pmf(k: ArrayLike, lam: ArrayLike) -> NDArray[np.floating]:
     """Vectorized Poisson PMF P(K=k | λ) = e^{-λ} λ^k / k!.
 
@@ -58,9 +108,14 @@ def poisson_pmf(k: ArrayLike, lam: ArrayLike) -> NDArray[np.floating]:
     zero_l = lv == 0
     result[zero_l] = np.where(kv[zero_l] == 0, 1.0, 0.0)
     pos = ~zero_l
-    if np.any(pos):
-        log_p = -lv[pos] + kv[pos] * np.log(lv[pos]) - gammaln(kv[pos] + 1.0)
-        result[pos] = np.exp(log_p)
+    small = pos & (kv < 16)
+    large = pos & ~small
+    with np.errstate(under="ignore"):
+        if np.any(small):
+            log_p = -lv[small] + kv[small] * np.log(lv[small]) - gammaln(kv[small] + 1.0)
+            result[small] = np.exp(log_p)
+        if np.any(large):
+            result[large] = np.exp(_poisson_logpmf_large_count(kv[large], lv[large]))
     out[valid] = result
     return out if out.ndim else float(out)  # type: ignore[return-value]
 
