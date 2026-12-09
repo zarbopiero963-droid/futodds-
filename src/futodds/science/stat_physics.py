@@ -60,6 +60,29 @@ def hurst_rescaled_range(x: ArrayLike, *, min_window: int = 8) -> dict[str, Any]
 
 
 # --------------------------------------------------------------------------- SP02
+def _strict_cubic_stability(M: NDArray, *, discrete: bool) -> bool:
+    """Routh-Hurwitz with exact coefficients of the represented 3x3 matrix."""
+    a, b, c, d, e, f, g, h, i = (Fraction(float(x)) for x in M.flat)
+    # Coefficients of z**3 + q2*z**2 + q1*z + q0.
+    q2 = -(a + e + i)
+    q1 = (a*e - b*d) + (a*i - c*g) + (e*i - f*h)
+    q0 = -(a*(e*i - f*h) - b*(d*i - f*g) + c*(d*h - e*g))
+    if discrete:
+        # z=(1+s)/(1-s): the open unit disk maps to Re(s)<0.
+        # Clearing (1-s)**3 yields a cubic in s. A zero leading
+        # coefficient means z=-1 is an eigenvalue, so stability is false.
+        lead = 1 - q2 + q1 - q0
+        if not lead:
+            return False
+        quadratic = 3 - q2 - q1 + 3*q0
+        linear = 3 + q2 - q1 - 3*q0
+        constant = 1 + q2 + q1 + q0
+    else:
+        lead, quadratic, linear, constant = 1, q2, q1, q0
+    return (quadratic*lead > 0 and linear*lead > 0 and constant*lead > 0
+            and quadratic*linear > lead*constant)
+
+
 def linear_system_stability(A: ArrayLike, *, discrete: bool = True) -> dict[str, Any]:
     """Stability of x_{t+1}=Ax_t (spectral radius < 1) or dx/dt=Ax (max Re λ < 0)."""
     raw = np.asarray(A)
@@ -81,6 +104,8 @@ def linear_system_stability(A: ArrayLike, *, discrete: bool = True) -> dict[str,
         # Exact Schur/Jury or Routh-Hurwitz test on the represented real matrix.
         stable = ((1-trace+det > 0) and (1+trace+det > 0) and (1-det > 0)
                   if discrete else trace < 0 and det > 0)
+    elif M.shape == (3, 3):
+        stable = _strict_cubic_stability(M, discrete=discrete)
     else:
         stable = rad < 1 if discrete else re < 0
     return {"eigenvalues": ev, "spectral_radius": rad, "max_real_part": re, "stable": stable}
