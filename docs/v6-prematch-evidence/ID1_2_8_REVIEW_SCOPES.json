@@ -1,0 +1,30 @@
+{
+  "scope": "DETERMINISTIC_LIBRARY_AND_AUTHORIZED_OFFLINE_QA_ONLY",
+  "commit": "9b2686bbab838e979085d037ce68cc75379d1ce3",
+  "head": "f714fdb8370936ff467b0f1ddf1721550c0b9d1d",
+  "ids": {
+    "1": {
+      "function": "poisson_pmf",
+      "contract": "Independent Poisson point masses for integer counts; zero-rate degenerate mass; no rounding fractional observations.",
+      "archival_domain": "Derived descriptive cohort rates from 0 to 20, observed verification at counts 0 to 10 only. Decimal direct recurrence; relative 4e-13 plus 1e-43 absolute safety floor.",
+      "runtime": "Observed from authorized archive verifier, joint Poisson library ScoreMatrix.from_lambdas, and the zero-rate boundary of Skellam."
+    },
+    "2": {
+      "function": "independent_poisson_score_matrix",
+      "contract": "Home row / away column outer product, finite in-grid mass and explicit outside mass. Conditioning is not a forecast of the omitted cells.",
+      "archival_domain": "Derived descriptive cohort rates from 0 to 20; candidate grid 0 to 10. Decimal joint cells relative 5e-13 + 1e-43 floor; tail absolute max 4e-15, also relative 5e-11 when tail at least 1e-8.",
+      "runtime": "Observed from authorized archive verifier and in a ScoreMatrix.from_lambdas trace with an independently summed home-win projection."
+    },
+    "8": {
+      "function": "skellam_pmf",
+      "contract": "Signed independent count difference home minus away with exact one-zero or both-zero support; finite probability terms.",
+      "archival_domain": "Derived descriptive cohort rates from 0 to 20; evaluated differences -10 through 10, Decimal convolution with each truncated Poisson omitted mass below 1e-45. Relative 2e-10 + 1e-43 floor.",
+      "runtime": "3,178 actual calls from authorized offline archive QA check_pair. No application or production integration asserted.",
+      "exclusion": "The finite archival domain is not a universal proof for all binary64 inputs or SciPy branches."
+    }
+  },
+  "not_applicable": ["TRAINING", "CALIBRATION", "OOS"],
+  "not_applicable_reason": "These three scoped components are deterministic functions of supplied, fixed distribution parameters; no fitted predictions are certified.",
+  "not_certified": ["PREDICTION", "PRODUCTION", "SUPPLIER_PIT", "FORECAST_ACCURACY", "CANONICAL_MATCH_IDENTITIES"],
+  "warning": "Observations on the same archived corpus are re-verification of previously counted checks, not new unique outcomes."
+}

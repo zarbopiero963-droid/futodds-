@@ -1,0 +1,20 @@
+[Unit]
+Description=FUTODDS E08 reviewed offline queue (no live or production activity)
+ConditionPathExists=@PREFIX@/PACKAGE.json
+StartLimitIntervalSec=180
+StartLimitBurst=3
+
+[Service]
+Type=exec
+ExecStart=@PYTHON@ -B @PREFIX@/e08_package.py run --prefix @PREFIX@
+UMask=0077
+NoNewPrivileges=yes
+KillMode=control-group
+TimeoutStopSec=15
+Restart=on-abnormal
+RestartSec=10
+# If supported by the host user manager: block external sockets.
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=default.target

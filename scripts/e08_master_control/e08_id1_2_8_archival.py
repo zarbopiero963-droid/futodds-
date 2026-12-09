@@ -60,6 +60,19 @@ def compare(got, expected, tolerance):
     return g.size, float(delta.max())
 
 
+def compare_tail(actual, expected):
+    # A NaN never exceeds a numeric threshold. Check both domains before
+    # applying the absolute comparison used for very small omitted mass.
+    if not (np.isfinite(actual) and np.isfinite(expected)
+            and 0 <= actual <= 1 and 0 <= expected <= 1):
+        raise ValueError("unqualified joint outside mass")
+    delta = abs(actual - expected)
+    if (delta > 4e-15 or (expected >= 1e-8 and
+                          delta > 5e-11 * expected + 1e-43)):
+        raise ValueError("joint outside mass mismatch")
+    return 1, delta
+
+
 def run(parquet, dataset, state):
     t0 = perf_counter()
     if source._git_blob(distributions.__file__) != "37ce451b21b5f593bb35c0bcd134ecb5f27717d8":
@@ -107,10 +120,7 @@ def run(parquet, dataset, state):
             mat, tail, diff = independent_pair(h, a)
             actual, actual_tail = distributions.independent_poisson_score_matrix(h, a, GRID, renormalize=False)
             joint = compare(actual, mat, 5e-13)
-            jt = compare([actual_tail], [tail], 5e-11) if tail >= 1e-8 else (
-                1, abs(actual_tail-tail))
-            if jt[1] > 4e-15:
-                raise ValueError("joint outside mass mismatch")
+            jt = compare_tail(actual_tail, tail)
             sk = compare(distributions.skellam_pmf(DIFFERENCES,h,a), diff, 2e-10)
             return joint,jt,sk
 
