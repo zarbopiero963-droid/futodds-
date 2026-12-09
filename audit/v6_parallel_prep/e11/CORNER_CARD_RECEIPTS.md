@@ -29,8 +29,9 @@ Independent reference: enumerate every assignment of integer-second clocks on
 64 short interval combinations, permitting ties. Verify possible first sides
 against every realization; additional fixtures exercise availability, stoppage
 time, same-family coverage, duplicate receipts and an uncertain cutoff.
-The existing PR #49 path-scoped workflow discovers the new test automatically
-if these files are attached there. Linux command:
+The permanent HARD and REGRESSION gates execute both synthetic E11 suites via
+`tests/test_v6_e11_permanent_preparation.py`. To run the fixture suites directly
+on Linux:
 
 ~~~bash
 python3 -B -m unittest discover -s audit/v6_parallel_prep/e11 -p 'test_*.py'
