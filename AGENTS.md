@@ -1,5 +1,10 @@
 # Istruzioni operative per agenti FUTODDS
 
+## Punto di ingresso e regola corrente — MASTER CONTROL #60
+Iniziare da [Issue #60](https://github.com/zarbopiero963-droid/futodds-/issues/60) e dai file [MASTER_CONTROL](docs/MASTER_CONTROL.md), [PR_QUEUE](docs/PR_QUEUE.md), [AGENT_HANDOVER](docs/AGENT_HANDOVER.md), [HARD_REAL_PROTOCOL](docs/HARD_REAL_PROTOCOL.md). In caso di conflitto sul metodo operativo prevale questa sezione: una sola PR scientifica o funzionale in esecuzione, #43 finché non viene chiusa con evidenze o motivatamente sospesa. Le bozze preesistenti sono coda; no duplicazioni né push diretto su main. Le #16/#37 e il worker costituiscono infrastruttura separata. Nessuna spesa, API Premium OFF, trading LIVE OFF, MASTER/worker intatti.
+Esecuzione scientifica con strumenti Python portabili: [comandi e checkpoint](docs/AGENT_HANDOVER.md). Non considerare report, CI o un singolo lotto come certificazione. Rileggere i gate esatti, riprendere il ledger e non avviare due processi; lock locale su unico Linux autorizzato. Prima del merge aggiornare README su evidenze effettive; dopo il merge verificare main, aggiornare #60 e passare alla prossima PR. C Hybrid Pro è base preliminare, non autorizzazione di release.
+
+
 Valide per qualsiasi agente autorizzato (Grok, Codex, Claude Code, Cursor o successore). Non richiedono una VPS personale.
 
 ## Superfici permanenti
