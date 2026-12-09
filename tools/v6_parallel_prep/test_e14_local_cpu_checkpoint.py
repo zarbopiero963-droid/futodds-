@@ -125,6 +125,28 @@ cp.run(sys.argv[2], role="fit", root=Path(cp.__file__).resolve().parents[2])
                 else:
                     self.assertEqual(path.read_bytes(), b"{}")
 
+    def test_recover_can_require_independently_pinned_digest(self):
+        with tempfile.TemporaryDirectory() as root:
+            killed = self.fail_fit(root, "after_intent")
+            self.assertEqual(killed.returncode, 91, killed.stderr)
+            intent = Path(root) / checkpoint.INTENT
+            before = intent.read_bytes()
+            expected = json.loads(before)["checkpoint_sha256"]
+            final = Path(root) / checkpoint.NAME
+            for pin in ("x", "0" * 64):
+                denied = self.execute(root, "recover", "--expected-sha", pin)
+                self.assertEqual(denied.returncode, 2)
+                self.assertEqual(denied.stdout, b"")
+                self.assertEqual(intent.read_bytes(), before)
+                self.assertFalse(final.exists())
+            recovered = self.execute(root, "recover", "--expected-sha", expected)
+            self.assertEqual(recovered.returncode, 0, recovered.stderr)
+            result = json.loads(recovered.stdout)
+            self.assertEqual(result["fit_processes"], 0)
+            self.assertEqual(result["checkpoint_sha256"], expected)
+            self.assertEqual(checkpoint.cpu._sha(final.read_bytes()), expected)
+            self.assertEqual(intent.read_bytes(), before)
+
     def test_restore_refuses_unpinned_or_tampered_checkpoint(self):
         with tempfile.TemporaryDirectory() as root:
             fit = self.execute(root, "fit")

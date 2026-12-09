@@ -73,7 +73,7 @@ def _intent(result):
                       "checkpoint_sha256": pin})
 
 
-def _recovery_request(fd):
+def _recovery_request(fd, expected_sha=None):
     entry = cpu._decode(_read(fd, INTENT))
     if (type(entry) is not dict or set(entry) != {"schema", "checkpoint", "checkpoint_sha256"}
             or entry["schema"] != INTENT_SCHEMA):
@@ -82,6 +82,8 @@ def _recovery_request(fd):
     pin = entry["checkpoint_sha256"]
     if type(pin) is not str or not hmac.compare_digest(cpu._sha(raw), pin):
         raise ValueError("intent checkpoint digest mismatch")
+    if expected_sha is not None and not hmac.compare_digest(pin, expected_sha):
+        raise ValueError("intent does not match caller-pinned checkpoint SHA")
     if _exists(fd, NAME) and _read(fd) != raw:
         raise ValueError("checkpoint conflicts with intent")
     return cpu._json({"checkpoint": entry["checkpoint"], "expected_sha256": pin}), raw
@@ -101,11 +103,11 @@ def run(directory, *, role, root, expected_sha=None, measure=False):
     """Recover a local interrupted handoff; the intent is not external custody."""
     if platform.system() != "Linux" or role not in ("fit", "restore", "recover"):
         raise ValueError("Linux local checkpoint only")
-    if role != "restore" and expected_sha is not None:
-        raise ValueError("external checkpoint SHA is only used for restore")
-    if role == "restore" and (not isinstance(expected_sha, str)
-                              or not re.fullmatch(r"[a-f0-9]{64}", expected_sha)):
-        raise ValueError("caller-pinned checkpoint SHA required")
+    if role == "fit" and expected_sha is not None:
+        raise ValueError("fit does not accept an external checkpoint SHA")
+    if (role == "restore" or expected_sha is not None) and (
+            not isinstance(expected_sha, str) or not re.fullmatch(r"[a-f0-9]{64}", expected_sha)):
+        raise ValueError("valid caller-pinned checkpoint SHA required")
     root = Path(root).resolve(strict=True)
     worker = Path(cpu.__file__).read_bytes()
     if not 0 < len(worker) <= cpu.MAX_SOURCE:
@@ -123,7 +125,7 @@ def run(directory, *, role, root, expected_sha=None, measure=False):
             if _exists(fd, NAME) or _exists(fd, INTENT):
                 raise ValueError("checkpoint or intent already exists")
         elif role == "recover":
-            request, recovery_raw = _recovery_request(fd)
+            request, recovery_raw = _recovery_request(fd, expected_sha)
         else:
             raw = _read(fd)
             if not hmac.compare_digest(cpu._sha(raw), expected_sha):
@@ -162,7 +164,7 @@ def main():
     parser.add_argument("role", choices=("fit", "restore", "recover"))
     parser.add_argument("--directory", type=Path, required=True)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
-    parser.add_argument("--expected-sha")
+    parser.add_argument("--expected-sha", help="required for restore, optional for recovery")
     parser.add_argument("--measure", action="store_true")
     args = parser.parse_args()
     try:

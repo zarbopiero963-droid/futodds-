@@ -50,6 +50,14 @@ Colab/Vast/RunPod are not reported as executed. This is a genuine local CPU
 subprocess run on synthetic data, not evidence for authentic provider parity,
 real match model fitting, final calibration, or OOS validation.
 
+The separate local checkpoint CLI can recover a durable private intent
+without refitting. When an independently preserved checkpoint digest exists,
+`recover --expected-sha` will require it before launching the restore
+worker or publishing the recovered checkpoint. The original intent alone
+can still support local recovery when no independent pin is available, but
+does not establish external custody. A bad caller pin neither publishes nor
+rewrites the intent.
+
 Outstanding: independent review on the exact candidate; lock-pinned Linux CI
 with this new test included; authenticated checkpoint transfer/recovery and
 backend parity where authorized; E13 dependencies and applicable real-data
