@@ -185,3 +185,16 @@ def test_any_goal_rounds_after_combining_subnormal_rate_components():
     result = goal_timing_model(tiny, tiny, .5, match_length=1)
     assert result["p_any_goal"] == tiny
     assert result["p_home_has_scored"] == result["p_away_has_scored"] == 0
+
+
+@pytest.mark.fast
+def test_slot_32_joint_ht_ft_retains_raw_partial_rows():
+    # With the HT cap at zero, P(HT=0, FT=j) is the independent product
+    # of the two zero-count factors and the second-half Poisson monomial.
+    home, away = ht_ft_joint_matrix(2.0, 1.0, ht_share=0.5, max_ht_goals=0, max_ft_goals=2)
+    for actual, total_factor, coefficients in (
+        (home, D(-2).exp(), (D(1), D(1), D("0.5"))),
+        (away, D(-1).exp(), (D(1), D("0.5"), D("0.125"))),
+    ):
+        expected = [[float(total_factor * c) for c in coefficients]]
+        np.testing.assert_allclose(actual, expected, rtol=0, atol=2e-15)
