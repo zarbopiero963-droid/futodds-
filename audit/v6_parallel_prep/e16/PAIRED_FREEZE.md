@@ -29,9 +29,9 @@ unavailable custody, early release, wrong source/hash, incomplete support,
 mismatched or unavailable labels and fewer than two observed categories.
 A deterministic concurrency test verifies cannot score twice on that object.
 It reports paired multiclass Brier (sum over classes) and Log Loss on the
-exact same observations, with no ranking or promotion. Nothing writes to a
-persistent consumed-receipt ledger; recreating a scorer is not a trusted new
-holdout. SHA-256 establishes byte identity, not independent ownership,
+exact same observations, with no ranking or promotion. This in-memory
+scorer does not write to a persistent consumed-receipt ledger; recreating it
+is not a trusted new holdout. SHA-256 establishes byte identity, not independent ownership,
 timestamps, completeness, secrecy, or absence of earlier use. The fixture
 constructs expected digests separately as a stand-in; no claim that an actual
 independent receipt store exists or that caller-declared clocks are authentic. The synthetic
@@ -63,3 +63,21 @@ Local suite, which also discovers the original admission fixtures:
 ~~~bash
 python3 -B -m unittest discover -s audit/v6_parallel_prep/e16 -p 'test_*.py'
 ~~~
+
+### Local persistent fixture custody
+
+The existing `freeze` callable limits one attempt per scorer instance only.
+For offline cross-process tests, the fixture custodian can enroll an exact
+receipt and separate release-bytes SHA-256 with `e16_persistent_custody.enroll`
+at a trusted private SQLite path. `score_once_from_custody` verifies the
+eligibility and preregistration before committing the sole claim, then calls
+a deferred opener. Failed I/O, wrong release bytes, or process exit after the
+claim leave it spent. The same canonical cohort cannot be enrolled again in
+that ledger; merely regenerating a scorer is not a new enrollment.
+
+This is not a deployment ACL, signature, independent timestamp proof, or
+verified real-label custody. The caller must provide a custodian-controlled
+clock, enrollment process, private ledger/path, and opener. Do not copy,
+restore, fork, or reset the ledger to retry a claim; local tests do not attest
+anti-rollback, cross-host behavior, power-loss durability, or overlapping
+cohorts across namespaces. Only synthetic fixtures were tested.
