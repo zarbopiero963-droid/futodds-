@@ -1,5 +1,9 @@
 # Handover agenti — ripresa a VPS personale zero
 
+## Ultimo checkpoint E08 · 9 dicembre, bozza #43
+
+ID20, ID21 e ID22 hanno ricevute distinte e limitate a libreria/QA. ID20 su 0ef43872; ID21 e ID22 su f490a2c; vedi il registro degli eventi. Nessun merge. Prossimi gruppi delle 13 formule isolate: 1/2/8/24/25, 34, 48/49/52–56. Avviati tutti senza attendere restart orario. La prova del controller non è prova di H24 né dei gate ancora aperti. ID77 conserva separatamente il requisito per eventi/censura autentici.
+
 ## Checkpoint operativo — MASTER CONTROL #60
 - Una sola PR attiva: #43. Prima di ogni run rileggere [#60](https://github.com/zarbopiero963-droid/futodds-/issues/60), [coda](PR_QUEUE.md), [inventario](MASTER_CONTROL.md) e protocollo. #48 C Hybrid Pro non approvato, produzione privata invariata. Infrastruttura separata; nessun merge/servizio a pagamento, API o trading LIVE.
 - Candidato scientifico riproducibile `1bf69fc3cc6ac306c6d7e86df875cb4d6bdde18a`, tree `798dfbd75cbbd79d5fe9dac02d6e0d313e8e78aa`; congelare di nuovo il candidato di merge dopo qualunque aggiornamento al branch. Input privati con manifest, non parte del repository. Il primo run automatico ottobre REUSED/novembre EXECUTED e il processo continuo, blocco doppio e crash test sono documentati in [#60](https://github.com/zarbopiero963-droid/futodds-/issues/60#issuecomment-7549213110). Calcoli 1/2/8/QR04; ID20 evidenza indipendente separata. Non sono gate individuali E08 chiusi.
