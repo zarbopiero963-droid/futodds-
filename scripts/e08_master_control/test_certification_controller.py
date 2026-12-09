@@ -1,4 +1,5 @@
 import os
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -62,10 +63,45 @@ class ControllerTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"owner only"):
                 c.database(p)
 
-    def test_scoped_receipt_avoids_redundant_pilot(self):
+    def test_scoped_observation_does_not_hide_unrun_exact_recipe(self):
         owner,proof=inputs()
         ledger=c.inventory(owner,proof,{"34"},{})
+        self.assertIn("period_share_series_a",[j.name for j in c.novel_jobs(c.JOBS,ledger)])
+        ledger["34"]["gates"]["REAL_DATA"]=c.entry("PASS","exact receipt",True)
         self.assertNotIn("period_share_series_a",[j.name for j in c.novel_jobs(c.JOBS,ledger)])
+
+    def test_scoped_observation_cannot_cross_candidate(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"observed.json"
+            content=c.canonical({"dataset":"d"*64,"scientific_source":"1"*40,
+                "status":"REVIEWED_SCOPED_EVIDENCE_FOR_ROUTING_ONLY","rows":[
+                {"id":"34","artifact_sha256":"e"*64}]})
+            p.write_bytes(content)
+            self.assertEqual(c.load_observations(p,c.digest(content),"d"*64,"1"*40),{"34"})
+            with self.assertRaisesRegex(ValueError,"pin differs"):
+                c.load_observations(p,c.digest(content),"d"*64,"2"*40)
+
+    def test_exact_source_and_tree_checked_against_git(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            def git(*args):
+                return subprocess.check_output(["git","-C",d,*args],text=True).strip()
+            git("init","-q")
+            paths={"src/futodds/__init__.py","pyproject.toml","requirements.lock",
+                   *(j.file for j in c.JOBS),*c.PURE.values()}
+            for name in paths:
+                p=root/name
+                p.parent.mkdir(parents=True,exist_ok=True)
+                p.write_text(name)
+            git("add",".")
+            git("-c","user.name=QA","-c","user.email=qa@example.invalid","commit","-qm","fixture")
+            sha,tree=git("rev-parse","HEAD"),git("rev-parse","HEAD^{tree}")
+            self.assertEqual(set(c.source_pins(root,root,sha,tree)),paths)
+            with self.assertRaisesRegex(ValueError,"tree mismatch"):
+                c.source_pins(root,root,sha,"f"*40)
+            (root/"requirements.lock").write_text("stale")
+            with self.assertRaisesRegex(ValueError,"pinned entry differs"):
+                c.source_pins(root,root,sha,tree)
 
 
     def test_gate_requires_independently_nominated_nonzero_commit_and_head(self):

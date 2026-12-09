@@ -63,12 +63,15 @@ def strict(data):
 def git_blob(data):
     return hashlib.sha1(f"blob {len(data)}\0".encode()+data).hexdigest()
 
-def source_pins(git_repo, root):
+def source_pins(git_repo, root, candidate, tree):
+    for pin in (candidate,tree):
+        if not re.fullmatch(r"[a-f0-9]{40}",pin) or not int(pin,16):
+            raise ValueError("nonzero exact source commit and tree required")
     root=root.resolve()
-    sha=subprocess.check_output(["git","-C",str(git_repo),"rev-parse",CANDIDATE+"^{tree}"],text=True).strip()
-    if sha!=TREE: raise ValueError("immutable candidate tree mismatch")
-    paths=["src/futodds/",*(j.file for j in JOBS),*(sorted(set(PURE.values())))]
-    lines=subprocess.check_output(["git","-C",str(git_repo),"ls-tree","-r",CANDIDATE,"--",*paths],text=True)
+    sha=subprocess.check_output(["git","-C",str(git_repo),"rev-parse",candidate+"^{tree}"],text=True).strip()
+    if sha!=tree: raise ValueError("immutable candidate tree mismatch")
+    paths=["src/futodds/","pyproject.toml","requirements.lock",*(j.file for j in JOBS),*(sorted(set(PURE.values())))]
+    lines=subprocess.check_output(["git","-C",str(git_repo),"ls-tree","-r",candidate,"--",*paths],text=True)
     expected={}
     for line in lines.splitlines():
         details,path=line.split("\t",1)
@@ -98,12 +101,12 @@ def validate_ledger_pin(ledger, candidate, head):
             raise ValueError("unapproved ledger Git identity")
 
 
-def load_observations(path, expected_hash, dataset):
+def load_observations(path, expected_hash, dataset, candidate):
     if path is None:
         if expected_hash is not None: raise ValueError("missing observations file")
         return set()
     observations=strict(anchored(path,expected_hash or "").read_bytes())
-    if (observations["dataset"]!=dataset or observations["scientific_source"]!=CANDIDATE
+    if (observations["dataset"]!=dataset or observations["scientific_source"]!=candidate
             or observations["status"]!="REVIEWED_SCOPED_EVIDENCE_FOR_ROUTING_ONLY"):
         raise ValueError("observation evidence pin differs")
     obs={}
@@ -156,7 +159,7 @@ def job_order(jobs,rows):
 
 def novel_jobs(jobs,rows):
     return [j for j in job_order(jobs,rows)
-            if any(not rows[i]["gates"]["REAL_DATA"]["observed"] for i in j.ids)]
+            if any(rows[i]["gates"]["REAL_DATA"]["status"]=="PENDING" for i in j.ids)]
 
 
 def database(path):
@@ -231,14 +234,26 @@ def main():
     parser.add_argument("--data-sha256",required=True)
     parser.add_argument("--ci-candidate",required=True)
     parser.add_argument("--ci-pr-head",required=True)
+    parser.add_argument("--scientific-tree",
+                        help="independently verified tree of the exact CI candidate")
+    parser.add_argument("--historical-routing-only",action="store_true",
+                        help="load the legacy donor as historical observations without executing jobs")
     parser.add_argument("--observations",type=Path)
     parser.add_argument("--observations-sha256")
     parser.add_argument("--max-jobs",type=int,choices=(0,1,2,3),default=0)
     args=parser.parse_args()
     root=args.immutable_source.resolve()
-    source=source_pins(args.git_repo,root)
     ledg=strict(anchored(args.ledger,args.ledger_sha256).read_bytes())
     validate_ledger_pin(ledg,args.ci_candidate,args.ci_pr_head)
+    if args.historical_routing_only:
+        if args.scientific_tree or args.max_jobs:
+            parser.error("historical routing cannot execute or nominate a different tree")
+        candidate,tree=CANDIDATE,TREE
+    else:
+        if args.scientific_tree is None:
+            parser.error("the exact candidate tree is required for current scientific routing")
+        candidate,tree=args.ci_candidate,args.scientific_tree
+    source=source_pins(args.git_repo,root,candidate,tree)
     owners=anchored(args.owners,args.owners_sha256)
     with owners.open(newline="") as stream:
         ownership=list(csv.DictReader(stream))
@@ -246,9 +261,9 @@ def main():
     state=private_state(args.state)
     runtime={"python":list(sys.version_info[:3]),"interpreter":os.path.basename(sys.executable),
              "packages":{name:version(name) for name in ("numpy","pyarrow","scipy")}}
-    observed=load_observations(args.observations,args.observations_sha256,args.data_sha256)
+    observed=load_observations(args.observations,args.observations_sha256,args.data_sha256,candidate)
     rows=inventory(ownership,ledg,observed,source)
-    keys={j.name:digest(canonical([j.name,j.ids,j.scope,args.data_sha256,source,digest(Path(__file__).read_bytes()),runtime])) for j in JOBS}
+    keys={j.name:digest(canonical([candidate,tree,j.name,j.ids,j.scope,args.data_sha256,source,digest(Path(__file__).read_bytes()),runtime])) for j in JOBS}
     with execution_slot(state):
         db=database(state/"certification-jobs.sqlite")
         try:
@@ -276,6 +291,8 @@ def main():
                 rows[sid]["gates"]["REAL_DATA"]=entry("BLOCKED",reason)
             tally={g:{s:sum(r["gates"][g]["status"]==s for r in rows.values()) for s in sorted(STATES)} for g in GATES}
             print(json.dumps({"registry":rows,"totals":tally,"scope":len(rows),
+                              "scientific_source":candidate,"scientific_tree":tree,
+                              "historical_routing_only":args.historical_routing_only,
                               "certified":sum(r["certified"] for r in rows.values()),
                               "next_jobs":[j.name for j in novel_jobs([j for j in JOBS if last[j.name] is None],rows)],
                               "registered_jobs":{k:(v["status"] if v else "PENDING") for k,v in last.items()}},

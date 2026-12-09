@@ -78,3 +78,27 @@ Aggiornare questa sezione a ogni cambio verificato. `docs/PROJECT_STATUS.md` tra
 ## Recupero da ambiente completamente vuoto
 
 Seguire anche [RECOVERY_FROM_EMPTY_ENV.md](RECOVERY_FROM_EMPTY_ENV.md). Non assumere che file lasciati su una VPS esistano ancora. La fonte di verità del codice è GitHub; la fonte di verità dei dati è Drive.
+
+### E08: exact-candidate routing and watchdog qualification
+
+On 2edeb92d, Linux re-executed the 13-isolate three-job suite (124 named
+cases, 3/3 receipts reused) and performed independent descriptive archive
+arithmetic. See [exact evidence](v6-prematch-evidence/E08_CURRENT_RUN_EVIDENCE.json).
+Reproduce the exact plan by changing only the candidate to 2edeb92d214a5a6da3b0e63ba9f9deee0518cbf7
+and serializing the existing E08_ISOLATE_OFFLINE_PLAN.json with Python
+json.dumps(sort_keys=True, indent=2) and a newline; verify the resulting
+SHA-256 against the evidence. Use the private state directory and verify
+the original hardware-independent runtime inputs.
+
+The scientific controller now requires the independently attested tree of
+the **same** CI candidate via `--scientific-tree`; old donor observations
+must use explicit `--historical-routing-only` and cannot execute jobs there.
+A scoped observation never suppresses a current unfinished recipe without an
+exact receipt. The Linux supervisor is not an installed H24 service and
+does not execute training, promotion or certifying reviews. See
+[sandboxed qualification](../scripts/e08_master_control/E08_LINUX_SUPERVISOR.md).
+
+ID77 is specifically blocked on cause, exposure and authoritative censoring;
+[three-day archive sample](v6-prematch-evidence/E08_ID77_AUTHENTIC_SAMPLE.json)
+is descriptive only. The block does not apply to the other isolates.
+No changes to main, MASTER, the production worker, API or LIVE trading.
