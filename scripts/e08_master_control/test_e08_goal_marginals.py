@@ -29,3 +29,31 @@ def test_invalid_arguments_rejected_not_silently_zero():
         a.count.remaining_goals_pmf([0], 1, match_length=0)
     with pytest.raises(ValueError):
         a.dist.team_goal_pmf(1, model="unknown")
+
+def test_negative_mass_below_tolerance_is_rejected(monkeypatch):
+    remaining=a.count.remaining_goals_pmf
+    team=a.dist.team_goal_pmf
+    def negative_zeros(original):
+        def wrong(*a_,**k_):
+            result=original(*a_,**k_)
+            result[result == 0]=-1e-15
+            return result
+        return wrong
+    monkeypatch.setattr(a.count,'remaining_goals_pmf',negative_zeros(remaining))
+    monkeypatch.setattr(a.dist,'team_goal_pmf',negative_zeros(team))
+    found=a.check_rate(0)
+    assert found['24']['discrepancies'] and found['25']['discrepancies']
+
+def test_atomic_receipt_absent_if_write_is_interrupted(tmp_path,monkeypatch):
+    final=tmp_path/'receipt.json'
+    def fail(_):
+        raise OSError('injected before commit')
+    with monkeypatch.context() as m:
+        m.setattr(a.os,'fsync',fail)
+        with pytest.raises(OSError):
+            a.commit_receipt(final,b'complete')
+    assert not final.exists() and not list(tmp_path.iterdir())
+    a.commit_receipt(final,b'complete')
+    with pytest.raises(FileExistsError):
+        a.commit_receipt(final,b'wrong')
+    assert final.read_bytes()==b'complete'

@@ -3,8 +3,10 @@ import argparse
 from collections import Counter
 from decimal import Decimal as D, localcontext
 from functools import lru_cache
-from hashlib import file_digest, sha256
+from hashlib import file_digest
 import json
+import os
+import tempfile
 from pathlib import Path
 from time import perf_counter
 import numpy as np
@@ -48,8 +50,10 @@ def check_rate(mu):
         if len(observed) != len(expected):
             raise ValueError("unexpected vector shape")
         for a,b in zip(observed, expected, strict=True):
-            delta=abs(float(a)-float(b))
-            failed=not np.isfinite(delta) or delta>ATOL
+            y,want=float(a),float(b)
+            delta=abs(y-want)
+            failed=(not np.isfinite(y) or not 0 <= y <= 1 or delta>ATOL or
+                    (want==0 and y!=0) or (want>0 and y==0))
             result[slot]["bins"]+=1
             result[slot]["discrepancies"]+=int(failed)
             err[slot]=max(err[slot],delta if np.isfinite(delta) else 2.0)
@@ -67,7 +71,11 @@ def check_rate(mu):
                 precision.prec=70
                 total=sum(raw)
                 normalized=[x/total for x in raw]
-            compare("25",dist.team_goal_pmf(mu,model=model,alpha=alpha,max_goals=limit),normalized)
+            obtained=dist.team_goal_pmf(mu,model=model,alpha=alpha,max_goals=limit)
+            compare("25",obtained,normalized)
+            result["25"]["mass_checks"]+=1
+            if not np.isfinite(obtained).all() or abs(float(np.sum(obtained))-1)>ATOL:
+                result["25"]["mass_failures"]+=1
     return {i:{**v,"max_abs_error":err[i]} for i,v in result.items()}
 
 def pins(dataset):
@@ -80,6 +88,24 @@ def pins(dataset):
             "minutes":MINUTES,"alphas":ALPHAS,"adapter_blob":base._git_blob(__file__),
             "cohort_adapter_blob":base._git_blob(route.__file__),
             "source_guard_blob":base._git_blob(base.__file__)}
+
+def commit_receipt(target, payload):
+    """No final name until complete; no concurrent overwrite."""
+    descriptor,name=tempfile.mkstemp(prefix=".marginals-",dir=target.parent)
+    try:
+        with os.fdopen(descriptor,"wb") as stream:
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.link(name,target)
+        directory=os.open(target.parent,os.O_DIRECTORY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    finally:
+        os.unlink(name)
+
 
 def run(path, dataset, state):
     started=perf_counter()
@@ -113,7 +139,7 @@ def run(path, dataset, state):
         @lru_cache(maxsize=16384)
         def both(rate):
             for slot,outcome in check_rate(rate).items():
-                checks[slot].update({k:outcome[k] for k in ("bins","discrepancies")})
+                checks[slot].update({k:outcome.get(k,0) for k in ("bins","discrepancies","mass_checks","mass_failures")})
                 maxima[slot]=max(maxima[slot],outcome["max_abs_error"])
         for _,_,batch in route.chunks(groups):
             n=len(batch)
@@ -123,7 +149,7 @@ def run(path, dataset, state):
                 both(sum(row[index] for row in batch)/n)
         if admitted+sum(blocked.values())!=total:
             raise ValueError("source accounting mismatch")
-        ok=not any(c["discrepancies"] for c in checks.values())
+        ok=not any(c["discrepancies"] or c["mass_failures"] for c in checks.values())
         stats={"pins":before,"status":"PASS" if ok else "FAIL","source_rows":total,
                "admitted":admitted,"blocked":dict(blocked),"chunks":chunks,"cohorts":len(groups),
                "native_rate_inputs_distinct":both.cache_info().misses,"cached_rate_inputs":both.cache_info().hits,
@@ -131,7 +157,7 @@ def run(path, dataset, state):
                "parquet_decoded_passes":1,"predictive_validation":False,"certification":False,
                "live_snapshots":0,"elapsed_seconds":round(perf_counter()-started,3)}
         if ok:
-            route._private_write(target,route._bytes({"digest":route._hash(stats),"result":stats}))
+            commit_receipt(target,route._bytes({"digest":route._hash(stats),"result":stats})+b"\n")
         print(json.dumps({**stats,"mode":"EXECUTED"},sort_keys=True),flush=True)
         return int(not ok)
 
