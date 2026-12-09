@@ -52,7 +52,8 @@ export function visibleFrame(data, mode, action, previous, session, target){
     const label=cleanLabel(x.label);
     const value=typeof x.value==="number"&&Number.isFinite(x.value)?x.value:
       typeof x.value==="string"?cleanLabel(x.value):null;
-    return label&&value!==null&&value!==""?[{label,value}]:[];
+    const paired=x.scope==="EXPLICIT_ARCHIVED_SIDES"&&Array.isArray(x.sides)&&x.sides.length===2&&x.sides.every(v=>Number.isFinite(v)&&v>=0)?x.sides:null;
+    return label&&value!==null&&value!==""?[paired?{label,value,sides:paired}:{label,value}]:[];
   });
   const markets=odds.flatMap(m=>{
     if(!record(m)||!Array.isArray(m.runners))return [];
@@ -65,7 +66,8 @@ export function visibleFrame(data, mode, action, previous, session, target){
     });
     return runners.length?[{label,runners}]:[];
   });
-  return {token,position:f.position,clock:cleanLabel(f.clock_label),score:scoreOf(f.score),stats,markets,
+  return {token,position:f.position,clock:cleanLabel(f.clock_label),displayClock:shortArchiveClock(cleanLabel(f.clock_label)),
+    minute:Number.isInteger(f.source_minute)&&f.source_minute>=0&&f.source_minute<=200?f.source_minute:null,archivedQuoteEligible:!(f.terminal===true||data.terminal===true||n.terminal===true),score:scoreOf(f.score),stats,markets,
     fixture:{home:text(data.fixture.home,90),away:text(data.fixture.away,90),
       competition:text(data.fixture.competition??data.fixture.league,110),date:text(data.fixture.date,28)},
     relMs:NONNEG(f.rel_ms)?f.rel_ms:null, canPrev:f.position>0&&n.can_prev!==false,
@@ -81,12 +83,20 @@ export function stepDelay(speed,current,previous){
 }
 
 
-// Local-only deterministic calculation. This code never receives replay frames.
+// Local-only deterministic calculation. The manual path does not consume replay frames.
 export const PAPER_MARKETS = Object.freeze({
   MATCH_ODDS:Object.freeze({label:"1X2",outcomes:Object.freeze({HOME:"1 · Casa",DRAW:"X · Pareggio",AWAY:"2 · Ospite"})}),
   TOTAL_25:Object.freeze({label:"Over / Under 2,5 gol",outcomes:Object.freeze({OVER_25:"Over 2,5",UNDER_25:"Under 2,5"})}),
   BTTS:Object.freeze({label:"Entrambe segnano",outcomes:Object.freeze({YES:"Sì",NO:"No"})}),
 });
+export function observedQuoteSeries(frames, maxPosition, request) {
+  if(!Array.isArray(frames)||!NONNEG(maxPosition))return [];
+  const sorted=frames.filter(x=>x&&NONNEG(x.position)&&x.position<=maxPosition&&NONNEG(x.relMs))
+    .sort((a,b)=>a.position-b.position);
+  return sorted.map(frame=>({position:frame.position,time:frame.relMs,
+        back:observedPaperQuote(frame,{...request,side:"BACK"})?.odds??null,
+        lay:observedPaperQuote(frame,{...request,side:"LAY"})?.odds??null}));
+}
 const PAPER_KEY="matchpilot-pro-replay-paper-preferences-v1";
 const PAPER_DEFAULTS=Object.freeze({market:"MATCH_ODDS",outcome:"HOME",side:"BACK",commission:"0"});
 const PAPER_SCALE=10000000000n;
@@ -142,14 +152,76 @@ export function formatPaperAmount(v){
   return (v<0n&&cents>0n?"−":v>0n&&cents>0n?"+":"")+
     paperLocale.format(cents/100n)+","+(cents%100n).toString().padStart(2,"0");
 }
-function mountPaperLab($,node,storage){
+
+// Explicit presentation labels from the archive gateway. No team-name guessing,
+// index-based outcomes, stale fallback, or use of the other side of a book.
+const ARCHIVE_LABELS=Object.freeze({
+  MATCH_ODDS:{market:["1X2"],outcomes:{HOME:["Casa","1","HOME"],DRAW:["Pareggio","X","DRAW"],AWAY:["Trasferta","Ospite","2","AWAY"]}},
+  TOTAL_25:{market:["Over/Under 2,5","OVER_UNDER_25"],outcomes:{
+    OVER_25:["Over 2,5","OVER_25","OVER_2_5"],UNDER_25:["Under 2,5","UNDER_25","UNDER_2_5"]}},
+  BTTS:{market:["Entrambe segnano","BOTH_TEAMS_TO_SCORE"],outcomes:{YES:["Sì","YES"],NO:["No","NO"]}},
+});
+export function archivedWallClock(raw){
+  if(typeof raw!=="string")return null;
+  const m=/^(?:(\d{4})-(\d{2})-(\d{2})[T ])?(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,6}))?(Z|[+-]\d{2}:\d{2})?$/.exec(raw);
+  if(!m)return null;
+  const [,y,mo,d,h,mi,s,f,offset]=m;
+  if(+h>23||+mi>59||+s>59)return null;
+  if(y){
+    const leap=+y%4===0&&(+y%100!==0||+y%400===0);
+    const lengths=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+    if(+y<1||+mo<1||+mo>12||+d<1||+d>lengths[+mo-1])return null;
+  }
+  if(offset&&offset!=="Z"&&(+offset.slice(1,3)>23||+offset.slice(4)>59))return null;
+  const time=h+":"+mi+":"+s+(f?","+f:"");
+  return (y?d+"/"+mo+"/"+y+" · ":"")+time+(offset?" · fuso riportato "+offset:" · fuso non attestato");
+}
+function shortArchiveClock(raw){
+  const v=archivedWallClock(raw);
+  if(!v)return null;
+  return v.replace(/,\d{1,6}(?= · )/,"").replace(/ · fuso non attestato$/,"");
+}
+export function observedPaperQuote(frame,{market,outcome,side}){
+  if(!paperMarketOutcome(market,outcome)||!["BACK","LAY"].includes(side)||!record(frame)
+     ||!NONNEG(frame.position)||typeof frame.token!=="string"||!TOKEN.test(frame.token)
+     ||frame.archivedQuoteEligible===false||!Array.isArray(frame.markets))return null;
+  const clock=archivedWallClock(frame.clock);
+  if(clock===null)return null;
+  const cfg=ARCHIVE_LABELS[market];
+  const books=frame.markets.filter(m=>record(m)&&cfg.market.includes(m.label)&&Array.isArray(m.runners));
+  if(books.length!==1)return null;
+  const runners=books[0].runners.filter(r=>record(r)&&cfg.outcomes[outcome].includes(r.label));
+  if(runners.length!==1)return null;
+  const actual=runners[0][side==="BACK"?"back":"lay"];
+  if(typeof actual!=="number"||!Number.isFinite(actual)||actual<=1)return null;
+  const odds=String(actual);
+  try{paperDecimal(odds,4,7,"quota")}catch{return null}
+  return {position:frame.position,token:frame.token,clock,odds,market,outcome,side};
+}
+export function compareObservedPaperScenario(opening,frame){
+  if(!record(opening)||!record(opening.quote)||!record(frame)||frame.token!==opening.quote.token
+      ||!NONNEG(frame.position)||frame.position<=opening.quote.position)return null;
+  const currentQuote=observedPaperQuote(frame,opening.quote);
+  if(currentQuote===null)return null;
+  const current=virtualPaperScenario({...opening.quote,...opening.params,odds:currentQuote.odds});
+  const atOpening=virtualPaperScenario({...opening.quote,...opening.params,odds:opening.quote.odds});
+  return {currentQuote,current,deltaExposure:current.exposure-atOpening.exposure,
+    deltaIfOccurs:current.netIfOccurs-atOpening.netIfOccurs,
+    deltaIfNotOccurs:current.netIfNotOccurs-atOpening.netIfNotOccurs};
+}
+
+function mountPaperLab($,node,storage,getFrame){
   const market=$("paper-market"), outcome=$("paper-outcome"), side=$("paper-side");
-  const odds=$("paper-odds"), stake=$("paper-stake"), commission=$("paper-commission");
-  const error=$("paper-error"), output=$("paper-results");
+  const source=$("paper-source"), sourceInfo=$("paper-source-info"), odds=$("paper-odds");
+  const stake=$("paper-stake"), commission=$("paper-commission");
+  const error=$("paper-error"), output=$("paper-results"), current=$("paper-current");
+  const calculate=$("paper-calculate");
   const option=(value,label)=>{const x=node("option",label);x.value=value;return x};
-  let saved=null;
+  let saved=null,opening=null;
   try{saved=JSON.parse(storage()?.getItem(PAPER_KEY)??"null")}catch{}
   const initial=normalizePaperPreferences(saved);
+  // Source choice is deliberately not restored between replays.
+  source.value="manual";
   market.replaceChildren(...Object.entries(PAPER_MARKETS).map(([v,m])=>option(v,m.label)));
   market.value=initial.market;
   side.value=initial.side;
@@ -164,45 +236,92 @@ function mountPaperLab($,node,storage){
   const save=()=>{
     try{storage()?.setItem(PAPER_KEY,JSON.stringify(normalizePaperPreferences(fields())))}catch{}
   };
+  function hide(el){el.hidden=true;el.replaceChildren()}
   function invalidate(){
-    output.hidden=true;
-    output.replaceChildren();
+    opening=null;
+    hide(output);
+    hide(current);
     error.textContent="";
   }
-  market.addEventListener("change",()=>{replaceOutcomes("");invalidate();save()});
+  const oddText=q=>q.odds.replace(".",",");
+  function rows(list){
+    const dl=node("dl",undefined,"reading-grid");
+    for(const [label,value] of list){
+      const cell=node("div");cell.append(node("dt",label),node("dd",formatPaperAmount(value)+" unità"));dl.append(cell);
+    }
+    return dl;
+  }
+  function frameChanged(){
+    const f=getFrame(), archive=source.value==="archive";
+    odds.disabled=archive;
+    if(!archive){
+      calculate.disabled=false;
+      sourceInfo.textContent="Quota inserita a mano, separata dai dati d’archivio.";
+      return;
+    }
+    const candidate=observedPaperQuote(f,fields());
+    calculate.disabled=candidate===null;
+    sourceInfo.textContent=candidate
+      ?"Quota osservata adesso: "+oddText(candidate)+" · "+candidate.clock
+      :"Quota non disponibile per questo mercato, esito e lato nell’istante mostrato.";
+    if(opening===null)return;
+    if(!f||f.token!==opening.quote.token||f.position<opening.quote.position){invalidate();return}
+    if(f.position===opening.quote.position){hide(current);return}
+    const comparison=compareObservedPaperScenario(opening,f);
+    current.replaceChildren(node("h3","Confronto con l’istante mostrato"));
+    if(comparison===null){
+      current.append(node("p","Confronto non disponibile: manca la quota esatta in questa rilevazione.","hint"));
+    }else{
+      const {currentQuote,deltaIfOccurs,deltaIfNotOccurs}=comparison;
+      current.append(node("p","Quota osservata "+oddText(currentQuote)+" · "+currentQuote.clock,"hint"),
+        rows([["Variazione del netto se l’esito si verifica",deltaIfOccurs],
+              ["Variazione del netto se l’esito non si verifica",deltaIfNotOccurs]]),
+        node("p","Confronto tra due aperture ipotetiche allo stesso stake, non è un’uscita né un guadagno realizzato.","hint"));
+    }
+    current.hidden=false;
+  }
+  source.addEventListener("change",()=>{invalidate();frameChanged()});
+  market.addEventListener("change",()=>{replaceOutcomes("");invalidate();save();frameChanged()});
   for(const control of [outcome,side,commission]){
-    control.addEventListener("input",invalidate);
-    control.addEventListener("change",()=>{invalidate();save()});
+    control.addEventListener("input",()=>{invalidate();frameChanged()});
+    control.addEventListener("change",()=>{invalidate();save();frameChanged()});
   }
   for(const control of [odds,stake])control.addEventListener("input",invalidate);
-  $("paper-clear").addEventListener("click",()=>{odds.value="";stake.value="";invalidate();odds.focus()});
-  $("paper-calculate").addEventListener("click",()=>{
+  $("paper-clear").addEventListener("click",()=>{
+    odds.value="";stake.value="";invalidate();frameChanged();
+    (source.value==="archive"?stake:odds).focus();
+  });
+  calculate.addEventListener("click",()=>{
     invalidate();
     try{
-      const data=virtualPaperScenario({...fields(),odds:odds.value,stake:stake.value});
+      const archive=source.value==="archive";
+      const quote=archive?observedPaperQuote(getFrame(),fields()):null;
+      if(archive&&quote===null)throw new RangeError("Nessuna quota corrispondente osservata in questo istante.");
+      const data=virtualPaperScenario({...fields(),odds:quote?.odds??odds.value,stake:stake.value});
       const selection=PAPER_MARKETS[data.market].outcomes[data.outcome];
-      const dl=node("dl",undefined,"reading-grid");
-      for(const [label,value] of [
-        [data.side==="LAY"?"Responsabilità (perdita massima)":"Stake a rischio",-data.exposure],
-        ["Se l’esito scelto si verifica",data.netIfOccurs],
-        ["Se l’esito scelto non si verifica",data.netIfNotOccurs],
-        ["Se il mercato è annullato",data.netIfVoid],
-      ]){
-        const cell=node("div");cell.append(node("dt",label),node("dd",formatPaperAmount(value)+" unità"));dl.append(cell);
-      }
-      output.append(node("h3",data.side+" · "+selection+" · scenario teorico"),dl,
+      output.append(node("h3",data.side+" · "+selection+" · scenario teorico"),
+        node("p",quote?"Quota d’apertura osservata "+oddText(quote)+" · "+quote.clock:
+                       "Quota d’apertura inserita a mano.","hint"),
+        rows([[data.side==="LAY"?"Responsabilità (perdita massima)":"Stake a rischio",-data.exposure],
+              ["Se l’esito scelto si verifica",data.netIfOccurs],
+              ["Se l’esito scelto non si verifica",data.netIfNotOccurs],
+              ["Se il mercato è annullato",data.netIfVoid]]),
         node("p","Netto arrotondato a due decimali solo per la visualizzazione.","hint"));
       output.hidden=false;
+      if(quote)opening={quote,params:{stake:stake.value,commission:commission.value}};
       save();
     }catch(err){
       error.textContent=err instanceof TypeError||err instanceof RangeError?err.message:"Non è stato possibile calcolare lo scenario.";
     }
   });
+  frameChanged();
+  return {frameChanged};
 }
 
 if(typeof document!=="undefined"){
   const $=id=>document.getElementById(id);
   const route=getRoute(location.search);
+  const chartFrames=new Map();
   const ui={frame:null,high:-1,token:null,playing:false,timer:null,pending:false,exhausted:false,historical:false,previousMs:null};
   const assistant=mountAssistant({root:$("assistant"),navigate:$("archive-link"),getFrame:()=>ui.frame,getRoute:()=>route,playing:()=>ui.playing});
   const decimal=new Intl.NumberFormat("it-IT",{minimumFractionDigits:2,maximumFractionDigits:4});
@@ -231,8 +350,19 @@ if(typeof document!=="undefined"){
   function viewStats(stats){
     if(!stats.length)return node("p","Statistiche non disponibili per questo istante.");
     const dl=node("dl",undefined,"reading-grid");
-    for(const {label,value} of stats){
-      const slot=node("div");slot.append(node("dt",label),node("dd",display(value)));dl.append(slot);
+    for(const {label,value,sides} of stats){
+      const slot=node("div");slot.append(node("dt",label),node("dd",display(value)));
+      if(sides){
+        const measures=node("div",undefined,"compare-score");
+        const number=new Intl.NumberFormat("it-IT",{maximumFractionDigits:2});
+        measures.append(node("strong",number.format(sides[0])),node("span"," / "),node("strong",number.format(sides[1])));
+        const total=sides[0]+sides[1],bar=node("div",undefined,"stat-bars");
+        if(total>0){
+          const l=node("i"),r=node("i");l.style.flex=String(sides[0]);r.style.flex=String(sides[1]);bar.append(l,r);
+        }
+        const dd=slot.querySelector("dd");dd.replaceChildren(measures,bar);
+      }
+      dl.append(slot);
     }
     return dl;
   }
@@ -240,7 +370,7 @@ if(typeof document!=="undefined"){
     if(!markets.length)return node("p","Quote non disponibili per questo istante.");
     const wrapper=node("div");
     for(const m of markets){
-      const section=node("div",undefined,"market"), table=node("table"), caption=node("caption",m.label),
+      const section=node("div",undefined,"market"), table=node("table"), caption=node("caption",m.label+(m.runners.some(x=>x.back!==null&&x.lay!==null&&x.lay/x.back>=2)?" · prezzi distanti":"")),
         head=node("thead"), row=node("tr"), body=node("tbody");
       for(const field of ["Esito","BACK","LAY"]){const th=node("th",field);th.scope="col";row.append(th)}
       head.append(row);
@@ -271,13 +401,59 @@ if(typeof document!=="undefined"){
     }
     $("seek").disabled=ui.pending;
   }
+  function quoteGraph(){
+    if(!$("price-chart").open||!ui.frame)return;
+    const plot=$("quote-chart-output"), notice=$("quote-chart-note");
+    const rows=observedQuoteSeries([...chartFrames.values()],ui.frame.position,{
+      market:$("paper-market").value,outcome:$("paper-outcome").value});
+    const values=rows.flatMap(r=>[r.back,r.lay]).filter(x=>x!==null).map(Number);
+    plot.replaceChildren();
+    if(!values.length){
+      notice.textContent="Nessuna quota osservata per questo esito negli istanti visitati.";return;
+    }
+    const start=rows[0].time,end=rows.at(-1).time,lo=Math.min(...values),hi=Math.max(...values);
+    const color={back:"#79e8b3",lay:"#ffc485"};
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("viewBox","0 0 640 174");
+    svg.setAttribute("role","img");
+    svg.setAttribute("aria-label","Prezzi BACK e LAY osservati negli istanti visitati");
+    const xf=t=>36+562*((t-start)/Math.max(1,end-start));
+    const yf=n=>149-118*((Math.log(n)-Math.log(lo))/Math.max(.0001,Math.log(hi)-Math.log(lo)));
+    for(const side of ["back","lay"]){
+      let last=null;
+      for(const r of rows){
+        const q=r[side];
+        if(q===null){last=null;continue;}
+        const x=xf(r.time),y=yf(Number(q));
+        if(last&&r.position===last.position+1){
+          const line=document.createElementNS(svg.namespaceURI,"line");
+          for(const [key,value] of Object.entries({x1:last.x,y1:last.y,x2:x,y2:y,stroke:color[side],"stroke-width":2}))line.setAttribute(key,value);
+          svg.append(line);
+        }
+        const circle=document.createElementNS(svg.namespaceURI,"circle");
+        for(const [key,value] of Object.entries({cx:x,cy:y,r:3,fill:color[side]}))circle.setAttribute(key,value);
+        const title=document.createElementNS(svg.namespaceURI,"title");
+        title.textContent=side.toUpperCase()+" · "+decimal.format(Number(q));circle.append(title);svg.append(circle);
+        last={x,y,position:r.position};
+      }
+    }
+    const present=rows.at(-1);
+    notice.textContent="Verde BACK · ambra LAY · scala logaritmica. I vuoti non vengono interpolati.";
+    plot.append(svg,node("p",[
+      present.back!==null?"BACK "+decimal.format(Number(present.back)):null,
+      present.lay!==null?"LAY "+decimal.format(Number(present.lay)):null].filter(Boolean).join(" · ")||
+      "Quote non disponibili in questo istante.","hint"));
+  }
   function render(){
     const f=ui.frame;
     $("fixture-context").textContent=[f.fixture.competition,f.fixture.date].filter(Boolean).join(" · ");
     $("home").textContent=display(f.fixture.home);
     $("away").textContent=display(f.fixture.away);
     $("score").textContent=f.score?f.score.join(" – "):"—";
-    $("event-clock").textContent=f.clock?"Rilevazione d’archivio · "+f.clock:"Orario della rilevazione non disponibile";
+    const archiveClock=f.displayClock;
+    const sourceMinute=$("source-minute");
+    if(sourceMinute){sourceMinute.hidden=false;sourceMinute.textContent=f.minute===null?"Minuto non disponibile":f.minute+"′ · Replay";}
+    $("event-clock").textContent=archiveClock?"Rilevazione del "+archiveClock:"Orario della rilevazione non disponibile";
     $("stats").replaceChildren(viewStats(f.stats));
     $("markets").replaceChildren(viewMarkets(f.markets));
     $("navigation-info").textContent=ui.historical?"Consultazione retrospettiva. Sei tornato a un istante precedente.":
@@ -285,6 +461,10 @@ if(typeof document!=="undefined"){
       "Riproduzione a scatti sulle rilevazioni disponibili.";
     $("replay-content").hidden=false;
     assistant.frameChanged();
+    paperLab.frameChanged();
+    chartFrames.set(f.position,f);
+    if(chartFrames.size>256)chartFrames.delete(chartFrames.keys().next().value);
+    quoteGraph();
     buttons();
   }
   function stop(){
@@ -336,7 +516,9 @@ if(typeof document!=="undefined"){
     }
   }
   setup();
-  mountPaperLab($,node,()=>globalThis.localStorage);
+  const paperLab=mountPaperLab($,node,()=>globalThis.localStorage,()=>ui.frame);
+  $("price-chart").addEventListener("toggle",quoteGraph);
+  for(const id of ["paper-market","paper-outcome"])$(id).addEventListener("change",quoteGraph);
   $("play").addEventListener("click",()=>{
     if(ui.playing){stop();return}
     if(!ui.frame||ui.pending||ui.exhausted||!ui.frame.canNext)return;

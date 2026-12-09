@@ -48,7 +48,7 @@ export function assistantAnswer(intent,visible,assessment=null){
     if(home&&away)current.push(fact("Incontro",home+" – "+away));
     if(Array.isArray(visible.score)&&visible.score.length===2&&visible.score.every(safeInt))
       current.push(fact("Punteggio osservato",visible.score.join(" – ")));
-    const clock=clean(visible.clock,100);
+    const clock=clean(visible.displayClock??visible.clock,100);
     if(clock)current.push(fact("Rilevazione d’archivio",clock));
     return {message:current.length?"Questi sono i dati mostrati a questo punto del replay.":"Situazione non disponibile per questo istante.",facts:current};
   }

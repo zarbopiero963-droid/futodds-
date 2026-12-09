@@ -63,9 +63,13 @@
         </div>
       </details>
       <details class="panel paper" id="paper-lab">
-        <summary><span><strong>Simulatore BACK / LAY</strong><small>Scenario manuale · solo unità virtuali</small></span><span class="badge">Offline</span></summary>
+        <summary><span><strong>Simulatore BACK / LAY</strong><small>Quota manuale o osservata · solo unità virtuali</small></span><span class="badge">Offline</span></summary>
         <div class="paper-body">
-          <p class="hint" id="paper-math-note">Inserisci una quota decimale a mano. Questo scenario non usa le quote osservate nel replay e non è una previsione PRE-MATCH.</p>
+          <p class="hint" id="paper-math-note">Scegli una quota manuale o quella osservata nell’istante mostrato. Una quota d’archivio non è una previsione PRE-MATCH né una quota eseguibile.</p>
+          <div class="paper-origin">
+            <label for="paper-source">Fonte della quota<select id="paper-source"><option value="manual">Inserita a mano</option><option value="archive">Osservata in questo istante</option></select></label>
+            <p class="hint" id="paper-source-info" aria-live="polite"></p>
+          </div>
           <div class="paper-fields" role="group" aria-describedby="paper-math-note" aria-label="Parametri del simulatore">
             <label for="paper-market">Mercato<select id="paper-market"></select></label>
             <label for="paper-outcome">Esito scelto<select id="paper-outcome"></select></label>
@@ -78,8 +82,14 @@
           <div class="paper-actions"><button type="button" class="button primary" id="paper-calculate">Calcola lo scenario</button><button type="button" class="button" id="paper-clear">Azzera quota e stake</button></div>
           <p id="paper-error" class="hint paper-error" role="status" aria-live="polite"></p>
           <div id="paper-results" class="paper-results" hidden aria-live="polite" aria-atomic="true"></div>
-          <p class="hint">Netto teorico per singola posizione, commissione solo sull’utile. Nessun ordine, saldo o regolamento reale.</p>
+          <div id="paper-current" class="paper-results paper-comparison" hidden aria-live="polite" aria-atomic="true"></div>
+          <p class="hint">Netto teorico per singola posizione, commissione solo sull’utile. Nessun ordine, saldo, esecuzione o regolamento reale.</p>
         </div>
+      </details>
+      <details class="panel evidence" id="price-chart">
+        <summary>Andamento quote BACK e LAY</summary>
+        <p id="quote-chart-note" class="hint">Scorri la partita per confrontare le quote osservate.</p>
+        <div id="quote-chart-output"></div>
       </details>
       <div class="evidence-grid">
         <section class="panel evidence" aria-labelledby="stats-title"><h2 id="stats-title">Statistiche osservate</h2><div id="stats"></div></section>

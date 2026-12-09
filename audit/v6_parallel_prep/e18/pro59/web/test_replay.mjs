@@ -1,6 +1,7 @@
 import {test} from "node:test";
+import {observedQuoteSeries} from "./replay.mjs";
 import assert from "node:assert/strict";
-import {getRoute,frameQuery,visibleFrame,SPEEDS,stepDelay,virtualPaperScenario,formatPaperAmount,normalizePaperPreferences} from "./replay.mjs";
+import {getRoute,frameQuery,visibleFrame,SPEEDS,stepDelay,virtualPaperScenario,formatPaperAmount,normalizePaperPreferences,archivedWallClock,observedPaperQuote,compareObservedPaperScenario} from "./replay.mjs";
 
 const route=getRoute("?match=synthetic-case");
 const token="synthetic-session-only";
@@ -75,4 +76,55 @@ test("local virtual preferences never persist stakes, odds, fixture, outcome res
   assert.deepEqual(v,{market:"BTTS",outcome:"NO",side:"LAY",commission:"3,8"});
   assert.deepEqual(normalizePaperPreferences({market:"prototype",outcome:"bad",commission:"invalid"}),
     {market:"MATCH_ODDS",outcome:"HOME",side:"BACK",commission:"0"});
+});
+
+
+const archived=(position=0,back=2.4,lay=2.4)=>({
+  token,position,clock:"2026-09-16T18:35:12.123456",archivedQuoteEligible:true,
+  markets:[{label:"Over/Under 2,5",runners:[{label:"OVER_25",back,lay},{label:"UNDER_25",back:1.55,lay:1.61}]}],
+});
+const observedIntent={market:"TOTAL_25",outcome:"OVER_25",side:"LAY"};
+
+test("archive wall-clock localizes without inventing timezone, date or precision",()=>{
+  assert.equal(archivedWallClock("2026-09-16T18:35:12.123456"),
+    "16/09/2026 · 18:35:12,123456 · fuso non attestato");
+  assert.equal(archivedWallClock("2024-02-29T23:59:59+01:00"),
+    "29/02/2024 · 23:59:59 · fuso riportato +01:00");
+  assert.equal(archivedWallClock("20:35:12"),"20:35:12 · fuso non attestato");
+  for(const s of ["2026-02-29T10:00:00","2026-11-31T10:00:00","23:59:60","10:00","FT","00:00:00+10:75"]){
+    assert.equal(archivedWallClock(s),null);
+  }
+});
+test("observed quotes only bind a matching currently revealed market, runner, side and timestamp",()=>{
+  assert.equal(observedPaperQuote(archived(),observedIntent)?.odds,"2.4");
+  assert.equal(observedPaperQuote(archived(0,2.4,null),observedIntent),null);
+  assert.equal(observedPaperQuote(archived(0,2.4,2.40001),observedIntent),null);
+  assert.equal(observedPaperQuote({...archived(),clock:"Finale"},observedIntent),null);
+  assert.equal(observedPaperQuote({...archived(),archivedQuoteEligible:false},observedIntent),null);
+  const x=archived(); x.markets.push(x.markets[0]);
+  assert.equal(observedPaperQuote(x,observedIntent),null);
+  const wrong=archived();wrong.markets[0].runners[0].label="over probably 2.5";
+  assert.equal(observedPaperQuote(wrong,observedIntent),null);
+});
+test("premium quote comparisons are separate same-side scenarios and never use a future opening",()=>{
+  const opening={quote:observedPaperQuote(archived(3),observedIntent),params:{stake:"10",commission:"5"}};
+  const improved=compareObservedPaperScenario(opening,archived(4,2.51,2.6));
+  assert.equal(improved.currentQuote.odds,"2.6"); // LAY, not visible BACK at 2.51.
+  assert.equal(formatPaperAmount(improved.deltaIfOccurs),"−2,00");
+  assert.equal(formatPaperAmount(improved.deltaIfNotOccurs),"0,00");
+  assert.equal(compareObservedPaperScenario(opening,archived(4,2.51,null)),null);
+  assert.equal(compareObservedPaperScenario(opening,archived(3)),null);
+  assert.equal(compareObservedPaperScenario(opening,archived(2)),null);
+  assert.equal(compareObservedPaperScenario(opening,{...archived(4),token:"other-verified-session"}),null);
+});
+
+test("the observed price chart never receives data past the visible playhead",()=>{
+  const base={token,clock:"20:35:12",archivedQuoteEligible:true,markets:[{label:"1X2",runners:[{label:"Casa",back:2.6,lay:2.7}]}]};
+  const a={...base,position:0,relMs:100}, b={...base,position:1,relMs:120};
+  const b2={...b,markets:[{label:"1X2",runners:[{label:"Casa",back:99}]}]};
+  const request={market:"MATCH_ODDS",outcome:"HOME"};
+  assert.deepEqual(observedQuoteSeries([a,b],0,request),observedQuoteSeries([a,b2],0,request));
+  const rows=observedQuoteSeries([a,b2],1,request);
+  assert.equal(Number(rows[1].back),99);
+  assert.equal(rows[1].lay,null);
 });
