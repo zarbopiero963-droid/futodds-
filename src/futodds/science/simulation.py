@@ -18,10 +18,27 @@ def _validate_sim(lambda_home: float, lambda_away: float, n_sims: int, seed: int
     for name, value in ("lambda_home", lambda_home), ("lambda_away", lambda_away):
         if not math.isfinite(value) or value < 0:
             raise ScienceBatch2Error(f"{name} must be finite and >= 0")
-    if not isinstance(n_sims, (int, np.integer)) or n_sims < 1:
+    if (isinstance(n_sims, (bool, np.bool_)) or
+            not isinstance(n_sims, (int, np.integer)) or n_sims < 1):
         raise ScienceBatch2Error("n_sims must be an integer >= 1")
-    if not isinstance(seed, (int, np.integer)):
-        raise ScienceBatch2Error("seed must be an integer")
+    if (isinstance(seed, (bool, np.bool_)) or
+            not isinstance(seed, (int, np.integer)) or seed < 0):
+        raise ScienceBatch2Error("seed must be a nonnegative integer")
+
+
+def _poisson_from_uniform(values, rate):
+    """Use the inverse CDF only at probabilities in the open unit interval."""
+    from scipy.stats import poisson
+
+    # NumPy's uniform generator can emit 0 exactly; its complement can be 1.
+    # Preserve interior draws, adjusting only those endpoints to the nearest
+    # interior boundaries of the 53-bit grid.
+    p = np.where(values == 0.0, np.ldexp(1.0, -53),
+                 np.where(values == 1.0, np.nextafter(1.0, 0.0), values))
+    out = poisson.ppf(p, mu=rate)
+    if np.any(~np.isfinite(out)) or np.any(out < 0):
+        raise ScienceBatch2Error("inverse Poisson result outside finite score domain")
+    return out
 
 
 def _summarise(home: np.ndarray, away: np.ndarray) -> dict[str, float]:
@@ -71,13 +88,10 @@ def antithetic_monte_carlo(
     rng = np.random.default_rng(int(seed))
     u_h = rng.random(n_pairs)
     u_a = rng.random(n_pairs)
-    # Inverse CDF via Poisson PPF
-    from scipy.stats import poisson
-
-    h1 = poisson.ppf(np.clip(u_h, 1e-12, 1 - 1e-12), mu=lambda_home)
-    h2 = poisson.ppf(np.clip(1.0 - u_h, 1e-12, 1 - 1e-12), mu=lambda_home)
-    a1 = poisson.ppf(np.clip(u_a, 1e-12, 1 - 1e-12), mu=lambda_away)
-    a2 = poisson.ppf(np.clip(1.0 - u_a, 1e-12, 1 - 1e-12), mu=lambda_away)
+    h1 = _poisson_from_uniform(u_h, lambda_home)
+    h2 = _poisson_from_uniform(1.0 - u_h, lambda_home)
+    a1 = _poisson_from_uniform(u_a, lambda_away)
+    a2 = _poisson_from_uniform(1.0 - u_a, lambda_away)
     home = np.concatenate([h1, h2])
     away = np.concatenate([a1, a2])
     out = _summarise(home, away)

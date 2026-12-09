@@ -95,36 +95,53 @@ def test_slot_7_zinb_pi_out_of_domain_raises(pi):
 
 @pytest.mark.fast
 def test_slot_9_xg_goal_model_is_independent_poisson():
-    out = count_models.xg_goal_model(1.4, 1.1, max_goals=8)
-    mat, _ = ref.independent_poisson_matrix(1.4, 1.1, 8, renormalize=True)
-    o = ref.one_x_two(mat)
-    # Accept several key conventions
-    if "matrix" in out:
-        assert np.max(np.abs(np.asarray(out["matrix"]) - mat)) < 1e-10
-    for key, want in (("p_home", o["home"]), ("home", o["home"]), ("1x2_home", o["home"])):
-        if key in out:
-            assert abs(float(out[key]) - want) < 1e-10
-            break
+    xg_home, xg_away, max_goals = 3.2, 0.7, 3
+    out = count_models.xg_goal_model(xg_home, xg_away, max_goals=max_goals)
+    goals = np.arange(max_goals + 1)
+    raw_home = poisson.pmf(goals, xg_home)
+    raw_away = poisson.pmf(goals, xg_away)
+    raw_joint = raw_home[:, None] * raw_away[None, :]
+    captured = math.fsum(raw_joint.flat)
+    tail = 1.0 - captured
+    assert 0.1 < tail < 0.9  # A zero or renormalized tail must fail.
+
+    # The per-team vectors are unnormalized PMF slices; only the square
+    # score matrix is conditional on both teams being within the grid.
+    np.testing.assert_allclose(out["home_scored_pmf"], raw_home, rtol=0, atol=TOL)
+    np.testing.assert_allclose(out["away_scored_pmf"], raw_away, rtol=0, atol=TOL)
+    assert np.shape(out["score_matrix"]) == raw_joint.shape
+    np.testing.assert_allclose(out["score_matrix"], raw_joint / captured, rtol=0, atol=TOL)
+    assert float(out["tail_mass"]) == pytest.approx(tail, abs=TOL, rel=0)
+    assert float(out["tail_mass"]) == pytest.approx(
+        poisson.sf(max_goals, xg_home)
+        + poisson.cdf(max_goals, xg_home) * poisson.sf(max_goals, xg_away),
+        abs=TOL, rel=0,
+    )
 
 
 @pytest.mark.fast
 def test_slot_10_xga_clean_sheet_is_poisson_zero():
-    out = count_models.xga_model(1.2, 0.9, max_goals=8)
-    p_cs_home = math.exp(-1.2)
-    # Search common keys
-    found = None
-    for k, v in (out.items() if isinstance(out, dict) else []):
-        if "cs" in str(k).lower() and "home" in str(k).lower():
-            found = float(v) if np.ndim(v) == 0 else None
-            if found is not None:
-                break
-    if found is None:
-        for key in ("p_home_clean_sheet", "p_home_cs", "home_clean_sheet"):
-            if key in out:
-                found = float(out[key])
-                break
-    assert found is not None, f"unexpected keys {list(out)}"
-    assert abs(found - p_cs_home) < 1e-10
+    xga_home, xga_away, max_goals = 3.2, 0.7, 3
+    out = count_models.xga_model(xga_home, xga_away, max_goals=max_goals)
+    goals = np.arange(max_goals + 1)
+    for side, rate in (("home", xga_home), ("away", xga_away)):
+        expected = poisson.pmf(goals, rate)
+        actual = np.asarray(out[f"{side}_conceded_pmf"])
+        assert actual.shape == goals.shape
+        np.testing.assert_allclose(actual, expected, rtol=0, atol=TOL)
+        assert out[f"p_{side}_clean_sheet"] == pytest.approx(
+            float(poisson.pmf(0, rate)), abs=TOL, rel=0,
+        )
+        assert math.fsum(actual) == pytest.approx(
+            float(poisson.cdf(max_goals, rate)), abs=TOL, rel=0,
+        )
+    # The truncation is material and asymmetric. Do not treat either
+    # marginal as conditional on fitting into the finite goals grid.
+    assert poisson.sf(max_goals, xga_home) > 0.1
+    assert poisson.sf(max_goals, xga_home) > poisson.sf(max_goals, xga_away)
+    assert out["expected_total_conceded"] == pytest.approx(
+        xga_home + xga_away, abs=TOL, rel=0,
+    )
 
 
 @pytest.mark.fast
@@ -206,16 +223,19 @@ def test_slots_188_189_190_191_copulas():
     assert abs(float(copulas.gaussian_copula_cdf(u, v, rho)) - float(bref.gaussian_copula_cdf(u, v, rho))) < 1e-8
     assert abs(float(copulas.clayton_copula_cdf(u, v, th_c)) - float(bref.clayton_copula_cdf(u, v, th_c))) < 1e-12
     assert abs(float(copulas.gumbel_copula_cdf(u, v, th_g)) - float(bref.gumbel_copula_cdf(u, v, th_g))) < 1e-12
-    for fam, par in (("gaussian", 0.4), ("clayton", 1.5), ("gumbel", 2.0)):
-        sut = copulas.tail_dependence_coefficients(fam, par)
-        indep = bref.tail_dependence(fam, par)
-        # key flexibility
-        for src, dst in (("lambda_lower", "lambda_lower"), ("lower", "lambda_lower"), ("lambda_L", "lambda_lower")):
-            if src in sut:
-                assert abs(float(sut[src]) - indep[dst]) < 1e-12
-        for src, dst in (("lambda_upper", "lambda_upper"), ("upper", "lambda_upper"), ("lambda_U", "lambda_upper")):
-            if src in sut:
-                assert abs(float(sut[src]) - indep[dst]) < 1e-12
+    # Exact special cases: Clayton theta=1 has lower tail 1/2,
+    # and Gumbel theta=2 has upper tail 2-sqrt(2). Neither case
+    # should silently accept a missing or misnamed tail output.
+    for family, parameter, lower, upper in (
+        ("gaussian", 0.4, 0.0, 0.0),
+        ("clayton", 1.0, 0.5, 0.0),
+        ("gumbel", 2.0, 0.0, 2.0 - math.sqrt(2.0)),
+    ):
+        result = copulas.tail_dependence_coefficients(family, parameter)
+        assert result["family"] == family
+        assert result["parameter"] == parameter
+        assert result["lambda_lower"] == pytest.approx(lower, abs=TOL, rel=0)
+        assert result["lambda_upper"] == pytest.approx(upper, abs=TOL, rel=0)
 
 
 @pytest.mark.fast

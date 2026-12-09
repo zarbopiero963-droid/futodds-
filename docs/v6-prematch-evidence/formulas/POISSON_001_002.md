@@ -18,6 +18,23 @@ esponenziale. È un'ipotesi distributiva, non prova dell'imparzialità delle
 previsioni. Esempio lambda=2: P(0)=0.1353352832366127 e
 P(3)=0.1804470443154836.
 
+### Stabilità numerica del calcolo
+
+Per conteggi rappresentati in binary64 da 16 in su, la massa si calcola
+tramite la devianza di Poisson e i termini correttivi di Stirling, evitando
+la sottrazione di termini dell'ordine di `k log(k)`. Vicino a `k = lambda`
+la devianza usa una serie in `(k - lambda) / (k + lambda)`. Questo mantiene
+informazione anche a conteggi molto grandi. Il contratto conserva il limite
+in lambda zero e il comportamento per input NaN o non validi.
+
+Le nuove prove FAST/HARD di `test_v6_poisson_pmf_id1_e08.py` confrontano
+con fattoriali esatti e valutazione diretta del logaritmo in Decimal a
+98 cifre. La tolleranza 4e-13 relativa vale per i casi campionati, non per
+l'intero intervallo binary64. Le masse minuscole possono arrotondarsi a
+zero e la precisione degli interi oltre 2^53 è limitata alla
+rappresentazione binary64 già prevista dal contratto. Nessuna attestazione
+su input reali, calibrazione o capacità predittiva deriva da questi test.
+
 ## Slot 2 · punteggi congiunti
 
 Sotto ipotesi di indipendenza dei gol casa ed ospite, (P_{ij}=P(H=i)P(A=j)).
@@ -34,8 +51,18 @@ Dixon-Coles o altri motori.
 
 Oracolo: potenze, esponenziale e fattoriali a 90 cifre con mpmath,
 senza chiamare la funzione certificata o i suoi helper. Tolleranze:
-2e-14 assoluta per le somme e 4e-13 relativa per celle testate,
-per arrotondamento e cancellazione della coda quando vicina a zero.
+2e-14 assoluta per le somme e 4e-13 relativa per le celle del riferimento.
+Per evitare la cancellazione sottraendo dalla massa uno, la coda è
+calcolata direttamente dalle due probabilità marginali di superamento:
+`tau = S_H + (1 - S_H) S_A`. Il caso M=0 usa `expm1` per conservare
+anche code subnormali rappresentabili; per M≥1 si usa la gamma incompleta
+regolarizzata, che può sottoscorrere su code subnormali estreme.
+La griglia e la sua eventuale normalizzazione restano invariate.
+
 Test mirati, proprietà generate e tre mutanti rappresentativi:
-tests/unit/test_v6_poisson_reference.py. Nessuna prova del motore
-completo, dei dati reali o della capacità predittiva deriva da questa sonda.
+`tests/unit/test_v6_poisson_reference.py`. I casi HARD di
+`tests/scientific/test_v6_poisson_tail_e08_hard.py` confrontano la coda
+con una serie di masse positive indipendente, con tolleranza relativa
+5e-13 e nessun margine assoluto quando la coda è positiva. Nessuna prova
+del motore completo, dei dati reali o della capacità predittiva deriva
+da queste sonde.

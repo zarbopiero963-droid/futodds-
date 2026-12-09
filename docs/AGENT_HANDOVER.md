@@ -1,5 +1,27 @@
 # Handover agenti — ripresa a VPS personale zero
 
+## Checkpoint E08 · ID34 certificato offline
+
+Nove formule prioritarie e 9/135 E08 certificate nei rispettivi perimetri e SHA. ID34: ricevuta sul candidato esatto `8d487192774883ac4c30b1b82dd2f0a52dbf488f`, CI esatta e approvazione indipendente, senza trasferire altre certificazioni. È un esito limitato alla libreria deterministica e QA storico HT/FT offline. Nessun merge. Prossimo gruppo: ID48, ID49 e ID52–56, soltanto #43. H24, pronostici, produzione e ID77 distinti.
+
+## Checkpoint E08 · 9 dicembre, ID34 in qualificazione
+
+La [#60](https://github.com/zarbopiero963-droid/futodds-/issues/60#issuecomment-7553540675) conserva **8/16** formule prioritarie e **8/135** componenti E08 con certificazione limitata alla libreria e QA offline sui rispettivi SHA. Non trasferire i PASS a un altro candidato. La #43 rimane l’unica PR scientifica attiva; main invariato.
+
+ID34: ripetizione HT/FT autorizzata sul candidato esatto `4e234bca7221bbe88c79f5aa3cb3305d670cc59d`. Su 247.747 record ammissibili, 6.996 confronti sulle quote dei periodi, 13.992 sulle intensità e 34.980 sugli effettivi chiamanti di libreria, senza discrepanze. Il nuovo test copre anche dati mancanti e stress su scale binarie; 13 test locali, tre varianti matematiche errate rilevate. CI del nuovo candidato, replay sul relativo SHA e revisione indipendente sono separati e ancora necessari. Nessuna attestazione di orario fornitore, pronostici, LIVE o produzione.
+
+## Ultimo checkpoint E08 · 9 dicembre, bozza #43
+
+ID20, ID21 e ID22 hanno ricevute distinte e limitate a libreria/QA. ID20 su 0ef43872; ID21 e ID22 su f490a2c; vedi il registro degli eventi. Nessun merge. Prossimi gruppi delle 13 formule isolate: 1/2/8/24/25, 34, 48/49/52–56. Avviati tutti senza attendere restart orario. La prova del controller non è prova di H24 né dei gate ancora aperti. ID77 conserva separatamente il requisito per eventi/censura autentici.
+
+## Checkpoint operativo — MASTER CONTROL #60
+- Una sola PR attiva: #43. Prima di ogni run rileggere [#60](https://github.com/zarbopiero963-droid/futodds-/issues/60), [coda](PR_QUEUE.md), [inventario](MASTER_CONTROL.md) e protocollo. #48 C Hybrid Pro non approvato, produzione privata invariata. Infrastruttura separata; nessun merge/servizio a pagamento, API o trading LIVE.
+- Candidato scientifico riproducibile `1bf69fc3cc6ac306c6d7e86df875cb4d6bdde18a`, tree `798dfbd75cbbd79d5fe9dac02d6e0d313e8e78aa`; congelare di nuovo il candidato di merge dopo qualunque aggiornamento al branch. Input privati con manifest, non parte del repository. Il primo run automatico ottobre REUSED/novembre EXECUTED e il processo continuo, blocco doppio e crash test sono documentati in [#60](https://github.com/zarbopiero963-droid/futodds-/issues/60#issuecomment-7549213110). Calcoli 1/2/8/QR04; ID20 evidenza indipendente separata. Non sono gate individuali E08 chiusi.
+- Per riprodurre usare Linux/Python con numpy/pyarrow/scipy già qualificati, checkout con oggetti Git del candidato e directory owner-only per lo stato. Lettore E20 verificato e le SHA-256 attese nel runner; recuperare i sorgenti dalla #56 e non modificare i pin per far passare il test. Manifest PL-10 autorizzato con SHA-256 `4929d3de0ed80b830002e686c00390994aeacd516033580b7efd5f22174a2910`. L'indice pubblico non autorizza accesso ai dati privati.
+- Script batch: `python -B scripts/e08_master_control/run_math_batch.py --repo "$REPO" --reader "$PINNED_E20_READER" --manifest "$PL10_MANIFEST" --manifest-sha "$MANIFEST_SHA" --state "$PRIVATE_STATE" --start YYYY-MM --end YYYY-MM`. Coda continua: invocare `continuous_math.py` con i medesimi cinque argomenti base, senza start/end. Opzionale `--import-ledger` per ricevute già verificate dallo stesso candidato/manifest/ricetta. Il lock è host-side; usare un solo host autorizzato. Esito 75 = non avviare duplicati. `queue-events.jsonl`, `math.sqlite`, quarantena e ricevute rimangono in area privata. Supervisore orario: verificare avanzamento; non duplicare un processo attivo. Distingui processo osservato da H24 certificato.
+- Prossimo gate individuale: ID1 Poisson, recuperare prove FAST/HARD/REG exact e oracolo su dati descrittivi, aggiungere proprietà/mutazioni/stress e negative applicabili, verificare integrazione e revisione. Aggiungere adattatori solo se input e indipendenza sono tracciati. Non passare a #45 finché #43 non soddisfa gate e revisione o venga documentato un vero blocco esterno.
+
+
 > Batch 3 (t460u, in corso): stato corrente del catalogo e dettaglio per slot in [science/verification/BATCH3_PROGRESS.md](science/verification/BATCH3_PROGRESS.md) (generato da `scripts/update_catalog_batch3.py`); IMPLEMENTED ≠ TRAINED ≠ CALIBRATED ≠ SCIENTIFICALLY_VALIDATED; slot LIVE solo `LIVE_ONLY`, mai collegati alla pipeline PRE-MATCH.
 
 Protocollo permanente. Un agente nuovo (Grok, Codex, Claude Code, Cursor o successore) riprende da **GitHub + Google Drive**. Non è richiesto l'accesso a una VPS personale di nessun operatore. Una VPS di progetto, se esiste, è solo capacità di calcolo opzionale.
@@ -66,3 +88,27 @@ Aggiornare questa sezione a ogni cambio verificato. `docs/PROJECT_STATUS.md` tra
 ## Recupero da ambiente completamente vuoto
 
 Seguire anche [RECOVERY_FROM_EMPTY_ENV.md](RECOVERY_FROM_EMPTY_ENV.md). Non assumere che file lasciati su una VPS esistano ancora. La fonte di verità del codice è GitHub; la fonte di verità dei dati è Drive.
+
+### E08: exact-candidate routing and watchdog qualification
+
+On 2edeb92d, Linux re-executed the 13-isolate three-job suite (124 named
+cases, 3/3 receipts reused) and performed independent descriptive archive
+arithmetic. See [exact evidence](v6-prematch-evidence/E08_CURRENT_RUN_EVIDENCE.json).
+Reproduce the exact plan by changing only the candidate to 2edeb92d214a5a6da3b0e63ba9f9deee0518cbf7
+and serializing the existing E08_ISOLATE_OFFLINE_PLAN.json with Python
+json.dumps(sort_keys=True, indent=2) and a newline; verify the resulting
+SHA-256 against the evidence. Use the private state directory and verify
+the original hardware-independent runtime inputs.
+
+The scientific controller now requires the independently attested tree of
+the **same** CI candidate via `--scientific-tree`; old donor observations
+must use explicit `--historical-routing-only` and cannot execute jobs there.
+A scoped observation never suppresses a current unfinished recipe without an
+exact receipt. The Linux supervisor is not an installed H24 service and
+does not execute training, promotion or certifying reviews. See
+[sandboxed qualification](../scripts/e08_master_control/E08_LINUX_SUPERVISOR.md).
+
+ID77 is specifically blocked on cause, exposure and authoritative censoring;
+[three-day archive sample](v6-prematch-evidence/E08_ID77_AUTHENTIC_SAMPLE.json)
+is descriptive only. The block does not apply to the other isolates.
+No changes to main, MASTER, the production worker, API or LIVE trading.

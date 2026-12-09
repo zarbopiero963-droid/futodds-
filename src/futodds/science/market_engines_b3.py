@@ -10,6 +10,7 @@ independently checked against closed forms. Not vendor formulas.
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 from typing import Any, Callable
 
 import numpy as np
@@ -17,6 +18,8 @@ from numpy.typing import ArrayLike
 
 from futodds.science.b3_common import ScienceBatch3Error, as_matrix, as_vector, fair_odds, require_int
 from futodds.science.distributions import score_matrix_from_lambdas
+from futodds.science.batch2_common import ScienceBatch2Error
+from futodds.science.money import _portfolio_quadratic
 
 
 def _matrix(lambda_home: float, lambda_away: float, model: str, rho: float, max_goals: int) -> np.ndarray:
@@ -104,13 +107,16 @@ def conditional_event_engine(score_matrix: ArrayLike, event_a: str, event_b: str
 
 # --------------------------------------------------------------------------- 260
 def portfolio_standard_deviation(weights: ArrayLike, covariance: ArrayLike, *, psd_tol: float = 1e-10) -> float:
-    """σ_p = sqrt(wᵀΣw) with Σ required symmetric positive semi-definite."""
-    w = as_vector(weights, "weights")
-    S = as_matrix(covariance, "covariance")
-    if S.shape != (w.size, w.size):
-        raise ScienceBatch3Error("covariance shape must be (n, n) matching weights")
-    if not np.allclose(S, S.T, atol=1e-12):
-        raise ScienceBatch3Error("covariance must be symmetric")
-    if np.min(np.linalg.eigvalsh(S)) < -psd_tol:
-        raise ScienceBatch3Error("covariance must be positive semi-definite")
-    return math.sqrt(max(float(w @ S @ w), 0.0))
+    """Slot 260 — square root of the qualified exact quadratic (relative psd_tol)."""
+    try:
+        var = _portfolio_quadratic(as_vector(weights, "weights"), as_matrix(covariance, "covariance"),
+                                   psd_tol=psd_tol)
+        if not var:
+            return 0.0
+        # Square-root before rounding or overflow in the variance itself.
+        exponent = (var.numerator.bit_length() - var.denominator.bit_length()) // 2
+        scaled = var * (2 ** (-2 * exponent) if exponent <= 0 else
+                        Fraction(1, 2 ** (2 * exponent)))
+        return math.ldexp(math.sqrt(float(scaled)), exponent)
+    except (ScienceBatch2Error, OverflowError) as exc:
+        raise ScienceBatch3Error(str(exc)) from exc

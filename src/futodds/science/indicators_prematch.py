@@ -132,7 +132,7 @@ def upset_probability_index(p_favourite: float, p_underdog: float) -> float:
 
 
 def regression_potential(recent_rate: float, long_run_rate: float) -> float:
-    """long_run - recent: positive means recent over-performance is due to revert."""
+    """Long-run minus recent: positive means recent performance is below the baseline."""
     r, l = _f(recent_rate), _f(long_run_rate)
     if not _finite(r, l):
         return float("nan")

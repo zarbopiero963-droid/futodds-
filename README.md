@@ -1,5 +1,9 @@
 # FUTODDS
 
+> Stato della bozza #43, non di main: [3 certificazioni deterministiche al confine libreria/QA](https://github.com/zarbopiero963-droid/futodds-/issues/60#issuecomment-7551238612), ciascuna sul proprio SHA verificato. Nessuna certificazione di previsione o produzione.
+
+> Stato verificato: 7/21 fasi V6 integrate. Una sola PR attiva (#43); conteggio scientifico e integrazioni non coincidono. Registro, schede di esecuzione e handover: [MASTER CONTROL #60](https://github.com/zarbopiero963-droid/futodds-/issues/60). Questa nota non dichiara integrate evidenze ancora in bozza.
+
 > Batch 3 (t460u, in corso): stato corrente del catalogo e dettaglio per slot in [docs/science/verification/BATCH3_PROGRESS.md](docs/science/verification/BATCH3_PROGRESS.md) (generato da `scripts/update_catalog_batch3.py`); IMPLEMENTED ≠ TRAINED ≠ CALIBRATED ≠ SCIENTIFICALLY_VALIDATED; slot LIVE solo `LIVE_ONLY`, mai collegati alla pipeline PRE-MATCH.
 
 Repository privato per codice, formule, documentazione, test e procedure del progetto Futodds (PRE-MATCH).

@@ -615,10 +615,19 @@ def _sd10():
     rng = np.random.default_rng(3)
     probs = stats.poisson.pmf(np.arange(8), 1.4)
     probs = np.r_[probs, 1 - probs.sum()]
-    obs = rng.multinomial(600, probs)
+    # The earlier n=600 oracle asked for a p-value despite a positive
+    # pooled expectation below five; keep that exact seeded fixture as a
+    # negative regression and exercise the same PMF at supported n.
+    old = rng.multinomial(600, probs)
+    old_expected = 600 * probs
+    assert 0 < old_expected[old_expected < 5].sum() < 5
+    with pytest.raises(sd.ScienceBatch3Error, match="pooled expected count"):
+        sd.score_distribution_gof(old, probs, n_fitted_params=1)
+    obs = np.random.default_rng(3).multinomial(1700, probs)
     r = sd.score_distribution_gof(obs, probs, n_fitted_params=1)
-    E = 600 * probs
+    E = 1700 * probs
     keep = E >= 5
+    assert E[~keep].sum() >= 5
     O2, E2 = np.r_[obs[keep], obs[~keep].sum()], np.r_[E[keep], E[~keep].sum()]
     if E2[-1] == 0:
         O2, E2 = O2[:-1], E2[:-1]

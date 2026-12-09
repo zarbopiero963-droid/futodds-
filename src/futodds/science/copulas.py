@@ -9,13 +9,14 @@ copula CDF itself.
 from __future__ import annotations
 
 import math
+import operator
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
-from scipy.stats import multivariate_normal, norm, poisson
+from scipy.integrate import quad
+from scipy.special import ndtr, ndtri, ndtri_exp
 
 from futodds.science.batch2_common import ScienceBatch2Error, as_float_array
-from futodds.science.distributions import poisson_pmf_range
 
 
 def _validate_uv(u: ArrayLike, v: ArrayLike) -> tuple[NDArray[np.floating], NDArray[np.floating]]:
@@ -41,23 +42,53 @@ def gaussian_copula_cdf(u: ArrayLike, v: ArrayLike, rho: float) -> NDArray[np.fl
     ok = np.isfinite(u_arr) & np.isfinite(v_arr)
     if not np.any(ok):
         return out
-    # Boundaries of the unit square
-    uu = np.clip(u_arr[ok], 0.0, 1.0)
-    vv = np.clip(v_arr[ok], 0.0, 1.0)
-    vals = np.empty(uu.shape, dtype=float)
-    cov = np.array([[1.0, rho], [rho, 1.0]])
-    dist = multivariate_normal(mean=[0.0, 0.0], cov=cov, allow_singular=False)
-    for idx, (ui, vi) in enumerate(zip(uu.ravel(), vv.ravel(), strict=True)):
+    uu, vv = u_arr[ok], v_arr[ok]
+    values = np.empty(uu.shape, dtype=float)
+    for idx, (ui, vi) in enumerate(zip(uu, vv, strict=True)):
         if ui == 0.0 or vi == 0.0:
-            vals.ravel()[idx] = 0.0
-        elif ui == 1.0:
-            vals.ravel()[idx] = vi
-        elif vi == 1.0:
-            vals.ravel()[idx] = ui
+            values[idx] = 0.0
+        elif ui == 1.0 or vi == 1.0:
+            values[idx] = min(ui, vi)
+        elif rho == 0.0:
+            values[idx] = ui * vi
         else:
-            vals.ravel()[idx] = float(dist.cdf([norm.ppf(ui), norm.ppf(vi)]))
-    out[ok] = vals
+            values[idx] = _gaussian_probability(min(ui, vi), max(ui, vi), rho)
+    out[ok] = values
     return out
+
+
+def _gaussian_probability(u: float, v: float, rho: float) -> float:
+    # Integrate against a scaled normal density, so tiny u does not
+    # dictate the quadrature absolute tolerance. The omitted left tail
+    # carries at most exp(-40) of the scaled marginal mass.
+    log_u, y = math.log(u), float(ndtri(v))
+    hi = float(ndtri(u))
+    lo = float(ndtri_exp(log_u - 40.0))
+    scale = math.sqrt((1.0 - rho) * (1.0 + rho))
+    log_norm = 0.5 * math.log(math.tau)
+
+    def conditional(x: float) -> float:
+        return math.exp(-0.5 * x * x - log_norm - log_u) * float(ndtr((y - rho * x) / scale))
+
+    # Split the conditional transition for highly correlated variables.
+    points = sorted({x for k in (-12, -4, 0, 4, 12)
+                     for x in ((y + k * scale) / rho,) if lo < x < hi})
+    prob, error, *details = quad(
+        conditional, lo, hi, points=points, epsabs=8e-15, epsrel=8e-15,
+        limit=160, full_output=True,
+    )
+    # QUADPACK can report a roundoff warning at this tight internal target.
+    # Accept only when its explicit estimated error also meets the published
+    # (looser) error budget; discard any nonfinite or over-budget result.
+    budget = 2e-13 if len(details) == 1 else 4e-14
+    if not math.isfinite(prob) or not math.isfinite(error) or error > budget:
+        raise ScienceBatch2Error("Gaussian copula quadrature did not converge")
+    low = max(0.0, u - (1.0 - v))
+    estimate = u * prob
+    tolerance = u * (budget + 16 * np.finfo(float).eps)
+    if not (low - tolerance <= estimate <= u + tolerance):
+        raise ScienceBatch2Error("Gaussian copula violates Fréchet bounds")
+    return min(u, max(low, estimate))
 
 
 def clayton_copula_cdf(u: ArrayLike, v: ArrayLike, theta: float) -> NDArray[np.floating]:
@@ -65,12 +96,25 @@ def clayton_copula_cdf(u: ArrayLike, v: ArrayLike, theta: float) -> NDArray[np.f
     if not math.isfinite(theta) or theta <= 0:
         raise ScienceBatch2Error("Clayton theta must be finite and > 0")
     u_arr, v_arr = _validate_uv(u, v)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        c = np.power(np.power(u_arr, -theta) + np.power(v_arr, -theta) - 1.0, -1.0 / theta)
-    c = np.where((u_arr == 0) | (v_arr == 0), 0.0, c)
-    c = np.where((u_arr == 1.0), v_arr, c)
-    c = np.where((v_arr == 1.0), u_arr, c)
-    return c
+    if theta <= 1e-22:
+        # The correction to log(u*v) is bounded by roughly theta*(-log u)*(-log v).
+        # For finite positive float64 arguments this is below machine precision here.
+        c = u_arr * v_arr
+    else:
+        with np.errstate(divide="ignore", invalid="ignore", over="ignore", under="ignore"):
+            lo = np.minimum(-np.log(u_arr), -np.log(v_arr))
+            hi = np.maximum(-np.log(u_arr), -np.log(v_arr))
+            # Factor exp(theta*hi) before taking the log of the sum.
+            adjustment = np.exp(-theta * (hi - lo)) * (-np.expm1(-theta * lo))
+            c = np.minimum(u_arr, v_arr) * np.exp(-np.log1p(adjustment) / theta)
+    return _restore_unit_square(c, u_arr, v_arr)
+
+
+def _restore_unit_square(c: NDArray, u: NDArray, v: NDArray) -> NDArray[np.floating]:
+    c = np.where((u == 0) | (v == 0), 0.0, c)
+    c = np.where(u == 1, v, c)
+    c = np.where(v == 1, u, c)
+    return np.where(np.isfinite(u) & np.isfinite(v), c, np.nan)
 
 
 def gumbel_copula_cdf(u: ArrayLike, v: ArrayLike, theta: float) -> NDArray[np.floating]:
@@ -78,14 +122,14 @@ def gumbel_copula_cdf(u: ArrayLike, v: ArrayLike, theta: float) -> NDArray[np.fl
     if not math.isfinite(theta) or theta < 1.0:
         raise ScienceBatch2Error("Gumbel theta must be finite and >= 1")
     u_arr, v_arr = _validate_uv(u, v)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        a = np.power(-np.log(np.clip(u_arr, 1e-15, 1.0)), theta)
-        b = np.power(-np.log(np.clip(v_arr, 1e-15, 1.0)), theta)
-        c = np.exp(-np.power(a + b, 1.0 / theta))
-    c = np.where((u_arr == 0) | (v_arr == 0), 0.0, c)
-    c = np.where((u_arr == 1.0), v_arr, c)
-    c = np.where((v_arr == 1.0), u_arr, c)
-    return c
+    if theta == 1.0:
+        return _restore_unit_square(u_arr * v_arr, u_arr, v_arr)
+    with np.errstate(divide="ignore", invalid="ignore", over="ignore", under="ignore"):
+        lo = np.minimum(-np.log(u_arr), -np.log(v_arr))
+        hi = np.maximum(-np.log(u_arr), -np.log(v_arr))
+        log_scale = np.log1p(np.exp(theta * np.log(lo / hi))) / theta
+        c = np.minimum(u_arr, v_arr) * np.exp(-hi * np.expm1(log_scale))
+    return _restore_unit_square(c, u_arr, v_arr)
 
 
 def tail_dependence_coefficients(family: str, parameter: float) -> dict[str, float]:
@@ -118,7 +162,7 @@ def tail_dependence_coefficients(family: str, parameter: float) -> dict[str, flo
             "family": "gumbel",
             "parameter": float(parameter),
             "lambda_lower": 0.0,
-            "lambda_upper": float(2.0 - 2.0 ** (1.0 / parameter)),
+            "lambda_upper": -2.0 * math.expm1(-math.log(2.0) * ((parameter - 1.0) / parameter)),
         }
     raise ScienceBatch2Error("family must be gaussian, clayton or gumbel")
 
@@ -135,48 +179,63 @@ def copula_score_model(
 
     Uses the discrete copula construction
         P(H≤i, A≤j) = C(F_H(i), F_A(j))
-    then inversion to a PMF on {0..max_goals}^2, renormalised.
+    where each Poisson margin is separately conditioned on 0..max_goals.
+    This is not joint conditioning of an unbounded coupled law.
 
     Distinct from slots 188–190 (the copula CDF itself) and from 191
     (scalar tail coefficients).
     """
     if not math.isfinite(lambda_home) or lambda_home < 0 or not math.isfinite(lambda_away) or lambda_away < 0:
         raise ScienceBatch2Error("lambdas must be finite and >= 0")
-    if max_goals < 0:
-        raise ScienceBatch2Error("max_goals must be >= 0")
+    try:
+        cap = operator.index(max_goals)
+    except TypeError as exc:
+        raise ScienceBatch2Error("max_goals must be a nonnegative integer") from exc
+    if isinstance(max_goals, (bool, np.bool_)) or cap < 0:
+        raise ScienceBatch2Error("max_goals must be a nonnegative integer")
+    cdf_map = {
+        "gaussian": gaussian_copula_cdf,
+        "clayton": clayton_copula_cdf,
+        "gumbel": gumbel_copula_cdf,
+    }
     fam = family.lower().strip()
-    # CDFs F(k)=P(X<=k)
-    fh = np.cumsum(poisson_pmf_range(lambda_home, max_goals))
-    fa = np.cumsum(poisson_pmf_range(lambda_away, max_goals))
-    # include almost-1 at the grid end (truncated Poisson)
-    fh = np.clip(fh / fh[-1] if fh[-1] > 0 else fh, 0.0, 1.0)
-    fa = np.clip(fa / fa[-1] if fa[-1] > 0 else fa, 0.0, 1.0)
-
-    def C(u, v):
-        if fam == "gaussian":
-            return float(gaussian_copula_cdf(u, v, parameter))
-        if fam == "clayton":
-            return float(clayton_copula_cdf(u, v, parameter))
-        if fam == "gumbel":
-            return float(gumbel_copula_cdf(u, v, parameter))
+    if fam not in cdf_map:
         raise ScienceBatch2Error("family must be gaussian, clayton or gumbel")
-
-    # Joint CDF grid, with F(-1)=0
-    k = max_goals + 1
-    joint_cdf = np.zeros((k, k), dtype=float)
-    for i in range(k):
-        for j in range(k):
-            joint_cdf[i, j] = C(fh[i], fa[j])
-    pmf = np.zeros_like(joint_cdf)
-    for i in range(k):
-        for j in range(k):
-            c_ij = joint_cdf[i, j]
-            c_im = joint_cdf[i - 1, j] if i else 0.0
-            c_mj = joint_cdf[i, j - 1] if j else 0.0
-            c_mm = joint_cdf[i - 1, j - 1] if i and j else 0.0
-            pmf[i, j] = c_ij - c_im - c_mj + c_mm
-    pmf = np.clip(pmf, 0.0, None)
-    total = float(pmf.sum())
-    if total <= 0:
-        raise ScienceBatch2Error("copula score model produced no mass")
+    home = _truncated_poisson(lambda_home, cap)
+    away = _truncated_poisson(lambda_away, cap)
+    fh = np.minimum(np.cumsum(home), 1.0)
+    fa = np.minimum(np.cumsum(away), 1.0)
+    fh[-1] = fa[-1] = 1.0
+    joint = cdf_map[fam](fh[:, None], fa[None, :], parameter)
+    # Independence does not need differencing: preserve tiny cells even when
+    # their CDF increment is below the local float64 resolution.
+    if (fam == "gaussian" and parameter == 0) or (fam == "gumbel" and parameter == 1):
+        return np.multiply.outer(home, away)
+    pmf = np.diff(np.diff(np.pad(joint, ((1, 0), (1, 0))), axis=0), axis=1)
+    roundoff = 64 * np.finfo(float).eps
+    if not np.all(np.isfinite(pmf)) or np.min(pmf) < -roundoff:
+        raise ScienceBatch2Error("copula score model produced invalid rectangle mass")
+    pmf = np.maximum(0.0, pmf)
+    total = pmf.sum()
+    tolerance = (cap + 1) * roundoff
+    if (
+        abs(total - 1.0) > tolerance
+        or not np.allclose(pmf.sum(axis=1), home, atol=tolerance, rtol=0.0)
+        or not np.allclose(pmf.sum(axis=0), away, atol=tolerance, rtol=0.0)
+    ):
+        raise ScienceBatch2Error("copula score model did not preserve truncated margins")
     return pmf / total
+
+
+def _truncated_poisson(rate: float, cap: int) -> NDArray[np.floating]:
+    weights = np.zeros(cap + 1, dtype=float)
+    if rate == 0.0:
+        weights[0] = 1.0
+        return weights
+    mode = min(cap, int(rate))
+    weights[mode] = 1.0
+    for goal in range(mode, 0, -1):
+        weights[goal - 1] = weights[goal] * (goal / rate)
+    for goal in range(mode + 1, cap + 1):
+        weights[goal] = weights[goal - 1] * (rate / goal)
+    return weights / weights.sum()

@@ -15,9 +15,27 @@ from scipy.stats import norm
 from futodds.science.batch2_common import (
     ScienceBatch2Error,
     as_float_array,
-    clip_simplex,
 )
-from futodds.science.ratings import time_decay_weights
+
+
+def _gaussian_weights(prior_variance: float, noise: float) -> tuple[float, float, float]:
+    """Return observation weight, prior weight, and posterior variance."""
+    if prior_variance >= noise:
+        ratio = noise / prior_variance
+        total = 1.0 + ratio
+        return 1.0 / total, ratio / total, noise / total
+    ratio = prior_variance / noise
+    total = 1.0 + ratio
+    return ratio / total, 1.0 / total, prior_variance / total
+
+
+def _gaussian_level(prior: float, observed: float, gain: float, keep: float) -> float:
+    diff = observed - prior
+    if not math.isfinite(diff):
+        return math.fsum((gain * observed, keep * prior))
+    if gain <= keep:
+        return prior + gain * diff
+    return observed - keep * diff
 
 
 def kalman_filter_team_strength(
@@ -36,8 +54,8 @@ def kalman_filter_team_strength(
     NaN observations skip the update (predict-only step).
     """
     y = as_float_array(observations).reshape(-1)
-    if y.size == 0:
-        raise ScienceBatch2Error("observations must be non-empty")
+    if y.size == 0 or np.isinf(y).any():
+        raise ScienceBatch2Error("observations must be non-empty and cannot contain infinity")
     for name, value in (
         ("process_variance", process_variance),
         ("observation_variance", observation_variance),
@@ -58,13 +76,14 @@ def kalman_filter_team_strength(
     for t in range(n):
         # Predict
         p = p + q
-        if not np.isfinite(y[t]):
+        if not math.isfinite(p):
+            raise ScienceBatch2Error("predicted variance is outside float range")
+        if np.isnan(y[t]):
             means[t] = x
             variances[t] = p
             continue
-        k_gain = p / (p + r)
-        x = x + k_gain * (float(y[t]) - x)
-        p = (1.0 - k_gain) * p
+        gain, keep, p = _gaussian_weights(p, r)
+        x = _gaussian_level(x, float(y[t]), gain, keep)
         means[t] = x
         variances[t] = p
     return {
@@ -100,8 +119,8 @@ def state_space_team_strength(
     stay positive and finite.
     """
     y = as_float_array(observations).reshape(-1)
-    if y.size == 0:
-        raise ScienceBatch2Error("observations must be non-empty")
+    if y.size == 0 or np.isinf(y).any():
+        raise ScienceBatch2Error("observations must be non-empty and cannot contain infinity")
     for name, value in (
         ("level_process_variance", level_process_variance),
         ("slope_process_variance", slope_process_variance),
@@ -116,7 +135,6 @@ def state_space_team_strength(
 
     # State: [level, slope]
     F = np.array([[1.0, 1.0], [0.0, 1.0]])
-    H = np.array([1.0, 0.0])
     Q = np.diag([level_process_variance, slope_process_variance])
     R = float(observation_variance)
     x = np.array([initial_level, initial_slope], dtype=float)
@@ -129,17 +147,32 @@ def state_space_team_strength(
     for t in range(n):
         x = F @ x
         P = F @ P @ F.T + Q
-        if not np.isfinite(y[t]):
+        if not np.isfinite(P).all() or not np.isfinite(x).all():
+            raise ScienceBatch2Error("predicted state is outside float range")
+        if np.isnan(y[t]):
             levels[t] = x[0]
             slopes[t] = x[1]
             level_var[t] = P[0, 0]
             continue
-        s = float(H @ P @ H + R)
-        K = (P @ H) / s
-        x = x + K * (float(y[t]) - float(H @ x))
-        P = P - np.outer(K, H) @ P
-        # numerical symmetry / PSD repair
-        P = 0.5 * (P + P.T)
+        prior_var, cross, slope_var = float(P[0, 0]), float(P[0, 1]), float(P[1, 1])
+        gain, keep, post_var = _gaussian_weights(prior_var, R)
+        scale = max(prior_var, R)
+        slope_gain = (cross / scale) / (1.0 + min(prior_var, R) / scale)
+        prior_level, observation = float(x[0]), float(y[t])
+        if slope_gain != 0.0:
+            innovation = observation - prior_level
+            increment = (slope_gain * innovation if math.isfinite(innovation)
+                         else math.fsum((slope_gain * observation, -slope_gain * prior_level)))
+            x[1] = float(x[1]) + increment
+        x[0] = _gaussian_level(prior_level, observation, gain, keep)
+        post_cross = cross * keep
+        post_slope = slope_var - slope_gain * cross
+        # A true posterior covariance is positive semidefinite; do not
+        # silently accept a material negative variance or nonfinite state.
+        if (post_slope < -8.0 * math.ulp(slope_var)
+                or not math.isfinite(post_slope) or not np.isfinite(x).all()):
+            raise ScienceBatch2Error("posterior state is outside float range")
+        P = np.array([[post_var, post_cross], [post_cross, max(0.0, post_slope)]])
         levels[t] = x[0]
         slopes[t] = x[1]
         level_var[t] = max(P[0, 0], 0.0)
@@ -163,8 +196,12 @@ def plackett_luce_pairwise_probs(strengths: ArrayLike) -> NDArray[np.floating]:
         raise ScienceBatch2Error("need at least two strengths")
     if np.any(~np.isfinite(lam)) or np.any(lam <= 0):
         raise ScienceBatch2Error("Plackett-Luce strengths must be finite and > 0")
-    denom = lam[:, None] + lam[None, :]
-    probs = lam[:, None] / denom
+    # Scaling by the larger strength preserves ratios even when the sum
+    # would overflow; do not form the complement by subtracting from one.
+    pair_scale = np.maximum(lam[:, None], lam[None, :])
+    left = lam[:, None] / pair_scale
+    right = lam[None, :] / pair_scale
+    probs = left / (left + right)
     np.fill_diagonal(probs, 0.0)
     return probs
 
@@ -185,7 +222,17 @@ def ordinal_thurstone_probs(
         raise ScienceBatch2Error("ratings must be finite")
     if not math.isfinite(scale) or scale <= 0:
         raise ScienceBatch2Error("scale must be finite and > 0")
-    diff = (s[:, None] - s[None, :]) / (scale * math.sqrt(2.0))
+    left, right = s[:, None], s[None, :]
+    with np.errstate(over="ignore"):
+        delta = left - right
+        z = delta / scale
+        overflow = np.isinf(delta)
+        if np.any(overflow):
+            # Overflow on subtraction requires opposite signs. Scaling
+            # first cannot introduce inf−inf for those cells.
+            i, j = np.nonzero(overflow)
+            z[i, j] = s[i] / scale - s[j] / scale
+    diff = z / math.sqrt(2.0)
     probs = norm.cdf(diff)
     np.fill_diagonal(probs, 0.0)
     return probs
@@ -210,8 +257,9 @@ def h2h_model(
         raise ScienceBatch2Error("H2H counts must be integers")
     if not math.isfinite(prior) or prior <= 0:
         raise ScienceBatch2Error("prior must be finite and > 0")
-    post = counts + prior
-    return clip_simplex(post)
+    scale = max(float(counts.max()), prior)
+    post = counts / scale + prior / scale
+    return post / post.sum()
 
 
 def weighted_h2h(
@@ -226,41 +274,48 @@ def weighted_h2h(
     ``outcomes`` are 0=home, 1=draw, 2=away for finished historical meetings.
     ``ages`` are days before the target kickoff (must be >= 0, no future).
     """
-    y = np.asarray(outcomes)
+    y = as_float_array(outcomes).reshape(-1)
     age = as_float_array(ages).reshape(-1)
-    y = y.reshape(-1)
     if y.size != age.size:
         raise ScienceBatch2Error("outcomes and ages must have the same length")
-    if y.size == 0:
-        return clip_simplex(np.array([prior, prior, prior], dtype=float))
-    if np.any(age < 0):
-        raise ScienceBatch2Error("ages must be >= 0 (no future matches)")
+    if np.any(~np.isin(y, [0.0, 1.0, 2.0])):
+        raise ScienceBatch2Error("outcomes must be 0 (H), 1 (D) or 2 (A)")
+    if np.any((age < 0) | np.isinf(age)):
+        raise ScienceBatch2Error("ages must be nonnegative and finite or missing")
     if not math.isfinite(half_life) or half_life <= 0:
         raise ScienceBatch2Error("half_life must be finite and > 0")
-    weights = time_decay_weights(age, half_life)
-    acc = np.array([prior, prior, prior], dtype=float)
-    for outcome, w in zip(y, weights, strict=True):
-        if not np.isfinite(w):
-            continue
-        idx = int(outcome)
-        if idx not in (0, 1, 2):
-            raise ScienceBatch2Error("outcomes must be 0 (H), 1 (D) or 2 (A)")
-        acc[idx] += float(w)
-    return clip_simplex(acc)
+    if not math.isfinite(prior) or prior <= 0:
+        raise ScienceBatch2Error("prior must be finite and > 0")
+    # Scale the *logarithms* relative to a maximum before exponentiating; even
+    # subnormal priors can have a meaningful competitor below the float floor.
+    log_prior = math.log(prior)
+    acc = np.full(3, log_prior)
+    valid = ~np.isnan(age)
+    with np.errstate(over="ignore", under="ignore"):
+        log_weights = -(age[valid] / half_life) * math.log(2.0)
+        np.logaddexp.at(acc, y[valid].astype(int), log_weights)
+        mass = np.exp(acc - acc.max())
+    return mass / mass.sum()
 
 
 def ewma_series(values: ArrayLike, *, span: int) -> float:
     """Last EWMA value of a finished-match series (oldest first)."""
-    if span < 1:
-        raise ScienceBatch2Error("span must be >= 1")
+    if (isinstance(span, (bool, np.bool_)) or not isinstance(span, (int, np.integer))
+            or span < 1):
+        raise ScienceBatch2Error("span must be an integer >= 1")
+    try:
+        alpha = 2.0 / (int(span) + 1.0)
+    except OverflowError as exc:
+        raise ScienceBatch2Error("span exceeds float range") from exc
     arr = as_float_array(values).reshape(-1)
     arr = arr[np.isfinite(arr)]
     if arr.size == 0:
         return float("nan")
-    alpha = 2.0 / (span + 1.0)
     level = float(arr[0])
     for x in arr[1:]:
-        level = alpha * float(x) + (1.0 - alpha) * level
+        value = float(x)
+        updated = alpha * value + (1.0 - alpha) * level
+        level = max(min(value, level), min(max(value, level), updated))
     return level
 
 
@@ -274,7 +329,11 @@ def goal_momentum(goals: ArrayLike, *, span: int = 5) -> float:
 
 def momentum_model(results: ArrayLike, *, span: int = 5) -> float:
     """EWMA of historical match points or scores in [0, 3] or [0, 1] (slot 60)."""
-    return ewma_series(results, span=span)
+    arr = as_float_array(results)
+    clean = arr[np.isfinite(arr)]
+    if np.any((clean < 0) | (clean > 3)):
+        raise ScienceBatch2Error("match points or scores must be in [0, 3]")
+    return ewma_series(arr, span=span)
 
 
 def actual_points_vs_xpts_gap(actual_points: float, expected_points: float) -> float:
@@ -305,33 +364,38 @@ def luck_index(
     E[pts]=3 p_win + p_draw. If probabilities are omitted, a documented
     laboratory default Var=2.0 (typical 1X2 points variance) is used.
 
-    Acceptance: luck has the same sign as the raw gap; doubling n (with
-    proportional totals) shrinks |luck| by sqrt(2); zero variance or n<1
-    returns NaN.
+    The sign follows the raw gap. Doubling n with the same gap scales it
+    by 1/sqrt(2); doubling both n and the gap scales it by sqrt(2).
+    Zero variance returns NaN; an invalid n is rejected.
     """
     gap = actual_points_vs_xpts_gap(actual_points, expected_points)
     if not math.isfinite(gap):
         return float("nan")
-    if not isinstance(n_matches, (int, np.integer)) or n_matches < 1:
+    if (isinstance(n_matches, (bool, np.bool_)) or
+            not isinstance(n_matches, (int, np.integer)) or n_matches < 1):
         raise ScienceBatch2Error("n_matches must be an integer >= 1")
     if p_win is not None or p_draw is not None or p_loss is not None:
         vals = [p_win, p_draw, p_loss]
         if any(v is None or not math.isfinite(v) or v < 0 for v in vals):
             raise ScienceBatch2Error("p_win, p_draw, p_loss must all be finite and >= 0")
-        total = float(p_win + p_draw + p_loss)
-        if total <= 0:
+        scale = max(vals)
+        if scale <= 0:
             return float("nan")
-        pw, pd, pl = p_win / total, p_draw / total, p_loss / total
-        mean = 3.0 * pw + pd
-        second = 9.0 * pw + pd
-        var = second - mean * mean
+        scaled = [v / scale for v in vals]
+        total = math.fsum(scaled)
+        pw, pd, pl = (v / total for v in scaled)
+        # Pairwise squared differences avoid cancellation in E[X^2]-E[X]^2.
+        var = math.fsum((4.0 * pw * pd, 9.0 * pw * pl, pd * pl))
     elif points_variance is not None:
         if not math.isfinite(points_variance) or points_variance < 0:
             raise ScienceBatch2Error("points_variance must be finite and >= 0")
         var = float(points_variance)
     else:
         var = 2.0  # documented laboratory default, not a vendor constant
-    denom = math.sqrt(n_matches * var)
+    try:
+        denom = math.sqrt(int(n_matches)) * math.sqrt(var)
+    except OverflowError as exc:
+        raise ScienceBatch2Error("n_matches exceeds float range") from exc
     if denom <= 0:
         return float("nan")
     return float(gap / denom)

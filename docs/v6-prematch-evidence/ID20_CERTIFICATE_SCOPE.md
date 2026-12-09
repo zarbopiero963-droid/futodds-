@@ -1,0 +1,7 @@
+# ID20 scope · finite goal totals on a supplied qualified score grid
+
+Version 1.0; exact PR #43 head b81ab7b01868b7a590f4f752850d26dd50563f89; tested synthetic merge candidate 0ef43872b4f295b0142f36914fa2885123c12eba. This scope is the library function ScoreMatrix.goal_count_distribution plus its public constructor and authorized offline archival verifier. No dashboard, trading, API, production launch, supplier probability calibration, match-identity promise, PIT or forecast certification.
+
+For each representable goal total t, sum disjoint cells i+j=t; keep the modeled square-grid support even when there are no observations for a bin. Raw input preserves its represented mass; omitted mass stays outside the projection. Conditioned input uses the declared normalized finite grid, not a reconstruction of omitted outcomes. The accepted domain is the validated ScoreMatrix interface; invalid upstream grid inputs are outside this operation. Tolerances used across independent arithmetic tests and real corpus are absolute 2e-15, not a general uniform relative accuracy claim.
+
+Real acceptance for this scope assigns no availability-at-kickoff or predictive meaning to archived final scores. Warehouse row identities are provisional; exclude unresolved identity, duplicates and invalid priority/status according to the predeclared rule. Never promote any other slot, provider feed, actual training run or trade. TRAINING/CALIBRATION/OOS N/A for this standalone projection only.

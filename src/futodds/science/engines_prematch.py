@@ -6,6 +6,7 @@ Technical implementations only. LIVE engines are intentionally absent.
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 from typing import Iterable, Literal
 
 import numpy as np
@@ -93,12 +94,22 @@ def correct_score_engine(
     rho: float = 0.0,
     alpha: float = 0.0,
     max_goals: int = 8,
+    top_n: int | None = None,
 ) -> dict[str, float]:
+    """Return the 28 score bins, or rank a subset without rescaling its mass."""
+    if top_n is not None and (isinstance(top_n, (bool, np.bool_))
+            or not isinstance(top_n, (int, np.integer)) or not 1 <= top_n <= len(CS_LABELS)):
+        raise EngineError("top_n must be an integer within the correct-score grid")
     sm = prematch_score_matrix(
         lambda_home, lambda_away, model=model, rho=rho, alpha=alpha, max_goals=max_goals
     )
     grid = correct_score_grid_from_matrix(sm.matrix)
-    return {lab: float(p) for lab, p in zip(CS_LABELS, grid)}
+    ordered = [(label, float(p)) for label, p in zip(CS_LABELS, grid, strict=True)]
+    if top_n is not None:
+        # Stable ties follow the published order of the 28 categories.
+        ordered.sort(key=lambda result: -result[1])
+        ordered = ordered[:top_n]
+    return dict(ordered)
 
 
 def team_goal_engine(mu: float, *, model: str = "poisson", alpha: float = 0.0, max_goals: int = 8) -> dict[str, float]:
@@ -211,7 +222,13 @@ def kelly_fraction(probability: float, decimal_odds: float, *, fraction: float =
     if not math.isfinite(fraction) or fraction <= 0 or fraction > 1:
         raise EngineError("fraction must be in (0, 1]")
     b = decimal_odds - 1.0
-    edge = probability - (1.0 - probability) / b
+    loss_term = (1.0 - probability) / b
+    edge = probability - loss_term
+    if abs(edge) <= 1e-12 * max(probability, loss_term):
+        # Near break-even, preserve the sign of the actual float64 inputs.
+        p_exact = Fraction(float(probability))
+        d_exact = Fraction(float(decimal_odds))
+        edge = float((p_exact * d_exact - 1) / (d_exact - 1))
     return float(max(0.0, fraction * edge))
 
 
@@ -220,8 +237,10 @@ def expected_points(p_home: float, p_draw: float, p_away: float) -> dict[str, fl
     vals = [p_home, p_draw, p_away]
     if any(not math.isfinite(v) or v < 0 for v in vals):
         raise EngineError("1X2 probabilities must be finite and >= 0")
-    s = sum(vals)
-    if s <= 0:
+    scale = max(vals)
+    if scale <= 0:
         raise EngineError("1X2 probabilities have zero mass")
-    ph, pd, pa = (v / s for v in vals)
+    masses = [v / scale for v in vals]
+    total = math.fsum(masses)
+    ph, pd, pa = (v / total for v in masses)
     return {"home_xpts": 3.0 * ph + 1.0 * pd, "away_xpts": 3.0 * pa + 1.0 * pd, "draw_p": pd}

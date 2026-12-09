@@ -14,7 +14,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from futodds.science.b3_common import ScienceBatch3Error, as_matrix, as_vector, require_int, require_positive
-from futodds.science.distributions import score_matrix_from_lambdas
+from futodds.science.distributions import dixon_coles_rho_bounds, score_matrix_from_lambdas
 
 
 # --------------------------------------------------------------------------- AN03
@@ -48,7 +48,7 @@ def _markets(M):
 def scenario_simulation(lambda_home: float, lambda_away: float, shocks_home: Sequence[float], shocks_away: Sequence[float], *,
                         model: str = "independent_poisson", rho: float = 0.0, max_goals: int = 12) -> list[dict[str, Any]]:
     """Deterministic scenario grid: market probabilities for λ_H·s_H, λ_A·s_A
-    over all multiplicative shocks (e.g. injuries, weather scenarios)."""
+    over all multiplicative shocks, conditional on the retained score grid."""
     require_positive("lambda_home", lambda_home)
     require_positive("lambda_away", lambda_away)
     if model not in {"independent_poisson", "dixon_coles"}:
@@ -58,8 +58,18 @@ def scenario_simulation(lambda_home: float, lambda_away: float, shocks_home: Seq
     out = []
     for sh, sa in itertools.product(shocks_home, shocks_away):
         require_positive("shock", sh); require_positive("shock", sa)
-        M, _ = score_matrix_from_lambdas(lambda_home * sh, lambda_away * sa, model=model, rho=rho, max_goals=max_goals)
-        out.append({"shock_home": sh, "shock_away": sa, **_markets(np.asarray(M) / np.sum(M))})
+        home = require_positive("shocked home rate", lambda_home * sh)
+        away = require_positive("shocked away rate", lambda_away * sa)
+        if model == "dixon_coles":
+            lo, hi = dixon_coles_rho_bounds(home, away)
+            if not math.isfinite(rho) or not lo <= rho <= hi:
+                raise ScienceBatch3Error("rho is outside the admissible scenario interval")
+        M, _ = score_matrix_from_lambdas(home, away, model=model, rho=rho, max_goals=max_goals)
+        grid = np.asarray(M)
+        mass = float(grid.sum())
+        if not math.isfinite(mass) or mass <= 0 or np.any(grid < 0):
+            raise ScienceBatch3Error("scenario score-grid mass must be finite and positive")
+        out.append({"shock_home": sh, "shock_away": sa, **_markets(grid / mass)})
     return out
 
 

@@ -14,6 +14,7 @@ from numpy.typing import ArrayLike
 from scipy import stats
 
 from futodds.science.b3_common import ScienceBatch3Error, require_int, require_positive
+from futodds.science.simulation import _poisson_from_uniform
 
 
 def _lams(lh: float, la: float) -> tuple[float, float]:
@@ -30,7 +31,7 @@ def antithetic_control_variate_home_win(lambda_home: float, lambda_away: float, 
     rng = np.random.default_rng(seed)
     u = rng.random((n, 2))
     def draw(U):
-        return stats.poisson.ppf(U[:, 0], lh), stats.poisson.ppf(U[:, 1], la)
+        return _poisson_from_uniform(U[:, 0], lh), _poisson_from_uniform(U[:, 1], la)
     h1, a1 = draw(u)
     h2, a2 = draw(1 - u)
     y = 0.5 * ((h1 > a1).astype(float) + (h2 > a2).astype(float))
@@ -50,10 +51,12 @@ def simulate_match_outcomes(score_matrix: ArrayLike, *, n_sims: int = 100_000, s
     """Draw ``n_sims`` final scores from a joint score matrix (default 100k) and
     report empirical 1X2 / O2.5 / BTTS frequencies with binomial MC errors."""
     M = np.asarray(score_matrix, float)
-    if M.ndim != 2 or M.shape[0] != M.shape[1] or np.any(M < 0) or not np.all(np.isfinite(M)) or M.sum() <= 0:
+    if (M.ndim != 2 or M.shape[0] != M.shape[1] or not M.size or
+            np.any(M < 0) or not np.all(np.isfinite(M)) or M.max() <= 0):
         raise ScienceBatch3Error("score_matrix must be a finite non-negative square matrix")
     n = require_int("n_sims", n_sims)
-    p = (M / M.sum()).ravel()
+    scaled = M / M.max()
+    p = (scaled / scaled.sum()).ravel()
     rng = np.random.default_rng(seed)
     flat = rng.choice(p.size, size=n, p=p)
     h, a = np.divmod(flat, M.shape[1])
