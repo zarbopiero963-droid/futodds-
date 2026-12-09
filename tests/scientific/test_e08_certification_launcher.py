@@ -11,7 +11,7 @@ ROOT=Path(__file__).resolve().parents[2]
 
 @pytest.mark.fast
 @pytest.mark.parametrize("module,expected",[
-    ("test_certification_controller",8),("test_e08_id34_period_ratio",4),
+    ("test_certification_controller",10),("test_e08_id34_period_ratio",4),
 ])
 def test_e08_certification_worker_contracts(module,expected):
     worker=ROOT/"scripts/e08_master_control"
