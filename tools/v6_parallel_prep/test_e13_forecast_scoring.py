@@ -44,11 +44,18 @@ def artifact(receipt_pin, rows=None, targets=TARGETS):
                 forecast_receipt_sha256=receipt_pin, rows=rows)
 
 
+def label_pin(rows, targets=TARGETS):
+    # This fixture makes the precommit without a receipt SHA.
+    return digest({"schema": "e13-regulation-labels-v1", "market": "REGULATION_OVER_2_5",
+                   "target_sha256": target_pin(targets), "rows": sorted(rows, key=lambda r: r["match"])})
+
+
 class ScoreReceiptTest(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.directory = folder.name
+        self.labels = label_pin([outcome("a", 1, 0), outcome("b", 2, 1)])
         self.pin = publish(self.directory, forecast())
         self.packet = artifact(self.pin)
 
@@ -56,7 +63,7 @@ class ScoreReceiptTest(unittest.TestCase):
         raw = json.dumps(self.packet).encode() if raw is None else raw
         defaults = dict(expected_receipt_sha256=self.pin, expected_donor_sha256="b" * 64,
                         expected_target_sha256=target_pin(), expected_outcomes_sha256=sha256(raw).hexdigest(),
-                        targets=TARGETS, read_outcomes=lambda limit: raw[:limit])
+                        expected_labels_sha256=self.labels, targets=TARGETS, read_outcomes=lambda limit: raw[:limit])
         return scoring.score(self.directory, **(defaults | options))
 
     def test_actual_disk_reopen_precedes_opening_outcomes(self):
@@ -86,7 +93,8 @@ class ScoreReceiptTest(unittest.TestCase):
         self.assertAlmostEqual(out["brier"], (0.25**2 + 0.5**2) / 2)
         self.assertAlmostEqual(out["log_loss"], (-math.log(0.75) - math.log(0.5)) / 2)
         self.assertEqual(set(out), {"scope", "promotion", "market", "count", "brier",
-                                   "log_loss", "receipt_sha256", "outcomes_sha256"})
+                                   "log_loss", "receipt_sha256", "outcomes_sha256", "labels_sha256"})
+        self.assertEqual(out["labels_sha256"], self.labels)
         self.assertFalse(out["promotion"])
 
     def test_pins_tampering_empty_or_partial_receipt_fail_before_label_reader(self):
@@ -94,7 +102,7 @@ class ScoreReceiptTest(unittest.TestCase):
             self.fail("outcome reader ran before receipt passed")
 
         for bad in (dict(expected_receipt_sha256="0" * 64), dict(expected_donor_sha256="0" * 64),
-                    dict(expected_target_sha256="0" * 64)):
+                    dict(expected_target_sha256="0" * 64), dict(expected_labels_sha256="not-a-sha")):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 self.call(read_outcomes=forbidden, **bad)
         path = Path(self.directory) / NAME
@@ -106,7 +114,8 @@ class ScoreReceiptTest(unittest.TestCase):
                 pin = publish(directory, forecast(rows, excluded=1))
                 with self.assertRaisesRegex(ValueError, "complete nonempty"):
                     scoring.score(directory, expected_receipt_sha256=pin, expected_donor_sha256="b" * 64,
-                                  expected_target_sha256=target_pin(), expected_outcomes_sha256="d" * 64, targets=TARGETS,
+                                  expected_target_sha256=target_pin(), expected_outcomes_sha256="d" * 64,
+                                  expected_labels_sha256=self.labels, targets=TARGETS,
                                   read_outcomes=forbidden)
 
     def test_wrong_outcome_hash_scope_or_receipt_link(self):
@@ -137,9 +146,11 @@ class ScoreReceiptTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             targets = TARGETS[:1]
             pin = publish(directory, forecast((("a", CUTOFF, f"{m - 1}/{m}"),), targets=targets))
-            raw = json.dumps(artifact(pin, [outcome("a", 2, 1)], targets=targets)).encode()
+            rows = [outcome("a", 2, 1)]
+            raw = json.dumps(artifact(pin, rows, targets=targets)).encode()
             out = scoring.score(directory, expected_receipt_sha256=pin, expected_donor_sha256="b" * 64,
                                 expected_target_sha256=target_pin(targets), expected_outcomes_sha256=sha256(raw).hexdigest(),
+                                expected_labels_sha256=label_pin(rows, targets),
                                 targets=targets, read_outcomes=lambda limit: raw)
             self.assertAlmostEqual(out["log_loss"] / 1e-40, 1.0, places=14)
             self.assertAlmostEqual(out["brier"] / 1e-80, 1.0, places=14)
@@ -150,3 +161,15 @@ class ScoreReceiptTest(unittest.TestCase):
         changed = (replace(TARGETS[0], kickoff="2026-01-01T13:00:00Z"), TARGETS[1])
         with self.assertRaisesRegex(ValueError, "target identities or kickoff"):
             self.call(targets=changed, read_outcomes=forbidden)
+
+    def test_rehashed_wrapper_cannot_replace_the_precommitted_labels(self):
+        changed = deepcopy(self.packet)
+        changed["rows"][0]["home_goals"] = 4
+        raw = json.dumps(changed).encode()
+        with self.assertRaisesRegex(ValueError, "precommitted label payload"):
+            self.call(raw, expected_outcomes_sha256=sha256(raw).hexdigest())
+        reordered = self.packet | {"rows": list(reversed(self.packet["rows"]))}
+        first, second = self.call(), self.call(json.dumps(reordered).encode())
+        self.assertNotEqual(first["outcomes_sha256"], second["outcomes_sha256"])
+        self.assertEqual(first["labels_sha256"], second["labels_sha256"])
+        self.assertEqual(first["brier"], second["brier"])

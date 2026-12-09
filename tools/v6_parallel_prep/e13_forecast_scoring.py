@@ -13,17 +13,18 @@ import re
 from e13_forecast_receipt import reopen
 from e13_history_model import _identity, frozen_fingerprints
 from e13_sealed_forecast import ForecastTarget
-from e13_training_receipt import utc
+from e13_training_receipt import digest, utc
 
 MAX_OUTCOME_BYTES = 2 * 1024 * 1024
 SCHEMA = "e13-regulation-outcomes-v1"
+LABELS_SCHEMA = "e13-regulation-labels-v1"
 MARKET = "REGULATION_OVER_2_5"
 RECORD_KEYS = {"match", "cutoff", "kickoff", "observed_at", "status", "home_goals", "away_goals"}
 
 
 def _pin(pin):
     if type(pin) is not str or re.fullmatch(r"[a-f0-9]{64}", pin) is None:
-        raise ValueError("externally supplied outcome SHA-256 required")
+        raise ValueError("externally supplied SHA-256 required")
     return pin
 
 
@@ -43,15 +44,22 @@ def _clock(value):
 
 
 def score(directory, *, expected_receipt_sha256, expected_donor_sha256,
-          expected_target_sha256, expected_outcomes_sha256, targets, read_outcomes):
+          expected_target_sha256, expected_outcomes_sha256, expected_labels_sha256,
+          targets, read_outcomes):
     """Call read_outcomes(limit) only after verifying and admitting the receipt.
 
     The caller must pass a lazy, bounded reader and all trusted pins separately.
     Target identities and kickoff must match the pinned score-free target list.
+    Custodians can pin a canonical labels object before the forecast exists:
+    {schema: LABELS_SCHEMA, market: MARKET, target_sha256, rows}. Sort the
+    validated rows by match, preserving their field values exactly, and use
+    e13_training_receipt.digest. The later wrapper separately binds the
+    forecast receipt; neither hash alone proves independent custody.
     Full cohort scoring is refused when any targets were excluded; the receipt
     does not carry excluded identities and cannot justify partial-cohort scores.
     """
     outcome_pin = _pin(expected_outcomes_sha256)
+    labels_pin = _pin(expected_labels_sha256)
     if not callable(read_outcomes):
         raise ValueError("lazy outcome reader required")
     receipt = reopen(directory, expected_receipt_sha256=expected_receipt_sha256,
@@ -111,6 +119,11 @@ def score(directory, *, expected_receipt_sha256, expected_donor_sha256,
             raise ValueError("invalid regulation outcome")
         labels[key] = int(sum(goals) >= 3)
 
+    payload = {"schema": LABELS_SCHEMA, "market": MARKET, "target_sha256": expected_target_sha256,
+               "rows": sorted(rows, key=lambda row: row["match"])}
+    if not compare_digest(digest(payload), labels_pin):
+        raise ValueError("precommitted label payload digest mismatch")
+
     brier_terms, log_terms = [], []
     for key, (_, p) in forecasts.items():
         realized = p if labels[key] else 1 - p
@@ -128,4 +141,5 @@ def score(directory, *, expected_receipt_sha256, expected_donor_sha256,
         "log_loss": math.fsum(log_terms) / count,
         "receipt_sha256": expected_receipt_sha256,
         "outcomes_sha256": outcome_pin,
+        "labels_sha256": labels_pin,
     }

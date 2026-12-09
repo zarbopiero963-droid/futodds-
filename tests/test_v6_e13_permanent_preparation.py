@@ -19,4 +19,4 @@ def test_e13_preparation_synthetic_contracts():
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     count = re.search(r"^Ran ([0-9]+) tests? ", proc.stderr, re.MULTILINE)
-    assert count and int(count.group(1)) >= 66, proc.stderr
+    assert count and int(count.group(1)) >= 67, proc.stderr
